@@ -37,11 +37,11 @@ import numpy as np
 from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.io import save_rgba
-from pyntpot.ink.noise import F32, blur, chamfer_distance
+from pyntpot.ink.noise import F32
 from pyntpot.ink.pad import InkPad
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.style import PaperStyle
-from pyntpot.ink.washing import WashOptions, wash
+from pyntpot.letters.backing_wash import backing_wash
 from pyntpot.letters.pen_profile import pen_profile
 from pyntpot.letters.setting import Mark
 from pyntpot.letters.style import FaceStyle, NibGroups, NibStyle
@@ -63,24 +63,6 @@ _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 #: The fewest points a stroke can be run along: it needs two ends.
 _STROKE_ENDS = 2
-
-#: The ink density above which a pixel counts as covered by the nib.
-_COVERED = 0.12
-
-#: How far from the ink the backing wash's grain is laid, in its reaches. The feather
-#: blurs the reach by a third of itself, so it is nothing well inside two and a half.
-_GRAIN_REACH = 2.5
-
-#: Under this the feather is nothing: the blur's tail would otherwise leave a lift of
-#: one level in the alpha far out on the paper. It is in the units of the lift before
-#: `_LIFT_GAIN`; the feather cuts at it times the gain, so the gain raises the peak
-#: without carrying the tail further out.
-_FEATHER_FLOOR = 0.02
-
-#: The lift's peak over `label_wash_alpha`. The squared fall-off holds less of the wash
-#: at the letters than the old plateau did, so without it a name reads fainter than it
-#: did under the box; this brings the peak back to the box's, with no plateau or rim.
-_LIFT_GAIN = 1.57
 
 
 @dataclass(frozen=True, eq=False)
@@ -189,56 +171,6 @@ def _sheet(surface: NibSurface, paper: PaperStyle) -> Sheet:
     )
 
 
-def _backing_wash(
-    cover: np.ndarray,
-    surface: NibSurface,
-    sheet: Sheet,
-    groups: NibGroups,
-) -> tuple[np.ndarray, np.ndarray]:
-    """A faint lift of paper under a word block, through the wash machinery.
-
-    Not a halo: a halo is an outline offset from the glyphs and it reads as a
-    sticker cut round the letters. This is one soft blob a word, granulated on
-    the paper's own pits, strongest at the letters and fading to nothing a reach
-    (`label_wash_spread` of the type size) or so out, with no flat body and no
-    rim: either reads as a pale box on dark paint. It is absent where the ground
-    is already pale enough to read on, so it says "the paint was lifted before
-    this was written" rather than sitting under every name on the plate.
-
-    Args:
-        cover: The ink density of the marks that asked for the wash.
-        surface: What the nib writes on; its darkness gates the wash.
-        sheet: The paper.
-        groups: The style groups the nib reads.
-
-    Returns:
-        The wash's colour and its alpha, ready to composite under the ink.
-    """
-    nib, paper = groups.nib, groups.paper
-    reach = max(nib.label_wash_spread * nib.label_size_px * surface.scale, 2.0)
-    near = chamfer_distance(cover > _COVERED)
-    # Squared, so the lift is strongest at the letters and falls away from them with
-    # no flat body between: a plateau round a word block is what read as a pale box.
-    soft = blur(np.clip(1.0 - near / reach, 0.0, 1.0) ** 2, reach * 0.35)
-    cut = _FEATHER_FLOOR * _LIFT_GAIN
-    feather = np.clip((soft - cut) / (1.0 - cut), 0.0, 1.0)
-    # The wash gives the lift its grain, laid over a field reaching past every pixel
-    # the feather touches, so its own thresholded, pooled edge falls where the feather
-    # is already nothing; the lift's edge is the feather's, fading out from the ink.
-    dens = wash(
-        (near < reach * _GRAIN_REACH).astype(F32),
-        sheet,
-        body=0.85,
-        pool=0.0,
-        options=WashOptions(gran=0.3, gran_gamma=paper.gran_gamma if paper.paper_fibre else 0.0),
-    )
-    dens = dens * feather
-    floor = nib.label_wash_dark_floor
-    gate = np.clip((surface.dark - floor) / max(1.0 - floor, 1e-3), 0.0, 1.0)
-    alpha = np.clip(dens * gate * nib.label_wash_alpha * _LIFT_GAIN, 0.0, 1.0)
-    return np.broadcast_to(rgb(paper.paper_hex), (*cover.shape, 3)).copy(), alpha
-
-
 Item = tuple[Brush, np.ndarray, np.ndarray | None, bool]
 
 
@@ -345,7 +277,7 @@ def nib_plate(
     out_rgb = np.zeros((rh, rw, 3), F32)
     out_a = np.zeros((rh, rw), F32)
     if nib.label_wash:
-        layers.insert(0, _backing_wash(cover, surface, sheet, groups))
+        layers.insert(0, backing_wash(cover, surface, sheet, groups))
     for src_rgb, src_a in layers:
         a = np.clip(src_a, 0.0, 1.0)[..., None]
         keep = out_a[..., None] * (1.0 - a)

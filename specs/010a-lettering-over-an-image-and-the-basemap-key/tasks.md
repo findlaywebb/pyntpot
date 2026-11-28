@@ -26,9 +26,9 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S2: Split the backing wash (pure move)
 
-- [ ] `_backing_wash` and its four constants to `letters/backing_wash.py` as
+- [x] `_backing_wash` and its four constants to `letters/backing_wash.py` as
       `backing_wash`; `TestBackingWash` to `tests/unit/letters/test_backing_wash.py`.
-- [ ] `git diff -M` shows only the move, the rename, imports and the module docstring;
+- [x] `git diff -M` shows only the move, the rename, imports and the module docstring;
       same test count; slice gate green.
 
 ## S3: `nib_rgba`, `letter_over`, `NibGroups` defaults
