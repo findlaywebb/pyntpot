@@ -7,10 +7,10 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## Start
 
-- [ ] 010 merged (or this branch rebased on its tip); ADR 0073 present.
-- [ ] Comment the branch name and spec `010a` on #165 and #167.
-- [ ] Counts in the spec re-measured on the base; the spec corrected if any moved.
-- [ ] The plan-reviewer passes the plan.
+- [x] 010 merged (or this branch rebased on its tip); ADR 0073 present. (Branch `work-010a` is on 010's tip `3a58dec4`, PR #226; ADR 0073 present.)
+- [x] Comment the branch name and spec `010a` on #165 and #167.
+- [x] Counts in the spec re-measured on the base; the spec corrected if any moved. (Key sites moved from 8 in 6 scripts to 9 in 7: `theme_preview.py` arrived with #224. Nine nib round trips, 12 `NIB_SCALE` scripts, 3 docs pages unchanged.)
+- [x] The plan-reviewer passes the plan.
 
 ## S0: Baseline hashes
 
