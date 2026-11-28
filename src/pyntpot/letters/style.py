@@ -5,7 +5,7 @@ pen path; `HandStyle`, the seed every random draw of a label starts from;
 `NibStyle`, the nib, its inks, its angle and the backing wash under a name;
 `NibGroups`, the groups the nib reads together. The first three are frozen,
 keyword-only dataclasses of plain values, their fields documented in each
-class's `Attributes:` section; `NibGroups` is built positionally. `label_route` is a
+class's `Attributes:` section; `NibGroups` is built positionally or by keyword. `label_route` is a
 `Literal` of its two words.
 
 It letters nothing. The defaults are the default look a map is painted with; the
@@ -17,7 +17,7 @@ package; the module imports nothing from `pyntpot` but `ink`, for the brush and
 paper groups `NibGroups` carries.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from pyntpot.ink.brush_style import BrushStyle
@@ -140,9 +140,9 @@ class NibStyle:
 class NibGroups:
     """The style groups the nib reads, passed as one value.
 
-    One frozen value, so `nib_plate` takes one argument; it holds no defaults,
-    and `NibGroups(NibStyle(), FaceStyle(), HandStyle(), BrushStyle(),
-    PaperStyle())` is the default look throughout.
+    One frozen value, so `nib_plate` takes one argument. `NibGroups()` is the default
+    look throughout; one group is changed with `NibGroups(nib=...)` or
+    `dataclasses.replace`.
 
     Attributes:
         nib: The nib, its inks, widths and angle, and the backing wash.
@@ -152,8 +152,8 @@ class NibGroups:
         paper: The paper the plate is laid on, for its colour and encoder.
     """
 
-    nib: NibStyle
-    face: FaceStyle
-    hand: HandStyle
-    brush: BrushStyle
-    paper: PaperStyle
+    nib: NibStyle = field(default_factory=NibStyle)
+    face: FaceStyle = field(default_factory=FaceStyle)
+    hand: HandStyle = field(default_factory=HandStyle)
+    brush: BrushStyle = field(default_factory=BrushStyle)
+    paper: PaperStyle = field(default_factory=PaperStyle)

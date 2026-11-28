@@ -2,8 +2,8 @@
 
 Key types: `NibSurface`, what the nib writes on (the render canvas, the
 display-to-render `scale`, the darkness under the plate and the paper's
-granulation cell); `nib_plate`, which strokes marks onto it and writes the file;
-`nib_brushes`, the brush per role and type size; `mark_width_px`, the width a
+granulation cell); `nib_rgba`, which strokes marks onto it and returns the plate as
+arrays; `nib_plate`, which writes those arrays as a file; `nib_brushes`, the brush per role and type size; `mark_width_px`, the width a
 mark of one role and type size is drawn at, in display pixels.
 
 The plate is composited normally rather than multiplied, which is the whole
@@ -15,7 +15,7 @@ a fixed angle draws its full width across itself and almost nothing along
 itself, so a glyph's width follows the angle between the stroke and the nib
 (`letters.pen_profile`).
 
-`nib_plate` builds its own `Sheet` from the paper group and the surface, in one
+`nib_rgba` builds its own `Sheet` from the paper group and the surface, in one
 place. It does not decide what is written, where, or in which ink a class of
 feature takes (the marks arrive with their ink), and it builds no dark grid:
 the caller hands the grid as an array.
@@ -23,7 +23,8 @@ the caller hands the grid as an array.
 Invariants: the same marks, surface and groups write the same pixels; each mark's
 bristles are drawn from a generator keyed by the label seed and the mark's own points
 (`ink.pad.InkPad.lay`), so a mark that changes moves no other mark; a mark of fewer than
-two points is skipped; with nothing to draw no file is written.
+two points is skipped; with nothing to draw `nib_rgba` returns `None` and no file is
+written.
 """
 
 import math
@@ -213,12 +214,17 @@ def _ink_colour(key: str, nib: NibStyle) -> str:
     return named.get(key, key)
 
 
-def nib_plate(
-    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path
-) -> Path | None:
-    """Write the marks as one RGBA plate.
+def nib_rgba(
+    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Stroke the marks onto one plate and return it as arrays.
 
     Source: `nib` in docs/explanation/references.md.
+
+    `nib_plate` writes these arrays as a file. With `plate_lossless` on (the default) the
+    file holds exactly these arrays at 8 bits, in alpha everywhere and in colour wherever
+    alpha is above 0. With it off the colour is written lossy, and that case is not
+    claimed.
 
     Args:
         marks: What to draw. Each carries `pts` in display pixels, a `role`
@@ -226,10 +232,10 @@ def nib_plate(
             belongs to and the `pen` angle it was written with.
         surface: What the nib writes on.
         groups: The style groups the nib reads.
-        path: Where to write.
 
     Returns:
-        The file written, or None when there was nothing to draw.
+        `(rgb, alpha)`, the colour `(h, w, 3)` and the coverage `(h, w)`, both float and
+        in 0 to 1 at the surface's size, or None when there was nothing to draw.
     """
     if not marks:
         return None
@@ -239,7 +245,7 @@ def nib_plate(
     if not found:
         return None
 
-    nib, paper, pad_style = groups.nib, groups.paper, groups.brush
+    nib, pad_style = groups.nib, groups.brush
     seed = groups.hand.label_seed
     layers: list[tuple[np.ndarray, np.ndarray]] = []
     cover = np.zeros((rh, rw), F32)
@@ -284,6 +290,33 @@ def nib_plate(
         total = np.maximum(a + keep, 1e-6)
         out_rgb = (src_rgb * a + out_rgb * keep) / total
         out_a = np.clip(a[..., 0] + out_a * (1.0 - a[..., 0]), 0.0, 1.0)
+    return out_rgb, out_a
 
-    save_rgba(out_rgb, out_a, path, paper.paper_quality, lossless=paper.plate_lossless)
+
+def nib_plate(
+    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path
+) -> Path | None:
+    """Write the marks as one RGBA plate.
+
+    Source: `nib` in docs/explanation/references.md.
+
+    The plate is `nib_rgba`'s arrays written to a file; a caller that wants the arrays,
+    not the file, calls that.
+
+    Args:
+        marks: What to draw. Each carries `pts` in display pixels, a `role`
+            naming its weight, an `ink` naming its colour, the type `size` it
+            belongs to and the `pen` angle it was written with.
+        surface: What the nib writes on.
+        groups: The style groups the nib reads.
+        path: Where to write.
+
+    Returns:
+        The file written, or None when there was nothing to draw.
+    """
+    drawn = nib_rgba(marks, surface, groups)
+    if drawn is None:
+        return None
+    paper = groups.paper
+    save_rgba(*drawn, path, paper.paper_quality, lossless=paper.plate_lossless)
     return path

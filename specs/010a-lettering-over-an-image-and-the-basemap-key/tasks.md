@@ -33,15 +33,15 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S3: `nib_rgba`, `letter_over`, `NibGroups` defaults
 
-- [ ] Red: `test_nib_rgba.py` (decode claim with the default lossless `PaperStyle()`);
+- [x] Red: `test_nib_rgba.py` (decode claim with the default lossless `PaperStyle()`);
       `test_letter_over.py` (the two parity tests against the recipe written out, grain
       `5.0 * 2`, `Setting("Keswick", 22.0, anchor=(8.0, 52.0))`, zero and ramp darkness;
       defaults, copy, unchanged input, corner `[0, 159]`, `scale=1`, errors); `NibGroups`
       defaults in `test_style.py`.
-- [ ] `nib_rgba` cites `nib`; `references.md`'s `nib` entry lists it.
-- [ ] `nib_rgba`, `nib_plate` over it; `letter_over` in `letters/image_lettering.py`;
+- [x] `nib_rgba` cites `nib`; `references.md`'s `nib` entry lists it.
+- [x] `nib_rgba`, `nib_plate` over it; `letter_over` in `letters/image_lettering.py`;
       `NibGroups` `default_factory` fields.
-- [ ] Exports, `letters` docstring, `docs/reference/letters.md`, `test_public_api.py`.
+- [x] Exports, `letters` docstring, `docs/reference/letters.md`, `test_public_api.py`.
 - [ ] Slice gate, coverage gate, strict docs build green.
 
 ## S4a: The attribution in memory

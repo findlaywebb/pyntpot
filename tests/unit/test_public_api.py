@@ -81,7 +81,9 @@ LETTERS_PUBLIC: tuple[str, ...] = (
     "NibStyle",
     "NibSurface",
     "Setting",
+    "letter_over",
     "nib_plate",
+    "nib_rgba",
 )
 
 MAPS_PUBLIC: tuple[str, ...] = (

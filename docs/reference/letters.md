@@ -29,4 +29,8 @@
 
 ::: pyntpot.letters.Setting
 
+::: pyntpot.letters.letter_over
+
 ::: pyntpot.letters.nib_plate
+
+::: pyntpot.letters.nib_rgba
