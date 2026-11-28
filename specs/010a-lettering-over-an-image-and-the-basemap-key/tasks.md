@@ -14,7 +14,7 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S0: Baseline hashes
 
-- [x] On the untouched base: `output_hashes.py record specs/010a-lettering-over-an-image-and-the-basemap-key/output-hashes.json`, committed alone, the base commit named in the message (S7's mutation base); `check` passes.
+- [x] On the untouched base: `output_hashes.py record specs/010a-lettering-over-an-image-and-the-basemap-key/output-hashes.json`, committed alone, the base commit named in the message (S7's mutation base); `check` passes. After 010 squash-merged as `fc4e4f55` (#226) this branch was rebased onto it, so S7's mutation base is `fc4e4f55`; no pixel moved between, so the record stands.
 
 ## S1: The plate resize in `ink`
 
