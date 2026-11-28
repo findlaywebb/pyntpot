@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image
 
 from pyntpot.ink.io import save_image, save_rgba, save_webp, to_img
+from pyntpot.ink.plate_resize import rgba_image
 
 
 def _ramp_plate(h: int = 96, w: int = 96) -> np.ndarray:
@@ -152,3 +153,59 @@ class TestSaveImage:
         path = tmp_path / "missing" / "deeper" / "ramp.png"
         assert save_image(_ramp_plate(8, 8), path) > 0
         assert path.is_file()
+
+
+class TestSaveRgbaEncoding:
+    """The file `save_rgba` writes is Pillow's WebP at the settings it names."""
+
+    @staticmethod
+    def _plate() -> tuple[np.ndarray, np.ndarray]:
+        """A noisy plate with a varying alpha, so every encoder setting shows in the bytes."""
+        rng = np.random.default_rng(9)
+        return rng.random((24, 32, 3), dtype=np.float32), rng.random((24, 32), dtype=np.float32)
+
+    def test_a_missing_directory_is_made(self, tmp_path):
+        """The file's parent directories are created, however deep."""
+        rgb, alpha = self._plate()
+        path = tmp_path / "a" / "b" / "plate.webp"
+        save_rgba(rgb, alpha, path)
+        assert path.is_file()
+
+    def test_the_format_is_webp_whatever_the_suffix(self, tmp_path):
+        """A path with another suffix still holds WebP, lossless or lossy."""
+        rgb, alpha = self._plate()
+        for lossless in (True, False):
+            path = tmp_path / f"plate-{lossless}.bin"
+            save_rgba(rgb, alpha, path, lossless=lossless)
+            with Image.open(path) as image:
+                assert image.format == "WEBP"
+
+    def test_lossless_is_method_4(self, tmp_path):
+        """The lossless bytes equal Pillow's lossless save of `rgba_image` at method 4."""
+        rgb, alpha = self._plate()
+        save_rgba(rgb, alpha, tmp_path / "got.webp")
+        rgba_image(rgb, alpha).save(tmp_path / "want.webp", lossless=True, method=4)
+        assert (tmp_path / "got.webp").read_bytes() == (tmp_path / "want.webp").read_bytes()
+
+    def test_lossless_method_4_differs_from_5_on_a_smooth_plate(self, tmp_path):
+        """On a smooth 128 by 160 plate method 4 and 5 differ in bytes, and the file is method 4."""
+        yy, xx = np.mgrid[:128, :160]
+        rgb = np.stack([xx / 160, yy / 128, (xx * yy) % 7 / 7], -1).astype(np.float32)
+        alpha = np.clip(rgb[..., 0], 0.0, 1.0)
+        save_rgba(rgb, alpha, tmp_path / "got.webp")
+        rgba_image(rgb, alpha).save(tmp_path / "want.webp", lossless=True, method=4)
+        assert (tmp_path / "got.webp").read_bytes() == (tmp_path / "want.webp").read_bytes()
+        rgba_image(rgb, alpha).save(tmp_path / "other.webp", lossless=True, method=5)
+        assert (tmp_path / "got.webp").read_bytes() != (tmp_path / "other.webp").read_bytes()
+
+    def test_lossy_is_method_4_at_the_quality_given_or_88(self, tmp_path):
+        """The lossy bytes equal Pillow's at method 4 and the quality, 88 when none is given."""
+        rgb, alpha = self._plate()
+        for given, used in ((None, 88), (40, 40)):
+            path = tmp_path / f"got-{used}.webp"
+            if given is None:
+                save_rgba(rgb, alpha, path, lossless=False)
+            else:
+                save_rgba(rgb, alpha, path, given, lossless=False)
+            rgba_image(rgb, alpha).save(tmp_path / f"want-{used}.webp", quality=used, method=4)
+            assert path.read_bytes() == (tmp_path / f"want-{used}.webp").read_bytes()

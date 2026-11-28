@@ -101,3 +101,9 @@ class TestGrownBilinear:
     def test_zeros_stay_exactly_zero(self) -> None:
         """A zero field has no residue."""
         assert not grown_bilinear(np.zeros((3, 5), np.float32), (10, 6)).any()
+
+    def test_a_ramp_grows_linearly_not_cubically(self) -> None:
+        """Growing a 1 by 2 ramp by 4 reads bilinear's pinned values, which bicubic would not."""
+        out = grown_bilinear(np.array([[0.0, 1.0]], np.float32), (8, 1))
+        want = [0.0, 0.0, 0.125, 0.375, 0.625, 0.875, 1.0, 1.0]
+        np.testing.assert_allclose(out[0], want, atol=1e-6)

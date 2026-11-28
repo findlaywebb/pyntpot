@@ -83,7 +83,7 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S7: Mutation testing
 
-- [ ] Patterns from `scope.py --base <S0's recorded base>`, `backing_wash` dropped as
+- [x] Patterns from `scope.py --base <S0's recorded base>`, `backing_wash` dropped as
       moved; survivors killed or named in `mutation.md`.
 
 ## S8: Final review and PR

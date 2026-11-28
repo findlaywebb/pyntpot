@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 
 from pyntpot.ink.brush_style import BrushStyle
+from pyntpot.ink.io import save_rgba
 from pyntpot.ink.plate_resize import rgba_image
 from pyntpot.ink.sheet import Canvas
 from pyntpot.ink.style import PaperStyle
@@ -78,3 +79,19 @@ class TestNibRgba:
         np.testing.assert_array_equal(file[..., 3], memory[..., 3])
         drawn = memory[..., 3] > 0
         np.testing.assert_array_equal(file[drawn], memory[drawn])
+
+    def test_a_lossy_plate_is_written_at_the_papers_quality(self, tmp_path: Path) -> None:
+        """With `plate_lossless` off the file is the lossy encoding at `paper_quality`."""
+        groups = NibGroups(
+            NibStyle(),
+            FaceStyle(),
+            HandStyle(),
+            BrushStyle(),
+            PaperStyle(plate_lossless=False, paper_quality=30),
+        )
+        got = nib_rgba(_marks(), _surface(), groups)
+        assert got is not None
+        written = nib_plate(_marks(), _surface(), groups, tmp_path / "p.webp")
+        assert written is not None
+        save_rgba(*got, tmp_path / "want.webp", 30, lossless=False)
+        assert written.read_bytes() == (tmp_path / "want.webp").read_bytes()

@@ -7,6 +7,7 @@ import pytest
 from PIL import Image
 
 from pyntpot.ink.brush_style import BrushStyle
+from pyntpot.ink.colour import Colour
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.sheet import Canvas, Sheet
 from pyntpot.ink.style import PaperStyle
@@ -81,6 +82,20 @@ class TestBehaviour:
             letter_over(image, marks, None, gran_px=GRAN_PX),
             letter_over(image, marks, NibGroups(), gran_px=GRAN_PX),
         )
+
+    def test_given_groups_are_the_ones_the_nib_reads(
+        self, image: np.ndarray, marks: list[Mark]
+    ) -> None:
+        """Groups with another label ink letter differently from the defaults."""
+        red = NibGroups(
+            NibStyle(label_ink=Colour("#c00000")),
+            FaceStyle(),
+            HandStyle(),
+            BrushStyle(),
+            PaperStyle(),
+        )
+        plain = letter_over(image, marks, gran_px=GRAN_PX)
+        assert not np.array_equal(letter_over(image, marks, red, gran_px=GRAN_PX), plain)
 
     def test_no_marks_give_a_copy(self, image: np.ndarray) -> None:
         """With nothing to draw the result equals the image and is a new array."""
