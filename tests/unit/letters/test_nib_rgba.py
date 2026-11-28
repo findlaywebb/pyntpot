@@ -64,11 +64,7 @@ class TestNibRgba:
         np.testing.assert_array_equal(one[1], two[1])
 
     def test_the_default_lossless_file_decodes_to_the_arrays(self, tmp_path: Path) -> None:
-        """With the default lossless `PaperStyle()`, the file reads as the 8-bit arrays.
-
-        Alpha matches everywhere and colour wherever alpha is above 0; the lossy case
-        (`plate_lossless` off) is not claimed.
-        """
+        """The default lossless file reads as the 8-bit arrays: alpha everywhere, colour where drawn."""
         got = nib_rgba(_marks(), _surface(), GROUPS)
         assert got is not None
         written = nib_plate(_marks(), _surface(), GROUPS, tmp_path / "p.webp")

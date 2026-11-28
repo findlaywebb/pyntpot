@@ -88,7 +88,7 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S8: Final review and PR
 
-- [ ] Fresh-context diff review against the plan; elegance pass; findings triaged.
+- [x] Fresh-context diff review against the plan; elegance pass; findings triaged.
 - [ ] PR: title `feat(letters): letter over an image in one call, with an in-memory nib plate`,
       the four Changelog lines (the `Basemap` one with `!`), `Closes #165`, `Closes #167`,
       mutation equivalents, "Golden and docs images: none moved" with the S6 evidence.

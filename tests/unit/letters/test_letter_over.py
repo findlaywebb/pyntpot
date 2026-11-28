@@ -1,4 +1,4 @@
-"""Tests for `letter_over`: marks lettered onto an image in one call, equal to the examples' recipe."""
+"""Tests for `letter_over`: marks lettered onto an image, equal to the examples' recipe."""
 
 from pathlib import Path
 
@@ -25,7 +25,9 @@ GRAN_PX = 5.0
 def image() -> np.ndarray:
     """A painted paper, read-only by convention: tests that write copy it."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=7)
-    return paper_plate(sheet, Canvas.pixels(w=W, h=H), PaperStyle(), W).astype(np.float32)
+    img = paper_plate(sheet, Canvas.pixels(w=W, h=H), PaperStyle(), W)
+    img.flags.writeable = False
+    return img
 
 
 @pytest.fixture(scope="module")
@@ -97,6 +99,13 @@ class TestBehaviour:
         plain = letter_over(image, marks, gran_px=GRAN_PX)
         assert not np.array_equal(letter_over(image, marks, red, gran_px=GRAN_PX), plain)
 
+    def test_a_float32_image_gives_a_float32_result(
+        self, image: np.ndarray, marks: list[Mark]
+    ) -> None:
+        """A float32 image comes back float32, as `paper_plate` returns it."""
+        assert image.dtype == np.float32
+        assert letter_over(image, marks, gran_px=GRAN_PX).dtype == np.float32
+
     def test_no_marks_give_a_copy(self, image: np.ndarray) -> None:
         """With nothing to draw the result equals the image and is a new array."""
         got = letter_over(image, [], gran_px=GRAN_PX)
@@ -126,14 +135,15 @@ class TestBehaviour:
         assert not np.array_equal(got, image)
 
     @pytest.mark.parametrize(
-        ("image_shape", "dark_shape", "scale"),
+        ("image_shape", "dark_shape", "scale", "message"),
         [
-            ((H, W), None, 2),
-            ((H, W, 4), None, 2),
-            ((H, W, 3), (H, W + 1), 2),
-            ((H, W, 3), None, 0),
+            ((H, W), None, 2, r"image must be \(h, w, 3\)"),
+            ((H, W, 4), None, 2, r"image must be \(h, w, 3\)"),
+            ((0, W, 3), None, 2, r"image must be \(h, w, 3\)"),
+            ((H, W, 3), (H, W + 1), 2, r"dark must match"),
+            ((H, W, 3), None, 0, r"scale must be at least 1"),
         ],
-        ids=["2-D image", "4 channels", "dark of the wrong shape", "scale 0"],
+        ids=["2-D image", "4 channels", "zero height", "dark of the wrong shape", "scale 0"],
     )
     def test_a_bad_argument_raises(
         self,
@@ -141,10 +151,11 @@ class TestBehaviour:
         image_shape: tuple[int, ...],
         dark_shape: tuple[int, ...] | None,
         scale: int,
+        message: str,
     ) -> None:
         """Each refused argument raises `ValueError`."""
         dark = None if dark_shape is None else np.zeros(dark_shape, np.float32)
-        with pytest.raises(ValueError, match=r"image|dark|scale"):
+        with pytest.raises(ValueError, match=message):
             letter_over(
                 np.zeros(image_shape, np.float32), marks, gran_px=GRAN_PX, scale=scale, dark=dark
             )

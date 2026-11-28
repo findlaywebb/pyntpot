@@ -15,8 +15,7 @@ card. The line is stroked through the same hand, nib and ink engine as the map's
 names, on a plate the size of the text block, stroked at no less than two render pixels
 per display pixel (`plate_scale`), shrunk with Lanczos in memory (no file is written or
 read back, so a lossy style letters it as losslessly as any other), and pasted with its
-alpha. A line wider than
-`ATTRIBUTION_WIDE_FRACTION` of the card is broken into two right-aligned lines at the
+alpha. A line wider than `ATTRIBUTION_WIDE_FRACTION` of the card is broken into two right-aligned lines at the
 " · " that joins the credits (the dot is the break); it is never shrunk under the
 floor. It does not choose the credits (the basemap carries them), it does not break a
 line that has no separator, and it draws nothing, logging why, when there is no hand

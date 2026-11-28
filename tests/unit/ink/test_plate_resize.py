@@ -42,7 +42,8 @@ class TestRgbaImage:
         alpha[:4] = 0.0
         path = tmp_path / "plate.webp"
         save_rgba(rgb, alpha, path)
-        got = np.asarray(Image.open(path).convert("RGBA"))
+        with Image.open(path) as image:
+            got = np.asarray(image.convert("RGBA"))
         want = np.asarray(rgba_image(rgb, alpha))
         seen = want[..., 3] > 0
         assert np.array_equal(got[seen], want[seen])
@@ -78,9 +79,7 @@ class TestShrunkRgba:
         rng = np.random.default_rng(2)
         rgb = rng.random((8, 8, 3), dtype=np.float32)
         alpha = rng.random((8, 8), dtype=np.float32)
-        want = Image.fromarray(np.asarray(rgba_image(rgb, alpha)), "RGBA").resize(
-            (4, 4), Image.Resampling.LANCZOS
-        )
+        want = rgba_image(rgb, alpha).resize((4, 4), Image.Resampling.LANCZOS)
         assert np.array_equal(np.asarray(shrunk_rgba(rgb, alpha, (4, 4))), np.asarray(want))
 
 

@@ -3,8 +3,9 @@
 Key types: `NibSurface`, what the nib writes on (the render canvas, the
 display-to-render `scale`, the darkness under the plate and the paper's
 granulation cell); `nib_rgba`, which strokes marks onto it and returns the plate as
-arrays; `nib_plate`, which writes those arrays as a file; `nib_brushes`, the brush per role and type size; `mark_width_px`, the width a
-mark of one role and type size is drawn at, in display pixels.
+arrays; `nib_plate`, which writes those arrays as a file; `nib_brushes`, the brush per role
+and type size; `mark_width_px`, the width a mark of one role and type size is drawn at, in
+display pixels.
 
 The plate is composited normally rather than multiplied, which is the whole
 reason it is its own plate: the backing wash is the paper's own colour and
@@ -223,8 +224,8 @@ def nib_rgba(
 
     `nib_plate` writes these arrays as a file. With `plate_lossless` on (the default) the
     file holds exactly these arrays at 8 bits, in alpha everywhere and in colour wherever
-    alpha is above 0. With it off the colour is written lossy, and that case is not
-    claimed.
+    alpha is above 0. With it off the colour is written lossy, so the file's colour
+    may differ from these arrays.
 
     Args:
         marks: What to draw. Each carries `pts` in display pixels, a `role`
@@ -234,8 +235,8 @@ def nib_rgba(
         groups: The style groups the nib reads.
 
     Returns:
-        `(rgb, alpha)`, the colour `(h, w, 3)` and the coverage `(h, w)`, both float and
-        in 0 to 1 at the surface's size, or None when there was nothing to draw.
+        `(rgb, alpha)`, the colour `(h, w, 3)` and the coverage `(h, w)`, both float (float32
+        for a float32 darkness) and in 0 to 1 at the surface's size, or None when there was nothing to draw.
     """
     if not marks:
         return None

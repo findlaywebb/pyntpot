@@ -11,8 +11,8 @@ over.
 
 It does not fetch, project, paint or hash anything: the fetch builds a
 basemap, the painter reads one. It carries the cache key it was built under and
-computes none: the cache owns how keys are made. Geometry is carried as point lists in card metres, never as
-path strings.
+computes none: the cache owns how keys are made. Geometry is carried as point lists in
+card metres, never as path strings.
 
 Invariants: every value here is immutable and compares by value; every point
 is in the card metres of the basemap's own `card` and `projection`; `track`

@@ -1,10 +1,12 @@
-"""The attribution writes no file: it strokes in memory, and no letters module opens a temporary directory.
+"""The attribution writes and reads no plate file, and no letters module imports `tempfile`.
 
-The check walks the AST of `maps/attribution.py` for a call of `nib_plate` or `Image.open` and
-an import of `tempfile`, and of every module under `letters/` for an import of `tempfile`.
+The check walks the AST of `maps/attribution.py` for a call of `nib_plate` or `Image.open`
+and an import of `tempfile`, and of every module under `letters/` for an import of `tempfile`.
 """
 
 import ast
+
+import pytest
 
 from support import REPO_ROOT
 
@@ -35,7 +37,23 @@ def _calls(tree: ast.AST) -> set[str]:
             found.add(func.attr)
             if isinstance(func.value, ast.Name):
                 found.add(f"{func.value.id}.{func.attr}")
+            elif (
+                func.attr == "open"
+                and isinstance(func.value, ast.Attribute)
+                and func.value.attr == "Image"
+            ):
+                found.add("Image.open")
     return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["Image.open(p)", "PIL.Image.open(p)", "nib_plate(a)"],
+    ids=["short", "fully dotted", "bare name"],
+)
+def test_the_call_finder_sees_each_spelling(source: str) -> None:
+    """`_calls` finds `Image.open` and `nib_plate` however the call is spelt."""
+    assert _calls(ast.parse(source)) & {"nib_plate", "Image.open"}
 
 
 def test_the_attribution_writes_and_reads_no_plate_file() -> None:

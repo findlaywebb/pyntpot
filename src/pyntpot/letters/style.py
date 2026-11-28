@@ -140,7 +140,7 @@ class NibStyle:
 class NibGroups:
     """The style groups the nib reads, passed as one value.
 
-    One frozen value, so `nib_plate` takes one argument. `NibGroups()` is the default
+    One frozen value, so the nib's calls take one argument. `NibGroups()` is the default
     look throughout; one group is changed with `NibGroups(nib=...)` or
     `dataclasses.replace`.
 

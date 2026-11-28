@@ -1,8 +1,9 @@
 """The 8-bit plate and its resizes: one place for the conversions a plate goes through.
 
 Key functions: `rgba_image`, the 8-bit RGBA image a plate is stored as; `shrunk_rgba`, that
-plate brought down to a smaller size with Lanczos, premultiplied; `grown_bilinear`, a float
-field brought up to a larger size.
+plate resampled to a size with Lanczos through premultiplied `RGBa` and returned as
+straight RGBA (the size may equal the plate's own); `grown_bilinear`, a float field
+brought up to a larger size.
 
 It does not write a file (that is `io.save_rgba`), compose a plate, or decide the size.
 
@@ -33,12 +34,11 @@ def rgba_image(rgb: np.ndarray, alpha: np.ndarray) -> Image.Image:
 
 
 def shrunk_rgba(rgb: np.ndarray, alpha: np.ndarray, size: tuple[int, int]) -> Image.Image:
-    """A plate brought to `size` with Lanczos, premultiplied.
+    """A plate resampled to `size` with Lanczos through premultiplied `RGBa`, returned as RGBA.
 
-    The premultiply is explicit, and so is the conversion back. Pillow skips its own
-    premultiply when the size does not change, and the attribution strokes at the card's own
-    size whenever the card is supersampled 2x or more, so relying on it would move those
-    pixels. At any changed size this is exactly the operation Pillow runs inside an RGBA
+    The premultiply is explicit, and so is the conversion back. `size` may equal the plate's
+    own: a caller may shrink to the plate's own size (a plate factor of 1), where Pillow
+    would skip its premultiply, so relying on it would move those pixels. At any changed size this is exactly the operation Pillow runs inside an RGBA
     resize. A transparent pixel's colour never reaches the result. The 8-bit step is kept on
     purpose: it is what a plate written lossless and reopened carries.
 

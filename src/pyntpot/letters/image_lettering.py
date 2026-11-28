@@ -22,7 +22,8 @@ from pyntpot.letters.nib import NibSurface, nib_rgba
 from pyntpot.letters.setting import Mark
 from pyntpot.letters.style import NibGroups
 
-_RGB = 3  # an image is (h, w, 3): its ndim, and its channels
+_IMAGE_NDIM = 3  # an image is (h, w, 3)
+_CHANNELS = 3
 
 
 def letter_over(
@@ -55,14 +56,15 @@ def letter_over(
             the nib's backing wash reads it, grown bilinearly to the plate; None is bare paper.
 
     Returns:
-        A new `(h, w, 3)` float32 array: the image with the lettering laid on, or a copy of
-        the image when the marks drew nothing.
+        A new `(h, w, 3)` array of the image's dtype promoted with float32 (float32 for a
+        float32 image, as `paper_plate` returns): the image with the lettering laid on, or a
+        copy of the image when the marks drew nothing.
 
     Raises:
-        ValueError: When `image` is not `(h, w, 3)`, `scale` is below 1, or `dark` is not
+        ValueError: When `image` is not `(h, w, 3)` or is empty, `scale` is below 1, or `dark` is not
             the image's `(h, w)`.
     """
-    if image.ndim != _RGB or image.shape[2] != _RGB:
+    if image.ndim != _IMAGE_NDIM or image.shape[2] != _CHANNELS or min(image.shape[:2]) < 1:
         raise ValueError(f"image must be (h, w, 3), got shape {image.shape}")
     if scale < 1:
         raise ValueError(f"scale must be at least 1, got {scale}")
