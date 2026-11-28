@@ -42,7 +42,7 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 - [x] `nib_rgba`, `nib_plate` over it; `letter_over` in `letters/image_lettering.py`;
       `NibGroups` `default_factory` fields.
 - [x] Exports, `letters` docstring, `docs/reference/letters.md`, `test_public_api.py`.
-- [ ] Slice gate, coverage gate, strict docs build green.
+- [x] Slice gate, coverage gate, strict docs build green.
 
 ## S4a: The attribution in memory
 
