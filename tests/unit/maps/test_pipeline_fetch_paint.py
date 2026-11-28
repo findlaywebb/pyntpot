@@ -138,6 +138,13 @@ class TestFetch:
         """The basemap's credits are the feature and the elevation provider's, in that order."""
         assert fetched.basemap.credits == (OSM_CREDIT, SRTM_CREDIT)
 
+    def test_the_basemap_carries_the_key_the_cache_made(
+        self, fetched: Fetched, track: Track
+    ) -> None:
+        """The fetched basemap's key is the fixture's pinned key and the one the cache computes."""
+        cache_key = fetched.cache.key(track, FixtureFeatures(), FixtureElevation())
+        assert fetched.basemap.key == KEY == cache_key
+
     def test_the_basemap_carries_the_track_times(self, fetched: Fetched, track: Track) -> None:
         """The basemap's times are the track's, absent for the untimed fixture track."""
         assert fetched.basemap.track_time is None

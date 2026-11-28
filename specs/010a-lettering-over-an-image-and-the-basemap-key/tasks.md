@@ -55,17 +55,17 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S4b: The basemap's key
 
-- [ ] Red: `fetch(...).key == KEY == cache.key(...)`; `("key", "0" * 16)` in
+- [x] Red: `fetch(...).key == KEY == cache.key(...)`; `("key", "0" * 16)` in
       `OUTSIDE_THE_HASH`; a `Basemap` without `key` raises `TypeError`
       (`ty: ignore[missing-argument]`).
-- [ ] `Basemap.key` (required, keyword-only, last, documented); `build_basemap` sets it;
+- [x] `Basemap.key` (required, keyword-only, last, documented); `build_basemap` sets it;
       module invariant rewritten; CLI and `tests/support/golden.py` read `basemap.key`;
       the three test builders pass `key=KEY`.
-- [ ] Slice gate and coverage gate green.
+- [x] Slice gate and coverage gate green.
 
 ## Merge gate
 
-- [ ] S4b merged; slice gate and coverage gate green on the merged tree.
+- [x] S4b merged; slice gate and coverage gate green on the merged tree.
 
 ## S5: Records
 

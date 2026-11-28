@@ -328,4 +328,5 @@ def build_basemap(
             c.detail for c in rank_landmarks(base.get("landmark_candidates", []), proj)
         ),
         sources=tuple(base.get("sources", [])),
+        key=inputs.key,
     )

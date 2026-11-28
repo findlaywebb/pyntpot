@@ -126,6 +126,7 @@ def synthetic_basemap() -> Basemap:
         span_m=200,
         ribbon_fitted_m=500,
         track=((10.1234, 20.4321), (30.2341, 40.3412)),
+        key=KEY,
     )
 
 
@@ -153,7 +154,23 @@ OUTSIDE_THE_HASH: tuple[tuple[str, object], ...] = (
     ("credits", (Credit(text="OpenStreetMap contributors", url="https://osm.org", short="OSM"),)),
     ("track", ((11.0, 21.0), (31.0, 41.0), (51.0, 61.0))),
     ("track_time", (0.0, 5.0)),
+    ("key", "0" * 16),
 )
+
+
+def test_a_basemap_without_a_key_is_refused() -> None:
+    """`key` is required: a basemap built without it raises `TypeError`."""
+    base = synthetic_basemap()
+    with pytest.raises(TypeError, match="key"):
+        Basemap(  # ty: ignore[missing-argument]
+            projection=base.projection,
+            card=base.card,
+            layers=base.layers,
+            bounds=base.bounds,
+            span_m=base.span_m,
+            ribbon_fitted_m=base.ribbon_fitted_m,
+            track=base.track,
+        )
 
 
 class TestCanonical:

@@ -12,6 +12,7 @@ from pyntpot.maps.projection import track_projection
 from pyntpot.maps.style import Style
 
 from support.flags_off import flags_off
+from support.paths import KEY
 
 #: The `Style` groups the painter and the lettering read, which `flags_off_style` builds.
 PAINT_GROUPS: tuple[str, ...] = (
@@ -97,6 +98,7 @@ def tiny_basemap(style: Style | None = None, **over: object) -> Basemap:
         span_m=geometry["span_m"],
         ribbon_fitted_m=geometry["ribbon_fitted_m"],
         track=tuple(route),
+        key=KEY,
     )
     return with_fields(basemap, **over)
 
