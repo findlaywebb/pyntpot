@@ -52,7 +52,7 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-setting"></span>setting | One request to the hand: a text at a size, set along a line or flat beside an anchor, with its slant, tracking, ink and backing-wash flag. The outcome of placement, not an input to it. | `pyntpot.letters.Setting` |
 | <span id="term-mark"></span>mark | One stroke the hand or a caller's furniture (the maps side's, for one) produces for the nib to run along, in display pixels, with its role, ink, size and pen tilt. | `pyntpot.letters.Mark` |
 | <span id="term-backing-wash"></span>backing wash | A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's `wash` flag asks for it. | `pyntpot.letters.Setting` |
-| <span id="term-nib-plate"></span>nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`. | `pyntpot.letters.nib_plate`, `pyntpot.letters.NibSurface` |
+| <span id="term-nib-plate"></span>nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` |
 | <span id="term-leader"></span>leader | The thin line from a name set beside its anchor to that anchor, ending at its pin. |  |
 
 ## Maps
@@ -68,7 +68,7 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-plate"></span>plate | One painted raster layer: paper, wash, pen, labels; the painter writes each to disk. |  |
 | <span id="term-plates"></span>plates | The set of plates plus its manifest, `plates.json`, for one render. | `pyntpot.maps.Plates` |
 | <span id="term-manifest"></span>manifest | The plates' sidecar record (`plates.json`): the base hash, the files written and the measurements later stages read. | `pyntpot.maps.Manifest` |
-| <span id="term-basemap"></span>basemap | The fetched and projected layers for a bounding box. | `pyntpot.maps.Basemap`, `pyntpot.maps.fetch` |
+| <span id="term-basemap"></span>basemap | The fetched and projected layers for a bounding box; it carries the cache key it was built under. | `pyntpot.maps.Basemap`, `pyntpot.maps.fetch` |
 | <span id="term-ribbon"></span>ribbon | The trimmed extent of the painted ground round the track: the washes stop at its edge and the paper shows beyond it; its radius grows with the root of the track's box. | `pyntpot.maps.Style`, `pyntpot.maps.RibbonStyle` |
 | <span id="term-cover-class"></span>cover class | The kind of a land cover area, such as wood, meadow or water, by which the style picks its pigment and wash. | `pyntpot.maps.Style`, `pyntpot.maps.CoverStyle` |
 | <span id="term-cover-patch"></span>cover patch | One four-connected piece of a single cover class on the painter's label raster; a theme's `min_patch_px` folds the small ones into their largest neighbour. | `pyntpot.maps.painter.patches.patches` |

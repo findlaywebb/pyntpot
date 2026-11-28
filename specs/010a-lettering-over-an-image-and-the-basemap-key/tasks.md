@@ -69,12 +69,12 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S5: Records
 
-- [ ] Glossary "nib plate" and "basemap" rows; regenerated.
-- [ ] The #165 and #167 notes deleted; the mentions in `docs-how-to-write-a-provider.md`
+- [x] Glossary "nib plate" and "basemap" rows; regenerated.
+- [x] The #165 and #167 notes deleted; the mentions in `docs-how-to-write-a-provider.md`
       and `docs-tutorial-opening-programs.md` name the issues and ADR 0073; their sweep,
       with the grid `gran_px` halving sentence, added to `docs-examples-review.md` under
       010b; the `git grep` gate empty.
-- [ ] Slice gate, strict docs build, dash check.
+- [x] Slice gate, strict docs build, dash check.
 
 ## S6: The pixel proof
 

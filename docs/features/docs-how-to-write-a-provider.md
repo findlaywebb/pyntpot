@@ -21,4 +21,4 @@ fixture tests. The guide says what `id` must keep stable and what each method re
 and links the protocols' reference entries.
 
 **Related.** `docs-missing-how-tos.md` (#173); `maps-typed-features-payload.md`, which would
-change what a `Features` returns; `maps-fetch-hands-back-the-plates-dir.md` (#74).
+change what a `Features` returns; #167 (decided by ADR 0073).

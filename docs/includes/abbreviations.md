@@ -110,11 +110,11 @@
 
 *[Backing wash]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's wash flag asks for it.
 
-*[nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp.
+*[nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
-*[nib plates]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp.
+*[nib plates]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
-*[Nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp.
+*[Nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
 *[leader]: The thin line from a name set beside its anchor to that anchor, ending at its pin.
 
@@ -124,9 +124,9 @@
 
 *[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it.
 
-*[basemap]: The fetched and projected layers for a bounding box.
+*[basemap]: The fetched and projected layers for a bounding box; it carries the cache key it was built under.
 
-*[basemaps]: The fetched and projected layers for a bounding box.
+*[basemaps]: The fetched and projected layers for a bounding box; it carries the cache key it was built under.
 
 *[ribbon]: The trimmed extent of the painted ground round the track: the washes stop at its edge and the paper shows beyond it; its radius grows with the root of the track's box.
 

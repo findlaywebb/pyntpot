@@ -32,5 +32,14 @@ sweep belongs here:
 - the 42 `Canvas(0, 0, w, h, w, h)` in 25 example files, and the watercolour tutorial's 12,
   move onto `Canvas.pixels`;
 - the 35 `display_px` arguments are dropped where they equal the canvas width;
-- the `letter_over` and `basemap.key` sweeps of 010a add their own lines here;
+- the nine nib round trips and `labelled_grid.letter_over` move onto `pyntpot.letters.letter_over`
+  (#165, decided by ADR 0073), and `NIB_SCALE` goes from the 12 scripts that define it;
+- the 9 `cache.plates_dir(cache.key(...))` lines in 7 scripts and the three docs pages
+  (`docs/tutorials/first-map.md`, `docs/how-to/change-the-route-ink.md`,
+  `docs/how-to/self-host-providers.md`) move onto `basemap.key` (#167, decided by ADR 0073);
+- the tutorial and `paint-your-own-shapes.md` teach `letter_over`, and
+  `tests/examples/test_letters_examples.py`'s plate-file pin is retired with the plate files;
+- the grid scripts' `gran_px` (`labelled_grid.LABELS.gran_px`, 12.0) is in plate pixels and
+  halves on the sweep, because `letter_over` takes the image's grain; `(g / 2) * 2 == g`
+  exactly, so no pixel moves;
 - tidy ruff's reflow of `_sky` in `examples/derwentwater.py` (`rgb(\n PIGMENTS["sand"]\n)`).
