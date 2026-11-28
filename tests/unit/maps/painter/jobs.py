@@ -11,6 +11,8 @@ from pyntpot.maps.painter.job import PaintJob
 from pyntpot.maps.projection import track_projection
 from pyntpot.maps.style import Style
 
+from support.paths import KEY
+
 #: The card: 320 by 240 metres painted at 160 by 120 pixels, two metres a pixel.
 CARD = Card(
     box=(0.0, 0.0, 320.0, 240.0), display=(80, 60), render=(160, 120), mpp=2.0, mpp_display=4.0
@@ -64,5 +66,6 @@ def tiny_job(out_dir: Path, style: Style | None = None, **layers: Any) -> PaintJ
         span_m=320,
         ribbon_fitted_m=120,
         track=held["route"],
+        key=KEY,
     )
     return PaintJob.begin(basemap, style or Style.default(), out_dir)

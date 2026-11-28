@@ -2,9 +2,10 @@
 
 Key types: `NibSurface`, what the nib writes on (the render canvas, the
 display-to-render `scale`, the darkness under the plate and the paper's
-granulation cell); `nib_plate`, which strokes marks onto it and writes the file;
-`nib_brushes`, the brush per role and type size; `mark_width_px`, the width a
-mark of one role and type size is drawn at, in display pixels.
+granulation cell); `nib_rgba`, which strokes marks onto it and returns the plate as
+arrays; `nib_plate`, which writes those arrays as a file; `nib_brushes`, the brush per role
+and type size; `mark_width_px`, the width a mark of one role and type size is drawn at, in
+display pixels.
 
 The plate is composited normally rather than multiplied, which is the whole
 reason it is its own plate: the backing wash is the paper's own colour and
@@ -15,7 +16,7 @@ a fixed angle draws its full width across itself and almost nothing along
 itself, so a glyph's width follows the angle between the stroke and the nib
 (`letters.pen_profile`).
 
-`nib_plate` builds its own `Sheet` from the paper group and the surface, in one
+`nib_rgba` builds its own `Sheet` from the paper group and the surface, in one
 place. It does not decide what is written, where, or in which ink a class of
 feature takes (the marks arrive with their ink), and it builds no dark grid:
 the caller hands the grid as an array.
@@ -23,7 +24,8 @@ the caller hands the grid as an array.
 Invariants: the same marks, surface and groups write the same pixels; each mark's
 bristles are drawn from a generator keyed by the label seed and the mark's own points
 (`ink.pad.InkPad.lay`), so a mark that changes moves no other mark; a mark of fewer than
-two points is skipped; with nothing to draw no file is written.
+two points is skipped; with nothing to draw `nib_rgba` returns `None` and no file is
+written.
 """
 
 import math
@@ -37,11 +39,11 @@ import numpy as np
 from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.io import save_rgba
-from pyntpot.ink.noise import F32, blur, chamfer_distance
+from pyntpot.ink.noise import F32
 from pyntpot.ink.pad import InkPad
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.style import PaperStyle
-from pyntpot.ink.washing import WashOptions, wash
+from pyntpot.letters.backing_wash import backing_wash
 from pyntpot.letters.pen_profile import pen_profile
 from pyntpot.letters.setting import Mark
 from pyntpot.letters.style import FaceStyle, NibGroups, NibStyle
@@ -63,24 +65,6 @@ _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 #: The fewest points a stroke can be run along: it needs two ends.
 _STROKE_ENDS = 2
-
-#: The ink density above which a pixel counts as covered by the nib.
-_COVERED = 0.12
-
-#: How far from the ink the backing wash's grain is laid, in its reaches. The feather
-#: blurs the reach by a third of itself, so it is nothing well inside two and a half.
-_GRAIN_REACH = 2.5
-
-#: Under this the feather is nothing: the blur's tail would otherwise leave a lift of
-#: one level in the alpha far out on the paper. It is in the units of the lift before
-#: `_LIFT_GAIN`; the feather cuts at it times the gain, so the gain raises the peak
-#: without carrying the tail further out.
-_FEATHER_FLOOR = 0.02
-
-#: The lift's peak over `label_wash_alpha`. The squared fall-off holds less of the wash
-#: at the letters than the old plateau did, so without it a name reads fainter than it
-#: did under the box; this brings the peak back to the box's, with no plateau or rim.
-_LIFT_GAIN = 1.57
 
 
 @dataclass(frozen=True, eq=False)
@@ -189,56 +173,6 @@ def _sheet(surface: NibSurface, paper: PaperStyle) -> Sheet:
     )
 
 
-def _backing_wash(
-    cover: np.ndarray,
-    surface: NibSurface,
-    sheet: Sheet,
-    groups: NibGroups,
-) -> tuple[np.ndarray, np.ndarray]:
-    """A faint lift of paper under a word block, through the wash machinery.
-
-    Not a halo: a halo is an outline offset from the glyphs and it reads as a
-    sticker cut round the letters. This is one soft blob a word, granulated on
-    the paper's own pits, strongest at the letters and fading to nothing a reach
-    (`label_wash_spread` of the type size) or so out, with no flat body and no
-    rim: either reads as a pale box on dark paint. It is absent where the ground
-    is already pale enough to read on, so it says "the paint was lifted before
-    this was written" rather than sitting under every name on the plate.
-
-    Args:
-        cover: The ink density of the marks that asked for the wash.
-        surface: What the nib writes on; its darkness gates the wash.
-        sheet: The paper.
-        groups: The style groups the nib reads.
-
-    Returns:
-        The wash's colour and its alpha, ready to composite under the ink.
-    """
-    nib, paper = groups.nib, groups.paper
-    reach = max(nib.label_wash_spread * nib.label_size_px * surface.scale, 2.0)
-    near = chamfer_distance(cover > _COVERED)
-    # Squared, so the lift is strongest at the letters and falls away from them with
-    # no flat body between: a plateau round a word block is what read as a pale box.
-    soft = blur(np.clip(1.0 - near / reach, 0.0, 1.0) ** 2, reach * 0.35)
-    cut = _FEATHER_FLOOR * _LIFT_GAIN
-    feather = np.clip((soft - cut) / (1.0 - cut), 0.0, 1.0)
-    # The wash gives the lift its grain, laid over a field reaching past every pixel
-    # the feather touches, so its own thresholded, pooled edge falls where the feather
-    # is already nothing; the lift's edge is the feather's, fading out from the ink.
-    dens = wash(
-        (near < reach * _GRAIN_REACH).astype(F32),
-        sheet,
-        body=0.85,
-        pool=0.0,
-        options=WashOptions(gran=0.3, gran_gamma=paper.gran_gamma if paper.paper_fibre else 0.0),
-    )
-    dens = dens * feather
-    floor = nib.label_wash_dark_floor
-    gate = np.clip((surface.dark - floor) / max(1.0 - floor, 1e-3), 0.0, 1.0)
-    alpha = np.clip(dens * gate * nib.label_wash_alpha * _LIFT_GAIN, 0.0, 1.0)
-    return np.broadcast_to(rgb(paper.paper_hex), (*cover.shape, 3)).copy(), alpha
-
-
 Item = tuple[Brush, np.ndarray, np.ndarray | None, bool]
 
 
@@ -281,12 +215,17 @@ def _ink_colour(key: str, nib: NibStyle) -> str:
     return named.get(key, key)
 
 
-def nib_plate(
-    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path
-) -> Path | None:
-    """Write the marks as one RGBA plate.
+def nib_rgba(
+    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Stroke the marks onto one plate and return it as arrays.
 
     Source: `nib` in docs/explanation/references.md.
+
+    `nib_plate` writes these arrays as a file. With `plate_lossless` on (the default) the
+    file holds exactly these arrays at 8 bits, in alpha everywhere and in colour wherever
+    alpha is above 0. With it off the colour is written lossy, so the file's colour
+    may differ from these arrays.
 
     Args:
         marks: What to draw. Each carries `pts` in display pixels, a `role`
@@ -294,10 +233,10 @@ def nib_plate(
             belongs to and the `pen` angle it was written with.
         surface: What the nib writes on.
         groups: The style groups the nib reads.
-        path: Where to write.
 
     Returns:
-        The file written, or None when there was nothing to draw.
+        `(rgb, alpha)`, the colour `(h, w, 3)` and the coverage `(h, w)`, both float (float32
+        for a float32 darkness) and in 0 to 1 at the surface's size, or None when there was nothing to draw.
     """
     if not marks:
         return None
@@ -307,7 +246,7 @@ def nib_plate(
     if not found:
         return None
 
-    nib, paper, pad_style = groups.nib, groups.paper, groups.brush
+    nib, pad_style = groups.nib, groups.brush
     seed = groups.hand.label_seed
     layers: list[tuple[np.ndarray, np.ndarray]] = []
     cover = np.zeros((rh, rw), F32)
@@ -345,13 +284,40 @@ def nib_plate(
     out_rgb = np.zeros((rh, rw, 3), F32)
     out_a = np.zeros((rh, rw), F32)
     if nib.label_wash:
-        layers.insert(0, _backing_wash(cover, surface, sheet, groups))
+        layers.insert(0, backing_wash(cover, surface, sheet, groups))
     for src_rgb, src_a in layers:
         a = np.clip(src_a, 0.0, 1.0)[..., None]
         keep = out_a[..., None] * (1.0 - a)
         total = np.maximum(a + keep, 1e-6)
         out_rgb = (src_rgb * a + out_rgb * keep) / total
         out_a = np.clip(a[..., 0] + out_a * (1.0 - a[..., 0]), 0.0, 1.0)
+    return out_rgb, out_a
 
-    save_rgba(out_rgb, out_a, path, paper.paper_quality, lossless=paper.plate_lossless)
+
+def nib_plate(
+    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path
+) -> Path | None:
+    """Write the marks as one RGBA plate.
+
+    Source: `nib` in docs/explanation/references.md.
+
+    The plate is `nib_rgba`'s arrays written to a file; a caller that wants the arrays,
+    not the file, calls that.
+
+    Args:
+        marks: What to draw. Each carries `pts` in display pixels, a `role`
+            naming its weight, an `ink` naming its colour, the type `size` it
+            belongs to and the `pen` angle it was written with.
+        surface: What the nib writes on.
+        groups: The style groups the nib reads.
+        path: Where to write.
+
+    Returns:
+        The file written, or None when there was nothing to draw.
+    """
+    drawn = nib_rgba(marks, surface, groups)
+    if drawn is None:
+        return None
+    paper = groups.paper
+    save_rgba(*drawn, path, paper.paper_quality, lossless=paper.plate_lossless)
     return path

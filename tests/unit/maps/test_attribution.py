@@ -148,6 +148,18 @@ class TestReadable:
         draw_attribution(b, PINNED_TEXT, Style.default(), 2.0)
         assert a.tobytes() == b.tobytes()
 
+    def test_a_lossy_style_writes_the_same_pixels_as_the_default(self) -> None:
+        """A style with `plate_lossless` off draws the bytes the default does: the plate stays in memory."""
+        style = Style.default()
+        lossy = style.model_copy(
+            update={"paper": dataclasses.replace(style.paper, plate_lossless=False)}
+        )
+        a = Image.new("RGB", (1440, 600), "white")
+        b = a.copy()
+        draw_attribution(a, PINNED_TEXT, style, 2.0)
+        draw_attribution(b, PINNED_TEXT, lossy, 2.0)
+        assert a.tobytes() == b.tobytes()
+
 
 @pytest.mark.golden
 @pytest.mark.xdist_group("test_attribution")

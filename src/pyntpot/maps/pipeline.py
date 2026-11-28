@@ -82,7 +82,8 @@ def fetch(
             `lng`; one without both coordinates, or off the card, is dropped.
 
     Returns:
-        The basemap, carrying the track's times and both providers' credits.
+        The basemap, carrying the track's times, both providers' credits and the
+        cache key it was built under.
 
     Raises:
         FetchError: When a provider cannot answer, a budget refusal included,

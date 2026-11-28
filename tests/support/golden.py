@@ -65,8 +65,7 @@ def paint_fixture(work: Path) -> tuple[dict[str, Path], list[str]]:
     features, elevation = FixtureFeatures(), FixtureElevation()
 
     basemap = fetch(track, cache, features, elevation, style)
-    out_dir = cache.plates_dir(cache.key(track, features, elevation))
-    plates = paint(basemap, style, out_dir)
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
     _require_fresh([plates.directory / name for name in PLATES[:3]], copied_ns)
 
     lettering = letter(plates, basemap, None, style)

@@ -35,8 +35,8 @@ copies without premultiplying, which is why the shared shrink premultiplies expl
 **The basemap's key (#167).** `fetch` gets the cache key from `cache.ensure` and drops it,
 so every caller rebuilds it, passing the providers a second time:
 `paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))`. Measured:
-8 sites in 6 example scripts (`route_map`, `place_card`, `map_styles`, `relief_grid`,
-`how_to_route_ink` twice, `how_to_line_effects` twice), 3 docs pages, the command line and
+9 sites in 7 example scripts (`route_map`, `place_card`, `map_styles`, `relief_grid`,
+`theme_preview`, `how_to_route_ink` twice, `how_to_line_effects` twice), 3 docs pages, the command line and
 `tests/support/golden.py`. `candidate_export(track, cache, key)` and
 `vector_layers(track, cache, key, style)` take the same key.
 
@@ -92,7 +92,7 @@ so every caller rebuilds it, passing the providers a second time:
 
 ### Pixels do not move
 
-- [ ] The output hashes of all 91 registered docs image entries
+- [ ] The output hashes of all 96 registered docs image entries
       (`tests/golden/output_hashes.py check`, recorded on this branch's base, which is 010
       merged) are unchanged, the map cards with their attribution among them.
 - [ ] The golden suite passes with no regeneration; nothing under `docs/images/`,
@@ -108,7 +108,7 @@ so every caller rebuilds it, passing the providers a second time:
       carries its cache key; the glossary is regenerated.
 - [ ] `docs/features/letters-lettering-over-an-image.md` and
       `docs/features/maps-fetch-hands-back-the-plates-dir.md` are deleted and their links
-      repointed; the sweep of their copies (the nine round trips, the 8 key lines and the
+      repointed; the sweep of their copies (the nine round trips, the 9 key lines and the
       docs pages) is added to `docs/features/docs-examples-review.md` (#63) under 010b.
       The PR body says `Closes #165` and `Closes #167`.
 - [ ] Mutation testing has run on the changed `ink` and `letters` functions (`plan.md`,
@@ -138,7 +138,7 @@ fix(maps): the attribution is lettered in memory, so a style with lossy plates n
 ## Out of scope
 
 - **The sweep (010b, scoping group E-b):** the nine nib round trips and
-  `labelled_grid.letter_over` onto `pyntpot.letters.letter_over`; the 8 key lines in 6
+  `labelled_grid.letter_over` onto `pyntpot.letters.letter_over`; the 9 key lines in 7
   example scripts and the docs pages `docs/tutorials/first-map.md`,
   `docs/how-to/change-the-route-ink.md`, `docs/how-to/self-host-providers.md` and
   `docs/how-to/work-offline-and-reuse-the-cache.md` onto `basemap.key`; the tutorial

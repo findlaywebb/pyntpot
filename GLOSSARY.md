@@ -58,7 +58,7 @@ every page are generated from this file: after an edit, run
 | setting | One request to the hand: a text at a size, set along a line or flat beside an anchor, with its slant, tracking, ink and backing-wash flag. The outcome of placement, not an input to it. | `pyntpot.letters.Setting` | no |
 | mark | One stroke the hand or a caller's furniture (the maps side's, for one) produces for the nib to run along, in display pixels, with its role, ink, size and pen tilt. | `pyntpot.letters.Mark` | no |
 | backing wash | A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's `wash` flag asks for it. | `pyntpot.letters.Setting` | backing wash, backing washes, Backing wash |
-| nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`. | `pyntpot.letters.nib_plate`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
+| nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
 | leader | The thin line from a name set beside its anchor to that anchor, ending at its pin. | | leader, leaders |
 
 ### Maps
@@ -74,7 +74,7 @@ every page are generated from this file: after an edit, run
 | plate | One painted raster layer: paper, wash, pen, labels; the painter writes each to disk. | | no |
 | plates | The set of plates plus its manifest, `plates.json`, for one render. | `pyntpot.maps.Plates` | no |
 | manifest | The plates' sidecar record (`plates.json`): the base hash, the files written and the measurements later stages read. | `pyntpot.maps.Manifest` | no |
-| basemap | The fetched and projected layers for a bounding box. | `pyntpot.maps.Basemap`, `pyntpot.maps.fetch` | basemap, basemaps |
+| basemap | The fetched and projected layers for a bounding box; it carries the cache key it was built under. | `pyntpot.maps.Basemap`, `pyntpot.maps.fetch` | basemap, basemaps |
 | ribbon | The trimmed extent of the painted ground round the track: the washes stop at its edge and the paper shows beyond it; its radius grows with the root of the track's box. | `pyntpot.maps.Style`, `pyntpot.maps.RibbonStyle` | ribbon |
 | cover class | The kind of a land cover area, such as wood, meadow or water, by which the style picks its pigment and wash. | `pyntpot.maps.Style`, `pyntpot.maps.CoverStyle` | cover class, cover classes |
 | cover patch | One four-connected piece of a single cover class on the painter's label raster; a theme's `min_patch_px` folds the small ones into their largest neighbour. | `pyntpot.maps.painter.patches.patches` | cover patch, cover patches |

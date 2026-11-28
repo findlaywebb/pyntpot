@@ -13,8 +13,9 @@ wide, grows with the card's display width and is never under
 display pixel) so the size and the margin survive the downsizing of a supersampled
 card. The line is stroked through the same hand, nib and ink engine as the map's
 names, on a plate the size of the text block, stroked at no less than two render pixels
-per display pixel (`plate_scale`) and shrunk with Lanczos, and pasted with its alpha. A line wider than
-`ATTRIBUTION_WIDE_FRACTION` of the card is broken into two right-aligned lines at the
+per display pixel (`plate_scale`), shrunk with Lanczos in memory (no file is written or
+read back, so a lossy style letters it as losslessly as any other), and pasted with its
+alpha. A line wider than `ATTRIBUTION_WIDE_FRACTION` of the card is broken into two right-aligned lines at the
 " · " that joins the credits (the dot is the break); it is never shrunk under the
 floor. It does not choose the credits (the basemap carries them), it does not break a
 line that has no separator, and it draws nothing, logging why, when there is no hand
@@ -26,12 +27,11 @@ text and style write the same pixels.
 
 import logging
 import math
-import tempfile
 from collections.abc import Sequence
-from pathlib import Path
 
 from PIL import Image
 
+from pyntpot.ink.plate_resize import shrunk_rgba
 from pyntpot.ink.sheet import Canvas
 from pyntpot.letters import nib
 from pyntpot.letters.hand import Hand
@@ -145,20 +145,18 @@ def draw_attribution(image: Image.Image, text: str, style: Style, scale: float =
         )
     factor = plate_scale(scale)
     big = (block[0] * factor, block[1] * factor)
-    with tempfile.TemporaryDirectory() as work:
-        surface = nib.NibSurface(
-            Canvas(0.0, 0.0, float(big[0]), float(big[1]), big[0], big[1]),
-            float(factor),
-            dark_array(None, big[1], big[0]),
-            _GRAN_PX * scale * factor,
-        )
-        groups = nib.NibGroups(style.nib, style.face, style.hand, style.brush, style.paper)
-        path = nib.nib_plate(marks, surface, groups, Path(work) / "attribution.webp")
-        if path is None:
-            log.info("the attribution drew nothing")
-            return
-        with Image.open(path) as opened:
-            plate = opened.convert("RGBa").resize(block, Image.Resampling.LANCZOS).convert("RGBA")
+    surface = nib.NibSurface(
+        Canvas.pixels(w=big[0], h=big[1]),
+        float(factor),
+        dark_array(None, big[1], big[0]),
+        _GRAN_PX * scale * factor,
+    )
+    groups = nib.NibGroups(style.nib, style.face, style.hand, style.brush, style.paper)
+    stroked = nib.nib_rgba(marks, surface, groups)
+    if stroked is None:
+        log.info("the attribution drew nothing")
+        return
+    plate = shrunk_rgba(*stroked, block)
     margin = ATTRIBUTION_MARGIN_PX * scale
     left = round(image.width - margin - plate.width)
     top = round(image.height - margin - plate.height)

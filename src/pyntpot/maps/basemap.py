@@ -10,9 +10,9 @@ the card frame and the `Layers`, as one fixed text that the base hash is taken
 over.
 
 It does not fetch, project, paint or hash anything: the fetch builds a
-basemap, the painter reads one. It carries no cache key, because the cache
-owns its keys. Geometry is carried as point lists in card metres, never as
-path strings.
+basemap, the painter reads one. It carries the cache key it was built under and
+computes none: the cache owns how keys are made. Geometry is carried as point lists in
+card metres, never as path strings.
 
 Invariants: every value here is immutable and compares by value; every point
 is in the card metres of the basemap's own `card` and `projection`; `track`
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from pyntpot.ink.polyline import Point
@@ -168,6 +168,8 @@ class Basemap:
         candidates: The named things a label may be set on.
         sources: The data sources the layers were built from.
         credits: The attribution owed to those sources.
+        key: The cache key of the payloads it was built from, as `Cache.ensure`
+            returned it; `cache.plates_dir(key)` is where its plates are cached.
     """
 
     projection: Projection
@@ -182,6 +184,7 @@ class Basemap:
     candidates: tuple[Mapping[str, Any], ...] = ()
     sources: tuple[str, ...] = ()
     credits: tuple[Credit, ...] = ()
+    key: str = field(kw_only=True)
 
     def canonical(self) -> str:
         """The card frame and the layers as one fixed text, the input of the base hash.
@@ -190,8 +193,8 @@ class Basemap:
         grid and both scales, and every layer field. Tuples are written as
         lists and every float as a string to three decimals, with negative
         zero written as zero; ints, bools and strings are kept as they are.
-        The track, its times, the places, candidates, sources and credits are
-        not in it.
+        The track, its times, the places, candidates, sources, credits and
+        cache key are not in it.
         """
         card = self.card
         frame = [card.box, card.display, card.render, card.mpp, card.mpp_display]

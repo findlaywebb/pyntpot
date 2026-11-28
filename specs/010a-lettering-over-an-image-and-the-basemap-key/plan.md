@@ -369,7 +369,7 @@ Everything else is serial.
 - **Notes:** delete both; repoint links to ADR 0073. In `docs-examples-review.md`'s
   "The sweep onto the new calls (010b)" section (010 added it) list: the nine nib round
   trips and `labelled_grid.letter_over` onto `letter_over`, with `NIB_SCALE` gone from
-  the 12 scripts; the 8 key lines in 6 scripts and the four docs pages onto
+  the 12 scripts; the 9 key lines in 7 scripts and the three docs pages onto
   `basemap.key`; the tutorial and `paint-your-own-shapes.md` teaching `letter_over`;
   `test_letters_examples.py`'s plate-file pin retired with the plate files. Add one
   sentence: the grid scripts' `gran_px` (`labelled_grid.LABELS.gran_px`, 12.0) is in
@@ -379,7 +379,7 @@ Everything else is serial.
 
 ### S6: The pixel proof (serial)
 
-- `output_hashes.py check` against S0's JSON: all 91 entries unchanged.
+- `output_hashes.py check` against S0's JSON: all 96 entries unchanged.
 - The golden suite with no regeneration; `git status --porcelain docs/images tests/golden`
   empty.
 - A failure is a defect in S1, S3 or S4a: narrow it with `--stem`, fix it in that slice's

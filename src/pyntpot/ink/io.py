@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from pyntpot.ink.plate_resize import rgba_image
+
 
 def to_img(arr: np.ndarray, rng: np.random.Generator) -> Image.Image:
     """An RGB image with a little dither, so a flat wash has no banding."""
@@ -140,12 +142,8 @@ def save_rgba(
     Returns:
         The file's size in bytes.
     """
-    h, w = alpha.shape
-    out = np.empty((h, w, 4), np.uint8)
-    out[..., :3] = np.clip(rgb * 255.0 + 0.5, 0, 255).astype(np.uint8)
-    out[..., 3] = np.clip(alpha * 255.0 + 0.5, 0, 255).astype(np.uint8)
     path.parent.mkdir(parents=True, exist_ok=True)
-    img = Image.fromarray(out, "RGBA")
+    img = rgba_image(rgb, alpha)
     if lossless:
         img.save(path, format="WEBP", lossless=True, method=4)
     else:
