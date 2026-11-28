@@ -78,8 +78,8 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S6: The pixel proof
 
-- [ ] `output_hashes.py check`: 96 entries unchanged (91 before #224 added theme_preview).
-- [ ] Golden suite green, no regeneration; `git status --porcelain docs/images tests/golden` empty.
+- [x] `output_hashes.py check`: 96 entries unchanged (91 before #224 added theme_preview).
+- [x] Golden suite green, no regeneration; `git status --porcelain docs/images tests/golden` empty.
 
 ## S7: Mutation testing
 
