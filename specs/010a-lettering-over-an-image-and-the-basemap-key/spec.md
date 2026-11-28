@@ -92,7 +92,7 @@ so every caller rebuilds it, passing the providers a second time:
 
 ### Pixels do not move
 
-- [ ] The output hashes of all 91 registered docs image entries
+- [ ] The output hashes of all 96 registered docs image entries
       (`tests/golden/output_hashes.py check`, recorded on this branch's base, which is 010
       merged) are unchanged, the map cards with their attribution among them.
 - [ ] The golden suite passes with no regeneration; nothing under `docs/images/`,

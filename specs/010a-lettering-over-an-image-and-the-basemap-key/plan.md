@@ -379,7 +379,7 @@ Everything else is serial.
 
 ### S6: The pixel proof (serial)
 
-- `output_hashes.py check` against S0's JSON: all 91 entries unchanged.
+- `output_hashes.py check` against S0's JSON: all 96 entries unchanged.
 - The golden suite with no regeneration; `git status --porcelain docs/images tests/golden`
   empty.
 - A failure is a defect in S1, S3 or S4a: narrow it with `--stem`, fix it in that slice's

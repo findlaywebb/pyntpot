@@ -18,10 +18,10 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S1: The plate resize in `ink`
 
-- [ ] Red: `rgba_image` rounding at pinned literals; `save_rgba` calls through it;
+- [x] Red: `rgba_image` rounding at pinned literals; `save_rgba` calls through it;
       `shrunk_rgba` size and premultiplied (no red from a transparent half); the same-size
       pin `(200, 100, 50)` at alpha `3 / 255` reads `(170, 85, 85, 3)`; `grown_bilinear`.
-- [ ] `ink/plate_resize.py` with `shrunk_rgba` as `.convert("RGBa").resize(...).convert("RGBA")`;
+- [x] `ink/plate_resize.py` with `shrunk_rgba` as `.convert("RGBa").resize(...).convert("RGBA")`;
       `save_rgba` uses `rgba_image`; slice gate green.
 
 ## S2: Split the backing wash (pure move)
