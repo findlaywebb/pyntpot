@@ -14,7 +14,7 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S0: Baseline hashes
 
-- [ ] On the untouched base: `output_hashes.py record specs/010a-lettering-over-an-image-and-the-basemap-key/output-hashes.json`, committed alone, the base commit named in the message (S7's mutation base); `check` passes.
+- [x] On the untouched base: `output_hashes.py record specs/010a-lettering-over-an-image-and-the-basemap-key/output-hashes.json`, committed alone, the base commit named in the message (S7's mutation base); `check` passes.
 
 ## S1: The plate resize in `ink`
 
@@ -78,7 +78,7 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S6: The pixel proof
 
-- [ ] `output_hashes.py check`: 91 entries unchanged.
+- [ ] `output_hashes.py check`: 96 entries unchanged (91 before #224 added theme_preview).
 - [ ] Golden suite green, no regeneration; `git status --porcelain docs/images tests/golden` empty.
 
 ## S7: Mutation testing
