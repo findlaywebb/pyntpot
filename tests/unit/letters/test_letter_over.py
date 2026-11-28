@@ -129,7 +129,7 @@ class TestBehaviour:
     ) -> None:
         """Each refused argument raises `ValueError`."""
         dark = None if dark_shape is None else np.zeros(dark_shape, np.float32)
-        with pytest.raises(ValueError, match="image|dark|scale"):
+        with pytest.raises(ValueError, match=r"image|dark|scale"):
             letter_over(
                 np.zeros(image_shape, np.float32), marks, gran_px=GRAN_PX, scale=scale, dark=dark
             )

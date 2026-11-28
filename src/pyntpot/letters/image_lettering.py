@@ -22,6 +22,8 @@ from pyntpot.letters.nib import NibSurface, nib_rgba
 from pyntpot.letters.setting import Mark
 from pyntpot.letters.style import NibGroups
 
+_RGB = 3  # an image is (h, w, 3): its ndim, and its channels
+
 
 def letter_over(
     image: np.ndarray,
@@ -60,7 +62,7 @@ def letter_over(
         ValueError: When `image` is not `(h, w, 3)`, `scale` is below 1, or `dark` is not
             the image's `(h, w)`.
     """
-    if image.ndim != 3 or image.shape[2] != 3:
+    if image.ndim != _RGB or image.shape[2] != _RGB:
         raise ValueError(f"image must be (h, w, 3), got shape {image.shape}")
     if scale < 1:
         raise ValueError(f"scale must be at least 1, got {scale}")

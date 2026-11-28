@@ -46,11 +46,11 @@ Slices and files are in `plan.md`. Order: Start, S0, S1, S2, S3, S4a, then the m
 
 ## S4a: The attribution in memory
 
-- [ ] Red: `tests/architecture/test_no_plate_round_trip.py` (no `nib_plate`, `Image.open`
+- [x] Red: `tests/architecture/test_no_plate_round_trip.py` (no `nib_plate`, `Image.open`
       or `tempfile` in `attribution.py`; no `tempfile` in `letters`; fails on the base);
       the lossy-style case in `test_attribution.py` (fails on the base).
-- [ ] `draw_attribution` on `nib_rgba` and `shrunk_rgba`; no temporary directory.
-- [ ] Slice gate; golden `test_map_styles.py` and `test_places.py`; output hashes of
+- [x] `draw_attribution` on `nib_rgba` and `shrunk_rgba`; no temporary directory.
+- [x] Slice gate; golden `test_map_styles.py` and `test_places.py`; output hashes of
       `route_map`, `place_card` and `map_styles` unchanged.
 
 ## S4b: The basemap's key
