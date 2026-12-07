@@ -102,7 +102,7 @@ LABELS = LabelStyle(px=LABEL_PX, ink=LABEL_INK, pen_px=1.5, gran_px=6.0, seed=SE
 
 def _base(theme: str | Path | None) -> Style:
     """The style of a theme name or a .yaml file read from the working directory, or `Style()`."""
-    return Style.from_theme(theme) if theme else Style()
+    return Style.from_theme(theme) if theme is not None and theme != "" else Style()
 
 
 def _violet(

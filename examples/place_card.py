@@ -103,7 +103,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
         The path of the saved card: `out_dir / "<place>.png"`, or `out_dir / "map.png"`
         when no place is named.
     """
-    base = Style.from_theme(theme) if theme else Style()
+    base = Style.from_theme(theme) if theme is not None and theme != "" else Style()
     style = base.model_copy(update={"card": replace(base.card, display_px=size)})
     route = Track.from_gpx(track)
     defaults = FetchMargins()
