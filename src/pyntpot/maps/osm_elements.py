@@ -1,8 +1,8 @@
-"""Sorting the elements of a cached Overpass payload into the map's layers.
+"""Sorting the elements of a features payload into the map's layers.
 
 Key names: `sort_element`, which files one payload element under the layer it belongs
 to; `Harvest`, the layers collected so far; `Scope`, what every element is read against;
-`_geom` and `polygon_rings`, which project one element's geometry; `_soften`, the line
+`_geom` and `polygon_rings`, which project one element's points; `_soften`, the line
 tidying the road, river and coast layers share; `LANDMARK_TAG_KEYS`, the tags a
 landmark candidate carries forward.
 
@@ -19,6 +19,7 @@ order, so the order of every list is the payload's.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, NamedTuple
 
@@ -26,6 +27,7 @@ from pyntpot.ink.chains import join_chains
 from pyntpot.ink.polyline import Box, Point, clip_line, length, simplify, smooth
 from pyntpot.maps.candidates.landmark_classes import OFFERED_CLASSES, classify
 from pyntpot.maps.providers.overpass import MAJOR_ROADS
+from pyntpot.maps.providers.payload import FeatureNode, FeatureRelation, FeatureWay
 from pyntpot.maps.rings import Rings, clip_ring
 from pyntpot.maps.svg_path import path_d
 
@@ -86,8 +88,9 @@ COAST_EPS_SHARE = 0.6
 #: A protected area is simplified this much coarser than a wood.
 PARK_EPS_FACTOR = 1.6
 
-#: The Overpass element type of a multipolygon.
-RELATION = "relation"
+#: One element of a features payload, and its tags.
+Element = FeatureNode | FeatureWay | FeatureRelation
+Tags = Mapping[str, str]
 
 
 class Scope(NamedTuple):
@@ -131,22 +134,27 @@ class Harvest:
     )
 
 
-def _geom(entry: dict[str, Any], proj: Projection) -> list[Point]:
-    """Project one Overpass `geometry` array into metres."""
-    return [proj(g["lat"], g["lon"]) for g in entry.get("geometry") or [] if g]
+def _line(points: tuple[tuple[float, float], ...], proj: Projection) -> list[Point]:
+    """Project `(lat, lon)` points into metres."""
+    return [proj(lat, lon) for lat, lon in points]
 
 
-def polygon_rings(entry: dict[str, Any], proj: Projection) -> Rings:
-    """Outer and inner rings of one way or relation, in metres."""
-    if entry.get("type") == "way":
+def _geom(entry: Element, proj: Projection) -> list[Point]:
+    """A way's own line in metres. A node and a relation have none."""
+    return _line(entry.points, proj) if isinstance(entry, FeatureWay) else []
+
+
+def polygon_rings(entry: Element, proj: Projection) -> Rings:
+    """Outer and inner rings of one way or relation, in metres. A node has none."""
+    if isinstance(entry, FeatureWay):
         pts = _geom(entry, proj)
         return ([pts], []) if len(pts) > RING_POINTS_OVER else ([], [])
     outer, inner = [], []
-    for member in entry.get("members") or []:
-        pts = _geom(member, proj)
+    for member in entry.members if isinstance(entry, FeatureRelation) else ():
+        pts = _line(member.points, proj)
         if len(pts) < MIN_LINE_POINTS:
             continue
-        (inner if member.get("role") == "inner" else outer).append(pts)
+        (inner if member.role == "inner" else outer).append(pts)
     return (
         [c for c in join_chains(outer, tol=JOIN_TOL_M) if len(c) > RING_POINTS_OVER],
         [c for c in join_chains(inner, tol=JOIN_TOL_M) if len(c) > RING_POINTS_OVER],
@@ -173,15 +181,15 @@ def _inside(x: float, y: float, clip: Box) -> bool:
     return xmin <= x <= xmax and ymin <= y <= ymax
 
 
-def _name(tags: dict[str, Any], name_tags: tuple[str, ...]) -> str:
+def _name(tags: Tags, name_tags: tuple[str, ...]) -> str:
     """The first of the style's name tags the element carries and fills, else empty."""
     for key in name_tags:
-        if tags.get(key):
+        if tags.get(key, ""):
             return str(tags[key])
     return ""
 
 
-def _candidate(name: str, tags: dict[str, Any], at: Point, index: TrackIndex) -> dict[str, Any]:
+def _candidate(name: str, tags: Tags, at: Point, index: TrackIndex) -> dict[str, Any]:
     """One landmark candidate at a point, with how far off the track it sits."""
     x, y = at
     return {
@@ -194,7 +202,7 @@ def _candidate(name: str, tags: dict[str, Any], at: Point, index: TrackIndex) ->
     }
 
 
-def _area_rings(entry: dict[str, Any], eps: float, scope: Scope) -> Rings:
+def _area_rings(entry: Element, eps: float, scope: Scope) -> Rings:
     """Outer and inner rings of an area, cut to the box and simplified."""
     outer, inner = polygon_rings(entry, scope.proj)
     cut = [clip_ring(r, scope.clip) for r in outer]
@@ -205,7 +213,7 @@ def _area_rings(entry: dict[str, Any], eps: float, scope: Scope) -> Rings:
     )
 
 
-def _ends(entry: dict[str, Any], kind: str, proj: Projection) -> list[tuple[str, Point]]:
+def _ends(entry: Element, kind: str, proj: Projection) -> list[tuple[str, Point]]:
     """A way's two ends as it was mapped, before any clip, filed under its kind.
 
     Two ways OSM joins share the node at the join, so its projected point is the
@@ -217,7 +225,7 @@ def _ends(entry: dict[str, Any], kind: str, proj: Projection) -> list[tuple[str,
     return [(kind, (round(x, END_DIGITS), round(y, END_DIGITS))) for x, y in (pts[0], pts[-1])]
 
 
-def _road(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harvest) -> None:
+def _road(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
     """File the pieces of one way under its road, and decide whether the road is kept."""
     options = scope.options
     within = scope.derived["interaction_m"]
@@ -235,7 +243,7 @@ def _road(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harv
     # A way with neither a number nor a name has no name to be gathered by,
     # so it files its ends, and the layer above joins it to the way it carries
     # on as: an unnamed lane is cut wherever a tag changes, too.
-    road = (ref or name or f"~{entry.get('id')}", highway)
+    road = (ref or name or f"~{entry.id}", highway)
     if not (ref or name):
         for end in _ends(entry, highway, scope.proj):
             found.road_ends.setdefault(end, []).append(road)
@@ -265,7 +273,7 @@ def _road(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harv
             found.road_keep[road] = scope.index.interacts(piece, within, run_m)
 
 
-def _waterway(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harvest) -> None:
+def _waterway(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
     """Collect the pieces of a river, always kept, or of a stream the options keep.
 
     Kept or dropped per *watercourse*, not per way, as a road is: a brook the
@@ -281,7 +289,7 @@ def _waterway(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: 
     name = _name(tags, options.name_tags)
     waterway = tags["waterway"]
     buried = tags.get("tunnel") not in (None, "", "no")
-    key = name or f"~{entry.get('id')}"
+    key = name or f"~{entry.id}"
     if not name:
         for end in _ends(entry, waterway, scope.proj):
             found.stream_ends.setdefault(end, []).append(key)
@@ -311,7 +319,7 @@ def _waterway(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: 
         )
 
 
-def _coastline(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harvest) -> None:
+def _coastline(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
     """Collect the pieces of a coastline way."""
     eps = scope.derived["river_eps_m"] * COAST_EPS_SHARE
     for piece in clip_line(_geom(entry, scope.proj), scope.clip):
@@ -320,7 +328,7 @@ def _coastline(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found:
             found.coast.append({"n": _name(tags, scope.options.name_tags), "d": path_d(line)})
 
 
-def _area(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harvest) -> None:
+def _area(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
     """Collect a wood, a protected area or a lake into its layer.
 
     A lake keeps its inner rings, so an island in the water stays dry land.
@@ -328,7 +336,7 @@ def _area(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harv
     wood_eps = scope.derived["wood_eps_m"]
     if tags.get("landuse") == "forest" or tags.get("natural") == "wood":
         outer, inner = _area_rings(entry, wood_eps, scope)
-        if entry.get("type") == RELATION and outer:
+        if isinstance(entry, FeatureRelation) and outer:
             found.counts["wood_relations"] += 1
         found.wood += outer
         found.wood_holes += inner
@@ -344,9 +352,7 @@ def _area(entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harv
             found.lake_holes += inner
 
 
-def _area_landmark(
-    entry: dict[str, Any], tags: dict[str, Any], scope: Scope, found: Harvest
-) -> None:
+def _area_landmark(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
     """Offer a named way or relation as a landmark, at the mean of its points.
 
     Any way whose tags put it in an offered class counts, and so does a relation: OSM holds a
@@ -364,16 +370,16 @@ def _area_landmark(
         found.candidates.append(_candidate(name, tags, (cx, cy), scope.index))
 
 
-def sort_element(entry: dict[str, Any], scope: Scope, found: Harvest) -> None:
+def sort_element(entry: Element, scope: Scope, found: Harvest) -> None:
     """Sort one payload element into the layer it belongs to."""
-    tags = entry.get("tags") or {}
+    tags = entry.tags
     name = _name(tags, scope.options.name_tags)
-    if entry.get("type") == "node":
-        x, y = scope.proj(entry["lat"], entry["lon"])
+    if isinstance(entry, FeatureNode):
+        x, y = scope.proj(entry.lat, entry.lon)
         if _inside(x, y, scope.clip):
             found.candidates.append(_candidate(name, tags, (x, y), scope.index))
         return
-    if tags.get("highway"):
+    if tags.get("highway", ""):
         _road(entry, tags, scope, found)
     elif tags.get("waterway") in ("river", "stream"):
         _waterway(entry, tags, scope, found)
@@ -381,5 +387,5 @@ def sort_element(entry: dict[str, Any], scope: Scope, found: Harvest) -> None:
         _coastline(entry, tags, scope, found)
     else:
         _area(entry, tags, scope, found)
-    if name and entry.get("type") in ("way", RELATION) and classify(tags) in OFFERED_CLASSES:
+    if name and classify(tags) in OFFERED_CLASSES:
         _area_landmark(entry, tags, scope, found)

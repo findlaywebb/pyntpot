@@ -54,6 +54,13 @@ from pyntpot.maps.providers.base import (
 )
 from pyntpot.maps.providers.opentopodata import OpenTopoData
 from pyntpot.maps.providers.overpass import OverpassFeatures
+from pyntpot.maps.providers.payload import (
+    FeatureMember,
+    FeatureNode,
+    FeaturePayload,
+    FeatureRelation,
+    FeatureWay,
+)
 from pyntpot.maps.style import Style
 from pyntpot.maps.style_groups import (
     BasemapStyle,
@@ -94,6 +101,11 @@ __all__: list[str] = [
     "Elevation",
     "ElevationGrid",
     "ElevationPatch",
+    "FeatureMember",
+    "FeatureNode",
+    "FeaturePayload",
+    "FeatureRelation",
+    "FeatureWay",
     "Features",
     "FetchError",
     "FetchMargins",

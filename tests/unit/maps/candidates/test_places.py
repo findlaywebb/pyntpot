@@ -6,6 +6,7 @@ from pyntpot.maps.candidates.climbs import rank_climbs
 from pyntpot.maps.candidates.landmarks import rank_landmarks
 from pyntpot.maps.candidates.places import ground_climbs, place_view, rank_places
 from pyntpot.maps.candidates.roads import named_roads
+from pyntpot.maps.providers.payload import FeatureNode, FeaturePayload
 from pyntpot.maps.track import Track
 
 from .conftest import Lynmouth
@@ -54,33 +55,27 @@ class TestRankPlaces:
         self, lynmouth: Lynmouth
     ) -> None:
         """Only a city, town, village, hamlet or suburb with a name can be a place."""
-        payload = {
-            "elements": [
-                {
-                    "type": "node",
-                    "lat": 51.2299,
-                    "lon": -3.829,
-                    "tags": {"place": "farm", "name": "Hillsford"},
-                },
-                {"type": "node", "lat": 51.2299, "lon": -3.829, "tags": {"place": "village"}},
-            ]
-        }
+        payload = FeaturePayload(
+            elements=(
+                FeatureNode(
+                    id=1, lat=51.2299, lon=-3.829, tags={"place": "farm", "name": "Hillsford"}
+                ),
+                FeatureNode(id=2, lat=51.2299, lon=-3.829, tags={"place": "village"}),
+            )
+        )
         assert rank_places(payload, lynmouth.projection, lynmouth.track, lynmouth.line) == []
 
     def test_a_settlement_further_than_seven_hundred_metres_off_is_left_out(
         self, lynmouth: Lynmouth
     ) -> None:
         """The route never went near it, so it cannot be what a climb is out of."""
-        payload = {
-            "elements": [
-                {
-                    "type": "node",
-                    "lat": 51.2400,
-                    "lon": -3.8400,
-                    "tags": {"place": "village", "name": "Countisbury"},
-                }
-            ]
-        }
+        payload = FeaturePayload(
+            elements=(
+                FeatureNode(
+                    id=1, lat=51.2400, lon=-3.8400, tags={"place": "village", "name": "Countisbury"}
+                ),
+            )
+        )
         assert rank_places(payload, lynmouth.projection, lynmouth.track, lynmouth.line) == []
 
 

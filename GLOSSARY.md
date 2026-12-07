@@ -104,6 +104,7 @@ every page are generated from this file: after an edit, run
 | fetch cache | The directory a fetch keeps its provider payloads in, keyed on the track's box, the margin and the providers' ids, which also holds each key's plates and lettering. | `pyntpot.maps.Cache` | fetch cache |
 | fetch margins | How far beyond a track's extent the features and elevation, and the land cover, are fetched; each 0 to 20 000 m, the land cover at least the features. `Cache.margins` holds them. | `pyntpot.maps.FetchMargins` | fetch margins |
 | provider | A source of map data behind the `Features` or `Elevation` protocol; the shipped ones are `OverpassFeatures` and `OpenTopoData`. | `pyntpot.maps.OverpassFeatures`, `pyntpot.maps.OpenTopoData`, `pyntpot.maps.Features`, `pyntpot.maps.Elevation` | no |
+| features payload | What a features provider returns for a box: its nodes, ways and relations in order, each with OpenStreetMap tags. The fetch cache keeps it as its own JSON, which is the part of an Overpass reply the basemap reads. | `pyntpot.maps.FeaturePayload`, `pyntpot.maps.FeatureNode`, `pyntpot.maps.FeatureWay`, `pyntpot.maps.FeatureRelation`, `pyntpot.maps.FeatureMember` | features payload |
 
 ### Reading the docs
 

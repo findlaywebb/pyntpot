@@ -26,6 +26,7 @@ from pyntpot.maps.providers.base import (
 )
 from pyntpot.maps.providers.opentopodata import OpenTopoData
 from pyntpot.maps.providers.overpass import OverpassFeatures
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.style import Style
 from pyntpot.maps.track import BoundingBox, Track
 
@@ -65,14 +66,14 @@ class _FailingFeatures(FixtureFeatures):
         self._failing = failing
 
     @override
-    def features(self, box: BoundingBox) -> str:
+    def features(self, box: BoundingBox) -> FeaturePayload:
         """Raise the kept error if this query is the failing one, else answer from the fixture."""
         if self._failing == "features":
             raise self._error
         return super().features(box)
 
     @override
-    def landcover(self, box: BoundingBox) -> str:
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
         """Raise the kept error if this query is the failing one, else answer from the fixture."""
         if self._failing == "landcover":
             raise self._error
@@ -130,12 +131,12 @@ class _RecordingFeatures:
         """The wrapped provider's credit."""
         return self._inner.credit
 
-    def features(self, box: BoundingBox) -> str:
+    def features(self, box: BoundingBox) -> FeaturePayload:
         """Record the call, then answer from the fixture."""
         self._recorder.note("features")
         return self._inner.features(box)
 
-    def landcover(self, box: BoundingBox) -> str:
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
         """Record the call, then answer from the fixture."""
         self._recorder.note("landcover")
         return self._inner.landcover(box)
@@ -289,7 +290,7 @@ class TestEnsure:
     """`ensure` fetches only what is missing, in a fixed order, writing as it goes."""
 
     def test_fills_an_empty_directory(self, track: Track, tmp_path: Path) -> None:
-        """Into an empty directory each provider is called once and the files equal the fixture's."""
+        """Into an empty directory each provider is called once and the files hold the fixture's payloads."""
         cache = Cache(tmp_path / "cache")
         features, elevation = FixtureFeatures(), FixtureElevation()
         key = cache.ensure(track, features, elevation)
@@ -299,13 +300,18 @@ class TestEnsure:
         written = {
             cache.features_path(key): FIXTURE_DIR / f"overpass-{KEY}.json",
             cache.landcover_path(key): FIXTURE_DIR / f"landcover-{KEY}.json",
-            cache.elevation_path(key): FIXTURE_DIR / f"elevation-{KEY}.json",
         }
         for ours, fixture in written.items():
-            # The committed fixture files end in a newline the painter never writes.
-            expected = fixture.read_bytes().removesuffix(b"\n")
-            assert ours.read_bytes().removesuffix(b"\n") == expected, ours.name
-        assert sorted(p.name for p in cache.directory.iterdir()) == sorted(p.name for p in written)
+            # A features file is the payload's own JSON, not the provider's reply.
+            payload = FeaturePayload.from_json(fixture.read_text())
+            assert ours.read_text() == payload.to_json(), ours.name
+            assert FeaturePayload.from_json(ours.read_text()) == payload, ours.name
+        # The committed elevation file ends in a newline the cache never writes.
+        grid = (FIXTURE_DIR / f"elevation-{KEY}.json").read_bytes().removesuffix(b"\n")
+        assert cache.elevation_path(key).read_bytes() == grid
+        assert sorted(p.name for p in cache.directory.iterdir()) == sorted(
+            [*(p.name for p in written), cache.elevation_path(key).name]
+        )
 
     def test_second_ensure_calls_nothing(self, track: Track, tmp_path: Path) -> None:
         """A second `ensure` over a filled directory calls no provider."""

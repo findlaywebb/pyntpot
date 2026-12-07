@@ -18,10 +18,16 @@ Slices and files are in `plan.md` (revision 2).
 
 ## Slice B: a typed features payload (#192)
 
-- [ ] Baseline `canonical()` hashes recorded on slice A's commit.
-- [ ] Red: `test_payload.py`; `payload.py`.
-- [ ] `Features` returns the payload; `OverpassFeatures` parses; `Cache.ensure` writes it.
-- [ ] The readers read records.
-- [ ] Hashes equal; goldens green with tolerance.
-- [ ] ADR 0078, how-to note, reference, glossary, snapshot; the note deleted (closes #192).
-- [ ] Gate stack green; committed.
+- [x] Baseline `canonical()` hashes recorded on slice A's commit.
+- [x] Red: `test_payload.py`; `payload.py`.
+- [x] `Features` returns the payload; `OverpassFeatures` parses; `Cache.ensure` writes it.
+- [x] The readers read records.
+- [x] Hashes equal; goldens green with tolerance.
+- [x] ADR 0078, how-to note, reference, glossary, snapshot; the note deleted (closes #192).
+- [x] Gate stack green; committed.
+
+Notes: the worktree has no `tests/architecture/public_surface.txt`, so no snapshot was
+regenerated. The reference pages are generated from the docstrings; `docs/reference/maps.md`
+gained the five payload names. Slice B's hashes were compared for the five fixtures the
+default margins key; Skye and Yr Wyddfa are keyed by other margins and are covered by the
+suite.

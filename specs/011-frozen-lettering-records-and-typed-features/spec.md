@@ -36,7 +36,8 @@ B:
 6. `Features.features` and `Features.landcover` return a `FeaturePayload`; the records it
    is made of are public, frozen and keyword-only, and exported from `pyntpot.maps`.
 7. `OverpassFeatures` returns payloads parsed from its replies, and raises
-   `ProviderError` for a reply that is not a JSON object with an `elements` list.
+   `ProviderError` for a reply that is not Overpass JSON. A JSON object with no
+   `elements` is an empty payload, as it was read before.
 8. A provider written without any Overpass JSON (records built by hand) feeds `fetch`
    and a basemap is built from it.
 9. The committed fixture caches under `tests/fixtures/` are read unchanged, their file

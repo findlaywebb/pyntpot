@@ -20,6 +20,7 @@ def test_the_tag_lookup_takes_the_last_class_that_matches(tmp_path: Path) -> Non
     """A way tagged both ways is the one further down the table, which is the wood."""
     way = {
         "type": "way",
+        "id": 1,
         "tags": {"landuse": "meadow", "natural": "wood"},
         "geometry": [
             {"lat": 51.2250, "lon": -3.8400},
@@ -46,6 +47,7 @@ def _square(tags: dict[str, str]) -> dict[str, object]:
     """Return a closed way inside the Lynmouth box carrying the given tags."""
     return {
         "type": "way",
+        "id": 1,
         "tags": tags,
         "geometry": [
             {"lat": 51.2250, "lon": -3.8400},
@@ -88,6 +90,7 @@ def test_the_coast_is_cut_at_the_card_edge_and_its_land_is_not_sea(tmp_path: Pat
     """A coast surveyed a kilometre between vertices still ends on the card edge, land and all."""
     way = {
         "type": "way",
+        "id": 1,
         "tags": {"natural": "coastline"},
         "geometry": [{"lat": 51.2256, "lon": -3.801 - 0.0145 * k} for k in range(6)],
     }

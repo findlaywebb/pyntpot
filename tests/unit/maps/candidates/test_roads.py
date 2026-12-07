@@ -1,12 +1,11 @@
-"""Named roads from the raw payload, and the roads a stretch of track runs along."""
-
-from typing import Any
+"""Named roads from the features payload, and the roads a stretch of track runs along."""
 
 import pytest
 
 from pyntpot.maps.candidates.climbs import cumulative
 from pyntpot.maps.candidates.roads import named_roads, rank_roads
 from pyntpot.maps.projection import track_projection
+from pyntpot.maps.providers.payload import FeaturePayload, FeatureWay
 
 from .conftest import Lynmouth
 
@@ -15,13 +14,9 @@ LATS = [51.2250 + 4e-4 * i for i in range(40)]
 LNGS = [-3.8400] * 40
 
 
-def _way(tags: dict[str, str], coords: list[tuple[float, float]]) -> dict[str, Any]:
-    """One Overpass way with its geometry."""
-    return {
-        "type": "way",
-        "tags": tags,
-        "geometry": [{"lat": lat, "lon": lng} for lat, lng in coords],
-    }
+def _way(tags: dict[str, str], coords: list[tuple[float, float]]) -> FeatureWay:
+    """One way with its points."""
+    return FeatureWay(id=1, points=tuple(coords), tags=tags)
 
 
 def _alongside(first: int, last: int) -> list[tuple[float, float]]:
@@ -35,14 +30,14 @@ class TestNamedRoads:
     def test_a_road_is_named_by_its_name_or_failing_that_its_number(self) -> None:
         """A way with a name keeps it, and one with only a `ref` is called by the number."""
         proj, _ = track_projection(LATS, LNGS)
-        payload = {
-            "elements": [
+        payload = FeaturePayload(
+            elements=(
                 _way(
                     {"highway": "primary", "name": "Lynmouth Hill", "ref": "A39"}, _alongside(0, 5)
                 ),
                 _way({"highway": "secondary", "ref": "B3234"}, _alongside(5, 10)),
-            ]
-        }
+            )
+        )
         roads = named_roads(payload, proj)
         assert [(r["name"], r["ref"], r["kind"]) for r in roads] == [
             ("Lynmouth Hill", "A39", "primary"),
@@ -58,10 +53,10 @@ class TestNamedRoads:
         ],
         ids=["not-a-highway", "no-name-or-number", "one-point"],
     )
-    def test_a_way_with_nothing_to_call_it_by_is_left_out(self, way: dict[str, Any]) -> None:
+    def test_a_way_with_nothing_to_call_it_by_is_left_out(self, way: FeatureWay) -> None:
         """No highway tag, no name or number, or fewer than two points: not a named road."""
         proj, _ = track_projection(LATS, LNGS)
-        assert named_roads({"elements": [way]}, proj) == []
+        assert named_roads(FeaturePayload(elements=(way,)), proj) == []
 
     def test_the_fixture_holds_named_roads_projected_into_card_metres(
         self, lynmouth: Lynmouth
@@ -78,12 +73,12 @@ class TestRankRoads:
     def test_the_longest_run_is_first_and_each_names_its_stretch(self) -> None:
         """Two roads beside the track rank by metres run, and carry the span asked about."""
         proj, pts = track_projection(LATS, LNGS)
-        payload = {
-            "elements": [
+        payload = FeaturePayload(
+            elements=(
                 _way({"highway": "residential", "name": "Lydiate Lane"}, _alongside(0, 14)),
                 _way({"highway": "primary", "name": "Station Hill"}, _alongside(14, 39)),
-            ]
-        }
+            )
+        )
         dist = cumulative(LATS, LNGS)
         ranked = rank_roads(named_roads(payload, proj), tuple(pts), dist, (0, 39))
         assert [(c.rank, c.name, c.detail["order"]) for c in ranked] == [
@@ -96,7 +91,9 @@ class TestRankRoads:
     def test_a_road_run_for_less_than_a_hundred_metres_is_dropped(self) -> None:
         """A road the track only brushes is not worth a number."""
         proj, pts = track_projection(LATS, LNGS)
-        payload = {"elements": [_way({"highway": "track", "name": "Tors Park"}, _alongside(0, 1))]}
+        payload = FeaturePayload(
+            elements=(_way({"highway": "track", "name": "Tors Park"}, _alongside(0, 1)),)
+        )
         dist = cumulative(LATS, LNGS)
         assert rank_roads(named_roads(payload, proj), tuple(pts), dist, (0, 39)) == []
 

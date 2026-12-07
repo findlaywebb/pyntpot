@@ -20,14 +20,16 @@ and the land cover margin is at least the feature margin, else `ValueError` when
 is made.
 The directory is always an explicit argument; nothing is resolved against the working
 directory. Payload file names are `overpass-<key>.json`, `landcover-<key>.json` and
-`elevation-<key>.json`, the names the basemap is built from.
+`elevation-<key>.json`, the names the basemap is built from. The first two hold a
+`FeaturePayload` as its `to_json` writes it, whichever provider it came from, and the
+third an `ElevationGrid` as its `to_json` writes it.
 
 The nib plate's key is derived from the marks themselves, every float rounded to
 three decimals, with no list of fields: a field added to a mark, or a pin, leader or span
 line moved, changes the key without this module being told. It is not a golden; only
 `base_key` is frozen, because the manifest carries it.
 
-`Cache` does not parse, validate or expire payloads, does not lock the directory against
+`Cache` does not read back, validate or expire payloads, does not lock the directory against
 a second process, and fetches only through the providers it is handed. `load_plates` reads
 a manifest and checks its plates are on disk; it does not compare hashes.
 
@@ -285,10 +287,10 @@ class Cache:
         try:
             path = self.features_path(key)
             if force or not path.exists():
-                _write(path, features.features(box))
+                _write(path, features.features(box).to_json())
             path = self.landcover_path(key)
             if force or not path.exists():
-                _write(path, features.landcover(track.bounding_box(margins.landcover_m)))
+                _write(path, features.landcover(track.bounding_box(margins.landcover_m)).to_json())
             path = self.elevation_path(key)
             if force or not path.exists():
                 _write(path, elevation.grid(box, ELEVATION_SAMPLES).to_json())

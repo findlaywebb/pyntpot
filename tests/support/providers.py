@@ -3,12 +3,13 @@
 `FixtureFeatures` and `FixtureElevation` implement the `Features` and `Elevation`
 protocols with the shipped providers' ids and credits, so a cache key computed for the
 real providers finds the fixture files. They ignore the box and sample count they are
-asked for and always return the fixture payloads. Each records the name of every method
+asked for and always return the fixture payloads, read from the fixture's files. Each records the name of every method
 called on it in `calls`, so a test can count fetches.
 """
 
 from pyntpot.maps.credit import Credit
 from pyntpot.maps.providers.base import ElevationGrid
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.track import BoundingBox
 
 from support.paths import FIXTURE_DIR, KEY
@@ -38,17 +39,17 @@ class FixtureFeatures:
         """Start with no calls recorded."""
         self.calls: list[str] = []
 
-    def features(self, box: BoundingBox) -> str:
+    def features(self, box: BoundingBox) -> FeaturePayload:
         """Return the fixture's feature payload, whatever the box."""
         del box
         self.calls.append("features")
-        return (FIXTURE_DIR / f"overpass-{KEY}.json").read_text()
+        return FeaturePayload.from_json((FIXTURE_DIR / f"overpass-{KEY}.json").read_text())
 
-    def landcover(self, box: BoundingBox) -> str:
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
         """Return the fixture's land cover payload, whatever the box."""
         del box
         self.calls.append("landcover")
-        return (FIXTURE_DIR / f"landcover-{KEY}.json").read_text()
+        return FeaturePayload.from_json((FIXTURE_DIR / f"landcover-{KEY}.json").read_text())
 
 
 class FixtureElevation:

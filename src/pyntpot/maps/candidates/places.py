@@ -10,7 +10,7 @@ someone on the track uses for a climb: out of one village, up to the next. A str
 nearest place is not that, and picking one is how a climb gets named after
 somewhere the route never went.
 
-Settlements are read from the raw payload, which carries every place node, not
+Settlements are read from the features payload, which carries every place node, not
 from the basemap. This module does not fetch the payload, rank climbs or
 landmarks (it is handed them) or choose a name; a climb with nothing grounded stays
 nameless. Invariants: `ground_climbs` returns new climbs and leaves its
@@ -28,6 +28,7 @@ from pyntpot.maps.candidates.candidate import Candidate
 from pyntpot.maps.candidates.climbs import bearing, compass, cumulative, haversine
 from pyntpot.maps.candidates.roads import rank_roads
 from pyntpot.maps.projection import Projection
+from pyntpot.maps.providers.payload import FeatureNode, FeaturePayload
 from pyntpot.maps.track import Track
 
 #: The `place` values that are a settlement.
@@ -66,12 +67,12 @@ def _nearest_sample(line: Line, gx: float, gy: float) -> tuple[float, int]:
 
 
 def rank_places(
-    payload: Mapping[str, Any], projection: Projection, track: Track, line: Line
+    payload: FeaturePayload, projection: Projection, track: Track, line: Line
 ) -> list[Candidate]:
     """Every settlement the route ran past, in the order it passed them.
 
     Args:
-        payload: The cached Overpass payload.
+        payload: The features payload.
         projection: The track's projection into card metres.
         track: The track, for the metres travelled at each sample.
         line: The track in card metres, one point per track sample.
@@ -85,12 +86,16 @@ def rank_places(
     """
     dist = cumulative(track.lat, track.lng)
     found: list[tuple[int, Candidate]] = []
-    for entry in payload.get("elements", []):
-        tags = entry.get("tags") or {}
+    for entry in payload.elements:
+        tags = entry.tags
         kind = tags.get("place", "")
-        if kind not in SETTLEMENTS or not tags.get("name"):
+        if (
+            not isinstance(entry, FeatureNode)
+            or kind not in SETTLEMENTS
+            or not tags.get("name", "")
+        ):
             continue
-        where = projection(entry["lat"], entry["lon"])
+        where = projection(entry.lat, entry.lon)
         gap, at = _nearest_sample(line, *where)
         if gap > NEAR_ROUTE_M:
             continue
@@ -99,8 +104,8 @@ def rank_places(
             "kind": kind,
             "km": round(dist[at] / 1000, 2),
             "off_route_m": round(gap),
-            "lat": entry["lat"],
-            "lng": entry["lon"],
+            "lat": entry.lat,
+            "lng": entry.lon,
         }
         found.append((at, Candidate("place", tags["name"], 0, dist[at], where, (at, at), detail)))
     found.sort(key=lambda row: row[0])

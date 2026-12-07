@@ -176,6 +176,8 @@
 
 *[fetch margins]: How far beyond a track's extent the features and elevation, and the land cover, are fetched; each 0 to 20 000 m, the land cover at least the features. Cache.margins holds them.
 
+*[features payload]: What a features provider returns for a box: its nodes, ways and relations in order, each with OpenStreetMap tags. The fetch cache keeps it as its own JSON, which is the part of an Overpass reply the basemap reads.
+
 *[rung]: One step of the watercolour tutorial: a script in examples/ and the section that teaches it. There are seven, from stretching the paper to composing the painting.
 
 *[rungs]: One step of the watercolour tutorial: a script in examples/ and the section that teaches it. There are seven, from stretching the paper to composing the painting.

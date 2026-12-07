@@ -1,4 +1,4 @@
-"""The cached Overpass payload, grouped into the vector layers of one map.
+"""The cached features payload, grouped into the vector layers of one map.
 
 Key names: `osm_layers`, which reads the payload once and returns the wood, park,
 water, coast, road, river and landmark-candidate layers in card metres; `_dedupe`,
@@ -19,11 +19,11 @@ elements fixes the order of every list returned.
 
 from __future__ import annotations
 
-import json
 from typing import TYPE_CHECKING, Any
 
 from pyntpot.maps.generalise import Finish, Generalisation, generalise_layer
 from pyntpot.maps.osm_elements import Harvest, Scope, sort_element
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.svg_path import path_d, rings_path
 
 if TYPE_CHECKING:
@@ -201,14 +201,14 @@ def osm_layers(
     options: BasemapStyle,
     derived: dict[str, Any],
 ) -> dict[str, Any]:
-    """Group the cached Overpass payload into the map's layers.
+    """Group the cached features payload into the map's layers.
 
     Every filled layer comes back as one path wound for `fill-rule="nonzero"`,
     so two woods that overlap fill once rather than stacking their alpha into a
     patch that reads as a third thing.
 
     Args:
-        path: The cached Overpass payload.
+        path: The cached features payload.
         proj: The track's projection.
         clip: (xmin, ymin, xmax, ymax) in metres; everything is cut to it.
         index: The track, for the interaction tests.
@@ -220,7 +220,7 @@ def osm_layers(
     """
     scope = Scope(proj, clip, index, options, derived)
     found = Harvest()
-    for entry in json.loads(path.read_text()).get("elements", []):
+    for entry in FeaturePayload.from_json(path.read_text()).elements:
         sort_element(entry, scope, found)
     roads = _kept_roads(found)
     rivers = _open_rivers(found)

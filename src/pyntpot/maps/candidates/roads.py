@@ -1,10 +1,10 @@
 """Named roads: which roads a stretch of track runs along, longest first.
 
-Key names: `named_roads`, every named or numbered road in a cached Overpass
-payload projected into card metres; `rank_roads`, the roads one stretch of the
+Key names: `named_roads`, every named or numbered road in a features payload
+projected into card metres; `rank_roads`, the roads one stretch of the
 track runs along as candidates.
 
-Roads are read from the raw payload, never from the painted strokes: the painted
+Roads are read from the payload's own ways, never from the painted strokes: the painted
 roads are chained and simplified to the drawing tolerance, so a run measured
 along them gives different metres. A road counts as run along where the track
 comes within `SNAP_M` of it, sampled every `STEP_M`, and a road run for under
@@ -24,6 +24,7 @@ from pyntpot.ink.polyline import Point
 from pyntpot.maps.basemap import Line
 from pyntpot.maps.candidates.candidate import Candidate
 from pyntpot.maps.projection import Projection
+from pyntpot.maps.providers.payload import FeaturePayload, FeatureWay
 
 #: Side of one cell of the index that finds the roads near a track point.
 CELL_M = 200.0
@@ -43,35 +44,34 @@ MIN_POINTS = 2
 Index = dict[tuple[int, int], list[int]]
 
 
-def named_roads(payload: Mapping[str, Any], projection: Projection) -> list[dict[str, Any]]:
-    """Every named or numbered road in the cached OSM payload, projected.
+def named_roads(payload: FeaturePayload, projection: Projection) -> list[dict[str, Any]]:
+    """Every named or numbered road in the features payload, projected.
 
     A road number is often the name someone on the track gives a climb, so a road with no
     name but a `ref` is named by it. Ways with fewer than two points are left
     out.
 
     Args:
-        payload: The cached Overpass payload.
+        payload: The features payload.
         projection: The track's projection into card metres.
 
     Returns:
         One row per road: `name`, `ref`, `kind` (the `highway` value) and `pts`.
     """
     out = []
-    for entry in payload.get("elements", []):
-        tags = entry.get("tags") or {}
-        if not tags.get("highway"):
+    for entry in payload.elements:
+        tags = entry.tags
+        if not isinstance(entry, FeatureWay) or not tags.get("highway", ""):
             continue
-        name = tags.get("name") or tags.get("ref")
-        geom = entry.get("geometry") or []
-        if not name or len(geom) < MIN_POINTS:
+        name = tags.get("name", "") or tags.get("ref", "")
+        if not name or len(entry.points) < MIN_POINTS:
             continue
         out.append(
             {
                 "name": name,
                 "ref": tags.get("ref", ""),
                 "kind": tags["highway"],
-                "pts": [projection(p["lat"], p["lon"]) for p in geom],
+                "pts": [projection(lat, lon) for lat, lon in entry.points],
             }
         )
     return out

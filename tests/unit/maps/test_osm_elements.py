@@ -1,10 +1,10 @@
 """`sort_element` names every element by the first tag the style's `name_tags` lists that it carries."""
 
 from dataclasses import replace
-from typing import Any
 
 from pyntpot.maps.osm_elements import Harvest, Scope, sort_element
 from pyntpot.maps.projection import Projection
+from pyntpot.maps.providers.payload import FeatureNode, FeatureWay
 from pyntpot.maps.style_groups import BasemapStyle
 from pyntpot.maps.track_index import TrackIndex
 
@@ -28,18 +28,18 @@ def _scope(name_tags: tuple[str, ...]) -> Scope:
     return Scope(proj, CLIP, TrackIndex([(0.0, 0.0), (100.0, 0.0)]), options, derived)
 
 
-def _node(tags: dict[str, Any]) -> dict[str, Any]:
+def _node(tags: dict[str, str]) -> FeatureNode:
     """A place node at the origin carrying the tags."""
-    return {"type": "node", "lat": LAT, "lon": LNG, "tags": {"place": "town", **tags}}
+    return FeatureNode(id=1, lat=LAT, lon=LNG, tags={"place": "town", **tags})
 
 
-def _way(kind: str, value: str, tags: dict[str, Any]) -> dict[str, Any]:
+def _way(kind: str, value: str, tags: dict[str, str]) -> FeatureWay:
     """A way of a few hundred metres, with its kind tag and the tags."""
-    geometry = [{"lat": LAT + 0.0001, "lon": LNG + 0.0004 * i} for i in range(6)]
-    return {"type": "way", "id": 1, "geometry": geometry, "tags": {kind: value, **tags}}
+    points = tuple((LAT + 0.0001, LNG + 0.0004 * i) for i in range(6))
+    return FeatureWay(id=1, points=points, tags={kind: value, **tags})
 
 
-def _sorted(entry: dict[str, Any], name_tags: tuple[str, ...]) -> Harvest:
+def _sorted(entry: FeatureNode | FeatureWay, name_tags: tuple[str, ...]) -> Harvest:
     """The harvest after sorting one element under the given name tags."""
     found = Harvest()
     sort_element(entry, _scope(name_tags), found)

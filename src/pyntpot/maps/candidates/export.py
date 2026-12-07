@@ -17,7 +17,6 @@ a plain dictionary of numbers and strings; `climbs` are in the order of the rout
 
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
@@ -29,6 +28,7 @@ from pyntpot.maps.candidates.places import ground_climbs, place_view, rank_place
 from pyntpot.maps.candidates.roads import named_roads
 from pyntpot.maps.layers import BasemapInputs, basemap
 from pyntpot.maps.projection import track_projection
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.style_groups import BasemapStyle
 
 if TYPE_CHECKING:
@@ -102,7 +102,7 @@ def candidate_export(track: Track, cache: Cache, key: str) -> dict[str, Any]:
     settlements = []
     payload_path = inputs.cache.features_path(inputs.key)
     if payload_path.exists():
-        payload = json.loads(payload_path.read_text())
+        payload = FeaturePayload.from_json(payload_path.read_text())
         passed = rank_places(payload, proj, track, line)
         settlements = [place_view(p.detail) for p in passed]
         found = ground_climbs(found, passed, landmarks, named_roads(payload, proj), track, line)

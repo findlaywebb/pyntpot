@@ -1,7 +1,6 @@
 """What a feature or elevation provider promises, and the grid an elevation provider returns.
 
-Key types: `Features`, a source of OpenStreetMap feature and land cover payloads for a
-bounding box; `Elevation`, a source of elevation grids; `ElevationGrid`, an `n` by `n`
+Key types: `Features`, a source of feature and land cover payloads for a bounding box; `Elevation`, a source of elevation grids; `ElevationGrid`, an `n` by `n`
 lattice of elevations over a box; `ProviderError`, raised when a provider cannot answer;
 and `ProviderBudgetExceededError`, raised before the call that would pass a provider's
 usage budget. Both errors are public, as `pyntpot.maps.ProviderError` and
@@ -10,8 +9,9 @@ usage budget. Both errors are public, as `pyntpot.maps.ProviderError` and
 
 The two protocols are the package's only protocols, and both are exported from
 `pyntpot.maps` as the way to feed `fetch` and `Cache` from another source. A features
-provider offers `id`, `credit`, `features(box)` and `landcover(box)`, and returns
-Overpass JSON text: no other features format is read. An elevation provider offers `id`,
+provider offers `id`, `credit`, `features(box)` and `landcover(box)`, and returns a
+`FeaturePayload` (`maps.providers.payload`): records of nodes, ways and relations with
+OpenStreetMap tags, which a provider builds from any source. An elevation provider offers `id`,
 `credit` and `grid(box, n)`, returning an `ElevationGrid`. A provider's `id` enters the
 fetch cache key, so it changes whenever the provider's output changes; its `credit` is
 the `Credit` its data is owed. A provider signals failure with `ProviderError` or
@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Protocol, Self
 
 from pyntpot.maps.credit import Credit
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.track import BoundingBox
 
 
@@ -91,10 +92,11 @@ class ElevationGrid:
 
 
 class Features(Protocol):
-    """A source of OpenStreetMap features and land cover for a bounding box.
+    """A source of features and land cover for a bounding box.
 
     `id` names the source stably across processes, so the fetch cache can key on it.
-    Payloads are Overpass JSON text, returned unparsed.
+    A payload is a `FeaturePayload`: the nodes, ways and relations in the box, tagged
+    with OpenStreetMap's keys and values, whatever source they came from.
     """
 
     @property
@@ -107,12 +109,12 @@ class Features(Protocol):
         """The attribution this source's data is owed."""
         ...
 
-    def features(self, box: BoundingBox) -> str:
-        """Return the feature query's Overpass JSON for the box."""
+    def features(self, box: BoundingBox) -> FeaturePayload:
+        """Return the roads, water, coast, woods, places and landmarks in the box."""
         ...
 
-    def landcover(self, box: BoundingBox) -> str:
-        """Return the land cover query's Overpass JSON for the box."""
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
+        """Return the land cover areas in the box."""
         ...
 
 

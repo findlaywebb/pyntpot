@@ -17,6 +17,13 @@ from pyntpot.maps.providers.base import (
     ProviderBudgetExceededError,
     ProviderError,
 )
+from pyntpot.maps.providers.payload import (
+    FeatureMember,
+    FeatureNode,
+    FeaturePayload,
+    FeatureRelation,
+    FeatureWay,
+)
 from pyntpot.maps.style import Style
 from pyntpot.maps.track import BoundingBox, Track
 
@@ -272,3 +279,65 @@ def test_a_lettering_only_style_change_leaves_the_base_key_and_the_plates_alone(
     again = pipeline.paint(basemap, reseeded, tmp_path)
     assert {name: path.stat().st_mtime_ns for name, path in again.paths.items()} == stamps
     assert again.hash == first.hash
+
+
+class _SurveyFeatures:
+    """A features provider that builds its records by hand, with no Overpass JSON anywhere."""
+
+    id = "hand-survey"
+    credit = Credit(text="Surveyed on foot", url="https://example.org/", short="surveyed on foot")
+
+    def __init__(self, track: Track) -> None:
+        """Lay a road and a river beside the track, and a meadow round its start."""
+        beside = tuple((lat + 2e-4, lng) for lat, lng in zip(track.lat, track.lng, strict=True))
+        lat, lng = track.lat[0], track.lng[0]
+        ring = (
+            (lat - 2e-3, lng - 2e-3),
+            (lat - 2e-3, lng + 2e-3),
+            (lat + 2e-3, lng + 2e-3),
+            (lat + 2e-3, lng - 2e-3),
+            (lat - 2e-3, lng - 2e-3),
+        )
+        self.ground = FeaturePayload(
+            elements=(
+                FeatureWay(id=1, points=beside[:200], tags={"highway": "primary", "ref": "A39"}),
+                FeatureWay(
+                    id=2, points=beside[200:], tags={"waterway": "river", "name": "East Lyn"}
+                ),
+                FeatureNode(id=3, lat=lat, lon=lng, tags={"place": "village", "name": "Lynmouth"}),
+            )
+        )
+        self.cover = FeaturePayload(
+            elements=(
+                FeatureRelation(
+                    id=4,
+                    members=(FeatureMember(points=ring[:3]), FeatureMember(points=ring[2:])),
+                    tags={"landuse": "meadow"},
+                ),
+            )
+        )
+
+    def features(self, box: BoundingBox) -> FeaturePayload:
+        """Return the hand-built ground, whatever the box."""
+        del box
+        return self.ground
+
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
+        """Return the hand-built meadow, whatever the box."""
+        del box
+        return self.cover
+
+
+def test_a_provider_of_hand_built_records_feeds_fetch(
+    tmp_path: Path, track: Track, style: Style
+) -> None:
+    """Records built without Overpass JSON are cached as the payload's JSON and drawn into the basemap."""
+    cache = Cache(tmp_path)
+    survey = _SurveyFeatures(track)
+    basemap = pipeline.fetch(track, cache, survey, FixtureElevation(), style)
+    assert {(road.ref, road.highway) for road in basemap.layers.roads} == {("A39", "primary")}
+    assert {river.name for river in basemap.layers.rivers} == {"East Lyn"}
+    assert [len(rings) for rings in basemap.layers.cover.values()] == [1]
+    key = cache.key(track, survey, FixtureElevation())
+    assert cache.features_path(key).read_text() == survey.ground.to_json()
+    assert cache.landcover_path(key).read_text() == survey.cover.to_json()
