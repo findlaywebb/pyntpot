@@ -17,13 +17,9 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 from support import REPO_ROOT
+from support.docs_budgets import KIND_BUDGET_BYTES, SLICE_SHARE_BYTES, TOTAL_BUDGET_BYTES
 from support.docs_image import IMAGES_DIR, MASTERS_DIR, master_path
-from support.docs_images import (
-    IMAGES,
-    KIND_BUDGET_BYTES,
-    SLICE_SHARE_BYTES,
-    TOTAL_BUDGET_BYTES,
-)
+from support.docs_images import IMAGES
 
 _IMAGES_ROOT = REPO_ROOT / IMAGES_DIR
 _MASTERS_ROOT = REPO_ROOT / MASTERS_DIR

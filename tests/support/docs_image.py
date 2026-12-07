@@ -5,9 +5,9 @@ Key types: `DocsImage`, one committed image and the script run that paints it; `
 and their lossless masters live, relative to the repo root; `MASTER_WIDTH`, the widest a
 master is; `master_path`, an image's master path.
 
-It holds no entry and no budget: `tests/support/docs_images.py` holds the registry and the
-budgets, and `tests/support/docs_images_009a.py` holds one slice's block of entries. It
-paints, encodes and reads nothing.
+It holds no entry and no budget: `tests/support/docs_images.py` holds the registry,
+`tests/support/docs_budgets.py` the budgets, and the `tests/support/docs_images_*.py`
+modules the slices' blocks of entries. It paints, encodes and reads nothing.
 """
 
 from dataclasses import dataclass

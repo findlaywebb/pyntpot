@@ -2,11 +2,11 @@
 
 Key types: `IMAGES_008A`, the entries in theme order, which `support.docs_images.IMAGES`
 appends; `SHARES_008A`, the slice's share of the image budget, which
-`support.docs_images.SLICE_SHARE_BYTES` includes. Each entry paints the preview card
+`support.docs_budgets.SLICE_SHARE_BYTES` includes. Each entry paints the preview card
 (`examples/theme_preview.py`) from the preview fixture in one packaged theme.
 
 It holds no image path rule of its own: `support.docs_image` describes an entry, and
-`support.docs_images` holds the older entries and the kind and total budgets.
+`support.docs_budgets` holds the kind and total budgets.
 """
 
 from support.docs_image import DocsImage
