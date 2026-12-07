@@ -81,7 +81,7 @@ def _run(stem: str, out: Path, cache_dir: Path, **options: Any) -> Path | None:
     """Call a script's `main` on the cache with the budgetless providers and the small card."""
     if "route_file" not in options:
         options.setdefault("track", cache_dir / "track.gpx")
-    return load_example(stem, f"example_{stem}")["main"](
+    written = load_example(stem, f"example_{stem}")["main"](
         out,
         cache_dir=cache_dir,
         features=_features(),
@@ -89,6 +89,8 @@ def _run(stem: str, out: Path, cache_dir: Path, **options: Any) -> Path | None:
         style=_small(),
         **options,
     )
+    assert written is None or isinstance(written, Path)
+    return written
 
 
 def _is_a_small_card(path: Path | None) -> bool:
