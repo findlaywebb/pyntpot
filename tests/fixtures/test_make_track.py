@@ -3,7 +3,7 @@
 from typing import Any
 
 import pytest
-from fixtures.make_track import (
+from fixtures.track_chain import (
     TrackError,
     assemble,
     chain,

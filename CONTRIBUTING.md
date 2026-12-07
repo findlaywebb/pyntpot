@@ -145,7 +145,7 @@ the style; the words stay plain.
 - **Images by page type:** the README, tutorials and explanation pages show an image on
   every page. How-to guides show a result image where one exists. Reference pages show
   none, except the swatch sheets.
-- **Every image** is registered in `tests/support/docs_images.py`. Its caption reads
+- **Every image** is registered in an entry module (`tests/support/docs_images_*.py`) that `tests/support/docs_images.py` puts in the registry. Its caption reads
   "Painted by `examples/<stem>.py`", with the seed where the script takes one. Its alt
   text says what the picture shows or what changed. Lettered text in an image is
   repeated as real text beside it.

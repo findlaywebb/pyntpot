@@ -25,6 +25,8 @@ SCHEMA_FILES: tuple[Path, ...] = (
     REPO_ROOT / "src" / "pyntpot" / "maps" / "themes" / "theme.schema.json",
     REPO_ROOT / "docs" / "reference" / "theme.schema.json",
 )
+#: The schema's address on the docs site, which a theme file's directive may name.
+SITE_SCHEMA = "https://findlaywebb.github.io/pyntpot/reference/theme.schema.json"
 
 
 def main() -> None:
