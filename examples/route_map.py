@@ -39,7 +39,7 @@ from pyntpot.maps import (
     paint,
 )
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 
 def main(
@@ -66,13 +66,13 @@ def main(
     cache = Cache(cache_dir)
     style = Style.default()
     basemap = fetch(route, cache, features, elevation, style)
-    plates = paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
     card = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "map.png"
     card.save(path)
-    log.info("wrote %s", path)
+    logger.info("wrote %s", path)
     return path
 
 

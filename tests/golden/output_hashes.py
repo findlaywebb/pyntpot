@@ -28,7 +28,7 @@ from collections.abc import Collection
 from pathlib import Path
 from typing import cast
 
-from golden.make_docs_images import fixture_options
+from golden.make_docs_images import script_options
 from PIL import Image
 
 from support.docs_image import DocsImage
@@ -58,10 +58,7 @@ def _hash_entry(entry: DocsImage) -> dict[str, str]:
     """Run the entry's script and return the file and pixel sha256 of what it wrote."""
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        options: dict[str, object] = dict(entry.options)
-        if entry.fixture is not None:
-            options.update(fixture_options(entry.fixture, work / "cache"))
-        written = run_example(entry.stem, work / "out", **options)
+        written = run_example(entry.stem, work / "out", **script_options(entry, work))
         data = written.read_bytes()
         with Image.open(written) as opened:
             pixels = opened.convert("RGB").tobytes()

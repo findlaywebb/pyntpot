@@ -110,7 +110,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ![Nine ferns in a three by three grid, each in two greens on cream paper. All nine have the same pale lowest leaflets and curling tip, and no two curl or spread alike.](images/painting-with-python/fern-family.webp)
 
-*Painted by `examples/fern_family.py` (seed 7).*
+*Painted by `examples/fern.py` (seed 7, `figure="family"`).*
 
 ![A tree with a brown trunk that forks into thinner limbs and fine dark twigs, with washes of green and yellow ochre and flecks of leaf laid over its outer limbs as foliage, and a short ochre stroke of ground at its foot.](images/painting-with-python/tree.webp)
 

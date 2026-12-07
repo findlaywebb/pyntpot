@@ -62,12 +62,10 @@ from pyntpot.maps import (
     paint,
 )
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 #: The pictures `main` paints.
 FIGURES: tuple[str, ...] = ("violet", "grid")
-#: The repository's top directory, which a theme path is relative to.
-REPO_ROOT = Path(__file__).resolve().parent.parent
 #: The route's colour, a `#` and six hexadecimal digits.
 ROUTE_COLOUR = "#6a2c91"
 #: The route's width, in display pixels.
@@ -98,19 +96,13 @@ CROP: dict[str, float] = {
 }
 #: The size of the names on the grid, in pixels, the ink they are lettered in and the hand's seed.
 LABEL_PX, LABEL_INK, SEED = 21.0, Colour("#4a3a2a"), 7
-#: How many times its size the nib plate is painted before it is brought down.
-NIB_SCALE = 2
 #: How the grid's names are lettered.
-LABELS = LabelStyle(px=LABEL_PX, ink=LABEL_INK, pen_px=1.5, gran_px=6.0 * NIB_SCALE, seed=SEED)
+LABELS = LabelStyle(px=LABEL_PX, ink=LABEL_INK, pen_px=1.5, gran_px=6.0, seed=SEED)
 
 
-def _base(theme: str | None) -> Style:
-    """The style of a theme name or a .yaml file relative to the repository's top directory, or `Style()`."""
-    return (
-        Style.from_theme(theme, relative_to=REPO_ROOT)
-        if theme is not None and theme != ""
-        else Style()
-    )
+def _base(theme: str | Path | None) -> Style:
+    """The style of a theme name or a .yaml file read from the working directory, or `Style()`."""
+    return Style.from_theme(theme) if theme else Style()
 
 
 def _violet(
@@ -118,13 +110,16 @@ def _violet(
     route: Track,
     cache: Cache,
     providers: tuple[OverpassFeatures, OpenTopoData],
-    theme: str | None,
+    theme: str | Path | None,
+    size: int | None,
 ) -> Path:
     """Paint the card with the route in `ROUTE_COLOUR` and save it as `route_ink.png`."""
     features, elevation = providers
     style = _base(theme).with_route_ink(colour=ROUTE_COLOUR, width_px=ROUTE_WIDTH_PX)
+    if size is not None:
+        style = style.model_copy(update={"card": dataclasses.replace(style.card, display_px=size)})
     basemap = fetch(route, cache, features, elevation, style)
-    plates = paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
     card = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -149,7 +144,8 @@ def _grid(
     route: Track,
     cache: Cache,
     providers: tuple[OverpassFeatures, OpenTopoData],
-    theme: str | None,
+    theme: str | Path | None,
+    size: int | None = None,
 ) -> Path:
     """Paint the six cells, two pens by three colours, name them and save `route_ink_grid.png`."""
     features, elevation = providers
@@ -171,7 +167,7 @@ def _grid(
         }
     )
     basemap = fetch(route, cache, features, elevation, small)
-    key_dir = cache.plates_dir(cache.key(route, features, elevation))
+    key_dir = cache.plates_dir(basemap.key)
     unlettered = Lettering((), (), None)
     cells: list[list[Image.Image]] = []
     for _, brush in ROWS:
@@ -193,8 +189,8 @@ def _grid(
     spec = GridSpec(GRID_W, len(COLOURS), len(ROWS), cell_h, LEFT, TOP, GAP, PAD, PAD)
     boxes = spec.boxes()
     sheet = Sheet(w=GRID_W, h=spec.height, gran_px=6.0, seed=SEED)
-    canvas = Canvas(0, 0, GRID_W, spec.height, GRID_W, spec.height)
-    grid = paper_plate(sheet, canvas, PaperStyle(paper_foxing=0.0), GRID_W)
+    canvas = Canvas.pixels(w=GRID_W, h=spec.height)
+    grid = paper_plate(sheet, canvas, PaperStyle(paper_foxing=0.0))
     for row_boxes, row_cells in zip(boxes, cells, strict=True):
         for (x, y, _, _), cell in zip(row_boxes, row_cells, strict=True):
             resized = cell.resize((cell_w, cell_h), Image.Resampling.LANCZOS)
@@ -215,7 +211,8 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     features: OverpassFeatures,
     elevation: OpenTopoData,
     figure: str = "violet",
-    theme: str | None = None,
+    theme: str | Path | None = None,
+    size: int | None = None,
 ) -> Path:
     """Paint the violet card or the grid of route inks and save it.
 
@@ -226,8 +223,10 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
         features: The map feature and land cover provider.
         elevation: The elevation provider.
         figure: The picture, one of `FIGURES`.
-        theme: A theme name or a .yaml file relative to the repository's top directory,
-            read with `Style.from_theme`; `Style()` when absent.
+        theme: A theme name or a .yaml file, read from the working directory with
+            `Style.from_theme`; `Style()` when absent.
+        size: The violet card's display width in pixels, the theme's own when absent; the
+            grid is always `GRID_W` wide.
 
     Returns:
         The path of the saved picture: `out_dir / "route_ink.png"`, or
@@ -241,8 +240,8 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     route = Track.from_gpx(track)
     cache = Cache(cache_dir)
     paint_figure = _violet if figure == "violet" else _grid
-    path = paint_figure(out_dir, route, cache, (features, elevation), theme)
-    log.info("wrote %s", path)
+    path = paint_figure(out_dir, route, cache, (features, elevation), theme, size)
+    logger.info("wrote %s", path)
     return path
 
 
@@ -256,7 +255,10 @@ if __name__ == "__main__":
     )
     parser.add_argument("--figure", choices=FIGURES, default="violet", help="the picture")
     parser.add_argument(
-        "--theme", help="a theme name or a .yaml file relative to the repository's top directory"
+        "--theme", help="a theme name or a .yaml file; the default style when absent"
+    )
+    parser.add_argument(
+        "--size", type=int, default=None, help="the violet card's display width in pixels"
     )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
@@ -268,4 +270,5 @@ if __name__ == "__main__":
         elevation=OpenTopoData(args.contact),
         figure=args.figure,
         theme=args.theme,
+        size=args.size,
     )

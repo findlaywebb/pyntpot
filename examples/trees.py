@@ -367,7 +367,7 @@ def main(out_dir: Path, figure: str = "tree", size: int | None = None, seed: int
     style = PaperStyle(km_glazing=True, paper_foxing=0.03)
     paper = paper_plate(
         Sheet(w=w, h=h, gran_px=GRAN_PX * w / REFERENCE, seed=seed),
-        Canvas(0, 0, w, h, w, h),
+        Canvas.pixels(w=w, h=h),
         style,
         w,
     )

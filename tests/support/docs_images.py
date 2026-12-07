@@ -10,16 +10,17 @@ The script contract. An image script lives in `examples/`, imports only public n
 `main(out_dir: Path, **options) -> Path`, writing exactly one image per call and
 returning its path. A script that paints several figures takes a keyword that selects
 one (`figure=`), and the registry holds one entry per figure. The registry and the pin
-read the returned path only; a script may write other files beside it (`lettering.py`
-and `composition.py` write a plate too), which are ignored. A script that reads a
+read the returned path only; a script may write other files beside it, which are ignored. A script that reads a
 fixture takes the keywords `track` (the GPX `Path`, which the script reads itself),
-`cache_dir`, `features` and `elevation`, and may take `theme: str | None`, a path
-relative to the repo root loaded with `Style.from_yaml`, `Style.default()` when absent.
+`cache_dir`, `features` and `elevation`, and may take `theme: str | Path | None`, a theme
+name or a `.yaml` file read from the working directory with `Style.from_theme`, `Style()`
+when absent.
 `make_docs_images.py` and the pin test copy `tests/fixtures/<fixture>/` to a temporary
 cache directory and pass `track=<copy> / "track.gpx"`, that `cache_dir`, and
 `OverpassFeatures` and `OpenTopoData` with a budget of 0 at `http://127.0.0.1:9`, exactly
 as `tests/examples/test_route_map_example.py` does; `theme` comes from the entry's
-`options`. A non-golden test of a script passes a small `size=` option.
+`options`, where a `.yaml` path is relative to the repo root and is joined to it by
+`make_docs_images.script_options`. A non-golden test of a script passes a small `size=` option.
 
 Sizes are decimal: a kilobyte is 1000 bytes. Encodings: lossless WebP for pen, nib and
 lettering figures; lossy WebP for washes, swatch sheets, mixed figures and maps; JPEG for

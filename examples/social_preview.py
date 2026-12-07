@@ -4,8 +4,8 @@ GitHub shows a repository's social preview at 1280 by 640 pixels, and wants it u
 This script paints that sheet. It paints the Ambleside card at the sheet's width
 (`place_card.py`, in its showcase theme, with the curated landmarks), crops the sheet's
 height from it, lays a soft, ragged patch of the cream paper over the crop where the map is
-quietest, and letters "pyntpot" there with the hand, over a plain line of its own, the nib
-plate painted at twice its size and brought down with Lanczos. The map is painted by running
+quietest, and letters "pyntpot" there with the hand, along a plain line of its own, laid
+over the sheet by `letter_over`. The map is painted by running
 `place_card.py`, so the preview is never a copy that can drift from it.
 
 It takes the keywords a fixture script takes, `track`, `cache_dir`, `features` and
@@ -14,9 +14,9 @@ It takes the keywords a fixture script takes, `track`, `cache_dir`, `features` a
 the JPEG the repository settings take. Every seed is fixed. It paints the Ambleside card
 only, and fetches nothing the cache already holds.
 
-Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `BrushStyle`,
-`paper_plate` and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`,
-`Setting`, `NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`. It introduces none.
+Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `paper_plate`
+and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`,
+`Mark`, `NibStyle`, `NibGroups` and `letter_over`. It introduces none.
 
 Run it with a track, a cache directory, an output directory and a contact::
 
@@ -32,20 +32,20 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-from pyntpot.ink import BrushStyle, Canvas, PaperStyle, Sheet, paper_plate, save_image
+from pyntpot.ink import Canvas, PaperStyle, Sheet, paper_plate, save_image
 from pyntpot.letters import (
     FaceStyle,
     Hand,
     HandStyle,
+    Mark,
     NibGroups,
     NibStyle,
-    NibSurface,
     Setting,
-    nib_plate,
+    letter_over,
 )
 from pyntpot.maps import OpenTopoData, OverpassFeatures
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 #: The sheet's width and height, in pixels: GitHub's social preview size.
 W, H = 1280, 640
@@ -63,8 +63,6 @@ NAME_AT = (0.76, 0.26)
 #: opaque it is at its middle.
 PATCH_HALF = (340.0, 120.0)
 PATCH_OPACITY = 0.74
-#: How many times larger the nib plate is painted than the sheet, before it is downsized.
-NIB_SCALE = 2
 _HERE = Path(__file__).resolve().parent
 
 
@@ -83,27 +81,14 @@ def _patch_mask() -> np.ndarray:
     return np.asarray(soft, np.float32)[..., None] / 255 * PATCH_OPACITY
 
 
-def _wordmark(out_dir: Path) -> np.ndarray:
-    """Letter "pyntpot" with the hand on a transparent sheet and return it as RGBA floats."""
-    face, hand_style = FaceStyle(), HandStyle()
-    hand = Hand(face, hand_style)
+def _wordmark() -> list[Mark]:
+    """Write "pyntpot" with the hand along a gently rising line and return its marks."""
+    hand = Hand(FaceStyle(), HandStyle())
     span = NAME_WIDTH * NAME_PX
     x = np.linspace(NAME_AT[0] * W - 0.5 * span, NAME_AT[0] * W + 0.5 * span, 40)
     y = NAME_AT[1] * H + 0.3 * NAME_PX - 0.05 * H * (x - x[0]) / span
     line = tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
-    marks = hand.write(Setting("pyntpot", NAME_PX, path=line), hand.generator(SEED))
-    big = Canvas(0, 0, NIB_SCALE * W, NIB_SCALE * H, NIB_SCALE * W, NIB_SCALE * H)
-    dark = np.zeros((NIB_SCALE * H, NIB_SCALE * W), np.float32)
-    surface = NibSurface(big, NIB_SCALE, dark, GRAN_PX * NIB_SCALE)
-    groups = NibGroups(
-        NibStyle(label_pen_width_px=1.5), face, hand_style, BrushStyle(), PaperStyle()
-    )
-    plate = nib_plate(marks, surface, groups, out_dir / "wordmark-plate.webp")
-    if plate is None:
-        raise RuntimeError("the hand wrote no marks")
-    with Image.open(plate) as opened:
-        small = opened.convert("RGBA").resize((W, H), Image.Resampling.LANCZOS)
-    return np.asarray(small, np.float32) / 255
+    return hand.write(Setting("pyntpot", NAME_PX, path=line), hand.generator(SEED))
 
 
 def _sheet(card: Image.Image, work: Path) -> np.ndarray:
@@ -115,13 +100,12 @@ def _sheet(card: Image.Image, work: Path) -> np.ndarray:
     crop = fitted.crop((0, top, W, top + H))
     sheet = np.asarray(crop, np.float32) / 255
     paper = paper_plate(
-        Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED), Canvas(0, 0, W, H, W, H), PaperStyle(), W
+        Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED), Canvas.pixels(w=W, h=H), PaperStyle(), W
     )
     mask = _patch_mask()
     sheet = sheet * (1 - mask) + paper * mask
-    word = _wordmark(work)
-    alpha = word[..., 3:]
-    return sheet * (1 - alpha) + word[..., :3] * alpha
+    nib = NibGroups(nib=NibStyle(label_pen_width_px=1.5))
+    return letter_over(sheet, _wordmark(), nib, gran_px=GRAN_PX)
 
 
 def main(  # noqa: PLR0913 (the script contract fixes these keywords)
@@ -131,7 +115,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     cache_dir: Path,
     features: OverpassFeatures,
     elevation: OpenTopoData,
-    theme: str | None = None,
+    theme: str | Path | None = None,
     place: str | None = None,
 ) -> Path:
     """Paint the preview: a crop of the Ambleside card with the wordmark on it, and return its path.
@@ -142,8 +126,8 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
         cache_dir: The fetch cache: provider payloads, and the plates painted from them.
         features: The map feature and land cover provider.
         elevation: The elevation provider.
-        theme: A theme name or a .yaml file relative to the repository's top directory,
-            for the card, as `place_card.py` takes it.
+        theme: A theme name or a .yaml file read from the working directory, for the
+            card, as `place_card.py` takes it.
         place: The place's fixture name, for the card's curated landmarks, as `place_card.py` takes it.
 
     Returns:
@@ -165,7 +149,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "social-preview.png"
     save_image(sheet, path, seed=SEED)
-    log.info("wrote %s", path)
+    logger.info("wrote %s", path)
     return path
 
 
@@ -178,7 +162,7 @@ if __name__ == "__main__":
         "contact", help="how the public servers' operators can reach you, such as an email"
     )
     parser.add_argument(
-        "--theme", help="a theme name or a .yaml file relative to the repository's top directory"
+        "--theme", help="a theme name or a .yaml file; the default style when absent"
     )
     parser.add_argument("--place", help="the name of the place's fixture")
     args = parser.parse_args()

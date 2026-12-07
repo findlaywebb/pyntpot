@@ -41,7 +41,7 @@ from pyntpot.maps import (
     paint,
 )
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 #: The strengths across: no relief, then three heavier than the default's own. The window sits on
 #: Loughrigg Fell's slope, where each step darkens the hill by at least 3 CIE76 ΔE on average; the
@@ -86,7 +86,7 @@ def paint_cells(
     route, cache = Track.from_gpx(track), Cache(cache_dir)
     styles = [_style(s, cell_w) for s in STRENGTHS]
     basemap = fetch(route, cache, features, elevation, styles[0])
-    key_dir = cache.plates_dir(cache.key(route, features, elevation))
+    key_dir = cache.plates_dir(basemap.key)
     unlettered = Lettering((), (), None)
     cells: list[Image.Image] = []
     for strength, style in zip(STRENGTHS, styles, strict=True):
@@ -130,7 +130,7 @@ def main(
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "relief_strength.png"
     save_image(label_grid(grid, boxes, STRENGTHS, [""], LABELS), path, seed=SEED)
-    log.info("wrote %s", path)
+    logger.info("wrote %s", path)
     return path
 
 

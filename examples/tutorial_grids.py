@@ -3,8 +3,7 @@
 Every rung of `docs/tutorials/paint-a-watercolour/` ends with a grid. A grid is the rung's
 picture painted again for each value of the thing the rung taught, so a number you read about
 is also a difference you can see. Each call paints one grid, selected by `figure=`, 720 pixels
-wide, and the labels on it are lettered by the hand, nib plate painted at twice its size and
-brought down with Lanczos.
+wide, and the labels on it are lettered by the hand.
 
 The grids, in the order of the rungs:
 
@@ -21,8 +20,8 @@ Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
 `paper_plate`, `wash`, `PIGMENTS`, `PAINTERS_PIGMENTS`, `PAINTERS_TRANSPARENCY`, `rgb`,
 `composite`, `brush_from_id`, `stamp`, `ink_density`, `PigmentLayer` and `save_image`; from
 `pyntpot.letters`, `Setting` and `NibStyle`; and `GridSpec`, `LabelStyle`, `label_grid` and
-`letter_over` from the sibling `labelled_grid.py`, which holds the layout, the label step and
-the nib-plate round trip the grids share. It introduces none.
+`write_over` from the sibling `labelled_grid.py`, which holds the layout, the label step and
+the lettering step the grids share. It introduces none.
 
 Run it with `uv run python examples/tutorial_grids.py out/ --figure nib`; it writes
 `out/grid-nib.png`.
@@ -35,7 +34,7 @@ from pathlib import Path
 from typing import Literal
 
 import numpy as np
-from labelled_grid import GridSpec, LabelStyle, label_grid, letter_over
+from labelled_grid import GridSpec, LabelStyle, label_grid, write_over
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
@@ -67,14 +66,10 @@ W, GAP, PAD = 720, 14, 14
 SEED = 7
 #: The size of the paper's granulation noise, in pixels.
 GRAN_PX = 6.0
-#: How many times its size the nib plate is painted before it is brought down.
-NIB_SCALE = 2
 #: The size of a grid's labels, in pixels, and the ink they are lettered in.
 LABEL_PX, LABEL_INK = 21.0, Colour("#4a3a2a")
-#: How a grid's names are lettered: the nib, the plate's grain, the hand and the offsets (12 above).
-LABELS = LabelStyle(
-    px=LABEL_PX, ink=LABEL_INK, pen_px=1.5, gran_px=GRAN_PX * NIB_SCALE, seed=SEED, col_dy=12
-)
+#: How a grid's names are lettered: the nib, the paper's grain, the hand and the offsets (12 above).
+LABELS = LabelStyle(px=LABEL_PX, ink=LABEL_INK, pen_px=1.5, gran_px=GRAN_PX, seed=SEED, col_dy=12)
 #: The name the lettered grids write.
 NAME = "Keswick"
 #: The name the nib grid writes: its bowls and diagonals show the nib's angle better than "Keswick".
@@ -92,7 +87,7 @@ def _layout(cols: int, rows: int, cell_h: int, left: int, top: int) -> tuple[lis
 def _paper(w: int, h: int, style: PaperStyle | None = None, seed: int = SEED) -> np.ndarray:
     """Paint a piece of paper `w` by `h` pixels."""
     sheet = Sheet(w=w, h=h, gran_px=GRAN_PX, seed=seed)
-    return paper_plate(sheet, Canvas(0, 0, w, h, w, h), style or PaperStyle(paper_foxing=0.0), w)
+    return paper_plate(sheet, Canvas.pixels(w=w, h=h), style or PaperStyle(paper_foxing=0.0))
 
 
 def _desk(h: int) -> np.ndarray:
@@ -117,14 +112,13 @@ def _letter(
 ) -> np.ndarray:
     """Letter the settings over `img` with the nib and return the result.
 
-    The nib plate is painted at `NIB_SCALE` times the size of `img`, then brought down to it
-    with Lanczos, and laid over `img` by its alpha. `ground` is how dark the paint is under
-    each pixel of `img`, as the nib's backing wash reads it; none means bare paper.
+    `ground` is how dark the paint is under each pixel of `img`, as the nib's backing wash
+    reads it; none means bare paper.
 
     Raises:
-        RuntimeError: When the hand wrote no marks, so there is no plate to lay.
+        RuntimeError: When the hand wrote no marks, so there is nothing to lay.
     """
-    return letter_over(img, settings, nib, gran_px=GRAN_PX * NIB_SCALE, seed=seed, ground=ground)
+    return write_over(img, settings, nib, gran_px=GRAN_PX, seed=seed, ground=ground)
 
 
 def _labels(
@@ -160,7 +154,7 @@ def _wash_grid() -> np.ndarray:
         for c, body in enumerate(bodies):
             x, y, w, ch = boxes[r][c]
             sheet = Sheet(w=w, h=ch, gran_px=GRAN_PX, seed=seed)
-            paper = paper_plate(sheet, Canvas(0, 0, w, ch, w, ch), PaperStyle(sheet_seed=seed), w)
+            paper = paper_plate(sheet, Canvas.pixels(w=w, h=ch), PaperStyle(sheet_seed=seed))
             density = wash(_disc(w, ch, w / 2, ch / 2, 0.36 * ch), sheet, body=body, pool=0.5)
             out[y : y + ch, x : x + w] = composite(
                 [(density, rgb(PIGMENTS["water"]))], paper, PaperStyle()
@@ -173,7 +167,7 @@ def _brush_grid() -> np.ndarray:
     brushes, widths = ("RIV1-a", "MAJ3-b", "TRK4-d", "MAJ7-e"), (3.0, 6.0, 12.0)
     boxes, h = _layout(len(brushes), len(widths), 80, 92, 46)
     sheet = Sheet(w=W, h=h, gran_px=GRAN_PX, seed=SEED)
-    out = paper_plate(sheet, Canvas(0, 0, W, h, W, h), PaperStyle(paper_foxing=0.0), W)
+    out = paper_plate(sheet, Canvas.pixels(w=W, h=h), PaperStyle(paper_foxing=0.0))
     t = np.linspace(0.0, 1.0, 120)
     for r, width in enumerate(widths):
         for c, brush_id in enumerate(brushes):
@@ -201,7 +195,7 @@ def _pigment_grid() -> np.ndarray:
     )
     boxes, h = _layout(len(pairs), 2, 150, 92, 46)
     sheet = Sheet(w=W, h=h, gran_px=GRAN_PX, seed=SEED)
-    out = paper_plate(sheet, Canvas(0, 0, W, h, W, h), PaperStyle(paper_foxing=0.0), W)
+    out = paper_plate(sheet, Canvas.pixels(w=W, h=h), PaperStyle(paper_foxing=0.0))
     for r, glazed in enumerate((False, True)):
         for c, pair in enumerate(pairs):
             x, y, w, ch = boxes[r][c]
@@ -253,7 +247,7 @@ def _lettering_grid() -> np.ndarray:
 def _composition_cell(w: int, h: int, seed: int, *, backing: bool) -> np.ndarray:
     """Paint a wash, a wet stroke and the name over them in one cell, and return the cell."""
     sheet = Sheet(w=w, h=h, gran_px=GRAN_PX, seed=SEED)
-    paper = paper_plate(sheet, Canvas(0, 0, w, h, w, h), PaperStyle(paper_foxing=0.0), w)
+    paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), PaperStyle(paper_foxing=0.0))
     density = wash(_disc(w, h, w / 2, 0.46 * h, 0.36 * h), sheet, body=0.9, pool=0.3)
     brush, stroke_hex = brush_from_id("RIV1-a", 4.0)
     acc = np.zeros((h, w), np.float32)

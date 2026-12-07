@@ -140,7 +140,7 @@ def _ink(
     own the size of the render, so nothing drawn elsewhere on the sheet reaches it.
     """
     w, h = size
-    big = Canvas(0, 0, w * NIB_SCALE, h * NIB_SCALE, w * NIB_SCALE, h * NIB_SCALE)
+    big = Canvas.pixels(w=w * NIB_SCALE, h=h * NIB_SCALE)
     dark = np.zeros((h * NIB_SCALE, w * NIB_SCALE), np.float32)
     surface = NibSurface(big, NIB_SCALE, dark, GRAN_PX * NIB_SCALE)
     marks = hand.write(setting, hand.generator(seed))
@@ -174,7 +174,7 @@ def paint(nibs: Mapping[str, NibStyle] | None = None) -> np.ndarray:
     """
     named: Mapping[str, NibStyle] = dict[str, NibStyle]() if nibs is None else nibs
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    paper = paper_plate(sheet, Canvas(0, 0, W, H, W, H), PaperStyle(paper_foxing=0.0), W)
+    paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), PaperStyle(paper_foxing=0.0))
     face, hand_style, default = FaceStyle(), HandStyle(), NibStyle()
     hand = Hand(face, hand_style)
 

@@ -89,13 +89,13 @@ def main(
     cache = Cache(cache_dir)
     style = Style.default()
     basemap = fetch(route, cache, features, elevation, style)
-    plates = paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
     card = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "map.png"
     card.save(path)
-    log.info("wrote %s", path)
+    logger.info("wrote %s", path)
     return path
 ```
 
@@ -180,7 +180,8 @@ $ uv run python examples/place_card.py ambleside/track.gpx ambleside/ out/ you@e
 The theme, `examples/themes/ambleside.yaml`, sets the look: the paper, the washes, the
 brushes, the route ink and the hand. `--place ambleside` letters the landmarks
 `examples/places.toml` holds for Ambleside, such as Loughrigg Terrace and Bridge House,
-as well as the names the lettering picks itself. The map looks like the picture below.
+as well as the names the lettering picks itself. The script names the file for the
+place, `out/ambleside.png`, over the one the command wrote. The map looks like the picture below.
 The README's picture is the same map at 1200 pixels wide, in
 `examples/themes/ambleside-hero.yaml`.
 

@@ -19,10 +19,10 @@ def _namespace(stem: str) -> dict[str, Any]:
 
 
 CASES: dict[str, tuple[str, dict[str, object]]] = {
-    "fern": ("fern", {}),
+    "fern": ("fern", {"figure": "fern"}),
     "tree": ("trees", {"figure": "tree"}),
     "tree-family": ("trees", {"figure": "family"}),
-    "fern-family": ("fern_family", {}),
+    "fern-family": ("fern", {"figure": "family"}),
 }
 
 
@@ -45,10 +45,10 @@ class TestFern:
     """The Barnsley fern's points and marks."""
 
     def test_the_points_are_capped_and_stay_inside_the_fern(self):
-        """The iterated points number at most 200 000 and lie in the fern's known extent."""
+        """The single fern iterates at most 200 000 points, and Barnsley's maps keep them in the fern's known extent."""
         ns = _namespace("fern")
-        points = ns["fern_points"](50_000, 3)
-        assert 0 < len(points) <= 200_000
+        points = ns["fern_points"](ns["MAPS"], 50_000, np.random.default_rng(3))
+        assert len(points) == 50_000
         assert ns["MAX_POINTS"] <= 200_000
         assert ns["MAX_DABS"] <= 400
         assert points[:, 0].min() >= -2.2 and points[:, 0].max() <= 2.7
@@ -56,8 +56,24 @@ class TestFern:
 
     def test_the_same_seed_gives_the_same_points(self):
         """Two runs with one seed iterate the same points."""
-        fern_points = _namespace("fern")["fern_points"]
-        assert np.array_equal(fern_points(2_000, 5), fern_points(2_000, 5))
+        ns = _namespace("fern")
+        first = ns["fern_points"](ns["MAPS"], 2_000, np.random.default_rng(5))
+        second = ns["fern_points"](ns["MAPS"], 2_000, np.random.default_rng(5))
+        assert np.array_equal(first, second)
+
+    def test_the_single_fern_lies_inside_its_canvas(self):
+        """Barnsley's own fern, placed on a canvas, has every point inside it."""
+        ns = _namespace("fern")
+        points = ns["fern_points"](ns["MAPS"], 5_000, np.random.default_rng(3))
+        pixels = ns["_place"](points, 120, 160)
+        assert pixels[:, 0].min() >= 0 and pixels[:, 0].max() <= 120
+        assert pixels[:, 1].min() >= 0 and pixels[:, 1].max() <= 160
+
+    def test_an_unknown_figure_is_refused(self, tmp_path):
+        """A figure that is neither the fern nor the family raises, naming the two."""
+        main = _namespace("fern")["main"]
+        with pytest.raises(ValueError, match="figure must be one of"):
+            main(tmp_path, figure="frond")
 
     def test_the_four_maps_have_probabilities_that_sum_to_one(self):
         """The four affine maps carry Barnsley's probabilities, 1, 85, 7 and 7 per cent."""
@@ -71,7 +87,7 @@ class TestFernFamily:
 
     def test_the_perturbed_maps_keep_the_stem_and_stay_near_barnsleys(self):
         """A perturbed set keeps the stem map and moves every other entry by a few per cent at most."""
-        ns = _namespace("fern_family")
+        ns = _namespace("fern")
         base = ns["MAPS"]
         for seed in range(20):
             maps = ns["perturbed"](base, np.random.default_rng(seed))
@@ -81,14 +97,14 @@ class TestFernFamily:
 
     def test_two_seeds_give_two_different_ferns(self):
         """Two seeds perturb the maps differently, so the family has no repeated fern."""
-        ns = _namespace("fern_family")
+        ns = _namespace("fern")
         a = ns["perturbed"](ns["MAPS"], np.random.default_rng(1))
         b = ns["perturbed"](ns["MAPS"], np.random.default_rng(2))
         assert not np.array_equal(a, b)
 
     def test_the_points_stay_inside_the_fitted_cell(self):
         """A fern's points, fitted to a cell, lie inside it."""
-        ns = _namespace("fern_family")
+        ns = _namespace("fern")
         rng = np.random.default_rng(3)
         points = ns["fern_points"](ns["perturbed"](ns["MAPS"], rng), 3_000, rng)
         pixels = ns["_fit"](points, 120, 160)

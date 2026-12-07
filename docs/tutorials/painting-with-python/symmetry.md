@@ -158,8 +158,12 @@ paper round it.
 ```python
     ring = _to_xy([(1.0, a) for a in np.linspace(0.0, 360.0, 361)], 0, size, mirror=False)
     for points in [ring, *(copy for line in LINES for copy in _copies(line, size))]:
-        stamp(acc, _dense(points, 1.0), brush, rng)
+        stamp(acc, points, brush, rng)
 ```
+
+A line of the motif is only its corners, two points for a spoke and four for a diamond.
+`stamp` resamples a path evenly along its length before it lays the bristles, so the
+points may be any distance apart.
 
 ## What to notice
 

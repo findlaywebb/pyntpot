@@ -248,7 +248,7 @@ def _seamless(pixels: np.ndarray) -> np.ndarray:
 def _paint_paper(width: int) -> np.ndarray:
     """Paint the page's paper `width` pixels square, so that it tiles."""
     sheet = Sheet(w=width, h=width, gran_px=GRAN_PX, seed=SEED)
-    plate = paper_plate(sheet, Canvas(0, 0, width, width, width, width), _paper(), width)
+    plate = paper_plate(sheet, Canvas.pixels(w=width, h=width), _paper())
     return _seamless(plate)
 
 
@@ -288,7 +288,7 @@ def _paint_header(width: int) -> np.ndarray:
     pool = 0.25 * np.clip((rows - 0.8) / 0.2, 0.0, 1.0) ** 2
     glaze = low + (high - low) * along + 0.12 * grain + pool
     sheet = Sheet(w=width, h=height, gran_px=GRAN_PX, seed=SEED)
-    paper = paper_plate(sheet, Canvas(0, 0, width, height, width, height), _paper(), width)
+    paper = paper_plate(sheet, Canvas.pixels(w=width, h=height), _paper())
     return np.clip(paper * rgb(PIGMENTS["water"]) ** glaze[..., None], 0.0, 1.0)
 
 
@@ -353,6 +353,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint or write one figure of the site's theme.")
     parser.add_argument("out_dir", type=Path, help="the directory the file is written into")
     parser.add_argument("--figure", choices=FIGURES, default="paper", help="the figure to write")
+    parser.add_argument(
+        "--size", type=int, default=None, help="the picture's width in pixels; a default per figure"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    main(args.out_dir, figure=args.figure)
+    main(args.out_dir, figure=args.figure, size=args.size)

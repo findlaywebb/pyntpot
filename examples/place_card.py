@@ -1,8 +1,8 @@
 """A focus place's route map: the card the README, the gallery and the social preview show.
 
 The card is the one `examples/route_map.py` paints, with two options. `theme` is a theme
-name or a .yaml file relative to the repository's top directory, read with
-`Style.from_theme`; without it the card takes `Style()`. `size` is the card's
+name or a .yaml file, read from the working directory with `Style.from_theme` as
+`pyntpot map --style` reads it; without it the card takes `Style()`. `size` is the card's
 display width in pixels, 900 unless you say otherwise: the script copies the style with
 that `card.display_px` and paints the card at it, so the pixel grid, and with it the
 hand's lettering, is set for that width. The track, the cache and the providers are the
@@ -24,7 +24,8 @@ Run it with a track, a cache directory, an output directory and a contact::
 
     uv run python examples/place_card.py route.gpx cache/ out/ you@example.org
 
-The card is saved as `map.png`. It does not annotate the route or fetch anything the
+The card is saved as `<place>.png`, or `map.png` when no place is named, so the places can
+share one output directory. It does not annotate the route or fetch anything the
 cache already holds.
 """
 
@@ -48,10 +49,7 @@ from pyntpot.maps import (
     paint,
 )
 
-log = logging.getLogger(__name__)
-
-#: The repository's top directory, which a theme path is relative to.
-REPO_ROOT = Path(__file__).resolve().parent.parent
+logger = logging.getLogger(__name__)
 
 #: The curated landmarks and journal notes, one table per place.
 PLACES_TOML = Path(__file__).resolve().parent / "places.toml"
@@ -77,7 +75,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     cache_dir: Path,
     features: OverpassFeatures,
     elevation: OpenTopoData,
-    theme: str | None = None,
+    theme: str | Path | None = None,
     size: int = 900,
     margin_m: float | None = None,
     landcover_margin_m: float | None = None,
@@ -86,13 +84,13 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     """Paint a place's route map at a display width, in a theme if one is named, and save the card.
 
     Args:
-        out_dir: Where `map.png` is written; created when missing.
+        out_dir: Where the card is written; created when missing.
         track: The GPX file of the route.
         cache_dir: The fetch cache: provider payloads, and the plates painted from them.
         features: The map feature and land cover provider.
         elevation: The elevation provider.
-        theme: A theme name or a .yaml file relative to the repository's top directory,
-            read with `Style.from_theme`; `Style()` when absent.
+        theme: A theme name or a .yaml file, read from the working directory with
+            `Style.from_theme`; `Style()` when absent.
         size: The card's display width in pixels.
         margin_m: How far beyond the track's box the features and elevation are fetched, in
             metres; the library's default when absent.
@@ -102,13 +100,10 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
             `examples/places.toml` holds for it, and none when absent or not listed there.
 
     Returns:
-        The path of the saved card, `out_dir / "map.png"`.
+        The path of the saved card: `out_dir / "<place>.png"`, or `out_dir / "map.png"`
+        when no place is named.
     """
-    base = (
-        Style.from_theme(theme, relative_to=REPO_ROOT)
-        if theme is not None and theme != ""
-        else Style()
-    )
+    base = Style.from_theme(theme) if theme else Style()
     style = base.model_copy(update={"card": replace(base.card, display_px=size)})
     route = Track.from_gpx(track)
     defaults = FetchMargins()
@@ -118,13 +113,13 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     )
     cache = Cache(cache_dir, FetchMargins(features_m, landcover_m))
     basemap = fetch(route, cache, features, elevation, style)
-    plates = paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, curated(place), style)
     card = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "map.png"
+    path = out_dir / f"{place or 'map'}.png"
     card.save(path)
-    log.info("wrote %s", path)
+    logger.info("wrote %s", path)
     return path
 
 
@@ -132,12 +127,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint a place's route map.")
     parser.add_argument("track", type=Path, help="the GPX file of the route")
     parser.add_argument("cache_dir", type=Path, help="the fetch cache directory")
-    parser.add_argument("out_dir", type=Path, help="where map.png is written")
+    parser.add_argument("out_dir", type=Path, help="where the card is written")
     parser.add_argument(
         "contact", help="how the public servers' operators can reach you, such as an email"
     )
     parser.add_argument(
-        "--theme", help="a theme name or a .yaml file relative to the repository's top directory"
+        "--theme", help="a theme name or a .yaml file; the default style when absent"
     )
     parser.add_argument("--size", type=int, default=900, help="the card's display width in pixels")
     parser.add_argument("--margin-m", type=float, help="feature and elevation margin, metres")

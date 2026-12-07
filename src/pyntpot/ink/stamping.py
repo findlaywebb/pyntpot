@@ -309,7 +309,8 @@ def stamp(
 
     Args:
         acc: The accumulator, added to in place.
-        pts: The path in render pixels.
+        pts: The path in render pixels. Its points may be any distance apart: the
+            path is resampled evenly along its length before it is stamped.
         b: The brush.
         rng: The generator the bristle pattern is drawn from.
         aux: The accumulators from `ink_aux`, added to in place alongside the

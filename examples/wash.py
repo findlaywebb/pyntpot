@@ -44,8 +44,8 @@ SEED = 11
 def main(out_dir: Path) -> Path:
     """Lay a disc of water over the paper, write it into `out_dir` as `wash.png` and return that path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     yy, xx = np.mgrid[0:H, 0:W]
     disc = ((xx - W / 2) ** 2 + (yy - H / 2) ** 2 <= (0.3 * min(W, H)) ** 2).astype(np.float32)

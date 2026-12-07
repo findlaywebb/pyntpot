@@ -137,20 +137,19 @@ PROBABILITIES = (0.01, 0.85, 0.07, 0.07)
 ```
 
 The frond map copies the whole fern, so each leaflet on the frond is itself a small
-fern. That is why the picture looks the same at every size. `fern_points` iterates the
-maps and keeps every point with the map that made it:
+fern. That is why the picture looks the same at every size. `fern_points` iterates a
+set of maps and keeps every point with the map that made it:
 
 <!-- from examples/fern.py -->
 
 ```python
-def fern_points(n: int, seed: int) -> np.ndarray:
-    """Iterate the four maps `n` times; return an `(n, 3)` array of x, y and the map last chosen."""
-    rng = np.random.default_rng(seed)
-    choices = rng.choice(4, size=min(n, MAX_POINTS), p=PROBABILITIES)
-    out = np.empty((len(choices), 3))
+def fern_points(maps: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
+    """Iterate `maps` `n` times; return an `(n, 3)` array of x, y and the map last chosen."""
+    choices = rng.choice(4, size=n, p=PROBABILITIES)
+    out = np.empty((n, 3))
     x = y = 0.0
     for i, k in enumerate(choices.tolist()):
-        a, b, c, d, e, f = MAPS[k]
+        a, b, c, d, e, f = maps[k]
         x, y = a * x + b * y + e, c * x + d * y + f
         out[i] = x, y, k
     return out
@@ -158,18 +157,30 @@ def fern_points(n: int, seed: int) -> np.ndarray:
 
 ### From points to washes
 
-The script keeps at most 200 000 points. It counts them into a grid the size of the
-canvas and turns each count into a coverage between 0 and 1. A pixel stops getting darker
-once it is well covered, as a pixel of paint would:
+The script iterates 200 000 points from Barnsley's maps. `_place` turns them into pixels:
+the fern's known extent, with a margin, is stretched over the canvas, and y runs up the
+page.
 
 <!-- from examples/fern.py -->
 
 ```python
-def _count(points: np.ndarray, w: int, h: int) -> np.ndarray:
-    """Count the points into a `(h, w)` grid, y up the page, fern fitted to the canvas."""
+def _place(points: np.ndarray, w: int, h: int) -> np.ndarray:
+    """Return the points of Barnsley's own fern as pixels on a `(h, w)` canvas, y up the page."""
     col = (points[:, 0] - X_MIN) / (X_MAX - X_MIN) * w
     row = (1.0 - points[:, 1] / Y_MAX) * h
-    grid, _, _ = np.histogram2d(row, col, bins=(h, w), range=((0, h), (0, w)))
+    return np.column_stack([col, row, points[:, 2]])
+```
+
+It counts the pixels into a grid the size of the canvas and turns each count into a
+coverage between 0 and 1. A pixel stops getting darker once it is well covered, as a pixel
+of paint would:
+
+<!-- from examples/fern.py -->
+
+```python
+def _count(pixels: np.ndarray, w: int, h: int) -> np.ndarray:
+    """Count the points, already in pixels, into a `(h, w)` grid."""
+    grid, _, _ = np.histogram2d(pixels[:, 1], pixels[:, 0], bins=(h, w), range=((0, h), (0, w)))
     return grid.astype(np.float32)
 
 
@@ -196,12 +207,12 @@ a short dab of a wet brush.
 
 ![Nine ferns in a three by three grid, each in two greens on cream paper. All nine have pale lowest leaflets. Some curl at the tip like the single fern, and others stand straight and pointed.](../../images/painting-with-python/fern-family.webp)
 
-*Painted by `examples/fern_family.py`, seed 7.*
+*Painted by `examples/fern.py`, seed 7, `figure="family"`.*
 
-Run it with:
+The same script paints the family. Run it with:
 
 ```bash
-uv run python examples/fern_family.py out/
+uv run python examples/fern.py out/ --figure family
 ```
 
 It writes `out/fern-family.png` in about four seconds.
@@ -219,7 +230,7 @@ their numbers moved a little. `perturbed` keeps the stem map, which only draws t
 It turns the frond map by between minus one degree and six and scales it by a few per
 cent. It moves every entry of the two leaflet matrices by up to 6 per cent:
 
-<!-- from examples/fern_family.py -->
+<!-- from examples/fern.py -->
 
 ```python
 def perturbed(maps: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -237,7 +248,7 @@ def perturbed(maps: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 Moving the maps moves the fern's extent, so `_fit` measures each fern's points and fits
 them into its cell, foot low and centred.
 
-<!-- from examples/fern_family.py -->
+<!-- from examples/fern.py -->
 
 ```python
 def _fit(points: np.ndarray, w: int, h: int) -> np.ndarray:
@@ -255,19 +266,21 @@ Each fern is painted in a cell of its own, at the cell's size, with the points a
 dabs in proportion to the cell's area. The loop paints one cell at a time into the grid
 and gives every cell its own seed. The seed is the only thing that differs between
 cells. `pad`, defined above the loop, is the margin of paper round the grid, 5 per cent
-of its width:
+of its width, and `paint_fern` is the figure's painter of one fern, `perturbed_fern` for
+the family. The single fern takes the same loop once, with no margin, one cell the size of
+the sheet and `barnsley_fern` as its painter:
 
-<!-- from examples/fern_family.py -->
+<!-- from examples/fern.py -->
 
 ```python
-    for i in range(ACROSS * DOWN):
-        row, col = divmod(i, ACROSS)
+    for i in range(across * down):
+        row, col = divmod(i, across)
         window = (
             slice(pad + row * ch, pad + (row + 1) * ch),
             slice(pad + col * cw, pad + (col + 1) * cw),
         )
-        sheet = Sheet(w=cw, h=ch, gran_px=GRAN_PX * cw / 600, seed=seed + i)
-        for target, density in zip(densities, paint_fern((ch, cw), sheet, seed + i), strict=True):
+        sheet = Sheet(w=cw, h=ch, gran_px=GRAN_PX * cw / REFERENCE_W, seed=seed + i)
+        for target, density in zip(densities, paint_fern(sheet, seed + i), strict=True):
             target[window] = density
 ```
 
@@ -502,8 +515,8 @@ It pastes the cell's layers into the grid's. The paper is laid once, under all n
 
 - In `fern.py`, change the `1.60` in the second map's row. The frond's rise changes, and
   the fern leans or straightens.
-- In `fern_family.py`, widen the range in `perturbed`'s `rng.uniform(-1.0, 6.0)`. The
-  ferns vary more in how far they curl.
+- In `fern.py`, widen the range in `perturbed`'s `rng.uniform(-1.0, 6.0)`. The ferns of
+  the family vary more in how far they curl.
 - In `trees.py`, change `spread` in `Shape` from `31.0` to `45.0`. The crown opens out
   into a wide fan.
 - In `trees.py`, change `LAST_BRUSHED` from `3` to `5`. The brush draws more of the limbs

@@ -53,6 +53,22 @@ def fixture_options(fixture: str, cache: Path) -> dict[str, object]:
     }
 
 
+def script_options(entry: DocsImage, work: Path) -> dict[str, object]:
+    """Return the keywords an entry's script is run with, its fixture copied under `work`.
+
+    A script reads a theme file from the working directory, as `pyntpot map --style` does, so
+    the registry's `theme` path, which is relative to the repo root, is joined to it here; a
+    packaged theme's name is passed as it is.
+    """
+    options: dict[str, object] = dict(entry.options)
+    theme = options.get("theme")
+    if isinstance(theme, str) and theme.endswith(".yaml"):
+        options["theme"] = REPO_ROOT / theme
+    if entry.fixture is not None:
+        options.update(fixture_options(entry.fixture, work / "cache"))
+    return options
+
+
 def _encode(img: Image.Image, encoding: str, quality: int | None = None) -> bytes:
     """Return the image's bytes in the named encoding; `quality` of `None` is its default."""
     buffer = io.BytesIO()
@@ -96,10 +112,7 @@ def paint_entry(entry: DocsImage, work: Path) -> tuple[bytes, bytes]:
         The docs file's bytes (the script's image, no wider than `entry.width`, in the
         entry's encoding) and the lossless PNG master's bytes.
     """
-    options: dict[str, object] = dict(entry.options)
-    if entry.fixture is not None:
-        options.update(fixture_options(entry.fixture, work / "cache"))
-    written = run_example(entry.stem, work / "out", **options)
+    written = run_example(entry.stem, work / "out", **script_options(entry, work))
     with Image.open(written) as opened:
         img = opened.convert("RGB")
     return _encode(_downsized(img, entry.width), entry.encoding, entry.quality), _master(img, entry)

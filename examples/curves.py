@@ -240,12 +240,12 @@ def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
     _formula, _t_end, pigment, nib_px = FIGURES[figure]
 
     sheet = Sheet(w=size, h=size, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, size, size, size, size)
+    canvas = Canvas.pixels(w=size, h=size)
     points = _points(figure, size)
     rng = np.random.default_rng(SEED)
     if figure == "lissajous":
         style = PaperStyle()
-        paper = paper_plate(sheet, canvas, style, size)
+        paper = paper_plate(sheet, canvas, style)
         under = wash(_cover(points, size), sheet, body=0.45, pool=0.35)
         paper = composite([(under, rgb(PIGMENTS[pigment]))], paper, style)
         brush, ink_hex = brush_from_id("MAJ6-e", nib_px * size / SIZE + 1.0)
@@ -254,7 +254,7 @@ def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
         out = composite([(ink_density(acc, brush, sheet), rgb(ink_hex))], paper, style)
     else:
         style = PaperStyle(km_glazing=True, paper_foxing=0.03)
-        paper = paper_plate(sheet, canvas, style, size)
+        paper = paper_plate(sheet, canvas, style)
         paint = _paint_rose if figure == "rose" else _paint_spirograph
         out = composite(paint(points, sheet, size, rng), paper, style)
     path = out_dir / f"curves-{figure}.png"

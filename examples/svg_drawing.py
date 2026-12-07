@@ -293,7 +293,7 @@ def main(out_dir: Path, figure: str = "painting", size: int = 720) -> Path:
     else:
         sheet = Sheet(w=w, h=h, gran_px=max(size / 120, 2.0), seed=SEED)
         style = PaperStyle(km_glazing=True)
-        paper = paper_plate(sheet, Canvas(0, 0, w, h, w, h), style, w)
+        paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), style)
         layers = _washes(shapes, fit, sheet, h, w) if figure != "ink" else []
         layers += _inks(shapes, fit, sheet, h, w) if figure != "washes" else []
         out = composite(layers, paper, style)
