@@ -122,3 +122,21 @@ class TestWashes:
         stack = PlateStack.blank(job.shape)
         paint_water(job, stack)
         assert sea_layer(job, stack) is None
+
+    def test_no_sea_bloom_lifts_pigment_at_the_shore(self, tmp_path):
+        """A backrun's pale centre keeps off the coast, where it reads as land over the sea."""
+        sea = (square(0.0, 0.0, 200.0, 240.0),)
+        crowded = {"blooms": True, "bloom_density": 400.0, "bloom_max": 12}
+        dens = []
+        for wash_fields in (crowded, {"blooms": False}):
+            job = tiny_job(tmp_path, tiny_style(wash=wash_fields), sea=sea)
+            stack = PlateStack.blank(job.shape)
+            paint_water(job, stack)
+            layer = sea_layer(job, stack)
+            assert layer is not None and layer[0] is not None
+            dens.append(layer[0])
+        bloomed, plain = dens
+        lifted = plain - bloomed
+        # The sea is the left 100 columns: blooms are laid in it, none at its shore.
+        assert float(lifted[:, :60].max()) > 0.08
+        assert float(lifted[:, 94:100].max()) < 0.02
