@@ -4,7 +4,7 @@ import math
 
 from pyntpot.maps.card import Card
 from pyntpot.maps.lettering import span_sides
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS, resample, span_line
 from pyntpot.maps.lettering.span_sides import (
     SPAN_CURVE_MIN_COHERENCE,
@@ -33,7 +33,7 @@ def test_the_outside_of_a_bend_is_the_side_the_mark_stands_off_the_chord():
     for radius in (80.0, 110.0, 150.0):
         for turn in (45.0, -45.0):
             route = arc(turn, r=radius)
-            span = Span(name="the bend", kind="climb", i0=0, i1=len(route) - 1)
+            span = SpanDraft(name="the bend", kind="climb", i0=0, i1=len(route) - 1)
             side, marks = _convex_side(span, route, 14.0)
             assert side in (1, -1)
             assert set(marks) == {1, -1}
@@ -82,7 +82,7 @@ def test_the_bend_is_a_weighted_term_and_a_clearer_side_still_wins():
     unchanged, which is what makes the A/B honest.
     """
     route = arc(-80.0, r=110.0)
-    span = Span(name="the bend", kind="climb", i0=0, i1=len(route) - 1)
+    span = SpanDraft(name="the bend", kind="climb", i0=0, i1=len(route) - 1)
     outside = _convex_side(span, route, 14.0)[0]
     inside = -outside
     # A near tie: the bend turns the side round.
@@ -107,7 +107,7 @@ def test_the_freer_side_is_signed_as_the_mark_is_drawn():
     )
     # Solid ink above the route, clear paper below it.
     dark = {"w": 16, "h": 12, "v": [[1.0 if r <= 5 else 0.0] * 16 for r in range(12)]}
-    span = Span(name="Cat Bells", i0=10, i1=80)
+    span = SpanDraft(name="Cat Bells", i0=10, i1=80)
     side, margin = freer_side(span, route, dark, card, 14.0)
     line = span_line(route, 10, 80, side, 14.0 * SPAN_OFFSET_CAPS)
     assert line[len(line) // 2][1] > 300.0, "the mark went on the solid side"

@@ -17,7 +17,8 @@ naming it; a note is seated against the boxes already taken and the notes seated
 from pyntpot.ink.polyline import Box
 from pyntpot.maps.annotations import Annotations
 from pyntpot.maps.basemap import Basemap
-from pyntpot.maps.lettering.label import Label, Measure
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import Measure
 from pyntpot.maps.lettering.label_sizing import block_size, wrap_forms
 from pyntpot.maps.lettering.placement_costs import Backdrop, Terms, box_on_paper
 from pyntpot.maps.lettering.placement_flat import best_flat
@@ -31,7 +32,7 @@ NOTE_KIND = "note"
 NOTE_LINE_SHARE = 1 / 3
 
 
-def note_labels(annotations: Annotations | None, basemap: Basemap, size: float) -> list[Label]:
+def note_labels(annotations: Annotations | None, basemap: Basemap, size: float) -> list[LabelDraft]:
     """The caller's journal notes as labels, each anchored on its point, in the caller's order.
 
     Args:
@@ -46,18 +47,18 @@ def note_labels(annotations: Annotations | None, basemap: Basemap, size: float) 
         ValueError: A note's point is off the card.
     """
     card = basemap.card
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     for note in annotations.notes if annotations is not None else ():
         x, y = card.xy(*basemap.projection(note.lat, note.lng))
         if not (0 < x < card.w and 0 < y < card.h):
             raise ValueError(f"journal note {note.text!r} is off the card")
-        out.append(Label(name=note.text, kind=NOTE_KIND, px=x, py=y, size=size))
+        out.append(LabelDraft(name=note.text, kind=NOTE_KIND, px=x, py=y, size=size))
     return out
 
 
 def seat_notes(
-    notes: list[Label], ground: Backdrop, taken: list[Box], measure_fn: Measure
-) -> tuple[list[Label], list[Box]]:
+    notes: list[LabelDraft], ground: Backdrop, taken: list[Box], measure_fn: Measure
+) -> tuple[list[LabelDraft], list[Box]]:
     """Seat each note on the cheapest rail, one at a time, against what is already taken.
 
     Args:
@@ -91,7 +92,7 @@ def seat_notes(
     return notes, boxes
 
 
-def _form(lb: Label, card_w: float, measure_fn: Measure) -> list[str]:
+def _form(lb: LabelDraft, card_w: float, measure_fn: Measure) -> list[str]:
     """The single line, or the most balanced two when one line is wider than a third of the card."""
     forms = wrap_forms(lb.name, lb.kind, lb.tier)
     if len(forms) > 1 and block_size(forms[0], lb.size, measure_fn)[0] > card_w * NOTE_LINE_SHARE:

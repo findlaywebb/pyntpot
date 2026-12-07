@@ -3,8 +3,8 @@
 Key names: `letter`, which picks what a map names, anchors it on the card,
 seats the caller's journal notes first (`lettering.notes`), resolves the caller's span requests onto the route, places every name and span
 measured by the hand, and strokes them into a nib plate beside the plates;
-`Lettering`, what it hands back: the placed labels, the placed spans and the
-nib plate's path.
+`Lettering`, what it hands back: the placed labels and the placed spans, as frozen
+records, and the nib plate's path.
 
 Everything route-shaped that `letter` reads is `Plates.strands`, the route as
 it is drawn: the ground names, the road numbers and the route markers are
@@ -30,6 +30,7 @@ otherwise names a file inside `Plates.directory`.
 
 import json
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
@@ -42,6 +43,7 @@ from pyntpot.maps import lettering_marks
 from pyntpot.maps.annotations import Annotations
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.cache import Cache
+from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft, finished
 from pyntpot.maps.lettering.label import Label, Span
 from pyntpot.maps.lettering.notes import note_labels, seat_notes
 from pyntpot.maps.lettering.picks import (
@@ -139,8 +141,9 @@ def letter(
             measure_tracked=partial(lettering_marks.box_size, hand),
         )
     )
-    plate = draw_plate(plates, placed, spans, strands, style)
-    return Lettering(tuple(placed), tuple(spans), plate)
+    labels, marked = finished(placed, spans)
+    plate = draw_plate(plates, labels, marked, strands, style)
+    return Lettering(labels, marked, plate)
 
 
 def _ground(
@@ -149,7 +152,7 @@ def _ground(
     strands: list[Point],
     annotations: Annotations | None,
     style: Style,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """The caller's named roads always, and the ground when the style letters it.
 
     The ground is the settlements, rivers, picked road numbers and route
@@ -170,14 +173,14 @@ def _ground(
     )
 
 
-def _anchored(basemap: Basemap, annotations: Annotations | None, style: Style) -> list[Label]:
+def _anchored(basemap: Basemap, annotations: Annotations | None, style: Style) -> list[LabelDraft]:
     """The landmarks to letter, the caller's or the leading candidates, anchored on the card."""
     cap = style.lettering.label_max
     wanted = journal_picks(annotations, basemap, cap) if annotations is not None else []
     if not wanted:
         wanted = journal_heuristic(basemap, cap)
     card = basemap.card
-    anchored: list[Label] = []
+    anchored: list[LabelDraft] = []
     for entry in wanted:
         if "x" in entry:
             x, y = card.xy(entry["x"], entry["y"])
@@ -185,7 +188,7 @@ def _anchored(basemap: Basemap, annotations: Annotations | None, style: Style) -
             x, y = card.xy(*basemap.projection(entry["lat"], entry["lng"]))
         if 0 < x < card.w and 0 < y < card.h:
             anchored.append(
-                Label(
+                LabelDraft(
                     name=entry["name"],
                     kind=entry.get("kind", ""),
                     why=entry.get("why", ""),
@@ -199,7 +202,7 @@ def _anchored(basemap: Basemap, annotations: Annotations | None, style: Style) -
 
 def _spans(
     plates: Plates, basemap: Basemap, annotations: Annotations | None, strands: list[Point]
-) -> list[Span]:
+) -> list[SpanDraft]:
     """The caller's span requests resolved onto the strands' arc length and the track's times."""
     times = list(basemap.track_time) if basemap.track_time is not None else []
     return resolve_spans(annotations, times, cumulative_length(strands, plates.card.scale))
@@ -207,8 +210,8 @@ def _spans(
 
 def draw_plate(
     plates: Plates,
-    placed: list[Label],
-    spans: list[Span],
+    placed: Sequence[Label],
+    spans: Sequence[Span],
     route_px: list[Point],
     style: Style,
     trace: str | None = None,

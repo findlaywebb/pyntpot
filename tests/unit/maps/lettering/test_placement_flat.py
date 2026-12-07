@@ -8,7 +8,8 @@ from pyntpot.ink.polyline import Box, Point
 from pyntpot.letters.hand import Hand
 from pyntpot.letters.style import NibStyle
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import TIER_RIVER, TIER_SPAN, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_RIVER, TIER_SPAN
 from pyntpot.maps.lettering.label_sizing import WRAP_LEADING, block_size
 from pyntpot.maps.lettering.placement import place
 from pyntpot.maps.lettering.placement_costs import (
@@ -23,7 +24,7 @@ from pyntpot.maps.lettering.span_clear import seg_in_box
 from pyntpot.maps.lettering_marks import box_size, label_marks
 
 from support.basemaps import hung_card
-from support.lettering import flat_dark, map_card, open_hand
+from support.lettering import finished_label, flat_dark, map_card, open_hand
 from support.measure import flat_measure
 
 
@@ -31,7 +32,7 @@ def test_a_wrapped_name_is_written_on_the_lines_it_reserved():
     """The box is the block's, and the hand writes the block, not the name."""
     card = map_card()
     route = [(0.0, 295.0), (400.0, 295.0)]
-    name = Label(
+    name = LabelDraft(
         name="the long climb out of Aviemore",
         kind="span",
         tier=TIER_SPAN,
@@ -54,7 +55,9 @@ def test_a_wrapped_name_is_written_on_the_lines_it_reserved():
 def test_a_leader_is_not_run_through_a_placed_label():
     """The cheapest unpenalised seat is east, but its leader would cut the label between."""
     card = map_card()
-    mark = Label(name="Lake Road Chapel", kind="monument", tier=3, px=200.0, py=150.0, size=14.0)
+    mark = LabelDraft(
+        name="Lake Road Chapel", kind="monument", tier=3, px=200.0, py=150.0, size=14.0
+    )
     # A narrow placed label just east of the mark: a seat beyond it overlaps nothing,
     # but the line to that seat passes through it.
     wall = (205.0, 120.0, 213.0, 180.0)
@@ -70,7 +73,7 @@ def test_a_leader_is_not_run_across_the_route_beside_its_pin():
     """Bean & Bread's pin sits six pixels west of the track, so its name keeps to the west."""
     card = map_card()
     track = [(206.0, float(y)) for y in range(0, 301, 5)]
-    mark = Label(name="Bean & Bread", kind="cafe", tier=3, px=200.0, py=150.0, size=14.0)
+    mark = LabelDraft(name="Bean & Bread", kind="cafe", tier=3, px=200.0, py=150.0, size=14.0)
     wide, tall = block_size([mark.name], mark.size, flat_measure)
     # The west half of the card a shade darker, so without the crossing priced the
     # cheapest seat is east of the track, at the end of a leader drawn over it.
@@ -83,7 +86,7 @@ def test_a_leader_is_not_run_across_the_route_beside_its_pin():
     assert mark.box[2] < track[0][0], "the name was not kept to its pin's side of the track"
 
 
-def _set_flat(name: Label, card: Card, taken: list[Box]) -> tuple[list[Label], Hand]:
+def _set_flat(name: LabelDraft, card: Card, taken: list[Box]) -> tuple[list[LabelDraft], Hand]:
     """Place one name with a real hand's measures, as the map does, against the boxes taken."""
     hand = open_hand()
     got = place(
@@ -113,14 +116,14 @@ def test_a_tracked_name_set_flat_near_the_edge_is_written_inside_the_paper(
 ) -> None:
     """Every glyph of a river name set flat, as wide as the hand tracks it, stays in its box."""
     card = map_card()
-    river = Label(
+    river = LabelDraft(
         name="Afon Arddu", kind="river", px=anchor[0], py=anchor[1], tier=TIER_RIVER, size=18.0
     )
     got, hand = _set_flat(river, card, taken)
     assert got == [river]
     assert river.box is not None
     _assert_on_paper(river, hand, card)
-    xs = [x for mark in label_marks(hand, river, NibStyle()) for x, _y in mark.pts]
+    xs = [x for mark in label_marks(hand, finished_label(river), NibStyle()) for x, _y in mark.pts]
     assert river.box[0] <= min(xs)
     assert max(xs) <= river.box[2]
 
@@ -129,7 +132,9 @@ def test_a_river_name_on_water_running_off_the_card_slides_along_it_onto_the_pap
     """A river whose water leaves by the left edge is named on a reach wholly on the paper."""
     card = map_card()
     water = [(-120.0 + x * 4.0, 150.0) for x in range(70)]
-    river = Label(name="Afon Arddu", kind="river", px=5.0, py=150.0, tier=TIER_RIVER, size=18.0)
+    river = LabelDraft(
+        name="Afon Arddu", kind="river", px=5.0, py=150.0, tier=TIER_RIVER, size=18.0
+    )
     river.baseline = water
     got, hand = _set_flat(river, card, [])
     assert got == [river]
@@ -137,9 +142,9 @@ def test_a_river_name_on_water_running_off_the_card_slides_along_it_onto_the_pap
     _assert_on_paper(river, hand, card)
 
 
-def _assert_on_paper(name: Label, hand: Hand, card: Card) -> None:
+def _assert_on_paper(name: LabelDraft, hand: Hand, card: Card) -> None:
     """Every point the hand writes for a placed name lies inside the card's torn margin."""
-    marks = label_marks(hand, name, NibStyle())
+    marks = label_marks(hand, finished_label(name), NibStyle())
     xs = [x for mark in marks for x, _y in mark.pts]
     ys = [y for mark in marks for _x, y in mark.pts]
     assert xs
@@ -152,7 +157,7 @@ def _assert_on_paper(name: Label, hand: Hand, card: Card) -> None:
 def test_a_river_name_with_no_seat_on_the_paper_is_dropped():
     """A river name wider than the paper, with no water to run along, is not lettered at all."""
     card = hung_card(120, 90, 1.0, top=90.0)
-    river = Label(
+    river = LabelDraft(
         name="Afon Nant Peris", kind="river", px=60.0, py=45.0, tier=TIER_RIVER, size=18.0
     )
     got, _hand = _set_flat(river, card, [])

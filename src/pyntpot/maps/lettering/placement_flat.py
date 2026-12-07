@@ -21,7 +21,8 @@ from typing import Any
 
 from pyntpot.ink.polyline import Box, Point, cumulative_length
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN, Label, Measure
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN, Measure
 from pyntpot.maps.lettering.label_sizing import WRAP_LEADING, block_size, wrap_forms
 from pyntpot.maps.lettering.placement_costs import (
     EDGE_PX,
@@ -132,7 +133,7 @@ WRAP_COST = 26.0
 
 
 def best_flat(
-    lb: Label, terms: Terms, measure_fn: Measure, forms: list[list[str]] | None = None
+    lb: LabelDraft, terms: Terms, measure_fn: Measure, forms: list[list[str]] | None = None
 ) -> float:
     """The cheapest horizontal answer over every way the name may be broken.
 
@@ -160,7 +161,7 @@ def best_flat(
 
 
 def _seat_block(
-    lb: Label,
+    lb: LabelDraft,
     chosen: tuple[float, float, float, float, float, int, float, float],
     tw: float,
     th: float,
@@ -180,7 +181,7 @@ def _seat_block(
 
 
 def _place_flat(
-    lb: Label,
+    lb: LabelDraft,
     tw: float,
     th: float,
     terms: Terms,
@@ -247,7 +248,7 @@ def _bar(best: tuple[Any, ...] | None, on_paper: tuple[Any, ...] | None, *, insi
 
 
 def _seat_cost(
-    lb: Label,
+    lb: LabelDraft,
     box: Box,
     terms: Terms,
     seat: tuple[float, bool, float, float, Point, Point],
@@ -301,7 +302,7 @@ def _seat_cost(
     return cost
 
 
-def course_anchors(lb: Label, card: Card) -> list[Point]:
+def course_anchors(lb: LabelDraft, card: Card) -> list[Point]:
     """Where a flat name may be seated: beside its anchor, and along its course for a river.
 
     The anchor comes first. For a kind in `COURSE_KINDS` with a line of its own,

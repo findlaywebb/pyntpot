@@ -2,7 +2,8 @@
 
 from pyntpot.ink.polyline import meet
 from pyntpot.letters.setting import DEFAULT_LINE_PX
-from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_SETTLEMENT, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_SETTLEMENT
 from pyntpot.maps.lettering.placement_costs import Backdrop
 from pyntpot.maps.lettering.placement_leaders import reseat, uncross_leaders
 
@@ -11,7 +12,7 @@ from support.lettering import map_card
 
 def _leadered(name, x, y):
     """One landmark waiting to be placed."""
-    return Label(
+    return LabelDraft(
         name=name,
         kind="monument",
         why="",
@@ -67,7 +68,9 @@ def test_a_swap_that_runs_a_leader_through_a_placed_label_is_refused():
     a, b = _leadered("Alpha", 100.0, 100.0), _leadered("Beta", 100.0, 200.0)
     _seat(a, 300.0, 200.0, 60.0)
     _seat(b, 300.0, 100.0, 60.0)
-    between = Label(name="Gamma", kind="monument", px=0.0, py=0.0, tier=TIER_LANDMARK, size=14.0)
+    between = LabelDraft(
+        name="Gamma", kind="monument", px=0.0, py=0.0, tier=TIER_LANDMARK, size=14.0
+    )
     between.box, between.flat = (190.0, 90.0, 210.0, 110.0), True
     seats = (a.box, b.box)
     uncross_leaders(
@@ -80,7 +83,7 @@ def test_a_name_on_its_own_mark_is_never_swapped():
     """A settlement is its place: it has no leader and cannot be moved."""
     a = _leadered("Alpha", 150.0, 150.0)
     a.box, a.flat, a.leader = (270.0, 140.0, 330.0, 160.0), True, ((150.0, 150.0), (300.0, 150.0))
-    town = Label(
+    town = LabelDraft(
         name="Elm",
         kind="settlement",
         px=250.0,

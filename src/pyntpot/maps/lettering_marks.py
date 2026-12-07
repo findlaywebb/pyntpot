@@ -142,7 +142,7 @@ def span_marks(hand: Hand, span: Span) -> list[Mark]:
     if span.line:
         out.append(
             Mark(
-                pts=hand.stroke(span.line, rng, 0.4),
+                pts=hand.stroke(list(span.line), rng, 0.4),
                 role="span",
                 ink=ink,
                 size=size,
@@ -150,7 +150,7 @@ def span_marks(hand: Hand, span: Span) -> list[Mark]:
             )
         )
     for tick in span.ticks:
-        out.append(Mark(pts=hand.stroke(tick, rng, 0.25), role="tick", ink=ink, size=size))
+        out.append(Mark(pts=hand.stroke(list(tick), rng, 0.25), role="tick", ink=ink, size=size))
     return out
 
 
@@ -218,7 +218,7 @@ def _setting(lb: Label, base: list[Point] | None, track: float) -> Setting:
         slant=slant,
         tracking=track,
         ink=ink,
-        lines=tuple(lb.text_lines),
+        lines=lb.text_lines,
         backing_wash=wash,
     )
 

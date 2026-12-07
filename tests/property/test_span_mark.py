@@ -11,7 +11,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from pyntpot.ink.polyline import Point
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_clear import SPAN_CLEAR_CAPS, clear_of_route
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS, span_line
 from pyntpot.maps.lettering.span_sides import _convex_side
@@ -71,6 +71,6 @@ def test_the_outside_of_a_bend_is_never_a_side_that_drew_no_mark(
     """The side named as the outside drew a mark, and a lone drawn mark is always the outside."""
     route = _wander(turns)
     i0, i1 = _extent(route, shares)
-    outside, marks = _convex_side(Span(name="Wind Hill", i0=i0, i1=i1), route, CAP_PX)
+    outside, marks = _convex_side(SpanDraft(name="Wind Hill", i0=i0, i1=i1), route, CAP_PX)
     assert outside == 0 or len(marks[outside]) >= 2
     assert outside != 0 or not (marks[1] or marks[-1]) or (marks[1] and marks[-1])

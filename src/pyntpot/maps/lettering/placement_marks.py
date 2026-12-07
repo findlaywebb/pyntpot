@@ -12,7 +12,8 @@ and nothing by `mark_through`.
 import math
 
 from pyntpot.ink.polyline import Box, foot_on
-from pyntpot.maps.lettering.label import TIER_SPAN, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_SPAN
 
 #: Below this a distance in pixels is zero.
 _ZERO_PX = 1e-6
@@ -56,7 +57,7 @@ SPAN_MARK_THROUGH_COST = 110.0
 SPAN_INBOARD_COST = 150.0
 
 
-def mark_gap(box: Box, lb: Label, fallback: float) -> float:
+def mark_gap(box: Box, lb: LabelDraft, fallback: float) -> float:
     """How far a block sits from the mark it names, for the leaderless cost.
 
     A rail is the clear space between the anchor and the near edge of the
@@ -85,7 +86,7 @@ def mark_gap(box: Box, lb: Label, fallback: float) -> float:
     return sum(gaps) / len(gaps)
 
 
-def mark_through(box: Box, lb: Label) -> float:
+def mark_through(box: Box, lb: LabelDraft) -> float:
     """What a block across, or inboard of, its own bracket costs.
 
     Two faults with one measure, because both are about where the block sits

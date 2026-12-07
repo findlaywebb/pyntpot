@@ -1,8 +1,8 @@
-"""The records the pipeline hands back are built by keyword, and all but two are frozen.
+"""The records the pipeline hands back are built by keyword, and every one is frozen.
 
 Each record is built from a minimal keyword dict; the same values passed by position
-raise `TypeError`. The fourteen frozen records refuse assignment; `Label` and `Span`
-stay mutable because the placer fills them in.
+raise `TypeError`. All sixteen refuse assignment, `Label` and `Span` among them: the
+placer fills in its own drafts and `letter` returns finished records.
 """
 
 import dataclasses
@@ -117,19 +117,13 @@ FROZEN: dict[type, dict[str, Any]] = {
     HillshadeBand: {"path": "M0 0", "sign": 1, "level": 0.5},
     HillshadeImage: {"href": "", "x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0, "px": 1, "py": 1},
     Projection: {"lat0": 51.23, "lat_ref": 51.23, "lng_ref": -3.83},
-}
-
-#: The two mutable records, each with the fewest keywords that build it.
-MUTABLE: dict[type, dict[str, Any]] = {
     Label: {"name": "Lynmouth"},
     Span: {"name": "Countisbury Hill"},
 }
 
-RECORDS: dict[type, dict[str, Any]] = {**FROZEN, **MUTABLE}
-
 
 @pytest.mark.parametrize(
-    ("record", "keywords"), RECORDS.items(), ids=[record.__name__ for record in RECORDS]
+    ("record", "keywords"), FROZEN.items(), ids=[record.__name__ for record in FROZEN]
 )
 def test_a_returned_record_takes_only_keywords(record: type, keywords: dict[str, Any]) -> None:
     """A record builds from keywords, and the same values passed by position raise `TypeError`."""

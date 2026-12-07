@@ -8,6 +8,8 @@ from pyntpot.ink.polyline import simplify
 from pyntpot.letters.hand import Hand
 from pyntpot.letters.style import FaceStyle, HandStyle
 from pyntpot.maps.card import Card
+from pyntpot.maps.lettering.drafts import LabelDraft, finished
+from pyntpot.maps.lettering.label import Label
 
 Point = tuple[float, float]
 
@@ -26,6 +28,11 @@ def map_card() -> Card:
 def flat_dark(w: int = 8, h: int = 8, v: float = 0.2) -> dict[str, Any]:
     """A dark grid with nothing dark in it, so it decides nothing."""
     return {"w": w, "h": h, "v": [[v] * w for _ in range(h)]}
+
+
+def finished_label(draft: LabelDraft) -> Label:
+    """One draft as the frozen record the drawing reads."""
+    return finished([draft], [])[0][0]
 
 
 def open_hand() -> Hand:

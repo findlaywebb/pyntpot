@@ -4,7 +4,8 @@ import math
 
 import pytest
 
-from pyntpot.maps.lettering.label import TIER_SPAN, Span
+from pyntpot.maps.lettering.drafts import SpanDraft
+from pyntpot.maps.lettering.label import TIER_SPAN
 from pyntpot.maps.lettering.span_clear import (
     SPAN_ALONG_MAX_BEARING_DEG,
     SPAN_CLEAR_CAPS,
@@ -36,7 +37,7 @@ def test_a_span_takes_its_name_along_it_only_when_it_runs_across_the_map():
     assert span_bearing(down) > SPAN_ALONG_MAX_BEARING_DEG
     # And the label follows the rule rather than restating it.
     for line, along in ((across, True), (down, False)):
-        span = Span(name="the long drag up the valley", kind="drag", i0=0, i1=2)
+        span = SpanDraft(name="the long drag up the valley", kind="drag", i0=0, i1=2)
         span.line = list(line)
         label = span_label(span, [(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)], 14.0, flat_measure)
         assert bool(label.baseline) is along
@@ -82,7 +83,7 @@ def test_a_spans_end_tick_points_from_the_line_at_the_end_of_the_stretch():
     """
     route = [(100.0 + i * 6.0, 200.0) for i in range(40)]
     route += [(334.0 + i * 2.0, 200.0 - i * 6.0) for i in range(1, 6)]
-    span = Span(name="the long climb", i0=0, i1=len(route) - 1)
+    span = SpanDraft(name="the long climb", i0=0, i1=len(route) - 1)
     span.line = [(100.0, 160.0), (300.0, 130.0)]
     ticks = span_ticks(span, route, 14.0)
     assert len(ticks) == 2

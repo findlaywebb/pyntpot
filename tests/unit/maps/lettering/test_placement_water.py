@@ -4,7 +4,8 @@ import math
 
 import pytest
 
-from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_RIVER, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_RIVER
 from pyntpot.maps.lettering.placement import place
 from pyntpot.maps.lettering.placement_along import ink_band
 from pyntpot.maps.lettering.placement_costs import Backdrop
@@ -61,7 +62,7 @@ class TestOnWater:
         assert on_water(box, Water([LAKE]), 0.0) == 0.0
 
 
-def _placed(name: Label, water: Water) -> Label:
+def _placed(name: LabelDraft, water: Water) -> LabelDraft:
     """One name placed alone on the small card against the given water."""
     place(
         [name],
@@ -76,7 +77,9 @@ def _placed(name: Label, water: Water) -> Label:
 
 def test_a_landmark_beside_a_lake_is_seated_on_the_dry_side():
     """Llyn Llydaw's name, anchored on its shore, is lettered off the water with its wash."""
-    lake = Label(name="Llyn Llydaw", kind="", px=205.0, py=150.0, tier=TIER_LANDMARK, size=14.0)
+    lake = LabelDraft(
+        name="Llyn Llydaw", kind="", px=205.0, py=150.0, tier=TIER_LANDMARK, size=14.0
+    )
     _placed(lake, Water([LAKE]))
     assert lake.box is not None
     assert on_water(lake.box, Water([LAKE]), lake.size) == 0.0
@@ -89,9 +92,11 @@ BROAD_LAKE = [(60.0, 60.0), (340.0, 60.0), (340.0, 200.0), (60.0, 200.0)]
 def test_a_land_landmark_whose_cheapest_seat_is_on_a_lake_is_lettered_off_it():
     """A landmark for a lakeshore cave, cheapest seated on the lake, is lettered on dry land."""
 
-    def cave() -> Label:
+    def cave() -> LabelDraft:
         """Rydal Cave, a curated landmark anchored on the dry shore just south of the lake."""
-        return Label(name="Rydal Cave", kind="", px=200.0, py=205.0, tier=TIER_LANDMARK, size=14.0)
+        return LabelDraft(
+            name="Rydal Cave", kind="", px=200.0, py=205.0, tier=TIER_LANDMARK, size=14.0
+        )
 
     unpriced = _placed(cave(), Water())
     assert unpriced.box is not None
@@ -107,7 +112,9 @@ def test_a_river_name_set_flat_keeps_off_its_own_stroke():
     # enough to write along, so the name is set flat.
     stream = [(200.0 + (12.0 if i % 2 else -12.0), 30.0 + i * 15.0) for i in range(17)]
     water = Water([], [(stream, 3.0)])
-    river = Label(name="Afon Arddu", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=14.0)
+    river = LabelDraft(
+        name="Afon Arddu", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=14.0
+    )
     river.baseline = stream
     _placed(river, water)
     assert river.flat, "the bent stream offers no reach to write along"
@@ -122,7 +129,9 @@ def test_a_flat_river_name_slides_along_its_course_to_dry_paper():
     stream = [(200.0 + (12.0 if i % 2 else -12.0), 30.0 + i * 15.0) for i in range(17)]
     mere = [(40.0, 80.0), (360.0, 80.0), (360.0, 220.0), (40.0, 220.0)]
     water = Water([mere], [(stream, 3.0)])
-    river = Label(name="Afon Arddu", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=14.0)
+    river = LabelDraft(
+        name="Afon Arddu", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=14.0
+    )
     river.baseline = stream
     _placed(river, water)
     assert river.flat
@@ -133,8 +142,8 @@ def test_a_flat_river_name_slides_along_its_course_to_dry_paper():
 
 def test_a_swap_that_would_put_a_name_on_a_lake_is_refused():
     """Two crossing leaders are not uncrossed by moving a wide name onto the water."""
-    a = Label(name="Glaslyn", kind="", px=100.0, py=100.0, tier=TIER_LANDMARK, size=14.0)
-    b = Label(name="Crib Goch", kind="", px=100.0, py=200.0, tier=TIER_LANDMARK, size=14.0)
+    a = LabelDraft(name="Glaslyn", kind="", px=100.0, py=100.0, tier=TIER_LANDMARK, size=14.0)
+    b = LabelDraft(name="Crib Goch", kind="", px=100.0, py=200.0, tier=TIER_LANDMARK, size=14.0)
     # Glaslyn's narrow block fits on the dry shore beside a mere; Crib Goch's wide one,
     # swapped onto the same seat, would reach the water.
     for label, (cx, cy), half in ((a, (330.0, 260.0), 20.0), (b, (330.0, 40.0), 60.0)):
@@ -209,7 +218,9 @@ def test_a_river_name_set_along_its_water_keeps_its_letters_off_a_second_channel
     # first to that side is written across it.
     other = [(float(x), 128.0) for x in range(20, 381, 10)]
     water = Water([], [(channel, 3.0), (other, 3.0)])
-    river = Label(name="Cherwell", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=14.0)
+    river = LabelDraft(
+        name="Cherwell", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=14.0
+    )
     river.baseline = channel
     river.feature_px = 6.0
     _placed(river, water)

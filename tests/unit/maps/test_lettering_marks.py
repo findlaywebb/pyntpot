@@ -14,7 +14,7 @@ from pyntpot.maps.lettering.label import Label, Span
 from pyntpot.maps.lettering_window import baseline
 
 from support.basemaps import flags_off_style, river_label
-from support.lettering import open_hand
+from support.lettering import finished_label, open_hand
 
 #: A gentle, nearly straight river course, in display pixels.
 COURSE = [(float(x), 100.0 + 4.0 * math.sin(x / 90.0)) for x in range(0, 400, 8)]
@@ -92,8 +92,8 @@ class TestTranslation:
             name="Porlock Hill",
             kind="climb",
             intent="warning",
-            line=[(10.0, 10.0), (60.0, 30.0), (110.0, 40.0)],
-            ticks=[[(10.0, 5.0), (10.0, 15.0)], [(110.0, 35.0), (110.0, 45.0)]],
+            line=((10.0, 10.0), (60.0, 30.0), (110.0, 40.0)),
+            ticks=(((10.0, 5.0), (10.0, 15.0)), ((110.0, 35.0), (110.0, 45.0))),
         )
         marks = lettering_marks.span_marks(hand, span)
         assert [m.role for m in marks] == ["span", "tick", "tick"]
@@ -146,8 +146,8 @@ def _contrast(a: str, b: str) -> float:
 
 def test_a_name_on_the_water_takes_its_own_ink():
     """The water ink is the colour of the thing the name is now written on."""
-    assert lettering_marks._ink(river_label(40.0)) == "in_water"
-    assert lettering_marks._ink(river_label(11.0)) == "water"
+    assert lettering_marks._ink(finished_label(river_label(40.0))) == "in_water"
+    assert lettering_marks._ink(finished_label(river_label(11.0))) == "water"
 
 
 def test_the_in_water_ink_beats_a_dark_one_on_the_river():
@@ -165,7 +165,7 @@ def test_the_in_water_ink_beats_a_dark_one_on_the_river():
 def test_a_name_on_the_water_asks_for_no_backing_wash():
     """A pale blob on a river reads as a hole in the water."""
     hand = open_hand()
-    wet = lettering_marks.label_marks(hand, river_label(40.0), NibStyle())
-    dry = lettering_marks.label_marks(hand, river_label(11.0), NibStyle())
+    wet = lettering_marks.label_marks(hand, finished_label(river_label(40.0)), NibStyle())
+    dry = lettering_marks.label_marks(hand, finished_label(river_label(11.0)), NibStyle())
     assert wet and not any(m.backing_wash for m in wet)
     assert dry and all(m.backing_wash for m in dry)

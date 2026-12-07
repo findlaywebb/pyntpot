@@ -17,7 +17,8 @@ from pyntpot.ink.polyline import Point, cumulative_length, length
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import TIER_RIVER, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_RIVER
 from pyntpot.maps.lettering.label_sizing import feature_px
 from pyntpot.maps.lettering.picks_lines import NamedLines
 from pyntpot.maps.lettering.placement_names import MAJOR_RIVER_LABELS
@@ -56,7 +57,7 @@ def pick_rivers(
     card: Card,
     route_px: list[Point],
     budget: int = RIVER_MAX,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """Which watercourses the map names, by run inside the card and proximity.
 
     The painting classes answer "how wide is the brush" and are computed from
@@ -72,7 +73,7 @@ def pick_rivers(
         budget: How many to letter.
 
     Returns:
-        One `Label` a river, best first, anchored on its own water and carrying
+        One `LabelDraft` a river, best first, anchored on its own water and carrying
         the water as its baseline.
     """
     geom = lines.get("rivers") or []
@@ -114,7 +115,7 @@ def pick_rivers(
         name: (totals[name], max(joined(parts), key=length)) for name, parts in pieces.items()
     }
     order = sorted(merged.items(), key=lambda kv: -kv[1][0])
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     for rank, (name, (score, line)) in enumerate(order[:budget]):
         if out and score < RIVER_REL_FLOOR * order[0][1][0]:
             break
@@ -133,7 +134,7 @@ def pick_rivers(
             anchor = on_line(line, cumulative_length(line), run * at)[0]
             size = DEFAULT_LINE_PX * 0.9
             out.append(
-                Label(
+                LabelDraft(
                     name=river_name(name),
                     kind="river",
                     why=name,

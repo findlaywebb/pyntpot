@@ -5,13 +5,8 @@ from functools import partial
 
 from pyntpot.ink.polyline import length
 from pyntpot.letters.hand import Hand
-from pyntpot.maps.lettering.label import (
-    TIER_LANDMARK,
-    TIER_RIVER,
-    TIER_ROAD,
-    TIER_SPAN,
-    Label,
-)
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_RIVER, TIER_ROAD, TIER_SPAN
 from pyntpot.maps.lettering.label_sizing import KIND_TRACKING
 from pyntpot.maps.lettering.placement import place
 from pyntpot.maps.lettering.placement_along import IN_WATER_ROAD_COST
@@ -42,7 +37,7 @@ def test_a_curved_label_reserves_the_room_it_actually_takes():
     # that a name placed afterwards is pushed off them.
     card = map_card()
     water = [(float(x), 150.0 + 18.0 * math.sin(x / 70.0)) for x in range(20, 380, 6)]
-    river = Label(
+    river = LabelDraft(
         name="Heddon",
         kind="river",
         px=200.0,
@@ -51,7 +46,7 @@ def test_a_curved_label_reserves_the_room_it_actually_takes():
         size=14.0,
         baseline=water,
     )
-    later = Label(
+    later = LabelDraft(
         name="Trefynwy Castle",
         kind="monument",
         px=200.0,
@@ -93,7 +88,7 @@ def test_a_road_crossing_costs_and_a_longer_leader_is_the_cheaper_answer():
 
     card = map_card()
     route = [(0.0, 290.0), (400.0, 290.0)]
-    free = Label(name="Castle", kind="monument", px=200.0, py=150.0, size=14.0)
+    free = LabelDraft(name="Castle", kind="monument", px=200.0, py=150.0, size=14.0)
     place(
         [free],
         [],
@@ -108,7 +103,7 @@ def test_a_road_crossing_costs_and_a_longer_leader_is_the_cheaper_answer():
     road = [[((x0 + x1) / 2, 0.0), ((x0 + x1) / 2, 300.0)]]
     assert _crossings(free.box, road) > 0
 
-    moved = Label(name="Castle", kind="monument", px=200.0, py=150.0, size=14.0)
+    moved = LabelDraft(name="Castle", kind="monument", px=200.0, py=150.0, size=14.0)
     place(
         [moved],
         [],
@@ -130,7 +125,7 @@ def test_a_river_follows_its_bend_even_when_the_bend_runs_down_the_map():
     # one that could be about anything.
     card = map_card()
     water = [(200.0 + 12.0 * math.sin(y / 60.0), float(y)) for y in range(20, 280, 5)]
-    river = Label(
+    river = LabelDraft(
         name="Heddon",
         kind="river",
         px=200.0,
@@ -157,7 +152,7 @@ def test_the_tilt_test_still_holds_for_everything_that_is_not_a_river():
     """A road is not exempt: the rule that was overruled was about water."""
     card = map_card()
     tarmac = [(200.0 + 12.0 * math.sin(y / 60.0), float(y)) for y in range(20, 280, 5)]
-    road = Label(
+    road = LabelDraft(
         name="A361", kind="road", px=200.0, py=150.0, tier=TIER_ROAD, size=14.0, baseline=tarmac
     )
     place(
@@ -180,7 +175,7 @@ def test_a_span_name_lands_beside_the_bracket_it_belongs_to():
     card = map_card()
     route = [(100.0 + i * 6.0, 200.0) for i in range(16)]
     bracket = [(100.0 + i * 6.0, 170.0) for i in range(16)]
-    span = Label(
+    span = LabelDraft(
         name="the long climb out of Aviemore",
         kind="climb",
         tier=TIER_SPAN,
@@ -217,10 +212,10 @@ def test_a_rivers_two_names_are_kept_apart_along_the_water_not_across_the_map():
     down = [(60.0 + x * 0.6, 60.0 + x * 0.02) for x in range(0, 300, 4)]
     back = [(240.0 - x * 0.6, 74.0 + x * 0.02) for x in range(0, 300, 4)]
     water = down + back
-    river = Label(
+    river = LabelDraft(
         name="Lyn", kind="river", px=150.0, py=70.0, tier=TIER_RIVER, size=13.0, baseline=water
     )
-    second = Label(
+    second = LabelDraft(
         name="Lyn", kind="river", px=150.0, py=90.0, tier=TIER_RIVER, size=13.0, baseline=water
     )
     place(
@@ -256,11 +251,13 @@ def test_a_name_on_the_water_is_moved_off_a_bridge():
     assert sum(on_road(c, [bridge]) for c in cells) == 0
 
 
-def _placed_east_lyn() -> tuple[Label, Hand]:
+def _placed_east_lyn() -> tuple[LabelDraft, Hand]:
     """One river name set on a long straight reach with a real hand's measures."""
     hand = open_hand()
     water = [(10.0 + x * 4.0, 150.0) for x in range(0, 95)]
-    river = Label(name="East Lyn", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=18.0)
+    river = LabelDraft(
+        name="East Lyn", kind="river", px=200.0, py=150.0, tier=TIER_RIVER, size=18.0
+    )
     river.baseline = water
     place(
         [river],
@@ -300,7 +297,9 @@ def test_a_rivers_second_name_with_no_water_left_is_dropped_not_set_flat():
     zigzag = [(144.0 + x * 6.0, 150.0 + (8.0 if x % 2 else -8.0)) for x in range(30)]
     water = reach + zigzag
     names = [
-        Label(name="Lyn", kind="river", px=px, py=150.0, tier=TIER_RIVER, size=13.0, baseline=water)
+        LabelDraft(
+            name="Lyn", kind="river", px=px, py=150.0, tier=TIER_RIVER, size=13.0, baseline=water
+        )
         for px in (100.0, 250.0)
     ]
     got = place(

@@ -74,7 +74,7 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0065 | A name set along water keeps its letters off it: a golden regeneration |
 | 0066 | The backing wash fades out from the letters: a golden regeneration |
 | 0067 | A leader's pin is an open ring facing its leader: a golden regeneration |
-| 0068 | One public surface (amends 0004, 0005, 0007, 0026 and 0027; amended by 0073: `wash` takes `body`, `pool` and `options` by keyword, and `Basemap` gains a required keyword-only `key` (rules 5 to 11, in 010a)) |
+| 0068 | One public surface (amends 0004, 0005, 0007, 0026 and 0027; amended by 0073: `wash` takes `body`, `pool` and `options` by keyword, and `Basemap` gains a required keyword-only `key` (rules 5 to 11, in 010a); amended by 0077: `Label` and `Span` are frozen and lose six search-only fields) |
 | 0069 | Themes are YAML overrides of one model (supersedes 0020; amends 0002, 0005, 0015, 0037, 0046 and 0068; amended by 0070: a colour may be a pigment name or an alias, `COLOUR_FIELDS` goes, and route effects are one effect stack split at load) |
 | 0070 | Line effects and one pigment registry (amends 0015, 0027, 0046 and 0069) |
 | 0071 | Golden regeneration: one route colour, pigments that carry their transparency, and bold's cased route (applies 0070 rules 17 and 18) |
@@ -83,5 +83,6 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0074 | The elevation credit follows the dataset (amends 0016 and 0068: `OpenTopoData` gains `with_credit`, and the basemap's elevation source line is the provider's credit text) |
 | 0075 | A theme's numbers are range-checked at load (amends 0069: one table of ranges in `maps.theme_ranges`, checked by the theme checker and written into the schema) |
 | 0076 | Names say what a thing is (amends 0008, 0026 and 0068: `trace` for `route` on a hand, `backing_wash` for `wash` on a setting and a mark, `points_of_interest` for `places` on `fetch`, the basemap and the vector layers; the lettering's rail; `FaceStyle.label_route` and `NibStyle.label_wash` keep their names because a rename moves the lettering digest) |
+| 0077 | Lettering returns frozen records: `Label` and `Span` are frozen, the placer works on private drafts, and six search-only fields leave the public records (amends 0068) |
 | 0079 | The staircase ripple bound is the whole tent's; a cut tent has twice it (amends 0055's pinned staircase property: 0.12 a window or more from a stroke's ends, 0.24 at them; no pixel moves) |
 | 0080 | Command and option names of the wider command line (amends 0069: `pyntpot theme list`, `check` and `new`; on `pyntpot map`, `--size`, `--route-colour`, `--route-width`, `--landmarks` and `--offline`; exit status 1 for a file or a fetch, 2 for an argument or a theme; results on standard output) |

@@ -6,7 +6,7 @@ import math
 from pyntpot.ink.polyline import foot_on, length, simplify
 from pyntpot.maps.annotations import Annotations, SpanRequest
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_clear import SPAN_CLEAR_CAPS, clear_of_route
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS
 from pyntpot.maps.lettering.spans import (
@@ -52,7 +52,7 @@ def test_a_span_on_a_bend_is_drawn_on_the_convex_side_of_the_route():
     centre = (200.0, 150.0)
     for turn, radius in ((45.0, 110.0), (-45.0, 110.0), (-80.0, 110.0)):
         route = arc(turn, r=radius)
-        span = Span(name="the bend", kind="climb", i0=0, i1=len(route) - 1)
+        span = SpanDraft(name="the bend", kind="climb", i0=0, i1=len(route) - 1)
         assert place_spans(
             [span], SpanSurroundings(card, route, flat_dark()), flat_measure, cap_px=14.0
         )
@@ -64,7 +64,7 @@ def test_a_span_on_a_bend_is_drawn_on_the_convex_side_of_the_route():
 def test_a_span_mark_never_crosses_any_piece_of_the_route():
     """The route rule, mechanically, on every shape the map has a case for.
 
-    Span marks are never drawn over any other piece of route. Any piece, so the whole track is
+    SpanDraft marks are never drawn over any other piece of route. Any piece, so the whole track is
     tested and not the stretch alone, and the ticks are tested with the line
     because a tick is part of the mark. Each of these routes carries the strand
     that used to be crossed: the returning leg of an out-and-back, the far side
@@ -73,7 +73,7 @@ def test_a_span_mark_never_crosses_any_piece_of_the_route():
     """
     card = map_card()
     for name, route in shapes().items():
-        span = Span(name=name, kind="climb", i0=0, i1=len(route) - 1)
+        span = SpanDraft(name=name, kind="climb", i0=0, i1=len(route) - 1)
         placed = place_spans(
             [span], SpanSurroundings(card, route, flat_dark()), flat_measure, cap_px=14.0
         )
@@ -102,7 +102,7 @@ def test_the_mark_follows_the_shape_in_a_few_strokes_and_does_not_hold_its_gap()
     route = [(60.0 + i * 3.0, 120.0) for i in range(30)]
     route += [(150.0 + i * 2.1, 120.0 + i * 2.1) for i in range(1, 25)]
     route += [(202.0 + i * 3.0, 172.0) for i in range(1, 30)]
-    span = Span(name="the corner", kind="climb", i0=0, i1=len(route) - 1)
+    span = SpanDraft(name="the corner", kind="climb", i0=0, i1=len(route) - 1)
     assert place_spans(
         [span], SpanSurroundings(card, route, flat_dark()), flat_measure, cap_px=14.0
     )
@@ -127,7 +127,7 @@ def test_the_mark_stops_short_of_a_tangle_rather_than_pushing_through_it():
     route = [(60.0 + i * 4.0, 150.0) for i in range(60)]
     # A lane across the far end of the stretch, on both sides of it.
     route += [(300.0, 150.0 + i * 4.0) for i in range(1, 12)]
-    span = Span(name="the lane", kind="climb", i0=0, i1=59)
+    span = SpanDraft(name="the lane", kind="climb", i0=0, i1=59)
     assert place_spans(
         [span], SpanSurroundings(card, route, flat_dark()), flat_measure, cap_px=14.0
     )
@@ -148,7 +148,7 @@ def test_a_span_with_nowhere_to_go_is_dropped_and_says_so(caplog):
         y = 10.0 + row * 10.0
         legs = [(20.0 + i * 4.0, y) for i in range(90)]
         route += legs if row % 2 == 0 else list(reversed(legs))
-    span = Span(name="the tangle", kind="climb", i0=900, i1=989)
+    span = SpanDraft(name="the tangle", kind="climb", i0=900, i1=989)
     with caplog.at_level(logging.INFO, logger="pyntpot.maps.lettering.spans"):
         placed = place_spans(
             [span], SpanSurroundings(card, route, flat_dark()), flat_measure, cap_px=14.0
@@ -170,7 +170,7 @@ def test_a_mark_prefers_clear_paper_to_lying_along_a_river():
     river = [[(60.0 + i * 4.0, 150.0 - 20.0) for i in range(60)]]
     north, south = [], []
     for lines, out in ((None, north), (river, south)):
-        span = Span(name="the lane", kind="climb", i0=0, i1=59)
+        span = SpanDraft(name="the lane", kind="climb", i0=0, i1=59)
         assert place_spans(
             [span],
             SpanSurroundings(card, route, flat_dark(), lines=lines),
@@ -180,7 +180,7 @@ def test_a_mark_prefers_clear_paper_to_lying_along_a_river():
         out.append(sum(y for _, y in span.line) / len(span.line))
     assert south[0] > 150.0, "the mark stayed on the water"
     # And the river only tips a choice: it is not allowed to lose the mark.
-    span = Span(name="the lane", kind="climb", i0=0, i1=59)
+    span = SpanDraft(name="the lane", kind="climb", i0=0, i1=59)
     both = [[(60.0 + i * 4.0, 150.0 + s) for i in range(60)] for s in (-20.0, 20.0)]
     assert place_spans(
         [span], SpanSurroundings(card, route, flat_dark(), lines=both), flat_measure, cap_px=14.0
@@ -196,7 +196,7 @@ def test_an_end_tick_stops_short_of_the_route_rather_than_touching_it():
     """
     card = map_card()
     route = [(60.0 + i * 4.0, 150.0) for i in range(60)]
-    span = Span(name="the lane", kind="climb", i0=0, i1=59)
+    span = SpanDraft(name="the lane", kind="climb", i0=0, i1=59)
     assert place_spans(
         [span], SpanSurroundings(card, route, flat_dark()), flat_measure, cap_px=14.0
     )
@@ -231,7 +231,7 @@ def test_a_ground_span_takes_the_clearer_side_and_a_fast_span_the_other():
     dark = {"w": 16, "h": 12, "v": [[1.0 if r <= 5 else 0.0] * 16 for r in range(12)]}
     mean_y = {}
     for kind in ("climb", "fast"):
-        span = Span(name="Cat Bells", kind=kind, i0=10, i1=80)
+        span = SpanDraft(name="Cat Bells", kind=kind, i0=10, i1=80)
         placed = place_spans([span], SpanSurroundings(card, route, dark), flat_measure, cap_px=14.0)
         assert placed, f"the {kind} span was not placed"
         mean_y[kind] = sum(y for _, y in span.line) / len(span.line)
