@@ -9,7 +9,8 @@ own landmarks, painting your own shapes and self-hosting the providers. The revi
 plausibly has with no guide. The ones most often wanted:
 
 1. **Change the card's size or resolution.** Needs `model_copy` with `dataclasses.replace`
-   on `card.display_px` and `supersample`; `pyntpot map` has no `--size`.
+   on `card.display_px` and `supersample` in Python; `pyntpot map --size` sets the
+   display width, and nothing on the command line sets `supersample`.
 2. **Mark a stretch of the route** (a climb, a stop, a bad section) through
    `Annotations.spans`, by track index, kilometre or seconds. `SpanRequest` is exported
    from `pyntpot.maps`, but no guide shows how to build one.
@@ -36,8 +37,7 @@ second.
 
 **Possible shape.** Write the ones that need no library change first (2, 3, 4, 5, 6, 7,
 8); `SpanRequest` and `Landmark` are public, so guides 2 and 5 need nothing more. Guide 1
-is one line once `pyntpot map`
-takes `--size` (`cli-wider-commands.md`, #68); a theme already overrides only the fields it
+is one line for the width, with `pyntpot map --size`; a theme already overrides only the fields it
 names, so a three-line theme setting `card.display_px` and `card.supersample` does it today
 (`docs/how-to/write-a-theme.md`). Picking roads per card (as opposed to
 `basemap.pick_roads` in a theme) is `Annotations.roads`, which letters the roads it names,

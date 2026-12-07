@@ -1,15 +1,30 @@
 # Change the route ink
 
-Change the route's colour or width and leave the rest of the map as it is.
-`Style.with_route_ink` returns a copy of a style with a new route ink, so you do not need
-a whole theme.
+Change the route's colour or width and leave the rest of the map as it is. You do not
+need a whole theme: the command line has two options for it, and in Python
+`Style.with_route_ink` returns a copy of a style with a new route ink.
 
-**Before you start:** you need a script that calls `fetch`, `paint`, `letter` and
-`compose`, such as `examples/route_map.py` from the [First map](../tutorials/first-map.md)
-tutorial. The command line has no route-ink option, so use a script or a
-[theme](write-a-theme.md).
+**Before you start:** you need a track you can already map, with
+[`pyntpot map`](map-from-the-command-line.md) or with a script that calls `fetch`, `paint`,
+`letter` and `compose`, such as `examples/route_map.py` from the
+[First map](../tutorials/first-map.md) tutorial.
 
-## Steps
+## From the command line
+
+Add `--route-colour`, `--route-width` or both to the `pyntpot map` command. Quote the
+colour, because a shell reads `#` as the start of a comment:
+
+```bash
+pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project --route-colour '#6a2c91' --route-width 6.5
+```
+
+The colour is `#` and six hexadecimal digits, and the width is in display pixels. Leave
+either out to keep the theme's value. The options call `Style.with_route_ink`, so the rest
+of this page holds for them too: what the colour and the width change, what is repainted
+and the messages under [When it goes wrong](#when-it-goes-wrong), which the command prints
+after `pyntpot map: error: `.
+
+## Steps in a script
 
 1. Build the style as before, then ask it for a copy with your ink. The colour is `#`
    and six hexadecimal digits. The width is in display pixels:

@@ -30,7 +30,8 @@ Each `add_*_parser` sets `set_defaults(run=<function>)`; `main` calls `args.run(
 - **What is caught, and where.** Never a blanket `except Exception` and never a
   `ValueError` caught round the painting stages, so a bug still shows its traceback.
   `run_map` is a sequence of small steps, each catching only its own errors and raising
-  `CommandError(status, message)` from them; `run_map` catches `CommandError` once.
+  `CommandError(status, message)` from them; `run_map` catches `CommandError` once
+  (through `_failure`, so the line is logged outside the `except`).
   - `_track(path)`: `OSError` -> 1 `"<path>: <strerror>"`; `ET.ParseError` -> 1
     `"<path> is not a GPX file: <exc>"`; `ValueError` -> 1 `"<path>: <exc>"`; `KeyError`
     (a `trkpt` with no `lat` or `lon`) -> 1 `"<path>: a trkpt has no <key>"`.
@@ -38,10 +39,17 @@ Each `add_*_parser` sets `set_defaults(run=<function>)`; `main` calls `args.run(
   - `_annotations(path)`: `OSError` -> 1; `tomllib.TOMLDecodeError` -> 1
     `"<path> is not TOML: <exc>"`; a top-level key other than `landmarks` and `notes` -> 1
     `"<path>: unknown key <key>; a landmarks file holds landmarks and notes"`;
-    `pydantic.ValidationError` -> 1, one line: `"<path>: <loc>: <msg>"` of its first
-    error, with the count of the rest when there are more.
-  - providers: `ValueError` (an empty contact) -> 2.
+    `pydantic.ValidationError` -> 1, one line: `"<path>: <key>: <msg>"` for each refused
+    field, joined with `; `. A landmark is a table or a bare name, so pydantic reports a
+    refused table a second time as "not a string" under a `Landmark`/`str` branch; that
+    second report is dropped and the branch name is left out of the key.
+  - `FetchMargins` and the providers: `ValueError` (a margin out of range, an empty
+    contact) -> 2.
   - `pipeline.fetch`: `FetchError` -> 1 `str(exc)`.
+  - `letter`, only when a landmarks file was given: `ValueError` -> 1 `"<path>: <exc>"`.
+    Found while implementing: `letter` documents a `ValueError` for a journal note off the
+    card or without a seat, which only a landmarks file can cause from the command line.
+    Without a landmarks file `letter` is called bare and nothing is caught.
 - **`--size`.** `type=_display_px`, an `argparse` type that refuses a value below 1 with
   `ArgumentTypeError`, so `argparse` exits 2 in its own words. Default `None`: the theme's
   own width, which is 900 unless the theme says otherwise, and the help says so. Applied
@@ -75,7 +83,9 @@ Each `add_*_parser` sets `set_defaults(run=<function>)`; `main` calls `args.run(
 
 - `src/pyntpot/maps/cli.py`, new `cli_map.py`, `cli_theme.py`.
 - `tests/unit/maps/test_cli_map_options.py`, `test_cli_errors.py`, `test_cli_theme.py` (new);
-  `tests/unit/maps/test_import_order.py` (two module names added to `MODULES`).
+  `tests/unit/maps/test_import_order.py` (two module names added to `MODULES`);
+  `tests/unit/maps/test_cache_margins.py` (its one test that pinned a `ValueError` leaving
+  `main` for a negative margin now pins status 2 and the message).
 - `tests/docs/test_reference_values.py` and `tests/docs/test_docs_commands.py` only where
   a helper cannot walk a nested subcommand (`_parsers` there lists one level; the usage
   pattern allows one word after `pyntpot`). A change there is to the walk, never to what

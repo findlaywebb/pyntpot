@@ -45,9 +45,15 @@ pyntpot painted from it, and later runs read from that.
    it touches. A route ink change repaints nothing
    ([Change the route ink](change-the-route-ink.md)).
 
-To guarantee that nothing reaches the network, paint from a script and give the providers
-a budget of zero. A provider with no budget refuses before it sends a request. A payload
-the cache lacks then stops the run instead of starting a download:
+To guarantee that nothing reaches the network, add `--offline`. A payload the cache lacks
+then stops the run instead of starting a download:
+
+```bash
+pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project --offline
+```
+
+In a script, give the providers a budget of zero, which is what `--offline` does. A
+provider with no budget refuses before it sends a request:
 
 ```python
 track = Track.from_gpx(Path("route.gpx"))
@@ -56,8 +62,8 @@ elevation = OpenTopoData("https://example.org/your-project", budget=0)
 basemap = fetch(track, Cache(Path("cache")), features, elevation, Style.default())
 ```
 
-The command line has no such switch. If the cache lacks a payload, the command asks the
-public servers.
+Without `--offline`, a command or a script whose cache lacks a payload asks the public
+servers.
 
 ## Result
 
@@ -83,7 +89,8 @@ wrote out/route.png
 
 - `FetchError: a provider could not answer: Overpass budget of 0 queries spent on this provider`:
   the cache has no feature or land cover payload for this track's key, and your zero budget
-  refused to fetch it. The key differs from the one you copied, because the GPX file or a
+  refused to fetch it. The command line prints the same message after `pyntpot map: error: `
+  and exits with status 1. The key differs from the one you copied, because the GPX file or a
   provider differs. Print the key with `cache.key(track, features, elevation)` and compare
   it with the file names.
 - `FetchError: a provider could not answer: opentopodata-srtm30m would pass its budget of 0 calls`:
