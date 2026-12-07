@@ -4,13 +4,25 @@ The rotation property holds for any smoothing that reads the direction and not t
 position, so it guards the continuity on a staircase, not the corner floor or the ring's
 seam; the V, the nib-turn and the ring properties are the ones that guard those, at any
 sample count, so the floor cannot lean on where the samples land.
+
+The staircase property has two bounds, because the tent the direction is averaged under
+reaches a window either side of a sample and an open stroke's tent is cut at its ends. A
+staircase's cells lie within a fixed distance of its line, so the direction read off a
+length of it is out by that distance over the length, and the width by `thin` times that
+(the whole of it where the stroke lies along the nib, the hairline, where the sine law has
+its corner). Where the tent is whole, a window or more from both ends, that holds the width
+within `WHOLE_TENT_RIPPLE`. Within a window of an end the tent is cut to as little as half,
+at the end itself, so the same steps are read over as little as half the length and the
+bound there is twice that, `CUT_TENT_RIPPLE`. Which samples lie within a window of an end
+depends on the stroke's length, not on a count of samples: under the profile's floor of 24
+samples a 47 px stroke is sampled every 2 px, so its third sample is 4 px from the end.
 """
 
 import math
 
 import numpy as np
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from pyntpot.letters.pen_profile import pen_profile
@@ -24,6 +36,14 @@ TURNS = st.floats(-0.3, 0.3, allow_nan=False, allow_infinity=False)
 
 #: The window the direction is averaged over, in render pixels: a broad nib's width.
 WINDOW = 12.0
+
+#: How far a staircase's width strays from its straight line's, at thin 0.85 under `WINDOW`,
+#: where the tent is whole: a window or more from both of the stroke's ends.
+WHOLE_TENT_RIPPLE = 0.12
+
+#: The same within a window of an open stroke's end, where the tent is cut to as little as
+#: half and reads the staircase's steps over as little as half the length: twice the ripple.
+CUT_TENT_RIPPLE = 2 * WHOLE_TENT_RIPPLE
 
 #: The window a 52 px glyph is written with under the default nib at a render scale of 2
 #: (`nib_brushes`' glyph brush width), in render pixels: narrower than `WINDOW`, so a
@@ -111,16 +131,27 @@ class TestPenProfile:
 
     @UNTIMED
     @given(heading=ANGLES, nib=ANGLES, length=LENGTHS)
+    @example(heading=2.3724, nib=2.3724, length=42)
+    @example(heading=-2.5761059759436304, nib=-2.5761059759436304, length=47)
+    @example(heading=-2.5729643832900404, nib=-2.5129643832900404, length=123)
+    @example(heading=-2.4535838624536286, nib=-2.4535838624536286, length=42)
     def test_a_stepped_straight_stroke_does_not_flicker(
         self, heading: float, nib: float, length: int
     ) -> None:
-        """A pixel staircase at any angle to the nib keeps one width, not a saw tooth of wide and hairline."""
+        """A pixel staircase at any angle to the nib keeps one width: within 0.12 where the tent is whole, 0.24 within a window of an end."""
         thin = 0.85
-        prof = pen_profile(_staircase(heading, length), nib, thin, WINDOW)
+        pts = _staircase(heading, length)
+        prof = pen_profile(pts, nib, thin, WINDOW)
         true = (1.0 - thin) + thin * abs(math.sin(heading - nib))
-        inner = prof[2:-2]
-        assert np.abs(np.diff(prof)).max() <= 0.12
-        assert np.abs(inner - true).max() <= 0.12
+        total = float(np.hypot(*np.diff(pts, axis=0).T).sum())
+        along = np.linspace(0.0, total, len(prof))
+        whole = np.minimum(along, total - along) >= WINDOW
+        step = np.abs(np.diff(prof))
+        assert whole.any()
+        assert step[whole[1:] & whole[:-1]].max(initial=0.0) <= WHOLE_TENT_RIPPLE
+        assert np.abs(prof - true)[whole].max() <= WHOLE_TENT_RIPPLE
+        assert step.max() <= CUT_TENT_RIPPLE
+        assert np.abs(prof - true).max() <= CUT_TENT_RIPPLE
 
     @UNTIMED
     @given(heading=ANGLES, nib=ANGLES, length=LENGTHS)
