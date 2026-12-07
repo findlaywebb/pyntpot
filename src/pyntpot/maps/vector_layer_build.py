@@ -143,7 +143,8 @@ class VectorLayers:
             `n`, `cls`, `d`, `x`, `y` and `tags`, and `picked` or `missing` for a pick.
         places: The supplied places inside the box, each a read-only mapping with
             `n`, `sym`, `kind`, `always`, `x`, `y` and `note`.
-        sources: Where the layers came from, one line per cached payload read.
+        sources: Where the layers came from, one line per cached payload read. The
+            elevation line names no provider or dataset: the cached grid records neither.
     """
 
     key: str

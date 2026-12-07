@@ -13,16 +13,26 @@ status is not `OK`, or that is not the expected JSON, raises `ProviderError`. Bo
 errors are public through `pyntpot.maps`. The count is per instance: nothing is shared
 between instances or processes.
 
+The credit follows the dataset. The two SRTM datasets of the public server, `srtm30m` and
+`srtm90m`, are credited to NASA SRTM; any other dataset is credited under its own name,
+as `Elevation: <dataset> via OpenTopoData`, because the provider does not know what a
+server holds under a name. `with_credit` returns the provider owed a credit of the
+caller's, which is how a dataset's own attribution wording, or a private server's data,
+is credited on the card. The provider does not check a credit against the data a server
+returns.
+
 The `contact` string is required and goes into the User-Agent as
 `pyntpot/<version> (<contact>)`; an empty one raises `ValueError`. The constructor makes
 no request. This module imports nothing from the painter and does not cache.
 """
 
+import copy
 import json
 import logging
 import time
 from collections.abc import Callable
 from importlib.metadata import version
+from typing import Self
 
 import httpx
 
@@ -47,20 +57,49 @@ PAUSE_S = 1.1
 #: Seconds to wait for one reply.
 TIMEOUT_S = 240.0
 
+#: Where the public server and its datasets are described.
+ABOUT = "https://www.opentopodata.org/"
+
+#: The public server's datasets that are NASA's SRTM data.
+SRTM_DATASETS = frozenset({"srtm30m", "srtm90m"})
+
+#: The credit the SRTM datasets are owed.
+SRTM_CREDIT = Credit(
+    text="Elevation: NASA SRTM via OpenTopoData",
+    url=ABOUT,
+    short="elevation: NASA SRTM",
+)
+
+
+def dataset_credit(dataset: str) -> Credit:
+    """Return the credit a dataset is owed when the caller gives none.
+
+    Args:
+        dataset: The dataset's name on the server.
+
+    Returns:
+        The NASA SRTM credit for `srtm30m` and `srtm90m`; for any other name a credit
+        that names the dataset itself.
+    """
+    if dataset in SRTM_DATASETS:
+        return SRTM_CREDIT
+    return Credit(
+        text=f"Elevation: {dataset} via OpenTopoData",
+        url=ABOUT,
+        short=f"elevation: {dataset}",
+    )
+
 
 class OpenTopoData:
     """An OpenTopoData server as an `Elevation` provider.
 
     Attributes:
-        credit: The attribution the elevation data is owed.
+        credit: The attribution the elevation data is owed: the dataset's, or the one
+            `with_credit` was given. On the class it is the default dataset's, NASA SRTM.
         id: `opentopodata-<dataset>`, the name the fetch cache keys on.
     """
 
-    credit = Credit(
-        text="Elevation: NASA SRTM via OpenTopoData",
-        url="https://www.opentopodata.org/",
-        short="elevation: NASA SRTM",
-    )
+    credit: Credit = SRTM_CREDIT
 
     def __init__(
         self,
@@ -89,12 +128,30 @@ class OpenTopoData:
         if not contact.strip():
             raise ValueError("OpenTopoData needs a contact string for its User-Agent")
         self.id = f"opentopodata-{dataset}"
+        self.credit = dataset_credit(dataset)
         self._url = f"{endpoint.rstrip('/')}/{dataset}"
         self._headers = {"User-Agent": f"pyntpot/{version('pyntpot')} ({contact})"}
         self._budget = budget
         self._calls = 0
         self._client = client
         self._sleep = sleep
+
+    def with_credit(self, credit: Credit) -> Self:
+        """Return this provider owed `credit` in place of its dataset's.
+
+        The returned provider has the same server, dataset, `id`, client and pause. Its
+        call count starts at this one's and is counted apart from it afterwards. This
+        provider is left as it was.
+
+        Args:
+            credit: The attribution the served data is owed.
+
+        Returns:
+            A new provider whose `credit` is the given one.
+        """
+        other = copy.copy(self)
+        other.credit = credit
+        return other
 
     def grid(self, box: BoundingBox, n: int) -> ElevationGrid:
         """Return an `n` by `n` elevation grid over the box.

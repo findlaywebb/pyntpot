@@ -47,7 +47,7 @@ from pyntpot.maps.attribution import attribution_text, draw_attribution
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.cache import Cache, FetchError
 from pyntpot.maps.compose_steps import painted_map, paste_labels, route
-from pyntpot.maps.layers import BasemapInputs, build_basemap
+from pyntpot.maps.layers import CACHED_ELEVATION, BasemapInputs, build_basemap
 from pyntpot.maps.lettering.pipeline import Lettering
 from pyntpot.maps.painter.plates import paint_plates
 from pyntpot.maps.plates import Plates
@@ -82,7 +82,8 @@ def fetch(
             `lng`; one without both coordinates, or off the card, is dropped.
 
     Returns:
-        The basemap, carrying the track's times, both providers' credits and the
+        The basemap, carrying the track's times, both providers' credits, the
+        elevation provider's credit text as its elevation source line and the
         cache key it was built under.
 
     Raises:
@@ -100,6 +101,9 @@ def fetch(
         basemap,
         track_time=track.time,
         credits=(features.credit, elevation.credit),
+        sources=tuple(
+            elevation.credit.text if line == CACHED_ELEVATION else line for line in basemap.sources
+        ),
     )
 
 

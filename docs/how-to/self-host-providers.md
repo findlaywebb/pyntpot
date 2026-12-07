@@ -42,6 +42,25 @@ documentation covers setting them up.
    seconds after each call, a pause the public server asks for. A function that does
    nothing, as here, removes the pause and takes about 70 seconds off a map.
 
+   The credit lettered on the map follows the dataset's name: `srtm30m` and `srtm90m` are
+   credited to NASA SRTM, and any other dataset under its own name. When your server holds
+   other data, say whose it is with `with_credit`, which returns the provider owed the
+   credit you give. For EU-DEM, for example:
+
+   ```python
+   elevation = OpenTopoData(contact, "http://localhost:5000/v1", "eudem25m").with_credit(
+       Credit(
+           text="Elevation: EU-DEM, produced with funding by the European Union",
+           url="https://www.opentopodata.org/datasets/eudem/",
+           short="elevation: EU-DEM (Copernicus)",
+       )
+   )
+   ```
+
+   `text` is the full attribution, `url` is where the source or its licence is published,
+   and `short` is the line lettered on the map. Take the wording from your dataset's
+   licence: pyntpot does not check it.
+
 2. Use the providers where the script used the public ones. `examples/route_map.py`'s `main`
    takes them as arguments. In your own script they go to `fetch` and to `Cache.key`:
 
@@ -57,8 +76,9 @@ documentation covers setting them up.
    card.save("out/self-hosted.png")
    ```
 
-   The imports are `Cache`, `OpenTopoData`, `OverpassFeatures`, `Style`, `Track`, `compose`,
-   `fetch`, `letter` and `paint` from `pyntpot.maps`, and `Path` from `pathlib`.
+   The imports are `Cache`, `Credit` (if you give one), `OpenTopoData`, `OverpassFeatures`,
+   `Style`, `Track`, `compose`, `fetch`, `letter` and `paint` from `pyntpot.maps`, and `Path`
+   from `pathlib`.
 
 3. To send the requests through authentication, a proxy or your own certificate authority,
    build an `httpx.Client` set up that way and pass it as `client=` to either provider.
@@ -70,7 +90,8 @@ documentation covers setting them up.
 ## Result
 
 The map is painted from your servers' data. The cache directory holds the same three
-payload files as a public run, and the credit on the map is the same.
+payload files as a public run. The credit on the map is the same too, unless you gave
+another dataset or called `with_credit`.
 
 The cache key has two consequences. It is made from the track's box and the providers'
 ids. An id is `overpass` or `opentopodata-<dataset>`, never an address. So your server reuses a
@@ -103,6 +124,9 @@ has a different id, so it gets its own key.
 - The map has no relief, or the land is flat: OpenTopoData's reply had no elevation for
   those points, and pyntpot reads that as `0.0`, sea level. Check that your dataset covers
   the track.
-- The map says "elevation: NASA SRTM" over another dataset: the credit comes from the
-  provider class and does not follow the dataset. See
+- The map says "elevation: NASA SRTM" over other data: your server holds it under the
+  name `srtm30m` or `srtm90m`, and pyntpot credits those two names to NASA SRTM. Give the
+  right credit with `with_credit`, as in step 1. See
   [Credit the map data](credit-the-map-data.md).
+- The map says "elevation: " and a dataset's name, such as "elevation: eudem25m": pyntpot
+  has no wording for that dataset and `with_credit` was not called. Call it, as in step 1.

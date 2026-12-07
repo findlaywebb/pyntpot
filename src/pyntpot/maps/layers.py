@@ -75,6 +75,11 @@ CARD_TRACK_EPS_M = 3.0
 INDEX_EPS_M = 6.0
 INDEX_STEP_M = 15.0
 
+#: The source line of a cached elevation grid. The payload does not record which provider
+#: or dataset wrote it, so the line names neither; `fetch`, which holds the provider, puts
+#: the provider's credit in its place.
+CACHED_ELEVATION = "elevation grid read from the fetch cache"
+
 #: The least simplification tolerance a card's lines get, in metres.
 MIN_EPS_M = 2.0
 
@@ -215,7 +220,7 @@ def basemap(
         out["sources"].append(f"OSM via Overpass, {osm_file.stat().st_size // 1024} KB cached")
     if elev_file.exists():
         out.update(relief_layers(elev_file, proj, clip, options, derived, index))
-        out["sources"].append("SRTM 30 m via OpenTopoData")
+        out["sources"].append(CACHED_ELEVATION)
     out["places"] = _place_marks(inputs.places, proj, clip)
     out["landmarks"] = pick_landmarks(
         out.get("landmark_candidates", []),

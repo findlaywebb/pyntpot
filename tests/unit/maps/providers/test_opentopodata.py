@@ -5,6 +5,7 @@ from importlib.metadata import version
 
 import pytest
 
+from pyntpot.maps.credit import Credit
 from pyntpot.maps.providers.base import (
     ProviderBudgetExceededError,
     ProviderError,
@@ -119,3 +120,53 @@ class TestIdentity:
         """The id is `opentopodata-` plus the dataset, `srtm30m` by default."""
         assert OpenTopoData("test").id == "opentopodata-srtm30m"
         assert OpenTopoData("test", dataset="eudem25m").id == "opentopodata-eudem25m"
+
+    def test_the_default_dataset_keeps_the_pinned_srtm_credit(self) -> None:
+        """The default dataset's credit is the pinned NASA SRTM one, on the class and an instance."""
+        pinned = Credit(
+            text="Elevation: NASA SRTM via OpenTopoData",
+            url="https://www.opentopodata.org/",
+            short="elevation: NASA SRTM",
+        )
+        assert OpenTopoData.credit == pinned
+        assert OpenTopoData("test").credit == pinned
+        assert OpenTopoData("test", dataset="srtm90m").credit == pinned
+
+    def test_another_dataset_is_credited_by_its_own_name(self) -> None:
+        """A dataset that is not SRTM is credited under its name, never as NASA SRTM."""
+        assert OpenTopoData("test", dataset="eudem25m").credit == Credit(
+            text="Elevation: eudem25m via OpenTopoData",
+            url="https://www.opentopodata.org/",
+            short="elevation: eudem25m",
+        )
+
+    def test_with_credit_gives_a_provider_owed_the_given_credit(self) -> None:
+        """`with_credit` returns a provider owed the given credit, whatever the dataset."""
+        owed = Credit(
+            text="Elevation: EU-DEM, produced with funding by the European Union",
+            url="https://www.opentopodata.org/datasets/eudem/",
+            short="elevation: EU-DEM (Copernicus)",
+        )
+        assert OpenTopoData("test", dataset="eudem25m").with_credit(owed).credit == owed
+        assert OpenTopoData("test").with_credit(owed).credit == owed
+
+    def test_with_credit_leaves_the_provider_and_the_class_as_they_were(self) -> None:
+        """The provider `with_credit` is called on, and the class, keep their own credit."""
+        owed = Credit(text="Elevation: our own survey", url="https://example.org/", short="ours")
+        provider = OpenTopoData("test", dataset="eudem25m")
+        credited = provider.with_credit(owed)
+        assert provider.credit.short == "elevation: eudem25m"
+        assert OpenTopoData.credit.short == "elevation: NASA SRTM"
+        assert credited.id == "opentopodata-eudem25m"
+
+    def test_with_credit_keeps_the_server_the_dataset_and_the_budget(self) -> None:
+        """The credited provider asks the same server and dataset and refuses past the same budget."""
+        owed = Credit(text="Elevation: our own survey", url="https://example.org/", short="ours")
+        with serve([_reply([1.0] * 4)]) as server:
+            base = OpenTopoData("test", server.url, "eudem25m", budget=1, sleep=lambda _: None)
+            credited = base.with_credit(owed)
+            grid = credited.grid(BOX, 2)
+            with pytest.raises(ProviderBudgetExceededError):
+                credited.grid(BOX, 2)
+        assert grid.elev == (1.0, 1.0, 1.0, 1.0)
+        assert server.requests[0].path.startswith("/eudem25m?")
