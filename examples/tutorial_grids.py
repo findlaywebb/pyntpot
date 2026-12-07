@@ -1,6 +1,6 @@
 """The watercolour tutorial's variation grids: each rung's idea, changed in a `for` loop.
 
-Every rung of `docs/tutorials/paint-a-watercolour.md` ends with a grid. A grid is the rung's
+Every rung of `docs/tutorials/paint-a-watercolour/` ends with a grid. A grid is the rung's
 picture painted again for each value of the thing the rung taught, so a number you read about
 is also a difference you can see. Each call paints one grid, selected by `figure=`, 720 pixels
 wide, and the labels on it are lettered by the hand, nib plate painted at twice its size and

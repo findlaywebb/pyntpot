@@ -74,7 +74,7 @@ is the drawing you are about to paint.
 
 A filled path is a mask. The script draws its points with Pillow's `ImageDraw.polygon`
 onto a greyscale image and hands that array to `wash`, as
-[Lay a wash](../paint-a-watercolour.md#lay-a-wash) handed it a disc. The
+[Lay a wash](../paint-a-watercolour/lay-a-wash.md) handed it a disc. The
 `fill` colour picks the pigment. The script takes the nearest colour in `PIGMENTS` and
 `PAINTERS_PIGMENTS`, so `#bfd2cd` is `wetland`, `#9ec4de` is `water` and `#4f7d36` is
 `sap_green`.

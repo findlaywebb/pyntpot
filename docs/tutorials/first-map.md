@@ -13,7 +13,7 @@ map: one painted picture of one walk.
 The painting has nothing new in it. The shapes now come from OpenStreetMap data and
 from an elevation grid. The engine also has to decide where each name can sit.
 
-Do [Paint a watercolour](paint-a-watercolour.md) first if you have not, so that the
+Do [Paint a watercolour](paint-a-watercolour/index.md) first if you have not, so that the
 terms below are familiar.
 
 ## Copy the Ambleside files

@@ -91,7 +91,15 @@ nav:
   - Gallery: gallery.md
   - Tutorials:
       - tutorials/index.md
-      - Paint a watercolour: tutorials/paint-a-watercolour.md
+      - Paint a watercolour:
+          - tutorials/paint-a-watercolour/index.md
+          - Stretch the paper: tutorials/paint-a-watercolour/stretch-the-paper.md
+          - Lay a wash: tutorials/paint-a-watercolour/lay-a-wash.md
+          - Pull a brush: tutorials/paint-a-watercolour/pull-a-brush.md
+          - Mix two pigments: tutorials/paint-a-watercolour/mix-two-pigments.md
+          - Take up the pen: tutorials/paint-a-watercolour/take-up-the-pen.md
+          - Letter a name: tutorials/paint-a-watercolour/letter-a-name.md
+          - Compose the painting: tutorials/paint-a-watercolour/compose-the-painting.md
       - First map: tutorials/first-map.md
       - Painting with Python:
           - tutorials/painting-with-python/index.md
@@ -135,6 +143,7 @@ nav:
       - explanation/index.md
       - explanation/how-the-wash-works.md
       - explanation/the-hand-and-the-nib.md
+      - explanation/the-painters-order.md
       - explanation/line-effects.md
       - explanation/data-policy.md
       - explanation/references.md

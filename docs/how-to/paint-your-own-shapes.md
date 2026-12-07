@@ -3,7 +3,7 @@
 Wash an outline of your own, ink its edge and letter a name along a line, with no map
 involved. The outline can be a polygon you drew, a silhouette, or an image's alpha channel.
 
-**Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour.md).
+**Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md).
 This guide shows where your own shapes go in; it does not teach `Sheet`, `wash`, `stamp`
 or `Hand` again.
 

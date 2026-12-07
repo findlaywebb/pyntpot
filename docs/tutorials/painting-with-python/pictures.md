@@ -68,7 +68,7 @@ pigment. The tree crowns, the island and both shores, are reflected the same way
 
 ## The name
 
-The last step is [Letter a name](../paint-a-watercolour.md#letter-a-name) again. A
+The last step is [Letter a name](../paint-a-watercolour/letter-a-name.md) again. A
 `Hand` writes "Derwentwater" at a `Setting` centred on the bottom margin. `nib_plate`
 strokes its marks onto an RGBA plate, and the plate is laid over the painting by its
 alpha. It is composited normally, not multiplied,

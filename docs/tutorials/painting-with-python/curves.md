@@ -205,7 +205,7 @@ def _paint_spirograph(
 
 The Lissajous figure is a technical figure, and the pen keeps it one. The pen is the
 narrow nib of brush `MAJ6-e`, as in
-[Take up the pen](../paint-a-watercolour.md#take-up-the-pen). `stamp` sets the nib's bristles
+[Take up the pen](../paint-a-watercolour/take-up-the-pen.md). `stamp` sets the nib's bristles
 along the curve's 4000 points into an accumulator. `ink_density` turns the accumulator
 into ink on the paper's tooth. `composite` lays the ink over the painted paper in the
 ink colour the brush came with.
