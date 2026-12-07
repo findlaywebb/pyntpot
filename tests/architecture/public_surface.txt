@@ -18,8 +18,9 @@ pyntpot.ink.Along.density: np.ndarray | None = None
 pyntpot.ink.Along.mix: np.ndarray | None = None
 pyntpot.ink.Along.width: np.ndarray | None = None
 pyntpot.ink.Blooms: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float) -> None
+pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float, edge_clear: float = 0.0) -> None
 pyntpot.ink.Blooms.count: int
+pyntpot.ink.Blooms.edge_clear: float = 0.0
 pyntpot.ink.Blooms.lift: float
 pyntpot.ink.Blooms.radius_frac: float
 pyntpot.ink.Blooms.seed: int
