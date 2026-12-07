@@ -118,6 +118,7 @@ nav:
       - reference/cli.md
       - reference/style-fields.md
       - reference/cache-layout.md
+      - reference/time-and-memory.md
       - reference/manifest.md
       - reference/pigments.md
       - reference/pigment-gallery.md
