@@ -476,7 +476,9 @@ def _nib_grid() -> np.ndarray:
         for c, angle in enumerate(angles):
             x, y, w, ch = boxes[r][c]
             nib = NibStyle(label_pen_angle_deg=angle, label_pen_thin=thin, label_pen_width_px=2.0)
-            setting = Setting(NIB_NAME, 50.0, anchor=(w / 2, 0.68 * ch), align="middle", wash=False)
+            setting = Setting(
+                NIB_NAME, 50.0, anchor=(w / 2, 0.68 * ch), align="middle", backing_wash=False
+            )
             cell = out[y : y + ch, x : x + w]
             out[y : y + ch, x : x + w] = _letter(cell, [setting], nib)
     return _labels(out, boxes, angles, thins)
@@ -578,7 +580,9 @@ def _lettering_grid() -> np.ndarray:
     out = _paper(W, h)
     for r, row in enumerate(boxes):
         for c, (x, y, w, ch) in enumerate(row):
-            setting = Setting(NAME, 56.0, anchor=(w / 2, 0.7 * ch), align="middle", wash=False)
+            setting = Setting(
+                NAME, 56.0, anchor=(w / 2, 0.7 * ch), align="middle", backing_wash=False
+            )
             nib = NibStyle(label_pen_width_px=1.8)
             seed = 3 * r + c + 1
             cell = out[y : y + ch, x : x + w]
@@ -680,7 +684,7 @@ stroke is laid in burnt sienna, one of the painter's pigments from the pigments 
 
 *Painted by `examples/tutorial_grids.py`, `figure="composition"`. The name is Keswick. The labels read seed 1, seed 2 and seed 3 across, and off and on down.*
 
-Two things change here. The hand's seed rewrites the name. `Setting.wash` turns the
+Two things change here. The hand's seed rewrites the name. `Setting.backing_wash` turns the
 backing wash off or on. The backing wash is a soft, paper-coloured patch the nib lifts
 under a name where the ground is dark enough to need it. The nib reads how dark the
 ground is from the `ground` it is given. The script above gives it none, so it never

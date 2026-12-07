@@ -73,7 +73,7 @@ WRAP_LEADING = 1.06
 #: The shortest a wrapped line may be, in characters, and as a share of the
 #: whole name; the longer of the two holds. Breaking "the steady middle hour"
 #: after "the" is worse than not breaking it, and three characters of a
-#: thirty-character phrase is that break exactly: without the share the card
+#: thirty-character phrase is that break exactly: without the share the map
 #: draws "the" over "long climb out of Keswick", because a stub first line
 #: makes the widest possible second line and the placer wants the block one
 #: line tall wherever it can get it.

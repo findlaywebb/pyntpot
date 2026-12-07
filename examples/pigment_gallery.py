@@ -194,14 +194,19 @@ def _wash_figure(figure: str, size: int) -> np.ndarray:
     margin = painted.boxes[0][-1][0] + painted.boxes[0][-1][2] + round(18 * unit)
     small = _scaled(LABELS, unit, SMALL_PX)
     top = painted.boxes[0][0][1] - small.col_dy
-    notes = [Setting("transp.", small.px, anchor=(margin, top), wash=False)]
+    notes = [Setting("transp.", small.px, anchor=(margin, top), backing_wash=False)]
     if figure == "painters":
-        notes.append(Setting("CI", small.px, anchor=(margin + 66 * unit, top), wash=False))
+        notes.append(Setting("CI", small.px, anchor=(margin + 66 * unit, top), backing_wash=False))
     for name, row in zip(painted.names, painted.boxes, strict=True):
         found = PIGMENT_REGISTRY.get(name)
         baseline = row[0][1] + row[0][3] / 2 + 7 * unit
         notes.append(
-            Setting(f"{found.transparency:.2f}", 21.0 * unit, anchor=(margin, baseline), wash=False)
+            Setting(
+                f"{found.transparency:.2f}",
+                21.0 * unit,
+                anchor=(margin, baseline),
+                backing_wash=False,
+            )
         )
         if found.colour_index is not None:
             notes.append(
@@ -209,7 +214,7 @@ def _wash_figure(figure: str, size: int) -> np.ndarray:
                     found.colour_index,
                     21.0 * unit,
                     anchor=(margin + 66 * unit, baseline),
-                    wash=False,
+                    backing_wash=False,
                 )
             )
     return label_grid(
@@ -256,7 +261,7 @@ def _glaze_figure(size: int) -> np.ndarray:
             small.px,
             anchor=(x + bw / 2, boxes[0][0][1] - small.col_dy - 18 * unit),
             align="middle",
-            wash=False,
+            backing_wash=False,
         )
         for (x, _, bw, _), (first, _) in zip(boxes[0], GLAZE_PAIRS, strict=True)
     ]
@@ -305,11 +310,17 @@ def _palettes_figure(size: int) -> np.ndarray:
         )
         centre = x + bw / 2
         notes.append(
-            Setting(alias, 18 * unit, anchor=(centre, y - 8 * unit), align="middle", wash=False)
+            Setting(
+                alias, 18 * unit, anchor=(centre, y - 8 * unit), align="middle", backing_wash=False
+            )
         )
         notes.append(
             Setting(
-                bound, small.px, anchor=(centre, y + bh + 20 * unit), align="middle", wash=False
+                bound,
+                small.px,
+                anchor=(centre, y + bh + 20 * unit),
+                align="middle",
+                backing_wash=False,
             )
         )
         if palette:
@@ -319,7 +330,7 @@ def _palettes_figure(size: int) -> np.ndarray:
                     LABELS.px * unit,
                     anchor=(boxes[r][0][0] - 14 * unit, y + bh / 2 + 7 * unit),
                     align="end",
-                    wash=False,
+                    backing_wash=False,
                 )
             )
     nib = NibStyle(label_ink=LABELS.ink, label_pen_width_px=LABELS.pen_px * unit)

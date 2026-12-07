@@ -96,7 +96,7 @@ def _label(job: PaintJob, stack: PlateStack, order: list[str]) -> None:
     wound against it, such as a lawn inside its park, would cut a hole in the class.
     They are wound after the deform, so a ring is keyed by its points as surveyed. Last,
     a patch smaller than the theme's `min_patch_px` display pixels is folded into its
-    largest neighbour, so a card seen small is not speckled.
+    largest neighbour, so a map seen small is not speckled.
     """
     deform = _deform(job)
     for i, cls in enumerate(order, 1):

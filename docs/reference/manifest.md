@@ -39,4 +39,4 @@ The keys `card`, `display`, `render`, `mpp` and `mpp_display` are the card's fra
 
 ## Not in the manifest
 
-The route in display pixels and its strands are not recorded. Plates built from a manifest alone carry them empty. The manifest carries no lettering input; the places, candidates and named lines a label is set along are read from the basemap.
+The route in display pixels and its strands are not recorded. Plates built from a manifest alone carry them empty. The manifest carries no lettering input; the points of interest, candidates and named lines a label is set along are read from the basemap.

@@ -164,7 +164,7 @@ class Basemap:
             style's multiplier, in whole metres.
         track: Every track point, projected and unrounded, in recorded order.
         track_time: Seconds from the first track point, when they are known.
-        places: The places of interest marked on the map.
+        points_of_interest: The caller's points of interest marked on the map.
         candidates: The named things a label may be set on.
         sources: The data sources the layers were built from.
         credits: The attribution owed to those sources.
@@ -180,7 +180,7 @@ class Basemap:
     ribbon_fitted_m: int
     track: Line
     track_time: tuple[float, ...] | None = None
-    places: tuple[Mapping[str, Any], ...] = ()
+    points_of_interest: tuple[Mapping[str, Any], ...] = ()
     candidates: tuple[Mapping[str, Any], ...] = ()
     sources: tuple[str, ...] = ()
     credits: tuple[Credit, ...] = ()
@@ -193,7 +193,7 @@ class Basemap:
         grid and both scales, and every layer field. Tuples are written as
         lists and every float as a string to three decimals, with negative
         zero written as zero; ints, bools and strings are kept as they are.
-        The track, its times, the places, candidates, sources, credits and
+        The track, its times, the points of interest, candidates, sources, credits and
         cache key are not in it.
         """
         card = self.card

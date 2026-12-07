@@ -23,7 +23,7 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from pyntpot.ink.polyline import Point, simplify
+from pyntpot.ink.polyline import Box, Point, simplify
 from pyntpot.maps.basemap import Basemap, ElevationPatch, Layers
 from pyntpot.maps.basemap_strokes import (
     Frame,
@@ -56,8 +56,6 @@ if TYPE_CHECKING:
     from pyntpot.maps.projection import Projection
     from pyntpot.maps.style import Style
     from pyntpot.maps.track import Track
-
-Clip = tuple[float, float, float, float]
 
 #: The reference box's span. Every generalisation threshold below is stated for this
 #: span and scaled up from it, so a box four times as wide is drawn at
@@ -101,13 +99,14 @@ class BasemapInputs:
         key: The track's cache key, naming the cache files.
         track: The recorded track.
         cache: Where the cached payloads live.
-        places: User-supplied places of interest, each with a `name`, `lat` and `lng`.
+        points_of_interest: The caller's points of interest, each with a `name`, `lat`
+            and `lng`.
     """
 
     key: str
     track: Track
     cache: Cache
-    places: list[dict[str, Any]]
+    points_of_interest: list[dict[str, Any]]
 
 
 def scale_for(span_m: float) -> float:
@@ -136,13 +135,11 @@ def _derived(options: BasemapStyle, factor: float) -> dict[str, Any]:
     }
 
 
-def _place_marks(
-    places: list[dict[str, Any]], proj: Projection, clip: Clip
-) -> list[dict[str, Any]]:
-    """Project the supplied places, keeping the ones inside the map."""
+def _point_marks(points: list[dict[str, Any]], proj: Projection, clip: Box) -> list[dict[str, Any]]:
+    """Project the supplied points of interest, keeping the ones inside the map."""
     xmin, ymin, xmax, ymax = clip
     out = []
-    for place in places:
+    for place in points:
         if "lat" not in place or "lng" not in place:
             continue
         x, y = proj(float(place["lat"]), float(place["lng"]))
@@ -177,7 +174,7 @@ def basemap(
     """Assemble every basemap layer for one track from the cache.
 
     Args:
-        inputs: The cache key, the track, its cache and its places.
+        inputs: The cache key, the track, its cache and its points of interest.
         options: What to draw. None draws with the default look's basemap options.
         route: The already-projected track, when the caller has one. Its first
             point fixes the origin, so a caller that simplified its track before
@@ -221,7 +218,7 @@ def basemap(
     if elev_file.exists():
         out.update(relief_layers(elev_file, proj, clip, options, derived, index))
         out["sources"].append(CACHED_ELEVATION)
-    out["places"] = _place_marks(inputs.places, proj, clip)
+    out["points_of_interest"] = _point_marks(inputs.points_of_interest, proj, clip)
     out["landmarks"] = pick_landmarks(
         out.get("landmark_candidates", []),
         mode=options.landmarks,
@@ -252,7 +249,7 @@ def _elevation_patch(path: Path, proj: Projection) -> ElevationPatch | None:
 
 
 def _cover(
-    inputs: BasemapInputs, proj: Projection, clip: Clip, eps: float
+    inputs: BasemapInputs, proj: Projection, clip: Box, eps: float
 ) -> tuple[dict[str, list[list[Point]]], list[list[Point]], list[list[Point]]]:
     """The land cover rings with the woods laid over them, the coast and the sea."""
     cover = cover_rings(inputs.key, proj, clip, eps, inputs.cache)
@@ -273,7 +270,7 @@ def build_basemap(
     same interaction rules decide what is drawn here as on the vector map.
 
     Args:
-        inputs: The cache key, the track, its cache and its places.
+        inputs: The cache key, the track, its cache and its points of interest.
         style: The style; its card, ribbon and brush groups fit the card and
             its basemap group says what is drawn. The clip margin is the card's
             own longer side, derived here.
@@ -328,7 +325,7 @@ def build_basemap(
         span_m=geometry["span_m"],
         ribbon_fitted_m=geometry["ribbon_fitted_m"],
         track=tuple(pts),
-        places=tuple(base.get("places", [])),
+        points_of_interest=tuple(base.get("points_of_interest", [])),
         candidates=tuple(
             c.detail for c in rank_landmarks(base.get("landmark_candidates", []), proj)
         ),

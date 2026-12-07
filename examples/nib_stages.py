@@ -14,8 +14,8 @@ The name, in the order the essay builds it:
   (`label_pen_angle_deg`) across and thinned by three amounts (`label_pen_thin`) down, so a
   mark thickens across the nib and thins along it, and the thick and thin strokes change places
   as the nib turns. The first row is one width the whole way round.
-- `ground`: the name written on a dark, irregular wash with no backing wash (`Setting.wash`
-  false).
+- `ground`: the name written on a dark, irregular wash with no backing wash
+  (`Setting.backing_wash` false).
 - `backing`: the same name with the backing wash lifted under it.
 - `hands`: a grid: the same name written by nine hand seeds, three by three.
 
@@ -143,7 +143,9 @@ def _name(figure: str, canvas: Canvas, sheet: Sheet, paper: np.ndarray, unit: fl
     nib = replace(nib, label_pen_width_px=4.6, label_ink=Colour("#241c14"), label_wash_spread=0.35)
     face, hand_style = FaceStyle(), HandStyle()
     hand = Hand(face, hand_style)
-    setting = Setting(NAME, TYPE_PX, path=_line(canvas.w / unit, h / unit), wash=figure != "ground")
+    setting = Setting(
+        NAME, TYPE_PX, path=_line(canvas.w / unit, h / unit), backing_wash=figure != "ground"
+    )
     marks = hand.write(setting, hand.generator(SEED))
     big = Canvas(
         0, 0, NIB_SCALE * canvas.w, NIB_SCALE * canvas.h, NIB_SCALE * canvas.w, NIB_SCALE * canvas.h
@@ -241,14 +243,18 @@ def _angles_grid(size: int) -> np.ndarray:
             label_pen_width_px=3.4 * unit,
             label_ink=Colour("#241c14"),
         )
-        setting = Setting(NAME, 52.0 * unit, anchor=(w / 2, 0.7 * ch), align="middle", wash=False)
+        setting = Setting(
+            NAME, 52.0 * unit, anchor=(w / 2, 0.7 * ch), align="middle", backing_wash=False
+        )
         out[y : y + ch, x : x + w] = _letter(out[y : y + ch, x : x + w], [setting], nib, SEED)
     labels = [
-        Setting(f"{a:g}", px, anchor=(x + w / 2, 38 * unit), align="middle", wash=False)
+        Setting(f"{a:g}", px, anchor=(x + w / 2, 38 * unit), align="middle", backing_wash=False)
         for a, (x, _, w, _) in zip(ANGLES, boxes, strict=False)
     ]
     labels += [
-        Setting(f"{t:g}", px, anchor=(96 * unit, y + ch / 2 + 7 * unit), align="end", wash=False)
+        Setting(
+            f"{t:g}", px, anchor=(96 * unit, y + ch / 2 + 7 * unit), align="end", backing_wash=False
+        )
         for t, (_, y, _, ch) in zip(THINS, boxes[:: len(ANGLES)], strict=True)
     ]
     return _letter(
@@ -264,7 +270,9 @@ def _hands_grid(size: int) -> np.ndarray:
     out = paper_plate(sheet, Canvas(0, 0, size, h, size, h), PaperStyle(paper_foxing=0.0), size)
     nib = NibStyle(label_pen_width_px=2.8 * unit, label_ink=Colour("#241c14"))
     for seed, (x, y, w, ch) in enumerate(boxes, start=1):
-        setting = Setting(NAME, 68.0 * unit, anchor=(w / 2, 0.7 * ch), align="middle", wash=False)
+        setting = Setting(
+            NAME, 68.0 * unit, anchor=(w / 2, 0.7 * ch), align="middle", backing_wash=False
+        )
         out[y : y + ch, x : x + w] = _letter(out[y : y + ch, x : x + w], [setting], nib, seed)
     return out
 

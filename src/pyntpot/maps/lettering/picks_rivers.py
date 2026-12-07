@@ -1,4 +1,4 @@
-"""Which watercourses a card names, by run inside the card and nearness to the route.
+"""Which watercourses a map names, by run inside the card and nearness to the route.
 
 Key names: `pick_rivers`, the labels for the best rivers, each carrying its water as its
 baseline; `river_name`, a river's name without its "River".

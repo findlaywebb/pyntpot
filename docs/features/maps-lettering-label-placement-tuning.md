@@ -7,7 +7,7 @@ land; line numbers are that branch's). `place` puts every name in its cheapest s
 a time in tier order (`maps/lettering/placement.py:137`), and only afterwards swaps pairs of
 flat names whose leaders cross (`placement_leaders.uncross_leaders`, `:155`). A flat seat is
 priced as a sum of hand-set constants spread over five modules: `ROAD_CROSS_COST` 90,
-`LEADER_COST_PX` 0.4, `LEADER_RUNGS` up to 64 px, `SEPARATION_WEIGHT` 0.55, `ANCHOR_PULL`
+`LEADER_COST_PX` 0.4, `LEADER_RAILS` up to 64 px, `SEPARATION_WEIGHT` 0.55, `ANCHOR_PULL`
 0.22 and `WRAP_COST` 26 (`placement_flat.py:59-129`); `WATER_COST` 480 and
 `WATER_UNDER_COST` up to 160 (`placement_water.py:36-40`); `ROUTE_ON_COST` 260 and
 `SEPARATION_CAP_PX` 90 (`placement_costs.py:34-45`); the dark grid at 150 and a seat off the
@@ -23,9 +23,9 @@ up to:
   Yr Wyddfa, "Glaslyn" and "Llyn Llydaw" sit below their lakes on long leaders that cross
   the water, and "Garnedd Ugain" wraps onto two lines it does not need. On Ambleside,
   "Grasmere" sits on its lake's north shore with a leader into the water.
-- **The leader is barely priced.** A seat is charged its rung's distance, not the length
+- **The leader is barely priced.** A seat is charged its rail's distance, not the length
   of the leader drawn to it, which is longer on a diagonal; and a pixel of separation
-  (0.55) is worth more than a pixel of leader (0.4), so in clear paper the far rung wins.
+  (0.55) is worth more than a pixel of leader (0.4), so in clear paper the far rail wins.
   A leader is priced for the boxes it cuts (`leader_crossings`) and, since ADR 0064, the
   route it crosses past its pin (`leader_route_crossings`), but not the water. It is priced as a straight segment but
   drawn bent, by a random fraction of its run (`lettering_furniture.leader`), so a long
@@ -71,7 +71,7 @@ placement quality, tuning facilities, and a tool to place names by hand.
   switch.
 - **#52's remaining case**: price a seat by how many roads lie under it, not only whether
   one does. Tried in ADR 0065's window (the first road in full, each further one at half,
-  three at most): every seat within `LEADER_RUNGS` of "Magdalen Bridge" lies across three
+  three at most): every seat within `LEADER_RAILS` of "Magdalen Bridge" lies across three
   streets or on the water, so it moved no name there and only shifted names elsewhere; it
   needs seats further out (a longer leader) to pay.
 

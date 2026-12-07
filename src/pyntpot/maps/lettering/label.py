@@ -188,7 +188,7 @@ class Span:
         i0: The index into the route where the span starts.
         i1: The index into the route where the span ends.
         side: +1 is left of the direction of travel, -1 is right, 0 is not yet chosen.
-        rank: The rung of the offset ladder, so overlapping spans nest rather than stack
+        rank: The rail of the offset ladder, so overlapping spans nest rather than stack
             on each other.
         offset_px: How far the offset line sits from the route, in display pixels.
         line: The offset line in display pixels.

@@ -71,9 +71,9 @@ The lettering stage writes a nib plate beside the base plates when there is some
 | --- | --- |
 | `key` | The nib plate's key: the first 16 hex characters of the SHA-256 of the canonical JSON of the base hash, the style's lettering digest and every mark, with each float rounded to three decimals. |
 | `face` | The name of the face the hand opened. |
-| `route` | The trace the hand wrote, `centreline` or `outline`. |
+| `trace` | The trace the hand wrote, `centreline` or `outline`. |
 
-A plate whose sidecar `key` does not match is lettered again, never reused.
+A plate whose sidecar `key` does not match is lettered again, never reused. Only `key` is read back; `face` and `trace` are a record for the reader.
 
 ## Hashes
 

@@ -1,4 +1,4 @@
-"""Which named roads a card numbers, set along their own tarmac.
+"""Which named roads a map numbers, set along their own tarmac.
 
 Key names: `pick_roads`, the labels for the roads the track was on; `named_roads`, the
 labels for the roads the caller names; `road_ref`, the number to letter out of OSM's

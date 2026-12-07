@@ -48,7 +48,7 @@ form:
 
 - the fetch cache, the directory that holds the Overpass payloads and the elevation grids as
   they came;
-- `vector_layers`, the basemap's areas, lines, landmarks and places as SVG path data;
+- `vector_layers`, the basemap's areas, lines, landmarks and points of interest as SVG path data;
 - `candidate_export`, the settlements a track passes, its climbs and its landmark candidates.
 
 Using these on your own machine asks nothing of you. If you publish a substantial extract of

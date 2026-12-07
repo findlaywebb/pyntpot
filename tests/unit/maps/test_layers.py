@@ -19,7 +19,7 @@ from pyntpot.maps.layers import (
     MAX_SCALE,
     BasemapInputs,
     _derived,
-    _place_marks,
+    _point_marks,
     basemap,
     build_basemap,
     scale_for,
@@ -212,7 +212,7 @@ def test_places_are_drawn_from_the_places_passed_in(tmp_path: Path) -> None:
     """Home is a place the caller passes in, not a marker at a track's start."""
     places = [{"name": "Home", "symbol": "house", "lat": 51.2255, "lng": -3.8350}]
     data = _layers(_inputs(tmp_path, [], places))
-    assert [(p["n"], p["sym"]) for p in data["places"]] == [("Home", "house")]
+    assert [(p["n"], p["sym"]) for p in data["points_of_interest"]] == [("Home", "house")]
 
 
 def test_a_place_off_the_map_is_dropped(tmp_path: Path) -> None:
@@ -222,14 +222,14 @@ def test_a_place_off_the_map_is_dropped(tmp_path: Path) -> None:
         {"name": "Countisbury", "lat": 51.2500, "lng": -3.8300},
     ]
     data = _layers(_inputs(tmp_path, [], places))
-    assert [p["n"] for p in data["places"]] == ["Lynton"]
+    assert [p["n"] for p in data["points_of_interest"]] == ["Lynton"]
 
 
 def test_home_is_untouched_by_the_new_keys() -> None:
     """`Home` has a symbol, no kind and no always_label, and draws as it always did."""
     entries = [{"name": "Home", "symbol": "house", "lat": 51.2255, "lng": -3.835}]
     proj = Projection(lat0=51.225, lat_ref=51.225, lng_ref=-3.840)
-    marks = _place_marks(entries, proj, (-9e9, -9e9, 9e9, 9e9))
+    marks = _point_marks(entries, proj, (-9e9, -9e9, 9e9, 9e9))
     assert marks[0]["sym"] == "house"
     assert marks[0]["kind"] == "marker"
     assert marks[0]["always"] is False

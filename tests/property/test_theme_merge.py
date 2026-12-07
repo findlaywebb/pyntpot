@@ -20,6 +20,7 @@ from pyntpot.ink.colour import Colour
 from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.style import Style
 from pyntpot.maps.theme_merge import merge
+from pyntpot.maps.theme_ranges import range_at
 from pyntpot.maps.theme_vocab import LOADER_FIELDS
 
 from support.properties import UNTIMED
@@ -162,6 +163,15 @@ def _scaled(value: object, factor: float) -> object:
     return tuple(_scaled(item, factor) for item in value)
 
 
+def _in_range(path: _Path, value: object) -> bool:
+    """Whether the number or tuple of numbers `value` lies in the range of the field at `path`."""
+    allowed = range_at(path)
+    if allowed is None:
+        return True
+    items = value if isinstance(value, tuple) else (value,)
+    return all(isinstance(item, int | float) and allowed.problem(item) is None for item in items)
+
+
 def _put(tables: dict[_Path, dict[str, object]], path: _Path, value: object) -> None:
     """Set `value` at `path` under `tables[()]`, making the tables on the way, each kept by its path."""
     for end in range(1, len(path)):
@@ -189,6 +199,8 @@ def overrides(draw: st.DrawFn) -> dict[str, object]:
             new = draw(_HEX)
         else:
             new = _scaled(value, factor)
+            if not _in_range(path, new):
+                new = value
         _put(tables, path, new)
     return table
 

@@ -1,4 +1,4 @@
-"""The map's stages around the lettering: fetch a basemap, paint its plates, compose the card.
+"""The map's stages around the lettering: fetch a basemap, paint its plates, compose the map.
 
 Key names: `fetch`, which fills a `Cache` for a `Track` through the providers it
 is handed and builds the track's `Basemap` from the cached payloads; `paint`,
@@ -19,10 +19,10 @@ along.
 
 `compose` draws the route along `Plates.strands` in the style's route ink and
 pastes the nib plate over it when the lettering has one; with no nib plate
-the card is handed over bare. Unless its `attribution` flag is off it then
+the map is handed over bare. Unless its `attribution` flag is off it then
 writes the basemap's credits at the bottom right (`maps.attribution`).
 
-It does not letter a card, and it reaches no network except through
+It does not letter a map, and it reaches no network except through
 the providers it is handed. It reads no configuration from the environment and
 resolves no path against the working directory: the cache and the plates
 directory are always arguments.
@@ -65,7 +65,7 @@ def fetch(
     features: Features,
     elevation: Elevation,
     style: Style,
-    places: Sequence[Mapping[str, Any]] = (),
+    points_of_interest: Sequence[Mapping[str, Any]] = (),
 ) -> Basemap:
     """Fetch whatever the cache lacks for a track and build its basemap.
 
@@ -78,8 +78,9 @@ def fetch(
         elevation: The elevation provider.
         style: The style; its painter fields fit the card, the ribbon and the
             watercourse widths, and its basemap group says what is drawn.
-        places: Places of interest to mark, each with a `name`, `lat` and
-            `lng`; one without both coordinates, or off the card, is dropped.
+        points_of_interest: The caller's own points to mark, each with a `name`,
+            `lat` and `lng`; one without both coordinates, or off the card, is
+            dropped. Not `Annotations.places`, the settlements always lettered.
 
     Returns:
         The basemap, carrying the track's times, both providers' credits, the
@@ -93,7 +94,7 @@ def fetch(
             underneath it.
     """
     key = cache.ensure(track, features, elevation)
-    inputs = BasemapInputs(key, track, cache, [dict(place) for place in places])
+    inputs = BasemapInputs(key, track, cache, [dict(point) for point in points_of_interest])
     basemap = build_basemap(inputs, style)
     if basemap is None:
         raise FetchError(f"no cached features for key {key}: {cache.features_path(key)} is missing")
@@ -157,13 +158,13 @@ def compose(
         lettering: The lettering; its nib plate, when set, is pasted over the
             route.
         basemap: The basemap the plates were painted from, whose credits are
-            owed on the card.
+            owed on the map.
         style: The style whose route ink draws the route.
         attribution: Whether to write the basemap's credits at the bottom
-            right; `False` leaves the card as the plates and lettering made it.
+            right; `False` leaves the map as the plates and lettering made it.
 
     Returns:
-        The card, at the size of the paper plate.
+        The map, at the size of the paper plate.
     """
     card = painted_map(plates)
     k = card.width / max(plates.card.display[0], 1)

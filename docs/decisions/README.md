@@ -82,3 +82,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0073 | Boilerplate-free calls (amends 0007, 0026, 0027 and 0068; rules 5 to 11 land in 010a) |
 | 0074 | The elevation credit follows the dataset (amends 0016 and 0068: `OpenTopoData` gains `with_credit`, and the basemap's elevation source line is the provider's credit text) |
 | 0075 | A theme's numbers are range-checked at load (amends 0069: one table of ranges in `maps.theme_ranges`, checked by the theme checker and written into the schema) |
+| 0076 | Names say what a thing is (amends 0008, 0026 and 0068: `trace` for `route` on a hand, `backing_wash` for `wash` on a setting and a mark, `points_of_interest` for `places` on `fetch`, the basemap and the vector layers; the lettering's rail; `FaceStyle.label_route` and `NibStyle.label_wash` keep their names because a rename moves the lettering digest) |

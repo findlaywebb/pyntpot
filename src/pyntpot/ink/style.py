@@ -141,14 +141,15 @@ class WashStyle:
             one place the plate reads as a fill rather than as paint: a real wash over that much
             paper dries in broad paler and deeper patches, with the pigment worked along the shore
             rather than across it.
-        sea_variation_cell_m: The size of a patch on the ground, in metres, so the same sea reads
-            the same on a 3 km box and a 40 km box. Converted at the plate's own mpp.
+        sea_variation_cell_m: The size of a patch in the world, in world units, so the same
+            sea reads the same on a small box and a large one. Converted at the plate's own world
+            units per pixel.
         sea_variation_amount: How far the density swings across those patches, 0 to 1, where 1 is
             plus or minus the wash's own density.
         sea_variation_streak: The streaking that runs along the coast, as its share of the swing.
             Its direction is taken from the coast itself.
         sea_variation_elong: How much longer than wide a streak is.
-        sea_variation_band_m: How far out from the shore the streaking still shows, in metres.
+        sea_variation_band_m: How far out from the shore the streaking still shows, in world units.
         sea_variation_seed: The seed the sea's patches and streaks are drawn from.
         wet_close_px: How wide a gap in the land cover the wet field closes over, in render pixels,
             before it backs off from the land's edge. Measured, not guessed: on a woodland plate the
@@ -169,9 +170,9 @@ class WashStyle:
         silhouette_deform_decay: How much of that displacement each round hands its children.
         silhouette_deform_depth: How many rounds of midpoint displacement. Each doubles the ring's
             point count, so this is also the cost.
-        silhouette_deform_max_m: A ceiling on one displacement, in metres: a floor, and a multiple
-            of the plate's own metres per render pixel, so a long straight field boundary is not
-            thrown across the canvas on a wide box.
+        silhouette_deform_max_m: A ceiling on one displacement, in world units: a floor, and a
+            multiple of the plate's own world units per render pixel, so a long straight field
+            boundary is not thrown across the canvas on a wide box.
         silhouette_deform_min_px: Where the recursion stops, in render pixels: a segment shorter
             than this is already below the wash's own edge noise.
         silhouette_deform_seed: The seed the displacements are drawn from.

@@ -17,7 +17,7 @@ annotations, or none of their landmarks lands, the basemap's leading
 candidates are lettered instead. The caller's named roads replace the picked
 ones.
 
-It does not paint the base plates and it does not compose the card. It reads
+It does not paint the base plates and it does not compose the map. It reads
 no configuration from the environment. When there is no hand to letter with
 (the style turns lettering off, or the face cannot be opened) it places
 nothing and writes no plate.
@@ -93,7 +93,7 @@ def letter(
         annotations: The caller's landmarks, places, span requests and journal
             notes, or
             `None` to letter the basemap's leading candidates.
-        style: The style the card is lettered in.
+        style: The style the map is lettered in.
 
     Returns:
         The placed labels and spans and the nib plate; empty, with no plate,
@@ -211,14 +211,14 @@ def draw_plate(
     spans: list[Span],
     route_px: list[Point],
     style: Style,
-    route: str | None = None,
+    trace: str | None = None,
 ) -> Path | None:
     """Stroke the placed names and spans into an RGBA plate beside the plates.
 
     The lettering is raster because the ink is: `stamp` deposits into a numpy
     accumulator gated on the paper's own height, and there is no path out of
     that to vector. So the label layer is a fourth plate, and the page and the
-    card both draw the same pixels instead of each approximating them.
+    map both draw the same pixels instead of each approximating them.
 
     It is cached on `Cache.lettering_key`, kept in a JSON sidecar beside the
     plate: the marks to be stroked, the base plates' hash and the style's
@@ -232,9 +232,9 @@ def draw_plate(
         placed: The placed labels.
         spans: The placed spans.
         route_px: The track in display pixels.
-        style: The style the card is lettered in; its brush style makes the
+        style: The style the map is lettered in; its brush style makes the
             lettering's brushes and ink pads.
-        route: The trace, `centreline` or `outline`; the style's when not given.
+        trace: The trace, `centreline` or `outline`; the style's when not given.
 
     Returns:
         The path to the plate, or None when there is nothing to draw or no
@@ -242,11 +242,11 @@ def draw_plate(
     """
     if not placed and not spans:
         return None
-    hand = lettering_marks.open_hand(style, route)
+    hand = lettering_marks.open_hand(style, trace)
     if hand is None:
         return None
     root = plates.directory
-    stem = f"labels-{hand.route}"
+    stem = f"labels-{hand.trace}"
     path, side = root / f"{stem}.webp", root / f"{stem}.json"
     marks = lettering_marks.marks(hand, placed, spans, style.nib)
     if not marks:
@@ -266,10 +266,10 @@ def draw_plate(
         dark_array(plates.manifest.dark, rh, rw),
         plates.manifest.gran_px,
     )
-    face = replace(style.face, label_route=hand.route)
+    face = replace(style.face, label_route=hand.trace)
     written = nib.nib_plate(
         marks, surface, NibGroups(style.nib, face, style.hand, style.brush, style.paper), path
     )
     if written is not None:
-        side.write_text(json.dumps({"key": key, "face": hand.font.name, "route": hand.route}))
+        side.write_text(json.dumps({"key": key, "face": hand.font.name, "trace": hand.trace}))
     return written

@@ -197,14 +197,14 @@ class OutlineFont:
 
     Args:
         path: The `.ttf` to read.
-        route: The trace, `CENTRELINE` to thin the glyph to a written skeleton,
+        trace: The trace, `CENTRELINE` to thin the glyph to a written skeleton,
             `OUTLINE` to draw round its own contour.
     """
 
-    def __init__(self, path: Path | str = DEFAULT_FONT, route: str = CENTRELINE) -> None:
+    def __init__(self, path: Path | str = DEFAULT_FONT, trace: str = CENTRELINE) -> None:
         """Open the face and read its metrics."""
         self.path = Path(path)
-        self.route = route
+        self.trace = trace
         self._font = TTFont(str(self.path), lazy=True)
         self._pen_cls = DecomposingRecordingPen
         self._glyphs = self._font.getGlyphSet()
@@ -252,7 +252,7 @@ class OutlineFont:
         if not contours:
             self._cache[ch] = Glyph(ch, advance, [])
             return self._cache[ch]
-        if self.route == CENTRELINE:
+        if self.trace == CENTRELINE:
             paths = centrelines(contours, self.upem)
         else:
             paths = [[(x / self.upem, y / self.upem) for x, y in c] for c in contours]
@@ -307,14 +307,14 @@ class OutlineFont:
 
 
 @functools.lru_cache(maxsize=8)
-def load(path: str | None = None, route: str = CENTRELINE) -> OutlineFont:
+def load(path: str | None = None, trace: str = CENTRELINE) -> OutlineFont:
     """A face, the vendored one by default, opened once a path and trace and kept.
 
     Args:
         path: The font file, or None for the vendored one.
-        route: The trace, `CENTRELINE` or `OUTLINE`.
+        trace: The trace, `CENTRELINE` or `OUTLINE`.
 
     Returns:
         The face.
     """
-    return OutlineFont(Path(path) if path is not None and path != "" else DEFAULT_FONT, route)
+    return OutlineFont(Path(path) if path is not None and path != "" else DEFAULT_FONT, trace)

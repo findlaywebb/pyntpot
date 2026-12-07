@@ -5,7 +5,7 @@ Key types: `CardStyle` (the card's size and the dark grid),
 frame), `CoverStyle` (land cover and the wood), `RouteStyle` (the route's
 own painted plate), `BasemapStyle` (what the basemap draws and how much of
 it), `LetteringStyle` (which names a map letters) and `RouteInkStyle` (how the
-route is drawn on the card). `CONSUMER_ONLY` names the painter fields that no
+route is drawn on the map). `CONSUMER_ONLY` names the painter fields that no
 module reads and so belong to no group.
 
 Base groups feed the base plates; `LetteringStyle` feeds only the lettering;
@@ -350,7 +350,7 @@ class RouteInkStyle:
         px: Width in display pixels; it also sets how near two passes of a retraced route
             have to come to be drawn as one stroke.
         colour: Colour as `#rrggbb`.
-        blend: `"normal"` lays the ink over the card; `"multiply"` multiplies it in, so a
+        blend: `"normal"` lays the ink over the map; `"multiply"` multiplies it in, so a
             dark wash stays dark under it. The compose step rejects any other value.
         opacity: How much of the ink is laid, from 0 to 1.
         effects: The effect stack laid round the route at compose. Set only by the top-level

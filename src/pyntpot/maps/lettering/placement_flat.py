@@ -1,7 +1,7 @@
-"""Setting a name flat beside its anchor, on the cheapest rung, broken over lines when that pays.
+"""Setting a name flat beside its anchor, on the cheapest rail, broken over lines when that pays.
 
 Key names: `_place_flat`, one horizontal name tried on every side of its anchor at every
-rung of the ladder; `course_anchors`, the points a flat river name may be seated beside
+rail of the ladder; `course_anchors`, the points a flat river name may be seated beside
 along its own course; `best_flat`, the cheapest answer over every way the name may be
 broken; `ROAD_CROSS_COST`, `LEADER_CROSS_LABEL_COST`, `LEADER_CROSS_ROUTE_COST`,
 `LEADER_COST_PX`, `SEPARATION_WEIGHT` and `WRAP_COST`, the prices the answers are weighed in.
@@ -73,9 +73,9 @@ LEADER_COST_PX = 0.4
 
 
 #: How far a candidate may reach from its anchor before the leader is silly.
-#: Four rungs, because with a road crossing priced at ninety the placer needs
+#: Four rails, because with a road crossing priced at ninety the placer needs
 #: somewhere further out to step to.
-LEADER_RUNGS = (16.0, 30.0, 46.0, 64.0)
+LEADER_RAILS = (16.0, 30.0, 46.0, 64.0)
 
 
 #: What clear space is worth. Absence of collision is not the same as being
@@ -91,7 +91,7 @@ SEPARATION_WEIGHT = 0.55
 #: between them, the only thing joining a name to its mark is that they are
 #: near each other, so the name has to stay near. A span, a settlement, a river
 #: that could not be set along its water and a road all take these.
-NEAR_RUNGS = (7.0, 12.0, 20.0, 30.0)
+NEAR_RAILS = (7.0, 12.0, 20.0, 30.0)
 
 
 NEAR_GAP_COST_PX = 4.0
@@ -110,7 +110,7 @@ ANCHOR_PULL = 0.22
 #: not only beside its anchor, and how many points along it are tried. A river
 #: that could not be written along its water still has the whole of its water
 #: to be named beside; its anchor may sit in a lake or between two streams with
-#: no dry paper within a rung of it.
+#: no dry paper within a rail of it.
 COURSE_KINDS = ("river",)
 
 COURSE_ANCHORS = 12
@@ -118,7 +118,7 @@ COURSE_ANCHORS = 12
 
 #: What a second line costs, so it is taken only when it buys a materially
 #: better position rather than whenever it is marginally cheaper. Priced above
-#: a rung of leader and below a road crossing: worth having to get off the
+#: a rail of leader and below a road crossing: worth having to get off the
 #: route, not worth having to save a few pixels of separation.
 #:
 #: Chosen by argument first and now measured against a card that exercises it.
@@ -166,7 +166,7 @@ def _seat_block(
     th: float,
     nlines: int,
 ) -> None:
-    """Fill the label in with the position the cheapest rung chose."""
+    """Fill the label in with the position the cheapest rail chose."""
     _cost, cx, cy, x0, y0, ox, ax, ay = chosen
     lb.window = []
     lb.flat = True
@@ -186,14 +186,14 @@ def _place_flat(
     terms: Terms,
     nlines: int = 1,
 ) -> float:
-    """One horizontal name beside its anchor, on the cheapest rung that fits.
+    """One horizontal name beside its anchor, on the cheapest rail that fits.
 
     Fills the label in and returns what that answer cost, so the caller can
     hold it against setting the same name along its own line.
     """
     offs = [(1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, -1), (0, 1)]
     near_mark = lb.tier == TIER_SPAN or lb.kind in NO_LEADER
-    rungs = NEAR_RUNGS if near_mark else LEADER_RUNGS
+    rails = NEAR_RAILS if near_mark else LEADER_RAILS
     per_px = NEAR_GAP_COST_PX if near_mark else LEADER_COST_PX
     gap_px = SPAN_MARK_COST_PX if lb.tier == TIER_SPAN else per_px
     best = None
@@ -201,7 +201,7 @@ def _place_flat(
     for ax, ay in lb.anchors or course_anchors(lb, terms.card):
         pull = 0.0 if lb.anchors else math.dist((ax, ay), (lb.px, lb.py)) * ANCHOR_PULL
         for ox, oy in offs:
-            for dist in rungs:
+            for dist in rails:
                 cx = ax + ox * (dist + tw / 2 if ox else 0)
                 cy = ay + oy * (dist + th / 2 if oy else 0)
                 if not ox:
@@ -266,7 +266,7 @@ def _seat_cost(
         box: The seat's box.
         terms: What the seat is priced against.
         seat: The travel from the label's anchor, whether the box is on the
-            paper, the rung, what a pixel of gap costs, the anchor tried and
+            paper, the rail, what a pixel of gap costs, the anchor tried and
             where its leader meets the block.
         bar: What the seat has to come in under.
     """

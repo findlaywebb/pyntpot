@@ -5,8 +5,8 @@ down; `stroke_mask`, a binary mask of polylines at a fixed width; `deform_ring` 
 `deform_rings`, Hobbs' recursive midpoint displacement of closed outlines, with `Deform`
 the settings tuple one class's outlines are deformed by.
 
-It reads no style and writes no file. Geometry arrives in the canvas's metres and leaves
-as pixels or as deformed metres.
+It reads no style and writes no file. Geometry arrives in the canvas's world units and
+leaves as pixels or as deformed world units.
 
 Invariants: `fill_cov` returns `float32` in 0 to 1 at the canvas's own size; `deform_rings`
 with no settings returns the rings it was given, unchanged; a ring's deformation is a pure
@@ -29,7 +29,7 @@ _MIN_RING = 3
 _POINT_DIMS = 2
 #: Deformation stops doubling a ring that has grown past this many points.
 _MAX_RING_POINTS = 24000
-#: A ring is named for its generator by its points rounded to this many metres.
+#: A ring is named for its generator by its points rounded to this many world units.
 _RING_KEY_M = 1.0
 
 
@@ -61,7 +61,7 @@ def _crossings(xs: np.ndarray, ys: np.ndarray, hs: int, ws: int) -> tuple[np.nda
 #: What one class's outlines are deformed by: the seed each ring's generator is
 #: keyed from, the first round's variance as a share of a segment, the rounds, what
 #: each round hands its children, the ceiling on one displacement and the segment
-#: length to stop at, both in the rings' own metres.
+#: length to stop at, both in the rings' own world units.
 Deform = tuple[int, float, int, float, float, float]
 
 
@@ -77,18 +77,18 @@ def deform_ring(ring: npt.ArrayLike, deform: Deform) -> np.ndarray:
     what makes one stretch of a wood loose and the next stretch tight.
 
     The displacements are drawn from the ring's own generator, keyed by the seed and
-    the ring's points rounded to the metre (`ink.keyed.line_key`), so the result is the
+    the ring's points rounded to the world unit (`ink.keyed.line_key`), so the result is the
     same whichever rings are deformed before it.
 
     Source: `midpoint-displacement` in docs/explanation/references.md.
 
     Args:
-        ring: The outline, in the rings' own metre coordinates.
+        ring: The outline, in the rings' own world units.
         deform: The settings, in `Deform`'s order: the seed the ring's generator is
             keyed from; the first round's variance, as a share of a segment's
             length; how many rounds, each doubling the point count; what each round
             hands its children, before the randomisation; the largest one
-            displacement may be, in metres; and the median segment length below
+            displacement may be, in world units; and the median segment length below
             which to stop.
 
     Returns:
@@ -126,7 +126,7 @@ def deform_rings(rings: list[list[Point]], deform: Deform | None) -> list[Any]:
     """Every outline of one class deformed, or the outlines unchanged.
 
     Args:
-        rings: The class's outlines, in metres.
+        rings: The class's outlines, in world units.
         deform: The settings, or None to leave them exactly as they are.
 
     Returns:

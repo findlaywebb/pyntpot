@@ -21,7 +21,7 @@ import math
 from typing import TYPE_CHECKING
 
 from pyntpot.ink.chains import join_chains
-from pyntpot.ink.polyline import Point, simplify
+from pyntpot.ink.polyline import Box, Point, simplify
 from pyntpot.maps.osm_elements import polygon_rings
 from pyntpot.maps.rings import clip_ring, cut_line
 
@@ -30,8 +30,6 @@ if TYPE_CHECKING:
     from pyntpot.maps.projection import Projection
 
 log = logging.getLogger(__name__)
-
-Clip = tuple[float, float, float, float]
 
 #: A ring needs more points than this to be kept.
 RING_POINTS_OVER = 3
@@ -111,7 +109,7 @@ PAINTED_AS: dict[str, str] = {"campus": "built"}
 
 
 def cover_rings(
-    key: str, proj: Projection, clip: Clip, eps: float, cache: Cache
+    key: str, proj: Projection, clip: Box, eps: float, cache: Cache
 ) -> dict[str, list[list[Point]]]:
     """Land cover rings by pigment class, clipped to the card and simplified.
 
@@ -148,7 +146,7 @@ def cover_rings(
 
 
 def wood_rings(
-    key: str, proj: Projection, clip: Clip, eps: float, cache: Cache
+    key: str, proj: Projection, clip: Box, eps: float, cache: Cache
 ) -> list[list[Point]]:
     """Wood rings from the cached feature payload, clipped to the card and simplified."""
     path = cache.features_path(key)
@@ -175,7 +173,7 @@ def _chain_length(chain: list[Point]) -> float:
 def coastline_chains(
     key: str,
     proj: Projection,
-    clip: Clip,
+    clip: Box,
     cache: Cache,
     min_length_m: float = MIN_COAST_M,
 ) -> list[list[Point]]:

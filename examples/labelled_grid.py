@@ -215,7 +215,7 @@ def label_grid(
             style.px,
             anchor=(x + w / 2, top - style.col_dy),
             align="middle",
-            wash=False,
+            backing_wash=False,
         )
         for text, (x, _, w, _) in zip(columns, boxes[0], strict=True)
     ]
@@ -226,7 +226,7 @@ def label_grid(
             style.px,
             anchor=(left - style.row_dx, row[0][1] + row[0][3] / 2 + style.row_dy),
             align="end",
-            wash=False,
+            backing_wash=False,
         )
         for text, row in zip(rows, boxes, strict=True)
     ]

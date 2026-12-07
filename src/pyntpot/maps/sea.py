@@ -22,8 +22,8 @@ from __future__ import annotations
 
 import math
 
-from pyntpot.ink.polyline import Point, length
-from pyntpot.maps.cover import JOIN_TOL_M, RING_POINTS_OVER, Clip
+from pyntpot.ink.polyline import Box, Point, length
+from pyntpot.maps.cover import JOIN_TOL_M, RING_POINTS_OVER
 from pyntpot.maps.rings import point_in_ring
 
 #: A chain end this close to the card edge, in metres, is on it. `cover.coastline_chains`
@@ -49,7 +49,7 @@ CORNER_EPS = 1e-9
 SEA_SHARE = 0.5
 
 
-def _perimeter_t(p: Point, clip: Clip) -> float:
+def _perimeter_t(p: Point, clip: Box) -> float:
     """Position of a point on the card edge, 0 to 4, anticlockwise."""
     xmin, ymin, xmax, ymax = clip
     x, y = p
@@ -62,7 +62,7 @@ def _perimeter_t(p: Point, clip: Clip) -> float:
     return 3 + (ymax - y) / max(ymax - ymin, EDGE_EPS)
 
 
-def _arc(t0: float, t1: float, clip: Clip, *, forward: bool) -> list[Point]:
+def _arc(t0: float, t1: float, clip: Box, *, forward: bool) -> list[Point]:
     """The card corners passed walking the edge from t0 to t1."""
     xmin, ymin, xmax, ymax = clip
     corners = [(xmin, ymin), (xmax, ymin), (xmax, ymax), (xmin, ymax)]
@@ -79,13 +79,13 @@ def _arc(t0: float, t1: float, clip: Clip, *, forward: bool) -> list[Point]:
     return out
 
 
-def _edge_gap(p: Point, clip: Clip) -> float:
+def _edge_gap(p: Point, clip: Box) -> float:
     """How far a point is from the nearest card edge."""
     xmin, ymin, xmax, ymax = clip
     return min(abs(p[0] - xmin), abs(p[0] - xmax), abs(p[1] - ymin), abs(p[1] - ymax))
 
 
-def _snap(p: Point, clip: Clip) -> Point:
+def _snap(p: Point, clip: Box) -> Point:
     """Put an endpoint exactly on the card edge it was clipped against."""
     xmin, ymin, xmax, ymax = clip
     x, y = p
@@ -113,7 +113,7 @@ def _probes(chain: list[Point]) -> list[Point]:
     return probes
 
 
-def _single_closure(chain: list[Point], clip: Clip) -> list[list[Point]]:
+def _single_closure(chain: list[Point], clip: Box) -> list[list[Point]]:
     """The sea side of one open chain, closed round the card edge.
 
     Both closures round the card are built and the one that holds most of a set of
@@ -137,7 +137,7 @@ def _single_closure(chain: list[Point], clip: Clip) -> list[list[Point]]:
 
 
 def _land_rings(
-    opens: list[list[Point]], closed: list[list[Point]], clip: Clip
+    opens: list[list[Point]], closed: list[list[Point]], clip: Box
 ) -> list[list[Point]]:
     """Land regions, anticlockwise: closed rings as they are, open chains joined along the edge.
 
@@ -172,7 +172,7 @@ def _share_in_sea(chains: list[list[Point]], land: list[list[Point]]) -> float:
     return dry / len(probes)
 
 
-def sea_from_coast(chains: list[list[Point]], clip: Clip) -> list[list[Point]]:
+def sea_from_coast(chains: list[list[Point]], clip: Box) -> list[list[Point]]:
     """The card area outside every land region, as rings that fill by the nonzero rule.
 
     Land regions are the closed coastline rings (islands and islets, anticlockwise

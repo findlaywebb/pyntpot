@@ -41,7 +41,7 @@ WASH_REACH_EM = 0.75
 WATER_COST = 480.0
 
 #: What any water under the letters themselves costs on top of `WATER_COST`'s
-#: share, so a name moves a rung further out rather than lose a letter to a lake.
+#: share, so a name moves a rail further out rather than lose a letter to a lake.
 WATER_UNDER_COST = 160.0
 
 #: The share of a name's ink on water that costs the whole of `WATER_UNDER_COST`:

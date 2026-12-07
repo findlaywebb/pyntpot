@@ -7,7 +7,7 @@ parser it reads.
 [--margin-m M] [--no-attribution]` loads the theme, a packaged theme's name or a `.yaml`
 theme file, with `Style.from_theme`, reads the track, fills the cache directory for any
 payload it lacks from Overpass and OpenTopoData (identified by `--contact`), paints the plates
-into the cache's plates directory for the track's key, letters the card with no
+into the cache's plates directory for the track's key, letters the map with no
 annotations and composes the PNG. A cache that already holds the payloads sends no
 request.
 

@@ -4,7 +4,7 @@ Key names: `patches`, the four-connected patches of one class on a label raster 
 sizes; `merge_small_patches`, which relabels every patch smaller than a floor with the class
 of its largest labelled neighbour, and keeps one that nothing labelled touches.
 
-A card seen small reads a scatter of little fields and copses in contrasting greens as
+A map seen small reads a scatter of little fields and copses in contrasting greens as
 noise. Folding them in leaves the large shapes and their own outlines as they were. It
 works on pixels, after the outlines are deformed and filled, so it takes no draw from the
 deform generator and moves no basemap ring. It does not touch unlabelled pixels (paper and

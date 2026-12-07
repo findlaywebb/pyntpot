@@ -29,9 +29,9 @@ if TYPE_CHECKING:
     from pyntpot.maps.plates import Plates
     from pyntpot.maps.style_groups import RouteInkStyle
 
-#: How many times finer than the card the route is drawn, before it is
+#: How many times finer than the map the route is drawn, before it is
 #: reduced back. 4 is where a diagonal stops showing its steps at the
-#: magnification the card is read at; higher costs the square of it
+#: magnification the map is read at; higher costs the square of it
 #: in memory for a mark that is already smooth.
 ROUTE_SS = 4
 #: The blends a route ink may name.
@@ -39,7 +39,7 @@ ROUTE_BLENDS = ("normal", "multiply")
 
 
 def painted_map(plates: Plates) -> Image.Image:
-    """The card itself: the wash multiplied over the paper, as the painter composed it.
+    """The map before its route and names: the wash multiplied over the paper.
 
     Source: `multiply-compositing` in docs/explanation/references.md.
     Source: `lanczos` in docs/explanation/references.md.
@@ -59,18 +59,18 @@ def route(
     ink: RouteInkStyle,
     k: float,
 ) -> None:
-    """The route, in the route ink, drawn onto the card in place.
+    """The route, in the route ink, drawn onto the map in place.
 
     The painter's pen plate is white carrying alpha so the page can tint it, so
     the same plate is tinted here. A style with no pen plate draws the line. The ink's
     `blend` (`"normal"` or `"multiply"`) and `opacity` (0 to 1) shape both.
 
     When `ink.effects` holds effects (a casing, reserve, glow or shadow, off by default), they
-    are laid on the card first, round the route's one merged mask: the pen plate's alpha
+    are laid on the map first, round the route's one merged mask: the pen plate's alpha
     density above a noise floor (under 8/255 counts as none), or the solid line's reduced
     mask. A casing, a reserve and a glow lift toward the
     paper plate, a shadow falls as the relief is lit, and the line is then laid over them.
-    The consumer's SVG page does not draw route effects; only this composed card does.
+    The consumer's SVG page does not draw route effects; only this composed map does.
 
     Source: `lanczos` in docs/explanation/references.md.
     """
@@ -87,7 +87,7 @@ def route(
     # Drawn on a grid `ROUTE_SS` times finer and reduced back, because Pillow's
     # line is hard: at one pixel per pixel a route that runs at any angle but
     # the two right ones comes back as a staircase, and the staircase is the
-    # coarsest mark on a card whose every other stroke is painted.
+    # coarsest mark on a map whose every other stroke is painted.
     ss = ROUTE_SS
     big = Image.new("L", (card_img.width * ss, card_img.height * ss), 0)
     ImageDraw.Draw(big).line(
@@ -104,7 +104,7 @@ def route(
 def _effects(
     card_img: Image.Image, plates: Plates, mask: np.ndarray, ink: RouteInkStyle, k: float
 ) -> None:
-    """Lay the route's effect stack on the card in place, over `mask`, when it holds any."""
+    """Lay the route's effect stack on the map in place, over `mask`, when it holds any."""
     if not ink.effects.effects:
         return
     paper = Image.open(plates.paths["paper"]).convert("RGB")
@@ -121,8 +121,8 @@ def _lay(
 ) -> None:
     """Lay the route's colour through its mask, as the ink's `blend` and `opacity` say.
 
-    `blend` is `"normal"` (the colour replaces the card where the mask is set) or `"multiply"`
-    (the colour is multiplied into the card there, so a dark wash stays dark under it);
+    `blend` is `"normal"` (the colour replaces the map where the mask is set) or `"multiply"`
+    (the colour is multiplied into the map there, so a dark wash stays dark under it);
     `opacity` in [0, 1] scales the mask.
 
     Raises:
@@ -141,9 +141,9 @@ def _lay(
 
 
 def paste_labels(card_img: Image.Image, plate: Path) -> None:
-    """The nib plate, over the painting, at the card's own size.
+    """The nib plate, over the painting, at the map's own size.
 
-    The card and the page draw the same pixels, because they are the same
+    The map and the page draw the same pixels, because they are the same
     pixels: one RGBA plate, stroked through the ink engine, embedded by the
     page and pasted here.
 

@@ -26,20 +26,20 @@ class BrushStyle:
     Attributes:
         ink_seed: The ink's seed, so the same box paints the same plate every time.
         river_curve: Watercourse width in display pixels: coefficient and exponent on the box in
-            kilometres, then a floor and a ceiling. The exponents are negative, so a line grows in
-            metres as the box grows but shrinks on screen, which is what keeps a river prominent on
-            a big box and a brook modest on it.
+            thousands of world units, then a floor and a ceiling. The exponents are negative, so a
+            line grows in world units as the box grows but shrinks on screen, which is what keeps a
+            river prominent on a big box and a brook modest on it.
         major_river_rel_frac: Share of the box's longest named river a river's own run has to reach
             to also count as major. A box-spanning river and a short tributary fully inside the box
             can otherwise look comparably long against the box's span alone, which can name the
             short tributary "major" alongside the box-spanning river.
-        minor_roads_mppd: Metres per display pixel above which the lanes and tracks are dropped.
-        blotch_m: The wood's blotch, in metres: a floor, and a multiple of the plate's own metres
-            per display pixel.
-        dab_spacing_m: The dab spacing, in metres: a floor, and a multiple of the plate's own metres
-            per display pixel.
-        gran_m: The granulation, in metres: a floor, and a multiple of the plate's own metres per
-            display pixel.
+        minor_roads_mppd: World units per display pixel above which the lanes and tracks are dropped.
+        blotch_m: The wood's blotch, in world units: a floor, and a multiple of the plate's own
+            world units per display pixel.
+        dab_spacing_m: The dab spacing, in world units: a floor, and a multiple of the plate's own
+            world units per display pixel.
+        gran_m: The granulation, in world units: a floor, and a multiple of the plate's own world
+            units per display pixel.
         river_mult: The importance curve slider, as a multiplier on every painted width.
         brushes: Class to brush id. Water is classed by importance, roads by what the track used: a
             lane is a pen, a track is the dry broken brush.

@@ -2,7 +2,7 @@
 
 Key names: `vector_layers`, which reads the payloads the fetch cache holds under a
 track's key and returns `VectorLayers`; `VectorLayers`, the basemap's areas, lines,
-relief, trees, landmarks and places as SVG path data and plain values. Its entries,
+relief, trees, landmarks and points of interest as SVG path data and plain values. Its entries,
 `VectorArea`, `VectorLine`, `HillshadeBand` and `HillshadeImage`, are reached through it.
 
 It does not fetch, paint or letter, and writes nothing: with neither the features nor
@@ -15,7 +15,7 @@ Invariants: every path is SVG path data in card metres at 0.1 m, x east and y no
 with the track's first point at `origin`, or with none the track's south-west corner
 at 0, 0. The style's picked landmarks replace the chosen landmarks, and a minor road
 it picks is kept. The ground kept round the track is 900 m before the box's scale.
-The same payloads, track, key, style, places and origin always give the same value,
+The same payloads, track, key, style, points of interest and origin always give the same value,
 read from the basemap's own assembly and never re-derived.
 """
 
@@ -141,7 +141,7 @@ class VectorLayers:
         trees: Where the woods' tree marks sit, as x, y in card metres.
         landmarks: The landmarks chosen for the box, each a read-only mapping with
             `n`, `cls`, `d`, `x`, `y` and `tags`, and `picked` or `missing` for a pick.
-        places: The supplied places inside the box, each a read-only mapping with
+        points_of_interest: The supplied points of interest inside the box, each a read-only mapping with
             `n`, `sym`, `kind`, `always`, `x`, `y` and `note`.
         sources: Where the layers came from, one line per cached payload read. The
             elevation line names no provider or dataset: the cached grid records neither.
@@ -167,7 +167,7 @@ class VectorLayers:
     hillshade_image: HillshadeImage | None
     trees: tuple[tuple[float, float], ...]
     landmarks: tuple[Mapping[str, Any], ...]
-    places: tuple[Mapping[str, Any], ...]
+    points_of_interest: tuple[Mapping[str, Any], ...]
     sources: tuple[str, ...]
 
 
@@ -176,7 +176,7 @@ def vector_layers(
     cache: Cache,
     key: str,
     style: Style,
-    places: Sequence[Mapping[str, Any]] = (),
+    points_of_interest: Sequence[Mapping[str, Any]] = (),
     *,
     origin: tuple[float, float] | None = None,
 ) -> VectorLayers | None:
@@ -191,7 +191,7 @@ def vector_layers(
         key: The fetch cache's key for this track and the providers that filled it.
             It must be the track's: a key for another box reads that box's payloads.
         style: The style; its basemap group says what is drawn and what is picked.
-        places: Places of interest, each with a `name`, `lat` and `lng`, and
+        points_of_interest: The caller's own points, each with a `name`, `lat` and `lng`, and
             optionally `kind`, `symbol`, `always_label` and `note`.
         origin: Where the track's first point sits, in card metres. With none, the
             track's south-west corner is 0, 0.
@@ -200,7 +200,7 @@ def vector_layers(
         The vector layers, or `None` when neither the features nor the elevation
         payload is cached under `key`.
     """
-    inputs = BasemapInputs(key, track, cache, [dict(place) for place in places])
+    inputs = BasemapInputs(key, track, cache, [dict(point) for point in points_of_interest])
     route = [origin] if origin is not None else None
     found = basemap(inputs, style.basemap, route=route)
     if found is None:
@@ -232,7 +232,9 @@ def _layers(found: dict[str, Any]) -> VectorLayers:
         hillshade_image=_image(found.get("hillshade_raster")),
         trees=tuple((float(x), float(y)) for x, y in found.get("trees", [])),
         landmarks=tuple(_read_only(entry) for entry in found.get("landmarks", [])),
-        places=tuple(_read_only(entry) for entry in found.get("places", [])),
+        points_of_interest=tuple(
+            _read_only(entry) for entry in found.get("points_of_interest", [])
+        ),
         sources=tuple(found.get("sources", [])),
     )
 

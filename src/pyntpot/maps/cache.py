@@ -58,7 +58,7 @@ log = logging.getLogger(__name__)
 MARGIN_M = 1500.0
 
 #: Ground kept around the track's extent for the land cover. Wider than `MARGIN_M`,
-#: because the painted card is grown by a ribbon radius before it is drawn.
+#: because the painted ground is grown by a ribbon radius before it is drawn.
 LANDCOVER_MARGIN_M = 2600.0
 
 #: The widest margin, in metres, either fetch margin may take.

@@ -341,7 +341,7 @@ def main(out_dir: Path, figure: str = "casing") -> Path:
         LABELS.px,
         anchor=(boxes[0][0][0] - LABELS.row_dx, boxes[0][0][1] - LABELS.col_dy),
         align="end",
-        wash=False,
+        backing_wash=False,
     )
     labelled = label_grid(img, boxes, made.columns, made.rows, LABELS, extra=[corner])
     path = out_dir / f"{figure}-sweep.png"

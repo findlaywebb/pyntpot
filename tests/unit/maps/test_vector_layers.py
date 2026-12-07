@@ -152,24 +152,32 @@ def test_reading_writes_nothing(track: Track, tmp_path: Path) -> None:
 
 def test_supplied_places_inside_the_box_are_carried(track: Track) -> None:
     """A supplied place inside the box is carried with `name` as `n` and `symbol` as `sym`."""
-    layers = vector_layers(track, Cache(FIXTURE_DIR), KEY, Style.default(), PLACES)
+    layers = vector_layers(
+        track, Cache(FIXTURE_DIR), KEY, Style.default(), points_of_interest=PLACES
+    )
     assert layers is not None
     marks = [
         (place["n"], place["sym"], place["kind"], place["always"], place["note"])
-        for place in layers.places
+        for place in layers.points_of_interest
     ]
     assert marks == [
         ("Watersmeet", "house", "marker", False, "tea"),
         ("Countisbury", "", "settlement", False, ""),
     ]
-    assert all(isinstance(place["x"], float) for place in layers.places)
+    assert all(isinstance(place["x"], float) for place in layers.points_of_interest)
 
 
 def test_landmark_and_place_entries_are_read_only(track: Track) -> None:
     """Changing a landmark or place entry, or a landmark's tags, raises `TypeError`."""
-    layers = vector_layers(track, Cache(FIXTURE_DIR), KEY, Style.default(), PLACES)
+    layers = vector_layers(
+        track, Cache(FIXTURE_DIR), KEY, Style.default(), points_of_interest=PLACES
+    )
     assert layers is not None
-    entries: tuple[Any, ...] = (layers.places[0], layers.landmarks[0], layers.landmarks[0]["tags"])
+    entries: tuple[Any, ...] = (
+        layers.points_of_interest[0],
+        layers.landmarks[0],
+        layers.landmarks[0]["tags"],
+    )
     for entry in entries:
         with pytest.raises(TypeError):
             entry["n"] = "Lynton"

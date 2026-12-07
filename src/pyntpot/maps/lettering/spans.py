@@ -33,9 +33,9 @@ log = logging.getLogger(__name__)
 #: The fewest points that make a segment.
 _FEWEST_FOR_A_SEGMENT = 2
 
-#: How many spans one card carries. Four made the map cluttered: with the
+#: How many spans one map carries. Four made the map cluttered: with the
 #: settlements, the rivers, the roads and the landmarks already on it, three
-#: brackets is where the card still reads as a map rather than as a diagram.
+#: brackets is where the picture still reads as a map rather than as a diagram.
 #: Spans past the cap are dropped in the order the annotations list them, so
 #: the caller's own order decides which survive.
 SPAN_MAX = 3
@@ -50,7 +50,7 @@ def resolve_spans(
     of them to hand and converting between them is the renderer's job. Indices
     go straight through; kilometres are read against the route's own cumulative
     distance; seconds are read against its clock, which only a track with times
-    has, so a card composed from a bare track resolves the first two and logs
+    has, so a map composed from a bare track resolves the first two and logs
     that it cannot resolve the third. A request that does not land, or ends no
     later than it starts, is dropped and the drop is logged.
 
@@ -58,7 +58,7 @@ def resolve_spans(
         picks: The caller's annotations, whose `spans` are read, or None.
         times: Seconds at each route point, or empty when there is no clock.
         dist_m: Cumulative metres at each route point.
-        cap: How many spans the card carries. The annotations' own order
+        cap: How many spans the map carries. The annotations' own order
             decides which survive.
 
     Returns:
@@ -116,7 +116,7 @@ def _nearest(values: list[float], target: float) -> int:
     return min(range(len(values)), key=lambda i: abs(values[i] - target))
 
 
-SPAN_RUNG_CAPS = 2.1
+SPAN_RAIL_CAPS = 2.1
 
 
 @dataclass(frozen=True)
@@ -149,14 +149,14 @@ def place_spans(
     rails: int = 3,
     along_max_deg: float = SPAN_ALONG_MAX_BEARING_DEG,
 ) -> list[Span]:
-    """Choose a side and a rung for every span, and draw its mark.
+    """Choose a side and a rail for every span, and draw its mark.
 
     The ground takes the side of the route with more free paper over its own
     extent; the track takes the other, so the two never interleave. Where the
     stretch bends, the outside of the bend takes that choice off the free side
     unless the free side is clearly freer: see `curved_side`. Within a side
-    the spans are taken longest first: the first takes the rung nearest the
-    route, and a later span moves out one rung past every span on that side it
+    the spans are taken longest first: the first takes the rail nearest the
+    route, and a later span moves out one rail past every span on that side it
     overlaps.
 
     The name is set along the span's own line when the span runs across the
@@ -173,11 +173,11 @@ def place_spans(
         measure_fn: How wide a name is, so a span too short to carry its own
             name along it is known before the window search is tried.
         cap_px: The lettering's cap height, which sets the ladder's spacing.
-        rails: How many rungs a side carries before a span is dropped.
+        rails: How many rails a side carries before a span is dropped.
         along_max_deg: The bearing threshold, in degrees off horizontal.
 
     Returns:
-        The spans that were placed. A span past the last rung is left out, and
+        The spans that were placed. A span past the last rail is left out, and
         so is one no arc of whose envelope clears the route.
     """
     route_px = around.route_px
@@ -187,14 +187,14 @@ def place_spans(
         free, margin = freer_side(span, route_px, around.dark, around.card, cap_px)
         base = free if span.ground else -free
         span.side = curved_side(span, route_px, base, margin, cap_px)
-        # The side is settled before the rung, because the rung is what nests
+        # The side is settled before the rail, because the rail is what nests
         # one span inside another on a side and a span that moves afterwards
         # would nest against a side it is no longer on. The mark that settles
-        # it is drawn at the first rung's offset; a span that ends up further
+        # it is drawn at the first rail's offset; a span that ends up further
         # out is drawn again there.
         first = cap_px * SPAN_OFFSET_CAPS
         span.side, drawn = _drawn_side(span, route_px, cap_px, first, around.avoid, around.lines)
-        rank = _rung(used, span, span.side, rails)
+        rank = _rail(used, span, span.side, rails)
         if rank is None and span.side != base:
             # Curvature is a preference, not a licence to lose the span. If the
             # outside of the bend is already full and the inside is not, the
@@ -202,12 +202,12 @@ def place_spans(
             log.info(
                 "span %r takes the inside of the bend: the outside is past the last rail", span.name
             )
-            span.side, rank = base, _rung(used, span, base, rails)
+            span.side, rank = base, _rail(used, span, base, rails)
         if rank is None:
             log.info("span %r is past the third rail and is not drawn", span.name)
             continue
         span.rank = rank
-        span.offset_px = first + rank * cap_px * SPAN_RUNG_CAPS
+        span.offset_px = first + rank * cap_px * SPAN_RAIL_CAPS
         span.line = (
             drawn
             if rank == 0
@@ -274,7 +274,7 @@ def _drawn_side(
         route_px: The whole track in display pixels.
         cap_px: The lettering's cap height.
         offset_px: The level the two marks are drawn at, which is the first
-            rung's: the side is settled before the rung is.
+            rail's: the side is settled before the rail is.
         avoid: `(x, y, weight, radius)` places, in display pixels, or None.
         lines: The other strong line on the map - the watercourses, the
             roads and the lanes - in display pixels, which a mark would rather
@@ -366,10 +366,10 @@ def _feature_cost(
     return cost
 
 
-def _rung(
+def _rail(
     used: dict[int, list[tuple[int, int, int]]], span: Span, side: int, rails: int
 ) -> int | None:
-    """Which rung of one side this span nests on, or None when the side is full."""
+    """Which rail of one side this span nests on, or None when the side is full."""
     rank = 0
     for i0, i1, taken in used[side]:
         if span.i0 < i1 and span.i1 > i0:

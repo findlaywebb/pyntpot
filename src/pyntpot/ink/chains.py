@@ -43,9 +43,9 @@ def join_strokes(lines: list[list[Point]], tol: float = 1.0) -> list[list[Point]
     without stopping when the chain closes on itself.
 
     Args:
-        lines: Polylines in metres. Only ones that belong together should be
+        lines: Polylines in world units. Only ones that belong together should be
             passed in one call, because anything whose ends meet will join.
-        tol: Metres within which two endpoints are the same node.
+        tol: World units within which two endpoints are the same node.
 
     Returns:
         The chains, each as one polyline.
