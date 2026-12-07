@@ -20,7 +20,6 @@ from typing import Any
 from pyntpot.ink.polyline import Point
 from pyntpot.maps.card import Card
 from pyntpot.maps.lettering.label import Span
-from pyntpot.maps.lettering.span_clear import SPAN_CLEAR_CAPS, clear_of_route
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS, resample, span_line
 
 log = logging.getLogger(__name__)
@@ -46,6 +45,14 @@ _ZERO_LENGTH = 1e-9
 #: stub; the outside gives more arc length for the same stretch, so a name
 #: fits along it more often and the mark stays an open gesture.
 #:
+#: That is an argument and not a measurement. The one measure there is,
+#: `tests/fixtures/sweep_span_scale.py` over the six place fixture tracks, scores
+#: how much of its own mark each side keeps once cleared of the route; by it the
+#: outside is the better mark on 22 of 49 decisive stretches, which no count this
+#: small tells from a coin. It does not score the crowding argued from above,
+#: because the folds cut out of an inside mark are cut out of both drawings it
+#: compares.
+#:
 #: On by default and named here so it can be turned off or reweighted without
 #: a code change. Off, `place_spans` chooses by free paper alone.
 SPAN_CURVE_SIDE: bool = True
@@ -58,12 +65,14 @@ SPAN_CURVE_SIDE: bool = True
 #:
 #: Thirty-five degrees is a little over a third of a right angle over the whole
 #: stretch, which is about where a road stops reading as a road that goes
-#: somewhere and starts reading as a bend. It is also where the sweep settles:
-#: over the four cached tracks, 25 degrees moves 33 stretches for 24 better and
-#: 8 worse, 35 moves 32 for 24 and 7, and 45 and 60 both drop a win to save
-#: nothing. One A591 climb on a cached track turns 11 degrees over its
-#: whole extent and gets no vote: a span on a straight stretch staying where
-#: the free paper put it is the threshold working, not the term failing.
+#: somewhere and starts reading as a bend. A span on a straighter stretch
+#: staying where the free paper put it is the threshold working, not the term
+#: failing. Seventy-five is most of a right angle, by which a stretch is a bend
+#: on any reading.
+#:
+#: Both are set by that reasoning and neither is measured: the fixture tracks
+#: give the sweep in `tests/fixtures/sweep_span_scale.py` 7 voted stretches with
+#: a clearly better side, too few to place a threshold by.
 SPAN_CURVE_MIN_TURN_DEG = 35.0
 
 SPAN_CURVE_FULL_TURN_DEG = 75.0
@@ -74,7 +83,7 @@ SPAN_CURVE_FULL_TURN_DEG = 75.0
 #: inside whichever side were chosen, so the vote is withheld and the free-paper
 #: choice stands. Not a small number: the ambiguous case is the one where
 #: forcing a side does harm, and a stretch that is two thirds one way is where
-#: the eye starts calling it a bend.
+#: the eye starts calling it a bend. Set by that reasoning, not measured.
 SPAN_CURVE_MIN_COHERENCE = 0.62
 
 #: What the vote is worth, in the units the free-paper choice is scored in,
@@ -84,14 +93,16 @@ SPAN_CURVE_MIN_COHERENCE = 0.62
 #: exactly the answer to "how near a tie does the free-paper choice have to be
 #: before the bend gets to decide it".
 #:
-#: Picked by measuring the margins, not by taste. Over 187 stretches from the
-#: four cached tracks, the margin the free-paper rule wins by has a median of
-#: 0.042 and a ninetieth percentile of 0.122. At 0.08 a fully committed bend
-#: overrules about four margins in five and loses to the darkest fifth, which
-#: is the side that is off the paper, under a wash or already carrying names; a
-#: half-strength bend, which is a stretch turning about 50 degrees, overrules
-#: only about half. That is the shape wanted: the outside of the curve **where
+#: At 0.08 a fully committed bend overrules a margin under 8% of the range
+#: from clear paper to solid ink, and a half-strength bend, which is a stretch
+#: turning 55 degrees, one under 4%. A side that is off the paper counts as
+#: solid ink at every probe, so it loses by far more than that and keeps the
+#: span off it. That is the shape wanted: the outside of the curve **where
 #: there is one**, and not otherwise.
+#:
+#: The value is not measured. How the margins of real cards are spread, and so
+#: what share of them 0.08 overrules, is not known: no tool in the repository
+#: measures them.
 SPAN_CURVE_WEIGHT = 0.08
 
 #: At what scale the bend is read, as a multiple of the cap height.
@@ -102,12 +113,12 @@ SPAN_CURVE_WEIGHT = 0.08
 #: drawn at** (`SPAN_OFFSET_CAPS`), because contraction is what an offset line
 #: does at its own offset: a bend the offset can see is a bend that squeezes it.
 #:
-#: Measured on the Ambleside, Skye and Y Fenni fixture tracks, in 176 overlapping
-#: stretches 16 cap heights long taken every 2 (about 22 independent), with the
-#: mark drawn at `SPAN_OFFSET_CAPS`: of the stretches where both sides draw a mark
-#: and one keeps more than a quarter more of its own mark once cleared of the
-#: route, the outside is the better mark on 1 of 4 (25%) read at 1.5. 4 stretches
-#: are too few to compare scales, so 1.5 stands.
+#: Measured by `tests/fixtures/sweep_span_scale.py` on the six place fixture
+#: tracks, in 264 overlapping stretches 16 cap heights long taken every 2 (about
+#: 33 independent), with the mark drawn at `SPAN_OFFSET_CAPS`: of the stretches
+#: where both sides draw a mark and one keeps more than a quarter more of its own
+#: mark once cleared of the route, the outside is the better mark on 6 of 7 (86%)
+#: read at 1.5. 7 stretches are too few to compare scales, so 1.5 stands.
 SPAN_CURVE_SCALE_CAPS = 1.5
 
 
@@ -199,13 +210,6 @@ def _outward(sub: list[Point]) -> tuple[Point, Point]:
     return middle, ((cx / run, cy / run) if run > _ZERO_LENGTH else (0.0, 0.0))
 
 
-def _mark_broken(line: list[Point], route_px: list[Point], clear_px: float) -> bool:
-    """Whether a drawn mark failed as a mark rather than merely read worse."""
-    if len(line) < _FEWEST_FOR_A_SEGMENT:
-        return True
-    return not clear_of_route(line, route_px, clear_px)
-
-
 def _convex_side(
     span: Span, route_px: list[Point], cap_px: float
 ) -> tuple[int, dict[int, list[Point]]]:
@@ -261,13 +265,10 @@ def curved_side(span: Span, route_px: list[Point], base: int, margin: float, cap
     strength beats that margin. So the outside wins a near-tie, and a side that
     is off the paper, under a wash or already carrying names keeps the span.
 
-    One thing outranks the bend outright, and it is not a preference: **the
-    bend may not break the mark.** Both marks are drawn to find the outside, so
-    what the outside would actually look like is already in hand, and where the
-    outside's mark comes back empty or not clear of the route while the
-    free-paper side's is clear, the move is refused. Measured over the four
-    cached tracks this refusal is what
-    turns the term from roughly even into clearly worth having.
+    The bend cannot break the mark, so there is no refusal for a broken
+    outside: `span_line` draws a mark clear of the route or draws none, and
+    `_convex_side` names the drawn side as the outside when only one side
+    draws, so the outside always has a mark to move to.
 
     Args:
         span: The span, for its extent.
@@ -286,7 +287,7 @@ def curved_side(span: Span, route_px: list[Point], base: int, margin: float, cap
     )
     if strength <= 0.0:
         return base
-    outside, marks = _convex_side(span, route_px, cap_px)
+    outside, _ = _convex_side(span, route_px, cap_px)
     if outside in (0, base):
         return base
     if SPAN_CURVE_WEIGHT * strength <= margin:
@@ -295,14 +296,6 @@ def curved_side(span: Span, route_px: list[Point], base: int, margin: float, cap
             span.name,
             margin,
             SPAN_CURVE_WEIGHT * strength,
-        )
-        return base
-    clear = cap_px * SPAN_CLEAR_CAPS
-    if _mark_broken(marks[outside], route_px, clear) and not _mark_broken(
-        marks[base], route_px, clear
-    ):
-        log.info(
-            "span %r keeps the inside of its bend: the outside draws no usable mark", span.name
         )
         return base
     log.info(
