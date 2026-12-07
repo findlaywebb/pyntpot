@@ -65,6 +65,11 @@ plugins:
         python:
           paths: [src]
           options:
+            # griffe's own dataclasses extension writes each dataclass's `__init__`; ours then
+            # renders a default that names something the reference has no entry for as its value.
+            extensions:
+              - dataclasses
+              - tests/support/reference_defaults.py
             docstring_style: google
             show_root_heading: true
             show_root_full_path: false
@@ -75,6 +80,8 @@ plugins:
             show_signature_annotations: true
             separate_signature: true
             signature_crossrefs: true
+            # A class's heading carries its constructor's signature, so a dataclass's defaults show.
+            merge_init_into_class: true
 
 validation:
   anchors: warn
