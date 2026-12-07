@@ -57,6 +57,16 @@ Benchmarks live in `tests/benchmarks`; a plain `uv run pytest` calls each once, 
 uv run pytest -m benchmark --benchmark-enable
 ```
 
+## The public surface snapshot
+
+`tests/architecture/public_surface.txt` holds one line for every public signature: each function a layer package exports, with its parameters, defaults and return type; each class, with its bases, decorators, fields, methods and properties; each type alias; and each name the root package exports. A change to the surface shows in review as a diff of that file, and `tests/architecture/test_public_surface_snapshot.py` fails while the file is stale. After a change you mean, regenerate it and commit the result with the change:
+
+```bash
+PYTHONPATH=tests uv run python -m architecture.public_snapshot
+```
+
+The lines are read from the source with griffe, not from the imported package, so every supported Python gives the same file. A diff of the file is a public-API change, which needs an ADR.
+
 ## Golden and docs images
 
 The Lynmouth goldens (`tests/golden/lynmouth/`), the docs images (`docs/images/`) and their masters (`tests/golden/docs/`) move only in a golden regeneration, which has its own ADR (ADRs 0006 and 0036 set out the process). `make_golden.py` and `make_docs_images.py` paint them; their `--compare` logs one line per image. Golden runs are slow (the whole `-m golden` suite takes about 27 minutes on four cores), so run the images a change can reach, not the suite.

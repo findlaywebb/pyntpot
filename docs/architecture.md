@@ -25,5 +25,8 @@ the AST fitness tests in `tests/architecture/`. See `BOUNDARIES.md`.
 The public surface is `pyntpot.__all__` and the `__all__` of each layer package (ADR 0026);
 a name in no `__all__` is private. Every name a public signature reaches is itself public,
 exported from its layer package (ADR 0068, `tests/architecture/test_public_signatures.py`).
+Every public signature is pinned, one line each, in `tests/architecture/public_surface.txt`,
+so a changed parameter, default or return type shows in review (`CONTRIBUTING.md`, "The
+public surface snapshot").
 `examples/` holds the tutorial scripts, one per rung, which import only public names
 (`tests/architecture/test_examples.py`) and run offline under `tests/examples/`.
