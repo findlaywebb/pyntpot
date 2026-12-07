@@ -302,25 +302,25 @@ pyntpot.letters.FaceStyle.__init__(self, *, label_route: Literal['centreline', '
 pyntpot.letters.FaceStyle.label_face: str = ''
 pyntpot.letters.FaceStyle.label_route: Literal['centreline', 'outline'] = 'centreline'
 pyntpot.letters.Hand: class()
-pyntpot.letters.Hand.__init__(self, face: FaceStyle, hand: HandStyle, route: str | None = None) -> None
-pyntpot.letters.Hand.font = load_font(face.label_face or None, self.route)
+pyntpot.letters.Hand.__init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None
+pyntpot.letters.Hand.font = load_font(face.label_face or None, self.trace)
 pyntpot.letters.Hand.generator(self, seed: int) -> np.random.Generator
 pyntpot.letters.Hand.measure(self, text: str, size: float, tracking: float = 0.0) -> tuple[float, float]
-pyntpot.letters.Hand.route = route or face.label_route
 pyntpot.letters.Hand.seed = int(hand.label_seed)
 pyntpot.letters.Hand.stroke(self, points: list[Point], rng: np.random.Generator, amount: float) -> list[Point]
+pyntpot.letters.Hand.trace = trace or face.label_route
 pyntpot.letters.Hand.write(self, setting: Setting, rng: np.random.Generator) -> list[Mark]
 pyntpot.letters.HandStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.HandStyle.__init__(self, *, label_seed: int = 17) -> None
 pyntpot.letters.HandStyle.label_seed: int = 17
 pyntpot.letters.Mark: class() @dataclass
-pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, wash: bool = True) -> None
+pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, backing_wash: bool = True) -> None
+pyntpot.letters.Mark.backing_wash: bool = True
 pyntpot.letters.Mark.ink: str = 'label'
 pyntpot.letters.Mark.pen: float = 0.0
 pyntpot.letters.Mark.pts: list[Point]
 pyntpot.letters.Mark.role: str = 'glyph'
 pyntpot.letters.Mark.size: float = DEFAULT_LINE_PX
-pyntpot.letters.Mark.wash: bool = True
 pyntpot.letters.NibGroups: class() @dataclass(frozen=True)
 pyntpot.letters.NibGroups.__init__(self, nib: NibStyle = NibStyle(), face: FaceStyle = FaceStyle(), hand: HandStyle = HandStyle(), brush: BrushStyle = BrushStyle(), paper: PaperStyle = PaperStyle()) -> None
 pyntpot.letters.NibGroups.brush: BrushStyle = field(default_factory=BrushStyle)
@@ -353,9 +353,10 @@ pyntpot.letters.NibSurface.dark: np.ndarray
 pyntpot.letters.NibSurface.gran_px: float
 pyntpot.letters.NibSurface.scale: float
 pyntpot.letters.Setting: class() @dataclass(frozen=True)
-pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: tuple[Point, ...] | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), wash: bool = True) -> None
+pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: tuple[Point, ...] | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True) -> None
 pyntpot.letters.Setting.align: Align = 'start'
 pyntpot.letters.Setting.anchor: Point | None = None
+pyntpot.letters.Setting.backing_wash: bool = True
 pyntpot.letters.Setting.ink: str = 'label'
 pyntpot.letters.Setting.lines: tuple[str, ...] = ()
 pyntpot.letters.Setting.path: tuple[Point, ...] | None = None
@@ -363,7 +364,6 @@ pyntpot.letters.Setting.size: float
 pyntpot.letters.Setting.slant: float = 0.0
 pyntpot.letters.Setting.text: str
 pyntpot.letters.Setting.tracking: float = 0.0
-pyntpot.letters.Setting.wash: bool = True
 pyntpot.letters.letter_over(image: np.ndarray, marks: Sequence[Mark], groups: NibGroups | None = None, *, gran_px: float, scale: int = 2, dark: np.ndarray | None = None) -> np.ndarray
 pyntpot.letters.nib_plate(marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path) -> Path | None
 pyntpot.letters.nib_rgba(marks: Sequence[Mark], surface: NibSurface, groups: NibGroups) -> tuple[np.ndarray, np.ndarray] | None
@@ -374,7 +374,7 @@ pyntpot.maps.Annotations.places: tuple[str, ...] = ()
 pyntpot.maps.Annotations.roads: tuple[str, ...] = ()
 pyntpot.maps.Annotations.spans: tuple[SpanRequest, ...] = ()
 pyntpot.maps.Basemap: class() @dataclass(frozen=True)
-pyntpot.maps.Basemap.__init__(self, projection: Projection, card: Card, layers: Layers, bounds: tuple[float, float, float, float], span_m: int, ribbon_fitted_m: int, track: Line, track_time: tuple[float, ...] | None = None, places: tuple[Mapping[str, Any], ...] = (), candidates: tuple[Mapping[str, Any], ...] = (), sources: tuple[str, ...] = (), credits: tuple[Credit, ...] = (), *, key: str) -> None
+pyntpot.maps.Basemap.__init__(self, projection: Projection, card: Card, layers: Layers, bounds: tuple[float, float, float, float], span_m: int, ribbon_fitted_m: int, track: Line, track_time: tuple[float, ...] | None = None, points_of_interest: tuple[Mapping[str, Any], ...] = (), candidates: tuple[Mapping[str, Any], ...] = (), sources: tuple[str, ...] = (), credits: tuple[Credit, ...] = (), *, key: str) -> None
 pyntpot.maps.Basemap.bounds: tuple[float, float, float, float]
 pyntpot.maps.Basemap.candidates: tuple[Mapping[str, Any], ...] = ()
 pyntpot.maps.Basemap.canonical(self) -> str
@@ -382,7 +382,7 @@ pyntpot.maps.Basemap.card: Card
 pyntpot.maps.Basemap.credits: tuple[Credit, ...] = ()
 pyntpot.maps.Basemap.key: str = field(kw_only=True)
 pyntpot.maps.Basemap.layers: Layers
-pyntpot.maps.Basemap.places: tuple[Mapping[str, Any], ...] = ()
+pyntpot.maps.Basemap.points_of_interest: tuple[Mapping[str, Any], ...] = ()
 pyntpot.maps.Basemap.projection: Projection
 pyntpot.maps.Basemap.ribbon_fitted_m: int
 pyntpot.maps.Basemap.sources: tuple[str, ...] = ()
@@ -792,7 +792,7 @@ pyntpot.maps.VectorArea.__init__(self, *, path: str = '', inner: str = '') -> No
 pyntpot.maps.VectorArea.inner: str = ''
 pyntpot.maps.VectorArea.path: str = ''
 pyntpot.maps.VectorLayers: class() @dataclass(frozen=True)
-pyntpot.maps.VectorLayers.__init__(self, key: str, clip: Box, bounds: Box, span_m: int, scale: float, river_width_px: float, sea: VectorArea, mapped_sea: VectorArea, park: VectorArea, wood: VectorArea, lakes: VectorArea, rivers: tuple[VectorLine, ...], coastline: tuple[VectorLine, ...], roads: tuple[VectorLine, ...], contours: tuple[VectorLine, ...], hachures: tuple[VectorLine, ...], hillshade_bands: tuple[HillshadeBand, ...], hillshade_image: HillshadeImage | None, trees: tuple[tuple[float, float], ...], landmarks: tuple[Mapping[str, Any], ...], places: tuple[Mapping[str, Any], ...], sources: tuple[str, ...]) -> None
+pyntpot.maps.VectorLayers.__init__(self, key: str, clip: Box, bounds: Box, span_m: int, scale: float, river_width_px: float, sea: VectorArea, mapped_sea: VectorArea, park: VectorArea, wood: VectorArea, lakes: VectorArea, rivers: tuple[VectorLine, ...], coastline: tuple[VectorLine, ...], roads: tuple[VectorLine, ...], contours: tuple[VectorLine, ...], hachures: tuple[VectorLine, ...], hillshade_bands: tuple[HillshadeBand, ...], hillshade_image: HillshadeImage | None, trees: tuple[tuple[float, float], ...], landmarks: tuple[Mapping[str, Any], ...], points_of_interest: tuple[Mapping[str, Any], ...], sources: tuple[str, ...]) -> None
 pyntpot.maps.VectorLayers.bounds: Box
 pyntpot.maps.VectorLayers.clip: Box
 pyntpot.maps.VectorLayers.coastline: tuple[VectorLine, ...]
@@ -805,7 +805,7 @@ pyntpot.maps.VectorLayers.lakes: VectorArea
 pyntpot.maps.VectorLayers.landmarks: tuple[Mapping[str, Any], ...]
 pyntpot.maps.VectorLayers.mapped_sea: VectorArea
 pyntpot.maps.VectorLayers.park: VectorArea
-pyntpot.maps.VectorLayers.places: tuple[Mapping[str, Any], ...]
+pyntpot.maps.VectorLayers.points_of_interest: tuple[Mapping[str, Any], ...]
 pyntpot.maps.VectorLayers.river_width_px: float
 pyntpot.maps.VectorLayers.rivers: tuple[VectorLine, ...]
 pyntpot.maps.VectorLayers.roads: tuple[VectorLine, ...]
@@ -824,10 +824,10 @@ pyntpot.maps.VectorLine.path: str
 pyntpot.maps.VectorLine.weight: float = 1.0
 pyntpot.maps.candidate_export(track: Track, cache: Cache, key: str) -> dict[str, Any]
 pyntpot.maps.compose(plates: Plates, lettering: Lettering, basemap: Basemap, style: Style, *, attribution: bool = True) -> Image.Image
-pyntpot.maps.fetch(track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style, places: Sequence[Mapping[str, Any]] = ()) -> Basemap
+pyntpot.maps.fetch(track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style, points_of_interest: Sequence[Mapping[str, Any]] = ()) -> Basemap
 pyntpot.maps.letter(plates: Plates, basemap: Basemap, annotations: Annotations | None, style: Style) -> Lettering
 pyntpot.maps.paint(basemap: Basemap, style: Style, out_dir: Path) -> Plates
-pyntpot.maps.vector_layers(track: Track, cache: Cache, key: str, style: Style, places: Sequence[Mapping[str, Any]] = (), *, origin: tuple[float, float] | None = None) -> VectorLayers | None
+pyntpot.maps.vector_layers(track: Track, cache: Cache, key: str, style: Style, points_of_interest: Sequence[Mapping[str, Any]] = (), *, origin: tuple[float, float] | None = None) -> VectorLayers | None
 pyntpot.paint: pyntpot.maps.paint
 pyntpot.stamp: pyntpot.ink.stamp
 pyntpot.wash: pyntpot.ink.wash
