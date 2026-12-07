@@ -7,6 +7,8 @@ directive per public name, always `::: pyntpot.<layer>.<name>`, never a deeper m
 Every name in the four `__all__` lists must be the last part of exactly one such directive,
 and a directive for any other name is a name that is not public. No package binds a name in its
 `__init__.py` that is also one of its submodules, so each such path resolves to the name.
+Each page groups its names under `## ` section headings, in the order the module's
+docstring first names them in backticks, so a page reads in the docstring's task groups.
 `mkdocs.yml`'s nav lists only pages that exist, and lists the four pages.
 """
 
@@ -29,6 +31,7 @@ PAGES: dict[str, str] = {
 REFERENCE = REPO_ROOT / "docs" / "reference"
 MKDOCS = REPO_ROOT / "mkdocs.yml"
 _DIRECTIVE = re.compile(r"^::: ([\w.]+)\n((?:[ ]{4}.*\n?)*)", re.MULTILINE)
+_MENTION = re.compile(r"`(\w+)`")
 _NAV_PAGE = re.compile(r"^\s*(?:[^:#\n]+:\s*)?-?\s*([\w/.-]+\.md)\s*$", re.MULTILINE)
 
 
@@ -42,6 +45,25 @@ def _module_all(module: str) -> list[str]:
             case _:
                 continue
     raise AssertionError(f"{path.relative_to(REPO_ROOT)} has no `__all__` list")
+
+
+def _module_docstring(module: str) -> str:
+    """Return a public module's docstring, read by AST."""
+    path = REPO_ROOT / "src" / Path(*module.split(".")) / "__init__.py"
+    return ast.get_docstring(ast.parse(path.read_text(), filename=str(path))) or ""
+
+
+def _sections(page: str) -> list[tuple[str, list[str]]]:
+    """Return a page's `## ` sections after the module directive, each with the names its directives render."""
+    text = (REFERENCE / page).read_text()
+    body = text[_DIRECTIVE.search(text).end() :]  # ty: ignore[possibly-missing-attribute]
+    sections: list[tuple[str, list[str]]] = [("", [])]
+    for line in body.splitlines():
+        if line.startswith("## "):
+            sections.append((line[3:].strip(), []))
+        elif line.startswith("::: "):
+            sections[-1][1].append(line[4:].strip().rsplit(".", maxsplit=1)[1])
+    return sections
 
 
 def _directives(page: str) -> list[tuple[str, str]]:
@@ -141,6 +163,25 @@ class TestPage:
         """Every name directive is exactly the module path and the name, never a deeper module path."""
         deep = [p for p, _o in _directives(page)[1:] if p != f"{module}.{p.rsplit('.', 1)[1]}"]
         assert not deep, f"{page} has directives deeper than {module}: {deep}"
+
+
+    def test_every_name_sits_under_a_section_heading(self, module: str, page: str) -> None:
+        """No name directive comes before the page's first `## ` heading, and no heading repeats."""
+        sections = _sections(page)
+        assert sections[0] == ("", []), f"{page} renders {sections[0][1]} under no section"
+        titles = [title for title, _names in sections[1:]]
+        assert len(titles) == len(set(titles)), f"{page} repeats a section heading"
+        assert any(names for _title, names in sections[1:]), f"{page} has no section of names"
+
+    def test_names_come_in_the_order_the_module_docstring_names_them(
+        self, module: str, page: str
+    ) -> None:
+        """The page's names, read down its sections, are in the order of their first backticked mention in the module docstring."""
+        mentions = _MENTION.findall(_module_docstring(module))
+        names = [name for _title, section in _sections(page) for name in section]
+        unnamed = [name for name in names if name not in mentions]
+        assert not unnamed, f"{module}'s docstring does not name {unnamed}"
+        assert names == sorted(names, key=mentions.index)
 
 
 class TestNav:

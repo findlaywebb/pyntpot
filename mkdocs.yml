@@ -75,7 +75,7 @@ plugins:
             show_root_full_path: false
             show_root_toc_entry: true
             show_source: false
-            heading_level: 2
+            heading_level: 3
             members_order: source
             show_signature_annotations: true
             separate_signature: true
@@ -111,6 +111,7 @@ nav:
       - how-to/work-offline-and-reuse-the-cache.md
       - how-to/credit-the-map-data.md
       - how-to/self-host-providers.md
+      - how-to/write-a-provider.md
       - how-to/paint-your-own-shapes.md
   - Reference:
       - reference/index.md
