@@ -88,8 +88,9 @@ a digest rule that hashes a renamed field under the name it had. No row is added
 ## Consequences
 
 - No style digest moves: no style group's field is renamed. `LETTERING_DIGEST`, `DIGEST`,
-  `BASE_DIGEST`, `GOLDEN_HASH`, the theme digests and the theme JSON schema are as they
-  were, and no golden or docs image is regenerated.
+  `BASE_DIGEST`, `GOLDEN_HASH` and the theme digests are as they were, and no golden or
+  docs image is regenerated. The theme JSON schema keeps every key and type; nine of its
+  field descriptions, which are the docstrings, change their wording with them.
 - The nib plate's key moves once for every cached plate, because `Cache.lettering_key`
   hashes a mark's field names and `wash` is now `backing_wash`. The first `letter` after
   the upgrade strokes the nib plate again and overwrites it and its sidecar; the pixels
