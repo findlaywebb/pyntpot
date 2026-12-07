@@ -1,70 +1,45 @@
-"""The `pyntpot` command: `pyntpot map` turns a GPX track into a painted map PNG.
+"""The `pyntpot` command: `pyntpot map` paints a GPX track, `pyntpot theme` works with themes.
 
 Key names: `main`, the entry point `pyntpot` runs; `build_parser`, the argparse
 parser it reads.
 
-`pyntpot map TRACK.gpx -o OUT.png --cache DIR --contact STR [--style THEME]
-[--margin-m M] [--no-attribution]` loads the theme, a packaged theme's name or a `.yaml`
-theme file, with `Style.from_theme`, reads the track, fills the cache directory for any
-payload it lacks from Overpass and OpenTopoData (identified by `--contact`), paints the plates
-into the cache's plates directory for the track's key, letters the map with no
-annotations and composes the PNG. A cache that already holds the payloads sends no
-request.
+`pyntpot map TRACK.gpx -o OUT.png --cache DIR --contact STR` turns a GPX track into a
+painted map PNG; its options and what it does are in `pyntpot.maps.cli_map`.
+`pyntpot theme list`, `pyntpot theme check THEME` and `pyntpot theme new FILE` list the
+packaged themes, check that a theme loads and start a theme file; they are in
+`pyntpot.maps.cli_theme`. Each command is a thin call into the public names of
+`pyntpot.maps`: the command line adds no painting, lettering or theme behaviour of its own.
 
 It uses the standard library's `argparse` only, takes every path and the contact as
 arguments, and reads nothing from the environment. Logging is configured inside
-`main` and nowhere else; it writes the progress to standard error. It does not
-take annotations, places or provider options.
+`main` and nowhere else. Progress and problems are logged to standard error. A command's
+result that is text, the names `theme list` writes, goes to standard output through the
+logger `OUTPUT`, which `main` gives a handler for the length of one call. It does not
+paint reference sheets, letter a word or read a drawing.
 
-Invariants: `main` returns 0 on success; a missing required argument exits with
-status 2, as `argparse` does; a theme with a problem logs each problem and returns 2.
+Invariants: `main` returns 0 on success, 1 when the run failed on a file or a fetch, and
+2 when an argument or a theme is refused; a missing required argument exits with status
+2, as `argparse` does. A failure the user can put right is one logged line, never a
+traceback.
 """
 
 import argparse
 import logging
+import sys
 from collections.abc import Sequence
-from pathlib import Path
 
-from pyntpot.maps import pipeline
-from pyntpot.maps.cache import LANDCOVER_MARGIN_M, MARGIN_M, Cache, FetchMargins
-from pyntpot.maps.lettering.pipeline import letter
-from pyntpot.maps.providers.opentopodata import OpenTopoData
-from pyntpot.maps.providers.overpass import OverpassFeatures
-from pyntpot.maps.style import Style
-from pyntpot.maps.theme_errors import ThemeError
-from pyntpot.maps.track import Track
+from pyntpot.maps.cli_map import MAP_HELP, add_map_arguments
+from pyntpot.maps.cli_theme import OUTPUT, THEME_HELP, add_theme_commands
 
 log = logging.getLogger(__name__)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Return the parser for the `pyntpot` command and its `map` subcommand."""
+    """Return the parser for the `pyntpot` command, its `map` and its `theme` commands."""
     parser = argparse.ArgumentParser(prog="pyntpot", description="Hand-drawn watercolour maps.")
     commands = parser.add_subparsers(dest="command", required=True)
-    route = commands.add_parser("map", help="paint a GPX track as a map PNG")
-    route.add_argument("track", type=Path, help="the GPX file to map")
-    route.add_argument("-o", "--output", type=Path, required=True, help="the PNG to write")
-    route.add_argument("--cache", type=Path, required=True, help="the cache directory")
-    route.add_argument(
-        "--contact",
-        required=True,
-        help="how the data providers' operators can reach you, such as an email address",
-    )
-    route.add_argument(
-        "--style",
-        type=str,
-        metavar="THEME",
-        help="a theme name or a .yaml theme file; the default look when absent",
-    )
-    route.add_argument(
-        "--margin-m",
-        type=float,
-        default=MARGIN_M,
-        help="metres of ground fetched around the track's extent",
-    )
-    route.add_argument(
-        "--no-attribution", action="store_true", help="leave the data attribution off the map"
-    )
+    add_map_arguments(commands.add_parser("map", help=MAP_HELP))
+    add_theme_commands(commands.add_parser("theme", help=THEME_HELP))
     return parser
 
 
@@ -75,35 +50,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         argv: The arguments after the program name; `sys.argv[1:]` when `None`.
 
     Returns:
-        The exit status: 0 on success, 2 when the theme has a problem. Bad arguments
-        exit with status 2 through `argparse`.
+        The exit status: 0 on success, 1 when a file or a fetch failed, 2 when a theme
+        or an option's value is refused. Bad arguments exit with status 2 through
+        `argparse`.
     """
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    style = _style(args.style)
-    if style is None:
-        return 2
-    track = Track.from_gpx(args.track)
-    margins = FetchMargins(args.margin_m, max(LANDCOVER_MARGIN_M, args.margin_m))
-    cache = Cache(args.cache, margins)
-    features = OverpassFeatures(args.contact)
-    elevation = OpenTopoData(args.contact)
-    basemap = pipeline.fetch(track, cache, features, elevation, style)
-    plates = pipeline.paint(basemap, style, cache.plates_dir(basemap.key))
-    lettering = letter(plates, basemap, None, style)
-    image = pipeline.compose(plates, lettering, basemap, style, attribution=not args.no_attribution)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    image.save(args.output)
-    log.info("wrote %s", args.output)
-    return 0
-
-
-def _style(theme: str | None) -> Style | None:
-    """The style `theme` names, `Style()` when absent, or `None` after logging its problems."""
+    output = logging.StreamHandler(sys.stdout)
+    OUTPUT.setLevel(logging.INFO)
+    OUTPUT.propagate = False
+    OUTPUT.addHandler(output)
     try:
-        return Style() if theme is None else Style.from_theme(theme)
-    except ThemeError as exc:
-        problems = exc.problems
-    for problem in problems:
-        log.error("pyntpot map: %s", problem)
-    return None
+        return int(args.run(args))
+    finally:
+        OUTPUT.removeHandler(output)
