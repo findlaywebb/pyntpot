@@ -18,8 +18,12 @@ sub-table carries its class docstring's summary line. The top level also takes `
 `palette`, `pigments`, `colours`, `effect_presets` and `line_effects`, whose schemas are in
 `theme_schema_tables`.
 
+A number whose field has a range in
+`theme_ranges` carries it as `minimum`, `exclusiveMinimum` and `maximum`, each item of a fixed
+tuple alike.
+
 Does not write the committed copies (the test support's regenerator does), validate a
-theme, check numeric ranges or brush ids, or read any file. Nothing in `style.py` imports
+theme, check brush ids, or read any file. Nothing in `style.py` imports
 this module, so importing the style here forms no cycle.
 
 Invariants: no level has `required`, but a `CoverPigment` object's `pigment`; every object but a dict field's entries has
@@ -36,6 +40,7 @@ from pyntpot.ink.colour import Colour
 from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.style import Style
 from pyntpot.maps.theme_check import EXTENDS
+from pyntpot.maps.theme_ranges import range_at
 from pyntpot.maps.theme_schema_tables import colour_schema, cover_pigment_schema, top_level_tables
 from pyntpot.maps.theme_vocab import LOADER_FIELDS, VOCABULARIES
 
@@ -163,7 +168,8 @@ def _leaf_schema(hint: object, path: _Path) -> dict[str, object]:
     if hint is CoverPigment:
         return cover_pigment_schema()
     if hint in _SCALARS:
-        return dict(_SCALARS[hint])
+        bounds = range_at(path)
+        return dict(_SCALARS[hint]) | ({} if bounds is None else bounds.schema())
     if typing.get_origin(hint) is Literal:
         return {"enum": list(typing.get_args(hint))}
     raise TypeError(f"{hint!r} at {'.'.join(path)} has no schema")

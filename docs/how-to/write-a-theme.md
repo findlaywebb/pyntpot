@@ -109,7 +109,9 @@ pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.
 
 Every key and value is checked when the theme loads, before anything is fetched: unknown
 keys at every level, each value's type, the choices of a field such as `drawn_as`, brush
-ids and colours: a `#rrggbb`, a pigment name or an alias.
+ids, colours (a `#rrggbb`, a pigment name or an alias) and the range of a number that has
+one, such as an opacity from 0 to 1. [Style fields](../reference/style-fields.md#ranges)
+lists the ranges.
 
 ## Name a colour
 
@@ -350,6 +352,7 @@ paper:
   grid: no
 route_ink:
   drawn_as: pne
+  opacity: 2.0
 ```
 
 Loading it ends with:
@@ -358,10 +361,12 @@ Loading it ends with:
 pyntpot.maps.theme_errors.ThemeError: /home/you/maps/my-theme.yaml:4: wash.blom: unknown key; did you mean blooms?
 /home/you/maps/my-theme.yaml:6: paper.grid: 'no' is not a boolean (true or false)
 /home/you/maps/my-theme.yaml:8: route_ink.drawn_as: 'pne' is not one of 'pen', 'solid'
+/home/you/maps/my-theme.yaml:9: route_ink.opacity: 2.0 is not from 0 to 1
 ```
 
 Each line is one problem: the file's full path and line, the dotted key, and what is
-wrong. The fixes are `blooms: false`, `grid: false` and `drawn_as: pen`. A problem in a
+wrong. The fixes are `blooms: false`, `grid: false`, `drawn_as: pen` and an `opacity`
+from 0 to 1. A problem in a
 theme that yours extends names that theme's file. In Python, the error's `problems` holds
 each as a `ThemeProblem` with its `path`, `key`, `line` and `message`.
 

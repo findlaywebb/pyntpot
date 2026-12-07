@@ -660,11 +660,15 @@
         },
         "webp_quality": {
           "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
           "default": 74,
           "description": "The lossy encoder's quality for the wash plate, when `plate_lossless` is off."
         },
         "paper_quality": {
           "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
           "default": 80,
           "description": "The lossy encoder's quality for the paper plate and the nib plate, when `plate_lossless` is off."
         },
@@ -680,6 +684,8 @@
         },
         "grid_opacity": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
           "default": 0.34,
           "description": "How strongly the grid's lines darken the paper, 0 to 1."
         },
@@ -756,6 +762,7 @@
         },
         "sheet_seed": {
           "type": "integer",
+          "minimum": 0,
           "default": 11,
           "description": "The paper's seed, so the same box paints the same paper every time."
         },
@@ -766,6 +773,8 @@
         },
         "km_transparency": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
           "default": 0.06,
           "description": "The transparency of ink and of any pigment that carries none of its own."
         },
@@ -796,6 +805,7 @@
         },
         "gran_gamma": {
           "type": "number",
+          "minimum": 0,
           "default": 1.7,
           "description": "How sharply granulation follows the pits. Above 1 the pigment has to reach a real hollow before it settles."
         }
@@ -858,11 +868,13 @@
         },
         "bloom_density": {
           "type": "number",
+          "minimum": 0,
           "default": 1.0,
           "description": "Blooms per wash, against the square root of its area. 0 turns them off without turning the flag off."
         },
         "bloom_max": {
           "type": "integer",
+          "minimum": 0,
           "default": 5,
           "description": "The most blooms one wash carries."
         },
@@ -888,6 +900,7 @@
         },
         "bloom_strength": {
           "type": "number",
+          "minimum": 0,
           "default": 0.65,
           "description": "How hard a bloom works, as a multiple of `bloom_lift`. A backrun at full strength is a demonstration of a backrun; the effect should be present and not the first thing the eye lands on."
         },
@@ -903,16 +916,21 @@
         },
         "sea_variation_amount": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
           "default": 0.5,
           "description": "How far the density swings across those patches, 0 to 1, where 1 is plus or minus the wash's own density."
         },
         "sea_variation_streak": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
           "default": 0.45,
           "description": "The streaking that runs along the coast, as its share of the swing. Its direction is taken from the coast itself."
         },
         "sea_variation_elong": {
           "type": "number",
+          "minimum": 1.0,
           "default": 6.0,
           "description": "How much longer than wide a streak is."
         },
@@ -923,11 +941,13 @@
         },
         "sea_variation_seed": {
           "type": "integer",
+          "minimum": 0,
           "default": 73,
           "description": "The seed the sea's patches and streaks are drawn from."
         },
         "wet_close_px": {
           "type": "number",
+          "minimum": 0,
           "default": 5.0,
           "description": "How wide a gap in the land cover the wet field closes over, in render pixels, before it backs off from the land's edge. Measured, not guessed: on a woodland plate the classes meet along hairlines of unmapped ground, the median class seam sits 2 px from one, and a wet field taken from the raw union is therefore punched full of holes exactly where two washes meet. At 5 px the share of seam that is wet goes from 0.00 to 0.58 while the dry share of the painting moves 0.148 to 0.140, so the land's outer silhouette is where it was. 0 is the union as it stands."
         },
@@ -1053,6 +1073,8 @@
         },
         "separation_share": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.9,
           "default": 0.05,
           "description": "How much of the wash's density the heavy pigment carries."
         },
@@ -1063,6 +1085,8 @@
         },
         "separation_transparency": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
           "default": 0.07,
           "description": "What the heavy pigment shows over black, as a share of over white. A blue-black stains, so it is low."
         },
@@ -1073,16 +1097,19 @@
         },
         "fluid_grid": {
           "type": "integer",
+          "minimum": 1,
           "default": 4,
           "description": "How much smaller than the plate the grid is. Quarter resolution is what the cost allows; full resolution is several seconds."
         },
         "fluid_steps": {
           "type": "integer",
+          "minimum": 0,
           "default": 40,
           "description": "Steps. A count and not a tolerance: that is what keeps the pass deterministic."
         },
         "fluid_relax": {
           "type": "integer",
+          "minimum": 0,
           "default": 4,
           "description": "Relaxation iterations inside a step, a count for the same reason."
         },
@@ -1098,6 +1125,7 @@
         },
         "fluid_seed": {
           "type": "integer",
+          "minimum": 0,
           "default": 41,
           "description": "The seed the pass draws from."
         }
@@ -1470,6 +1498,7 @@
         },
         "ink_ss": {
           "type": "integer",
+          "minimum": 1,
           "default": 3,
           "description": "Paint the ink at this multiple of the plate's own grid and Lanczos-reduce it back. The plate is written at `supersample` times the display size and shown at up to one render pixel per device pixel, so the ink's own grid is what the eye reads as pixelation: a 1.8 display pixel lane is under four render pixels wide and its bilinear splat lands on a visible stair. 1 is the plate's grid. Measured on that lane, stamped along a shallow diagonal so it crosses the pixel grid: the mark's weight beats by 1.03% of itself at 1, 0.70% at 2 and 0.73% at 3, and its cross-section carries 0.81 distinct 8-bit levels per pixel at 1, 0.85 at 2, 0.86 at 3 and 0.88 at 4. 3 is where it stops paying: 4 and above buy a hundredth of a level each and cost the square of the grid in memory."
         },
@@ -1480,6 +1509,7 @@
         },
         "organic_octaves": {
           "type": "integer",
+          "minimum": 1,
           "default": 4,
           "description": "Octaves in each of those noises."
         },
@@ -1557,6 +1587,7 @@
       "properties": {
         "label_size_px": {
           "type": "number",
+          "minimum": 0,
           "default": 20.0,
           "description": "The size the hand is written at, in display pixels."
         },
@@ -1808,11 +1839,13 @@
       "properties": {
         "display_px": {
           "type": "integer",
+          "minimum": 1,
           "default": 900,
           "description": "Display width of the card in CSS pixels; the height follows its aspect. 900 is the width the plates were set at, and it is what decides whether the lanes and the tracks are drawn: below it, a display pixel is more than eight metres of ground and a lane is not a mark."
         },
         "supersample": {
           "type": "integer",
+          "minimum": 1,
           "default": 2,
           "description": "Painted at this multiple of the display size, so the grain survives a retina screen. 2 is what the plates were set at."
         },
@@ -1820,10 +1853,12 @@
           "type": "array",
           "prefixItems": [
             {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             },
             {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             }
           ],
           "minItems": 2,
@@ -1930,6 +1965,7 @@
       "properties": {
         "dither_seed": {
           "type": "integer",
+          "minimum": 0,
           "default": 23,
           "description": "Seeds, so the same box paints the same map every time."
         },
@@ -1950,6 +1986,7 @@
         },
         "min_patch_px": {
           "type": "number",
+          "minimum": 0,
           "default": 0.0,
           "description": "Display pixels below which a painted cover patch takes its largest painted neighbour's class; a patch nothing painted touches is kept. Zero keeps every patch."
         },
@@ -2321,6 +2358,7 @@
         },
         "px": {
           "type": "number",
+          "minimum": 0,
           "default": 5.4,
           "description": "Width in display pixels; it also sets how near two passes of a retraced route have to come to be drawn as one stroke."
         },
@@ -2377,6 +2415,8 @@
         },
         "opacity": {
           "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
           "default": 1.0,
           "description": "How much of the ink is laid, from 0 to 1."
         }
@@ -2389,6 +2429,7 @@
       "properties": {
         "label_max": {
           "type": "integer",
+          "minimum": 0,
           "default": 3,
           "description": "The landmark cap. The ground carries its own names and the landmarks compete with them; three leaves room for both. Spans have their own cap in `lettering.spans.SPAN_MAX`."
         },
@@ -2442,6 +2483,7 @@
         },
         "hachure_spacing_m": {
           "type": "number",
+          "exclusiveMinimum": 0,
           "default": 75.0,
           "description": "Hachures: seed spacing. Stated for a 4 km box and scaled up."
         },
@@ -2465,6 +2507,7 @@
         },
         "contour_interval": {
           "type": "number",
+          "minimum": 0,
           "default": 50.0,
           "description": "Contour interval in metres, used when the mode is `contours`. A 20 m interval draws a hatch, not a map."
         },
@@ -2570,11 +2613,13 @@
         },
         "cell_m": {
           "type": "number",
+          "exclusiveMinimum": 0,
           "default": 60.0,
           "description": "Metres per cell of the working grid, stated for a 4 km box and scaled up."
         },
         "morph_cells": {
           "type": "integer",
+          "minimum": 0,
           "default": 2,
           "description": "Radius of the morphological close and open, in cells."
         },
@@ -2595,6 +2640,7 @@
         },
         "inset_cells": {
           "type": "integer",
+          "minimum": 0,
           "default": 2,
           "description": "Cells pulled in for the second, darker pass of pigment inside a wash."
         },

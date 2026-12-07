@@ -23,8 +23,11 @@ taken as that float. Brush ids must name a cell on the brush sheet, and colours 
 a hex, a pigment name or an alias in the file's scope. A field typed as a dataclass is a sub-table, checked by
 the same rules, its entries a nested dict, and `build_group` builds it as that dataclass.
 
-Does not resolve `extends`, merge themes, check a style group's numeric ranges (`theme_effects` checks a line
-effect's, against `EFFECT_RANGES`) or raise; never reports the
+A number whose field has a range in `theme_ranges` must lie in it, and one outside is refused at
+its key like any other value; a field with no range there takes any number (`theme_effects`
+checks a line effect's, against `EFFECT_RANGES`).
+
+Does not resolve `extends`, merge themes, check one field's number against another's or raise; never reports the
 reader's own problems, which the caller reports, and imports no style model: the caller
 passes the groups. The only file it reads is a palette a `palette:` key names, in
 `theme_palette`.

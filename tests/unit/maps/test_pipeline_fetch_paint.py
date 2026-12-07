@@ -71,6 +71,16 @@ class _VanishingElevation:
         return self._inner.grid(box, n)
 
 
+class _CreditedElevation(FixtureElevation):
+    """The fixture elevation grid under the fixture's id, owed another dataset's credit."""
+
+    credit = Credit(
+        text="Elevation: EU-DEM via a server of our own",
+        url="https://www.opentopodata.org/datasets/eudem/",
+        short="elevation: EU-DEM",
+    )
+
+
 class _FailingElevation:
     """An elevation provider under the fixture's id that cannot answer."""
 
@@ -137,6 +147,20 @@ class TestFetch:
     def test_the_basemap_carries_both_credits(self, fetched: Fetched) -> None:
         """The basemap's credits are the feature and the elevation provider's, in that order."""
         assert fetched.basemap.credits == (OSM_CREDIT, SRTM_CREDIT)
+
+    def test_the_elevation_source_line_is_the_providers_credit(self, fetched: Fetched) -> None:
+        """The basemap's elevation source line is the elevation provider's credit text."""
+        assert fetched.basemap.sources[1:] == ("Elevation: NASA SRTM via OpenTopoData",)
+
+    def test_another_providers_elevation_is_not_sourced_to_srtm(
+        self, track: Track, style: Style, tmp_path: Path
+    ) -> None:
+        """A provider owed another credit gives that credit's text as the elevation source line."""
+        shutil.copytree(FIXTURE_DIR, tmp_path, dirs_exist_ok=True)
+        elevation = _CreditedElevation()
+        basemap = pipeline.fetch(track, Cache(tmp_path), FixtureFeatures(), elevation, style)
+        assert basemap.sources[1:] == ("Elevation: EU-DEM via a server of our own",)
+        assert basemap.credits[1] == elevation.credit
 
     def test_the_basemap_carries_the_key_the_cache_made(
         self, fetched: Fetched, track: Track

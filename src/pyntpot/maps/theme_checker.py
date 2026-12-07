@@ -6,10 +6,10 @@ style group's field types.
 
 Every key at every level is checked: a group's fields, a dict field's entries against its
 vocabulary in `theme_vocab`, and a `brush_overrides` entry's keys. Each leaf is validated by
-pydantic in strict mode against its field's type, and a brush id must name a cell on the
-brush sheet.
+pydantic in strict mode against its field's type, a brush id must name a cell on the
+brush sheet, and a number must lie in its field's range in `theme_ranges`, when it has one.
 
-Does not read files, resolve `extends`, merge themes, check numeric ranges or raise, and
+Does not read files, resolve `extends`, merge themes or raise, and
 imports nothing from `theme_check`, so the modules `theme_check` dispatches to import this one.
 
 Invariants: a refused leaf is left out of the returned table; every problem names its dotted
@@ -31,6 +31,7 @@ from pyntpot.ink.naming import did_you_mean
 from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.theme_bindings import TABLE_HINTS, resolve_cover_pigment
 from pyntpot.maps.theme_errors import ThemeProblem
+from pyntpot.maps.theme_ranges import range_at
 from pyntpot.maps.theme_read import ThemeFile
 from pyntpot.maps.theme_scope import ThemeScope, resolve_colour
 from pyntpot.maps.theme_vocab import BRUSH_ID_FIELDS, VOCABULARIES
@@ -171,7 +172,7 @@ class TableCheck:
             for message in _messages(hint, value, exc):
                 self.problem(path, message)
             return None
-        message = _sheet_and_colour(converted, path)
+        message = _sheet_and_colour(converted, path) or _out_of_range(converted, path)
         if message is not None:
             self.problem(path, message)
             return None
@@ -217,6 +218,19 @@ def _sheet_and_colour(value: object, path: _Path) -> str | None:
         return None
     if any(_matches(path, pattern) for pattern in BRUSH_ID_FIELDS) and not brush_id_known(value):
         return f"{value!r} is not a brush on the sheet{did_you_mean(value, brush_ids())}"
+    return None
+
+
+def _out_of_range(value: object, path: _Path) -> str | None:
+    """What is wrong with the number `value`, or the first of a tuple's, for the range at `path`."""
+    bounds = range_at(path)
+    if bounds is None:
+        return None
+    for number in value if isinstance(value, tuple) else (value,):
+        if isinstance(number, int | float) and not isinstance(number, bool):
+            message = bounds.problem(number)
+            if message is not None:
+                return message
     return None
 
 

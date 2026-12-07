@@ -180,6 +180,6 @@ def test_an_elevation_only_cache_gives_relief_and_no_features(track: Track, tmp_
     shutil.copy(Cache(FIXTURE_DIR).elevation_path(KEY), tmp_path)
     layers = vector_layers(track, Cache(tmp_path), KEY, Style.default())
     assert layers is not None
-    assert len(layers.sources) == 1
+    assert layers.sources == ("elevation grid read from the fetch cache",)
     assert (layers.roads, layers.rivers, layers.coastline) == ((), (), ())
     assert layers.sea.path

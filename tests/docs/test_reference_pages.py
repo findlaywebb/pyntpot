@@ -20,6 +20,7 @@ from pyntpot.maps.cli import build_parser
 from pyntpot.maps.plates import Manifest
 from pyntpot.maps.style import Style
 from pyntpot.maps.style_groups import CONSUMER_ONLY
+from pyntpot.maps.theme_ranges import STYLE_RANGES
 
 from support import REPO_ROOT
 from support.examples import load_example
@@ -128,6 +129,16 @@ class TestStyleFields:
             if f"`{name}`" not in text
         ]
         assert not missing, f"style-fields.md lacks: {missing}"
+
+    def test_every_range_is_listed_with_its_bounds(self):
+        """Each ranged field has a row in style-fields.md giving its range in words."""
+        text = _page("style-fields.md")
+        missing = [
+            ".".join(path)
+            for path, bounds in STYLE_RANGES.items()
+            if f"| `{'.'.join(path)}` | {bounds.words()} |" not in text
+        ]
+        assert not missing, f"style-fields.md lacks the range of: {missing}"
 
     def test_every_group_has_a_heading(self):
         """Each style group is a section of style-fields.md headed with its table name."""

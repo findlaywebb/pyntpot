@@ -66,7 +66,11 @@ the `openstreetmap.org/copyright` address.
 - **No credit at the bottom right.** It was turned off with `--no-attribution` or
   `attribution=False`. Follow step 3.
 - **The credit is there but too small to read.** The image was scaled down. Follow step 2.
-- **You run your own elevation server with different data, and the map still says "NASA
-  SRTM".** The credit comes from the provider, not the data it serves. Turn the credit off
-  and write your own, covering OpenStreetMap and your elevation source
-  ([Self-host the providers](self-host-providers.md)).
+- **The elevation is not SRTM, and the credit should say what it is.** The credit follows
+  the dataset you give `OpenTopoData`. `srtm30m` and `srtm90m` are credited to NASA SRTM. Any
+  other dataset is credited under its own name, so `eudem25m` reads "elevation: eudem25m".
+  To word it as the dataset's licence asks, call the provider's `with_credit` with a
+  `Credit`; the card and `basemap.credits` then carry yours
+  ([Self-host the providers](self-host-providers.md) shows one).
+- **Your own server holds other data under the name `srtm30m`.** pyntpot cannot see what a
+  server holds, so the credit still says NASA SRTM. Give the right one with `with_credit`.

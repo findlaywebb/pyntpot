@@ -80,3 +80,5 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0071 | Golden regeneration: one route colour, pigments that carry their transparency, and bold's cased route (applies 0070 rules 17 and 18) |
 | 0072 | A preview fixture in the Lynmouth box (amends 0032 for `preview/` only: made up, not recorded; real names at made-up places; Lynmouth's box; 600,000 bytes) |
 | 0073 | Boilerplate-free calls (amends 0007, 0026, 0027 and 0068; rules 5 to 11 land in 010a) |
+| 0074 | The elevation credit follows the dataset (amends 0016 and 0068: `OpenTopoData` gains `with_credit`, and the basemap's elevation source line is the provider's credit text) |
+| 0075 | A theme's numbers are range-checked at load (amends 0069: one table of ranges in `maps.theme_ranges`, checked by the theme checker and written into the schema) |
