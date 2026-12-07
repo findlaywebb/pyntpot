@@ -28,6 +28,7 @@ import dataclasses
 import importlib
 import inspect
 from collections.abc import Iterator
+from typing import override
 
 import griffe
 
@@ -125,6 +126,7 @@ def opaque_defaults(package: griffe.Module) -> list[str]:
 class ReferenceDefaults(griffe.Extension):
     """Rewrite every opaque parameter default of a loaded package as its real value."""
 
+    @override
     def on_package(self, *, pkg: griffe.Module, **kwargs: object) -> None:
         """Rewrite the defaults once the whole package is loaded, so every name resolves.
 

@@ -14,10 +14,10 @@ import pytest
 from pyntpot.ink import Casing
 from pyntpot.letters import Mark
 from pyntpot.maps import BasemapStyle, Cache, FetchMargins, Label, OverpassFeatures
-from support import REPO_ROOT
-from support.reference_defaults import ReferenceDefaults, opaque_defaults
 
 from ._public_surface import build
+from support import REPO_ROOT
+from support.reference_defaults import ReferenceDefaults, opaque_defaults
 
 MKDOCS = REPO_ROOT / "mkdocs.yml"
 EXTENSION = "tests/support/reference_defaults.py"

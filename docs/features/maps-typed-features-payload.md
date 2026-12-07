@@ -15,4 +15,4 @@ writing Overpass JSON.
 parsing into it. The fetch cache stores payloads keyed by the provider's `id`, so the
 cache format and its key change, and the protocol is public: an ADR.
 
-**Related.** `docs-how-to-write-a-provider.md`; ADR 0068, which made the protocols public.
+**Related.** `docs/how-to/write-a-provider.md`, the guide that teaches the protocols; ADR 0068, which made the protocols public.

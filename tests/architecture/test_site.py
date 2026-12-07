@@ -56,7 +56,9 @@ def _module_docstring(module: str) -> str:
 def _sections(page: str) -> list[tuple[str, list[str]]]:
     """Return a page's `## ` sections after the module directive, each with the names its directives render."""
     text = (REFERENCE / page).read_text()
-    body = text[_DIRECTIVE.search(text).end() :]  # ty: ignore[possibly-missing-attribute]
+    opening = _DIRECTIVE.search(text)
+    assert opening is not None, f"{page} has no directive"
+    body = text[opening.end() :]
     sections: list[tuple[str, list[str]]] = [("", [])]
     for line in body.splitlines():
         if line.startswith("## "):
@@ -163,7 +165,6 @@ class TestPage:
         """Every name directive is exactly the module path and the name, never a deeper module path."""
         deep = [p for p, _o in _directives(page)[1:] if p != f"{module}.{p.rsplit('.', 1)[1]}"]
         assert not deep, f"{page} has directives deeper than {module}: {deep}"
-
 
     def test_every_name_sits_under_a_section_heading(self, module: str, page: str) -> None:
         """No name directive comes before the page's first `## ` heading, and no heading repeats."""
