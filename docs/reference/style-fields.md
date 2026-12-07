@@ -8,7 +8,7 @@ The style is every style group a map is painted, lettered and composed with, as 
 - Type is the YAML type: boolean, integer, number, string, list or table. A field with a fixed set of values is `one of` those values, and any other value is an error at load.
 - Default is the model's default, which is the default look: what `Style()` and the `default` theme hold.
 - A table field is shown as `table`. Its keys and their default values are in the sub-table under the group's fields, headed with the field's dotted key path.
-- A theme names only what it changes; a key it leaves out holds its base theme's value. Every key is checked at load, at the top level, inside a group and inside a table field, as is every value's type. The JSON Schema for theme files is [`theme.schema.json`](theme.schema.json).
+- A theme names only what it changes; a key it leaves out holds its base theme's value. Every key is checked at load, at the top level, inside a group and inside a table field, as is every value's type, and a number's range when its field has one ([Ranges](#ranges)). The JSON Schema for theme files is [`theme.schema.json`](theme.schema.json).
 - Sizes and widths in `_px` fields are in display pixels unless the description says render pixels. Fields ending `_m` are in metres.
 
 ## Which groups feed what
@@ -432,6 +432,49 @@ These painter fields are read by no module. They belong to no group and a theme 
 - `label_font`
 - `label_pin_colour`
 - `label_glow_colour`
+
+## Ranges
+
+A number in one of these fields must lie in its range. A value outside it is an error at load, with the file, the key and the line, like any other problem in a theme. The JSON Schema states each range as `minimum`, `exclusiveMinimum` or `maximum`, so an editor flags it too. Each range is the one the code that reads the field accepts: outside it the reader fails, or uses the nearest bound in place of the number written. `card.dark_grid` is two numbers, each in the range. A numeric field that is not listed takes any number. A style built in Python is not checked against these ranges.
+
+| Field | Range |
+| --- | --- |
+| `paper.webp_quality` | from 0 to 100 |
+| `paper.paper_quality` | from 0 to 100 |
+| `paper.sheet_seed` | 0 or more |
+| `paper.grid_opacity` | from 0 to 1 |
+| `paper.km_transparency` | from 0 to 1 |
+| `paper.gran_gamma` | 0 or more |
+| `wash.separation_share` | from 0 to 0.9 |
+| `wash.separation_transparency` | from 0 to 1 |
+| `wash.sea_variation_amount` | from 0 to 1 |
+| `wash.sea_variation_streak` | from 0 to 1 |
+| `wash.sea_variation_elong` | 1 or more |
+| `wash.sea_variation_seed` | 0 or more |
+| `wash.fluid_grid` | 1 or more |
+| `wash.fluid_steps` | 0 or more |
+| `wash.fluid_relax` | 0 or more |
+| `wash.fluid_seed` | 0 or more |
+| `wash.bloom_density` | 0 or more |
+| `wash.bloom_strength` | 0 or more |
+| `wash.bloom_max` | 0 or more |
+| `wash.wet_close_px` | 0 or more |
+| `brush.ink_ss` | 1 or more |
+| `brush.organic_octaves` | 1 or more |
+| `nib.label_size_px` | 0 or more |
+| `card.display_px` | 1 or more |
+| `card.supersample` | 1 or more |
+| `card.dark_grid` | 1 or more |
+| `cover.dither_seed` | 0 or more |
+| `cover.min_patch_px` | 0 or more |
+| `route_ink.px` | 0 or more |
+| `route_ink.opacity` | from 0 to 1 |
+| `lettering.label_max` | 0 or more |
+| `basemap.hachure_spacing_m` | more than 0 |
+| `basemap.cell_m` | more than 0 |
+| `basemap.contour_interval` | 0 or more |
+| `basemap.morph_cells` | 0 or more |
+| `basemap.inset_cells` | 0 or more |
 
 ## Fields with no reader
 
