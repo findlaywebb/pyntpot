@@ -115,8 +115,14 @@ nav:
       - how-to/map-from-the-command-line.md
       - how-to/change-the-route-ink.md
       - how-to/case-light-or-shadow-a-line.md
+      - how-to/change-the-card-size.md
       - how-to/letter-your-own-landmarks.md
+      - how-to/choose-names-from-the-candidates.md
+      - how-to/mark-a-stretch-of-the-route.md
+      - how-to/pin-journal-notes.md
+      - how-to/map-a-planned-route.md
       - how-to/work-offline-and-reuse-the-cache.md
+      - how-to/handle-a-failed-fetch.md
       - how-to/credit-the-map-data.md
       - how-to/self-host-providers.md
       - how-to/write-a-provider.md
