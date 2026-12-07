@@ -19,7 +19,7 @@ import time
 from collections.abc import Sequence
 from pathlib import Path
 
-from fixtures.make_track import MIRROR
+from fixtures.track_ways import MIRROR
 from fixtures.trim_fixture import trim_file
 
 from pyntpot.maps import Cache, FetchError, OpenTopoData, OverpassFeatures, Track

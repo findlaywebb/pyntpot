@@ -28,9 +28,13 @@ LENGTH_CAPS = 16.0
 
 STEP_CAPS = 2.0
 
-#: The secondary lengths, reported only, each with the largest scale that still leaves
-#: a stretch five resampled segments.
-SECONDARY = {10.0: 2.0, 24.0: 2.5}
+#: The fewest resampled segments a stretch needs for its turning to mean anything. The
+#: resampling step is the reading scale, so a stretch has its length over the scale.
+MIN_SEGMENTS = 5
+
+#: The secondary lengths, reported only. Each, like `LENGTH_CAPS`, keeps `MIN_SEGMENTS`
+#: at every scale swept, so no table is cut short and no row rests on fewer.
+SECONDARY = (24.0,)
 
 #: How much more of its own mark one side has to keep to be clearly the better: a quarter.
 CLEARLY_BETTER_RATIO = 1.25

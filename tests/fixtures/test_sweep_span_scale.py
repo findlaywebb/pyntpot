@@ -5,7 +5,9 @@ import math
 import pytest
 from fixtures.span_sweep_score import (
     LENGTH_CAPS,
+    MIN_SEGMENTS,
     SCALES,
+    SECONDARY,
     STEP_CAPS,
     ScaleRow,
     Verdict,
@@ -275,3 +277,17 @@ def test_the_y_fenni_track_gives_the_pinned_stretch_count():
     name, theme, margins = next(f for f in FIXTURES if f[0] == "y-fenni")
     route = fixture_route(name, theme, margins)
     assert len(stretches(route, 14.0, LENGTH_CAPS, STEP_CAPS)) == 43
+
+
+class TestLengthsRead:
+    """Every stretch length the sweep reads is long enough at every scale swept."""
+
+    def test_every_length_keeps_five_segments_at_the_largest_scale(self):
+        """A stretch read at the largest scale swept still has five resampled segments."""
+        for length in (LENGTH_CAPS, *SECONDARY):
+            assert length / max(SCALES) >= MIN_SEGMENTS, length
+
+    def test_the_secondary_lengths_are_pinned(self):
+        """Only the 24-cap length is reported beside the 16-cap one, and five segments is the floor."""
+        assert SECONDARY == (24.0,)
+        assert MIN_SEGMENTS == 5

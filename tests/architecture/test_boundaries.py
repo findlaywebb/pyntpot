@@ -7,7 +7,7 @@ package is even importable.
 
 import ast
 
-from ._ast_checks import CORE_SRC, PACKAGES, REPO_ROOT, _source_files, _violations
+from ._ast_checks import CORE_SRC, PACKAGES, REPO_ROOT, TESTS, _source_files, _violations
 
 
 def test_package_has_no_env_access() -> None:
@@ -43,12 +43,14 @@ def test_no_oversized_files() -> None:
 
     The remedy is never to trim or squeeze docstrings to fit: a file over 400 is
     decomposed along responsibility lines into multiple files optimised for
-    agentic discovery (one concept per file).
+    agentic discovery (one concept per file). The budget holds for the tests and
+    their support code as it does for the package.
     """
     max_lines = 400
     offenders = [
         f"{path.relative_to(REPO_ROOT)} ({n} lines)"
-        for path in _source_files(PACKAGES)
+        for root in (PACKAGES, TESTS)
+        for path in _source_files(root)
         if (n := len(path.read_text().splitlines())) > max_lines
     ]
     assert not offenders, f"files over the {max_lines}-line budget: {offenders}"

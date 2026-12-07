@@ -11,6 +11,7 @@ from pathlib import Path
 from support import REPO_ROOT
 
 PACKAGES = REPO_ROOT / "src"
+TESTS = REPO_ROOT / "tests"
 CORE_SRC = PACKAGES / "pyntpot"
 
 

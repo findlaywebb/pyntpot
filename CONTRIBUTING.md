@@ -57,6 +57,16 @@ Benchmarks live in `tests/benchmarks`; a plain `uv run pytest` calls each once, 
 uv run pytest -m benchmark --benchmark-enable
 ```
 
+## The public surface snapshot
+
+`tests/architecture/public_surface.txt` holds one line for every public signature: each function a layer package exports, with its parameters, defaults and return type; each class, with its bases, decorators, fields, methods and properties; each type alias; and each name the root package exports. A change to the surface shows in review as a diff of that file, and `tests/architecture/test_public_surface_snapshot.py` fails while the file is stale. After a change you mean, regenerate it and commit the result with the change:
+
+```bash
+PYTHONPATH=tests uv run python -m architecture.public_snapshot
+```
+
+The lines are read from the source with griffe, not from the imported package, so every supported Python gives the same file. A diff of the file is a public-API change, which needs an ADR.
+
 ## Golden and docs images
 
 The Lynmouth goldens (`tests/golden/lynmouth/`), the docs images (`docs/images/`) and their masters (`tests/golden/docs/`) move only in a golden regeneration, which has its own ADR (ADRs 0006 and 0036 set out the process). `make_golden.py` and `make_docs_images.py` paint them; their `--compare` logs one line per image. Golden runs are slow (the whole `-m golden` suite takes about 27 minutes on four cores), so run the images a change can reach, not the suite.
@@ -145,7 +155,7 @@ the style; the words stay plain.
 - **Images by page type:** the README, tutorials and explanation pages show an image on
   every page. How-to guides show a result image where one exists. Reference pages show
   none, except the swatch sheets.
-- **Every image** is registered in `tests/support/docs_images.py`. Its caption reads
+- **Every image** is registered in an entry module (`tests/support/docs_images_*.py`) that `tests/support/docs_images.py` puts in the registry. Its caption reads
   "Painted by `examples/<stem>.py`", with the seed where the script takes one. Its alt
   text says what the picture shows or what changed. Lettered text in an image is
   repeated as real text beside it.

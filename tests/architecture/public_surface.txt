@@ -1,0 +1,832 @@
+pyntpot.Annotations: pyntpot.maps.Annotations
+pyntpot.Basemap: pyntpot.maps.Basemap
+pyntpot.Brush: pyntpot.ink.Brush
+pyntpot.Canvas: pyntpot.ink.Canvas
+pyntpot.Hand: pyntpot.letters.Hand
+pyntpot.Lettering: pyntpot.maps.Lettering
+pyntpot.Plates: pyntpot.maps.Plates
+pyntpot.Sheet: pyntpot.ink.Sheet
+pyntpot.Style: pyntpot.maps.Style
+pyntpot.Track: pyntpot.maps.Track
+pyntpot.__version__
+pyntpot.compose: pyntpot.maps.compose
+pyntpot.composite: pyntpot.ink.composite
+pyntpot.fetch: pyntpot.maps.fetch
+pyntpot.ink.Blooms: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float) -> None
+pyntpot.ink.Blooms.count: int
+pyntpot.ink.Blooms.lift: float
+pyntpot.ink.Blooms.radius_frac: float
+pyntpot.ink.Blooms.seed: int
+pyntpot.ink.Blooms.warp: float
+pyntpot.ink.Box = tuple[float, float, float, float]
+pyntpot.ink.Brush: class() @dataclass
+pyntpot.ink.Brush.__init__(self, width: float, darkness: float, bristles: int, gap: float, dry: float, thr: float, jitter: float, press: float, press_cell: float, wobble: float, load: float, pool: float, bleed: float, lift: float, texture: float = 0.7, step: float = 0.4, profile_px: float = 0.55, solid: float = 0.0, load_px: float = 0.0, pool_radius_frac: float = 0.5, pool_gain: float = 1.9, starve: bool = False, run_px: float = 0.0, res_floor: float = 0.38, dip_px: float = 0.0, knee: float = 0.62, dir_dry: bool = False, dir_elong: float = 5.0, dir_cell: float = 7.0, dir_gain: float = 1.0, dir_mix: float = 0.8, pen: bool = False, pen_starve: bool = False, pen_thin: float = 0.26, organic: bool = False, org_oct: int = 4, org_lac: float = 2.17, org_mult: float = 0.5, smooth: float = 0.0, unit: float = 1.0, band_px: float = 0.0, contrast: float = 1.0, coherence: float = 0.0) -> None
+pyntpot.ink.Brush.band_px: float = 0.0
+pyntpot.ink.Brush.bleed: float
+pyntpot.ink.Brush.bristles: int
+pyntpot.ink.Brush.coherence: float = 0.0
+pyntpot.ink.Brush.contrast: float = 1.0
+pyntpot.ink.Brush.darkness: float
+pyntpot.ink.Brush.dip_px: float = 0.0
+pyntpot.ink.Brush.dir_cell: float = 7.0
+pyntpot.ink.Brush.dir_dry: bool = False
+pyntpot.ink.Brush.dir_elong: float = 5.0
+pyntpot.ink.Brush.dir_gain: float = 1.0
+pyntpot.ink.Brush.dir_mix: float = 0.8
+pyntpot.ink.Brush.dry: float
+pyntpot.ink.Brush.gap: float
+pyntpot.ink.Brush.jitter: float
+pyntpot.ink.Brush.knee: float = 0.62
+pyntpot.ink.Brush.lift: float
+pyntpot.ink.Brush.load: float
+pyntpot.ink.Brush.load_px: float = 0.0
+pyntpot.ink.Brush.org_lac: float = 2.17
+pyntpot.ink.Brush.org_mult: float = 0.5
+pyntpot.ink.Brush.org_oct: int = 4
+pyntpot.ink.Brush.organic: bool = False
+pyntpot.ink.Brush.pen: bool = False
+pyntpot.ink.Brush.pen_starve: bool = False
+pyntpot.ink.Brush.pen_thin: float = 0.26
+pyntpot.ink.Brush.pool: float
+pyntpot.ink.Brush.pool_gain: float = 1.9
+pyntpot.ink.Brush.pool_radius_frac: float = 0.5
+pyntpot.ink.Brush.press: float
+pyntpot.ink.Brush.press_cell: float
+pyntpot.ink.Brush.profile_px: float = 0.55
+pyntpot.ink.Brush.res_floor: float = 0.38
+pyntpot.ink.Brush.run_px: float = 0.0
+pyntpot.ink.Brush.smooth: float = 0.0
+pyntpot.ink.Brush.solid: float = 0.0
+pyntpot.ink.Brush.starve: bool = False
+pyntpot.ink.Brush.step: float = 0.4
+pyntpot.ink.Brush.texture: float = 0.7
+pyntpot.ink.Brush.thr: float
+pyntpot.ink.Brush.unit: float = 1.0
+pyntpot.ink.Brush.width: float
+pyntpot.ink.Brush.wobble: float
+pyntpot.ink.BrushStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.BrushStyle.__init__(self, *, ink_seed: int = 91, river_curve: dict[str, tuple[float, float, float, float]] = (lambda: {'major': (14.2, -0.2, 4.0, 12.0), 'medium': (10.5, -0.42, 2.2, 7.0), 'minor': (13.5, -0.78, 1.3, 8.0)})(), major_river_rel_frac: float = 0.65, minor_roads_mppd: float = 8.0, blotch_m: tuple[float, float] = (190.0, 26.0), dab_spacing_m: tuple[float, float] = (620.0, 95.0), gran_m: tuple[float, float] = (70.0, 9.0), river_mult: float = 1.0, brushes: dict[str, str] = (lambda: {'major': 'RIV1-a', 'medium': 'STR2-a', 'minor': 'STR3-a', 'coast': 'STR2-a', 'road_major': 'MAJ2-a', 'lane': 'LAN5-a', 'track': 'TRK4-d'})(), brush_width_px: dict[str, float] = (lambda: {'road_major': 3.6, 'lane': 1.8, 'track': 2.4})(), coast_width_frac: float = 0.8, brush_jitter_px: float = 0.55, brush_press_cell_px: float = 110.0, brush_wobble_px: float = 0.32, brush_step: float = 0.4, brush_profile_px: float = 0.55, pen_load_px_frac: float = 0.85, pen_pool_radius_frac: float = 0.5, pen_pool_gain: float = 1.9, brush_overrides: dict[str, dict[str, float]] = (lambda: {'major': {'press_cell_px': 170.0, 'jitter_px': 0.55, 'wobble_px': 0.25}, 'medium': {'press_cell_px': 130.0, 'jitter_px': 0.5, 'wobble_px': 0.3}, 'minor': {'press_cell_px': 95.0, 'jitter_px': 0.55, 'wobble_px': 0.35}, 'coast': {'press_cell_px': 120.0, 'jitter_px': 0.4, 'wobble_px': 0.2}, 'lane': {'press_cell_px': 70.0, 'jitter_px': 0.3, 'wobble_px': 0.55, 'pool': 1.4}, 'track': {'press_cell_px': 60.0, 'jitter_px': 0.65, 'wobble_px': 0.4}})(), ink_starve: bool = True, ink_reservoir: float = 150.0, ink_res_floor: float = 0.38, ink_dip_mult: float = 3.2, ink_knee: float = 0.62, dry_directional: bool = True, dry_dir_elong: float = 4.5, dry_dir_cell_px: float = 0.9, dry_dir_gain: float = 1.0, dry_dir_mix: float = 0.8, pen_starve: bool = True, pen_reservoir: float = 420.0, pen_thin: float = 0.26, ink_ss: int = 3, brush_organic: bool = True, organic_octaves: int = 4, organic_lacunarity: float = 2.17, organic_cell_mult: float = 0.5, ink_joins: bool = True, ink_join_tol_px: float = 2.5, stroke_smooth: bool = True, stroke_smooth_mult: float = 0.7, bristle_bandlimit_px: float = 0.9, bristle_contrast: float = 1.0, bristle_drift_coherence: float = 0.25) -> None
+pyntpot.ink.BrushStyle.blotch_m: tuple[float, float] = (190.0, 26.0)
+pyntpot.ink.BrushStyle.bristle_bandlimit_px: float = 0.9
+pyntpot.ink.BrushStyle.bristle_contrast: float = 1.0
+pyntpot.ink.BrushStyle.bristle_drift_coherence: float = 0.25
+pyntpot.ink.BrushStyle.brush_jitter_px: float = 0.55
+pyntpot.ink.BrushStyle.brush_organic: bool = True
+pyntpot.ink.BrushStyle.brush_overrides: dict[str, dict[str, float]] = field(default_factory=lambda: {'major': {'press_cell_px': 170.0, 'jitter_px': 0.55, 'wobble_px': 0.25}, 'medium': {'press_cell_px': 130.0, 'jitter_px': 0.5, 'wobble_px': 0.3}, 'minor': {'press_cell_px': 95.0, 'jitter_px': 0.55, 'wobble_px': 0.35}, 'coast': {'press_cell_px': 120.0, 'jitter_px': 0.4, 'wobble_px': 0.2}, 'lane': {'press_cell_px': 70.0, 'jitter_px': 0.3, 'wobble_px': 0.55, 'pool': 1.4}, 'track': {'press_cell_px': 60.0, 'jitter_px': 0.65, 'wobble_px': 0.4}})
+pyntpot.ink.BrushStyle.brush_press_cell_px: float = 110.0
+pyntpot.ink.BrushStyle.brush_profile_px: float = 0.55
+pyntpot.ink.BrushStyle.brush_step: float = 0.4
+pyntpot.ink.BrushStyle.brush_width_px: dict[str, float] = field(default_factory=lambda: {'road_major': 3.6, 'lane': 1.8, 'track': 2.4})
+pyntpot.ink.BrushStyle.brush_wobble_px: float = 0.32
+pyntpot.ink.BrushStyle.brushes: dict[str, str] = field(default_factory=lambda: {'major': 'RIV1-a', 'medium': 'STR2-a', 'minor': 'STR3-a', 'coast': 'STR2-a', 'road_major': 'MAJ2-a', 'lane': 'LAN5-a', 'track': 'TRK4-d'})
+pyntpot.ink.BrushStyle.coast_width_frac: float = 0.8
+pyntpot.ink.BrushStyle.dab_spacing_m: tuple[float, float] = (620.0, 95.0)
+pyntpot.ink.BrushStyle.dry_dir_cell_px: float = 0.9
+pyntpot.ink.BrushStyle.dry_dir_elong: float = 4.5
+pyntpot.ink.BrushStyle.dry_dir_gain: float = 1.0
+pyntpot.ink.BrushStyle.dry_dir_mix: float = 0.8
+pyntpot.ink.BrushStyle.dry_directional: bool = True
+pyntpot.ink.BrushStyle.gran_m: tuple[float, float] = (70.0, 9.0)
+pyntpot.ink.BrushStyle.ink_dip_mult: float = 3.2
+pyntpot.ink.BrushStyle.ink_join_tol_px: float = 2.5
+pyntpot.ink.BrushStyle.ink_joins: bool = True
+pyntpot.ink.BrushStyle.ink_knee: float = 0.62
+pyntpot.ink.BrushStyle.ink_res_floor: float = 0.38
+pyntpot.ink.BrushStyle.ink_reservoir: float = 150.0
+pyntpot.ink.BrushStyle.ink_seed: int = 91
+pyntpot.ink.BrushStyle.ink_ss: int = 3
+pyntpot.ink.BrushStyle.ink_starve: bool = True
+pyntpot.ink.BrushStyle.major_river_rel_frac: float = 0.65
+pyntpot.ink.BrushStyle.minor_roads_mppd: float = 8.0
+pyntpot.ink.BrushStyle.organic_cell_mult: float = 0.5
+pyntpot.ink.BrushStyle.organic_lacunarity: float = 2.17
+pyntpot.ink.BrushStyle.organic_octaves: int = 4
+pyntpot.ink.BrushStyle.pen_load_px_frac: float = 0.85
+pyntpot.ink.BrushStyle.pen_pool_gain: float = 1.9
+pyntpot.ink.BrushStyle.pen_pool_radius_frac: float = 0.5
+pyntpot.ink.BrushStyle.pen_reservoir: float = 420.0
+pyntpot.ink.BrushStyle.pen_starve: bool = True
+pyntpot.ink.BrushStyle.pen_thin: float = 0.26
+pyntpot.ink.BrushStyle.river_curve: dict[str, tuple[float, float, float, float]] = field(default_factory=lambda: {'major': (14.2, -0.2, 4.0, 12.0), 'medium': (10.5, -0.42, 2.2, 7.0), 'minor': (13.5, -0.78, 1.3, 8.0)})
+pyntpot.ink.BrushStyle.river_mult: float = 1.0
+pyntpot.ink.BrushStyle.stroke_smooth: bool = True
+pyntpot.ink.BrushStyle.stroke_smooth_mult: float = 0.7
+pyntpot.ink.Canvas: class() @dataclass
+pyntpot.ink.Canvas.__init__(self, x0: float, y0: float, x1: float, y1: float, w: int, h: int) -> None
+pyntpot.ink.Canvas.h: int
+pyntpot.ink.Canvas.pixels(cls, *, w: int, h: int) -> Self @classmethod
+pyntpot.ink.Canvas.px(self, pts: npt.ArrayLike) -> np.ndarray
+pyntpot.ink.Canvas.scale: float @property
+pyntpot.ink.Canvas.w: int
+pyntpot.ink.Canvas.x0: float
+pyntpot.ink.Canvas.x1: float
+pyntpot.ink.Canvas.y0: float
+pyntpot.ink.Canvas.y1: float
+pyntpot.ink.Casing: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Casing.__init__(self, *, width_px: float = 0.0, colour: Colour = _WHITE, strength: float = 1.0) -> None
+pyntpot.ink.Casing.colour: Colour = _WHITE
+pyntpot.ink.Casing.strength: float = 1.0
+pyntpot.ink.Casing.width_px: float = 0.0
+pyntpot.ink.Colour: class(str)
+pyntpot.ink.Colour.__get_pydantic_core_schema__(cls, source: object, handler: Callable[[Any], object]) -> dict[str, object] @classmethod
+pyntpot.ink.Colour.__new__(cls, text: str) -> Colour
+pyntpot.ink.Colour.parse(cls, text: str) -> Colour @classmethod
+pyntpot.ink.Colour.rgb: np.ndarray @property
+pyntpot.ink.Colour.rgb8: tuple[int, int, int] @property
+pyntpot.ink.Flow: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Flow.__init__(self, *, exp: float, ref_frac: float, frac: float) -> None
+pyntpot.ink.Flow.exp: float
+pyntpot.ink.Flow.frac: float
+pyntpot.ink.Flow.ref_frac: float
+pyntpot.ink.Glow: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Glow.__init__(self, *, spread_px: float = 0.0, blur_px: float = 0.0, strength: float = 0.0) -> None
+pyntpot.ink.Glow.blur_px: float = 0.0
+pyntpot.ink.Glow.spread_px: float = 0.0
+pyntpot.ink.Glow.strength: float = 0.0
+pyntpot.ink.PAINTERS_PIGMENTS: dict[str, Colour]
+pyntpot.ink.PAINTERS_TRANSPARENCY: dict[str, float]
+pyntpot.ink.PIGMENTS: dict[str, Colour]
+pyntpot.ink.PIGMENT_REGISTRY
+pyntpot.ink.PaperStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.PaperStyle.__init__(self, *, plate_lossless: bool = True, webp_quality: int = 74, paper_quality: int = 80, grid: bool = False, grid_spacing_px: float = 26.0, grid_opacity: float = 0.34, paper_hex: Colour = Colour('#f3ead6'), paper_tooth: float = 0.085, paper_worn: float = 0.2, paper_vignette: float = 0.05, paper_foxing: float = 0.09, paper_edge: Literal['classic', 'warm'] = 'warm', sheet_seed: int = 11, km_glazing: bool = True, km_transparency: float = 0.06, paper_fibre: bool = True, paper_fibre_mix: float = 0.35, paper_fibre_stretch: float = 3.0, paper_fibre_angle: float = 0.42, paper_fibre_cell_px: float = 4.2, gran_gamma: float = 1.7) -> None
+pyntpot.ink.PaperStyle.gran_gamma: float = 1.7
+pyntpot.ink.PaperStyle.grid: bool = False
+pyntpot.ink.PaperStyle.grid_opacity: float = 0.34
+pyntpot.ink.PaperStyle.grid_spacing_px: float = 26.0
+pyntpot.ink.PaperStyle.km_glazing: bool = True
+pyntpot.ink.PaperStyle.km_transparency: float = 0.06
+pyntpot.ink.PaperStyle.paper_edge: Literal['classic', 'warm'] = 'warm'
+pyntpot.ink.PaperStyle.paper_fibre: bool = True
+pyntpot.ink.PaperStyle.paper_fibre_angle: float = 0.42
+pyntpot.ink.PaperStyle.paper_fibre_cell_px: float = 4.2
+pyntpot.ink.PaperStyle.paper_fibre_mix: float = 0.35
+pyntpot.ink.PaperStyle.paper_fibre_stretch: float = 3.0
+pyntpot.ink.PaperStyle.paper_foxing: float = 0.09
+pyntpot.ink.PaperStyle.paper_hex: Colour = Colour('#f3ead6')
+pyntpot.ink.PaperStyle.paper_quality: int = 80
+pyntpot.ink.PaperStyle.paper_tooth: float = 0.085
+pyntpot.ink.PaperStyle.paper_vignette: float = 0.05
+pyntpot.ink.PaperStyle.paper_worn: float = 0.2
+pyntpot.ink.PaperStyle.plate_lossless: bool = True
+pyntpot.ink.PaperStyle.sheet_seed: int = 11
+pyntpot.ink.PaperStyle.webp_quality: int = 74
+pyntpot.ink.PenCasing: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.PenCasing.__init__(self, *, width_px: float = 0.0, edge_px: float = 0.0) -> None
+pyntpot.ink.PenCasing.edge_px: float = 0.0
+pyntpot.ink.PenCasing.width_px: float = 0.0
+pyntpot.ink.Pigment: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Pigment.__init__(self, *, name: str, colour: Colour, transparency: float | None, colour_index: str | None) -> None
+pyntpot.ink.Pigment.colour: Colour
+pyntpot.ink.Pigment.colour_index: str | None
+pyntpot.ink.Pigment.name: str
+pyntpot.ink.Pigment.transparency: float | None
+pyntpot.ink.PigmentLayer = tuple[np.ndarray | None, np.ndarray] | tuple[np.ndarray | None, np.ndarray, float]
+pyntpot.ink.PigmentRegistry: class() @dataclass(frozen=True)
+pyntpot.ink.PigmentRegistry.__contains__(self, name: object) -> bool
+pyntpot.ink.PigmentRegistry.__init__(self, pigments: tuple[Pigment, ...]) -> None
+pyntpot.ink.PigmentRegistry.extended(self, added: tuple[Pigment, ...]) -> PigmentRegistry
+pyntpot.ink.PigmentRegistry.get(self, name: str) -> Pigment
+pyntpot.ink.PigmentRegistry.names(self) -> tuple[str, ...]
+pyntpot.ink.PigmentRegistry.pigments: tuple[Pigment, ...]
+pyntpot.ink.Point = tuple[float, float]
+pyntpot.ink.Reserve: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Reserve.__init__(self, *, width_px: float = 0.0, pool: float = 0.0) -> None
+pyntpot.ink.Reserve.pool: float = 0.0
+pyntpot.ink.Reserve.width_px: float = 0.0
+pyntpot.ink.Shadow: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Shadow.__init__(self, *, offset_px: float = 0.0, blur_px: float = 0.0, strength: float = 0.0, colour: Colour = (lambda: pigment('paynes_grey').colour)()) -> None
+pyntpot.ink.Shadow.blur_px: float = 0.0
+pyntpot.ink.Shadow.colour: Colour = field(default_factory=lambda: pigment('paynes_grey').colour)
+pyntpot.ink.Shadow.offset_px: float = 0.0
+pyntpot.ink.Shadow.strength: float = 0.0
+pyntpot.ink.Sheet: class() @dataclass(kw_only=True)
+pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2) -> None
+pyntpot.ink.Sheet.coarse: np.ndarray = field(init=False)
+pyntpot.ink.Sheet.fibre: float = 0.0
+pyntpot.ink.Sheet.fibre_angle: float = 0.42
+pyntpot.ink.Sheet.fibre_cell: float = 4.2
+pyntpot.ink.Sheet.fibre_stretch: float = 3.0
+pyntpot.ink.Sheet.fine: np.ndarray = field(init=False)
+pyntpot.ink.Sheet.gran: np.ndarray = field(init=False)
+pyntpot.ink.Sheet.gran_px: float
+pyntpot.ink.Sheet.h: int
+pyntpot.ink.Sheet.noise(self, cell: float, octaves: int = 2) -> np.ndarray
+pyntpot.ink.Sheet.paper: np.ndarray = field(init=False)
+pyntpot.ink.Sheet.pits(self, gamma: float) -> np.ndarray
+pyntpot.ink.Sheet.seed: int = 11
+pyntpot.ink.Sheet.w: int
+pyntpot.ink.Sheet.wet: np.ndarray = field(init=False)
+pyntpot.ink.TRANSPARENCY: dict[str, float]
+pyntpot.ink.WashOptions: class() @dataclass(frozen=True, kw_only=True, eq=False)
+pyntpot.ink.WashOptions.__init__(self, *, wobble: float = 3.6, dry: float = 1.8, rim_px: float = 7.0, gran: float = 0.26, uneven: float = 0.22, tooth: float = 0.34, wet: np.ndarray | None = None, bleed_px: float = 5.0, bleed_mix: float = 0.55, rim_drop: float = 0.7, gran_gamma: float = 0.0, flow: Flow | None = None, blooms: Blooms | None = None) -> None
+pyntpot.ink.WashOptions.bleed_mix: float = 0.55
+pyntpot.ink.WashOptions.bleed_px: float = 5.0
+pyntpot.ink.WashOptions.blooms: Blooms | None = None
+pyntpot.ink.WashOptions.dry: float = 1.8
+pyntpot.ink.WashOptions.flow: Flow | None = None
+pyntpot.ink.WashOptions.gran: float = 0.26
+pyntpot.ink.WashOptions.gran_gamma: float = 0.0
+pyntpot.ink.WashOptions.rim_drop: float = 0.7
+pyntpot.ink.WashOptions.rim_px: float = 7.0
+pyntpot.ink.WashOptions.tooth: float = 0.34
+pyntpot.ink.WashOptions.uneven: float = 0.22
+pyntpot.ink.WashOptions.wet: np.ndarray | None = None
+pyntpot.ink.WashOptions.wobble: float = 3.6
+pyntpot.ink.WashStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.WashStyle.__init__(self, *, wet_bleed: bool = True, wet_bleed_px: float = 20.0, wet_bleed_mix: float = 0.7, wet_rim_drop: float = 1.0, wet_bleed_edge_mult: float = 2.2, flow_rim: bool = True, flow_rim_exp: float = 0.125, flow_rim_ref_frac: float = 0.02, flow_rim_frac: float = 0.38, blooms: bool = True, bloom_density: float = 1.0, bloom_max: int = 5, bloom_radius_frac: float = 0.17, bloom_lift: float = 0.45, bloom_warp: float = 0.45, bloom_seed: int = 57, bloom_strength: float = 0.65, sea_variation: bool = True, sea_variation_cell_m: float = 600.0, sea_variation_amount: float = 0.5, sea_variation_streak: float = 0.45, sea_variation_elong: float = 6.0, sea_variation_band_m: float = 420.0, sea_variation_seed: int = 73, wet_close_px: float = 5.0, silhouette_deform: bool = True, silhouette_deform_amount: float = 0.26, silhouette_deform_decay: float = 0.55, silhouette_deform_depth: int = 4, silhouette_deform_max_m: tuple[float, float] = (16.0, 3.0), silhouette_deform_min_px: float = 1.6, silhouette_deform_seed: int = 73, pigment_separation: bool = True, separation_pigments: dict[str, Colour] = (lambda: {'wood': Colour('#6e7f8b')})(), separation_share: float = 0.05, separation_gamma: float = 2.2, separation_transparency: float = 0.07, fluid_pass: bool = True, fluid_grid: int = 4, fluid_steps: int = 40, fluid_relax: int = 4, fluid_amount: float = 0.051429, fluid_gran: float = 0.6, fluid_seed: int = 41) -> None
+pyntpot.ink.WashStyle.bloom_density: float = 1.0
+pyntpot.ink.WashStyle.bloom_lift: float = 0.45
+pyntpot.ink.WashStyle.bloom_max: int = 5
+pyntpot.ink.WashStyle.bloom_radius_frac: float = 0.17
+pyntpot.ink.WashStyle.bloom_seed: int = 57
+pyntpot.ink.WashStyle.bloom_strength: float = 0.65
+pyntpot.ink.WashStyle.bloom_warp: float = 0.45
+pyntpot.ink.WashStyle.blooms: bool = True
+pyntpot.ink.WashStyle.flow_rim: bool = True
+pyntpot.ink.WashStyle.flow_rim_exp: float = 0.125
+pyntpot.ink.WashStyle.flow_rim_frac: float = 0.38
+pyntpot.ink.WashStyle.flow_rim_ref_frac: float = 0.02
+pyntpot.ink.WashStyle.fluid_amount: float = 0.051429
+pyntpot.ink.WashStyle.fluid_gran: float = 0.6
+pyntpot.ink.WashStyle.fluid_grid: int = 4
+pyntpot.ink.WashStyle.fluid_pass: bool = True
+pyntpot.ink.WashStyle.fluid_relax: int = 4
+pyntpot.ink.WashStyle.fluid_seed: int = 41
+pyntpot.ink.WashStyle.fluid_steps: int = 40
+pyntpot.ink.WashStyle.pigment_separation: bool = True
+pyntpot.ink.WashStyle.sea_variation: bool = True
+pyntpot.ink.WashStyle.sea_variation_amount: float = 0.5
+pyntpot.ink.WashStyle.sea_variation_band_m: float = 420.0
+pyntpot.ink.WashStyle.sea_variation_cell_m: float = 600.0
+pyntpot.ink.WashStyle.sea_variation_elong: float = 6.0
+pyntpot.ink.WashStyle.sea_variation_seed: int = 73
+pyntpot.ink.WashStyle.sea_variation_streak: float = 0.45
+pyntpot.ink.WashStyle.separation_gamma: float = 2.2
+pyntpot.ink.WashStyle.separation_pigments: dict[str, Colour] = field(default_factory=lambda: {'wood': Colour('#6e7f8b')})
+pyntpot.ink.WashStyle.separation_share: float = 0.05
+pyntpot.ink.WashStyle.separation_transparency: float = 0.07
+pyntpot.ink.WashStyle.silhouette_deform: bool = True
+pyntpot.ink.WashStyle.silhouette_deform_amount: float = 0.26
+pyntpot.ink.WashStyle.silhouette_deform_decay: float = 0.55
+pyntpot.ink.WashStyle.silhouette_deform_depth: int = 4
+pyntpot.ink.WashStyle.silhouette_deform_max_m: tuple[float, float] = (16.0, 3.0)
+pyntpot.ink.WashStyle.silhouette_deform_min_px: float = 1.6
+pyntpot.ink.WashStyle.silhouette_deform_seed: int = 73
+pyntpot.ink.WashStyle.wet_bleed: bool = True
+pyntpot.ink.WashStyle.wet_bleed_edge_mult: float = 2.2
+pyntpot.ink.WashStyle.wet_bleed_mix: float = 0.7
+pyntpot.ink.WashStyle.wet_bleed_px: float = 20.0
+pyntpot.ink.WashStyle.wet_close_px: float = 5.0
+pyntpot.ink.WashStyle.wet_rim_drop: float = 1.0
+pyntpot.ink.brush_from_id(brush_id: str, width_display_px: float, *, scale: float = 1.0, style: BrushStyle | None = None, override: str | None = None) -> tuple[Brush, str]
+pyntpot.ink.casing(rgb: np.ndarray, mask: np.ndarray, effect: Casing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
+pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
+pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
+pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
+pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, np.ndarray] | None = None, paper: np.ndarray | None = None, *, bleed: bool = True) -> np.ndarray
+pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
+pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]
+pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment
+pyntpot.ink.reserve(rgb: np.ndarray, mask: np.ndarray, effect: Reserve, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
+pyntpot.ink.rgb(hex_s: str) -> np.ndarray
+pyntpot.ink.save_image(image: np.ndarray, path: Path, *, seed: int = 0) -> int
+pyntpot.ink.separated(dens: np.ndarray, key: str, pig: np.ndarray, transparency: float, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
+pyntpot.ink.shadow(rgb: np.ndarray, mask: np.ndarray, effect: Shadow, *, azimuth_deg: float, threshold: float = LINE_THRESHOLD) -> np.ndarray
+pyntpot.ink.stamp(acc: np.ndarray, pts: np.ndarray, b: Brush, rng: np.random.Generator, aux: dict[str, np.ndarray] | None = None, wprof: np.ndarray | None = None) -> None
+pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float, pool: float, options: WashOptions | None = None) -> np.ndarray
+pyntpot.letter: pyntpot.maps.letter
+pyntpot.letters.Align = Literal['start', 'middle', 'end']
+pyntpot.letters.FaceStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.letters.FaceStyle.__init__(self, *, label_route: Literal['centreline', 'outline'] = 'centreline', label_face: str = '') -> None
+pyntpot.letters.FaceStyle.label_face: str = ''
+pyntpot.letters.FaceStyle.label_route: Literal['centreline', 'outline'] = 'centreline'
+pyntpot.letters.Hand: class()
+pyntpot.letters.Hand.__init__(self, face: FaceStyle, hand: HandStyle, route: str | None = None) -> None
+pyntpot.letters.Hand.font = load_font(face.label_face or None, self.route)
+pyntpot.letters.Hand.generator(self, seed: int) -> np.random.Generator
+pyntpot.letters.Hand.measure(self, text: str, size: float, tracking: float = 0.0) -> tuple[float, float]
+pyntpot.letters.Hand.route = route or face.label_route
+pyntpot.letters.Hand.seed = int(hand.label_seed)
+pyntpot.letters.Hand.stroke(self, points: list[Point], rng: np.random.Generator, amount: float) -> list[Point]
+pyntpot.letters.Hand.write(self, setting: Setting, rng: np.random.Generator) -> list[Mark]
+pyntpot.letters.HandStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.letters.HandStyle.__init__(self, *, label_seed: int = 17) -> None
+pyntpot.letters.HandStyle.label_seed: int = 17
+pyntpot.letters.Mark: class() @dataclass
+pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, wash: bool = True) -> None
+pyntpot.letters.Mark.ink: str = 'label'
+pyntpot.letters.Mark.pen: float = 0.0
+pyntpot.letters.Mark.pts: list[Point]
+pyntpot.letters.Mark.role: str = 'glyph'
+pyntpot.letters.Mark.size: float = DEFAULT_LINE_PX
+pyntpot.letters.Mark.wash: bool = True
+pyntpot.letters.NibGroups: class() @dataclass(frozen=True)
+pyntpot.letters.NibGroups.__init__(self, nib: NibStyle = NibStyle(), face: FaceStyle = FaceStyle(), hand: HandStyle = HandStyle(), brush: BrushStyle = BrushStyle(), paper: PaperStyle = PaperStyle()) -> None
+pyntpot.letters.NibGroups.brush: BrushStyle = field(default_factory=BrushStyle)
+pyntpot.letters.NibGroups.face: FaceStyle = field(default_factory=FaceStyle)
+pyntpot.letters.NibGroups.hand: HandStyle = field(default_factory=HandStyle)
+pyntpot.letters.NibGroups.nib: NibStyle = field(default_factory=NibStyle)
+pyntpot.letters.NibGroups.paper: PaperStyle = field(default_factory=PaperStyle)
+pyntpot.letters.NibStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_wash: bool = True, label_wash_alpha: float = 0.5, label_wash_dark_floor: float = 0.22, label_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
+pyntpot.letters.NibStyle.label_brush: str = 'MAJ6-e'
+pyntpot.letters.NibStyle.label_in_water_ink: Colour = Colour('#f8f4e9')
+pyntpot.letters.NibStyle.label_ink: Colour = Colour('#241c14')
+pyntpot.letters.NibStyle.label_leader_brush: str = 'MAJ6-e'
+pyntpot.letters.NibStyle.label_leader_width_px: float = 0.85
+pyntpot.letters.NibStyle.label_outline_width_frac: float = 0.62
+pyntpot.letters.NibStyle.label_pen_angle_deg: float = -38.0
+pyntpot.letters.NibStyle.label_pen_thin: float = 0.52
+pyntpot.letters.NibStyle.label_pen_width_px: float = 1.05
+pyntpot.letters.NibStyle.label_route_ink: Colour = Colour('#c22050')
+pyntpot.letters.NibStyle.label_size_px: float = 20.0
+pyntpot.letters.NibStyle.label_wash: bool = True
+pyntpot.letters.NibStyle.label_wash_alpha: float = 0.5
+pyntpot.letters.NibStyle.label_wash_dark_floor: float = 0.22
+pyntpot.letters.NibStyle.label_wash_spread: float = 0.75
+pyntpot.letters.NibStyle.label_water_ink: Colour = Colour('#4a7691')
+pyntpot.letters.NibSurface: class() @dataclass(frozen=True, eq=False)
+pyntpot.letters.NibSurface.__init__(self, canvas: Canvas, scale: float, dark: np.ndarray, gran_px: float) -> None
+pyntpot.letters.NibSurface.canvas: Canvas
+pyntpot.letters.NibSurface.dark: np.ndarray
+pyntpot.letters.NibSurface.gran_px: float
+pyntpot.letters.NibSurface.scale: float
+pyntpot.letters.Setting: class() @dataclass(frozen=True)
+pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: tuple[Point, ...] | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), wash: bool = True) -> None
+pyntpot.letters.Setting.align: Align = 'start'
+pyntpot.letters.Setting.anchor: Point | None = None
+pyntpot.letters.Setting.ink: str = 'label'
+pyntpot.letters.Setting.lines: tuple[str, ...] = ()
+pyntpot.letters.Setting.path: tuple[Point, ...] | None = None
+pyntpot.letters.Setting.size: float
+pyntpot.letters.Setting.slant: float = 0.0
+pyntpot.letters.Setting.text: str
+pyntpot.letters.Setting.tracking: float = 0.0
+pyntpot.letters.Setting.wash: bool = True
+pyntpot.letters.letter_over(image: np.ndarray, marks: Sequence[Mark], groups: NibGroups | None = None, *, gran_px: float, scale: int = 2, dark: np.ndarray | None = None) -> np.ndarray
+pyntpot.letters.nib_plate(marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path) -> Path | None
+pyntpot.letters.nib_rgba(marks: Sequence[Mark], surface: NibSurface, groups: NibGroups) -> tuple[np.ndarray, np.ndarray] | None
+pyntpot.maps.Annotations: class(pydantic.BaseModel)
+pyntpot.maps.Annotations.landmarks: tuple[Landmark | str, ...] = ()
+pyntpot.maps.Annotations.notes: Annotated[tuple[JournalNote, ...], pydantic.Field(max_length=MAX_NOTES)] = ()
+pyntpot.maps.Annotations.places: tuple[str, ...] = ()
+pyntpot.maps.Annotations.roads: tuple[str, ...] = ()
+pyntpot.maps.Annotations.spans: tuple[SpanRequest, ...] = ()
+pyntpot.maps.Basemap: class() @dataclass(frozen=True)
+pyntpot.maps.Basemap.__init__(self, projection: Projection, card: Card, layers: Layers, bounds: tuple[float, float, float, float], span_m: int, ribbon_fitted_m: int, track: Line, track_time: tuple[float, ...] | None = None, places: tuple[Mapping[str, Any], ...] = (), candidates: tuple[Mapping[str, Any], ...] = (), sources: tuple[str, ...] = (), credits: tuple[Credit, ...] = (), *, key: str) -> None
+pyntpot.maps.Basemap.bounds: tuple[float, float, float, float]
+pyntpot.maps.Basemap.candidates: tuple[Mapping[str, Any], ...] = ()
+pyntpot.maps.Basemap.canonical(self) -> str
+pyntpot.maps.Basemap.card: Card
+pyntpot.maps.Basemap.credits: tuple[Credit, ...] = ()
+pyntpot.maps.Basemap.key: str = field(kw_only=True)
+pyntpot.maps.Basemap.layers: Layers
+pyntpot.maps.Basemap.places: tuple[Mapping[str, Any], ...] = ()
+pyntpot.maps.Basemap.projection: Projection
+pyntpot.maps.Basemap.ribbon_fitted_m: int
+pyntpot.maps.Basemap.sources: tuple[str, ...] = ()
+pyntpot.maps.Basemap.span_m: int
+pyntpot.maps.Basemap.track: Line
+pyntpot.maps.Basemap.track_time: tuple[float, ...] | None = None
+pyntpot.maps.BasemapStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.BasemapStyle.__init__(self, *, hillshade_mode: Literal['bands', 'raster', 'contours', 'hachures', 'off'] = 'off', hillshade_levels: int = 5, hillshade_opacity: float = 0.5, hachure_spacing_m: float = 75.0, hachure_min_slope: float = 0.035, hachure_max_length_m: float = 90.0, sea_style: Literal['fill', 'waves'] = 'fill', contour_interval: float = 50.0, roads: Literal['all', 'key', 'major'] = 'key', minor_road_classes: tuple[str, ...] = MINOR_ROADS, rivers: Literal['all', 'key', 'rivers'] = 'key', interaction_m: float = 60.0, interaction_run_m: float = 100.0, landmarks: Literal['heuristic', 'all', 'payload'] = 'all', landmark_max: int = 40, landmark_radius_m: float = 300.0, pick_landmarks: tuple[str, ...] = (), pick_roads: tuple[str, ...] = (), pick_places: tuple[str, ...] = (), name_tags: tuple[str, ...] = ('name',), generalise: bool = False, cell_m: float = 60.0, morph_cells: int = 2, min_area_ha: float = 4.0, smooth_passes: int = 3, blob_jitter_m: float = 22.0, inset_cells: int = 2, tree_spacing_m: float = 450.0, all_variants: bool = False, line_effects: dict[str, EffectStack] = dict(), casing_unions: tuple[tuple[str, ...], ...] = ()) -> None
+pyntpot.maps.BasemapStyle.all_variants: bool = False
+pyntpot.maps.BasemapStyle.blob_jitter_m: float = 22.0
+pyntpot.maps.BasemapStyle.casing_unions: tuple[tuple[str, ...], ...] = ()
+pyntpot.maps.BasemapStyle.cell_m: float = 60.0
+pyntpot.maps.BasemapStyle.contour_interval: float = 50.0
+pyntpot.maps.BasemapStyle.generalise: bool = False
+pyntpot.maps.BasemapStyle.hachure_max_length_m: float = 90.0
+pyntpot.maps.BasemapStyle.hachure_min_slope: float = 0.035
+pyntpot.maps.BasemapStyle.hachure_spacing_m: float = 75.0
+pyntpot.maps.BasemapStyle.hillshade_levels: int = 5
+pyntpot.maps.BasemapStyle.hillshade_mode: Literal['bands', 'raster', 'contours', 'hachures', 'off'] = 'off'
+pyntpot.maps.BasemapStyle.hillshade_opacity: float = 0.5
+pyntpot.maps.BasemapStyle.inset_cells: int = 2
+pyntpot.maps.BasemapStyle.interaction_m: float = 60.0
+pyntpot.maps.BasemapStyle.interaction_run_m: float = 100.0
+pyntpot.maps.BasemapStyle.landmark_max: int = 40
+pyntpot.maps.BasemapStyle.landmark_radius_m: float = 300.0
+pyntpot.maps.BasemapStyle.landmarks: Literal['heuristic', 'all', 'payload'] = 'all'
+pyntpot.maps.BasemapStyle.line_effects: dict[str, EffectStack] = field(default_factory=dict)
+pyntpot.maps.BasemapStyle.min_area_ha: float = 4.0
+pyntpot.maps.BasemapStyle.minor_road_classes: tuple[str, ...] = MINOR_ROADS
+pyntpot.maps.BasemapStyle.morph_cells: int = 2
+pyntpot.maps.BasemapStyle.name_tags: tuple[str, ...] = ('name',)
+pyntpot.maps.BasemapStyle.pick_landmarks: tuple[str, ...] = ()
+pyntpot.maps.BasemapStyle.pick_places: tuple[str, ...] = ()
+pyntpot.maps.BasemapStyle.pick_roads: tuple[str, ...] = ()
+pyntpot.maps.BasemapStyle.rivers: Literal['all', 'key', 'rivers'] = 'key'
+pyntpot.maps.BasemapStyle.roads: Literal['all', 'key', 'major'] = 'key'
+pyntpot.maps.BasemapStyle.sea_style: Literal['fill', 'waves'] = 'fill'
+pyntpot.maps.BasemapStyle.smooth_passes: int = 3
+pyntpot.maps.BasemapStyle.tree_spacing_m: float = 450.0
+pyntpot.maps.BoundingBox: class(NamedTuple)
+pyntpot.maps.BoundingBox.east: float
+pyntpot.maps.BoundingBox.north: float
+pyntpot.maps.BoundingBox.south: float
+pyntpot.maps.BoundingBox.west: float
+pyntpot.maps.Cache: class() @dataclass(frozen=True)
+pyntpot.maps.Cache.__init__(self, directory: Path, margins: FetchMargins = DEFAULT_MARGINS) -> None
+pyntpot.maps.Cache.base_key(basemap: Basemap, style: Style) -> str @staticmethod
+pyntpot.maps.Cache.directory: Path
+pyntpot.maps.Cache.elevation_path(self, key: str) -> Path
+pyntpot.maps.Cache.ensure(self, track: Track, features: Features, elevation: Elevation, *, force: bool = False) -> str
+pyntpot.maps.Cache.features_path(self, key: str) -> Path
+pyntpot.maps.Cache.key(self, track: Track, features: Features, elevation: Elevation) -> str
+pyntpot.maps.Cache.landcover_path(self, key: str) -> Path
+pyntpot.maps.Cache.lettering_key(marks: Sequence[Mark], base_hash: str, style: Style) -> str @staticmethod
+pyntpot.maps.Cache.load_plates(directory: Path) -> Plates | None @staticmethod
+pyntpot.maps.Cache.margins: FetchMargins = DEFAULT_MARGINS
+pyntpot.maps.Cache.plates_dir(self, key: str) -> Path
+pyntpot.maps.Card: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Card.__init__(self, *, box: tuple[float, float, float, float], display: tuple[int, int], render: tuple[int, int], mpp: float, mpp_display: float) -> None
+pyntpot.maps.Card.box: tuple[float, float, float, float]
+pyntpot.maps.Card.display: tuple[int, int]
+pyntpot.maps.Card.from_manifest(cls, manifest: Mapping[str, Any]) -> Card @classmethod
+pyntpot.maps.Card.h: int @property
+pyntpot.maps.Card.metres(self, px: float, py: float) -> tuple[float, float]
+pyntpot.maps.Card.mpp: float
+pyntpot.maps.Card.mpp_display: float
+pyntpot.maps.Card.render: tuple[int, int]
+pyntpot.maps.Card.render_scale: float @property
+pyntpot.maps.Card.scale: float @property
+pyntpot.maps.Card.to_render(self, x: float, y: float) -> tuple[float, float]
+pyntpot.maps.Card.w: int @property
+pyntpot.maps.Card.xy(self, x: float, y: float) -> tuple[float, float]
+pyntpot.maps.CardStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.CardStyle.__init__(self, *, display_px: int = 900, supersample: int = 2, dark_grid: tuple[int, int] = (80, 60)) -> None
+pyntpot.maps.CardStyle.dark_grid: tuple[int, int] = (80, 60)
+pyntpot.maps.CardStyle.display_px: int = 900
+pyntpot.maps.CardStyle.supersample: int = 2
+pyntpot.maps.CoverPigment: class(NamedTuple)
+pyntpot.maps.CoverPigment.__get_pydantic_core_schema__(cls, source: object, handler: Callable[[Any], object]) -> dict[str, object] @classmethod
+pyntpot.maps.CoverPigment.as_table(self) -> dict[str, str | float]
+pyntpot.maps.CoverPigment.colour: Colour
+pyntpot.maps.CoverPigment.transparency: float | None
+pyntpot.maps.CoverStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.CoverStyle.__init__(self, *, dither_seed: int = 23, land_cover: bool = True, relief: bool = True, relief_strength: float = 1.0, min_patch_px: float = 0.0, cover_cfg: dict[str, tuple[float, float]] = (lambda: {'farmland': (0.52, 0.2), 'meadow': (0.55, 0.22), 'orchard': (0.55, 0.24), 'scrub': (0.58, 0.26), 'heath': (0.6, 0.26), 'sand': (0.5, 0.22), 'rock': (0.52, 0.26), 'wetland': (0.6, 0.28), 'built': (0.55, 0.2), 'works': (0.58, 0.22), 'wood': (0.72, 0.3)})(), pigments: dict[str, CoverPigment] = default_pigments(), pale_base: float = 0.5, pale_pool: float = 0.16, wood_texture: float = 0.75, wood_dabs: float = 0.78, wood_tex_scales: tuple[float, ...] = (2.1, 1.0, 0.45), wood_tex_strengths: tuple[float, ...] = (0.3, 0.4, 0.48), dab_spacings: tuple[float, ...] = (1.7, 1.0, 0.6), dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)) -> None
+pyntpot.maps.CoverStyle.cover_cfg: dict[str, tuple[float, float]] = field(default_factory=lambda: {'farmland': (0.52, 0.2), 'meadow': (0.55, 0.22), 'orchard': (0.55, 0.24), 'scrub': (0.58, 0.26), 'heath': (0.6, 0.26), 'sand': (0.5, 0.22), 'rock': (0.52, 0.26), 'wetland': (0.6, 0.28), 'built': (0.55, 0.2), 'works': (0.58, 0.22), 'wood': (0.72, 0.3)})
+pyntpot.maps.CoverStyle.dab_spacings: tuple[float, ...] = (1.7, 1.0, 0.6)
+pyntpot.maps.CoverStyle.dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)
+pyntpot.maps.CoverStyle.dither_seed: int = 23
+pyntpot.maps.CoverStyle.land_cover: bool = True
+pyntpot.maps.CoverStyle.min_patch_px: float = 0.0
+pyntpot.maps.CoverStyle.pale_base: float = 0.5
+pyntpot.maps.CoverStyle.pale_pool: float = 0.16
+pyntpot.maps.CoverStyle.pigments: dict[str, CoverPigment] = field(default_factory=default_pigments)
+pyntpot.maps.CoverStyle.relief: bool = True
+pyntpot.maps.CoverStyle.relief_strength: float = 1.0
+pyntpot.maps.CoverStyle.wood_dabs: float = 0.78
+pyntpot.maps.CoverStyle.wood_tex_scales: tuple[float, ...] = (2.1, 1.0, 0.45)
+pyntpot.maps.CoverStyle.wood_tex_strengths: tuple[float, ...] = (0.3, 0.4, 0.48)
+pyntpot.maps.CoverStyle.wood_texture: float = 0.75
+pyntpot.maps.Credit: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Credit.__init__(self, *, text: str, url: str, short: str) -> None
+pyntpot.maps.Credit.short: str
+pyntpot.maps.Credit.text: str
+pyntpot.maps.Credit.url: str
+pyntpot.maps.DarkGrid: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.DarkGrid.__init__(self, *, w: int, h: int, values: tuple[tuple[float, ...], ...]) -> None
+pyntpot.maps.DarkGrid.h: int
+pyntpot.maps.DarkGrid.values: tuple[tuple[float, ...], ...]
+pyntpot.maps.DarkGrid.w: int
+pyntpot.maps.EffectStack: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.EffectStack.__init__(self, *, effects: tuple[Casing | Glow | Shadow | Reserve, ...] = ()) -> None
+pyntpot.maps.EffectStack.effects: tuple[Casing | Glow | Shadow | Reserve, ...] = ()
+pyntpot.maps.Elevation: class(Protocol)
+pyntpot.maps.Elevation.credit: Credit @property
+pyntpot.maps.Elevation.grid(self, box: BoundingBox, n: int) -> ElevationGrid
+pyntpot.maps.Elevation.id: str @property
+pyntpot.maps.ElevationGrid: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.ElevationGrid.__init__(self, *, n: int, box: BoundingBox, lats: tuple[float, ...], lons: tuple[float, ...], elev: tuple[float, ...]) -> None
+pyntpot.maps.ElevationGrid.box: BoundingBox
+pyntpot.maps.ElevationGrid.elev: tuple[float, ...]
+pyntpot.maps.ElevationGrid.from_json(cls, text: str) -> Self @classmethod
+pyntpot.maps.ElevationGrid.lats: tuple[float, ...]
+pyntpot.maps.ElevationGrid.lons: tuple[float, ...]
+pyntpot.maps.ElevationGrid.n: int
+pyntpot.maps.ElevationGrid.to_json(self) -> str
+pyntpot.maps.ElevationPatch: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.ElevationPatch.__init__(self, *, n: int, x0: float, y0: float, x1: float, y1: float, values: tuple[float, ...], low: int, high: int) -> None
+pyntpot.maps.ElevationPatch.high: int
+pyntpot.maps.ElevationPatch.low: int
+pyntpot.maps.ElevationPatch.n: int
+pyntpot.maps.ElevationPatch.values: tuple[float, ...]
+pyntpot.maps.ElevationPatch.x0: float
+pyntpot.maps.ElevationPatch.x1: float
+pyntpot.maps.ElevationPatch.y0: float
+pyntpot.maps.ElevationPatch.y1: float
+pyntpot.maps.Features: class(Protocol)
+pyntpot.maps.Features.credit: Credit @property
+pyntpot.maps.Features.features(self, box: BoundingBox) -> str
+pyntpot.maps.Features.id: str @property
+pyntpot.maps.Features.landcover(self, box: BoundingBox) -> str
+pyntpot.maps.FetchError: class(RuntimeError)
+pyntpot.maps.FetchMargins: class() @dataclass(frozen=True)
+pyntpot.maps.FetchMargins.__init__(self, features_m: float = MARGIN_M, landcover_m: float = LANDCOVER_MARGIN_M) -> None
+pyntpot.maps.FetchMargins.features_m: float = MARGIN_M
+pyntpot.maps.FetchMargins.landcover_m: float = LANDCOVER_MARGIN_M
+pyntpot.maps.HillshadeBand: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.HillshadeBand.__init__(self, *, path: str, sign: int, level: float) -> None
+pyntpot.maps.HillshadeBand.level: float
+pyntpot.maps.HillshadeBand.path: str
+pyntpot.maps.HillshadeBand.sign: int
+pyntpot.maps.HillshadeImage: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.HillshadeImage.__init__(self, *, href: str, x: float, y: float, w: float, h: float, px: int, py: int) -> None
+pyntpot.maps.HillshadeImage.h: float
+pyntpot.maps.HillshadeImage.href: str
+pyntpot.maps.HillshadeImage.px: int
+pyntpot.maps.HillshadeImage.py: int
+pyntpot.maps.HillshadeImage.w: float
+pyntpot.maps.HillshadeImage.x: float
+pyntpot.maps.HillshadeImage.y: float
+pyntpot.maps.JournalNote: class(pydantic.BaseModel)
+pyntpot.maps.JournalNote.lat: float
+pyntpot.maps.JournalNote.lng: float
+pyntpot.maps.JournalNote.text: Annotated[str, pydantic.Field(max_length=MAX_NOTE_CHARS)]
+pyntpot.maps.Label: class() @dataclass(kw_only=True)
+pyntpot.maps.Label.__init__(self, *, name: str, kind: str = '', why: str = '', px: float = 0.0, py: float = 0.0, tier: int = TIER_LANDMARK, size: float = DEFAULT_LINE_PX, box: Box | None = None, tx: float = 0.0, ty: float = 0.0, anchor: Align = 'start', leader: tuple[Point, Point] | None = None, lines: list[str] = list(), baseline: list[Point] = list(), window: list[Point] = list(), flat: bool = False, lift: float = 1.0, in_water: bool = False, feature_px: float = 0.0, intent: str = '', mark: list[Point] = list(), anchors: list[Point] = list(), span_range: tuple[int, int] | None = None) -> None
+pyntpot.maps.Label.anchor: Align = 'start'
+pyntpot.maps.Label.anchors: list[Point] = field(default_factory=list)
+pyntpot.maps.Label.baseline: list[Point] = field(default_factory=list)
+pyntpot.maps.Label.box: Box | None = None
+pyntpot.maps.Label.feature_px: float = 0.0
+pyntpot.maps.Label.flat: bool = False
+pyntpot.maps.Label.in_water: bool = False
+pyntpot.maps.Label.intent: str = ''
+pyntpot.maps.Label.kind: str = ''
+pyntpot.maps.Label.leader: tuple[Point, Point] | None = None
+pyntpot.maps.Label.lift: float = 1.0
+pyntpot.maps.Label.lines: list[str] = field(default_factory=list)
+pyntpot.maps.Label.lx: float @property
+pyntpot.maps.Label.ly: float @property
+pyntpot.maps.Label.mark: list[Point] = field(default_factory=list)
+pyntpot.maps.Label.name: str
+pyntpot.maps.Label.px: float = 0.0
+pyntpot.maps.Label.py: float = 0.0
+pyntpot.maps.Label.size: float = DEFAULT_LINE_PX
+pyntpot.maps.Label.span_range: tuple[int, int] | None = None
+pyntpot.maps.Label.text_lines: list[str] @property
+pyntpot.maps.Label.tier: int = TIER_LANDMARK
+pyntpot.maps.Label.tx: float = 0.0
+pyntpot.maps.Label.ty: float = 0.0
+pyntpot.maps.Label.why: str = ''
+pyntpot.maps.Label.window: list[Point] = field(default_factory=list)
+pyntpot.maps.Landmark: class(pydantic.BaseModel)
+pyntpot.maps.Landmark.kind: str = ''
+pyntpot.maps.Landmark.lat: float | None = None
+pyntpot.maps.Landmark.lng: float | None = None
+pyntpot.maps.Landmark.name: str
+pyntpot.maps.Landmark.why: str = ''
+pyntpot.maps.Layers: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Layers.__init__(self, *, route: Line, cover: Mapping[str, tuple[Line, ...]], cover_order: tuple[str, ...], lakes: tuple[Line, ...], sea: tuple[Line, ...], coastline: tuple[Line, ...], roads: tuple[Road, ...], rivers: tuple[River, ...], elevation: ElevationPatch | None, ribbon_m: int, wet_px: Mapping[str, float], minor_roads: bool, blotch_m: float, dab_spacing_m: float, gran_m: float) -> None
+pyntpot.maps.Layers.blotch_m: float
+pyntpot.maps.Layers.coastline: tuple[Line, ...]
+pyntpot.maps.Layers.cover: Mapping[str, tuple[Line, ...]]
+pyntpot.maps.Layers.cover_order: tuple[str, ...]
+pyntpot.maps.Layers.dab_spacing_m: float
+pyntpot.maps.Layers.elevation: ElevationPatch | None
+pyntpot.maps.Layers.gran_m: float
+pyntpot.maps.Layers.lakes: tuple[Line, ...]
+pyntpot.maps.Layers.minor_roads: bool
+pyntpot.maps.Layers.ribbon_m: int
+pyntpot.maps.Layers.rivers: tuple[River, ...]
+pyntpot.maps.Layers.roads: tuple[Road, ...]
+pyntpot.maps.Layers.route: Line
+pyntpot.maps.Layers.sea: tuple[Line, ...]
+pyntpot.maps.Layers.wet_px: Mapping[str, float]
+pyntpot.maps.Lettering: class() @dataclass(frozen=True)
+pyntpot.maps.Lettering.__init__(self, labels: tuple[Label, ...], spans: tuple[Span, ...], plate_path: Path | None) -> None
+pyntpot.maps.Lettering.labels: tuple[Label, ...]
+pyntpot.maps.Lettering.plate_path: Path | None
+pyntpot.maps.Lettering.spans: tuple[Span, ...]
+pyntpot.maps.LetteringStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True) -> None
+pyntpot.maps.LetteringStyle.home_glyph: bool = True
+pyntpot.maps.LetteringStyle.label_geom_tol_px: float = 8.0
+pyntpot.maps.LetteringStyle.label_ground: bool = True
+pyntpot.maps.LetteringStyle.label_max: int = 3
+pyntpot.maps.LetteringStyle.labels: bool = True
+pyntpot.maps.Line = tuple[Point, ...]
+pyntpot.maps.MAX_NOTES
+pyntpot.maps.MAX_NOTE_CHARS
+pyntpot.maps.Manifest: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Manifest.__init__(self, *, hash: str, files: Mapping[str, str], sizes: Mapping[str, int], bytes: int, card: Card, ribbon_m: int, span_m: int, wet_px: Mapping[str, float], gran_px: float, dark: DarkGrid, wood_px: int, water_px: int) -> None
+pyntpot.maps.Manifest.bytes: int
+pyntpot.maps.Manifest.card: Card
+pyntpot.maps.Manifest.dark: DarkGrid
+pyntpot.maps.Manifest.files: Mapping[str, str]
+pyntpot.maps.Manifest.from_json(cls, text: str) -> Manifest @classmethod
+pyntpot.maps.Manifest.gran_px: float
+pyntpot.maps.Manifest.hash: str
+pyntpot.maps.Manifest.ribbon_m: int
+pyntpot.maps.Manifest.sizes: Mapping[str, int]
+pyntpot.maps.Manifest.span_m: int
+pyntpot.maps.Manifest.to_dict(self) -> dict[str, Any]
+pyntpot.maps.Manifest.to_json(self) -> str
+pyntpot.maps.Manifest.water_px: int
+pyntpot.maps.Manifest.wet_px: Mapping[str, float]
+pyntpot.maps.Manifest.wood_px: int
+pyntpot.maps.OpenTopoData: class()
+pyntpot.maps.OpenTopoData.__init__(self, contact: str, endpoint: str = PUBLIC, dataset: str = 'srtm30m', *, budget: int = 1000, client: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep) -> None
+pyntpot.maps.OpenTopoData.credit = Credit(text='Elevation: NASA SRTM via OpenTopoData', url='https://www.opentopodata.org/', short='elevation: NASA SRTM')
+pyntpot.maps.OpenTopoData.grid(self, box: BoundingBox, n: int) -> ElevationGrid
+pyntpot.maps.OpenTopoData.id = f'opentopodata-{dataset}'
+pyntpot.maps.OverpassFeatures: class()
+pyntpot.maps.OverpassFeatures.__init__(self, contact: str, endpoints: tuple[str, ...] = DEFAULT_ENDPOINTS, *, budget: int = 100, client: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep) -> None
+pyntpot.maps.OverpassFeatures.credit = Credit(text='© OpenStreetMap contributors', url='https://www.openstreetmap.org/copyright', short='© OpenStreetMap contributors (openstreetmap.org/copyright)')
+pyntpot.maps.OverpassFeatures.endpoints = endpoints
+pyntpot.maps.OverpassFeatures.features(self, box: BoundingBox) -> str
+pyntpot.maps.OverpassFeatures.id = 'overpass'
+pyntpot.maps.OverpassFeatures.landcover(self, box: BoundingBox) -> str
+pyntpot.maps.OverpassFeatures.user_agent = f"pyntpot/{version('pyntpot')} ({contact})"
+pyntpot.maps.Palette: class() @dataclass(frozen=True)
+pyntpot.maps.Palette.__init__(self, name: str, pigments: Mapping[str, Pigment]) -> None
+pyntpot.maps.Palette.from_file(cls, path: str | Path) -> Palette @classmethod
+pyntpot.maps.Palette.name: str
+pyntpot.maps.Palette.named(cls, name: str) -> Palette @classmethod
+pyntpot.maps.Palette.names() -> tuple[str, ...] @staticmethod
+pyntpot.maps.Palette.pigments: Mapping[str, Pigment]
+pyntpot.maps.Palette.registry_gpl(registry: PigmentRegistry = PIGMENT_REGISTRY) -> str @staticmethod
+pyntpot.maps.Palette.to_gpl(self) -> str
+pyntpot.maps.Plates: class() @dataclass(frozen=True)
+pyntpot.maps.Plates.__init__(self, directory: Path, manifest: Manifest, route_px: tuple[Point, ...] = (), strands: tuple[Point, ...] = ()) -> None
+pyntpot.maps.Plates.card: Card @property
+pyntpot.maps.Plates.directory: Path
+pyntpot.maps.Plates.hash: str @property
+pyntpot.maps.Plates.manifest: Manifest
+pyntpot.maps.Plates.paths: Mapping[str, Path] @property
+pyntpot.maps.Plates.route_px: tuple[Point, ...] = ()
+pyntpot.maps.Plates.strands: tuple[Point, ...] = ()
+pyntpot.maps.Projection: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Projection.__call__(self, lat: float, lng: float) -> Point
+pyntpot.maps.Projection.__init__(self, *, lat0: float, lat_ref: float, lng_ref: float, x0: float = 0.0, y0: float = 0.0, ky: float = 110540.0) -> None
+pyntpot.maps.Projection.inverse(self, x: float, y: float) -> tuple[float, float]
+pyntpot.maps.Projection.kx: float @property
+pyntpot.maps.Projection.ky: float = 110540.0
+pyntpot.maps.Projection.lat0: float
+pyntpot.maps.Projection.lat_ref: float
+pyntpot.maps.Projection.lng_ref: float
+pyntpot.maps.Projection.x0: float = 0.0
+pyntpot.maps.Projection.y0: float = 0.0
+pyntpot.maps.ProviderBudgetExceededError: class(ProviderError)
+pyntpot.maps.ProviderError: class(RuntimeError)
+pyntpot.maps.RibbonStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.RibbonStyle.__init__(self, *, ribbon_k: float = 7.15, ribbon_c: float = 158.0, ribbon_mult: float = 1.0, ribbon_min_m: float = 420.0, ribbon_max_m: float = 1250.0, card_grow_mult: float = 1.55, card_pad_frac: float = 0.09, card_pad_ribbon_frac: float = 0.55, card_aspect_min: float = 1.12, card_aspect_max: float = 1.62, ribbon_fill: bool = True, ribbon_tear_frac: float = 0.004, ribbon_tear_floor_px: float = 5.0, rim_strength: float = 0.4, coast_hard_mask: bool = True, sea_to_edge: bool = True) -> None
+pyntpot.maps.RibbonStyle.card_aspect_max: float = 1.62
+pyntpot.maps.RibbonStyle.card_aspect_min: float = 1.12
+pyntpot.maps.RibbonStyle.card_grow_mult: float = 1.55
+pyntpot.maps.RibbonStyle.card_pad_frac: float = 0.09
+pyntpot.maps.RibbonStyle.card_pad_ribbon_frac: float = 0.55
+pyntpot.maps.RibbonStyle.coast_hard_mask: bool = True
+pyntpot.maps.RibbonStyle.ribbon_c: float = 158.0
+pyntpot.maps.RibbonStyle.ribbon_fill: bool = True
+pyntpot.maps.RibbonStyle.ribbon_k: float = 7.15
+pyntpot.maps.RibbonStyle.ribbon_max_m: float = 1250.0
+pyntpot.maps.RibbonStyle.ribbon_min_m: float = 420.0
+pyntpot.maps.RibbonStyle.ribbon_mult: float = 1.0
+pyntpot.maps.RibbonStyle.ribbon_tear_floor_px: float = 5.0
+pyntpot.maps.RibbonStyle.ribbon_tear_frac: float = 0.004
+pyntpot.maps.RibbonStyle.rim_strength: float = 0.4
+pyntpot.maps.RibbonStyle.sea_to_edge: bool = True
+pyntpot.maps.River: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.River.__init__(self, *, line: Line, cls: str, name: str, width_px: float, name_width_px: float, profile: tuple[float, ...] = ()) -> None
+pyntpot.maps.River.cls: str
+pyntpot.maps.River.line: Line
+pyntpot.maps.River.name: str
+pyntpot.maps.River.name_width_px: float
+pyntpot.maps.River.profile: tuple[float, ...] = ()
+pyntpot.maps.River.width_px: float
+pyntpot.maps.Road: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Road.__init__(self, *, line: Line, cls: str, band: str, highway: str, name: str, ref: str) -> None
+pyntpot.maps.Road.band: str
+pyntpot.maps.Road.cls: str
+pyntpot.maps.Road.highway: str
+pyntpot.maps.Road.line: Line
+pyntpot.maps.Road.name: str
+pyntpot.maps.Road.ref: str
+pyntpot.maps.RouteInkStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.RouteInkStyle.__init__(self, *, drawn_as: Literal['pen', 'solid'] = 'solid', px: float = 5.4, colour: Colour = Colour('#c22050'), blend: Literal['normal', 'multiply'] = 'normal', opacity: float = 1.0, effects: EffectStack = EffectStack()) -> None
+pyntpot.maps.RouteInkStyle.blend: Literal['normal', 'multiply'] = 'normal'
+pyntpot.maps.RouteInkStyle.colour: Colour = Colour('#c22050')
+pyntpot.maps.RouteInkStyle.drawn_as: Literal['pen', 'solid'] = 'solid'
+pyntpot.maps.RouteInkStyle.effects: EffectStack = EffectStack()
+pyntpot.maps.RouteInkStyle.opacity: float = 1.0
+pyntpot.maps.RouteInkStyle.px: float = 5.4
+pyntpot.maps.RouteStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.RouteStyle.__init__(self, *, route_pen: bool = True, route_pen_brush: str = 'MAJ6-e', route_pen_width_px: float = 3.0) -> None
+pyntpot.maps.RouteStyle.route_pen: bool = True
+pyntpot.maps.RouteStyle.route_pen_brush: str = 'MAJ6-e'
+pyntpot.maps.RouteStyle.route_pen_width_px: float = 3.0
+pyntpot.maps.Span: class() @dataclass(kw_only=True)
+pyntpot.maps.Span.__init__(self, *, name: str, kind: str = 'climb', why: str = '', intent: str = 'note', i0: int = 0, i1: int = 0, side: int = 0, rank: int = 0, offset_px: float = 0.0, line: list[Point] = list(), ticks: list[list[Point]] = list(), label: Label | None = None) -> None
+pyntpot.maps.Span.ground: bool @property
+pyntpot.maps.Span.i0: int = 0
+pyntpot.maps.Span.i1: int = 0
+pyntpot.maps.Span.intent: str = 'note'
+pyntpot.maps.Span.kind: str = 'climb'
+pyntpot.maps.Span.label: Label | None = None
+pyntpot.maps.Span.line: list[Point] = field(default_factory=list)
+pyntpot.maps.Span.name: str
+pyntpot.maps.Span.offset_px: float = 0.0
+pyntpot.maps.Span.rank: int = 0
+pyntpot.maps.Span.side: int = 0
+pyntpot.maps.Span.ticks: list[list[Point]] = field(default_factory=list)
+pyntpot.maps.Span.why: str = ''
+pyntpot.maps.SpanRequest: class(pydantic.BaseModel)
+pyntpot.maps.SpanRequest.from_i: int | None = None
+pyntpot.maps.SpanRequest.from_km: float | None = None
+pyntpot.maps.SpanRequest.from_s: float | None = None
+pyntpot.maps.SpanRequest.intent: str = 'note'
+pyntpot.maps.SpanRequest.kind: str = 'climb'
+pyntpot.maps.SpanRequest.name: str
+pyntpot.maps.SpanRequest.to_i: int | None = None
+pyntpot.maps.SpanRequest.to_km: float | None = None
+pyntpot.maps.SpanRequest.to_s: float | None = None
+pyntpot.maps.SpanRequest.why: str = ''
+pyntpot.maps.Style: class(pydantic.BaseModel)
+pyntpot.maps.Style.base_digest(self) -> str
+pyntpot.maps.Style.basemap: BasemapStyle = pydantic.Field(default_factory=BasemapStyle)
+pyntpot.maps.Style.brush: BrushStyle = pydantic.Field(default_factory=BrushStyle)
+pyntpot.maps.Style.card: CardStyle = pydantic.Field(default_factory=CardStyle)
+pyntpot.maps.Style.cover: CoverStyle = pydantic.Field(default_factory=CoverStyle)
+pyntpot.maps.Style.default(cls) -> Self @classmethod
+pyntpot.maps.Style.digest(self) -> str
+pyntpot.maps.Style.face: FaceStyle = pydantic.Field(default_factory=FaceStyle)
+pyntpot.maps.Style.from_theme(cls, theme: str | Path, *, relative_to: Path | None = None) -> Self @classmethod
+pyntpot.maps.Style.from_yaml(cls, path: Path) -> Self @classmethod
+pyntpot.maps.Style.hand: HandStyle = pydantic.Field(default_factory=HandStyle)
+pyntpot.maps.Style.lettering: LetteringStyle = pydantic.Field(default_factory=LetteringStyle)
+pyntpot.maps.Style.lettering_digest(self) -> str
+pyntpot.maps.Style.named(cls, name: str) -> Self @classmethod
+pyntpot.maps.Style.nib: NibStyle = pydantic.Field(default_factory=NibStyle)
+pyntpot.maps.Style.paper: PaperStyle = pydantic.Field(default_factory=PaperStyle)
+pyntpot.maps.Style.ribbon: RibbonStyle = pydantic.Field(default_factory=RibbonStyle)
+pyntpot.maps.Style.route: RouteStyle = pydantic.Field(default_factory=RouteStyle)
+pyntpot.maps.Style.route_ink: RouteInkStyle = pydantic.Field(default_factory=RouteInkStyle)
+pyntpot.maps.Style.themes(cls) -> tuple[str, ...] @classmethod
+pyntpot.maps.Style.wash: WashStyle = pydantic.Field(default_factory=WashStyle)
+pyntpot.maps.Style.with_route_ink(self, *, colour: str | None = None, width_px: float | None = None) -> Self
+pyntpot.maps.ThemeError: class(ValueError)
+pyntpot.maps.ThemeError.__init__(self, problems: Sequence[ThemeProblem]) -> None
+pyntpot.maps.ThemeError.problems: tuple[ThemeProblem, ...] = tuple(sorted(problems, key=_order))
+pyntpot.maps.ThemeProblem: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.ThemeProblem.__init__(self, *, path: Path, key: str, line: int | None, message: str) -> None
+pyntpot.maps.ThemeProblem.__str__(self) -> str @override
+pyntpot.maps.ThemeProblem.key: str
+pyntpot.maps.ThemeProblem.line: int | None
+pyntpot.maps.ThemeProblem.message: str
+pyntpot.maps.ThemeProblem.path: Path
+pyntpot.maps.Track: class(pydantic.BaseModel)
+pyntpot.maps.Track.bounding_box(self, margin_m: float) -> BoundingBox
+pyntpot.maps.Track.ele: tuple[float, ...] | None = None
+pyntpot.maps.Track.from_gpx(cls, path: Path) -> Self @classmethod
+pyntpot.maps.Track.lat: tuple[float, ...]
+pyntpot.maps.Track.lng: tuple[float, ...]
+pyntpot.maps.Track.time: tuple[float, ...] | None = None
+pyntpot.maps.VectorArea: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.VectorArea.__init__(self, *, path: str = '', inner: str = '') -> None
+pyntpot.maps.VectorArea.inner: str = ''
+pyntpot.maps.VectorArea.path: str = ''
+pyntpot.maps.VectorLayers: class() @dataclass(frozen=True)
+pyntpot.maps.VectorLayers.__init__(self, key: str, clip: Box, bounds: Box, span_m: int, scale: float, river_width_px: float, sea: VectorArea, mapped_sea: VectorArea, park: VectorArea, wood: VectorArea, lakes: VectorArea, rivers: tuple[VectorLine, ...], coastline: tuple[VectorLine, ...], roads: tuple[VectorLine, ...], contours: tuple[VectorLine, ...], hachures: tuple[VectorLine, ...], hillshade_bands: tuple[HillshadeBand, ...], hillshade_image: HillshadeImage | None, trees: tuple[tuple[float, float], ...], landmarks: tuple[Mapping[str, Any], ...], places: tuple[Mapping[str, Any], ...], sources: tuple[str, ...]) -> None
+pyntpot.maps.VectorLayers.bounds: Box
+pyntpot.maps.VectorLayers.clip: Box
+pyntpot.maps.VectorLayers.coastline: tuple[VectorLine, ...]
+pyntpot.maps.VectorLayers.contours: tuple[VectorLine, ...]
+pyntpot.maps.VectorLayers.hachures: tuple[VectorLine, ...]
+pyntpot.maps.VectorLayers.hillshade_bands: tuple[HillshadeBand, ...]
+pyntpot.maps.VectorLayers.hillshade_image: HillshadeImage | None
+pyntpot.maps.VectorLayers.key: str
+pyntpot.maps.VectorLayers.lakes: VectorArea
+pyntpot.maps.VectorLayers.landmarks: tuple[Mapping[str, Any], ...]
+pyntpot.maps.VectorLayers.mapped_sea: VectorArea
+pyntpot.maps.VectorLayers.park: VectorArea
+pyntpot.maps.VectorLayers.places: tuple[Mapping[str, Any], ...]
+pyntpot.maps.VectorLayers.river_width_px: float
+pyntpot.maps.VectorLayers.rivers: tuple[VectorLine, ...]
+pyntpot.maps.VectorLayers.roads: tuple[VectorLine, ...]
+pyntpot.maps.VectorLayers.scale: float
+pyntpot.maps.VectorLayers.sea: VectorArea
+pyntpot.maps.VectorLayers.sources: tuple[str, ...]
+pyntpot.maps.VectorLayers.span_m: int
+pyntpot.maps.VectorLayers.trees: tuple[tuple[float, float], ...]
+pyntpot.maps.VectorLayers.wood: VectorArea
+pyntpot.maps.VectorLine: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.VectorLine.__init__(self, *, path: str, cls: str = '', name: str = '', weight: float = 1.0, level_m: float | None = None) -> None
+pyntpot.maps.VectorLine.cls: str = ''
+pyntpot.maps.VectorLine.level_m: float | None = None
+pyntpot.maps.VectorLine.name: str = ''
+pyntpot.maps.VectorLine.path: str
+pyntpot.maps.VectorLine.weight: float = 1.0
+pyntpot.maps.candidate_export(track: Track, cache: Cache, key: str) -> dict[str, Any]
+pyntpot.maps.compose(plates: Plates, lettering: Lettering, basemap: Basemap, style: Style, *, attribution: bool = True) -> Image.Image
+pyntpot.maps.fetch(track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style, places: Sequence[Mapping[str, Any]] = ()) -> Basemap
+pyntpot.maps.letter(plates: Plates, basemap: Basemap, annotations: Annotations | None, style: Style) -> Lettering
+pyntpot.maps.paint(basemap: Basemap, style: Style, out_dir: Path) -> Plates
+pyntpot.maps.vector_layers(track: Track, cache: Cache, key: str, style: Style, places: Sequence[Mapping[str, Any]] = (), *, origin: tuple[float, float] | None = None) -> VectorLayers | None
+pyntpot.paint: pyntpot.maps.paint
+pyntpot.stamp: pyntpot.ink.stamp
+pyntpot.wash: pyntpot.ink.wash

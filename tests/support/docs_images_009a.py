@@ -2,11 +2,11 @@
 
 Key types: `IMAGES_009A`, the entries in slice order, which `support.docs_images.IMAGES`
 appends; `SHARES_009A`, each slice's share of the image budget, which
-`support.docs_images.SLICE_SHARE_BYTES` includes. Each slice appends its own block under a
+`support.docs_budgets.SLICE_SHARE_BYTES` includes. Each slice appends its own block under a
 comment naming it and its share, so a landing conflict is resolved by keeping both.
 
 It holds no image path rule of its own: `support.docs_image` describes an entry, and
-`support.docs_images` holds the older entries and the kind and total budgets.
+`support.docs_budgets` holds the kind and total budgets.
 """
 
 from support.docs_image import DocsImage

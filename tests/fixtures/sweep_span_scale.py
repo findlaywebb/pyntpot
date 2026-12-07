@@ -28,7 +28,6 @@ from fixtures.span_sweep_score import (
     CAP_PX,
     CASES,
     LENGTH_CAPS,
-    MULTIPLE_TOL,
     SCALES,
     SECONDARY,
     STEP_CAPS,
@@ -163,15 +162,15 @@ def report(routes: dict[str, list[Point]], cap_px: float) -> tuple[str, Decision
             f"{decision.upper:.3f}."
         )
     lines.append(f"- Scale: {decision.scale:.1f} ({'changed' if decision.changed else 'kept'}).")
-    for run, top in SECONDARY.items():
+    for run in SECONDARY:
         extra = [case for per in _judged(routes, cap_px, run).values() for case in per]
         lines += [
             "",
-            f"## Sweep, {run:g}-cap length (reported only; scales to {top:.1f})",
+            f"## Sweep, {run:g}-cap length (reported only)",
             "",
             f"{len(extra)} stretches.",
             "",
-            *_table(sweep(extra, cap_px, [k for k in SCALES if k <= top + MULTIPLE_TOL])),
+            *_table(sweep(extra, cap_px, SCALES)),
         ]
     for r in rows:
         log.info("scale %.1f: %d decisive, %d right", r.scale, r.decisive, r.right)

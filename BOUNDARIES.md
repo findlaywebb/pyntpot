@@ -26,11 +26,14 @@ Hard rules the checks enforce:
 - The package never touches `os.environ` / `os.getenv`: config is injected.
 - No clock reads, no module-level randomness, no `uuid` imports.
 - No `print()` anywhere in `src/`; logging only.
-- Soft file budget of 400 lines. A spike signals a god module; split it.
+- Soft file budget of 400 lines, in `src/` and in `tests/`. A spike signals a god module;
+  split it.
 - Public data only (D16). Every coordinate pair in `src/`, `tests/`, `docs/`, `examples/`
   and the root docs lies inside a fixture's box (`tests/architecture/test_coordinates.py`).
 
 Public surface discipline: each package `__init__.py` exports only what is public, and
 its module docstring states purpose, non-goals and invariants. Keep both current; they are
 the first thing an agent reads. Every name a public signature reaches is public (ADR 0068,
-`tests/architecture/test_public_signatures.py`).
+`tests/architecture/test_public_signatures.py`), and every public signature is pinned in
+`tests/architecture/public_surface.txt`, regenerated with
+`PYTHONPATH=tests uv run python -m architecture.public_snapshot`.
