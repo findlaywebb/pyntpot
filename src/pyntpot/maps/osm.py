@@ -23,12 +23,13 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from pyntpot.maps.generalise import Finish, Generalisation, generalise_layer
-from pyntpot.maps.osm_elements import Clip, Harvest, Scope, sort_element
+from pyntpot.maps.osm_elements import Harvest, Scope, sort_element
 from pyntpot.maps.svg_path import path_d, rings_path
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from pyntpot.ink.polyline import Box
     from pyntpot.maps.projection import Projection
     from pyntpot.maps.style_groups import BasemapStyle
     from pyntpot.maps.track_index import TrackIndex
@@ -195,7 +196,7 @@ def _fills(found: Harvest, scope: Scope) -> dict[str, Any]:
 def osm_layers(
     path: Path,
     proj: Projection,
-    clip: Clip,
+    clip: Box,
     index: TrackIndex,
     options: BasemapStyle,
     derived: dict[str, Any],

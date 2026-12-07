@@ -56,7 +56,7 @@ class Setting:
         tracking: Extra letter spacing, in em units.
         ink: The ink token or colour the marks are written in.
         lines: The rows of a wrapped flat block; empty writes `text` as one row.
-        wash: Whether the backing wash is lifted under the marks.
+        backing_wash: Whether the backing wash is lifted under the marks.
 
     Raises:
         ValueError: When both or neither of `anchor` and `path` is given, when a
@@ -73,7 +73,7 @@ class Setting:
     tracking: float = 0.0
     ink: str = "label"
     lines: tuple[str, ...] = ()
-    wash: bool = True
+    backing_wash: bool = True
 
     def __post_init__(self) -> None:
         """Refuse a setting that does not say plainly how it is set."""
@@ -101,7 +101,7 @@ class Mark:
         size: The type size the mark belongs to.
         pen: The per-instance wobble on the nib's angle, so no two words are
             written with the hand held at exactly the same tilt.
-        wash: Whether the backing wash is lifted under this mark. A name written
+        backing_wash: Whether the backing wash is lifted under this mark. A name written
             on its own water does not want one: the wash is there to make a name
             readable on ground it was not meant to be on, and a pale blob on a
             river reads as a hole in the water rather than as paint lifted off
@@ -113,4 +113,4 @@ class Mark:
     ink: str = "label"
     size: float = DEFAULT_LINE_PX
     pen: float = 0.0
-    wash: bool = True
+    backing_wash: bool = True

@@ -39,10 +39,10 @@ def _scene() -> tuple[np.ndarray, np.ndarray]:
         return [(x0, y), ((x0 + x1) / 2, y + 2.0), (x1, y)]
 
     marks = [
-        Mark(line(10.0), ink="label", size=12.0, wash=True),
-        Mark(line(20.0), ink="label", size=12.0, wash=False),
-        Mark(line(30.0), ink="#ffffff", size=12.0, wash=True),
-        Mark(line(31.0, 20.0, 50.0), ink="route", size=12.0, wash=True),
+        Mark(line(10.0), ink="label", size=12.0, backing_wash=True),
+        Mark(line(20.0), ink="label", size=12.0, backing_wash=False),
+        Mark(line(30.0), ink="#ffffff", size=12.0, backing_wash=True),
+        Mark(line(31.0, 20.0, 50.0), ink="route", size=12.0, backing_wash=True),
     ]
     drawn = nib_rgba(marks, surface, GROUPS)
     assert drawn is not None

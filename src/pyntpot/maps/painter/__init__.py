@@ -7,7 +7,7 @@ later one reads). `brushes` builds a plate's brushes, `water` fills the sea and
 the lakes, `cover` paints the land cover, and `wood` paints the wood's texture and
 dabs. `relief` lays the shaded relief, `fluid` runs the one shallow-water pass over every
 trimmed layer, `pen` lays the watercourses, coast and roads as ink and writes the route's
-own plate, `ribbon` trims the ground to the ribbon, and `paper` paints the card.
+own plate, `ribbon` trims the ground to the ribbon, and `paper` paints the paper plate.
 `plates` runs them all in order, writes the plates and the manifest, and is the one
 entry point, `paint_plates`.
 

@@ -29,7 +29,7 @@ class TestRoutes:
     @pytest.mark.parametrize("route", [CENTRELINE, OUTLINE], ids=[CENTRELINE, OUTLINE])
     def test_both_letterform_routes_draw_every_glyph_of_a_name(self, route: str) -> None:
         """Every glyph of a name has an advance and ink on each route, none a stray point."""
-        face = load(route=route)
+        face = load(trace=route)
         for ch in "Machynlleth 12%":
             glyph = face.glyph(ch)
             assert glyph.advance > 0

@@ -1,4 +1,4 @@
-"""Which settlements a card names: ranked, merged into places and spaced apart.
+"""Which settlements a map names: ranked, merged into places and spaced apart.
 
 Key names: `settlements`, the candidate places merged by stem; `pick_settlements`, the
 labels the map carries and `settlement_budget`, how many a card this wide holds.

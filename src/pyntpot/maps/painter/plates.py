@@ -1,12 +1,12 @@
 """The plates phase: every phase run in order, the plates written, and the manifest beside them.
 
 Key names: `paint_plates`, which builds the job and runs the phases (water, cover, wood,
-lakes, relief, fluid, pen), lays the ribbon over the ground, writes the card and the
+lakes, relief, fluid, pen), lays the ribbon over the ground, writes the paper plate and the
 wash and, when the style draws it, the route's pen plate, and writes the manifest.
 
-Two plates carry the picture. `paper` is the card itself, drawn as it is. `wash` carries
+Two plates carry the picture. `paper` is the sheet itself, drawn as it is. `wash` carries
 every pigment, white where it lays down nothing, and the page multiplies it over the
-card: the land cover and the relief are trimmed to the ribbon, the sea runs to the card
+paper: the land cover and the relief are trimmed to the ribbon, the sea runs to the card
 edge, and the ink is drawn over the whole map. The dark grid, a coarse grid of how dark
 the map is, goes into the manifest, so a label can be placed on light ground rather
 than across a wood.

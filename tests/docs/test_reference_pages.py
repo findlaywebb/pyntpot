@@ -185,7 +185,7 @@ class TestCacheLayout:
             for route in ("centreline", "outline")
             for suffix in ("webp", "json")
         ]
-        facts += ["key", "face", "route"]
+        facts += ["key", "face", "trace"]
         missing = [fact for fact in facts if f"`{fact}`" not in text]
         assert not missing, f"cache-layout.md lacks: {missing}"
 

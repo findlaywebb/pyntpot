@@ -16,7 +16,7 @@ from pyntpot.maps.lettering.label_sizing import KIND_TRACKING
 from pyntpot.maps.lettering.placement import place
 from pyntpot.maps.lettering.placement_along import IN_WATER_ROAD_COST
 from pyntpot.maps.lettering.placement_costs import Backdrop, _crossings, on_road
-from pyntpot.maps.lettering.placement_flat import LEADER_COST_PX, LEADER_RUNGS, ROAD_CROSS_COST
+from pyntpot.maps.lettering.placement_flat import LEADER_COST_PX, LEADER_RAILS, ROAD_CROSS_COST
 from pyntpot.maps.lettering.placement_lift import (
     MAX_TILT_DEG,
     TILT_EXEMPT_KINDS,
@@ -89,7 +89,7 @@ def test_a_road_crossing_costs_and_a_longer_leader_is_the_cheaper_answer():
     # against the leader so the two are directly comparable. That ordering is the
     # rule: a crossing has to cost more than the placer could ever spend on
     # leader, or the cheap answer stays the one on the tarmac.
-    assert max(LEADER_RUNGS) * LEADER_COST_PX < ROAD_CROSS_COST
+    assert max(LEADER_RAILS) * LEADER_COST_PX < ROAD_CROSS_COST
 
     card = map_card()
     route = [(0.0, 290.0), (400.0, 290.0)]

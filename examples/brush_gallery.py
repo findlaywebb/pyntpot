@@ -185,7 +185,7 @@ def main(out_dir: Path, figure: str = "riv-str-lan", size: int = DESIGN_W) -> Pa
             ID_PX * unit,
             anchor=(x + w / 2, y + cell_h + 19 * unit),
             align="middle",
-            wash=False,
+            backing_wash=False,
         )
         for row, cells in zip(boxes, cell_ids(figure), strict=True)
         for (x, y, w, cell_h), cell in zip(row, cells, strict=True)

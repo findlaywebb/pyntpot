@@ -200,7 +200,7 @@ def _items(marks: Sequence[Mark], groups: NibGroups, scale: float) -> dict[str, 
         key = str(mark.ink)
         if key not in inks:
             key = key if _HEX.fullmatch(key) else "label"
-        found.setdefault(key, []).append((pen, pts, prof, bool(mark.wash)))
+        found.setdefault(key, []).append((pen, pts, prof, bool(mark.backing_wash)))
     return found
 
 

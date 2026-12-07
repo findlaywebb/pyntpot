@@ -203,7 +203,9 @@ def test_the_markers_and_the_home_say_why_in_track_words():
     # Its ends 2.8 px apart, under LOOP_CLOSE_PX.
     loop = route_markers([(10.0, 10.0), (200.0, 10.0), (12.0, 12.0)])
     home, _boxes = home_labels(
-        label_basemap(places=({"sym": "house", "x": 400.0, "y": 300.0, "n": "Lynton"},)),
+        label_basemap(
+            points_of_interest=({"sym": "house", "x": 400.0, "y": 300.0, "n": "Lynton"},)
+        ),
         wide_card(),
         tiny_style(),
         lambda name, size: (len(name) * size * 0.5, size),

@@ -30,7 +30,7 @@ class TestSetting:
         assert (setting.slant, setting.tracking) == (0.0, 0.0)
         assert setting.ink == "label"
         assert setting.lines == ()
-        assert setting.wash is True
+        assert setting.backing_wash is True
 
     def test_equal_settings_are_equal_and_hash_alike(self) -> None:
         """Two settings built from the same values are one key."""
@@ -79,7 +79,7 @@ class TestMark:
         assert mark.ink == "label"
         assert mark.size == 20.0
         assert mark.pen == 0.0
-        assert mark.wash is True
+        assert mark.backing_wash is True
 
     def test_the_default_line_size_is_twenty_pixels(self) -> None:
         """The default type size is the pinned 20 display pixels."""

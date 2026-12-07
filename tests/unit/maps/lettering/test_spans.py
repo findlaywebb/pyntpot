@@ -1,4 +1,4 @@
-"""Placing spans: sides, rungs, ticks and the drawn marks."""
+"""Placing spans: sides, rails, ticks and the drawn marks."""
 
 import logging
 import math
@@ -11,7 +11,7 @@ from pyntpot.maps.lettering.span_clear import SPAN_CLEAR_CAPS, clear_of_route
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS
 from pyntpot.maps.lettering.spans import (
     SPAN_MAX,
-    SPAN_RUNG_CAPS,
+    SPAN_RAIL_CAPS,
     SpanSurroundings,
     place_spans,
     resolve_spans,
@@ -215,7 +215,7 @@ def test_a_span_mark_sits_at_the_hand_drawn_offset():
     cap height, which is 0.8 to 1.0 cap heights, and the offset is 1.2.
     """
     assert SPAN_OFFSET_CAPS == 1.2
-    assert 1.9 < SPAN_RUNG_CAPS < 2.4
+    assert 1.9 < SPAN_RAIL_CAPS < 2.4
     # And the clearance is not scaled off it: a mark drawn nearer the road
     # still keeps half a cap height from every strand of it.
     assert SPAN_CLEAR_CAPS == 0.5

@@ -186,13 +186,13 @@ def paint(nibs: Mapping[str, NibStyle] | None = None) -> np.ndarray:
     for ch in "".join(ROWS):
         x0, y0, x1, y1 = cell_box(ch)
         setting = Setting(
-            ch, GLYPH_PX, anchor=(CELL_W / 2, 0.75 * CELL_H), align="middle", wash=False
+            ch, GLYPH_PX, anchor=(CELL_W / 2, 0.75 * CELL_H), align="middle", backing_wash=False
         )
         nib = groups(named.get(ch, default))
         ink[y0:y1, x0:x1] = _ink(hand, setting, glyph_seed(ch), nib, (CELL_W, CELL_H))
     for i, line in enumerate(LINES):
         x0, y0, x1, y1 = line_box(i)
-        setting = Setting(line, SMALL_PX, anchor=(0.0, float(LINE_BASELINE)), wash=False)
+        setting = Setting(line, SMALL_PX, anchor=(0.0, float(LINE_BASELINE)), backing_wash=False)
         nib = groups(_line_nib(line, named, default))
         ink[y0:y1, x0:x1] = _ink(hand, setting, line_seed(i), nib, (x1 - x0, y1 - y0))
     alpha = ink[..., 3:]

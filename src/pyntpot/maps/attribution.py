@@ -2,16 +2,16 @@
 
 Key names: `attribution_text`, which joins the short line of each `Credit` into the
 one line drawn on the map; `draw_attribution`, which writes that line in the
-style's hand at the bottom right of a card; `attribution_size`, the type size for a
+style's hand at the bottom right of a map; `attribution_size`, the type size for a
 card width; `ATTRIBUTION_SIZE_PX`, `ATTRIBUTION_REFERENCE_PX`, `ATTRIBUTION_MIN_SIZE_PX`
 and `ATTRIBUTION_MARGIN_PX`, the pinned sizes, all in display pixels.
 
-The credit is a licence obligation, so it is sized to be read where the card is
+The credit is a licence obligation, so it is sized to be read where the map is
 published: the type is `ATTRIBUTION_SIZE_PX` on a card `ATTRIBUTION_REFERENCE_PX`
 wide, grows with the card's display width and is never under
 `ATTRIBUTION_MIN_SIZE_PX`; the caller gives the render scale (render pixels per
 display pixel) so the size and the margin survive the downsizing of a supersampled
-card. The line is stroked through the same hand, nib and ink engine as the map's
+map. The line is stroked through the same hand, nib and ink engine as the map's
 names, on a plate the size of the text block, stroked at no less than two render pixels
 per display pixel (`plate_scale`), shrunk with Lanczos in memory (no file is written or
 read back, so a lossy style letters it as losslessly as any other), and pasted with its
@@ -44,7 +44,7 @@ from pyntpot.maps.style import Style
 log = logging.getLogger(__name__)
 
 #: The type size of the attribution line on a card `ATTRIBUTION_REFERENCE_PX` wide, in
-#: display pixels. 13 puts the x-height near 6 px on the 720 px published card, which
+#: display pixels. 13 puts the x-height near 6 px on the 720 px published map, which
 #: reads at 100 percent; the 11 px it replaces landed near 5 after the supersample
 #: was shrunk away.
 ATTRIBUTION_SIZE_PX = 13.0
@@ -109,10 +109,10 @@ def _lines(hand: Hand, text: str, size: float, limit: float) -> list[str]:
 
 
 def draw_attribution(image: Image.Image, text: str, style: Style, scale: float = 1.0) -> None:
-    """Write the attribution at the bottom right of a card, in place.
+    """Write the attribution at the bottom right of a map, in place.
 
     Args:
-        image: The card; its pixels under the text block change, no others.
+        image: The map; its pixels under the text block change, no others.
         text: The line to write; nothing is drawn for an empty line.
         style: The style whose hand, nib and ink write it.
         scale: Render pixels per display pixel of the card; the type size and margin are

@@ -149,7 +149,7 @@ class Verdict:
 
 
 def judge(span: Span, route_px: list[Point], cap_px: float) -> Verdict:
-    """Which case a stretch is, by the marks the shipped code draws for rung 0."""
+    """Which case a stretch is, by the marks the shipped code draws for rail 0."""
     outside, marks = _convex_side(span, route_px, cap_px)
     if outside == 0:
         return Verdict("no-outside", 0, 0)

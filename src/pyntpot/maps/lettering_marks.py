@@ -1,6 +1,6 @@
 """Placed labels and spans as marks: the settings the hand writes and the furniture beside them.
 
-Key names: `marks`, which turns the placed labels and spans of a card into the
+Key names: `marks`, which turns the placed labels and spans of a map into the
 marks the nib plate strokes; `label_marks` and `span_marks`, one label's and one
 span's; `open_hand`, which opens the style's hand; `box_size`, the hand's width
 and height with the room the placer reserves around a name.
@@ -73,13 +73,13 @@ SPAN_INTENT_INK = {
     "celebration": "#9a7212",
 }
 
-#: The user's own place, as a small house in display pixels with y down, drawn in
-#: the map's own ink on the nib plate, so the card and the page get the same
+#: The user's point of interest, as a small house in display pixels with y down, drawn in
+#: the map's own ink on the nib plate, so the map and the page get the same
 #: pixels and reserve the same room for it.
 HOME_GLYPH = [(-7.0, 1.5), (0.0, -6.5), (7.0, 1.5), (7.0, 8.0), (-7.0, 8.0), (-7.0, 1.5)]
 
 
-def open_hand(style: Style, route: str | None = None) -> Hand | None:
+def open_hand(style: Style, trace: str | None = None) -> Hand | None:
     """The style's hand, or None when this machine cannot open its face.
 
     A machine without the vendored file letters nothing rather than failing
@@ -87,10 +87,10 @@ def open_hand(style: Style, route: str | None = None) -> Hand | None:
 
     Args:
         style: The style whose face and hand are opened.
-        route: The trace, `centreline` or `outline`; the style's when not given.
+        trace: The trace, `centreline` or `outline`; the style's when not given.
     """
     try:
-        return Hand(style.face, style.hand, route)
+        return Hand(style.face, style.hand, trace)
     except OSError as exc:
         log.info("no face to letter with: %s", exc)
         return None
@@ -207,7 +207,9 @@ def _setting(lb: Label, base: list[Point] | None, track: float) -> Setting:
     wash = not lb.in_water
     if base is not None:
         walk = tuple(offset_line(base, lift_baseline(lb, lb.lift)))
-        return Setting(lb.name, lb.size, path=walk, slant=slant, tracking=track, ink=ink, wash=wash)
+        return Setting(
+            lb.name, lb.size, path=walk, slant=slant, tracking=track, ink=ink, backing_wash=wash
+        )
     return Setting(
         lb.name,
         lb.size,
@@ -217,7 +219,7 @@ def _setting(lb: Label, base: list[Point] | None, track: float) -> Setting:
         tracking=track,
         ink=ink,
         lines=tuple(lb.text_lines),
-        wash=wash,
+        backing_wash=wash,
     )
 
 
@@ -228,7 +230,7 @@ def _furniture(
 
     A span never takes a leader. Its name sits in clear paper beside its own
     bracket, and a connector between two marks a reader can already see belong
-    together is one more line on a card that has enough.
+    together is one more line on a map that has enough.
 
     The leader is drawn first, so the pin's ring opens where the wandered
     leader reaches it: the gap faces the leader and is as wide as `pin_gap_px`

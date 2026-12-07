@@ -41,7 +41,7 @@ def test_writing_a_name_with_a_fresh_hand(benchmark: BenchmarkFixture, route: st
     """Times opening a hand and writing a name, tracing every glyph it needs from the face."""
 
     def run() -> list[Mark]:
-        fresh = Hand(FaceStyle(), HandStyle(), route)
+        fresh = Hand(FaceStyle(), HandStyle(), trace=route)
         return fresh.write(Setting("Lynmouth and Lynton", 14.0, path=LINE), fresh.generator(1))
 
     benchmark(run)

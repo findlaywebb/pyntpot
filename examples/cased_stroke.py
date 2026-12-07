@@ -190,7 +190,13 @@ def _later(boxes: list[list[Box]]) -> list[Setting]:
     """The names of the rows after the first, each in the gap above its cell."""
     flat = [box for row in boxes for box in row]
     return [
-        Setting(name, LABELS.px, anchor=(x + w / 2, y - LABELS.col_dy), align="middle", wash=False)
+        Setting(
+            name,
+            LABELS.px,
+            anchor=(x + w / 2, y - LABELS.col_dy),
+            align="middle",
+            backing_wash=False,
+        )
         for name, (x, y, w, _) in zip(CELLS[ACROSS:], flat[ACROSS:], strict=True)
     ]
 

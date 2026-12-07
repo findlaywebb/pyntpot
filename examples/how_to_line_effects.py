@@ -165,7 +165,7 @@ def _presets(
             LABELS.px,
             anchor=(x + w / 2, y - LABELS.col_dy),
             align="middle",
-            wash=False,
+            backing_wash=False,
         )
         for name, (x, y, w, _) in zip(CELLS[ACROSS:], flat[ACROSS:], strict=True)
     ]

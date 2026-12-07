@@ -243,7 +243,7 @@ class TestLetterOver:
     def test_a_name_darkens_pixels_and_leaves_the_input_alone(self, helper):
         """A lettered name changes some pixels of a copy, never the array passed in."""
         img = np.ones((60, 160, 3), np.float32)
-        setting = Setting("Ambleside", 24.0, anchor=(80, 40), align="middle", wash=False)
+        setting = Setting("Ambleside", 24.0, anchor=(80, 40), align="middle", backing_wash=False)
         out = helper["letter_over"](
             img, [setting], NibStyle(label_ink=Colour("#241c14")), gran_px=12.0, seed=7
         )
@@ -277,7 +277,9 @@ class TestLabelGrid:
             px=20.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=12.0, seed=7
         )
         img = np.ones((spec.height + 40, 400, 3), np.float32)
-        foot = Setting("end", 20.0, anchor=(200, spec.height + 25), align="middle", wash=False)
+        foot = Setting(
+            "end", 20.0, anchor=(200, spec.height + 25), align="middle", backing_wash=False
+        )
         out = helper["label_grid"](img, spec.boxes(), ["a", "b"], ["x"], style, extra=[foot])
         assert (out[spec.height :] != 1).any()
 

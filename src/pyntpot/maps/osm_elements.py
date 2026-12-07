@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from pyntpot.ink.chains import join_chains
-from pyntpot.ink.polyline import Point, clip_line, length, simplify, smooth
+from pyntpot.ink.polyline import Box, Point, clip_line, length, simplify, smooth
 from pyntpot.maps.candidates.landmark_classes import OFFERED_CLASSES, classify
 from pyntpot.maps.providers.overpass import MAJOR_ROADS
 from pyntpot.maps.rings import Rings, clip_ring
@@ -89,14 +89,12 @@ PARK_EPS_FACTOR = 1.6
 #: The Overpass element type of a multipolygon.
 RELATION = "relation"
 
-Clip = tuple[float, float, float, float]
-
 
 class Scope(NamedTuple):
     """What every element is read against."""
 
     proj: Projection
-    clip: Clip
+    clip: Box
     index: TrackIndex
     options: BasemapStyle
     derived: dict[str, Any]
@@ -169,7 +167,7 @@ def _soften(line: list[Point], eps: float, options: BasemapStyle) -> list[Point]
     return out
 
 
-def _inside(x: float, y: float, clip: Clip) -> bool:
+def _inside(x: float, y: float, clip: Box) -> bool:
     """Whether a point lies in the clip box."""
     xmin, ymin, xmax, ymax = clip
     return xmin <= x <= xmax and ymin <= y <= ymax

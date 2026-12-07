@@ -51,18 +51,18 @@ class Hand:
     Args:
         face: Which face to open and how a glyph becomes a pen path.
         hand: The style whose `label_seed` every generator is mixed with.
-        route: The trace, `centreline` or `outline`; the face style's when not given.
+        trace: The trace, `centreline` or `outline`; the face style's when not given.
 
     Attributes:
-        route: `centreline` or `outline`, the way a glyph becomes a pen path.
-        font: The opened face, traced by `route`.
+        trace: `centreline` or `outline`, the way a glyph becomes a pen path.
+        font: The opened face, traced by `trace`.
         seed: The style's `label_seed`, mixed into every generator.
     """
 
-    def __init__(self, face: FaceStyle, hand: HandStyle, route: str | None = None) -> None:
+    def __init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None:
         """Open the face the style names."""
-        self.route = route or face.label_route
-        self.font = load_font(face.label_face or None, self.route)
+        self.trace = trace or face.label_route
+        self.font = load_font(face.label_face or None, self.trace)
         self.seed = int(hand.label_seed)
 
     def measure(self, text: str, size: float, tracking: float = 0.0) -> tuple[float, float]:
@@ -129,7 +129,7 @@ class Hand:
                 ink=setting.ink,
                 size=setting.size,
                 pen=pen,
-                wash=setting.wash,
+                backing_wash=setting.backing_wash,
             )
             for pts in strokes
         ]

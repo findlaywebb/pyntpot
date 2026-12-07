@@ -26,12 +26,10 @@ from pyntpot.maps.svg_path import path_d, rings_path
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from pyntpot.ink.polyline import Point
+    from pyntpot.ink.polyline import Box, Point
     from pyntpot.maps.projection import Projection
     from pyntpot.maps.style_groups import BasemapStyle
     from pyntpot.maps.track_index import TrackIndex
-
-Clip = tuple[float, float, float, float]
 
 #: Fewest hillshade levels asked for when the layer is not generalised, and most.
 MIN_LEVELS = 3
@@ -52,7 +50,7 @@ WAVE_LENGTH_FACTOR = 0.8
 def _sea_path(
     water: list[list[Point]],
     islands: list[list[Point]],
-    clip: Clip,
+    clip: Box,
     options: BasemapStyle,
     derived: dict[str, Any],
 ) -> dict[str, str]:
@@ -135,7 +133,7 @@ def _shading(
 
 def _hachure_strokes(
     field: Field,
-    clip: Clip,
+    clip: Box,
     options: BasemapStyle,
     derived: dict[str, Any],
     index: TrackIndex | None,
@@ -158,7 +156,7 @@ def _hachure_strokes(
 def relief_layers(
     path: Path,
     proj: Projection,
-    clip: Clip,
+    clip: Box,
     options: BasemapStyle,
     derived: dict[str, Any],
     index: TrackIndex | None = None,

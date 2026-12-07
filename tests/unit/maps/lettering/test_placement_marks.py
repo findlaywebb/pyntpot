@@ -16,7 +16,7 @@ def test_a_span_name_is_charged_for_every_corner_of_its_block():
     # The gap a leaderless name pays for is the clear space between its anchor
     # and the near edge of its block, which says nothing at all about where the
     # rest of the block went. Off the end of a short bracket a long single line
-    # clears the anchor by one rung and then runs on for its own width: near by
+    # clears the anchor by one rail and then runs on for its own width: near by
     # that measure, and belonging to nothing by eye. A span is measured over its
     # whole block against its whole bracket instead.
     bracket = [(100.0 + i * 8.0, 100.0) for i in range(11)]
@@ -32,7 +32,7 @@ def test_a_span_name_is_charged_for_every_corner_of_its_block():
     beside = (108.0, 62.0, 194.0, 93.0)  # a two-line block over the middle
     off_end = (188.0, 72.0, 349.0, 88.0)  # one line, off the far end
     assert mark_gap(off_end, span, 7.0) > mark_gap(beside, span, 7.0)
-    # And the rung the old measure would have reported is the same for both,
+    # And the rail the old measure would have reported is the same for both,
     # which is exactly why it could not tell them apart.
     assert mark_gap(off_end, Label(name="x"), 7.0) == 7.0
 

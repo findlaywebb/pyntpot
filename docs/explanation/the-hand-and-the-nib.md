@@ -99,7 +99,7 @@ wash the name sits in the ground rather than on it.
 
 ![The word Keswick written in dark ink over an irregular patch of deep sap green, with a faint pencil line under the name. The ink is legible but low in contrast against the green.](../images/explanation/nib-ground.webp)
 
-*Painted by `examples/nib_stages.py` (seed 7, `figure="ground"`; `Setting(wash=False)`). The ground is one wash of sap green from `PAINTERS_PIGMENTS`, laid on an irregular patch.*
+*Painted by `examples/nib_stages.py` (seed 7, `figure="ground"`; `Setting(backing_wash=False)`). The ground is one wash of sap green from `PAINTERS_PIGMENTS`, laid on an irregular patch.*
 
 A setting can ask for a backing wash: a soft, paper-coloured lift with a granulated body,
 strongest at the letters and fading out from them, with no flat body and no rim, under the

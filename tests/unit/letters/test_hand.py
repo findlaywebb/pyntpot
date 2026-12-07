@@ -92,9 +92,24 @@ class TestWrite:
 
     def test_the_marks_carry_the_settings_ink_size_and_wash(self, hand: Hand) -> None:
         """Each glyph mark takes its ink, size and wash from the setting."""
-        setting = Setting("Derwent", 11.0, path=LINE, ink="water", wash=False)
+        setting = Setting("Derwent", 11.0, path=LINE, ink="water", backing_wash=False)
         marks = hand.write(setting, hand.generator(5))
-        assert {(m.ink, m.size, m.wash) for m in marks} == {("water", 11.0, False)}
+        assert {(m.ink, m.size, m.backing_wash) for m in marks} == {("water", 11.0, False)}
+
+
+class TestTrace:
+    """A hand writes in the face style's trace unless it is opened with one of its own."""
+
+    def test_a_hand_takes_the_face_styles_trace(self, hand: Hand) -> None:
+        """A hand opened with no trace has the face style's, and its face is traced by it."""
+        assert hand.trace == FaceStyle().label_route == "centreline"
+        assert hand.font.trace == "centreline"
+
+    def test_a_named_trace_replaces_the_face_styles(self) -> None:
+        """A hand opened with `trace="outline"` has that trace, and so does its face."""
+        opened = Hand(FaceStyle(), HandStyle(), trace="outline")
+        assert opened.trace == "outline"
+        assert opened.font.trace == "outline"
 
 
 class TestMeasureAndStroke:

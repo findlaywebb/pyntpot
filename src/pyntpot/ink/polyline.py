@@ -7,8 +7,8 @@ list of them; `Box`, an axis-aligned box as `(x0, y0, x1, y1)`. The functions me
 about it (`normal_at`, `normals`, `tangent_at`, `side`, `segments_cross`,
 `meet`, `seg_gap`, `foot_on`).
 
-It knows no units: a line is in whatever space its caller works in, metres or
-pixels, and every tolerance is in that same space. It paints nothing, reads no
+It knows no units: a line is in whatever space its caller works in, world units
+or pixels, and every tolerance is in that same space. It paints nothing, reads no
 style and holds no state; `deform_line` draws only from the generator it is
 handed.
 
@@ -187,8 +187,8 @@ def length(line: list[Point]) -> float:
 def cumulative_length(line: Sequence[Point], scale: float = 1.0) -> list[float]:
     """The length covered at each point of a polyline, from zero at its first.
 
-    Each step is divided by `scale` (floored at 1e-9), so a track drawn in display
-    pixels with `scale` pixels per metre gives metres; at the default of 1.0 it
+    Each step is divided by `scale` (floored at 1e-9), so a line drawn in display
+    pixels with `scale` pixels per world unit gives world units; at the default of 1.0 it
     is the length in the line's own units, since dividing by one is exact.
     """
     out: list[float] = [0.0]

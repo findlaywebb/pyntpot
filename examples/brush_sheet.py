@@ -156,7 +156,9 @@ def _grid(out_dir: Path) -> Path:
     out = composite([(density, rgb(ink)) for ink, density in by_ink.items()], paper, PaperStyle())
 
     kinds = [
-        Setting(KINDS[c], LABEL_PX - 3, anchor=(x + w / 2, h - 12), align="middle", wash=False)
+        Setting(
+            KINDS[c], LABEL_PX - 3, anchor=(x + w / 2, h - 12), align="middle", backing_wash=False
+        )
         for c, (x, _, w, _) in enumerate(boxes[0])
     ]
     columns = [str(c + 1) for c in range(COLUMNS)]

@@ -2,9 +2,9 @@
 
 Key names: `ribbon_alpha`, the trimmed extent of the painted ground and its pooled rim;
 and `paint_ribbon`, which turns the stack's trimmed layers into the ground the page
-multiplies over the card, and returns it with the rim's density.
+multiplies over the paper plate, and returns it with the rim's density.
 
-The stack is laid over white, because the page multiplies the wash plate over the card;
+The stack is laid over white, because the page multiplies the wash plate over the paper plate;
 the ribbon then fades the ground out towards the tear. Where the style asks for a hard
 coast, the surveyed shore stops the ribbon and the sea, which is painted separately and
 never trimmed, takes over there.

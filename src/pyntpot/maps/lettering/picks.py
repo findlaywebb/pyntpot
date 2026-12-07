@@ -1,8 +1,8 @@
-"""What the map names: the landmarks, the user's own places, the ground and the route's markers.
+"""What the map names: the landmarks, the user's points of interest, the ground and the route's markers.
 
 Key names: `journal_picks` and `journal_heuristic`, the landmarks to letter; `ground_labels`,
-the settlements and rivers a card is entitled to; `home_places` and `home_labels`, the
-user's own places; `route_markers`, where the track set off and finished.
+the settlements and rivers a map is entitled to; `home_places` and `home_labels`, the
+user's points of interest; `route_markers`, where the track set off and finished.
 
 The settlement, river and road picks live in `picks_settlements`, `picks_rivers` and
 `picks_roads`, and the named lines they read in `picks_lines`. It does not place or draw a
@@ -98,14 +98,14 @@ def journal_heuristic(basemap: Basemap, cap: int) -> list[dict[str, Any]]:
 
 
 def home_places(basemap: Basemap, card: Card) -> list[Label]:
-    """The user's own places marked `kind: settlement`, as settlement labels.
+    """The user's points of interest marked `kind: settlement`, as settlement labels.
 
     Such an entry is lettered like any other settlement, which is what
     "Swell, a village" wants and what a house marker would say wrongly. Every
     other entry, and one whose position falls outside the card, is left out.
     """
     out: list[Label] = []
-    for place in basemap.places:
+    for place in basemap.points_of_interest:
         if place.get("kind") != "settlement":
             continue
         x, y = card.xy(place["x"], place["y"])
@@ -138,7 +138,7 @@ def ground_labels(
     named lines. Choosing them is a rule, not a judgement, so it runs by
     default and the annotations only ever add to it.
 
-    Three tiers own the answer, in this order: the rule, the user's own places
+    Three tiers own the answer, in this order: the rule, the user's points of interest
     for a standing exception, and the annotations' places for this track.
 
     Args:
@@ -154,7 +154,9 @@ def ground_labels(
         order they claim their boxes.
     """
     mine = home_places(basemap, card)
-    always = [p.get("n", "") for p in basemap.places if p.get("always")] + [lb.name for lb in mine]
+    always = [p.get("n", "") for p in basemap.points_of_interest if p.get("always")] + [
+        lb.name for lb in mine
+    ]
     wanted = list(picks.places) if picks else []
     # The user writes "Swell" and OSM has Upper and Lower; the entry
     # carries its own position and it is authoritative, so a group within about
@@ -220,7 +222,7 @@ def route_markers(route_px: list[Point], size: float = DEFAULT_LINE_PX * 0.65) -
 MIN_ROUTE_POINTS = 2
 #: How near its start the route ends, in display pixels, for the two marks to be one.
 LOOP_CLOSE_PX = 30.0
-#: How far below its house a user's own place has its name written.
+#: How far below its house a user's point of interest has its name written.
 HOME_NAME_DROP = 25.0
 
 
@@ -229,13 +231,13 @@ def home_labels(
 ) -> tuple[list[Label], list[Box]]:
     """The user's houses, already placed, and the room they need.
 
-    A house (a place with `sym: house`) is not placed by the placer: it is
+    A house (a point of interest with `sym: house`) is not placed by the placer: it is
     where it is, and its name goes under it. So it comes back placed, with the
     box it occupies, and the box goes into the placer's `taken` list so nothing
     else is written across it.
 
     Args:
-        basemap: The basemap, for its places.
+        basemap: The basemap, for its points of interest.
         card: The card, for the projection and its size.
         style: The style, for the type size and whether to draw at all.
         measure_fn: How wide a name is.
@@ -248,7 +250,7 @@ def home_labels(
     size = style.nib.label_size_px * 0.85
     out: list[Label] = []
     boxes: list[Box] = []
-    for place in basemap.places:
+    for place in basemap.points_of_interest:
         if place.get("sym") != "house":
             continue
         x, y = card.xy(place["x"], place["y"])

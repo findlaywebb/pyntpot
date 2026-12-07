@@ -5,7 +5,7 @@ Key names: `mark_gap`, how far a name sits from the mark beside the route;
 
 It does not choose a position or move a mark.
 
-Invariants: a name that is not a span's is charged its rung's distance by `mark_gap`
+Invariants: a name that is not a span's is charged its rail's distance by `mark_gap`
 and nothing by `mark_through`.
 """
 
@@ -52,17 +52,17 @@ SPAN_MARK_THROUGH_COST = 110.0
 #: says which stretch of road the name is about, and a name in the gap between
 #: the bracket and the road it belongs to has the mark reading as a rule drawn
 #: under it rather than as a bracket beside the route. The anchors are outboard
-#: already; without this the rungs walk the block straight back over them.
+#: already; without this the rails walk the block straight back over them.
 SPAN_INBOARD_COST = 150.0
 
 
 def mark_gap(box: Box, lb: Label, fallback: float) -> float:
     """How far a block sits from the mark it names, for the leaderless cost.
 
-    A rung is the clear space between the anchor and the near edge of the
+    A rail is the clear space between the anchor and the near edge of the
     block, which is the right measure for a name beside a point and the wrong
     one beside a line. Off the end of a short bracket a wide block clears the
-    anchor by one rung and then runs on for its own width, and nothing in the
+    anchor by one rail and then runs on for its own width, and nothing in the
     cost notices, so a name can read as belonging to nothing.
 
     A span is measured over the whole block instead: its middle and its four

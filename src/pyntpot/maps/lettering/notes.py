@@ -58,7 +58,7 @@ def note_labels(annotations: Annotations | None, basemap: Basemap, size: float) 
 def seat_notes(
     notes: list[Label], ground: Backdrop, taken: list[Box], measure_fn: Measure
 ) -> tuple[list[Label], list[Box]]:
-    """Seat each note on the cheapest rung, one at a time, against what is already taken.
+    """Seat each note on the cheapest rail, one at a time, against what is already taken.
 
     Args:
         notes: The labels `note_labels` made.

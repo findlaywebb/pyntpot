@@ -167,5 +167,5 @@ def test_a_name_on_the_water_asks_for_no_backing_wash():
     hand = open_hand()
     wet = lettering_marks.label_marks(hand, river_label(40.0), NibStyle())
     dry = lettering_marks.label_marks(hand, river_label(11.0), NibStyle())
-    assert wet and not any(m.wash for m in wet)
-    assert dry and all(m.wash for m in dry)
+    assert wet and not any(m.backing_wash for m in wet)
+    assert dry and all(m.backing_wash for m in dry)

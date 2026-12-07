@@ -175,7 +175,7 @@ class TestMarks:
     def test_a_mark_without_a_wash_writes_a_different_plate(self, tmp_path: Path) -> None:
         """Turning a mark's backing wash off changes what is written under it."""
         washed = _plate([Mark(STROKE)], tmp_path / "a.webp")
-        assert _plate([Mark(STROKE, wash=False)], tmp_path / "b.webp") != washed
+        assert _plate([Mark(STROKE, backing_wash=False)], tmp_path / "b.webp") != washed
 
     def test_a_washed_mark_beside_an_unwashed_one_keeps_its_own_wash(self, tmp_path: Path) -> None:
         """In one ink, the washed mark's wash is laid as when every mark is washed.
@@ -193,9 +193,9 @@ class TestMarks:
             assert written is not None
             return np.asarray(Image.open(written).convert("RGBA"), np.int16)[..., 3]
 
-        mixed = alpha([Mark(top), Mark(low, wash=False)], "mixed.webp")
+        mixed = alpha([Mark(top), Mark(low, backing_wash=False)], "mixed.webp")
         washed = alpha([Mark(top), Mark(low)], "washed.webp")
-        bare = alpha([Mark(top, wash=False), Mark(low, wash=False)], "bare.webp")
+        bare = alpha([Mark(top, backing_wash=False), Mark(low, backing_wash=False)], "bare.webp")
         assert not np.array_equal(washed[:40], bare[:40]), "the wash shows under the top mark"
         assert int(np.abs(mixed[:40] - washed[:40]).max()) <= 1
         assert int(np.abs(mixed[90:] - bare[90:]).max()) <= 1
@@ -218,7 +218,7 @@ class TestCounters:
         """A 20 px "o" at scale 2 leaves the middle of its bowl near bare for 400 label seeds."""
         rx, ry = 2.64, 3.72
         surface = _surface(64, 64, 2.0)
-        mark = Mark(_bowl(16.0, 16.0, rx, ry), size=20.0, pen=-0.09, wash=False)
+        mark = Mark(_bowl(16.0, 16.0, rx, ry), size=20.0, pen=-0.09, backing_wash=False)
         yy, xx = np.mgrid[0:64, 0:64] + 0.5
         core = ((xx - 32.0) / (2.0 * rx)) ** 2 + ((yy - 32.0) / (2.0 * ry)) ** 2 < 0.25
         worst = 0.0

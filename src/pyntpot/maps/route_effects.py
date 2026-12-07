@@ -1,13 +1,13 @@
-"""The route's effects at compose: its stack laid round the route on the card.
+"""The route's effects at compose: its stack laid round the route on the map.
 
-Key function: `lay`, which takes the card as 8-bit RGB, the route's mask and the paper plate, lays
-the route's `EffectStack` (via `effect_pass.lay_stack`) and returns the card as 8-bit RGB. The
+Key function: `lay`, which takes the map as 8-bit RGB, the route's mask and the paper plate, lays
+the route's `EffectStack` (via `effect_pass.lay_stack`) and returns the map as 8-bit RGB. The
 mask is the pen plate's alpha density above a noise floor, or the solid line's reduced mask; it
 is soft, so a casing or reserve is measured from the line's sub-pixel edge, and it is one mask
 for the whole route, so a stretch that is retraced is one line and not two.
 
 Does not draw the route itself, read the pen plate from disk or touch the SVG page, which does not
-draw route effects. It draws no random number. An empty stack returns the card unchanged.
+draw route effects. It draws no random number. An empty stack returns the map unchanged.
 """
 
 import numpy as np
@@ -41,17 +41,17 @@ def lay(
     scale: float,
     paper: Image.Image,
 ) -> Image.Image:
-    """The card with `stack` laid round the route `mask` marks, as a new 8-bit RGB image.
+    """The map with `stack` laid round the route `mask` marks, as a new 8-bit RGB image.
 
     Args:
-        card: The card, RGB.
-        mask: The route's density, a float array of the card's shape.
+        card: The map so far, RGB.
+        mask: The route's density, a float array of the map's shape.
         stack: The route's effects, widths in display pixels.
-        scale: Card pixels per display pixel.
-        paper: The paper plate, at the card's size.
+        scale: The map's pixels per display pixel.
+        paper: The paper plate, at the map's size.
 
     Returns:
-        The card with the effects laid, rounded back to 8 bits.
+        The map with the effects laid, rounded back to 8 bits.
     """
     if not stack.effects:
         return card

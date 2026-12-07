@@ -148,7 +148,7 @@ def _nudged(value: object) -> object:
 
 #: Basemap fields outside the hash input, each with a changed value.
 OUTSIDE_THE_HASH: tuple[tuple[str, object], ...] = (
-    ("places", ({"n": "Watersmeet", "x": 1.0, "y": 2.0},)),
+    ("points_of_interest", ({"n": "Watersmeet", "x": 1.0, "y": 2.0},)),
     ("candidates", ({"name": "Countisbury", "class": "place"},)),
     ("sources", ("OpenStreetMap",)),
     ("credits", (Credit(text="OpenStreetMap contributors", url="https://osm.org", short="OSM"),)),

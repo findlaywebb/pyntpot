@@ -32,12 +32,12 @@ _ZERO_PX = 1e-6
 #: Below this a length is zero.
 _ZERO_LENGTH = 1e-9
 
-#: How far off the route a span's first rung sits, in cap heights.
+#: How far off the route a span's first rail sits, in cap heights.
 #:
-#: Too far out, at 2.6 cap heights for the first rung, reads as detached; too
+#: Too far out, at 2.6 cap heights for the first rail, reads as detached; too
 #: close, at 0.9, reads as drawn on the road. Hand-drawn marks measure about
-#: 0.8 to 1.0 cap heights off the route, and the offset is set at 1.2. The rung
-#: spacing, `SPAN_RUNG_CAPS` in `spans`, follows the same split: 2.4 at the
+#: 0.8 to 1.0 cap heights off the route, and the offset is set at 1.2. The rail
+#: spacing, `SPAN_RAIL_CAPS` in `spans`, follows the same split: 2.4 at the
 #: wide end against 1.9 at the near.
 SPAN_OFFSET_CAPS = 1.2
 

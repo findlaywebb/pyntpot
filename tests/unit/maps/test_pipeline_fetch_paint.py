@@ -174,6 +174,25 @@ class TestFetch:
         assert fetched.basemap.track_time is None
         assert track.time is None
 
+    def test_a_point_of_interest_is_marked_and_one_with_no_coordinates_is_dropped(
+        self, fetched: Fetched, track: Track, style: Style
+    ) -> None:
+        """`points_of_interest` reach the basemap by name; a point with no coordinates does not."""
+        points = (
+            {"name": "Watersmeet", "lat": 51.230678, "lng": -3.828447, "symbol": "house"},
+            {"name": "Countisbury"},
+        )
+        basemap = pipeline.fetch(
+            track,
+            fetched.cache,
+            FixtureFeatures(),
+            FixtureElevation(),
+            style,
+            points_of_interest=points,
+        )
+        assert [(p["n"], p["sym"]) for p in basemap.points_of_interest] == [("Watersmeet", "house")]
+        assert fetched.basemap.points_of_interest == ()
+
     def test_features_gone_after_the_fetch_raise(
         self, track: Track, style: Style, tmp_path: Path
     ) -> None:
