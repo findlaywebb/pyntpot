@@ -170,20 +170,24 @@ class TestEdgeClear:
         assert float(clear.min()) < 0.4
 
     def test_the_clearance_is_measured_in_base_radii(self):
-        """A strip's middle column is 31 px from its edges: 2.7 radii of 11.3 px, not 2.8."""
-        sheet = Sheet(w=120, h=200, gran_px=6.0, seed=2)
-        a = np.zeros((200, 120), np.float32)
-        a[:, 20:81] = 1.0
-        assert bloom_radius(0.1, 200 * 61) == 2.0**3.5
+        """A strip's middle column, one base radius from both edges, is the one seat at 1.0."""
+        sheet = Sheet(w=80, h=316, gran_px=6.0, seed=2)
+        blank = np.full((316, 80), 0.5, np.float32)
+        a = np.zeros((316, 80), np.float32)
+        a[:, 20:51] = 1.0
+        assert bloom_radius(0.17, 316 * 31) == 16.0
         # A lift of 1 empties the core, and no warp leaves it a disc about its centre.
-        base = Blooms(seed=5, count=1, radius_frac=0.1, lift=1.0, warp=0.0)
-        near = np.full((200, 120), 0.5, np.float32)
-        bloom(near, a, sheet, replace(base, edge_clear=2.7))
-        emptied = np.flatnonzero((near < 0.05).any(axis=0))
-        assert emptied.min() + emptied.max() == 100
-        far = np.full((200, 120), 0.5, np.float32)
-        bloom(far, a, sheet, replace(base, edge_clear=2.8))
-        assert np.array_equal(far, np.full((200, 120), 0.5, np.float32))
+        base = Blooms(seed=5, count=1, radius_frac=0.17, lift=1.0, warp=0.0)
+        anywhere, at_one, past_one = blank.copy(), blank.copy(), blank.copy()
+        bloom(anywhere, a, sheet, base)
+        bloom(at_one, a, sheet, replace(base, edge_clear=1.0))
+        bloom(past_one, a, sheet, replace(base, edge_clear=1.01))
+        # The disc's topmost emptied row is a chord about the centre's column, 35.
+        top = np.flatnonzero((at_one < 0.05).any(axis=1)).min()
+        chord = np.flatnonzero(at_one[top] < 0.05)
+        assert chord.min() + chord.max() == 70
+        assert not np.array_equal(anywhere, at_one)
+        assert np.array_equal(past_one, blank)
 
     def test_a_wash_with_no_room_for_the_clearance_carries_no_bloom(self):
         """Where no thick pixel is clear of the edge, the density is left as it was."""
