@@ -1,7 +1,7 @@
 """Properties of the line effect primitives: the identities and the three invariants of ADR 0070."""
 
 import numpy as np
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 from hypothesis.extra import numpy as hnp
 
@@ -50,6 +50,13 @@ def scenes(draw: st.DrawFn) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
     mask = draw(hnp.arrays(np.float32, (h, w), elements=UNIT32))
     paper = draw(st.none() | hnp.arrays(np.float32, (h, w, 3), elements=UNIT32))
     return rgb, mask, paper
+
+
+def _corner_dot_on_black() -> tuple[np.ndarray, np.ndarray, None]:
+    """A black wash 8 by 15 with one line pixel in its corner, in wash space."""
+    mask = np.zeros((8, 15), np.float32)
+    mask[0, 0] = 1.0
+    return np.zeros((8, 15, 3), np.float32), mask, None
 
 
 def _bits(a: np.ndarray) -> np.ndarray:
@@ -192,6 +199,11 @@ class TestPenCasing:
 
     @UNTIMED
     @given(scene=scenes(), effect=PEN_CASINGS, threshold=THRESHOLD)
+    @example(
+        scene=_corner_dot_on_black(),
+        effect=PenCasing(width_px=15.888768447698421, edge_px=1.0),
+        threshold=1.0,
+    )
     def test_the_reserve_is_paper_and_the_band_is_a_fraction_outside_it(
         self,
         scene: tuple[np.ndarray, np.ndarray, np.ndarray | None],
@@ -213,5 +225,12 @@ class TestPenCasing:
         assert not edges[core].any()
         assert edges.min() >= 0.0
         assert edges.max() <= 1.0
-        assert (reserve + edges <= 1.0 + 1e-6).all()
+        # No tolerance: `reserve` above is the one `pen_casing` knocks out, bit for bit (the
+        # offset `width_px + 0.5` summed once, then rounded to float32), and the band is
+        # `outer - reserve` with `reserve <= outer <= 1`. In float32 that subtraction is exact
+        # from half of `outer` up and off by at most 2**-25 below it, a quarter of the step
+        # above 1, so adding the reserve back never rounds past 1. The pinned example is a
+        # reserve whose offset passes 16, where a float32 step is 1.9e-6: rounding the width
+        # before adding the half put the edge a step out, and the sum past `1 + 1e-6`.
+        assert (reserve + edges <= 1.0).all()
         assert (out[reserve == 0] == np.clip(rgb, 0, 1)[reserve == 0]).all()

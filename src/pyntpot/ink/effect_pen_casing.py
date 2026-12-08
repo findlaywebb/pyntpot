@@ -31,8 +31,11 @@ def pen_casing(
     With `d` the signed distance from the line's edge, the contour of `mask` at `threshold`,
     the reserve's coverage `r` is 1 on the line and `clip(width_px + 0.5 - d, 0, 1)` outside
     it, and the edge lines' density is `clip(width_px + edge_px + 0.5 - d, 0, 1) - r` outside
-    the line and 0 on it. The width is measured from the line's edge. The output is
-    `r * paper + (1 - r) * rgb`, so it is the paper exactly wherever `r` is 1.
+    the line and 0 on it. The width is measured from the line's edge. Each offset
+    (`width_px + 0.5`, `width_px + edge_px + 0.5`) is summed first and rounded to float32
+    once, so a caller who forms the same sum reads the same reserve, bit for bit, at any
+    width. The output is `r * paper + (1 - r) * rgb`, so it is the paper exactly wherever
+    `r` is 1.
 
     Args:
         rgb: The colour beneath, float32 `(h, w, 3)`, 0 to 1.
@@ -44,7 +47,7 @@ def pen_casing(
 
     Returns:
         The colour with the reserve knocked out, and the edge lines' density as float32
-        `(h, w)`, from 0 to 1, with `r + density` at most 1.
+        `(h, w)`, from 0 to 1, with `r + density` at most 1 exactly, in float32.
 
     Raises:
         ValueError: When `threshold` is not above 0.
@@ -54,8 +57,8 @@ def pen_casing(
         return rgb, np.zeros(mask.shape, F32)
     d = contour_distance(mask, threshold=threshold, radius=effect.width_px + effect.edge_px + 1)
     core = mask >= threshold
-    reserve = np.where(core, F32(1.0), np.clip(F32(effect.width_px) + F32(0.5) - d, 0.0, 1.0))
-    outer = np.clip(F32(effect.width_px + effect.edge_px) + F32(0.5) - d, 0.0, 1.0)
+    reserve = np.where(core, F32(1.0), np.clip(F32(effect.width_px + 0.5) - d, 0.0, 1.0))
+    outer = np.clip(F32(effect.width_px + effect.edge_px + 0.5) - d, 0.0, 1.0)
     band = np.where(core, F32(0.0), outer - reserve).astype(F32)
     ground = F32(1.0) if paper is None else paper
     r = reserve.astype(F32)[..., None]

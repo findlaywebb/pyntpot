@@ -10,7 +10,11 @@ direction is the stroke's own, smoothed along it over the nib's width, so a
 gentle turn moves the width through the angles between, and a pixel staircase
 ripples about its straight line's width by less the wider the nib is. At thin
 0.85, a 12 render px window holds a staircase within 0.12 of its straight
-line's width, sample to sample and against the true width; the 5.46 px window
+line's width, sample to sample and against the true width, wherever the
+stroke runs a window or more either side of the sample. Within a window of an
+open stroke's end the average is cut there and reads the same steps over as
+little as half the length, so it holds within twice that, 0.24 (about 0.20 at
+the worst found, on a stroke lying along the nib). The 5.46 px window
 of a 52 px glyph under the default nib holds it within 0.3 (about 0.24 at the
 worst found), and within 0.12 on about nine staircases in ten; a 3.4 px window
 on about six in ten. A narrower window does not hold a staircase to one width:
