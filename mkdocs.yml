@@ -65,16 +65,23 @@ plugins:
         python:
           paths: [src]
           options:
+            # griffe's own dataclasses extension writes each dataclass's `__init__`; ours then
+            # renders a default that names something the reference has no entry for as its value.
+            extensions:
+              - dataclasses
+              - tests/support/reference_defaults.py
             docstring_style: google
             show_root_heading: true
             show_root_full_path: false
             show_root_toc_entry: true
             show_source: false
-            heading_level: 2
+            heading_level: 3
             members_order: source
             show_signature_annotations: true
             separate_signature: true
             signature_crossrefs: true
+            # A class's heading carries its constructor's signature, so a dataclass's defaults show.
+            merge_init_into_class: true
 
 validation:
   anchors: warn
@@ -104,12 +111,14 @@ nav:
       - how-to/work-offline-and-reuse-the-cache.md
       - how-to/credit-the-map-data.md
       - how-to/self-host-providers.md
+      - how-to/write-a-provider.md
       - how-to/paint-your-own-shapes.md
   - Reference:
       - reference/index.md
       - reference/cli.md
       - reference/style-fields.md
       - reference/cache-layout.md
+      - reference/time-and-memory.md
       - reference/manifest.md
       - reference/pigments.md
       - reference/pigment-gallery.md

@@ -5,6 +5,56 @@
       show_root_heading: false
       members: false
 
+## Paper and geometry
+
+::: pyntpot.ink.Sheet
+
+::: pyntpot.ink.Canvas
+
+::: pyntpot.ink.Point
+
+::: pyntpot.ink.Box
+
+## Marks and washes
+
+::: pyntpot.ink.Brush
+
+::: pyntpot.ink.stamp
+
+::: pyntpot.ink.wash
+
+::: pyntpot.ink.composite
+
+::: pyntpot.ink.WashOptions
+
+::: pyntpot.ink.Flow
+
+::: pyntpot.ink.Blooms
+
+::: pyntpot.ink.separated
+
+::: pyntpot.ink.fluid_modulate
+
+## Building a mark and reading it back
+
+::: pyntpot.ink.BrushStyle
+
+::: pyntpot.ink.brush_from_id
+
+::: pyntpot.ink.ink_density
+
+## Colour and pigment
+
+::: pyntpot.ink.Colour
+
+::: pyntpot.ink.Pigment
+
+::: pyntpot.ink.PigmentRegistry
+
+::: pyntpot.ink.PIGMENT_REGISTRY
+
+::: pyntpot.ink.pigment
+
 ::: pyntpot.ink.PIGMENTS
 
 ::: pyntpot.ink.TRANSPARENCY
@@ -13,76 +63,38 @@
 
 ::: pyntpot.ink.PAINTERS_TRANSPARENCY
 
-::: pyntpot.ink.PIGMENT_REGISTRY
-
-::: pyntpot.ink.Blooms
-
-::: pyntpot.ink.Box
-
-::: pyntpot.ink.Brush
-
-::: pyntpot.ink.BrushStyle
-
-::: pyntpot.ink.Canvas
-
-::: pyntpot.ink.Colour
-
-::: pyntpot.ink.Flow
-
-::: pyntpot.ink.PaperStyle
-
-::: pyntpot.ink.Pigment
+::: pyntpot.ink.rgb
 
 ::: pyntpot.ink.PigmentLayer
 
-::: pyntpot.ink.PigmentRegistry
-
-::: pyntpot.ink.Point
-
-::: pyntpot.ink.Sheet
-
-::: pyntpot.ink.WashOptions
+::: pyntpot.ink.PaperStyle
 
 ::: pyntpot.ink.WashStyle
 
-::: pyntpot.ink.brush_from_id
-
-::: pyntpot.ink.composite
-
-::: pyntpot.ink.fluid_modulate
-
-::: pyntpot.ink.ink_density
+## Making and keeping an image
 
 ::: pyntpot.ink.paper_plate
 
-::: pyntpot.ink.pigment
-
-::: pyntpot.ink.rgb
-
 ::: pyntpot.ink.save_image
 
-::: pyntpot.ink.separated
-
-::: pyntpot.ink.stamp
-
-::: pyntpot.ink.wash
-
-::: pyntpot.ink.Casing
-
-::: pyntpot.ink.Glow
-
-::: pyntpot.ink.PenCasing
-
-::: pyntpot.ink.Reserve
-
-::: pyntpot.ink.Shadow
+## Line effects
 
 ::: pyntpot.ink.casing
 
 ::: pyntpot.ink.glow
 
+::: pyntpot.ink.shadow
+
+::: pyntpot.ink.Casing
+
+::: pyntpot.ink.Glow
+
+::: pyntpot.ink.Shadow
+
 ::: pyntpot.ink.pen_casing
+
+::: pyntpot.ink.PenCasing
 
 ::: pyntpot.ink.reserve
 
-::: pyntpot.ink.shadow
+::: pyntpot.ink.Reserve
