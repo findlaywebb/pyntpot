@@ -35,8 +35,11 @@ choice and a fallback.
 
 What the hand adds is what a font cannot say, because a font is the same shape every time.
 Each letter leans a shade differently in every word, the baseline drifts, and the pen is
-never held at quite the same angle twice. Each of those draws comes from one generator, so
-one seed and one setting write the same marks.
+never held at quite the same angle twice. Each of those draws follows from one generator, so
+one seed and one setting write the same marks. The generator gives the name its pen angle and
+one seed; each glyph then draws from a generator of its own, keyed by that seed, its row, its
+place in the row and its character. A glyph whose strokes change (a face redrawn, a trace
+improved) is written differently, and every other glyph of the name stays as it was.
 
 ![The word Keswick written along a faint pencil guide line in an even, unmodulated pen line, every stroke the same width.](../images/explanation/nib-centreline.webp)
 

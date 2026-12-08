@@ -121,7 +121,7 @@ every page are generated from this file: after an edit, run
 
 | Term | Meaning | In the code |
 | --- | --- | --- |
-| keyed generator | A random generator of one item's own, seeded from a style seed and words naming the item (its points, its wash's name, its position), never from its place in a sequence. | `pyntpot.ink.keyed.keyed_rng` |
+| keyed generator | A random generator of one item's own, seeded from a seed and words naming the item (its points, its wash's name, its position, a glyph's row, place in the row and character), never from how many draws the items before it took. | `pyntpot.ink.keyed.keyed_rng` |
 | ink pad | One line class's accumulator on a plate's grid, which strokes are laid into and density is read back from. | `pyntpot.ink.pad.InkPad` |
 | layers | The typed geometry and measurements of a basemap that the painter reads; the base hash covers exactly these and the card. | `pyntpot.maps.Layers` |
 | elevation patch | The elevation samples a basemap carries, placed in card metres. | `pyntpot.maps.ElevationPatch` |
