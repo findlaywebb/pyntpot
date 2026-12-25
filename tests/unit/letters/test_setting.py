@@ -75,19 +75,28 @@ class TestSetting:
             delattr(setting, "text")
 
     @pytest.mark.parametrize(
-        "kwargs",
+        ("kwargs", "message"),
         [
-            {},
-            {"anchor": (1.0, 2.0), "path": LINE},
-            {"path": ((1.0, 2.0),)},
-            {"path": LINE, "lines": ("Tw", "eed")},
-            {"path": LINE, "align": "middle"},
+            ({}, "a setting is set from an anchor or along a path, exactly one"),
+            (
+                {"anchor": (1.0, 2.0), "path": LINE},
+                "a setting is set from an anchor or along a path, exactly one",
+            ),
+            ({"path": ((1.0, 2.0),)}, "a path to write along needs at least two points"),
+            (
+                {"path": LINE, "lines": ("Tw", "eed")},
+                "a setting along a path writes one line from the path's start",
+            ),
+            (
+                {"path": LINE, "align": "middle"},
+                "a setting along a path writes one line from the path's start",
+            ),
         ],
         ids=["neither", "both", "one-point-path", "path-with-lines", "path-with-align"],
     )
-    def test_an_unclear_setting_is_refused(self, kwargs: dict[str, Any]) -> None:
-        """A setting that is not plainly flat or plainly along one line is refused."""
-        with pytest.raises(ValueError, match=r"setting|path"):
+    def test_an_unclear_setting_is_refused(self, kwargs: dict[str, Any], message: str) -> None:
+        """A setting that is not plainly flat or plainly along one line is refused, saying which rule it breaks."""
+        with pytest.raises(ValueError, match=f"^{message}$"):
             Setting("Tweed", 14.0, **kwargs)
 
 

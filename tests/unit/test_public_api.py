@@ -56,6 +56,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "WashOptions",
     "WashStyle",
     "brush_from_id",
+    "brush_ids",
     "casing",
     "composite",
     "fluid_modulate",
