@@ -1,13 +1,15 @@
 """Sweep the scale a span's bend is read at, over sliding stretches of the fixture tracks.
 
 Run as `PYTHONPATH=tests uv run python tests/fixtures/sweep_span_scale.py --out PATH`.
-For each of the Ambleside, Skye and Y Fenni fixtures it projects the committed track as the golden place
-cards do (from a copy of the fixture, with a request budget of 0), cuts it into sliding
+For each of the six place fixtures (Ambleside, Skye, Y Fenni, Yr Wyddfa, Oxford and
+Lynmouth) it projects the committed track as the golden place cards do (from a copy of
+the fixture, with a request budget of 0), cuts it into sliding
 stretches by arc length, and judges each stretch once: which side is the outside of its
 bend, and whether one side's mark keeps more than a quarter more of itself once cleared of
 the route than the other's (the kept share). Then, for each scale swept, it counts the
 stretches the bend votes on and how often the outside is the better mark, and applies the
-decision rule to the 16-cap table.
+decision rule to the 16-cap table. It also says how often the outside is the better mark
+over every decisive stretch, voted on or not.
 
 Key names: `FIXTURES`, `fixture_route`, `report`, `main`; the scoring is
 `fixtures.span_sweep_score`.
@@ -60,14 +62,19 @@ log = logging.getLogger("sweep_span_scale")
 REPO = Path(__file__).resolve().parents[2]
 
 #: The fixtures: directory, theme and the margins `tests/golden/test_places.py` records.
-FIXTURES = (
+#: Lynmouth has no theme of its own and is projected in the default style, as the unit
+#: tests paint it.
+FIXTURES: tuple[tuple[str, str | None, FetchMargins], ...] = (
     ("ambleside", "examples/themes/ambleside.yaml", FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
     ("skye", "examples/themes/skye.yaml", FetchMargins(18000.0, 18000.0)),
     ("y-fenni", "examples/themes/y-fenni.yaml", FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
+    ("yr-wyddfa", "examples/themes/yr-wyddfa.yaml", FetchMargins(3000.0, 3000.0)),
+    ("oxford", "examples/themes/oxford.yaml", FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
+    ("lynmouth", None, FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
 )
 
 
-def fixture_route(directory: str, theme: str, margins: FetchMargins) -> list[Point]:
+def fixture_route(directory: str, theme: str | None, margins: FetchMargins) -> list[Point]:
     """A fixture's track in display pixels, pulled into strands, as the lettering sees it."""
     contact = "pyntpot-sweep@example.invalid"
     with tempfile.TemporaryDirectory() as tmp:
@@ -75,7 +82,7 @@ def fixture_route(directory: str, theme: str, margins: FetchMargins) -> list[Poi
         shutil.copytree(REPO / "tests" / "fixtures" / directory, cache_dir)
         features = OverpassFeatures(contact, ("http://127.0.0.1:9/api/interpreter",), budget=0)
         elevation = OpenTopoData(contact, "http://127.0.0.1:9", budget=0)
-        style = Style.from_yaml(REPO / theme)
+        style = Style() if theme is None else Style.from_yaml(REPO / theme)
         track = Track.from_gpx(cache_dir / "track.gpx")
         basemap = fetch(track, Cache(cache_dir, margins), features, elevation, style)
     route = [basemap.card.xy(x, y) for x, y in basemap.track]
@@ -111,11 +118,16 @@ def _table(rows: Sequence[ScaleRow]) -> list[str]:
 
 
 def _cases_table(judged: dict[str, list[tuple[list[Point], Verdict]]]) -> list[str]:
-    """Each fixture's stretches by case, before the vote."""
-    out = ["| fixture | stretches | " + " | ".join(CASES) + " |", "|---" * (len(CASES) + 2) + "|"]
+    """Each fixture's stretches by case, before the vote, and how many the outside is right on."""
+    out = [
+        "| fixture | stretches | " + " | ".join(CASES) + " | outside right |",
+        "|---" * (len(CASES) + 3) + "|",
+    ]
     for name, cases in judged.items():
         tally = Counter(v.case for _, v in cases)
-        out.append(f"| {name} | {len(cases)} | " + " | ".join(str(tally[c]) for c in CASES) + " |")
+        right = sum(v.right for _, v in cases)
+        counts = " | ".join(str(tally[c]) for c in CASES)
+        out.append(f"| {name} | {len(cases)} | {counts} | {right} |")
     return out
 
 
@@ -127,6 +139,7 @@ def report(routes: dict[str, list[Point]], cap_px: float) -> tuple[str, Decision
     decision = decide(rows, LENGTH_CAPS, STEP_CAPS)
     pool = Counter(name for name, per in judged.items() for _, v in per if v.case == "decisive")
     total = sum(pool.values())
+    pool_right = sum(v.right for _, v in cases)
     split = ", ".join(f"{name} {pool[name]}" for name in routes)
     lines = [
         "# 004 — sweep",
@@ -143,7 +156,8 @@ def report(routes: dict[str, list[Point]], cap_px: float) -> tuple[str, Decision
         "",
         (
             f"The decisive pool before the vote is {total} stretches: {split}. "
-            f"{100.0 * pool['skye'] / total if total else 0.0:.0f}% of it is Skye's."
+            f"{100.0 * pool['skye'] / total if total else 0.0:.0f}% of it is Skye's. "
+            f"The outside is the better mark on {pool_right} of the {total}."
         ),
         "",
         f"## Sweep, {LENGTH_CAPS:g}-cap length (decides)",
@@ -179,7 +193,7 @@ def report(routes: dict[str, list[Point]], cap_px: float) -> tuple[str, Decision
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Project the three fixtures, sweep, and write the tables to `--out`."""
+    """Project the fixtures, sweep, and write the tables to `--out`."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True, help="the sweep.md to write")
     parser.add_argument("--cap-px", type=float, default=CAP_PX, help="cap height, px")

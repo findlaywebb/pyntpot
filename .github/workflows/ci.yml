@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: astral-sh/setup-uv@v10.4.1
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           version: "0.11.21"
@@ -36,9 +36,11 @@ jobs:
         env:
           UV_MALWARE_CHECK: "1"
 
-      # Fail the build on any known advisory in uv.lock (scanned against OSV).
+      # Fail the build on any known advisory in uv.lock (scanned against OSV). One is let
+      # through while no release fixes it: GHSA-rr9w-vmjp-9cg9, a crash in Pillow's
+      # ImageMath, which nothing here uses. The audit fails again once a fix is out.
       - name: Audit dependencies
-        run: uv audit --preview-features audit-command
+        run: uv audit --preview-features audit-command --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
 
       - name: Hooks
         run: uv run prek run --all-files
@@ -74,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: astral-sh/setup-uv@v10.4.1
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           version: "0.11.21"

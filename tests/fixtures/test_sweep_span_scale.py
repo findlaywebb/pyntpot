@@ -19,7 +19,7 @@ from fixtures.span_sweep_score import (
     stretches,
     sweep,
 )
-from fixtures.sweep_span_scale import FIXTURES, fixture_route
+from fixtures.sweep_span_scale import FIXTURES, fixture_route, report
 
 from pyntpot.ink.polyline import Point
 from pyntpot.maps.lettering.label import Span
@@ -291,3 +291,25 @@ class TestLengthsRead:
         """Only the 24-cap length is reported beside the 16-cap one, and five segments is the floor."""
         assert SECONDARY == (24.0,)
         assert MIN_SEGMENTS == 5
+
+
+class TestReport:
+    """What the written record says beside its tables, and what it is read from."""
+
+    def test_the_pool_line_counts_the_outside_right_over_every_decisive_stretch(self):
+        """Two decisive stretches of three, the outside better on one, are reported as 1 of 2."""
+        text, _ = report({"ambleside": _bend_then_strand(34.0)}, 14.0)
+        assert "The outside is the better mark on 1 of the 2." in text
+        assert "| ambleside | 3 | 0 | 0 | 0 | 1 | 2 | 1 |" in text
+
+    def test_the_six_place_fixtures_are_swept(self):
+        """The sweep reads every place fixture, and only Lynmouth in the default style."""
+        assert [name for name, _, _ in FIXTURES] == [
+            "ambleside",
+            "skye",
+            "y-fenni",
+            "yr-wyddfa",
+            "oxford",
+            "lynmouth",
+        ]
+        assert [name for name, theme, _ in FIXTURES if theme is None] == ["lynmouth"]

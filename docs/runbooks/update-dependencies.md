@@ -10,6 +10,9 @@ uv audit --preview-features audit-command   # OSV advisory scan (also a CI gate)
 
 CI syncs with `--locked --preview-features malware-check` (aborts before running a package
 flagged by an OSV MAL advisory) and runs `uv audit`. Commit the updated `uv.lock`.
+CI's audit adds `--ignore-until-fixed` for an advisory that no release fixes yet and that
+does not reach this code; the reason stands beside it in `.github/workflows/ci.yml`. When a
+fix is out the audit fails again: take the release and drop the flag.
 
 `numpy`, `pillow` and `fonttools` carry floors in `pyproject.toml`, and `uv.lock` holds
 their exact versions. The golden parity test stays exact, so move them one commit at a
