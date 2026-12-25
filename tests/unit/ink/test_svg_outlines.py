@@ -1,11 +1,14 @@
 """Where a drawing's outlines land: every element and path command, transforms and the fit."""
 
 import math
+from itertools import pairwise
 
 import pytest
+from fontTools.misc.transform import Transform
 
 from pyntpot.ink import read_svg
 from pyntpot.ink.polyline import foot_on
+from pyntpot.ink.svg_outline import stretch
 
 from support.svg import drawing, read_body, read_text
 
@@ -158,6 +161,8 @@ class TestBasicShapes:
             across, down = abs(x - 30) - (20 - rx), abs(y - 50) - (30 - ry)
             if across > 0 and down > 0:
                 assert math.hypot(across / rx, down / ry) == pytest.approx(1)
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in pairwise(line)) / 2
+        assert area == pytest.approx(40 * 60 - (4 - math.pi) * rx * ry, rel=0.01)
 
     @pytest.mark.parametrize(
         "body",
@@ -178,6 +183,11 @@ class TestBasicShapes:
     def test_a_shape_with_no_extent_is_left_out(self, tmp_path, body):
         """A shape missing what gives it a size draws nothing, as in SVG."""
         assert read_body(tmp_path, body) == []
+
+
+def test_the_most_a_transform_stretches():
+    """The stretch is the larger singular value: 5.465 for the matrix of 1, 2, 3 and 4."""
+    assert stretch(Transform(1, 2, 3, 4, 50, 60)) == pytest.approx(5.4649857)
 
 
 class TestTransforms:
@@ -223,10 +233,21 @@ class TestFit:
             ('viewBox="10 20 20 10"', (200, 200), 0, [(0, 50), (200, 150)]),
             ('viewBox="10 20 20 10"', (400, 100), 0, [(100, 0), (300, 100)]),
             ('viewBox="10 20 20 10"', (220, 120), 10, [(10, 10), (210, 110)]),
+            ('viewBox="10 20 20 10"', (220, 200), 10, [(10, 50), (210, 150)]),
+            ('viewBox="10 20 20 10"', (400, 120), 10, [(100, 10), (300, 110)]),
             ('viewBox="10,20,20,10" width="5cm"', (200, 100), 0, [(0, 0), (200, 100)]),
             ('width="40px" height="40"', (80, 80), 0, [(20, 40), (60, 60)]),
         ],
-        ids=["exact", "tall canvas", "wide canvas", "margin", "size unread", "no viewBox"],
+        ids=[
+            "exact",
+            "tall canvas",
+            "wide canvas",
+            "margin",
+            "tall margin",
+            "wide margin",
+            "size unread",
+            "no viewBox",
+        ],
     )
     def test_where_the_box_lands(self, tmp_path, box, canvas, margin, line):
         """The box's corners land on their pinned pixels and the stroke scales with them."""
@@ -265,6 +286,15 @@ class TestFit:
         path = tmp_path / "small.svg"
         path.write_text(drawing('<rect width="100" height="100"/>'))
         assert read_svg(path, w=1, h=1)[0].lines[0][2] == (1, 1)
+
+    def test_a_margin_may_leave_one_pixel(self, tmp_path):
+        """A margin of 2 on a canvas 5 high leaves a pixel, which holds a box under 1 across."""
+        path = tmp_path / "small.svg"
+        path.write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 .5 .5"><path d="M0 0H.5V.5"/></svg>'
+        )
+        (shape,) = read_svg(path, w=9, h=5, margin=2)
+        assert shape.lines == [[(4, 2), (5, 2), (5, 3)]]
 
     def test_a_missing_file_is_an_os_error(self, tmp_path):
         """A file that is not there raises what opening it raises."""

@@ -30,7 +30,7 @@ class TestPaint:
             ('stroke="#fff" stroke-width="2.5px"', ("#000000", "#ffffff", 2.5)),
             ('stroke="red" stroke-width="0"', ("#000000", None, 0)),
             ('fill="red" style="fill: Blue ; stroke:#123"', ("#0000ff", "#112233", 1)),
-            ('fill="red" style=" ; font-size:3em;"', ("#ff0000", None, 0)),
+            ('fill="red" style=" ; font-size:3em; stroke:blue"', ("#ff0000", "#0000ff", 1)),
             ('style="FILL:red;fill:lime"', ("#00ff00", None, 0)),
             ('fill="transparent" stroke="red"', (None, "#ff0000", 1)),
             ('fill="currentColor" color="teal"', ("#008080", None, 0)),

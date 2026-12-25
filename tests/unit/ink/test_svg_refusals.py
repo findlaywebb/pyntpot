@@ -42,6 +42,10 @@ class TestUnsupported:
                 "<g style='transform:scale(2)'/>",
                 "transform is not read from a style; give it as an attribute",
             ),
+            (
+                f"<path {LINE} style='fill:url(http://127.0.0.1:9/a)'/>",
+                "fill is not one colour (a gradient or a pattern): 'url(http://127.0.0.1:9/a)'",
+            ),
             ("<g style='fill'/>", "'fill' is not a style declaration"),
             ("<g style='/*fill:red*/'/>", "a style with a comment or an escape is not read"),
             ("<g style='f\\69ll:red'/>", "a style with a comment or an escape is not read"),
@@ -102,6 +106,7 @@ class TestUnsupported:
             ),
             (f'{NAMESPACE} width="9" height="9mm"', "'9mm' is not a length in plain numbers or px"),
             (f'{NAMESPACE} viewBox="0 0 9"', "viewBox takes 4 numbers, not 3"),
+            (f'{NAMESPACE} viewBox="0 0 0 9"', "the drawing's box is 0 by 9, which holds nothing"),
             (f'{NAMESPACE} viewBox="0 0 9 0"', "the drawing's box is 9 by 0, which holds nothing"),
             (
                 f'{NAMESPACE} viewBox="0 0 -9 9"',
@@ -169,11 +174,17 @@ class TestUntrusted:
         }
         assert refusal(tmp_path, text).startswith(found[before])
 
+    @pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
     @pytest.mark.parametrize("before", [PUBLIC, ""], ids=["document type", "none"])
-    def test_xmls_own_references_are_read(self, tmp_path, before):
+    def test_xmls_own_references_are_read(self, tmp_path, before, encoding):
         """The five entities XML defines, and numbered characters, are not declarations."""
         body = f"<title>&amp;&lt;&gt;&quot;&apos;</title><path id='&#65;&#x42;' {LINE}/>"
-        assert read_text(tmp_path, drawing(body, before=before))[0].name == "AB"
+        text = drawing(body, before=before).encode(encoding)
+        assert read_text(tmp_path, text)[0].name == "AB"
+
+    def test_an_ampersand_in_a_comment_is_only_text(self, tmp_path):
+        """Without a document type expat itself finds undefined entities, so a comment is not searched."""
+        assert len(read_body(tmp_path, f"<!-- wall &gate; --><path {LINE}/>")) == 1
 
     @pytest.mark.parametrize(
         "data",
