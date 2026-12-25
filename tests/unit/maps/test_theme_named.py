@@ -21,10 +21,10 @@ NAMES = ("bold", "default", "pen-and-ink", "sepia", "winter")
 PACKAGED = ("bold", "pen-and-ink", "sepia", "winter")
 #: Each packaged theme's digests, measured from the TOML files on f34de97 and unchanged by 008 S1.
 DIGESTS = {
-    "bold": ("739a529eb5151ef0", "bc7323df2b3f6430", "2a7a209c41fe7df8"),
-    "pen-and-ink": ("d6cd7f31218e42a5", "73a44bc9875190e1", "9c4b7732ec2b6d7d"),
-    "sepia": ("7c12a224dea23ddd", "bb3e691b4240decb", "9f7523b1ae707038"),
-    "winter": ("7a964582841d2c30", "4106da33e2e6f96d", "68d9f8d8810bd9bb"),
+    "bold": ("19737cfab2f5439b", "bc7323df2b3f6430", "3bcd16f512e53143"),
+    "pen-and-ink": ("ab45c46f153e5371", "73a44bc9875190e1", "38a1a1f9152edb16"),
+    "sepia": ("6798d6202e2716f5", "bb3e691b4240decb", "a89171e90ad83d75"),
+    "winter": ("656d1ca3335f6b2e", "4106da33e2e6f96d", "e12eec0cdc7122aa"),
 }
 ADR_POINTER = "themes are YAML since ADR 0069"
 

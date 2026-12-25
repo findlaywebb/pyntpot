@@ -62,6 +62,11 @@ RENAMED_KEYS: dict[tuple[str, ...], str] = {
     ("route_ink", "style"): "drawn_as",  # ADR 0069 (#182)
     # Its value moved, so the error names where (a departure from ADR 0069's unknown-key rule).
     ("paper", "pigment_transparency"): "cover.pigments.<class>.transparency",
+    ("face", "label_route"): "label_trace",  # ADR 0083 (#181)
+    ("nib", "label_wash"): "label_backing_wash",  # ADR 0083 (#183), and the three below
+    ("nib", "label_wash_alpha"): "label_backing_wash_alpha",
+    ("nib", "label_wash_dark_floor"): "label_backing_wash_dark_floor",
+    ("nib", "label_wash_spread"): "label_backing_wash_spread",
 }
 
 #: The top-level key naming the theme a theme overrides.

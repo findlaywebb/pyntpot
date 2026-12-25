@@ -49,7 +49,7 @@ def test_an_outline_route_is_written_with_the_finer_nib(tmp_path):
     """An outline trace passed to `draw_plate` narrows the nib as the face style's outline does."""
     style = tiny_style()
     outline_style = style.model_copy(
-        update={"face": dataclasses.replace(style.face, label_route="outline")}
+        update={"face": dataclasses.replace(style.face, label_trace="outline")}
     )
     placed = [
         Label(

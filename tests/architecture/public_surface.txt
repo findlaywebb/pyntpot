@@ -18,8 +18,9 @@ pyntpot.ink.Along.density: np.ndarray | None = None
 pyntpot.ink.Along.mix: np.ndarray | None = None
 pyntpot.ink.Along.width: np.ndarray | None = None
 pyntpot.ink.Blooms: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float) -> None
+pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float, edge_clear: float = 0.0) -> None
 pyntpot.ink.Blooms.count: int
+pyntpot.ink.Blooms.edge_clear: float = 0.0
 pyntpot.ink.Blooms.lift: float
 pyntpot.ink.Blooms.radius_frac: float
 pyntpot.ink.Blooms.seed: int
@@ -320,9 +321,9 @@ pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float, pool: float, o
 pyntpot.letter: pyntpot.maps.letter
 pyntpot.letters.Align = Literal['start', 'middle', 'end']
 pyntpot.letters.FaceStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.letters.FaceStyle.__init__(self, *, label_route: Literal['centreline', 'outline'] = 'centreline', label_face: str = '') -> None
+pyntpot.letters.FaceStyle.__init__(self, *, label_trace: Literal['centreline', 'outline'] = 'centreline', label_face: str = '') -> None
 pyntpot.letters.FaceStyle.label_face: str = ''
-pyntpot.letters.FaceStyle.label_route: Literal['centreline', 'outline'] = 'centreline'
+pyntpot.letters.FaceStyle.label_trace: Literal['centreline', 'outline'] = 'centreline'
 pyntpot.letters.Hand: class()
 pyntpot.letters.Hand.__init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None
 pyntpot.letters.Hand.font = load_font(face.label_face or None, self.trace)
@@ -330,7 +331,7 @@ pyntpot.letters.Hand.generator(self, seed: int) -> np.random.Generator
 pyntpot.letters.Hand.measure(self, text: str, size: float, tracking: float = 0.0) -> tuple[float, float]
 pyntpot.letters.Hand.seed = int(hand.label_seed)
 pyntpot.letters.Hand.stroke(self, points: list[Point], rng: np.random.Generator, amount: float) -> list[Point]
-pyntpot.letters.Hand.trace = trace or face.label_route
+pyntpot.letters.Hand.trace = trace or face.label_trace
 pyntpot.letters.Hand.write(self, setting: Setting, rng: np.random.Generator) -> list[Mark]
 pyntpot.letters.HandStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.HandStyle.__init__(self, *, label_seed: int = 17) -> None
@@ -351,7 +352,11 @@ pyntpot.letters.NibGroups.hand: HandStyle = field(default_factory=HandStyle)
 pyntpot.letters.NibGroups.nib: NibStyle = field(default_factory=NibStyle)
 pyntpot.letters.NibGroups.paper: PaperStyle = field(default_factory=PaperStyle)
 pyntpot.letters.NibStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_wash: bool = True, label_wash_alpha: float = 0.5, label_wash_dark_floor: float = 0.22, label_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
+pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_backing_wash: bool = True, label_backing_wash_alpha: float = 0.5, label_backing_wash_dark_floor: float = 0.22, label_backing_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
+pyntpot.letters.NibStyle.label_backing_wash: bool = True
+pyntpot.letters.NibStyle.label_backing_wash_alpha: float = 0.5
+pyntpot.letters.NibStyle.label_backing_wash_dark_floor: float = 0.22
+pyntpot.letters.NibStyle.label_backing_wash_spread: float = 0.75
 pyntpot.letters.NibStyle.label_brush: str = 'MAJ6-e'
 pyntpot.letters.NibStyle.label_in_water_ink: Colour = Colour('#f8f4e9')
 pyntpot.letters.NibStyle.label_ink: Colour = Colour('#241c14')
@@ -363,10 +368,6 @@ pyntpot.letters.NibStyle.label_pen_thin: float = 0.52
 pyntpot.letters.NibStyle.label_pen_width_px: float = 1.05
 pyntpot.letters.NibStyle.label_route_ink: Colour = Colour('#c22050')
 pyntpot.letters.NibStyle.label_size_px: float = 20.0
-pyntpot.letters.NibStyle.label_wash: bool = True
-pyntpot.letters.NibStyle.label_wash_alpha: float = 0.5
-pyntpot.letters.NibStyle.label_wash_dark_floor: float = 0.22
-pyntpot.letters.NibStyle.label_wash_spread: float = 0.75
 pyntpot.letters.NibStyle.label_water_ink: Colour = Colour('#4a7691')
 pyntpot.letters.NibSurface: class() @dataclass(frozen=True, eq=False)
 pyntpot.letters.NibSurface.__init__(self, canvas: Canvas, scale: float, dark: np.ndarray, gran_px: float) -> None

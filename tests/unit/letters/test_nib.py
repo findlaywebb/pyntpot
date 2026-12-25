@@ -278,7 +278,7 @@ class TestNoStrayAlpha:
         marks = [Mark(line, size=14.0) for line in LAYOUTS[layout]]
         paper = PaperStyle(sheet_seed=sheet_seed)
         hand = HandStyle(label_seed=hand_seed)
-        bare = NibGroups(NibStyle(label_wash=False), FaceStyle(), hand, BrushStyle(), paper)
+        bare = NibGroups(NibStyle(label_backing_wash=False), FaceStyle(), hand, BrushStyle(), paper)
         washed = NibGroups(NibStyle(), FaceStyle(), hand, BrushStyle(), paper)
         ink_path = nib_plate(marks, surface, bare, tmp_path / "ink.webp")
         plate_path = nib_plate(marks, surface, washed, tmp_path / "plate.webp")
@@ -288,7 +288,7 @@ class TestNoStrayAlpha:
         assert ink.any()
         alpha = np.asarray(Image.open(plate_path).getchannel("A"))
         nib = NibStyle()
-        reach = nib.label_wash_spread * nib.label_size_px
+        reach = nib.label_backing_wash_spread * nib.label_size_px
         stray = alpha[_distance_to(ink) > reach * (1.0 + TAIL)]
         assert int(stray.max()) == 0, f"{int((stray > 0).sum())} pixels past the fade carry alpha"
 
@@ -341,5 +341,5 @@ class TestMarkWidth:
         self, route: Literal["centreline", "outline"], role: str, width: float
     ) -> None:
         """At scale 2 a 20 px mark's brush is twice its `mark_width_px`, narrowed only on an outline glyph."""
-        brush = nib_brushes(NibStyle(), FaceStyle(label_route=route), BrushStyle(), 2.0)
+        brush = nib_brushes(NibStyle(), FaceStyle(label_trace=route), BrushStyle(), 2.0)
         assert brush(role, 20.0).width == pytest.approx(width)

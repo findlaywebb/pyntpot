@@ -10,7 +10,7 @@ from pyntpot.letters import FaceStyle, HandStyle, NibGroups, NibStyle
 
 #: Each group with its first field and a value other than the default.
 GROUPS: tuple[tuple[Callable[..., object], str, object], ...] = (
-    (FaceStyle, "label_route", "outline"),
+    (FaceStyle, "label_trace", "outline"),
     (HandStyle, "label_seed", 3),
     (NibStyle, "label_size_px", 14.0),
 )

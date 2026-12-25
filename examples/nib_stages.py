@@ -140,7 +140,9 @@ def _name(figure: str, canvas: Canvas, sheet: Sheet, paper: np.ndarray, unit: fl
     paper = (1 - GUIDE_SHARE) * paper + GUIDE_SHARE * guide
     thin = 0.0 if figure == "centreline" else NibStyle().label_pen_thin
     nib = NibStyle(label_size_px=TYPE_PX, label_pen_angle_deg=DEFAULT_ANGLE, label_pen_thin=thin)
-    nib = replace(nib, label_pen_width_px=4.6, label_ink=Colour("#241c14"), label_wash_spread=0.35)
+    nib = replace(
+        nib, label_pen_width_px=4.6, label_ink=Colour("#241c14"), label_backing_wash_spread=0.35
+    )
     face, hand_style = FaceStyle(), HandStyle()
     hand = Hand(face, hand_style)
     setting = Setting(

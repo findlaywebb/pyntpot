@@ -8,15 +8,16 @@ patches along the shore.
 
 Water is cut out of every land pigment, so `paint_water` runs first. The lake wash is
 trimmed with the rest of the land cover, so a reservoir two valleys away does not
-float on the paper; the sea runs to the card edge and is never trimmed. Each wash
-draws its blooms from the job's shared generator, so the order the phases call is the
-order the generator is consumed.
+float on the paper; the sea runs to the card edge and is never trimmed. Each wash's
+blooms are keyed from the style's bloom seed and the wash's name, and the sea's are
+seated clear of its shore, so no bloom's pale centre is cut by the coast.
 
 It does not paint the land cover or the wood, and `sea_layer` returns nothing when the
 sea is off, empty or not painted to the card edge.
 """
 
 import math
+from dataclasses import replace
 
 import numpy as np
 
@@ -32,6 +33,9 @@ from pyntpot.maps.painter.job import INSIDE, PaintJob, PlateStack, drawable
 _COAST_BLUR = 3.0
 #: A distance gradient weaker than this has no direction worth reading.
 _MIN_GRADIENT = 1e-3
+#: How far the sea's blooms are seated from its shore, in base bloom radii: far enough
+#: that no bloom's pale centre is cut by the coast (`ink.Blooms.edge_clear`).
+_SHORE_CLEAR = 1.6
 
 
 def coast_run(d_sea: np.ndarray, wet: np.ndarray, band: float) -> float:
@@ -161,6 +165,11 @@ def sea_layer(job: PaintJob, stack: PlateStack) -> PigmentLayer | None:
     sea_cov = stack.sea_cov
     if not (sea_cov.any() and job.style.ribbon.sea_to_edge):
         return None
+    blooms = job.bloom(sea_cov, "sea")
+    if blooms is not None:
+        # A backrun cut by the coast leaves a pale lobe against the shore, which reads
+        # as the land wash reaching over the coast into the sea.
+        blooms = replace(blooms, edge_clear=_SHORE_CLEAR)
     dens = wash(
         sea_cov,
         job.sheet,
@@ -173,7 +182,7 @@ def sea_layer(job: PaintJob, stack: PlateStack) -> PigmentLayer | None:
             gran=0.22,
             gran_gamma=job.gran_gamma,
             flow=job.flow,
-            blooms=job.bloom(sea_cov, "sea"),
+            blooms=blooms,
         ),
     )
     if job.style.wash.sea_variation:

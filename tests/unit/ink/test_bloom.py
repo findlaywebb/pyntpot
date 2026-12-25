@@ -1,6 +1,7 @@
 """Tests for how a wash's blooms are sized and which lots seat them."""
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -143,6 +144,72 @@ class TestBloomLaid:
         )
         assert float(dens.max()) == 0.5
         assert float(dens.min()) < 0.5
+
+
+class TestEdgeClear:
+    """Blooms seated clear of the wash's edge."""
+
+    @staticmethod
+    def _shore(h: int = 200, w: int = 260) -> tuple[np.ndarray, np.ndarray]:
+        """A wash over the left 180 columns, flat at 0.5, and dry paper to the right."""
+        a = np.zeros((h, w), np.float32)
+        a[:, :180] = 1.0
+        return a, np.full((h, w), 0.5, np.float32)
+
+    def test_a_clearance_keeps_every_lifted_centre_off_the_edge(self):
+        """With a clearance no bloom lifts pigment at the edge; without one, some do."""
+        sheet = Sheet(w=260, h=200, gran_px=6.0, seed=2)
+        base = Blooms(seed=5, count=12, radius_frac=0.1, lift=0.45, warp=0.45)
+        a, anywhere = self._shore()
+        bloom(anywhere, a, sheet, base)
+        _, clear = self._shore()
+        bloom(clear, a, sheet, replace(base, edge_clear=1.6))
+        edge = (slice(None), slice(176, 180))
+        assert float(anywhere[edge].min()) < 0.4
+        assert float(clear[edge].min()) >= 0.5
+        assert float(clear.min()) < 0.4
+
+    def test_the_clearance_is_measured_in_base_radii(self):
+        """A strip's middle column, one base radius from both edges, is the one seat at 1.0."""
+        sheet = Sheet(w=80, h=316, gran_px=6.0, seed=2)
+        blank = np.full((316, 80), 0.5, np.float32)
+        a = np.zeros((316, 80), np.float32)
+        a[:, 20:51] = 1.0
+        assert bloom_radius(0.17, 316 * 31) == 16.0
+        # A lift of 1 empties the core, and no warp leaves it a disc about its centre.
+        base = Blooms(seed=5, count=1, radius_frac=0.17, lift=1.0, warp=0.0)
+        anywhere, at_one, past_one = blank.copy(), blank.copy(), blank.copy()
+        bloom(anywhere, a, sheet, base)
+        bloom(at_one, a, sheet, replace(base, edge_clear=1.0))
+        bloom(past_one, a, sheet, replace(base, edge_clear=1.01))
+        # The disc's topmost emptied row is a chord about the centre's column, 35.
+        top = np.flatnonzero((at_one < 0.05).any(axis=1)).min()
+        chord = np.flatnonzero(at_one[top] < 0.05)
+        assert chord.min() + chord.max() == 70
+        assert not np.array_equal(anywhere, at_one)
+        assert np.array_equal(past_one, blank)
+
+    def test_a_wash_with_no_room_for_the_clearance_carries_no_bloom(self):
+        """Where no thick pixel is clear of the edge, the density is left as it was."""
+        a, dens = self._shore()
+        bloom(
+            dens,
+            a,
+            Sheet(w=260, h=200, gran_px=6.0, seed=2),
+            Blooms(seed=5, count=3, radius_frac=0.17, lift=0.45, warp=0.45, edge_clear=6.0),
+        )
+        assert np.array_equal(dens, self._shore()[1])
+
+    def test_a_clearance_of_zero_seats_the_blooms_where_none_does(self):
+        """The default clearance changes nothing: the same seats, sizes and density."""
+        sheet = Sheet(w=160, h=120, gran_px=6.0, seed=2)
+        blooms = Blooms(seed=5, count=4, radius_frac=0.17, lift=0.45, warp=0.45)
+        a, plain = plate()
+        bloom(plain, a, sheet, blooms)
+        _, zero = plate()
+        bloom(zero, a, sheet, replace(blooms, edge_clear=0.0))
+        assert blooms.edge_clear == 0.0
+        assert np.array_equal(plain, zero)
 
 
 class TestBloomRadius:

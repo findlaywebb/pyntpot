@@ -9,8 +9,8 @@ from support.colour_fields import colour_paths
 FED = "#2050c2"
 
 #: The default style fed `FED`, its lettering digest measured, pinned.
-FED_LETTERING_DIGEST = "925e40ac5a5d8bd8"
-FED_DIGEST = "be95e8d02d455997"
+FED_LETTERING_DIGEST = "f6403a76c13b885f"
+FED_DIGEST = "0d3ea3f723c31782"
 
 
 def test_every_colour_field_defaulting_to_the_route_colour_follows_a_fed_one() -> None:

@@ -57,11 +57,11 @@ every page are generated from this file: after an edit, run
 | hand | The lettering writer, reading its face through `OutlineFont`. | `pyntpot.letters.Hand` | no |
 | face | The typeface the hand writes from: a font whose glyph outlines become pen paths. | `pyntpot.letters.FaceStyle` | no |
 | glyph | One character's shape in the face, read as an outline and traced into strokes. | `pyntpot.letters.Hand` | glyph, glyphs |
-| trace | How a glyph becomes strokes: `centreline` thins it to its skeleton and writes that, `outline` draws round its edge. The face style's `label_route` chooses it, or a hand's `trace` for that hand. | `pyntpot.letters.FaceStyle` | no |
+| trace | How a glyph becomes strokes: `centreline` thins it to its skeleton and writes that, `outline` draws round its edge. The face style's `label_trace` chooses it, or a hand's `trace` for that hand. | `pyntpot.letters.FaceStyle` | no |
 | skeleton | The one-pixel centre line a glyph's filled shape is thinned to, which the centreline trace walks into pen strokes. | `pyntpot.letters.skeleton` | skeleton, skeletons |
 | setting | One request to the hand: a text at a size, set along a line or flat beside an anchor, with its slant, tracking, ink and backing-wash flag. The outcome of placement, not an input to it. | `pyntpot.letters.Setting` | no |
 | mark | One stroke the hand or a caller's furniture (the maps side's, for one) produces for the nib to run along, in display pixels, with its role, ink, size and pen tilt. | `pyntpot.letters.Mark` | no |
-| backing wash | A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's `backing_wash` flag asks for it. | `pyntpot.letters.Setting` | backing wash, backing washes, Backing wash |
+| backing wash | A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's `backing_wash` flag asks for it, and the nib style's `label_backing_wash` says whether a style lays any. | `pyntpot.letters.Setting` | backing wash, backing washes, Backing wash |
 | nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
 | leader | The thin line from a name set beside its anchor to that anchor, ending at its pin. | | leader, leaders |
 
@@ -121,7 +121,7 @@ every page are generated from this file: after an edit, run
 
 | Term | Meaning | In the code |
 | --- | --- | --- |
-| keyed generator | A random generator of one item's own, seeded from a style seed and words naming the item (its points, its wash's name, its position), never from its place in a sequence. | `pyntpot.ink.keyed.keyed_rng` |
+| keyed generator | A random generator of one item's own, seeded from a seed and words naming the item (its points, its wash's name, its position, a glyph's row, place in the row and character), never from how many draws the items before it took. | `pyntpot.ink.keyed.keyed_rng` |
 | ink pad | One line class's accumulator on a plate's grid, which strokes are laid into and density is read back from. | `pyntpot.ink.pad.InkPad` |
 | layers | The typed geometry and measurements of a basemap that the painter reads; the base hash covers exactly these and the card. | `pyntpot.maps.Layers` |
 | elevation patch | The elevation samples a basemap carries, placed in card metres. | `pyntpot.maps.ElevationPatch` |

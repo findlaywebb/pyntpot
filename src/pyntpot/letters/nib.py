@@ -122,7 +122,7 @@ def nib_brushes(
 
     Args:
         nib: The nib style, for the brushes and their widths.
-        face: The face style; when its `label_route` is `outline` the glyph
+        face: The face style; when its `label_trace` is `outline` the glyph
             nib is narrowed by `label_outline_width_frac`.
         brush: The brush style the sheet cells are read with.
         scale: Render pixels per display pixel.
@@ -141,7 +141,7 @@ def nib_brushes(
         pen = role == "glyph"
         made[key], _hex = brush_from_id(
             nib.label_brush if pen else nib.label_leader_brush,
-            mark_width_px(nib, role, size, outline=face.label_route == "outline"),
+            mark_width_px(nib, role, size, outline=face.label_trace == "outline"),
             scale=scale,
             style=brush,
             override="label",
@@ -283,7 +283,7 @@ def nib_rgba(
 
     out_rgb = np.zeros((rh, rw, 3), F32)
     out_a = np.zeros((rh, rw), F32)
-    if nib.label_wash:
+    if nib.label_backing_wash:
         layers.insert(0, backing_wash(cover, surface, sheet, groups))
     for src_rgb, src_a in layers:
         a = np.clip(src_a, 0.0, 1.0)[..., None]

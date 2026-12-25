@@ -11,7 +11,7 @@ from pyntpot.maps.line_effects import BUILT_IN_PRESETS
 from pyntpot.maps.style import DIGEST_OMITS_AT_DEFAULT
 
 #: The default style's `digest`, `base_digest` and `lettering_digest`, measured before the effect fields.
-DEFAULT_DIGESTS = ("7acbdc3ff326d1fe", "ebe16b5246aeb21f", "d15ae2f30e9ca5ce")
+DEFAULT_DIGESTS = ("0c921416bdec603b", "ebe16b5246aeb21f", "697f1410d401ae12")
 
 
 def _digests(style: Style) -> tuple[str, str, str]:

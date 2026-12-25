@@ -208,7 +208,7 @@ class TestDeterminism:
         assert [m.role for m in marks] == ["pin", "leader"]
         ring, line = marks[0].pts, marks[1].pts
         assert len(ring) == 11
-        assert ring[0] == pytest.approx((414.4496701, 266.6438597))
-        assert ring[-1] == pytest.approx((410.2728206, 265.7961735))
+        assert ring[0] == pytest.approx((414.6620554, 268.8680214))
+        assert ring[-1] == pytest.approx((412.4352266, 265.2340322))
         assert line[0] == pytest.approx(MUSEUM)
         assert line[-1] == pytest.approx((440.2842712, 239.7157288))

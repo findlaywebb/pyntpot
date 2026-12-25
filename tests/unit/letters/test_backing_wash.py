@@ -31,7 +31,7 @@ class TestBackingWash:
         )
         _rgb, alpha = backing_wash(cover, surface, _sheet(surface, groups.paper), groups)
         nib = groups.nib
-        return alpha, nib.label_wash_spread * nib.label_size_px
+        return alpha, nib.label_backing_wash_spread * nib.label_size_px
 
     def test_the_lift_is_strongest_at_the_ink(self) -> None:
         """Half a reach above the ink the lift is under half what it is beside the letters."""

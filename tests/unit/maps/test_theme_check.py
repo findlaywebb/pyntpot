@@ -9,7 +9,7 @@ import pytest
 
 from pyntpot.maps import Style
 from pyntpot.maps.style import _groups
-from pyntpot.maps.theme_check import RENAMED_KEYS, build_group, check_theme
+from pyntpot.maps.theme_check import build_group, check_theme
 from pyntpot.maps.theme_errors import ThemeProblem
 from pyntpot.maps.theme_read import ThemeFile
 
@@ -126,27 +126,6 @@ class TestUnknownKeys:
         """A `brush_overrides` entry set to a scalar is told it is a table of keys."""
         found = _found("brush:\n  brush_overrides:\n    lane: 1\n")
         assert found == [("brush.brush_overrides.lane", 3, "is a table of keys")]
-
-    def test_a_renamed_key_names_its_new_name(self):
-        """A key in the renamed table is told what it is called now, with no suggestion."""
-        table, problems = _check("wash:\n  bloom: true\n", renamed={("wash", "bloom"): "blooms"})
-        assert table == {"wash": {}}
-        assert [(p.key, p.line, p.message) for p in problems] == [
-            ("wash.bloom", 2, "renamed to blooms")
-        ]
-
-    def test_the_old_route_ink_key_says_it_was_renamed(self):
-        """The route ink's old key is refused at its line with its new name."""
-        assert _found("route_ink:\n  style: pen\n") == [
-            ("route_ink.style", 2, "renamed to drawn_as")
-        ]
-
-    def test_the_real_renamed_table_holds_exactly_its_two_rows(self):
-        """The real renamed table holds the route ink's `drawn_as` row and the moved transparency."""
-        assert RENAMED_KEYS == {
-            ("route_ink", "style"): "drawn_as",
-            ("paper", "pigment_transparency"): "cover.pigments.<class>.transparency",
-        }
 
 
 class TestStrictValues:

@@ -15,21 +15,31 @@ instance is seeded by and may carry the same generator on into whatever else it
 draws beside the text: `generator` makes one, `stroke` wanders a line the
 caller drew along it with the same hand.
 
+The caller's generator gives a name only what belongs to the whole name: the
+pen's tilt, a flat block's tilt, and one seed. Each glyph then draws from a
+generator of its own, keyed by that seed, the glyph's row, its place in the row
+(spaces counted) and its character (`ink.keyed`). A glyph whose strokes change is
+written differently itself and leaves every other glyph of the name, and
+whatever the caller draws after the name, as they were.
+
 It does not choose where a name sits, which way along a line it reads, how far
 it is lifted off a feature or which ink a class of feature takes: those arrive
 in the setting. It draws no furniture and it never reverses or lifts a path.
 
-Invariants: the draw order of one `write` is fixed (the pen's tilt, then for a
-flat block the block's tilt, then each glyph's drift, and for each of its
-strokes the lean, scale, rotation, nudge and wobble), so the same setting and a
-generator in the same state write the same marks; `measure` is the face's own
-width, with no padding.
+Invariants: one `write` takes the same draws from the caller's generator
+whatever it writes along a line (the pen's tilt, then the glyphs' seed) and
+whatever it writes flat (the pen's tilt, the block's tilt, then the glyphs'
+seed); a glyph's own draw order is fixed (its drift, then for each of its
+strokes the lean, scale, rotation, nudge and wobble); so the same setting and a
+generator in the same state write the same marks, and a glyph's marks depend on
+no other glyph's strokes; `measure` is the face's own width, with no padding.
 """
 
 import math
 
 import numpy as np
 
+from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.polyline import Point, cumulative_length, deform_line
 from pyntpot.letters.font import load as load_font
 from pyntpot.letters.setting import Mark, Setting
@@ -37,6 +47,9 @@ from pyntpot.letters.style import FaceStyle, HandStyle
 
 #: The mask a seed is cut to, so it is a non-negative 31-bit number.
 _SEED_MASK = 0x7FFFFFFF
+
+#: The glyphs' seed is drawn below this, so it is a non-negative 63-bit number.
+_GLYPH_SEEDS = 1 << 63
 
 #: The fewest points a line can be wandered along: it needs two ends.
 _LINE_ENDS = 2
@@ -61,7 +74,7 @@ class Hand:
 
     def __init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None:
         """Open the face the style names."""
-        self.trace = trace or face.label_route
+        self.trace = trace or face.label_trace
         self.font = load_font(face.label_face or None, self.trace)
         self.seed = int(hand.label_seed)
 
@@ -109,8 +122,9 @@ class Hand:
 
         Args:
             setting: What to write and how it is set.
-            rng: The generator every draw comes from; left positioned after the
-                last glyph.
+            rng: The generator the name's own draws come from: the pen's tilt, a
+                flat block's tilt and the seed of the glyphs' generators. It is
+                left positioned after those, wherever the glyphs took their draws.
 
         Returns:
             The glyph marks, in the order the pen lays them down.
@@ -140,19 +154,22 @@ class Hand:
         """The text set along a line, each glyph on its own tangent."""
         line = list(walk)
         cum = cumulative_length(line)
+        seed = _glyph_seed(rng)
         out: list[list[Point]] = []
-        for _ch, pen_x, adv, paths in self.font.run(setting.text, setting.size, setting.tracking):
+        run = self.font.run(setting.text, setting.size, setting.tracking)
+        for place, (ch, pen_x, adv, paths) in enumerate(run):
             if not paths:
                 continue
             (ox, oy), theta = _on_line(line, cum, pen_x + adv * 0.5)
             cos_t, sin_t = math.cos(theta), math.sin(theta)
-            drift = float(rng.normal(0.0, setting.size * 0.02))
+            own = keyed_rng(seed, 0, place, ch)
+            drift = float(own.normal(0.0, setting.size * 0.02))
             for path in paths:
                 pts = []
-                for gx, gy in self._vary(path, setting, rng):
+                for gx, gy in self._vary(path, setting, own):
                     x, y = gx - adv * 0.5, gy + drift
                     pts.append((ox + x * cos_t + y * sin_t, oy + x * sin_t - y * cos_t))
-                out.append(self.stroke(pts, rng, 0.14))
+                out.append(self.stroke(pts, own, 0.14))
         return out
 
     def _flat(self, setting: Setting, anchor: Point, rng: np.random.Generator) -> list[list[Point]]:
@@ -167,21 +184,23 @@ class Hand:
         width = max(self.font.measure(row, size, track)[0] for row in rows)
         tilt = float(rng.normal(0.0, 0.012))
         cos_t, sin_t = math.cos(tilt), math.sin(tilt)
+        seed = _glyph_seed(rng)
         out: list[list[Point]] = []
         for index, text in enumerate(rows):
             run = self.font.measure(text, size, track)[0]
             x0 = ax - _held_back(setting.align, width) + _row_pad(setting.align, width, run)
             baseline = ay + index * size * _ROW_LEADING
-            for _ch, pen_x, _adv, paths in self.font.run(text, size, track):
+            for place, (ch, pen_x, _adv, paths) in enumerate(self.font.run(text, size, track)):
                 if not paths:
                     continue
-                drift = float(rng.normal(0.0, size * 0.022))
+                own = keyed_rng(seed, index, place, ch)
+                drift = float(own.normal(0.0, size * 0.022))
                 for path in paths:
                     pts = []
-                    for gx, gy in self._vary(path, setting, rng):
+                    for gx, gy in self._vary(path, setting, own):
                         x, y = pen_x + gx, gy + drift
                         pts.append((x0 + x * cos_t + y * sin_t, baseline + x * sin_t - y * cos_t))
-                    out.append(self.stroke(pts, rng, 0.14))
+                    out.append(self.stroke(pts, own, 0.14))
         return out
 
     def _vary(self, path: list[Point], setting: Setting, rng: np.random.Generator) -> list[Point]:
@@ -198,6 +217,11 @@ class Hand:
             gx += lean * gy
             out.append((gx * cos_r - gy * sin_r + dx, gx * sin_r + gy * cos_r))
         return out
+
+
+def _glyph_seed(rng: np.random.Generator) -> int:
+    """The one draw a name gives its glyphs: the seed their own generators are keyed by."""
+    return int(rng.integers(0, _GLYPH_SEEDS))
 
 
 def _held_back(align: str, width: float) -> float:

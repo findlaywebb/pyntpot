@@ -5,7 +5,7 @@ pen path; `HandStyle`, the seed every random draw of a label starts from;
 `NibStyle`, the nib, its inks, its angle and the backing wash under a name;
 `NibGroups`, the groups the nib reads together. The first three are frozen,
 keyword-only dataclasses of plain values, their fields documented in each
-class's `Attributes:` section; `NibGroups` is built positionally or by keyword. `label_route` is a
+class's `Attributes:` section; `NibGroups` is built positionally or by keyword. `label_trace` is a
 `Literal` of its two words.
 
 It letters nothing. The defaults are the default look a map is painted with; the
@@ -34,7 +34,7 @@ class FaceStyle:
     centreline. It opens no font itself.
 
     Attributes:
-        label_route: How a glyph is turned into something the pen follows.
+        label_trace: How a glyph is turned into something the pen follows.
             `centreline` thins the face's own outline to a written skeleton;
             `outline` draws round the contour itself. They are two different
             letters, not a choice and a fallback: nothing falls back from one to
@@ -42,7 +42,7 @@ class FaceStyle:
         label_face: The path of the `.ttf` to open. Empty is the vendored one.
     """
 
-    label_route: Literal["centreline", "outline"] = "centreline"
+    label_trace: Literal["centreline", "outline"] = "centreline"
     label_face: str = ""
 
 
@@ -91,13 +91,13 @@ class NibStyle:
             thickness the whole way round, which is a plotter and not a pen.
         label_pen_thin: How much of the width the pen takes off a stroke drawn
             along its angle.
-        label_wash: Whether the backing wash is laid: paper-coloured, laid
+        label_backing_wash: Whether the backing wash is laid: paper-coloured, laid
             through the wash machinery, and absent where the ground is already
             pale enough to read on.
-        label_wash_alpha: The backing wash's strength, before the lift's own gain.
-        label_wash_dark_floor: The ground darkness at and below which no backing
+        label_backing_wash_alpha: The backing wash's strength, before the lift's own gain.
+        label_backing_wash_dark_floor: The ground darkness at and below which no backing
             wash is laid; it ramps in over the darker ground above it.
-        label_wash_spread: How far out from the marks the backing wash reaches,
+        label_backing_wash_spread: How far out from the marks the backing wash reaches,
             as a share of the type size.
         label_route_ink: The ink a name in the route's own colour is written in,
             read from the theme like every other field; the default is the
@@ -121,10 +121,10 @@ class NibStyle:
     label_leader_width_px: float = 0.85
     label_pen_angle_deg: float = -38.0
     label_pen_thin: float = 0.52
-    label_wash: bool = True
-    label_wash_alpha: float = 0.5
-    label_wash_dark_floor: float = 0.22
-    label_wash_spread: float = 0.75
+    label_backing_wash: bool = True
+    label_backing_wash_alpha: float = 0.5
+    label_backing_wash_dark_floor: float = 0.22
+    label_backing_wash_spread: float = 0.75
     label_route_ink: Colour = Colour("#c22050")
     label_water_ink: Colour = Colour("#4a7691")
     label_in_water_ink: Colour = Colour("#f8f4e9")

@@ -11,7 +11,9 @@ no style and writes no file.
 Invariants: a bloom's seat, size and warp are pure functions of the wash's seed, the
 density and the bloom's own position (`ink.keyed`), so an edge that moves elsewhere on the
 plate moves no bloom unless it moves the area across a radius step; `highest` returns
-exactly what a stable descending sort's first `k` would.
+exactly what a stable descending sort's first `k` would; with `Blooms.edge_clear` no bloom
+is seated nearer the wash's edge than that many base radii, and a wash with no room for
+that carries none.
 """
 
 import math
@@ -20,7 +22,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from pyntpot.ink.keyed import keyed_rng, uniform_at
-from pyntpot.ink.noise import F32, fbm
+from pyntpot.ink.noise import F32, chamfer_distance, fbm
 from pyntpot.ink.sheet import Sheet
 
 #: Alpha above this counts as inside the wash, and above the second as thick enough to bloom.
@@ -45,6 +47,11 @@ class Blooms:
         radius_frac: The radius as a share of the root of the wash's area.
         lift: How much pigment the front lifts out of the centre.
         warp: How far the fbm warps the front off a circle.
+        edge_clear: How far a bloom's centre keeps from the wash's edge, in base radii
+            (`bloom_radius`). 0 seats a bloom anywhere the wash is thick, so its pale
+            centre can be cut by the edge; a bloom is 0.7 to 1.3 base radii and the
+            default warp moves its front a quarter of that, so at 1.6 no centre's
+            lifted core reaches the edge. The plate's own border is not an edge.
     """
 
     seed: int
@@ -52,6 +59,7 @@ class Blooms:
     radius_frac: float
     lift: float
     warp: float
+    edge_clear: float = 0.0
 
 
 def bloom_radius(radius_frac: float, area: int) -> float:
@@ -126,6 +134,11 @@ def bloom(dens: np.ndarray, a: np.ndarray, sheet: Sheet, blooms: Blooms) -> None
     elsewhere on the plate moves no bloom, where drawing candidates by their rank
     among the thick pixels moved every one.
 
+    A bloom seated at the wash's edge is cut by it, and its pale centre then reads
+    as whatever lies beyond the edge reaching into the wash. `Blooms.edge_clear`
+    keeps the lots to the thick pixels that far inside the edge, measured in the
+    wash's base radius, which is still taken from the whole thick area.
+
     Source: `backruns` in docs/explanation/references.md.
 
     Args:
@@ -136,11 +149,15 @@ def bloom(dens: np.ndarray, a: np.ndarray, sheet: Sheet, blooms: Blooms) -> None
     """
     seed, count, radius_frac = blooms.seed, blooms.count, blooms.radius_frac
     lift, warp = blooms.lift, blooms.warp
-    inside = np.flatnonzero((a > _THICK).ravel())
+    thick = a > _THICK
+    inside = np.flatnonzero(thick.ravel())
     if count < 1 or inside.size < _MIN_BLOOM_PIXELS:
         return
     h, w = dens.shape
     radius = float(np.clip(bloom_radius(radius_frac, inside.size), 5.0, 0.22 * min(h, w)))
+    if blooms.edge_clear > 0:
+        clear = chamfer_distance(~thick) >= blooms.edge_clear * radius
+        inside = np.flatnonzero((thick & clear).ravel())
     flat = dens.ravel()
     # Seeded toward the thick: a lot per pixel, weighted by its density, the
     # highest win (Efraimidis and Spirakis' weighted sampling).

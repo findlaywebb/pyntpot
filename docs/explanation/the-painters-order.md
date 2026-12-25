@@ -93,7 +93,7 @@ drifts, the baseline wanders and the pen is never held at quite the same angle t
 The engine splits handwriting into two jobs. A `Hand` decides where the pen goes: it writes
 a `Setting`, a text at a size set along a line, as a list of `Mark`, the strokes the nib
 will run along. The nib decides what the pen leaves behind, and strokes those marks onto a
-plate. The hand draws every wobble from one generator, so one seed writes a name one way
+plate. Every wobble follows from one generator, so one seed writes a name one way
 and another seed writes it afresh. The plate carries its own transparency and is laid over
 the paper by its alpha, not multiplied into it, so the letters are plain dark ink sitting
 on the paper. [The hand and the nib](the-hand-and-the-nib.md) follows one name through both
