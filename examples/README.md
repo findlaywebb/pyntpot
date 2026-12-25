@@ -22,6 +22,10 @@ uv run python examples/place_card.py walk.gpx cache/ out/ you@example.org --them
 An output's name is hyphenated. Scripts that paint several pictures name each file apart (`map-sepia.png`, `ambleside.png`,
 `fern-family.png`), so one `out/` holds them all.
 
+`PIGMENTS` are named for what a map washes with them (`water`, `wood`) and are pale. A new
+picture that is not a map takes `PAINTERS_PIGMENTS`, the tubes a painter buys, which are three
+to nine times as strong at the same density. Several older pictures keep the map's pigments.
+
 ## Teaching scripts
 
 These are written to be read and copied. The page that walks through each is named beside it.
