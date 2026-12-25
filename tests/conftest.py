@@ -1,14 +1,16 @@
-"""Pytest configuration: the golden options."""
+"""Pytest configuration: the golden options, and the split of a golden run into shards."""
 
+import argparse
 from pathlib import Path
 
 import pytest
 
+from support.golden_shards import Shard, keep_shard, parse_shard
 from support.paths import GOLDEN_DIR
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Register --golden-tolerance, which relaxes golden parity from exact to tolerant."""
+    """Register the golden options: the tolerance, the directory compared with, and the shard."""
     parser.addoption(
         "--golden-tolerance",
         action="store_true",
@@ -21,6 +23,31 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=GOLDEN_DIR,
         help="directory of golden outputs to compare against (default: the committed goldens)",
     )
+    parser.addoption(
+        "--golden-shard",
+        type=_shard,
+        default=None,
+        metavar="K/N",
+        help="run only shard K of N of the golden tests (default: all of them)",
+    )
+
+
+def _shard(text: str) -> Shard:
+    """Read the shard option, so that a shard that does not exist is a usage error."""
+    try:
+        return parse_shard(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Deselect the golden tests that `--golden-shard` leaves to the other shards."""
+    shard = config.getoption("--golden-shard")
+    if shard is None:
+        return
+    kept, left = keep_shard(items, shard)
+    config.hook.pytest_deselected(items=left)
+    items[:] = kept
 
 
 @pytest.fixture

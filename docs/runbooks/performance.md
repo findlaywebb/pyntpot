@@ -111,8 +111,34 @@ After the painter change (`specs/003-painter-hot-paths/`, #93), on the same runn
 CodSpeed on #93: `paint` 41.1 s to 24.8 s (simulation), seven benchmarks faster and none
 slower.
 
-A golden worker peaked near 3 GB before the painter change, so the macOS runner (3 cores,
-7 GB) runs two workers; #91 asks whether three now fit.
+The golden suite has grown since: over the successful December 2026 runs to the 25th, the
+median `golden (ubuntu-latest)` job ran 6 min 55 s (25 runs) and the median
+`golden (macos-15)` job 13 min 34 s (18 runs), 26 s of it outside the golden step.
+
+### The macOS shards
+
+The macOS golden run is split across two runners (#91). `--golden-shard=K/N` keeps shard K
+of the golden tests, and `tests/support/golden_shards.py` balances the shards by the CPU
+seconds its `COSTS` table gives the dearest ones. On a Linux machine with 4 cores shared
+with other work, the suite's 166 tests took 1,486 CPU seconds, which the table splits 739
+to 747. When one shard runs well past the other, measure again and correct the table.
+
+| macOS leg | One runner (measured) | Two shards (expected) |
+| --- | --- | --- |
+| Run time, start to finish | 13 min 34 s | about 7 min |
+| Runner minutes | about 14 | about 14 |
+
+Two shards rather than three: at about 7 minutes the macOS leg takes as long as the Linux
+job, so a third would save a pull request nothing. It would add a wait: of 45 successful
+macOS jobs from 10 November to 12 December 2026, 38 waited under a minute for a runner
+(median 3 s), but the other 7 waited 2 to 6 minutes, and GitHub never found a runner for
+two more. A pull request waits for its slowest shard, so each shard is one more chance of
+that wait.
+
+Each shard runs two workers on the runner's 3 cores and 7 GB. Most whole-map paints now
+peak near 1 GB, but the largest, `how-to/line-effects-presets.webp`, peaks at 2.5 GB and
+`social-preview.jpg` at 1.8 GB (resident memory per test, same run), so three workers
+could come close to the runner's memory.
 
 ## CodSpeed
 

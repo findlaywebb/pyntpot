@@ -43,22 +43,25 @@ jobs:
           fi
           changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
           printf '%s\n' "$changed"
-          pixels='^(src/pyntpot/(ink|letters)/|tests/golden/|tests/unit/ink/test_paper\.py$|tests/unit/maps/painter/test_smoke\.py$|tests/conftest\.py$|uv\.lock$|pyproject\.toml$|\.github/workflows/golden\.yml$)'
+          pixels='^(src/pyntpot/(ink|letters)/|tests/golden/|tests/unit/ink/test_paper\.py$|tests/unit/maps/painter/test_smoke\.py$|tests/conftest\.py$|tests/support/golden_shards\.py$|uv\.lock$|pyproject\.toml$|\.github/workflows/golden\.yml$)'
           if grep -qE "$pixels" <<<"$changed"; then
             echo "macos=true" >> "$GITHUB_OUTPUT"
           else
             echo "macos=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # Two jobs rather than an OS matrix, so the macOS one can be skipped on its own. Each
-  # `name` is the check name the matrix gave, so required checks still match; a job skipped
-  # by its `if` reports success. The steps are shared through a YAML anchor.
+  # The Linux run and the macOS shards are two jobs rather than an OS matrix, so the macOS leg
+  # can be skipped on its own. `golden (ubuntu-latest)` and `golden (macos-15)` are the check
+  # names; the second is the job at the end, which speaks for the shards. The steps are shared
+  # through a YAML anchor.
   golden-ubuntu:
     name: golden (ubuntu-latest)
     runs-on: ubuntu-latest
     env:
       GOLDEN_OS: ubuntu-latest
       GOLDEN_WORKERS: auto
+      GOLDEN_SHARD: 1/1
+      GOLDEN_ARTIFACT: ubuntu-latest
     steps: &golden-steps
       - uses: actions/checkout@v7.0.1
 
@@ -72,9 +75,10 @@ jobs:
 
       # The arm64 check of issue #86: the three pinned-hash tests fail exact on Apple Silicon,
       # so they run here in tolerance mode, where a wrong bound fails them (ADRs 0030, 0051).
-      # They are not marked golden, so the parity step below does not select them.
+      # They are not marked golden, so the parity step below does not select them, and the first
+      # shard alone runs them.
       - name: Pinned plate hashes (arm64, tolerance)
-        if: env.GOLDEN_OS == 'macos-15'
+        if: env.GOLDEN_OS == 'macos-15' && startsWith(env.GOLDEN_SHARD, '1/')
         run: >-
           uv run pytest --golden-tolerance
           "tests/unit/ink/test_paper.py::TestClassicEdge::test_the_classic_plate_is_the_pinned_one"
@@ -82,14 +86,16 @@ jobs:
           "tests/unit/maps/painter/test_smoke.py::test_the_wash_flags_off_still_paint_the_plates_that_were_approved"
 
       - name: Golden parity (tolerance)
-        run: uv run pytest -m golden --golden-tolerance -n ${{ env.GOLDEN_WORKERS }} --dist loadgroup --basetemp=${{ runner.temp }}/pytest
+        run: >-
+          uv run pytest -m golden --golden-tolerance --golden-shard=${{ env.GOLDEN_SHARD }}
+          -n ${{ env.GOLDEN_WORKERS }} --dist loadgroup --basetemp=${{ runner.temp }}/pytest
 
       # A failing fresh paint is only inspectable if its pictures outlive the runner.
       - name: Keep the fresh paints
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: golden-paints-${{ env.GOLDEN_OS }}
+          name: golden-paints-${{ env.GOLDEN_ARTIFACT }}
           # The painted images only, not the copied fixture caches. The Lynmouth paint dirs
           # are left out: the parity pin copies each output into its `fresh` tree, which is kept.
           path: |
@@ -120,21 +126,52 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: golden-diffs-${{ env.GOLDEN_OS }}
+          name: golden-diffs-${{ env.GOLDEN_ARTIFACT }}
           path: ${{ runner.temp }}/golden-diffs
           if-no-files-found: ignore
           retention-days: 7
 
-  golden-macos:
-    name: golden (macos-15)
+  # The golden selection in two halves, on a runner each: about the time the Linux run takes,
+  # so a third would add a wait for a scarce runner and save none (docs/runbooks/performance.md).
+  # `tests/support/golden_shards.py` puts each golden test in exactly one shard. The shard count
+  # is the length of this list, which runs from 1 without a gap.
+  golden-macos-shard:
+    name: golden shard (macos-15, ${{ matrix.shard }})
     needs: changes
     # Runs unless `changes` said no: a failed `changes` leaves the output empty, so the
     # macOS leg runs rather than passing unseen.
     if: ${{ !cancelled() && needs.changes.outputs.macos != 'false' }}
     runs-on: macos-15
+    strategy:
+      # A failing shard leaves the other running, so one run shows every failing image.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       GOLDEN_OS: macos-15
-      # A worker peaks near 3 GB on the biggest paints; macos-15 has 3 cores and 7 GB, so it
-      # runs two workers rather than one per core.
+      # A worker peaks at 2.5 GB on the biggest paint (measured on Linux); macos-15 has
+      # 3 cores and 7 GB, so it runs two workers rather than one per core.
       GOLDEN_WORKERS: 2
+      GOLDEN_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+      GOLDEN_ARTIFACT: macos-15-${{ matrix.shard }}
     steps: *golden-steps
+
+  # The macOS check: green when every shard passed, or when `changes` said the leg is not
+  # needed. It always runs, because a job skipped by its `if` reports success, which would
+  # hide a cancelled or failed shard.
+  golden-macos:
+    name: golden (macos-15)
+    needs: [changes, golden-macos-shard]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard passed, or none was needed
+        env:
+          NEEDED: ${{ needs.changes.outputs.macos }}
+          SHARDS: ${{ needs.golden-macos-shard.result }}
+        run: |
+          echo "macOS leg needed: ${NEEDED:-unknown}; shards: $SHARDS"
+          if [ "$SHARDS" = success ]; then exit 0; fi
+          if [ "$NEEDED" = false ] && [ "$SHARDS" = skipped ]; then exit 0; fi
+          echo "::error::the macOS golden shards did not all pass"
+          exit 1

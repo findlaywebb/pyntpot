@@ -18,6 +18,12 @@ uv run pytest -n auto --dist loadgroup
 
 `--dist loadgroup` keeps the tests of a module that paints a whole map once on one worker, so the map is painted once; such a test's ID prints with a `@<group>` suffix, which you drop to rerun it. To reproduce a parallel failure, rerun it serially (without `-n` and `--dist`) with the `--randomly-seed=N` the run printed; if it passes serially, the failure depends on which tests shared a worker, which is coupled state to fix.
 
+On CI the macOS golden run is split across two runners, each with `--golden-shard=K/2`; the `golden (macos-15)` check passes when both do. A new golden test joins a shard by itself. To run one shard's tests here, pass the same option:
+
+```bash
+uv run pytest -m golden --golden-tolerance --golden-shard=1/2 -n auto --dist loadgroup
+```
+
 A red gate means fix the code. Never loosen a contract or a budget to get green. Changing
 a contract is an ADR in `docs/decisions/`.
 
@@ -92,7 +98,7 @@ For each image whose pixels differ it writes `<path>.diff.png` (before, after, a
 PYTHONPATH=tests uv run python tests/golden/publish_diffs.py /tmp/diffs --push
 ```
 
-It builds one commit on the fetched tip of `origin`'s `pr-assets` in a temporary worktree and pushes it as a fast-forward, so your branches, index and working tree are untouched and no local `pr-assets` branch is made. Without `--push` it is a dry run: the same block is written, but its links are not live until a publish with `--push`. If someone else publishes at the same moment, it fetches their tip and rebuilds on it, three times at most. Each image is an `<img src="https://github.com/findlaywebb/pyntpot/raw/<12-char sha>/<path>" alt="…" width="720">` tag on its own line between blank lines (`--width` sizes the diff images; crops keep their size), because the GitHub MCP tools mangle Markdown `![…](…)` images and long URLs when they post a PR body, and this short form survives them; paste the block unchanged. The links name the `pr-assets` commit, so republishing after another change leaves an earlier PR comment's images as they were; paste the new block. When the golden workflow fails on CI, its `golden-diffs-<os>` artifact holds the same review images for every paint past the bound, beside the fresh paints.
+It builds one commit on the fetched tip of `origin`'s `pr-assets` in a temporary worktree and pushes it as a fast-forward, so your branches, index and working tree are untouched and no local `pr-assets` branch is made. Without `--push` it is a dry run: the same block is written, but its links are not live until a publish with `--push`. If someone else publishes at the same moment, it fetches their tip and rebuilds on it, three times at most. Each image is an `<img src="https://github.com/findlaywebb/pyntpot/raw/<12-char sha>/<path>" alt="…" width="720">` tag on its own line between blank lines (`--width` sizes the diff images; crops keep their size), because the GitHub MCP tools mangle Markdown `![…](…)` images and long URLs when they post a PR body, and this short form survives them; paste the block unchanged. The links name the `pr-assets` commit, so republishing after another change leaves an earlier PR comment's images as they were; paste the new block. When the golden workflow fails on CI, its `golden-diffs-ubuntu-latest` artifact, or `golden-diffs-macos-15-<shard>` for a macOS shard, holds the same review images for every paint past the bound, beside the fresh paints.
 
 ## Spec flow
 

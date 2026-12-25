@@ -1,0 +1,112 @@
+"""Split the golden tests into shards, so that several runners share one golden run.
+
+`--golden-shard=K/N` (`tests/conftest.py`) keeps shard K of N; `golden.yml` gives each macOS
+runner one. `parse_shard` reads the option, `keep_shard` splits the collected tests, and
+`assign_shards` is the split itself.
+
+A unit is what must stay on one runner: a test, or all the tests of one `xdist_group`, which
+share a module's paint. Units go dearest first onto the shard with the lowest running cost,
+ties by name and then to the lowest shard.
+
+Invariants: only tests marked `golden` are split; every other test is kept in every shard.
+Every golden test is in exactly one shard, because each shard computes the same assignment
+of the whole golden selection, whatever order it was collected in. A test `COSTS` does not
+name still gets a shard, at `DEFAULT_COST`: a wrong cost makes a shard slower, never a test
+missing.
+
+It does not measure anything, choose the number of shards, or order the tests.
+"""
+
+import re
+from collections.abc import Mapping, Sequence
+from typing import NamedTuple
+
+import pytest
+
+#: The CPU seconds of the units that cost most, by group name, test ID or test module; the
+#: most specific name wins. Measured on one Linux machine; only their proportions matter.
+COSTS: dict[str, float] = {
+    "test_attribution": 25,
+    "test_notes": 50,
+    "test_parity": 49,
+    "test_pipeline_fetch_paint": 38,
+    "test_pipeline_letter_compose": 65,
+    "test_route_ink": 27,
+    "tests/examples/test_how_to_line_effects.py": 40,
+    "tests/examples/test_how_to_own_provider.py": 20,
+    "tests/examples/test_route_map_example.py": 25,
+    "tests/examples/test_setting_grids.py": 14,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[hero.webp]": 38,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[how-to/line-effects-presets.webp]": 48,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[places/skye.webp]": 42,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[social-preview.jpg]": 54,
+    "tests/golden/test_map_styles.py": 22,
+    "tests/golden/test_places.py": 27,
+    "tests/golden/test_places.py::test_a_focus_place_paints_from_its_cache_alone[skye]": 86,
+    "tests/golden/test_theme_preview.py": 10,
+    "tests/unit/maps/test_cli.py": 23,
+}
+
+#: The cost of a unit `COSTS` does not name: the mean of the other docs images.
+DEFAULT_COST = 4.6
+
+
+class Shard(NamedTuple):
+    """One shard of a golden run: `index` counts from 1 to `count`."""
+
+    index: int
+    count: int
+
+
+def parse_shard(text: str) -> Shard:
+    """Read `K/N` as shard K of N.
+
+    Raises:
+        ValueError: `text` is not two whole numbers around a `/`, or K is not between 1 and N.
+    """
+    match = re.fullmatch(r"([0-9]+)/([0-9]+)", text)
+    if match is None:
+        raise ValueError(f"golden shard {text!r} is not of the form K/N")
+    shard = Shard(index=int(match[1]), count=int(match[2]))
+    if not 1 <= shard.index <= shard.count:
+        raise ValueError(f"golden shard {text!r}: K is not between 1 and N")
+    return shard
+
+
+def assign_shards(costs: Mapping[str, float], count: int) -> dict[str, int]:
+    """Map each unit to its shard, from 1 to `count`, balancing the shards' total cost."""
+    totals = [0.0] * count
+    shards: dict[str, int] = {}
+    for unit, cost in sorted(costs.items(), key=lambda item: (-item[1], item[0])):
+        lightest = min(range(count), key=totals.__getitem__)
+        totals[lightest] += cost
+        shards[unit] = lightest + 1
+    return shards
+
+
+def keep_shard(
+    items: Sequence[pytest.Item], shard: Shard
+) -> tuple[list[pytest.Item], list[pytest.Item]]:
+    """Split collected tests into those this shard runs and those it leaves to the others.
+
+    Both lists keep the order of `items`.
+    """
+    unit_of = {item: _unit(item) for item in items if item.get_closest_marker("golden")}
+    shards = assign_shards({unit: _cost(unit) for unit in unit_of.values()}, shard.count)
+    kept: list[pytest.Item] = []
+    left: list[pytest.Item] = []
+    for item in items:
+        mine = item not in unit_of or shards[unit_of[item]] == shard.index
+        (kept if mine else left).append(item)
+    return kept, left
+
+
+def _unit(item: pytest.Item) -> str:
+    """Return the name of the test's `xdist_group`, or its own ID when it is in none."""
+    group = item.get_closest_marker("xdist_group")
+    return item.nodeid if group is None else str(group.args[0])
+
+
+def _cost(unit: str) -> float:
+    """Return a unit's cost: its own, its test module's, or the default."""
+    return COSTS.get(unit, COSTS.get(unit.partition("::")[0], DEFAULT_COST))
