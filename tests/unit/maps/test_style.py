@@ -27,7 +27,7 @@ RESOLVED_SAMPLE: tuple[tuple[str, str, Any], ...] = (
     ("wash", "fluid_steps", 40),
     ("brush", "ink_seed", 91),
     ("brush", "brush_width_px", {"lane": 1.8, "road_major": 3.6, "track": 2.4}),
-    ("face", "label_route", "centreline"),
+    ("face", "label_trace", "centreline"),
     ("face", "label_face", ""),
     ("nib", "label_size_px", 20.0),
     ("nib", "label_ink", Colour("#241c14")),
@@ -53,9 +53,9 @@ ROUTE_INK = RouteInkStyle(
 )
 
 #: The default style's three digests, pinned.
-DIGEST = "7acbdc3ff326d1fe"
+DIGEST = "0c921416bdec603b"
 BASE_DIGEST = "ebe16b5246aeb21f"
-LETTERING_DIGEST = "d15ae2f30e9ca5ce"
+LETTERING_DIGEST = "697f1410d401ae12"
 
 
 def _write_theme(tmp_path: Path, text: str) -> Path:

@@ -214,7 +214,7 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 
 | Field | Type | Default | Sets |
 | --- | --- | --- | --- |
-| `label_route` | one of `centreline`, `outline` | `"centreline"` | How a glyph becomes a pen path: `centreline` thins the face's outline to a written skeleton, `outline` draws round the contour. Neither falls back to the other. |
+| `label_trace` | one of `centreline`, `outline` | `"centreline"` | How a glyph becomes a pen path: `centreline` thins the face's outline to a written skeleton, `outline` draws round the contour. Neither falls back to the other. |
 | `label_face` | string | `""` | Path of the `.ttf` to open. Empty opens the vendored face. |
 
 ## `nib`
@@ -232,10 +232,10 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `label_leader_width_px` | number | `0.85` | Width of those marks, in display pixels. |
 | `label_pen_angle_deg` | number | `-38.0` | The pen's angle in degrees from the page's horizontal, y down, so a negative angle turns anticlockwise on the page. |
 | `label_pen_thin` | number | `0.52` | How much of its width the pen takes off a stroke drawn along its angle. |
-| `label_wash` | boolean | `true` | Lay a paper-coloured backing wash under a name. It is absent where the ground is already pale. |
-| `label_wash_alpha` | number | `0.5` | Opacity of the backing wash. |
-| `label_wash_dark_floor` | number | `0.22` | Darkness of the ground below which no backing wash is laid. |
-| `label_wash_spread` | number | `0.75` | How far the backing wash reaches round the ink, as a multiple of the label size. |
+| `label_backing_wash` | boolean | `true` | Lay a paper-coloured backing wash under a name. It is absent where the ground is already pale. |
+| `label_backing_wash_alpha` | number | `0.5` | Opacity of the backing wash. |
+| `label_backing_wash_dark_floor` | number | `0.22` | Darkness of the ground below which no backing wash is laid. |
+| `label_backing_wash_spread` | number | `0.75` | How far the backing wash reaches round the ink, as a multiple of the label size. |
 | `label_route_ink` | string | `"#c22050"` | Ink of a name in the route's own colour. A `#rrggbb`, a pigment name or a colour alias. |
 | `label_water_ink` | string | `"#4a7691"` | Ink of a name written beside water. A `#rrggbb`, a pigment name or a colour alias. |
 | `label_in_water_ink` | string | `"#f8f4e9"` | Ink of a name written on the water, reversed out in the paper's cream. A `#rrggbb`, a pigment name or a colour alias. |

@@ -102,7 +102,7 @@ class TestTrace:
 
     def test_a_hand_takes_the_face_styles_trace(self, hand: Hand) -> None:
         """A hand opened with no trace has the face style's, and its face is traced by it."""
-        assert hand.trace == FaceStyle().label_route == "centreline"
+        assert hand.trace == FaceStyle().label_trace == "centreline"
         assert hand.font.trace == "centreline"
 
     def test_a_named_trace_replaces_the_face_styles(self) -> None:

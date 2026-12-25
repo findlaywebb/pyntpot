@@ -74,7 +74,7 @@ class Hand:
 
     def __init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None:
         """Open the face the style names."""
-        self.trace = trace or face.label_route
+        self.trace = trace or face.label_trace
         self.font = load_font(face.label_face or None, self.trace)
         self.seed = int(hand.label_seed)
 

@@ -63,7 +63,8 @@ def main(out_dir: Path) -> Path:
 
 *Painted by `examples/tutorial_grids.py`, `figure="lettering"`. The name is Keswick; the nine copies are nine hand seeds, 1 to 9.*
 
-The hand draws every wobble from one generator, so one seed writes a name one way.
+Every wobble follows from one generator, so one seed writes a name one way. The pen's tilt
+and a seed for the glyphs come from it, and each glyph draws its own wobble from that seed.
 `hand.generator(seed)` makes the generator, and the loop gives each cell its own.
 
 <!-- from examples/tutorial_grids.py -->

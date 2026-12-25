@@ -1,10 +1,12 @@
-# 0083 — A generator per glyph
+# 0083 — A generator per glyph, and the face and the nib say trace and backing wash
 
 Status: accepted
 
-Issue: #152. Amends ADR 0008 (the draw order of `Hand.write`) and extends ADR 0049 (a
-generator per item) to the glyphs of a name. No spec directory: the change is scoped by
-its issue note.
+Issues: #152, #181, #183. Amends ADR 0008 (the draw order of `Hand.write`), extends ADR
+0049 (a generator per item) to the glyphs of a name, and ends the exception ADR 0076 made
+for `FaceStyle.label_route` and `NibStyle.label_wash`. No spec directory: each change is
+scoped by its issue note. The two are one record because they share one regeneration of
+the lettered images.
 
 ## Context
 
@@ -21,6 +23,14 @@ too, because `maps.lettering_marks.label_marks` carries the same generator on in
 leader, the pin, the home mark and the underline. When the skeleton's tails changed only
 `D`, `Q`, `3`, `8` and `X`, other glyphs in the same names wandered on the glyph sheet and
 in map labels, and the image diffs showed movement nobody had asked for.
+
+ADR 0076 renamed route to trace and wash to backing wash everywhere but two style groups.
+`FaceStyle.label_route` (the trace) and `NibStyle.label_wash`, `label_wash_alpha`,
+`label_wash_dark_floor` and `label_wash_spread` (the backing wash) kept their names,
+because a style group's digest hashes its field names and that batch was not to move a
+pinned hash. `NibStyle.label_route_ink`, the ink of the route's markers, sat beside a
+`label_route` that meant something else. The glyph streams move every lettered image
+anyway, so the renames cost no regeneration of their own.
 
 ## Decision
 
@@ -45,6 +55,23 @@ in map labels, and the image diffs showed movement nobody had asked for.
    the generator is left after the name's own draws, wherever the glyphs took theirs, so
    the furniture drawn after a name no longer depends on the name's glyphs either.
    `Hand.stroke` and `Hand.generator` are unchanged.
+5. **The five fields are renamed, cleanly**, as ADR 0076 renamed the rest: no alias, and
+   the old keyword is a `TypeError`.
+
+   | Was | Is |
+   |---|---|
+   | `FaceStyle.label_route`, theme key `face.label_route` | `label_trace` |
+   | `NibStyle.label_wash`, theme key `nib.label_wash` | `label_backing_wash` |
+   | `NibStyle.label_wash_alpha` | `label_backing_wash_alpha` |
+   | `NibStyle.label_wash_dark_floor` | `label_backing_wash_dark_floor` |
+   | `NibStyle.label_wash_spread` | `label_backing_wash_spread` |
+
+   `NibStyle.label_route_ink` keeps its name: it is the route's ink. A theme that uses an
+   old key is refused at its line with the new name, by five rows in
+   `maps.theme_check.RENAMED_KEYS`. The digest gains no rule that hashes a renamed field
+   under its old name: that would keep a second spelling alive in the one place that reads
+   names, to save a re-pin this change makes anyway (ADR 0069 took the same course for
+   `drawn_as`).
 
 ## Consequences
 
@@ -71,3 +98,19 @@ in map labels, and the image diffs showed movement nobody had asked for.
 - One `write` makes a generator a glyph: about 30 microseconds each, 0.5 ms on a
   19-character name that took 2.6 ms.
 - GLOSSARY's keyed generator names the glyph's words.
+- **The renames move `digest()` and `lettering_digest()` of every style, and no
+  `base_digest()`.** The default's go from `7acbdc3ff326d1fe` and `d15ae2f30e9ca5ce` to
+  `0c921416bdec603b` and `697f1410d401ae12`. The pinned literals are re-pinned: the
+  default's, the fed colour's, the four packaged themes', the seven example themes' and the
+  `FaceStyle` and `NibStyle` group digests. Each was checked to move by the names alone:
+  hashed with the five fields put back under their old names, every style gives its old
+  pin exactly. No value, default or range changes.
+- A base plate is found under its old key and is not repainted. Every cached nib plate is
+  stroked again, once, under the new lettering digest, and the glyph streams give it new
+  pixels as well.
+- `pen-and-ink.yaml` sets `label_backing_wash`; the theme schema, in the package and in
+  `docs/reference/`, is regenerated with the five keys renamed;
+  `docs/reference/style-fields.md`, GLOSSARY's trace and backing wash rows and the public
+  surface snapshot use the new names.
+- Callers change `FaceStyle(label_route="outline")` to `label_trace="outline"` and
+  `NibStyle(label_wash=False)` to `label_backing_wash=False`.

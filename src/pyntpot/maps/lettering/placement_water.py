@@ -31,7 +31,7 @@ from pyntpot.maps.basemap import Basemap
 #: wash lifts the paper's colour over whatever it lands on, so a name whose wash
 #: lands on a lake washes that part of the lake out: a lake under the wash is
 #: as much a fault as a lake under the letters. The nib's default
-#: `label_wash_spread`.
+#: `label_backing_wash_spread`.
 WASH_REACH_EM = 0.75
 
 #: What a box wholly on water costs, against `ROAD_CROSS_COST` (90) for a road

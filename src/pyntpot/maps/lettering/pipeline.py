@@ -269,7 +269,7 @@ def draw_plate(
         dark_array(plates.manifest.dark, rh, rw),
         plates.manifest.gran_px,
     )
-    face = replace(style.face, label_route=hand.trace)
+    face = replace(style.face, label_trace=hand.trace)
     written = nib.nib_plate(
         marks, surface, NibGroups(style.nib, face, style.hand, style.brush, style.paper), path
     )

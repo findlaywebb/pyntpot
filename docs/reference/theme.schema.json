@@ -1570,7 +1570,7 @@
       "description": "The face the hand is opened with, and how a glyph is turned into a pen path.",
       "additionalProperties": false,
       "properties": {
-        "label_route": {
+        "label_trace": {
           "enum": [
             "centreline",
             "outline"
@@ -1674,22 +1674,22 @@
           "default": 0.52,
           "description": "How much of the width the pen takes off a stroke drawn along its angle."
         },
-        "label_wash": {
+        "label_backing_wash": {
           "type": "boolean",
           "default": true,
           "description": "Whether the backing wash is laid: paper-coloured, laid through the wash machinery, and absent where the ground is already pale enough to read on."
         },
-        "label_wash_alpha": {
+        "label_backing_wash_alpha": {
           "type": "number",
           "default": 0.5,
           "description": "The backing wash's strength, before the lift's own gain."
         },
-        "label_wash_dark_floor": {
+        "label_backing_wash_dark_floor": {
           "type": "number",
           "default": 0.22,
           "description": "The ground darkness at and below which no backing wash is laid; it ramps in over the darker ground above it."
         },
-        "label_wash_spread": {
+        "label_backing_wash_spread": {
           "type": "number",
           "default": 0.75,
           "description": "How far out from the marks the backing wash reaches, as a share of the type size."

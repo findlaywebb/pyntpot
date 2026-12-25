@@ -104,11 +104,11 @@
 
 *[skeletons]: The one-pixel centre line a glyph's filled shape is thinned to, which the centreline trace walks into pen strokes.
 
-*[backing wash]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's backing_wash flag asks for it.
+*[backing wash]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
 
-*[backing washes]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's backing_wash flag asks for it.
+*[backing washes]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
 
-*[Backing wash]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's backing_wash flag asks for it.
+*[Backing wash]: A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
 
 *[nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
