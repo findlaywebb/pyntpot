@@ -95,4 +95,5 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0088 | Golden regeneration: a generator per glyph, and sea blooms clear of the shore (applies 0083 and 0084; 64 docs images and Lynmouth's wash, lettering and map move once) |
 | 0092 | A theme sets the order land cover paints in (amends 0005: `cover_order` leaves `CONSUMER_ONLY` and joins `CoverStyle`; quads stay on top by default; no pixel moves) |
 | 0093 | A theme chooses the pin at the end of a leader (amends 0067: the open ring facing its leader is the default; `LetteringStyle` gains `pin_icon`, `pin_turns`, `pin_angle_deg`, `pin_size_mult` and `pin_gap_mult`; no pixel moves) |
+| 0094 | Water-lines are contours of the distance from the shore (`BasemapStyle` gains `water_lines`, 0 by default, and its gap, growth, width and brush; no pixel moves) |
 | 0097 | The nib may follow the writing line (`NibStyle` gains `label_pen_follows_line`, off by default, and `Mark` gains `line_angle`; no pixel moves) |

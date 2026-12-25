@@ -424,6 +424,11 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `all_variants` | boolean | `false` | Build every relief variant rather than the one the mode asks for. |
 | `line_effects` | table | `table` | Set only by the top-level `line_effects` table, one stack per line class; empty by default. |
 | `casing_unions` | list | `[]` | Set only by the top-level `casing_unions` table; empty by default. |
+| `water_lines` | integer | `0` | How many fading lines follow each shore of a lake or the sea out into the water. 0 draws none. |
+| `water_line_gap_px` | number | `5.0` | Display pixels from the shore to the first water-line. |
+| `water_line_growth` | number | `1.35` | Each gap between water-lines, as a multiple of the one before it. |
+| `water_line_width_px` | number | `1.1` | Width of the first water-line, in display pixels; the others thin from it. |
+| `water_line_brush` | string | `"RIV5-a"` | Brush id the water-lines are drawn with; its ink colour is the lines'. |
 
 ### `basemap.line_effects`
 
@@ -485,6 +490,10 @@ A number in one of these fields must lie in its range. A value outside it is an 
 | `basemap.contour_interval` | 0 or more |
 | `basemap.morph_cells` | 0 or more |
 | `basemap.inset_cells` | 0 or more |
+| `basemap.water_lines` | 0 or more |
+| `basemap.water_line_gap_px` | more than 0 |
+| `basemap.water_line_growth` | more than 0 |
+| `basemap.water_line_width_px` | 0.4 or more |
 
 ## Fields with no reader
 

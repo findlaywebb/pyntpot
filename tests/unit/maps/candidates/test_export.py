@@ -119,6 +119,11 @@ def test_the_candidate_basemap_is_the_old_candidate_options() -> None:
         "all_variants": False,
         "line_effects": {},
         "casing_unions": (),
+        "water_lines": 0,
+        "water_line_gap_px": 5.0,
+        "water_line_growth": 1.35,
+        "water_line_width_px": 1.1,
+        "water_line_brush": "RIV5-a",
     }
     assert CANDIDATE_CLIP_MARGIN_M == 2600.0
 

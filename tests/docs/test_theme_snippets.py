@@ -1,4 +1,4 @@
-"""Every theme and palette YAML block on the theme how-to and the line effects how-to loads, or fails, as the page says.
+"""Every theme and palette YAML block on the how-tos that change a look loads, or fails, as the page says.
 
 A block is a theme file by default, saved as `my-theme.yaml`. A comment line above the fence
 names it: `<!-- theme: NAME -->` saves a theme as `NAME`, `<!-- theme: NAME broken -->` says
@@ -23,6 +23,7 @@ EXAMPLE_THEMES = DOCS.parent / "examples" / "themes"
 
 _THEME_PAGE = DOCS / "how-to" / "write-a-theme.md"
 _EFFECTS_PAGE = DOCS / "how-to" / "case-light-or-shadow-a-line.md"
+_WATER_PAGE = DOCS / "how-to" / "draw-water-lines-and-bridges.md"
 _MARKER = re.compile(r"<!-- (?P<kind>theme|palette): (?P<name>\S+)(?P<broken> broken)? -->")
 
 
@@ -30,6 +31,13 @@ def test_every_yaml_block_loads_or_fails_as_marked(tmp_path: Path) -> None:
     """Each yaml block loads through the theme checker, or raises `ThemeError` with messages the page prints."""
     assert len(_check_page(_THEME_PAGE, tmp_path / "theme")) >= 14
     assert len(_check_page(_EFFECTS_PAGE, tmp_path / "effects")) >= 3
+
+
+def test_the_water_page_sets_water_lines(tmp_path: Path) -> None:
+    """Each block on the water how-to loads, and the first draws the four lines the page says."""
+    first, *_ = _check_page(_WATER_PAGE, tmp_path / "water")
+    assert isinstance(first, Style)
+    assert first.basemap.water_lines == 4
 
 
 @pytest.mark.parametrize("page", [_THEME_PAGE, _EFFECTS_PAGE], ids=["write-a-theme", "effects"])

@@ -6,6 +6,9 @@ layers; `sea_layer`, the sea's wash, which the page lays over the ribbon rather 
 trimming; and `sea_patches` and `coast_run`, which work the sea's density in broad
 patches along the shore.
 
+`paint_lakes` also lays the lakes' water-lines over their wash, when the style draws any
+(`water_lines`), so they are trimmed with it.
+
 Water is cut out of every land pigment, so `paint_water` runs first. The lake wash is
 trimmed with the rest of the land cover, so a reservoir two valleys away does not
 float on the paper; the sea runs to the card edge and is never trimmed. Each wash's
@@ -28,6 +31,7 @@ from pyntpot.ink.sheet import rgb
 from pyntpot.ink.style import WashStyle
 from pyntpot.ink.washing import WashOptions, wash
 from pyntpot.maps.painter.job import INSIDE, PaintJob, PlateStack, drawable
+from pyntpot.maps.painter.water_lines import water_lining
 
 #: The radius of the blur the sea's distance field is smoothed by before its gradient.
 _COAST_BLUR = 3.0
@@ -158,6 +162,8 @@ def paint_lakes(job: PaintJob, stack: PlateStack) -> None:
             job.transp("water"),
         )
     )
+    if (lines := water_lining(job, stack, lake_cov)) is not None:
+        stack.trimmed.append(lines)
 
 
 def sea_layer(job: PaintJob, stack: PlateStack) -> PigmentLayer | None:

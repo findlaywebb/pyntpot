@@ -144,3 +144,22 @@ class TestWhatAnEffectMoves:
         ink = dataclasses.replace(Style().route_ink, effects=off)
         style = Style().model_copy(update={"basemap": basemap, "route_ink": ink})
         assert _digests(style) == DEFAULT_DIGESTS
+
+
+class TestTheWaterOptions:
+    """The options for what is drawn in and over the water."""
+
+    @pytest.mark.parametrize(
+        ("name", "value"),
+        [("water_lines", 3), ("water_line_brush", "RIV6-a"), ("water_line_gap_px", 7.0)],
+        ids=["count", "brush", "gap"],
+    )
+    def test_a_water_option_moves_the_base_digest_only_when_set(
+        self, name: str, value: object
+    ) -> None:
+        """Each field, once off its default, repaints the plates and leaves the lettering."""
+        basemap = dataclasses.replace(Style().basemap, **{name: value})
+        digest, base, lettering = _digests(Style().model_copy(update={"basemap": basemap}))
+        assert digest != DEFAULT_DIGESTS[0]
+        assert base != DEFAULT_DIGESTS[1]
+        assert lettering == DEFAULT_DIGESTS[2]

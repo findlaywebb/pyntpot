@@ -34,6 +34,7 @@ from pyntpot.maps.painter.pen import paint_pen, paint_route_pen, pen_groups
 from pyntpot.maps.painter.relief import paint_relief
 from pyntpot.maps.painter.ribbon import paint_ribbon
 from pyntpot.maps.painter.water import paint_lakes, paint_water, sea_layer
+from pyntpot.maps.painter.water_lines import water_lining
 from pyntpot.maps.painter.wood import paint_wood
 from pyntpot.maps.plates import DarkGrid, Manifest, Plates
 from pyntpot.maps.style import Style
@@ -64,6 +65,8 @@ def _wash_plate(job: PaintJob, stack: PlateStack) -> np.ndarray:
     sea = sea_layer(job, stack)
     if sea is not None:
         over.append(sea)
+        if (lines := water_lining(job, stack, stack.sea_cov)) is not None:
+            over.append(lines)
     over.append(
         (
             np.clip(rim * style.ribbon.rim_strength, 0, 1),

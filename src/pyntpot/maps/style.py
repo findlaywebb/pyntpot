@@ -76,10 +76,11 @@ LETTERING_GROUPS: tuple[str, ...] = ("face", "nib", "hand", "lettering")
 _DIGEST_HEX = 16
 #: Fields left out of a group digest while they equal their default, or what its default
 #: factory builds, so a field added later moves no digest of a style that leaves it alone:
-#: the basemap's `name_tags`, `minor_road_classes`, `line_effects` and `casing_unions`; the
-#: cover's `relief_strength`, `min_patch_px` and `cover_order`; the route ink's `effects`; the
-#: brush's `stroke_hold_ends`; the nib's `label_pen_follows_line`; and the lettering's five
-#: `pin_*` fields (each name is unique across the groups, because the rule matches by name).
+#: the basemap's `water_line*`, `name_tags`, `minor_road_classes`, `line_effects` and
+#: `casing_unions`; the cover's `relief_strength`, `min_patch_px` and `cover_order`; the route
+#: ink's `effects`; the brush's `stroke_hold_ends`; the nib's `label_pen_follows_line`; and
+#: the lettering's five `pin_*` fields (each name is unique across the groups, because the
+#: rule matches by name).
 DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "name_tags",
     "minor_road_classes",
@@ -96,6 +97,11 @@ DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "pin_size_mult",
     "pin_gap_mult",
     "label_pen_follows_line",
+    "water_lines",
+    "water_line_gap_px",
+    "water_line_growth",
+    "water_line_width_px",
+    "water_line_brush",
 )
 
 

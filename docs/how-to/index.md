@@ -6,6 +6,7 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Map from the command line](map-from-the-command-line.md)
 - [Change the route ink](change-the-route-ink.md)
 - [Case, light or shadow a line](case-light-or-shadow-a-line.md)
+- [Draw water-lines and bridges](draw-water-lines-and-bridges.md)
 - [Change the card's size or resolution](change-the-card-size.md)
 - [Letter your own landmarks](letter-your-own-landmarks.md)
 - [Choose names from the candidates](choose-names-from-the-candidates.md)

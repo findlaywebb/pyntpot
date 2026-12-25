@@ -166,6 +166,12 @@ STYLE_RANGES: Mapping[tuple[str, ...], Range] = MappingProxyType(
         ("basemap", "morph_cells"): _NOT_NEGATIVE,
         # maps.generalise draws no inner pass at or below nought.
         ("basemap", "inset_cells"): _NOT_NEGATIVE,
+        # maps.painter.water_lines draws none at or below nought, needs each line further out
+        # than the last, and takes a brush no narrower than ink.brush does.
+        ("basemap", "water_lines"): _NOT_NEGATIVE,
+        ("basemap", "water_line_gap_px"): _POSITIVE,
+        ("basemap", "water_line_growth"): _POSITIVE,
+        ("basemap", "water_line_width_px"): Range(low=0.4),
     }
 )
 

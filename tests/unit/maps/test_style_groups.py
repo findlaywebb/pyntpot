@@ -241,6 +241,11 @@ PINNED: dict[type, tuple[str, ...]] = {
         "all_variants",
         "line_effects",
         "casing_unions",
+        "water_lines",
+        "water_line_gap_px",
+        "water_line_growth",
+        "water_line_width_px",
+        "water_line_brush",
     ),
     LetteringStyle: (
         "label_max",

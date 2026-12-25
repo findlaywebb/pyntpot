@@ -38,6 +38,11 @@ BASEMAP_DEFAULTS: dict[str, Any] = {
     "all_variants": False,
     "line_effects": {},
     "casing_unions": (),
+    "water_lines": 0,
+    "water_line_gap_px": 5.0,
+    "water_line_growth": 1.35,
+    "water_line_width_px": 1.1,
+    "water_line_brush": "RIV5-a",
 }
 
 

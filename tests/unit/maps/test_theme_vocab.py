@@ -45,13 +45,14 @@ def _unvocabularied(name: str, group: type) -> list[tuple[str, ...]]:
     return missing
 
 
-def test_the_brush_id_fields_are_the_four_the_brushes_are_read_from():
-    """`BRUSH_ID_FIELDS` names the brush map's values and the three single brush ids."""
+def test_the_brush_id_fields_are_the_five_the_brushes_are_read_from():
+    """`BRUSH_ID_FIELDS` names the brush map's values and the four single brush ids."""
     assert BRUSH_ID_FIELDS == (
         ("brush", "brushes", "*"),
         ("route", "route_pen_brush"),
         ("nib", "label_brush"),
         ("nib", "label_leader_brush"),
+        ("basemap", "water_line_brush"),
     )
 
 

@@ -2736,6 +2736,35 @@
           "type": "boolean",
           "default": false,
           "description": "Build every relief variant rather than the one the mode asks for, so a page can switch between them without a rebuild."
+        },
+        "water_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "How many fading lines follow each shore of a lake or the sea out into the water. Zero draws none."
+        },
+        "water_line_gap_px": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 5.0,
+          "description": "Display pixels from the shore to the first water-line."
+        },
+        "water_line_growth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.35,
+          "description": "Each gap between water-lines, as a multiple of the one before it."
+        },
+        "water_line_width_px": {
+          "type": "number",
+          "minimum": 0.4,
+          "default": 1.1,
+          "description": "Width of the first water-line, in display pixels; the others thin from it."
+        },
+        "water_line_brush": {
+          "type": "string",
+          "default": "RIV5-a",
+          "description": "The brush id the water-lines are drawn with, ink colour included."
         }
       }
     }
