@@ -119,7 +119,7 @@ class TestGround:
         """A hamlet too far off the track to letter is lettered when the annotations name it."""
         brendon = {
             "name": "Brendon",
-            "x": 300.0,
+            "x": 1200.0,
             "y": 44.0,
             "class": "place",
             "distance_m": 700,

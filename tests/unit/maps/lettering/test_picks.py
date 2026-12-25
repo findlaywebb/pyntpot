@@ -13,6 +13,7 @@ from pyntpot.maps.lettering.picks import (
 from pyntpot.maps.lettering.picks_lines import named_lines
 from pyntpot.maps.lettering.picks_rivers import pick_rivers
 from pyntpot.maps.lettering.picks_settlements import (
+    START_PLACE_M,
     pick_settlements,
     settlement_budget,
     settlements,
@@ -105,8 +106,8 @@ def test_the_settlements_are_chosen_by_rank_and_by_route_not_by_distance():
     """A distance sort spends every slot inside one town. This one does not."""
     basemap, card, route_px = _labelled_card(
         candidates=[
-            _place_node("Bassenthwaite", "hamlet", 100.0, 42.0, 4),
-            _place_node("Stonethwaite", "hamlet", 180.0, 44.0, 18),
+            _place_node("Bassenthwaite", "hamlet", 1300.0, 42.0, 4),
+            _place_node("Stonethwaite", "hamlet", 1050.0, 44.0, 18),
             _place_node("Y Fenni", "town", 600.0, 45.0, 3),
             _place_node("Trefynwy", "town", 1100.0, 20.0, 441),
             _place_node("Keswick", "village", 700.0, 60.0, 4000),
@@ -122,10 +123,56 @@ def test_a_hamlet_alone_in_empty_country_is_not_worth_a_name():
     """A floor, so a track through nowhere gets one label or none, not three."""
     basemap, card, route_px = _labelled_card(
         candidates=[
-            _place_node("Brendon", "hamlet", 300.0, 44.0, 700),
+            _place_node("Brendon", "hamlet", 1200.0, 44.0, 700),
         ],
     )
     assert pick_settlements(basemap, card, route_px) == []
+
+
+class TestTheStartPlace:
+    """The settlement a route sets off from is lettered whatever the other rules would pick."""
+
+    def _picked(self, *nodes, **asked):
+        """The names picked on a card with these settlements, in the order they are seated."""
+        basemap, card, route_px = _labelled_card(candidates=list(nodes))
+        return [label.name for label in pick_settlements(basemap, card, route_px, **asked)]
+
+    def test_a_village_beside_a_larger_town_is_named_when_the_route_starts_in_it(self):
+        """Lynmouth is at the start and Lynton a stone's throw away: both are named, Lynmouth first."""
+        lynmouth = _place_node("Lynmouth", "village", 20.0, 44.0, 60)
+        lynton = _place_node("Lynton", "town", 80.0, 44.0, 30)
+        assert self._picked(lynton, lynmouth) == ["Lynmouth", "Lynton"]
+
+    def test_it_keeps_away_a_neighbour_no_larger_than_itself(self):
+        """Lynbridge is a village as Lynmouth is, too near it for both to be lettered."""
+        lynmouth = _place_node("Lynmouth", "village", 20.0, 44.0, 60)
+        lynbridge = _place_node("Lynbridge", "village", 80.0, 44.0, 30)
+        assert self._picked(lynbridge, lynmouth) == ["Lynmouth"]
+
+    def test_it_is_seated_first_and_takes_one_of_the_slots(self):
+        """A full card loses its lowest ranked settlement to the start, not its best."""
+        start = _place_node("Brendon", "hamlet", 20.0, 44.0, 90)
+        town = _place_node("Y Fenni", "town", 600.0, 45.0, 3)
+        village = _place_node("Rydal", "village", 1100.0, 45.0, 3)
+        assert self._picked(town, village, budget=2) == ["Y Fenni", "Rydal"]
+        assert self._picked(town, village, start, budget=2) == ["Brendon", "Y Fenni"]
+
+    def test_a_name_the_caller_asked_for_is_not_lost_to_it(self):
+        """A place asked for by name keeps its label beside the start's."""
+        lynmouth = _place_node("Lynmouth", "village", 20.0, 44.0, 60)
+        lynton = _place_node("Lynton", "hamlet", 80.0, 44.0, 30)
+        assert self._picked(lynton, lynmouth, wanted=["Lynton"]) == ["Lynmouth", "Lynton"]
+
+    def test_the_nearest_settlement_is_the_start_whatever_its_rank(self):
+        """Of two settlements in reach, the route starts in the one it is nearer."""
+        near = _place_node("Rydal", "hamlet", 60.0, 44.0, 30)
+        far = _place_node("Ambleside", "town", 500.0, 44.0, 10)
+        assert self._picked(far, near)[0] == "Rydal"
+
+    def test_a_route_that_sets_off_in_open_country_has_no_start_place(self):
+        """A hamlet further off than a village reaches is not where the route began."""
+        beyond = _place_node("Brendon", "hamlet", START_PLACE_M + 100.0, 44.0, 700)
+        assert self._picked(beyond) == []
 
 
 def test_the_river_the_route_crossed_beats_the_one_it_did_not():

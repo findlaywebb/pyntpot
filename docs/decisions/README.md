@@ -95,6 +95,7 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0088 | Golden regeneration: a generator per glyph, and sea blooms clear of the shore (applies 0083 and 0084; 64 docs images and Lynmouth's wash, lettering and map move once) |
 | 0089 | Placement prices are a theme's, a report says why, and a repair pass is a switch (`PlacementStyle` under `lettering.placement`; no digest and no pixel moves) |
 | 0090 | No backing wash under pins and leaders (amends 0008; a leader no longer lays a pale band over a lake; every map with a pinned name moves once, along its leaders) |
+| 0091 | The place a route starts in is always lettered (amends the settlement rules of 0063's window: the nearest settlement within 1000 m of the first point, first, in a slot of its own; Lynmouth's card moves once) |
 | 0092 | A theme sets the order land cover paints in (amends 0005: `cover_order` leaves `CONSUMER_ONLY` and joins `CoverStyle`; quads stay on top by default; no pixel moves) |
 | 0093 | A theme chooses the pin at the end of a leader (amends 0067: the open ring facing its leader is the default; `LetteringStyle` gains `pin_icon`, `pin_turns`, `pin_angle_deg`, `pin_size_mult` and `pin_gap_mult`; no pixel moves) |
 | 0094 | Water-lines are contours of the distance from the shore (`BasemapStyle` gains `water_lines`, 0 by default, and its gap, growth, width and brush; no pixel moves) |

@@ -27,6 +27,7 @@ from support.providers import FixtureElevation, FixtureFeatures
 
 #: The placed label names, in placement order.
 PINNED_LABELS = (
+    "Lynmouth",
     "Lynton",
     "Barbrook",
     "East Lyn",

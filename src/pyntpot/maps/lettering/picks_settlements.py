@@ -5,7 +5,8 @@ labels the map carries and `settlement_budget`, how many a card this wide holds.
 
 It does not pick rivers, roads or landmarks, and it does not place a name.
 
-Invariants: a settlement is never chosen by raw distance; a forced name spends no slot.
+Invariants: a settlement is never chosen by raw distance, but for the one the route starts in,
+which is always chosen; a forced name spends no slot.
 """
 
 import math
@@ -38,6 +39,10 @@ SETTLEMENT_SEPARATION_PX = 120.0
 #: country the one settlement for miles is nearest to both ends and has earned
 #: nothing by it.
 SETTLEMENT_ENDPOINT_FRAC = 0.05
+#: How near the route's first point a settlement has to be to be where the route starts, in
+#: metres: about how far a village or a small town reaches from the point it is mapped at.
+#: A route that sets off further from any settlement starts in open country.
+START_PLACE_M = 1000.0
 
 
 def settlements(basemap: Basemap) -> list[dict[str, Any]]:
@@ -103,6 +108,11 @@ def pick_settlements(
     town's wall plaques. Settlements draw from their own pool and their own
     budget and never compete with the landmarks for a slot.
 
+    The settlement the route starts in is always among them, first, whatever its
+    rank and however near a larger one is, and the larger one is lettered beside
+    it. It takes one of the slots, so on a full card the lowest scored settlement
+    gives way to it.
+
     Args:
         basemap: The basemap, for its candidates.
         card: The card, for the projection and its size.
@@ -113,7 +123,8 @@ def pick_settlements(
         budget: How many to letter; from the card's width when not given.
 
     Returns:
-        One `LabelDraft` a settlement, highest score first, anchored in display pixels.
+        One `LabelDraft` a settlement, anchored in display pixels: the start place, then
+        highest score first.
     """
     always_set = {str(n).casefold() for n in (always or [])}
     wanted_set = {str(n).casefold() for n in (wanted or [])}
@@ -121,9 +132,10 @@ def pick_settlements(
     ends = [route_px[0], route_px[-1]] if route_px else []
     reach = length(route_px) * SETTLEMENT_ENDPOINT_FRAC
     found = settlements(basemap)
+    start = _start_place(found, card, ends)
     scored: list[tuple[float, bool, dict[str, Any], Point]] = []
     for entry in found:
-        if entry["off_route_m"] > SETTLEMENT_MAX_OFF_M:
+        if entry["off_route_m"] > SETTLEMENT_MAX_OFF_M and entry is not start:
             continue
         at = card.xy(entry["x"], entry["y"])
         forced = entry["name"].casefold() in always_set or entry["name"].casefold() in wanted_set
@@ -135,16 +147,20 @@ def pick_settlements(
             + (100.0 if forced else 0.0)
         )
         scored.append((score, forced, entry, at))
-    scored.sort(key=lambda s: -s[0])
+    scored.sort(key=lambda s: (s[2] is not start, -s[0]))
     out: list[LabelDraft] = []
     spent = 0
     for score, forced, entry, (x, y) in scored:
         if not (0 < x < card.w and 0 < y < card.h):
             continue
-        if not forced and (score < SETTLEMENT_FLOOR or spent >= budget):
+        first = entry is start
+        if not (forced or first) and (score < SETTLEMENT_FLOOR or spent >= budget):
             continue
         apart = SETTLEMENT_SEPARATION_PX * card.w / 900.0
-        if any(math.dist((x, y), (lb.px, lb.py)) < apart for lb in out):
+        # The start keeps away no name the caller asked for, and no larger place.
+        above = start is not None and _outranks(entry, start)
+        others = out[1:] if start is not None and (forced or above) else out
+        if any(math.dist((x, y), (lb.px, lb.py)) < apart for lb in others):
             continue
         town = entry["kind"] in ("city", "town")
         out.append(
@@ -161,6 +177,29 @@ def pick_settlements(
         if not forced:
             spent += 1
     return out
+
+
+def _outranks(entry: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether one settlement is a larger place than another."""
+    return SETTLEMENT_RANK[entry["kind"]] > SETTLEMENT_RANK[other["kind"]]
+
+
+def _start_place(
+    found: list[dict[str, Any]], card: Card, ends: list[Point]
+) -> dict[str, Any] | None:
+    """The settlement the route starts in: the nearest to its first point within `START_PLACE_M`.
+
+    None for a route that sets off in open country, or whose start place is off the card.
+    """
+    here = [
+        (math.dist(at, ends[0]) / card.scale, entry)
+        for entry in found
+        if ends
+        for at in (card.xy(entry["x"], entry["y"]),)
+        if 0 < at[0] < card.w and 0 < at[1] < card.h
+    ]
+    metres, entry = min(here, key=lambda pair: pair[0], default=(math.inf, None))
+    return entry if metres <= START_PLACE_M else None
 
 
 def _nearest_to_ends(

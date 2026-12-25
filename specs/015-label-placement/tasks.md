@@ -8,6 +8,6 @@
 - [x] Compare command.
 - [x] Repair pass behind its switch.
 - [x] Backing wash off pins and leaders (ADR 0090).
-- [ ] #132: the start place is always lettered.
+- [x] #132: the start place is always lettered.
 - [ ] #52: seats further out.
 - [ ] Notes rewritten or deleted; gate stack green.
