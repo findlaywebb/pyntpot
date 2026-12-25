@@ -131,7 +131,7 @@ every side.
 ```python
 def _points(figure: str, size: int) -> np.ndarray:
     """Return the figure's points in pixels, centred, scaled to `REACH` of the image."""
-    formula, t_end, _pigment, _width = CURVES[figure]
+    formula, t_end = CURVES[figure]
     x, y = formula(np.linspace(0.0, t_end, STEPS))
     scale = REACH * size / max(np.abs(x).max(), np.abs(y).max())
     return np.column_stack([size / 2 + scale * x, size / 2 + scale * y])
@@ -223,14 +223,30 @@ def _paint_rose(
 
 The spirograph is one stroke from start to end, and the brush runs drier as it goes.
 Under the stroke, the script lays a pale `cerulean` wash for each of the nine loops.
-Where loops cross, the washes add up and the crossings deepen. The stroke itself is one
-brush (`TRK3-a`) cut into sixteen short pieces laid end to end. Each piece is a step
-further along a blend from `ultramarine` through `cerulean` to `sap_green` (`_mixed`), so
-the colour changes gradually. `wprof` thins the width along the stroke, and the density
-falls with it, so the line thins and lightens towards the end. The cutting is a
-workaround, and the joins show as small breaks: `stamp_along` changes one whole stroke's
-density and pigments along its length, as
-[Paint your own shapes](../../how-to/paint-your-own-shapes.md#steps) shows.
+Where loops cross, the washes add up and the crossings deepen.
+
+`stamp_along` lays the stroke with one brush (`TRK3-a`). It is `stamp` with an `Along`, which
+holds what changes on the way: each profile runs evenly from the stroke's start to its end.
+The `width` falls to 0.45 and the ink's `density` to 0.55, so the line thins and lightens.
+The `mix` has a row for each step along the stroke and a column for each pigment. Here it is
+the identity matrix: all `ultramarine` at the start, all `cerulean` halfway and all
+`sap_green` at the end, with a blend of two in between:
+
+<!-- from examples/curves.py -->
+
+```python
+#: The pigments the spirograph's one line runs through, first to last.
+SPIROGRAPH_LINE = ("ultramarine", "cerulean", "sap_green")
+#: What changes along that line, evenly from its start to its end: it thins, its ink runs down as
+#: the brush empties, and each pigment gives way to the next.
+EMPTYING = Along(
+    width=np.array([1.0, 0.45]), density=np.array([1.0, 0.55]), mix=np.eye(len(SPIROGRAPH_LINE))
+)
+```
+
+A mix needs an accumulator for each pigment, which `ink_aux` opens. `ink_density` turns the
+stroke into ink as before, and `pigment_densities` splits that ink into one density a pigment,
+each a layer for `composite`:
 
 <!-- from examples/curves.py -->
 
@@ -239,26 +255,19 @@ def _paint_spirograph(
     points: np.ndarray, sheet: Sheet, size: int, rng: np.random.Generator
 ) -> list[PigmentLayer]:
     """Return the spirograph's layers: a pale wash for each loop, then one long stroke that changes colour as it runs drier."""
-    layers: list[PigmentLayer] = [
-        (
-            wash(_cover(loop, size), sheet, body=0.2, pool=0.3),
-            rgb(PAINTERS_PIGMENTS["cerulean"]),
-            0.22,
-        )
-        for loop in _loops(points, 9, 222)
-    ]
+    layers = _stack(
+        [
+            (wash(_cover(loop, size), sheet, body=0.2, pool=0.3), "cerulean")
+            for loop in _loops(points, LOOPS, FIRST_CUT)
+        ]
+    )
     brush, _ = brush_from_id("TRK3-a", 6.0 * size / SIZE)
-    pieces = np.array_split(np.arange(len(points)), 16)
-    for idx in pieces:
-        t0, t1 = idx[0] / len(points), (idx[-1] + 1) / len(points)
-        part = points[idx[0] : min(idx[-1] + 3, len(points))]
-        acc = np.zeros((size, size), np.float32)
-        stamp(acc, part, brush, rng, wprof=np.linspace(1.0 - 0.55 * t0, 1.0 - 0.55 * t1, 24))
-        colour, clear = _mixed((t0 + t1) / 2)
-        layers.append(
-            (ink_density(acc, brush, sheet) * (1.0 - 0.45 * (t0 + t1) / 2), colour, clear)
-        )
-    return layers
+    acc = np.zeros((size, size), np.float32)
+    aux = ink_aux(acc.shape, brush, pigments=len(SPIROGRAPH_LINE))
+    stamp_along(acc, points, brush, rng, EMPTYING, aux)
+    line = ink_density(acc, brush, sheet, aux)
+    parts = pigment_densities(line, aux, brush)
+    return layers + _stack(list(zip(parts, SPIROGRAPH_LINE, strict=True)))
 ```
 
 ## Draw the Lissajous figure with the pen
@@ -277,7 +286,7 @@ ink colour the brush came with.
 <!-- from examples/curves.py -->
 
 ```python
-        brush, ink_hex = brush_from_id("MAJ6-e", nib_px * size / SIZE + 1.0)
+        brush, ink_hex = brush_from_id("MAJ6-e", PEN_PX * size / SIZE + 1.0)
         acc = np.zeros((size, size), np.float32)
         stamp(acc, points, brush, rng)
         out = composite([(ink_density(acc, brush, sheet), rgb(ink_hex))], paper, style)
@@ -290,7 +299,8 @@ ink colour the brush came with.
 - The wash fills where the curve winds an odd number of times, so the picture shows the
   curve's structure, not just its outline.
 - The brush and the pen differ in one call. Both use `stamp`, and the brush id and
-  `wprof` change what it draws.
+  `wprof` change what it draws. `stamp_along` changes more along one stroke: its ink and its
+  pigments.
 - Every seed is fixed, so one run writes the same file again.
 
 ## Try changing

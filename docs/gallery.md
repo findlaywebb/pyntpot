@@ -92,7 +92,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/curves.py` (seed 5, figure lissajous).*
 
-![A spirograph painted with a brush: a pale blue wash fills its loops, and one long line runs round them, deep blue at the start, shading through blue to green and breaking up where the brush runs dry; the washes deepen where the loops cross](images/curves/spirograph.webp)
+![A spirograph painted with a brush: a pale blue wash fills its loops, and one long line runs round them, deep blue at the start, shading through blue to green and thinner towards its end; the washes deepen where the loops cross](images/curves/spirograph.webp)
 
 *Painted by `examples/curves.py` (seed 5, figure spirograph).*
 

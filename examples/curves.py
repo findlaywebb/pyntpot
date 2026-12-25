@@ -25,14 +25,14 @@ the brush, because a brush has a stroke's weight. The rose is cut where it cross
 centre into five petals; each petal is one stroke of a wet brush (`stamp`'s `wprof` swells it
 from nothing at the centre to full width and back to nothing, so there is no knot at the
 centre), over a wash of its own in `quinacridone_rose` at a density of its own. The
-spirograph is one long stroke of one brush, cut into short pieces laid end to end, each a
-step along a blend from `ultramarine` through `cerulean` to `sap_green`, over a pale `cerulean`
-wash for each of its loops (so that crossings deepen); `wprof` thins the stroke and the density
-falls along it, so the line runs drier as the brush empties.
+spirograph is one long stroke of one brush over a pale `cerulean` wash for each of its loops
+(so that crossings deepen). `stamp_along` thins the stroke and lets its ink run down as the
+brush empties, and shares the ink between `ultramarine`, `cerulean` and `sap_green`, each
+giving way to the next; `pigment_densities` reads each pigment's share back as a layer.
 
 Public names it uses: `PIGMENTS`, `PAINTERS_PIGMENTS`, `PAINTERS_TRANSPARENCY`,
-`Canvas`, `PaperStyle`, `Sheet`, `brush_from_id`, `composite`, `ink_density`, `paper_plate`,
-`rgb`, `save_image`, `stamp` and `wash`, all from `pyntpot.ink`. Pillow's `ImageDraw` only fills
+`Along`, `Canvas`, `PaperStyle`, `Sheet`, `brush_from_id`, `composite`, `ink_aux`, `ink_density`,
+`paper_plate`, `pigment_densities`, `rgb`, `save_image`, `stamp`, `stamp_along` and `wash`, all from `pyntpot.ink`. Pillow's `ImageDraw` only fills
 the polygon that becomes the wash's coverage.
 
 It takes `figure=` (`rose`, `lissajous` or `spirograph`) and `size=`, the width and height
@@ -54,17 +54,21 @@ from pyntpot.ink import (
     PAINTERS_PIGMENTS,
     PAINTERS_TRANSPARENCY,
     PIGMENTS,
+    Along,
     Canvas,
     PaperStyle,
     PigmentLayer,
     Sheet,
     brush_from_id,
     composite,
+    ink_aux,
     ink_density,
     paper_plate,
+    pigment_densities,
     rgb,
     save_image,
     stamp,
+    stamp_along,
     wash,
 )
 
@@ -107,22 +111,21 @@ def spirograph(t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     ) - pen * np.sin(k * t)
 
 
-#: Each figure: its formulas, the range of `t`, and the wash pigment and the nib's width at 640 px
-#: that the penned figure uses; the brushed figures choose their painter's pigments themselves.
-CURVES: dict[
-    str, tuple[Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]], float, str, float]
-] = {
-    "rose": (rose, np.pi, "heath", 2.6),
-    "lissajous": (lissajous, 2 * np.pi, "water", 2.4),
-    "spirograph": (spirograph, 8 * np.pi, "wood", 2.0),
+#: Each figure: its formulas and the range of `t`.
+CURVES: dict[str, tuple[Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]], float]] = {
+    "rose": (rose, np.pi),
+    "lissajous": (lissajous, 2 * np.pi),
+    "spirograph": (spirograph, 8 * np.pi),
 }
+#: The Lissajous figure's wash pigment, and its pen's width in pixels at `SIZE`.
+PEN_WASH, PEN_PX = "water", 2.4
 #: The figures `figure=` selects.
 FIGURES = tuple(CURVES)
 
 
 def _points(figure: str, size: int) -> np.ndarray:
     """Return the figure's points in pixels, centred, scaled to `REACH` of the image."""
-    formula, t_end, _pigment, _width = CURVES[figure]
+    formula, t_end = CURVES[figure]
     x, y = formula(np.linspace(0.0, t_end, STEPS))
     scale = REACH * size / max(np.abs(x).max(), np.abs(y).max())
     return np.column_stack([size / 2 + scale * x, size / 2 + scale * y])
@@ -179,45 +182,39 @@ def _paint_rose(
     )
 
 
+#: The spirograph's loops, and the point of the curve, near the centre, that the first is cut at.
+LOOPS, FIRST_CUT = 9, 222
+#: The pigments the spirograph's one line runs through, first to last.
+SPIROGRAPH_LINE = ("ultramarine", "cerulean", "sap_green")
+#: What changes along that line, evenly from its start to its end: it thins, its ink runs down as
+#: the brush empties, and each pigment gives way to the next.
+EMPTYING = Along(
+    width=np.array([1.0, 0.45]), density=np.array([1.0, 0.55]), mix=np.eye(len(SPIROGRAPH_LINE))
+)
+
+
 def _loops(points: np.ndarray, count: int, first_cut: int) -> list[np.ndarray]:
     """Return the closed curve's `count` loops, each from one cut to the next, the first cut at `first_cut`."""
     return np.array_split(np.roll(points[:-1], -first_cut, axis=0), count)
-
-
-def _mixed(t: float) -> tuple[np.ndarray, float]:
-    """Return the colour and transparency of the spirograph's line `t` of the way along: ultramarine, cerulean, then sap green."""
-    keys = ("ultramarine", "cerulean", "sap_green")
-    i = min(int(t * 2), 1)
-    u = t * 2 - i
-    near, far = rgb(PAINTERS_PIGMENTS[keys[i]]), rgb(PAINTERS_PIGMENTS[keys[i + 1]])
-    t0, t1 = PAINTERS_TRANSPARENCY[keys[i]], PAINTERS_TRANSPARENCY[keys[i + 1]]
-    return near + u * (far - near), t0 + u * (t1 - t0)
 
 
 def _paint_spirograph(
     points: np.ndarray, sheet: Sheet, size: int, rng: np.random.Generator
 ) -> list[PigmentLayer]:
     """Return the spirograph's layers: a pale wash for each loop, then one long stroke that changes colour as it runs drier."""
-    layers: list[PigmentLayer] = [
-        (
-            wash(_cover(loop, size), sheet, body=0.2, pool=0.3),
-            rgb(PAINTERS_PIGMENTS["cerulean"]),
-            0.22,
-        )
-        for loop in _loops(points, 9, 222)
-    ]
+    layers = _stack(
+        [
+            (wash(_cover(loop, size), sheet, body=0.2, pool=0.3), "cerulean")
+            for loop in _loops(points, LOOPS, FIRST_CUT)
+        ]
+    )
     brush, _ = brush_from_id("TRK3-a", 6.0 * size / SIZE)
-    pieces = np.array_split(np.arange(len(points)), 16)
-    for idx in pieces:
-        t0, t1 = idx[0] / len(points), (idx[-1] + 1) / len(points)
-        part = points[idx[0] : min(idx[-1] + 3, len(points))]
-        acc = np.zeros((size, size), np.float32)
-        stamp(acc, part, brush, rng, wprof=np.linspace(1.0 - 0.55 * t0, 1.0 - 0.55 * t1, 24))
-        colour, clear = _mixed((t0 + t1) / 2)
-        layers.append(
-            (ink_density(acc, brush, sheet) * (1.0 - 0.45 * (t0 + t1) / 2), colour, clear)
-        )
-    return layers
+    acc = np.zeros((size, size), np.float32)
+    aux = ink_aux(acc.shape, brush, pigments=len(SPIROGRAPH_LINE))
+    stamp_along(acc, points, brush, rng, EMPTYING, aux)
+    line = ink_density(acc, brush, sheet, aux)
+    parts = pigment_densities(line, aux, brush)
+    return layers + _stack(list(zip(parts, SPIROGRAPH_LINE, strict=True)))
 
 
 def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
@@ -239,7 +236,6 @@ def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
     if figure not in FIGURES:
         raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    _formula, _t_end, pigment, nib_px = CURVES[figure]
 
     sheet = Sheet(w=size, h=size, gran_px=GRAN_PX, seed=SEED)
     canvas = Canvas.pixels(w=size, h=size)
@@ -249,8 +245,8 @@ def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
         style = PaperStyle()
         paper = paper_plate(sheet, canvas, style)
         under = wash(_cover(points, size), sheet, body=0.45, pool=0.35)
-        paper = composite([(under, rgb(PIGMENTS[pigment]))], paper, style)
-        brush, ink_hex = brush_from_id("MAJ6-e", nib_px * size / SIZE + 1.0)
+        paper = composite([(under, rgb(PIGMENTS[PEN_WASH]))], paper, style)
+        brush, ink_hex = brush_from_id("MAJ6-e", PEN_PX * size / SIZE + 1.0)
         acc = np.zeros((size, size), np.float32)
         stamp(acc, points, brush, rng)
         out = composite([(ink_density(acc, brush, sheet), rgb(ink_hex))], paper, style)
