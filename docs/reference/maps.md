@@ -5,116 +5,134 @@
       show_root_heading: false
       members: false
 
-::: pyntpot.maps.MAX_NOTES
+## The map and its stages
 
-::: pyntpot.maps.MAX_NOTE_CHARS
-
-::: pyntpot.maps.Annotations
+::: pyntpot.maps.Track
 
 ::: pyntpot.maps.Basemap
 
-::: pyntpot.maps.BasemapStyle
-
-::: pyntpot.maps.BoundingBox
-
-::: pyntpot.maps.Cache
-
-::: pyntpot.maps.Card
-
-::: pyntpot.maps.CardStyle
-
-::: pyntpot.maps.CoverPigment
-
-::: pyntpot.maps.CoverStyle
-
-::: pyntpot.maps.Credit
-
-::: pyntpot.maps.DarkGrid
-
-::: pyntpot.maps.EffectStack
-
-::: pyntpot.maps.Elevation
-
-::: pyntpot.maps.ElevationGrid
-
-::: pyntpot.maps.ElevationPatch
-
-::: pyntpot.maps.Features
-
-::: pyntpot.maps.FetchError
-
-::: pyntpot.maps.FetchMargins
-
-::: pyntpot.maps.HillshadeBand
-
-::: pyntpot.maps.HillshadeImage
-
-::: pyntpot.maps.JournalNote
-
-::: pyntpot.maps.Label
-
-::: pyntpot.maps.Landmark
-
-::: pyntpot.maps.Layers
-
-::: pyntpot.maps.Lettering
-
-::: pyntpot.maps.LetteringStyle
-
-::: pyntpot.maps.Line
-
-::: pyntpot.maps.Manifest
-
-::: pyntpot.maps.OpenTopoData
-
-::: pyntpot.maps.OverpassFeatures
-
-::: pyntpot.maps.Palette
+::: pyntpot.maps.Style
 
 ::: pyntpot.maps.Plates
 
-::: pyntpot.maps.Projection
+::: pyntpot.maps.Lettering
 
-::: pyntpot.maps.ProviderBudgetExceededError
+::: pyntpot.maps.Annotations
+
+::: pyntpot.maps.JournalNote
+
+::: pyntpot.maps.fetch
+
+::: pyntpot.maps.paint
+
+::: pyntpot.maps.letter
+
+::: pyntpot.maps.compose
+
+::: pyntpot.maps.FetchError
+
+## The fetch cache
+
+::: pyntpot.maps.Cache
+
+::: pyntpot.maps.FetchMargins
+
+## The shipped providers
+
+::: pyntpot.maps.OverpassFeatures
+
+::: pyntpot.maps.OpenTopoData
 
 ::: pyntpot.maps.ProviderError
 
+::: pyntpot.maps.ProviderBudgetExceededError
+
+## Cache readers
+
+::: pyntpot.maps.candidate_export
+
+::: pyntpot.maps.vector_layers
+
+::: pyntpot.maps.VectorLayers
+
+## Style groups
+
+::: pyntpot.maps.CardStyle
+
 ::: pyntpot.maps.RibbonStyle
 
-::: pyntpot.maps.River
-
-::: pyntpot.maps.Road
-
-::: pyntpot.maps.RouteInkStyle
+::: pyntpot.maps.CoverStyle
 
 ::: pyntpot.maps.RouteStyle
 
-::: pyntpot.maps.Span
+::: pyntpot.maps.BasemapStyle
 
-::: pyntpot.maps.SpanRequest
+::: pyntpot.maps.LetteringStyle
 
-::: pyntpot.maps.Style
+::: pyntpot.maps.RouteInkStyle
+
+::: pyntpot.maps.CoverPigment
+
+::: pyntpot.maps.EffectStack
+
+## Themes and palettes
 
 ::: pyntpot.maps.ThemeError
 
 ::: pyntpot.maps.ThemeProblem
 
-::: pyntpot.maps.Track
+::: pyntpot.maps.Palette
+
+## Provider protocols
+
+::: pyntpot.maps.Features
+
+::: pyntpot.maps.Elevation
+
+::: pyntpot.maps.ElevationGrid
+
+## Annotation parts and limits
+
+::: pyntpot.maps.Landmark
+
+::: pyntpot.maps.SpanRequest
+
+::: pyntpot.maps.MAX_NOTES
+
+::: pyntpot.maps.MAX_NOTE_CHARS
+
+## Records the stages hand back
+
+::: pyntpot.maps.Card
+
+::: pyntpot.maps.Credit
+
+::: pyntpot.maps.Manifest
+
+::: pyntpot.maps.DarkGrid
+
+::: pyntpot.maps.BoundingBox
+
+::: pyntpot.maps.Layers
+
+::: pyntpot.maps.River
+
+::: pyntpot.maps.Road
+
+::: pyntpot.maps.ElevationPatch
+
+::: pyntpot.maps.Line
+
+::: pyntpot.maps.Projection
+
+::: pyntpot.maps.Label
+
+::: pyntpot.maps.Span
 
 ::: pyntpot.maps.VectorArea
 
-::: pyntpot.maps.VectorLayers
-
 ::: pyntpot.maps.VectorLine
 
-::: pyntpot.maps.candidate_export
+::: pyntpot.maps.HillshadeBand
 
-::: pyntpot.maps.compose
-
-::: pyntpot.maps.fetch
-
-::: pyntpot.maps.letter
-
-::: pyntpot.maps.paint
-
-::: pyntpot.maps.vector_layers
+::: pyntpot.maps.HillshadeImage

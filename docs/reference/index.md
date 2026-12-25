@@ -5,6 +5,7 @@ These pages list what pyntpot has, and nothing else. For how to use it, see the 
 - [The command line: every option](cli.md)
 - [Style fields: every field of every style group](style-fields.md)
 - [Cache layout: what the cache writes and where](cache-layout.md)
+- [Time and memory: what a map cost on one machine](time-and-memory.md)
 - [The manifest: every key it records](manifest.md)
 - [Pigments: the map pigments and every pigment key](pigments.md)
 - [Pigment gallery: every pigment as three washes, glaze pairs and palettes](pigment-gallery.md)

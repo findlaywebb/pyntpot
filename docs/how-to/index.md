@@ -10,4 +10,5 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Work offline and reuse the cache](work-offline-and-reuse-the-cache.md)
 - [Credit the map data](credit-the-map-data.md)
 - [Self-host the providers](self-host-providers.md)
+- [Write a provider of your own](write-a-provider.md)
 - [Paint your own shapes](paint-your-own-shapes.md)
