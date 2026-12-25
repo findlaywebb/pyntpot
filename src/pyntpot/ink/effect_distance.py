@@ -88,7 +88,7 @@ def _search_from_seeds(
     `reach` round it, so a seed's step past an edge lands in the margin and is dropped.
     """
     h, w = start.shape
-    padded = np.pad(start, reach, constant_values=np.inf)
+    padded = np.pad(start, reach)
     wide = padded.shape[1]
     flat = padded.reshape(-1)
     rows, columns = np.nonzero(seeded)

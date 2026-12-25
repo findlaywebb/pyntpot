@@ -106,6 +106,22 @@ A default-look stroke at `ink_ss` 3 is 3 to 11 % faster for it, and the whole pa
 0.2 s. The benchmarks above that stamp a stroke hold every flag off, so they do not reach
 `tip_band` with any smoothing to do and do not show it.
 
+`contour_distance`, which every casing and reserve measures its ring with, once moved the
+whole array for each offset of a disc on a mask with many pixels beside its contour (the
+seeds). It now finds each pixel's nearest seed and reads only the offsets in the 2 px ring
+past it (#214). The results are the same bit for bit. Best of 3 on a 1800 x 1281 array, on a
+busy 4-core machine, before and after:
+
+| Mask | Seeds | Radius 3 | Radius 8 | Radius 16 | Radius 33 |
+| --- | --- | --- | --- | --- | --- |
+| Twenty lines | 6 % | 0.17 s, 0.21 s | 0.34 s, 0.37 s | 0.73 s, 0.70 s | 2.84 s, 2.35 s |
+| Sixty lines | 17 % | 0.22 s, 0.27 s | 0.97 s, 0.78 s | 1.63 s, 0.89 s | 7.52 s, 1.18 s |
+| A soft texture | 12 % | 0.34 s, 0.34 s | 1.02 s, 0.43 s | 2.47 s, 0.40 s | 8.66 s, 0.29 s |
+
+A mask with fewer seeds than 6 % is searched from the seeds, as before: twelve lines take
+1.4 s at radius 33 and one line 0.15 s. The denser way holds more in memory, at most 152 MB
+against 62 MB on these arrays.
+
 ## The gates on CI
 
 Job wall time on GitHub's runners, serial on `main` at `8b5253e` and with xdist after

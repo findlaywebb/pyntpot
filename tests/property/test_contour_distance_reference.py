@@ -65,6 +65,13 @@ def _corner_marks() -> np.ndarray:
     return mask
 
 
+def _tall_bar() -> np.ndarray:
+    """A 150 by 12 mask with a one-pixel bar down it, a quarter of its pixels beside the contour."""
+    mask = np.zeros((150, 12), np.float32)
+    mask[:, 3] = 1.0
+    return mask
+
+
 class TestAgainstThePlainSearch:
     """The distance is the plain search's, to the last bit and the sign of a zero."""
 
@@ -102,6 +109,7 @@ class TestAgainstThePlainSearch:
 
     @UNTIMED
     @given(mask=patches(), tau=THRESHOLD | STEPPED.filter(lambda v: v > 0), radius=RADIUS)
+    @example(mask=_tall_bar(), tau=0.3, radius=6.0)
     def test_patches_on_open_ground_agree_bit_for_bit(
         self, mask: np.ndarray, tau: float, radius: float
     ) -> None:
