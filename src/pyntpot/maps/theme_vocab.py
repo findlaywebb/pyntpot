@@ -52,6 +52,7 @@ BRUSH_ID_FIELDS: tuple[tuple[str, ...], ...] = (
     ("route", "route_pen_brush"),
     ("nib", "label_brush"),
     ("nib", "label_leader_brush"),
+    ("basemap", "water_line_brush"),
 )
 
 #: The key path of the painting order, a list that names every cover class exactly once.

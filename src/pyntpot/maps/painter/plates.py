@@ -34,6 +34,7 @@ from pyntpot.maps.painter.pen import paint_pen, paint_route_pen, pen_groups
 from pyntpot.maps.painter.relief import paint_relief
 from pyntpot.maps.painter.ribbon import paint_ribbon
 from pyntpot.maps.painter.water import paint_lakes, paint_water, sea_layer
+from pyntpot.maps.painter.water_lines import water_lining
 from pyntpot.maps.painter.wood import paint_wood
 from pyntpot.maps.plates import DarkGrid, Manifest, Plates
 from pyntpot.maps.style import Style
@@ -55,8 +56,8 @@ def _dark_grid(job: PaintJob, lum: np.ndarray) -> DarkGrid:
 def _wash_plate(job: PaintJob, stack: PlateStack) -> np.ndarray:
     """The wash: the ground, then the sea, the pooled rim and the ink over it.
 
-    With no basemap line effect this is one `composite` call; otherwise `lay_wash` lays each
-    ink group's effects beneath its ink.
+    With no basemap line effect and no bridge this is one `composite` call; otherwise
+    `lay_wash` lays each ink group's effects beneath its ink, and the bridges between the two.
     """
     style = job.style
     ground, rim = paint_ribbon(job, stack)
@@ -64,6 +65,8 @@ def _wash_plate(job: PaintJob, stack: PlateStack) -> np.ndarray:
     sea = sea_layer(job, stack)
     if sea is not None:
         over.append(sea)
+        if (lines := water_lining(job, stack, stack.sea_cov)) is not None:
+            over.append(lines)
     over.append(
         (
             np.clip(rim * style.ribbon.rim_strength, 0, 1),
@@ -71,8 +74,8 @@ def _wash_plate(job: PaintJob, stack: PlateStack) -> np.ndarray:
             job.transp("rim"),
         )
     )
-    if style.basemap.line_effects:
-        return lay_wash(job, ground, over, pen_groups(job))
+    if style.basemap.line_effects or (style.basemap.bridge_gap_px > 0 and job.layers.bridges):
+        return lay_wash(job, stack, ground, over, pen_groups(job))
     over.extend(paint_pen(job))
     return composite(over, ground, style.paper)
 

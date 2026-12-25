@@ -129,6 +129,8 @@
 
 ::: pyntpot.maps.Road
 
+::: pyntpot.maps.Bridge
+
 ::: pyntpot.maps.ElevationPatch
 
 ::: pyntpot.maps.Line

@@ -10,7 +10,8 @@ A road and a stream are kept or dropped per road and per watercourse, not per wa
 a named one is gathered by its name (or a road's number), and an unnamed way files its
 two ends (`Harvest.road_ends`, `Harvest.stream_ends`) so the layer above can join it to
 the way it carries on as. A watercourse's underground length is gathered by name so the
-layer above can drop a buried one whole. It does not read
+layer above can drop a buried one whole. A road's piece tagged as a bridge is marked `b`. It
+does not read
 the payload file, generalise the filled layers, or choose which landmarks the map
 labels. Invariants: everything is cut to the clip box; elements are sorted in payload
 order, so the order of every list is the payload's.
@@ -234,6 +235,7 @@ def _road(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
     highway = tags["highway"]
     major = highway in MAJOR_ROADS
     ref = str(tags.get("ref") or "")
+    bridged = tags.get("bridge") not in (None, "", "no")
     # Kept or dropped per *road*, not per way. OSM cuts a street at
     # every junction, and answering the interaction test for each cut
     # alone would keep the block that crosses the route and drop the
@@ -261,6 +263,7 @@ def _road(entry: Element, tags: Tags, scope: Scope, found: Harvest) -> None:
                 "r": ref,
                 "k": highway,
                 "d": path_d(line),
+                **({"b": True} if bridged else {}),
             }
         )
         if road not in found.road_keep:

@@ -83,6 +83,7 @@ every page are generated from this file: after an edit, run
 | ribbon | The trimmed extent of the painted ground round the track: the washes stop at its edge and the paper shows beyond it; its radius grows with the root of the track's box. | `pyntpot.maps.Style`, `pyntpot.maps.RibbonStyle` | ribbon |
 | cover class | The kind of a land cover area, such as wood, meadow or water, by which the style picks its pigment and wash. | `pyntpot.maps.Style`, `pyntpot.maps.CoverStyle` | cover class, cover classes |
 | cover patch | One four-connected piece of a single cover class on the painter's label raster; a theme's `min_patch_px` folds the small ones into their largest neighbour. | `pyntpot.maps.painter.patches.patches` | cover patch, cover patches |
+| water-line | One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's `water_lines` says how many. Not a watercourse, which is a river or a stream. | `pyntpot.maps.BasemapStyle` | water-line, water-lines |
 | dark grid | The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground. | `pyntpot.maps.DarkGrid` | dark grid |
 | elevation grid | An n by n lattice of elevations over a bounding box, as an elevation provider returns it and the fetch cache stores it. | `pyntpot.maps.ElevationGrid` | elevation grid, elevation grids |
 | lettering | Placed labels and spans plus their painted plate. | `pyntpot.maps.Lettering`, `pyntpot.maps.letter`, `pyntpot.maps.LetteringStyle` | no |
@@ -126,6 +127,7 @@ every page are generated from this file: after an edit, run
 | ink pad | One line class's accumulator on a plate's grid, which strokes are laid into and density is read back from. | `pyntpot.ink.pad.InkPad` |
 | layers | The typed geometry and measurements of a basemap that the painter reads; the base hash covers exactly these and the card. | `pyntpot.maps.Layers` |
 | elevation patch | The elevation samples a basemap carries, placed in card metres. | `pyntpot.maps.ElevationPatch` |
+| deck | The stretch of a drawn road that a mapped bridge carries over painted water, its ends on the banks: the water is broken under it and a parapet, a short pen line, is drawn along each side. Read off the painted river, which is wider than the real one, not off the mapped bridge's length. | `pyntpot.maps.painter.bridges.decks` |
 | backdrop | What every name on the card is priced against: the card, the route in display pixels, the dark grid, the named road centrelines and the water. | `pyntpot.maps.lettering.placement_costs.Backdrop` |
 | terms | What one name is priced against where it is tried: the card, the dark grid, the boxes already on the map, the roads it is charged for crossing, the weighted route, the water and the route's segments its leader is charged for crossing. | `pyntpot.maps.lettering.placement_costs.Terms` |
 | water | The lakes and watercourse strokes a flat name and its backing wash keep off, in display pixels. | `pyntpot.maps.lettering.placement_water.Water` |

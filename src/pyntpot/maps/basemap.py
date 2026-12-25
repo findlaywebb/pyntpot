@@ -2,7 +2,7 @@
 
 Key types: `Basemap`, everything fetched and projected for one track, framed
 by its `Card`; `Layers`, the part of it the painter reads, which is what the
-base hash covers together with the card; `Road`, `River` and
+base hash covers together with the card; `Road`, `River`, `Bridge` and
 `ElevationPatch`, the entries inside it. `Line` is a polyline in card metres.
 
 `Basemap.canonical` writes the part of a basemap the base plates depend on,
@@ -85,6 +85,20 @@ class River:
 
 
 @dataclass(frozen=True, kw_only=True)
+class Bridge:
+    """Where a road is mapped as a bridge: the piece itself, as OpenStreetMap has it.
+
+    Attributes:
+        line: The mapped piece, in card metres, cut to the card. It lies on or near a `Road`
+            stroke of its band, which may have been rounded away from it.
+        band: Its road's brush: `major`, `minor` or `path`.
+    """
+
+    line: Line
+    band: str
+
+
+@dataclass(frozen=True, kw_only=True)
 class ElevationPatch:
     """The elevation samples a basemap carries, placed in card metres.
 
@@ -131,6 +145,8 @@ class Layers:
         blotch_m: The wood texture's blotch size, in card metres.
         dab_spacing_m: The wood dabs' spacing, in card metres.
         gran_m: The paper granulation's cell size, in card metres.
+        bridges: Where the kept roads are mapped as bridges; empty unless the style the basemap
+            was fetched with draws them.
     """
 
     route: Line
@@ -148,6 +164,7 @@ class Layers:
     blotch_m: float
     dab_spacing_m: float
     gran_m: float
+    bridges: tuple[Bridge, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -193,12 +210,17 @@ class Basemap:
         grid and both scales, and every layer field. Tuples are written as
         lists and every float as a string to three decimals, with negative
         zero written as zero; ints, bools and strings are kept as they are.
+        `Layers.bridges` is left out while it is empty, so a basemap that carries none has
+        the text it had before the field was added.
         The track, its times, the points of interest, candidates, sources, credits and
         cache key are not in it.
         """
         card = self.card
         frame = [card.box, card.display, card.render, card.mpp, card.mpp_display]
-        blob = {"card": frame, "layers": asdict(self.layers)}
+        layers = asdict(self.layers)
+        if not self.layers.bridges:
+            del layers["bridges"]
+        blob = {"card": frame, "layers": layers}
         return json.dumps(_fixed(blob), sort_keys=True, separators=(",", ":"))
 
 

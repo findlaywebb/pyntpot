@@ -7,7 +7,7 @@ import shutil
 import pytest
 
 from pyntpot.ink.brush_style import BrushStyle
-from pyntpot.maps.basemap import Basemap, ElevationPatch, Layers, River, Road
+from pyntpot.maps.basemap import Basemap, Bridge, ElevationPatch, Layers, River, Road
 from pyntpot.maps.cache import Cache
 from pyntpot.maps.card import Card
 from pyntpot.maps.credit import Credit
@@ -207,3 +207,15 @@ class TestCanonical:
         text = synthetic_basemap().canonical()
         assert '"-0.000"' not in text
         assert '["0.000","7.777"]' in text
+
+    def test_no_bridge_leaves_the_text_as_it_was_before_there_were_any(self) -> None:
+        """A basemap with no bridge writes no `bridges` key, so its base hash does not move."""
+        assert '"bridges"' not in synthetic_basemap().canonical()
+
+    def test_a_bridge_changes_it(self) -> None:
+        """A bridge is painted, so a basemap that carries one has a text of its own."""
+        basemap = synthetic_basemap()
+        bridge = Bridge(line=((110.1234, 51.4321), (120.2341, 52.3412)), band="major")
+        layers = dataclasses.replace(basemap.layers, bridges=(bridge,))
+        text = dataclasses.replace(basemap, layers=layers).canonical()
+        assert '"bridges":[{"band":"major","line":[["110.123","51.432"]' in text

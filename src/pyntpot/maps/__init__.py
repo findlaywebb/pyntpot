@@ -23,8 +23,8 @@ the protocols a caller's own provider satisfies, and `ElevationGrid` is what an 
 `SpanRequest`, `MAX_NOTES` and `MAX_NOTE_CHARS` sit beside `Annotations`, the parts and
 limits of a caller's request. The records `fetch`, `paint` and `letter` hand back are
 exported so a caller can read them: `Card`, `Credit`, `Manifest`, `DarkGrid`,
-`BoundingBox`, `Layers`, `River`, `Road`, `ElevationPatch`, `Line`, `Projection`, `Label`,
-`Span`, `VectorArea`, `VectorLine`, `HillshadeBand` and `HillshadeImage`.
+`BoundingBox`, `Layers`, `River`, `Road`, `Bridge`, `ElevationPatch`, `Line`, `Projection`,
+`Label`, `Span`, `VectorArea`, `VectorLine`, `HillshadeBand` and `HillshadeImage`.
 """
 
 from pyntpot.maps.annotations import (
@@ -35,7 +35,7 @@ from pyntpot.maps.annotations import (
     Landmark,
     SpanRequest,
 )
-from pyntpot.maps.basemap import Basemap, ElevationPatch, Layers, Line, River, Road
+from pyntpot.maps.basemap import Basemap, Bridge, ElevationPatch, Layers, Line, River, Road
 from pyntpot.maps.cache import Cache, FetchError, FetchMargins
 from pyntpot.maps.candidates.export import candidate_export
 from pyntpot.maps.card import Card
@@ -92,6 +92,7 @@ __all__: list[str] = [
     "Basemap",
     "BasemapStyle",
     "BoundingBox",
+    "Bridge",
     "Cache",
     "Card",
     "CardStyle",

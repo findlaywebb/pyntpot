@@ -27,6 +27,7 @@ from pyntpot.ink.polyline import Box, Point, simplify
 from pyntpot.maps.basemap import Basemap, ElevationPatch, Layers
 from pyntpot.maps.basemap_strokes import (
     Frame,
+    bridges_from_paths,
     line_of,
     rivers_from_paths,
     roads_from_paths,
@@ -292,7 +293,7 @@ def build_basemap(
         return None
     cover, coast, sea = _cover(inputs, proj, clip, eps)
     frame = Frame(clip, eps, geometry, style.brush)
-    roads = roads_from_paths(base.get("roads", []), frame)
+    road_rows = base.get("roads", [])
     lakes = [
         simplify(clip_ring(r, clip), eps)
         for r in parse_path(base.get("water_area", {}).get("d", ""))
@@ -305,7 +306,7 @@ def build_basemap(
         lakes=tuple(line_of(r) for r in lakes if len(r) > LAKE_POINTS_OVER),
         sea=tuple(line_of(r) for r in sea),
         coastline=tuple(line_of(c) for c in coast),
-        roads=tuple(roads),
+        roads=tuple(roads_from_paths(road_rows, frame)),
         rivers=tuple(rivers),
         elevation=_elevation_patch(cache.elevation_path(key), proj),
         ribbon_m=geometry["ribbon_m"],
@@ -314,6 +315,9 @@ def build_basemap(
         blotch_m=geometry["blotch_m"],
         dab_spacing_m=geometry["dab_spacing_m"],
         gran_m=geometry["gran_m"],
+        bridges=tuple(
+            bridges_from_paths(road_rows, frame) if style.basemap.bridge_gap_px > 0 else ()
+        ),
     )
     bx0, by0, bx1, by1 = geometry["bounds"]
     return Basemap(

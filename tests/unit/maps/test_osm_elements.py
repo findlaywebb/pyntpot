@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+import pytest
+
 from pyntpot.maps.osm_elements import Harvest, Scope, sort_element
 from pyntpot.maps.projection import Projection
 from pyntpot.maps.providers.payload import FeatureNode, FeatureWay
@@ -81,3 +83,23 @@ def test_minor_road_classes_without_service_drop_a_service_way() -> None:
     sort_element(service, scope, found)
     sort_element(track, scope, found)
     assert found.road_keep == {("Mill Lane", "service"): False, ("Hill Track", "track"): True}
+
+
+@pytest.mark.parametrize(
+    ("tags", "marked"),
+    [
+        ({"bridge": "yes"}, True),
+        ({"bridge": "viaduct", "layer": "1"}, True),
+        ({"bridge": "no"}, False),
+        ({"layer": "1"}, False),
+        ({"tunnel": "yes", "layer": "-1"}, False),
+    ],
+    ids=["yes", "viaduct", "no", "layer-alone", "tunnel"],
+)
+def test_a_road_piece_is_marked_only_when_it_is_tagged_a_bridge(
+    tags: dict[str, str], marked: bool
+) -> None:
+    """The `bridge` tag marks a piece; a `layer` on its own and a tunnel do not."""
+    road = _way("highway", "primary", {"name": "Heol Merthyr", **tags})
+    (piece,) = next(iter(_sorted(road, ("name",)).ways.values()))
+    assert ("b" in piece) is marked
