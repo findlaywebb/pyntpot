@@ -41,6 +41,27 @@ class TestWrite:
         assert max(xs) > 50.0
         assert all(40.0 < y < 75.0 for y in ys)
 
+    def test_a_stroke_carries_the_tangent_angle_of_the_line_it_was_written_along(
+        self, hand: Hand
+    ) -> None:
+        """Along a path going down the page every glyph stroke is at pi/2 (y down); a flat block's are 0."""
+        down = tuple((40.0, 10.0 + 8.0 * i) for i in range(30))
+        along = hand.write(Setting("Lyn", 14.0, path=down), hand.generator(1))
+        assert along
+        assert all(m.line_angle == pytest.approx(1.5707963) for m in along)
+        flat = hand.write(Setting("Lyn", 14.0, anchor=(10.0, 40.0)), hand.generator(1))
+        assert flat
+        assert all(m.line_angle == 0.0 for m in flat)
+
+    def test_each_glyph_takes_the_tangent_where_it_sits_on_a_bent_line(self, hand: Hand) -> None:
+        """Along a line that runs right and then down, the first strokes are at 0 and the last at pi/2."""
+        bent = tuple((10.0 + 8.0 * i, 20.0) for i in range(4)) + tuple(
+            (34.0, 20.0 + 8.0 * i) for i in range(1, 30)
+        )
+        marks = hand.write(Setting("Lynmouth", 14.0, path=bent), hand.generator(1))
+        assert marks[0].line_angle == 0.0
+        assert marks[-1].line_angle == pytest.approx(1.5707963)
+
     def test_the_same_seed_writes_the_same_marks(self, hand: Hand) -> None:
         """Two generators from one seed write identical marks."""
         setting = Setting("Grasmere", 14.0, path=LINE)

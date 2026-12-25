@@ -232,6 +232,7 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `label_leader_width_px` | number | `0.85` | Width of those marks, in display pixels. |
 | `label_pen_angle_deg` | number | `-38.0` | The pen's angle in degrees from the page's horizontal, y down, so a negative angle turns anticlockwise on the page. |
 | `label_pen_thin` | number | `0.52` | How much of its width the pen takes off a stroke drawn along its angle. |
+| `label_pen_follows_line` | boolean | `false` | Turn the pen with the line a name is written along. Off, the pen's angle is fixed to the page, so a name set down a steep line has its thick and thin strokes where the page puts them; on, each glyph's tangent angle is added to the pen's, so the strokes are thick and thin where a flat block's are, turned with the glyph. A flat block is the same either way. |
 | `label_backing_wash` | boolean | `true` | Lay a paper-coloured backing wash under a name. It is absent where the ground is already pale. |
 | `label_backing_wash_alpha` | number | `0.5` | Opacity of the backing wash. |
 | `label_backing_wash_dark_floor` | number | `0.22` | Darkness of the ground below which no backing wash is laid. |

@@ -101,6 +101,11 @@ class Mark:
         size: The type size the mark belongs to.
         pen: The per-instance wobble on the nib's angle, so no two words are
             written with the hand held at exactly the same tilt.
+        line_angle: The angle, in radians from the page's horizontal with y
+            down, of the line the stroke was written along: its glyph's
+            tangent for a name set along a path, 0 for a flat block and for
+            every mark that is not a glyph. The nib reads it only when its
+            style says the nib follows the line.
         backing_wash: Whether the backing wash is lifted under this mark. A name written
             on its own water does not want one: the wash is there to make a name
             readable on ground it was not meant to be on, and a pale blob on a
@@ -113,4 +118,5 @@ class Mark:
     ink: str = "label"
     size: float = DEFAULT_LINE_PX
     pen: float = 0.0
+    line_angle: float = 0.0
     backing_wash: bool = True

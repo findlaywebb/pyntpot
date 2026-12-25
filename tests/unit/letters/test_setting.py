@@ -73,12 +73,13 @@ class TestMark:
     """A mark is one stroke in display pixels with pinned defaults."""
 
     def test_a_mark_defaults_to_a_washed_glyph_in_label_ink_at_the_line_size(self) -> None:
-        """A mark given only points is a glyph, label ink, 20 px, no pen tilt, washed."""
+        """A mark given only points is a glyph, label ink, 20 px, no pen tilt, no line angle, washed."""
         mark = Mark(pts=[(0.0, 0.0), (1.0, 1.0)])
         assert mark.role == "glyph"
         assert mark.ink == "label"
         assert mark.size == 20.0
         assert mark.pen == 0.0
+        assert mark.line_angle == 0.0
         assert mark.backing_wash is True
 
     def test_the_default_line_size_is_twenty_pixels(self) -> None:

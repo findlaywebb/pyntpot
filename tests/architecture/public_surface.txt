@@ -337,9 +337,10 @@ pyntpot.letters.HandStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.HandStyle.__init__(self, *, label_seed: int = 17) -> None
 pyntpot.letters.HandStyle.label_seed: int = 17
 pyntpot.letters.Mark: class() @dataclass
-pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, backing_wash: bool = True) -> None
+pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, line_angle: float = 0.0, backing_wash: bool = True) -> None
 pyntpot.letters.Mark.backing_wash: bool = True
 pyntpot.letters.Mark.ink: str = 'label'
+pyntpot.letters.Mark.line_angle: float = 0.0
 pyntpot.letters.Mark.pen: float = 0.0
 pyntpot.letters.Mark.pts: list[Point]
 pyntpot.letters.Mark.role: str = 'glyph'
@@ -352,7 +353,7 @@ pyntpot.letters.NibGroups.hand: HandStyle = field(default_factory=HandStyle)
 pyntpot.letters.NibGroups.nib: NibStyle = field(default_factory=NibStyle)
 pyntpot.letters.NibGroups.paper: PaperStyle = field(default_factory=PaperStyle)
 pyntpot.letters.NibStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_backing_wash: bool = True, label_backing_wash_alpha: float = 0.5, label_backing_wash_dark_floor: float = 0.22, label_backing_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
+pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_pen_follows_line: bool = False, label_backing_wash: bool = True, label_backing_wash_alpha: float = 0.5, label_backing_wash_dark_floor: float = 0.22, label_backing_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
 pyntpot.letters.NibStyle.label_backing_wash: bool = True
 pyntpot.letters.NibStyle.label_backing_wash_alpha: float = 0.5
 pyntpot.letters.NibStyle.label_backing_wash_dark_floor: float = 0.22
@@ -364,6 +365,7 @@ pyntpot.letters.NibStyle.label_leader_brush: str = 'MAJ6-e'
 pyntpot.letters.NibStyle.label_leader_width_px: float = 0.85
 pyntpot.letters.NibStyle.label_outline_width_frac: float = 0.62
 pyntpot.letters.NibStyle.label_pen_angle_deg: float = -38.0
+pyntpot.letters.NibStyle.label_pen_follows_line: bool = False
 pyntpot.letters.NibStyle.label_pen_thin: float = 0.52
 pyntpot.letters.NibStyle.label_pen_width_px: float = 1.05
 pyntpot.letters.NibStyle.label_route_ink: Colour = Colour('#c22050')
