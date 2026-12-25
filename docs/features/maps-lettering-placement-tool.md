@@ -1,17 +1,15 @@
-# Label placement could find better seats, and show why it chose them
+# An interactive tool could place names by dragging, clicking and typing
 
-GitHub issue: [#113](https://github.com/findlaywebb/pyntpot/issues/113)
+GitHub issue: [#259](https://github.com/findlaywebb/pyntpot/issues/259)
 
 **What exists today.** Every placement price is one value a theme sets under
-`lettering.placement` (`PlacementStyle`). `placement_report` says why each name went where it
-did, term by term, with the runners-up and the card's metrics, and `draw_placement` draws it
-over the card. `pyntpot map --placement-report` writes both beside a map, and
-`pyntpot placement compare` crops two maps round every name that moved. A repair pass
-(`lettering.placement_repair`) is off by default. Pins and leaders take no backing wash. ADRs
-0089, 0090 and 0091 hold the decisions, and
-[Find out why a name sits where it does](../how-to/move-a-name.md) shows the tools.
+`lettering.placement`. `placement_report` says why each name went where it did, term by term, with
+the runners-up and the card's metrics, and `pyntpot placement compare` crops two maps round every
+name that moved (#113, ADRs 0089 to 0091).
+[Find out why a name sits where it does](../how-to/move-a-name.md) shows both. A person cannot
+move a name by hand.
 
-**What is left.** The interactive tool, and the quality changes that have not been made.
+**What the feature would add.** For a later date (maintainer, 2026-12-25, closing #113).
 
 *An interactive label placement tool* (maintainer, 2026-11-02: "I also want to mock up
 label placing tool that lets you drag, click, type. I plan to add more features to this
@@ -39,7 +37,15 @@ eventually."):
   placement as JSON is likely the simplest, since the painted card is already a PNG and
   the report is already data.
 
-*Placement quality*, still candidates:
+**Open question** (for the maintainer). What form does the placement tool take (a local web
+page, a desktop app, a notebook widget), and where does it live against the layers? Do its
+overrides belong in the YAML theme (a theme that `extends` the card's own), or in a file per card
+(beside the caller's annotations)?
+
+An outcome its spec could adopt: a card lettered with a fixed seat, a text override and a hidden
+name paints the same pixels on every run, and the other names are priced round the fixed seat.
+
+**Also left from #113.** Quality changes to the placer that the tool does not need:
 
 - **Price the leader as drawn.** A seat is charged its rail's distance, not the length of the
   leader drawn to it, which is longer at a corner; and the leader is drawn bent, by a random
@@ -63,17 +69,3 @@ five focus places), before and after:
 The repair pass moves four names on those cards, and none looks better for it: it buys clear
 space with a longer leader. A dearer leader and the pass together have not been tried.
 
-**Decided** (maintainer, 2026-11-02): the prices are a theme's; the backing wash comes off the
-leaders and the pins; the repair pass is behind a switch; the compare is a command. All four are
-built.
-
-**Open question** (for the maintainer). What form does the placement tool take (a local web
-page, a desktop app, a notebook widget), and where does it live against the layers? Do its
-overrides belong in the YAML theme (a theme that `extends` the card's own), or in a file per card
-(beside the caller's annotations)?
-
-An outcome its spec could adopt: a card lettered with a fixed seat, a text override and a hidden
-name paints the same pixels on every run, and the other names are priced round the fixed seat.
-
-Not in it: what is named (the picks), the hand's lettering and the nib, where a span's bracket is
-drawn (`place_spans`), and the backing wash's own shape (ADR 0066). Related: #50.
