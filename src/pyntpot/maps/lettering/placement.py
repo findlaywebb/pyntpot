@@ -25,12 +25,11 @@ from pyntpot.maps.lettering.placement_costs import (
     Backdrop,
     Terms,
     box_on_paper,
-    off_own,
-    route_for,
 )
 from pyntpot.maps.lettering.placement_flat import best_flat
 from pyntpot.maps.lettering.placement_leaders import uncross_leaders
 from pyntpot.maps.lettering.placement_lift import TILT_EXEMPT_KINDS
+from pyntpot.maps.lettering.placement_lines import off_own, route_for
 from pyntpot.maps.lettering.placement_names import dedupe_names
 from pyntpot.maps.lettering.spans import SpanSurroundings, place_spans
 

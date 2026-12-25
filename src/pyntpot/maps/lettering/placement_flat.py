@@ -19,6 +19,8 @@ holding the form and the position that won.
 import math
 from typing import Any
 
+import numpy as np
+
 from pyntpot.ink.polyline import Box, Point, cumulative_length
 from pyntpot.maps.card import Card
 from pyntpot.maps.lettering.drafts import LabelDraft
@@ -26,18 +28,21 @@ from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN, Measure
 from pyntpot.maps.lettering.label_sizing import WRAP_LEADING, block_size, wrap_forms
 from pyntpot.maps.lettering.placement_costs import (
     EDGE_PX,
-    ROUTE_REACH_PX,
     SEPARATION_CAP_PX,
     Terms,
     box_on_paper,
     darkness,
     leader_crossings,
     leader_route_crossings,
+    overlap,
+    separation,
+)
+from pyntpot.maps.lettering.placement_lines import (
+    ROUTE_REACH_PX,
     near_route,
     off_own_feature,
     on_road,
-    overlap,
-    separation,
+    points_of,
 )
 from pyntpot.maps.lettering.placement_marks import SPAN_MARK_COST_PX, mark_gap, mark_through
 from pyntpot.maps.lettering.placement_water import water_cost
@@ -197,6 +202,7 @@ def _place_flat(
     rails = NEAR_RAILS if near_mark else LEADER_RAILS
     per_px = NEAR_GAP_COST_PX if near_mark else LEADER_COST_PX
     gap_px = SPAN_MARK_COST_PX if lb.tier == TIER_SPAN else per_px
+    feature = points_of(lb.baseline)
     best = None
     on_paper = None
     for ax, ay in lb.anchors or course_anchors(lb, terms.card):
@@ -214,7 +220,8 @@ def _place_flat(
                 # seat so far, and the cheapest on the paper while this one is on it.
                 bar = _bar(best, on_paper, inside=inside)
                 foot = (cx - ox * tw / 2 if ox else cx, cy)
-                cost = _seat_cost(lb, box, terms, (pull, inside, dist, gap_px, (ax, ay), foot), bar)
+                seat = (pull, inside, dist, gap_px, (ax, ay), foot)
+                cost = _seat_cost(lb, box, terms, seat, feature, bar)
                 if cost is None:
                     continue
                 here = (cost, cx, cy, x0, y0, ox, ax, ay)
@@ -231,6 +238,10 @@ def _place_flat(
 #: The most the separation reward can take off a seat's cost: what lets a seat be
 #: given up before all of it is priced.
 _SEPARATION_MAX = SEPARATION_CAP_PX * SEPARATION_WEIGHT
+
+#: How far under the bar a seat's floor may come and still be priced, far below any price:
+#: the floor is added up in another order than the cost, which moves its last digits.
+_FLOOR_SLACK = 1e-6
 
 
 def _bar(best: tuple[Any, ...] | None, on_paper: tuple[Any, ...] | None, *, inside: bool) -> float:
@@ -252,15 +263,16 @@ def _seat_cost(
     box: Box,
     terms: Terms,
     seat: tuple[float, bool, float, float, Point, Point],
+    feature: np.ndarray,
     bar: float,
 ) -> float | None:
     """What one candidate seat costs, or None once it cannot come in under `bar`.
 
-    Every term but the separation reward is never negative, so a running total
-    less the most that reward can take off is a floor on the final cost; the
-    dear terms are priced only while that floor is still under the bar. The
-    terms are added in one fixed order whether or not the seat is given up, so
-    a seat that is priced in full costs exactly what it always did.
+    Every term but the separation reward is never negative, so what the terms priced
+    so far come to, less the most that reward can take off, is a floor on the final
+    cost. The terms are priced cheapest to work out first and the water, the dearest,
+    last, while that floor is still under the bar; they are added up in one fixed
+    order whichever way they were priced, so a seat's cost does not depend on it.
 
     Args:
         lb: The label.
@@ -269,37 +281,39 @@ def _seat_cost(
         seat: The travel from the label's anchor, whether the box is on the
             paper, the rail, what a pixel of gap costs, the anchor tried and
             where its leader meets the block.
+        feature: The label's own line, as `points_of` holds it.
         bar: What the seat has to come in under.
     """
     pull, inside, dist, gap_px, anchor, foot = seat
-    cost = pull if inside else pull + 400
-
-    def hopeless() -> bool:
-        """Whether the seat can no longer come in under the bar."""
-        return cost - _SEPARATION_MAX >= bar
-
-    if hopeless():
+    placing = pull if inside else pull + 400
+    floor = placing - _SEPARATION_MAX - _FLOOR_SLACK
+    if floor >= bar:
         return None
-    cost += near_route(box, terms.route, max(ROUTE_REACH_PX, lb.size))
-    cost += overlap(box, terms.boxes)
-    cost += darkness(box, terms.card, terms.dark) * 150
-    cost += on_road(box, terms.roads) * ROAD_CROSS_COST
-    if hopeless():
+    gap = mark_gap(box, lb, dist) * gap_px
+    through = mark_through(box, lb)
+    crowd = overlap(box, terms.boxes)
+    dark = darkness(box, terms.card, terms.dark) * 150
+    leader = lb.tier != TIER_SPAN and lb.kind not in NO_LEADER
+    cuts = leader_crossings(anchor, foot, terms.boxes) * LEADER_CROSS_LABEL_COST if leader else 0.0
+    floor += gap + through + crowd + dark + cuts
+    if floor >= bar:
         return None
-    if not lb.in_water:
-        cost += water_cost(box, terms.water, lb.size)
-    if hopeless():
+    route = near_route(box, terms.route_points, max(ROUTE_REACH_PX, lb.size))
+    apart = off_own_feature(box, lb, feature)
+    floor += route + apart
+    if floor >= bar:
         return None
-    cost += off_own_feature(box, lb)
-    cost += mark_gap(box, lb, dist) * gap_px
-    cost += mark_through(box, lb)
-    if lb.tier != TIER_SPAN and lb.kind not in NO_LEADER:
-        if hopeless():
-            return None
-        cost += leader_crossings(anchor, foot, terms.boxes) * LEADER_CROSS_LABEL_COST
-        cost += leader_route_crossings(anchor, foot, terms.segments) * LEADER_CROSS_ROUTE_COST
-    cost -= separation(box, terms.boxes) * SEPARATION_WEIGHT
-    return cost
+    road = on_road(box, terms.road_lines) * ROAD_CROSS_COST
+    over = (
+        leader_route_crossings(anchor, foot, terms.segments) * LEADER_CROSS_ROUTE_COST
+        if leader
+        else 0.0
+    )
+    if floor + road + over >= bar:
+        return None
+    water = 0.0 if lb.in_water else water_cost(box, terms.water, lb.size)
+    cost = placing + route + crowd + dark + road + water + apart + gap + through + cuts + over
+    return cost - separation(box, terms.boxes) * SEPARATION_WEIGHT
 
 
 def course_anchors(lb: LabelDraft, card: Card) -> list[Point]:

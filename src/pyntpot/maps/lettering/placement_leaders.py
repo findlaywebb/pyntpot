@@ -18,23 +18,27 @@ from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN
 from pyntpot.maps.lettering.label_sizing import WRAP_LEADING
 from pyntpot.maps.lettering.placement_costs import (
-    ROUTE_REACH_PX,
     Backdrop,
     box_on_paper,
     darkness,
     leader_crossings,
     leader_route_crossings,
-    near_route,
-    off_own_feature,
-    on_road,
     overlap,
-    route_for,
 )
 from pyntpot.maps.lettering.placement_flat import (
     LEADER_COST_PX,
     LEADER_CROSS_LABEL_COST,
     LEADER_CROSS_ROUTE_COST,
     ROAD_CROSS_COST,
+)
+from pyntpot.maps.lettering.placement_lines import (
+    ROUTE_REACH_PX,
+    RoadLines,
+    near_route,
+    off_own_feature,
+    on_road,
+    points_of,
+    route_for,
 )
 from pyntpot.maps.lettering.placement_water import water_cost
 
@@ -105,12 +109,13 @@ def _seat_cost(lb: LabelDraft, ground: Backdrop, others: list[Box]) -> float:
     box = lb.box
     assert box is not None
     cost = 0.0 if box_on_paper(box, ground.card) else 400.0
-    route = route_for(lb, ground.route_px, ground.thin)
+    parts = route_for(lb, ground.route_px, ground.thin)
+    route = [(points_of(part), weight) for part, weight in parts]
     cost += near_route(box, route, max(ROUTE_REACH_PX, lb.size))
     cost += overlap(box, others)
     cost += darkness(box, ground.card, ground.dark) * 150
-    cost += on_road(box, ground.roads) * ROAD_CROSS_COST
-    cost += off_own_feature(box, lb)
+    cost += on_road(box, RoadLines.of(ground.roads)) * ROAD_CROSS_COST
+    cost += off_own_feature(box, lb, points_of(lb.baseline))
     if not lb.in_water:
         cost += water_cost(box, ground.water, lb.size)
     if lb.leader is not None and lb.tier != TIER_SPAN and lb.kind not in NO_LEADER:

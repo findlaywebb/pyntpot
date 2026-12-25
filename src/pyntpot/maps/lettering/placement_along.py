@@ -19,12 +19,9 @@ from pyntpot.ink.polyline import Box, Point, cumulative_length, length
 from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import TIER_SPAN
 from pyntpot.maps.lettering.placement_costs import (
-    ROUTE_REACH_PX,
     Terms,
     box_on_paper,
     darkness,
-    near_route,
-    on_road,
     overlap,
     separation,
 )
@@ -42,6 +39,7 @@ from pyntpot.maps.lettering.placement_lift import (
     reading,
     tilt_max,
 )
+from pyntpot.maps.lettering.placement_lines import ROUTE_REACH_PX, near_route, on_road
 from pyntpot.maps.lettering.placement_water import along_water_cost
 from pyntpot.maps.lettering.placement_window import (
     MAX_BOW_FRAC,
@@ -153,7 +151,7 @@ def _ground_cost(
     # does, or a span name is written straight across the track it
     # belongs to.
     reach = max(ROUTE_REACH_PX, lb.size)
-    ground += sum(near_route(box, terms.route, reach) for box in cells) / n
+    ground += sum(near_route(box, terms.route_points, reach) for box in cells) / n
     # The share of the name that lies on tarmac, so a long name
     # clipping one lane at its tail is not scored as if the whole of it
     # were on a road.
@@ -163,7 +161,7 @@ def _ground_cost(
     # cartography, and a name across a bridge is worse when there is a
     # clear reach of water just beside it.
     road_cost = IN_WATER_ROAD_COST if lb.in_water else ROAD_CROSS_COST * soft
-    ground += (sum(on_road(box, terms.roads) for box in cells) / n) * road_cost
+    ground += (sum(on_road(box, terms.road_lines) for box in cells) / n) * road_cost
     # Water under the letters, its own stroke included, is a letter painted
     # over; not discounted, for the reason overlap is not. A name written on
     # the water is not charged for it.

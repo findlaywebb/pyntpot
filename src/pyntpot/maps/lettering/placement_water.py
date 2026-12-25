@@ -330,17 +330,26 @@ def _samples(box: Box) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _in_lake(xs: np.ndarray, ys: np.ndarray, edges: np.ndarray, rings: np.ndarray) -> np.ndarray:
-    """Which points are on a lake: inside an odd number of the rings marked, by their edges."""
+    """Which points are on a lake: inside an odd number of the rings marked, by their edges.
+
+    Where a row of points meets an edge is one sum for the whole row, so points that share
+    a `y`, as a box's samples do, share it; an edge that spans none of the rows is left out.
+    """
     if not rings.any():
         return np.zeros(xs.shape, bool)
-    mine = edges[rings[edges[:, 4].astype(int)]]
+    rows, row = np.unique(ys, return_inverse=True)
+    low, high = np.minimum(edges[:, 1], edges[:, 3]), np.maximum(edges[:, 1], edges[:, 3])
+    mine = edges[rings[edges[:, 4].astype(int)] & (low <= rows[-1]) & (high > rows[0])]
     ax, ay, bx, by = (mine[:, k][None, :] for k in range(4))
-    x, y = xs[:, None], ys[:, None]
-    spans = (ay > y) != (by > y)
-    rise = np.broadcast_to(by - ay, spans.shape)
-    cut = np.divide((y - ay) * (bx - ax), rise, out=np.zeros(spans.shape), where=spans)
-    crossings = spans & (x < ax + cut)
-    return np.count_nonzero(crossings, axis=1) % 2 == 1
+    y = rows[:, None]
+    at, edge = np.nonzero((ay > y) != (by > y))
+    ax, ay, bx, by = ax[0, edge], ay[0, edge], bx[0, edge], by[0, edge]
+    cut = ax + (rows[at] - ay) * (bx - ax) / (by - ay)
+    # Each row's cuts side by side, the short rows filled out with cuts no point is left of.
+    counts = np.bincount(at, minlength=rows.size)
+    cuts = np.full((rows.size, int(counts.max(initial=0))), -np.inf)
+    cuts[at, np.arange(at.size) - (np.cumsum(counts) - counts)[at]] = cut
+    return np.count_nonzero(xs[:, None] < cuts[row], axis=1) % 2 == 1
 
 
 def _on_stroke(
