@@ -14,6 +14,9 @@ from pyntpot.letters.style import FaceStyle, HandStyle
 #: A straight synthetic line a name could be written along, in display pixels.
 LINE = tuple((10.0 + 8.0 * i, 60.0) for i in range(30))
 
+#: A sloping line, so a name along it is turned off the horizontal.
+SLOPE = tuple((10.0 + 8.0 * i, 60.0 + 3.0 * i) for i in range(30))
+
 #: One name along a line and one wrapped flat block, the two ways a setting is written.
 SETTINGS = {
     "along": Setting("Grasmere", 14.0, path=LINE),
@@ -115,6 +118,47 @@ class TestAGlyphHasItsOwnStream:
         assert marks[0].pen == pytest.approx(-0.1257856582)
         assert marks[0].pts[0] == pytest.approx(first)
         assert marks[-1].pts[-1] == pytest.approx(last)
+
+    @pytest.mark.parametrize(
+        ("setting", "longest", "middle", "last_middle"),
+        [
+            (
+                Setting("Grasmere", 14.0, path=SLOPE, tracking=0.1),
+                5,
+                (27.8677243, 60.8582831),
+                (62.9781971, 74.4064504),
+            ),
+            (
+                Setting(
+                    "Newlands Valley",
+                    14.0,
+                    anchor=(100.0, 60.0),
+                    lines=("Newlands", "Valley"),
+                    align="end",
+                    tracking=0.1,
+                ),
+                8,
+                (74.5363922, 53.4806552),
+                (97.6961352, 73.1825587),
+            ),
+        ],
+        ids=["along a slope", "flat, tracked, flush right"],
+    )
+    def test_the_middle_of_a_wandered_stroke_is_pinned(
+        self, hand: Hand, setting: Setting, longest: int, middle: Point, last_middle: Point
+    ) -> None:
+        """Seed 7 puts the middle point of the longest stroke and of the last stroke where pinned."""
+        marks = hand.write(setting, hand.generator(7))
+        assert max(range(len(marks)), key=lambda i: len(marks[i].pts)) == longest
+        assert marks[longest].pts[len(marks[longest].pts) // 2] == pytest.approx(middle)
+        assert marks[-1].pts[len(marks[-1].pts) // 2] == pytest.approx(last_middle)
+
+    def test_a_name_along_a_line_is_written_past_its_space(self, hand: Hand) -> None:
+        """Wind Hill along a line has the marks of both words, the second after the first."""
+        whole = hand.write(Setting("Wind Hill", 14.0, path=LINE), hand.generator(7))
+        first = hand.write(Setting("Wind", 14.0, path=LINE), hand.generator(7))
+        assert len(whole) > len(first)
+        assert max(x for x, _y in whole[-1].pts) > max(x for m in first for x, _y in m.pts) + 14.0
 
     def test_a_repeated_letter_is_drawn_differently_each_time(self, hand: Hand) -> None:
         """The two `e`s of Grasmere, each moved to its own pen position, are not the same strokes."""
