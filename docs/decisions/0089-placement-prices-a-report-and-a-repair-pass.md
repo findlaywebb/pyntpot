@@ -23,7 +23,17 @@ seat had cost or what the next best one was.
    repainted.
 3. **No price is negative.** The placer gives a seat up once what it has priced is already too
    dear, which is only true while the rest can add nothing below nought.
+4. **A report.** `placement_report` seats the names as `letter` does, prices every seat to the
+   end and returns a `PlacementReport`: a `NameReport` a name (its seat, how that seat was
+   settled and three runners-up), each seat a `SeatReport` holding the cost of every term,
+   and the card's `PlacementMetrics`. It is JSON both ways. `draw_placement` draws it over a
+   card. `letter` and its result are unchanged, and it keeps no log.
+5. **Which metrics are gates** (the note's first open question): those every place card meets
+   today, and no more: no two leaders cross, no flat name is on a lake, no name is dropped,
+   and only the leaders listed as hemmed in cross the route (`tests/golden/test_places.py`).
+   Leader lengths, leaders over water, wraps and the total cost are reported and not gated.
 
 ## Consequences
 
-No pixel moves. `pyntpot.maps` gains `PlacementStyle`.
+No pixel moves. `pyntpot.maps` gains `PlacementStyle`, `placement_report`, `draw_placement`,
+`PlacementReport`, `NameReport`, `SeatReport` and `PlacementMetrics`.

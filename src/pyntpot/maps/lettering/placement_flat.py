@@ -3,7 +3,8 @@
 Key names: `_place_flat`, one horizontal name tried on every side of its anchor at every
 rail of the ladder; `course_anchors`, the points a flat river name may be seated beside
 along its own course; `best_flat`, the cheapest answer over every way the name may be
-broken. The prices the answers are weighed in are the style's (`PlacementStyle`).
+broken; `seat_costs`, what each term of one seat costs, and `seat_held`, the seat a name
+moved since holds. The prices the answers are weighed in are the style's (`PlacementStyle`).
 
 It does not set a name along a line, choose the order names are placed in or swap
 leaders afterwards, and it draws nothing.
@@ -12,10 +13,12 @@ Each position is priced on the water under it and its backing wash too (`water_c
 except for a name written on the water.
 
 Invariants: a position on the paper always beats one off it, and the label is left
-holding the form and the position that won.
+holding the form and the position that won; a placement being reported (`Terms.tried`)
+prices every seat to the end and seats the name where any other would.
 """
 
 import math
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -42,6 +45,7 @@ from pyntpot.maps.lettering.placement_lines import (
     points_of,
 )
 from pyntpot.maps.lettering.placement_marks import mark_gap, mark_through
+from pyntpot.maps.lettering.placement_report import SeatReport, total
 from pyntpot.maps.lettering.placement_water import water_cost
 from pyntpot.maps.lettering.placement_window import on_line
 
@@ -72,8 +76,12 @@ def best_flat(
     best: tuple[float, list[str], Any] | None = None
     for form in forms or wrap_forms(lb.name, lb.kind, lb.tier):
         tw, th = block_size(form, lb.size, measure_fn)
+        first = len(terms.tried or ())
         cost = _place_flat(lb, tw, th, terms, len(form))
-        cost += terms.prices.wrap_cost * (len(form) - 1)
+        wrap = terms.prices.wrap_cost * (len(form) - 1)
+        cost += wrap
+        if terms.tried is not None:
+            _note_form(terms.tried, first, tuple(form), wrap)
         state = (lb.box, lb.tx, lb.ty, lb.anchor, lb.leader)
         if best is None or cost < best[0]:
             best = (cost, form, state)
@@ -84,6 +92,13 @@ def best_flat(
     lb.window = []
     lb.flat = True
     return cost
+
+
+def _note_form(tried: list[SeatReport], first: int, form: tuple[str, ...], wrap: float) -> None:
+    """Give the seats noted since `first` the lines they were priced for, and what the break cost."""
+    tried[first:] = [
+        replace(seat, lines=form, costs=seat.costs | {"wrap": wrap}) for seat in tried[first:]
+    ]
 
 
 def _seat_block(
@@ -140,12 +155,17 @@ def _place_flat(
                 inside = box_on_paper(box, terms.card)
                 # The bar a seat has to get under to change the answer: the cheapest
                 # seat so far, and the cheapest on the paper while this one is on it.
-                bar = _bar(best, on_paper, inside=inside)
+                # A placement being reported prices every seat to the end.
+                bar = _bar(best, on_paper, inside=inside) if terms.tried is None else math.inf
                 foot = (cx - ox * tw / 2 if ox else cx, cy)
                 seat = (pull, inside, dist, gap_px, (ax, ay), foot)
-                cost = _seat_cost(lb, box, terms, seat, feature, bar)
-                if cost is None:
+                costs = seat_costs(lb, box, terms, seat, feature, bar)
+                if costs is None:
                     continue
+                cost = total(costs)
+                if terms.tried is not None:
+                    leader = None if near_mark else ((ax, ay), foot)
+                    terms.tried.append(SeatReport(box=box, costs=costs, leader=leader))
                 here = (cost, cx, cy, x0, y0, ox, ax, ay)
                 if best is None or cost < best[0]:
                     best = here
@@ -176,21 +196,22 @@ def _bar(best: tuple[Any, ...] | None, on_paper: tuple[Any, ...] | None, *, insi
     return math.inf if on_paper is None else float(max(best[0], on_paper[0]))
 
 
-def _seat_cost(
+def seat_costs(
     lb: LabelDraft,
     box: Box,
     terms: Terms,
     seat: tuple[float, bool, float, float, Point, Point],
     feature: np.ndarray,
     bar: float,
-) -> float | None:
-    """What one candidate seat costs, or None once it cannot come in under `bar`.
+) -> dict[str, float] | None:
+    """What each term of one candidate seat costs, or None once it cannot come in under `bar`.
 
     Every term but the separation reward is never negative, so what the terms priced
     so far come to, less the most that reward can take off, is a floor on the final
     cost. The terms are priced cheapest to work out first and the water, the dearest,
     last, while that floor is still under the bar; they are added up in one fixed
-    order whichever way they were priced, so a seat's cost does not depend on it.
+    order whichever way they were priced (`placement_report.total`), so a seat's cost
+    does not depend on it.
 
     Args:
         lb: The label.
@@ -204,9 +225,9 @@ def _seat_cost(
     """
     prices = terms.prices
     pull, inside, dist, gap_px, anchor, foot = seat
-    placing = pull if inside else pull + prices.off_paper_cost
+    off = 0.0 if inside else prices.off_paper_cost
     # The most the separation reward can take off, so what the seat costs at the least.
-    floor = placing - prices.separation_cap_px * prices.separation_reward_per_px - _FLOOR_SLACK
+    floor = pull + off - prices.separation_cap_px * prices.separation_reward_per_px - _FLOOR_SLACK
     if floor >= bar:
         return None
     gap = mark_gap(box, lb, dist, prices.span_gap_slack) * gap_px
@@ -232,11 +253,43 @@ def _seat_cost(
     if floor + road + over >= bar:
         return None
     water = 0.0 if lb.in_water else water_cost(box, terms.water, lb.size, prices)
-    cost = placing + route + crowd + dark + road + water + apart + gap + through + cuts + over
-    return (
-        cost
-        - separation(box, terms.boxes, prices.separation_cap_px) * prices.separation_reward_per_px
-    )
+    room = separation(box, terms.boxes, prices.separation_cap_px)
+    return {
+        "slide": pull,
+        "off_paper": off,
+        "route": route,
+        "overlap": crowd,
+        "dark": dark,
+        "road": road,
+        "water": water,
+        "own_feature": apart,
+        "gap": gap,
+        "span_mark": through,
+        "leader_label": cuts,
+        "leader_route": over,
+        "separation": -room * prices.separation_reward_per_px,
+    }
+
+
+def seat_held(lb: LabelDraft, terms: Terms) -> SeatReport:
+    """The seat a flat name holds now, priced where it sits, for one moved after it was placed.
+
+    Its gap is charged as the length of its leader, which is what a swap weighs, rather than
+    as the rail it was first tried on.
+    """
+    assert lb.box is not None
+    assert lb.leader is not None
+    prices = terms.prices
+    anchor, foot = lb.leader
+    pull = math.dist(anchor, (lb.px, lb.py)) * prices.slide_cost_per_px
+    near_mark = lb.tier == TIER_SPAN or lb.kind in NO_LEADER
+    per_px = prices.near_cost_per_px if near_mark else prices.leader_cost_per_px
+    seat = (pull, box_on_paper(lb.box, terms.card), math.dist(anchor, foot), per_px, anchor, foot)
+    costs = seat_costs(lb, lb.box, terms, seat, points_of(lb.baseline), math.inf)
+    assert costs is not None
+    costs["wrap"] = prices.wrap_cost * (len(lb.text_lines) - 1)
+    leader = None if near_mark else lb.leader
+    return SeatReport(box=lb.box, costs=costs, lines=tuple(lb.text_lines), leader=leader)
 
 
 def course_anchors(lb: LabelDraft, card: Card) -> list[Point]:

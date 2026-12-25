@@ -4,7 +4,8 @@ Key names: `overlap`, `separation`, `darkness` and `box_on_paper`, which price o
 against the other names, the painted plates and the paper's edge; `leader_crossings` and
 `leader_route_crossings`, which count what a leader segment cuts: the placed boxes, and the
 route (`RouteSegments`) past the pin it leaves (`LEADER_ROUTE_SLACK_PX`); `Backdrop`, what
-every name on the card is priced against, and `Terms`, what one name is.
+every name on the card is priced against, and `Terms`, what one name is, which `terms_for`
+works out.
 
 It does not price the roads, the route or a name's own feature under a box
 (`placement_lines`) or the water (`placement_water`), does not choose a position and does
@@ -23,7 +24,10 @@ import numpy as np
 
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.placement_lines import RoadLines, points_of
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.placement_lines import RoadLines, off_own, points_of, route_for
+from pyntpot.maps.lettering.placement_log import SeatLog
+from pyntpot.maps.lettering.placement_report import SeatReport
 from pyntpot.maps.lettering.placement_water import Water
 from pyntpot.maps.lettering.span_clear import seg_in_box
 from pyntpot.maps.style_placement import PlacementStyle
@@ -86,6 +90,7 @@ class Backdrop:
         water: The lakes and watercourse strokes a flat name and its backing
             wash keep off.
         prices: What each fault of a seat costs, from the style.
+        log: Where every seat tried is kept, when the placement is to be reported.
     """
 
     card: Card
@@ -94,6 +99,7 @@ class Backdrop:
     roads: list[list[Point]] = field(default_factory=list)
     water: Water = field(default_factory=Water)
     prices: PlacementStyle = field(default_factory=PlacementStyle)
+    log: SeatLog | None = None
 
     @property
     def thin(self) -> list[Point]:
@@ -120,6 +126,7 @@ class Terms:
         water: The lakes and watercourse strokes, for the water cost.
         segments: The whole route as segments, for what a leader crossing it costs.
         prices: What each of them costs.
+        tried: Where every seat priced is kept, when the placement is to be reported.
     """
 
     card: Card
@@ -130,6 +137,7 @@ class Terms:
     water: Water = field(default_factory=Water)
     segments: RouteSegments = field(default_factory=RouteSegments)
     prices: PlacementStyle = field(default_factory=PlacementStyle)
+    tried: list[SeatReport] | None = None
 
     @cached_property
     def road_lines(self) -> RoadLines:
@@ -140,6 +148,30 @@ class Terms:
     def route_points(self) -> list[tuple[np.ndarray, float]]:
         """The route's weighted parts as arrays of points, worked out once likewise."""
         return [(points_of(part), weight) for part, weight in self.route]
+
+
+def terms_for(
+    lb: LabelDraft, ground: Backdrop, boxes: list[Box], tried: list[SeatReport] | None = None
+) -> Terms:
+    """What one name is priced against: the backdrop, less its own line and its own stretch.
+
+    Args:
+        lb: The name.
+        ground: What every name on the card is priced against.
+        boxes: What is already on the map.
+        tried: Where to keep every seat priced, or None not to.
+    """
+    return Terms(
+        ground.card,
+        ground.dark,
+        boxes,
+        off_own(ground.roads, lb),
+        route_for(lb, ground.route_px, ground.thin, ground.prices),
+        ground.water,
+        ground.segments,
+        ground.prices,
+        tried,
+    )
 
 
 def leader_crossings(start: Point, end: Point, boxes: list[Box]) -> float:

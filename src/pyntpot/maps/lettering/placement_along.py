@@ -39,6 +39,7 @@ from pyntpot.maps.lettering.placement_lift import (
     tilt_max,
 )
 from pyntpot.maps.lettering.placement_lines import near_route, on_road
+from pyntpot.maps.lettering.placement_report import SeatReport, total
 from pyntpot.maps.lettering.placement_water import along_water_cost
 from pyntpot.maps.lettering.placement_window import (
     MAX_BOW_FRAC,
@@ -109,8 +110,8 @@ def ink_band(lb: LabelDraft, window: list[Point], side: float) -> list[Point]:
 
 def _ground_cost(
     lb: LabelDraft, window: list[Point], cells: list[Box], terms: Terms, side: float
-) -> float:
-    """What a window costs a reader, per box, on the terms the flat answer is scored on.
+) -> dict[str, float]:
+    """What each term of a window costs a reader, per box, on the terms the flat answer is scored on.
 
     What it sits on, how near the route and the roads it is, how much room it
     has, and the water under its letters. That is what decides whether the name
@@ -124,17 +125,17 @@ def _ground_cost(
     # thin lane is ordinary cartography. Overlap with another label is
     # not discounted.
     soft = prices.river_ground_share if lb.kind in TILT_EXEMPT_KINDS else 1.0
-    ground = sum(overlap(box, terms.boxes, prices) for box in cells) / n
+    crowd = sum(overlap(box, terms.boxes, prices) for box in cells) / n
     # A name written on the water is not charged for the water being
     # dark: that is the ground it was sent to sit on, and charging it
     # would send the name off down the river to its palest reach.
     dark_frac = 0.0 if lb.in_water else soft
     dark = sum(darkness(box, terms.card, terms.dark) for box in cells) / n
-    ground += dark * prices.dark_cost * dark_frac
+    dark = dark * prices.dark_cost * dark_frac
     # A curved name has to keep off the route as much as a flat one
     # does, or a span name is written straight across the track it
     # belongs to.
-    ground += sum(near_route(box, terms.route_points, lb.size, prices) for box in cells) / n
+    route = sum(near_route(box, terms.route_points, lb.size, prices) for box in cells) / n
     # The share of the name that lies on tarmac, so a long name
     # clipping one lane at its tail is not scored as if the whole of it
     # were on a road.
@@ -144,17 +145,38 @@ def _ground_cost(
     # cartography, and a name across a bridge is worse when there is a
     # clear reach of water just beside it.
     road_cost = prices.in_water_road_cost if lb.in_water else prices.road_cost * soft
-    ground += (sum(on_road(box, terms.road_lines) for box in cells) / n) * road_cost
+    road = (sum(on_road(box, terms.road_lines) for box in cells) / n) * road_cost
     # Water under the letters, its own stroke included, is a letter painted
     # over; not discounted, for the reason overlap is not. A name written on
     # the water is not charged for it.
+    water = 0.0
     if not lb.in_water:
-        ground += along_water_cost(ink_band(lb, window, side), terms.water, prices)
+        water = along_water_cost(ink_band(lb, window, side), terms.water, prices)
     mid = window[len(window) // 2]
-    ground += math.dist(mid, (lb.px, lb.py)) * prices.slide_cost_per_px
     apart = min(separation(box, terms.boxes, prices.separation_cap_px) for box in cells)
-    ground -= apart * prices.separation_reward_per_px
-    return ground
+    return {
+        "overlap": crowd,
+        "dark": dark,
+        "route": route,
+        "road": road,
+        "water": water,
+        "slide": math.dist(mid, (lb.px, lb.py)) * prices.slide_cost_per_px,
+        "separation": -apart * prices.separation_reward_per_px,
+    }
+
+
+def _note_window(terms: Terms, cells: list[Box], costs: dict[str, float], bend: float) -> None:
+    """Keep a window's cost when the placement is to be reported, the reward for the line with it."""
+    if terms.tried is not None:
+        costs = costs | {"along": -terms.prices.along_reward}
+        seat = SeatReport(box=box_round(cells), costs=costs, along=True, bend=bend)
+        terms.tried.append(seat)
+
+
+def box_round(cells: list[Box]) -> Box:
+    """The box round every small box a curved name takes."""
+    x0, y0, x1, y1 = zip(*cells, strict=True)
+    return (min(x0), min(y0), max(x1), max(y1))
 
 
 def _sides(lb: LabelDraft) -> tuple[float, ...]:
@@ -261,9 +283,11 @@ def place_along(
             # answer: a river that bends is not thereby better off in clear
             # paper, and pricing its own curvature against a horizontal
             # alternative meant nothing was ever set along anything.
-            ground = _ground_cost(lb, window, cells, terms, side)
+            costs = _ground_cost(lb, window, cells, terms, side)
+            ground = total(costs)
             tilt_term = 0.0 if lb.kind in TILT_EXEMPT_KINDS else tilt * prices.tilt_cost_per_deg
             pick = ground + turn * prices.turn_cost_per_deg + tilt_term + bow * prices.bow_cost
+            _note_window(terms, cells, costs, pick - ground)
             if best is None or pick < best[0]:
                 best = (pick, window, cells, ground, here, side)
     if best is None:

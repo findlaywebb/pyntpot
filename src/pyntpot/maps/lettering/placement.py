@@ -15,22 +15,24 @@ the name, its kind's tracking included; two flat names whose leaders cross are s
 over when the swap uncrosses them and makes the pair cheaper.
 """
 
+import math
+
 from pyntpot.ink.polyline import Box
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft
 from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, Measure
 from pyntpot.maps.lettering.label_sizing import MeasureTracked, kind_measure
-from pyntpot.maps.lettering.placement_along import place_along
+from pyntpot.maps.lettering.placement_along import box_round, place_along
 from pyntpot.maps.lettering.placement_costs import (
     Backdrop,
-    Terms,
     box_on_paper,
+    terms_for,
 )
 from pyntpot.maps.lettering.placement_flat import best_flat
 from pyntpot.maps.lettering.placement_leaders import uncross_leaders
 from pyntpot.maps.lettering.placement_lift import TILT_EXEMPT_KINDS
-from pyntpot.maps.lettering.placement_lines import off_own, route_for
 from pyntpot.maps.lettering.placement_names import dedupe_names
+from pyntpot.maps.lettering.placement_report import ChosenBy
 from pyntpot.maps.lettering.spans import SpanSurroundings, place_spans
 
 #: Under this many characters a curve is noise rather than a baseline. Three,
@@ -139,23 +141,13 @@ def _place(
     with no seat on the paper: half a name in the torn margin is worse than none.
     """
     placed: list[LabelDraft] = []
-    route_px, thin = ground.route_px, ground.thin
     # Where each name has already been set along its own line, so the major
     # river's second name lands somewhere else on the water rather than beside
     # its first.
     repeats: dict[str, list[float]] = {}
     for lb in labels:
-        mine = route_for(lb, route_px, thin, ground.prices)
-        terms = Terms(
-            ground.card,
-            ground.dark,
-            boxes,
-            off_own(ground.roads, lb),
-            mine,
-            ground.water,
-            ground.segments,
-            ground.prices,
-        )
+        entry = None if ground.log is None else ground.log.open(lb)
+        terms = terms_for(lb, ground, boxes, None if entry is None else entry.tried)
         # Flat or curved, the hand writes a name with its kind's tracking.
         measure_kind = kind_measure(measure_tracked, lb.kind)
         along = None
@@ -189,9 +181,7 @@ def _place(
             lb.flat = False
             # A name on a curve is one line by construction.
             lb.lines = []
-            xs = [v for box in cells for v in (box[0], box[2])]
-            ys = [v for box in cells for v in (box[1], box[3])]
-            lb.box = (min(xs), min(ys), max(xs), max(ys))
+            lb.box = box_round(cells)
             lb.tx, lb.ty = window[len(window) // 2]
             lb.anchor = "middle"
             lb.leader = None
@@ -199,6 +189,15 @@ def _place(
             repeats.setdefault(lb.name, []).append(along[3])
         else:
             boxes.append(lb.box)
+        if entry is not None:
+            entry.take(_settled(flat, lb, on_paper=on_paper))
         placed.append(lb)
     uncross_leaders(placed, ground)
     return placed
+
+
+def _settled(flat: float, lb: LabelDraft, *, on_paper: bool) -> ChosenBy:
+    """How a name's seat was settled: by cost, or by one of the two rules that set cost aside."""
+    if lb.flat or math.isfinite(flat):
+        return "cheapest"
+    return "own water" if on_paper else "on paper"

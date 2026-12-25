@@ -24,7 +24,9 @@ from pyntpot.maps.lettering.placement_costs import (
     leader_crossings,
     leader_route_crossings,
     overlap,
+    terms_for,
 )
+from pyntpot.maps.lettering.placement_flat import seat_held
 from pyntpot.maps.lettering.placement_lines import (
     RoadLines,
     near_route,
@@ -150,6 +152,11 @@ def _swap_seats(a: LabelDraft, b: LabelDraft, placed: list[LabelDraft], ground: 
     crossed = meet(a.leader[0], a.leader[1], b.leader[0], b.leader[1]) is not None
     after = _pair_cost(a, b, ground, others)
     if not crossed and after < before:
+        if ground.log is not None:
+            for lb, other in ((a, b), (b, a)):
+                assert other.box is not None
+                terms = terms_for(lb, ground, [*others, other.box])
+                ground.log.of(lb).moved(seat_held(lb, terms), "swap")
         return True
     _unseat(a, was[0])
     _unseat(b, was[1])

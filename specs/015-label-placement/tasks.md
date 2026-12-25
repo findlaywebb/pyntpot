@@ -4,7 +4,7 @@
 - [x] `spec.md`, `plan.md`, self-review in `review-plan.md`.
 - [x] #115: lettering costs less, with every label and span equal.
 - [x] Prices in one value a theme can set (ADR 0089).
-- [ ] Placement report and metrics.
+- [x] Placement report and metrics.
 - [ ] Compare command.
 - [ ] Repair pass behind its switch.
 - [ ] Backing wash off pins and leaders (ADR 0090).
