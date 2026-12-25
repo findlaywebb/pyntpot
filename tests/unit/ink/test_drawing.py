@@ -5,7 +5,20 @@ from typing import Any
 import numpy as np
 import pytest
 
-from pyntpot.ink import Colour, Shape, paint_drawing
+from pyntpot.ink import (
+    PIGMENTS,
+    TRANSPARENCY,
+    Canvas,
+    Colour,
+    PaperStyle,
+    Shape,
+    Sheet,
+    composite,
+    paint_drawing,
+    paper_plate,
+    rgb,
+    wash,
+)
 
 W, H = 96, 64
 
@@ -49,6 +62,17 @@ class TestWashes:
         assert not _moved(alone, over)[20:44, 40:80].any()
         assert _moved(alone, over)[20:44, 8:24].all()
 
+    def test_a_wash_is_the_nearest_pigment_glazed_at_its_transparency(self):
+        """The picture of one fill is that pigment's wash glazed on the seed's paper."""
+        shape = _box(20, 10, 70, 50, PIGMENTS["relief"])
+        sheet = Sheet(w=W, h=H, gran_px=6.0, seed=4)
+        style = PaperStyle(km_glazing=True)
+        paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
+        density = wash(shape.mask(w=W, h=H), sheet, body=0.85, pool=0.35)
+        layer = (density, rgb(PIGMENTS["relief"]), TRANSPARENCY["relief"])
+        expected = composite([layer], paper, style)
+        assert np.allclose(_paint(shape, seed=4), expected, atol=1e-6)
+
 
 class TestInks:
     """A stroke is stamped in its class's brush, over every wash."""
@@ -58,6 +82,15 @@ class TestInks:
         painted = _moved(_paint(), _paint(_line((), 6.0, 16.0, 48.0)))
         assert painted[16, 20:76].all() and painted[48, 20:76].all()
         assert not painted[32].any()
+
+    def test_a_shape_without_one_does_not_stop_the_rest(self):
+        """Fills on both sides of a stroke are washed, and strokes on both sides of a fill inked."""
+        left, right = _box(4, 8, 30, 56, "#26337a"), _box(60, 8, 90, 56, "#26337a")
+        washed = _moved(_paint(), _paint(left, _line(), right))
+        assert washed[12, 16] and washed[12, 75]
+        high, low = _line((), 6.0, 10.0), _line((), 6.0, 54.0)
+        inked = _moved(_paint(), _paint(high, _box(40, 28, 50, 36, "#26337a"), low))
+        assert inked[10, 20] and inked[54, 20]
 
     def test_a_wider_stroke_is_a_wider_mark(self):
         """The brush takes its width from the stroke, about its nominal width across."""

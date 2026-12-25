@@ -5,7 +5,8 @@ from typing import Any
 import numpy as np
 import pytest
 
-from pyntpot.letters import FaceStyle, paint_word
+from pyntpot.ink import Canvas, PaperStyle, Sheet, paper_plate
+from pyntpot.letters import FaceStyle, Setting, paint_word, write_over
 
 
 def _ink(picture: np.ndarray) -> np.ndarray:
@@ -40,6 +41,16 @@ class TestPaintWord:
         h, w = ink.shape
         assert abs((columns.min() + columns.max()) / 2 - w / 2) < w / 10
         assert abs((rows.min() + rows.max()) / 2 - h / 2) < h / 10
+
+    def test_it_is_the_text_on_its_own_paper(self):
+        """The picture is the text set in the middle of the seed's paper, in the nib's ink."""
+        out = paint_word("Rydal", seed=3)
+        sheet = Sheet(w=325, h=212, gran_px=5.0, seed=3)
+        paper = paper_plate(sheet, Canvas.pixels(w=325, h=212), PaperStyle())
+        assert np.allclose(out[:, :20], paper[:, :20])
+        setting = Setting("Rydal", 104.0, anchor=(162.5, 143.572), align="middle")
+        expected = write_over(paper, [setting], gran_px=5.0, seed=3)
+        assert (_ink(out) ^ _ink(expected)).sum() < 0.01 * _ink(expected).sum()
 
     def test_one_seed_is_one_picture_and_another_is_another(self):
         """The default seed is 0, and the hand differs under another."""

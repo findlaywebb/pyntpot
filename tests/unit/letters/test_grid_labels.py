@@ -1,6 +1,7 @@
 """`write_over` letters settings over an image, and `label_grid` the names round a grid."""
 
 import dataclasses
+from typing import Any
 
 import numpy as np
 import pytest
@@ -101,6 +102,13 @@ class TestLabelGrid:
 
 class TestLabelStyle:
     """A style scales whole, its seed and ink aside."""
+
+    def test_a_plain_string_is_an_ink(self):
+        """An ink given as text, in either case, is held as a `Colour`."""
+        asked: dict[str, Any] = {"ink": "#0000FF"}
+        ink = LabelStyle(**asked).ink
+        assert isinstance(ink, Colour)
+        assert ink == "#0000ff"
 
     def test_scaled_multiplies_every_size_and_offset(self):
         """Each number but the seed is doubled, and a type size given replaces the style's own."""

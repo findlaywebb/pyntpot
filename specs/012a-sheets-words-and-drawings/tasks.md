@@ -6,7 +6,7 @@
 - [x] Examples use them; figures compared.
 - [x] Commands `sheet`, `letter` and `drawing`; `--place` and `--road` on `map`.
 - [x] ADR 0101, glossary, boundaries, reference pages, guides; the note deleted.
-- [ ] Mutation testing of the new `ink` and `letters` functions.
-- [ ] Gate stack green.
+- [x] Mutation testing of the new `ink` and `letters` functions (`mutation.md`).
+- [x] Gate stack green.
 
 Issue #68 closes with this PR.

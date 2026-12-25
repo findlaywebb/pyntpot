@@ -3,8 +3,27 @@
 import numpy as np
 import pytest
 
-from pyntpot.ink import PAINTERS_PIGMENTS, PIGMENT_REGISTRY, PIGMENTS, brush_from_id, brush_ids, rgb
-from pyntpot.letters import paint_brush_sheet, paint_pigment_sheet
+from pyntpot.ink import (
+    PAINTERS_PIGMENTS,
+    PIGMENT_REGISTRY,
+    PIGMENTS,
+    Canvas,
+    PaperStyle,
+    Sheet,
+    brush_from_id,
+    brush_ids,
+    composite,
+    paper_plate,
+    rgb,
+    wash,
+)
+from pyntpot.letters import (
+    LabelStyle,
+    Setting,
+    label_grid,
+    paint_brush_sheet,
+    paint_pigment_sheet,
+)
 from pyntpot.letters.reference_sheets import STRENGTHS, wash_rows
 
 #: A small width, so a sheet paints quickly.
@@ -38,6 +57,38 @@ class TestPigmentSheet:
         for name, row in zip(painted.names, painted.boxes, strict=True):
             tones = [_darkness(painted.image[y : y + h, x : x + w]) for x, y, w, h in row]
             assert tones[0] < tones[1] < tones[2], (name, tones)
+
+    def test_a_wash_is_glazed_at_its_pigments_transparency(self):
+        """At half the design width, a wash is the wash of its box glazed on the sheet's own paper."""
+        painted = wash_rows(["relief"], width=SMALL)
+        assert painted.boxes == [[(108, 20, 54, 13), (166, 20, 54, 13), (224, 20, 54, 13)]]
+        sheet = Sheet(w=360, h=40, gran_px=20.0, seed=7)
+        paper = paper_plate(sheet, Canvas.pixels(w=360, h=40), PaperStyle(paper_foxing=0.0))
+        mask = np.zeros((40, 360), np.float32)
+        mask[20:33, 166:220] = 1.0
+        layer = (wash(mask, sheet, body=0.6, pool=0.25), rgb(PIGMENTS["relief"]), 0.30)
+        expected = composite([layer], paper, PaperStyle(km_glazing=True))
+        assert np.allclose(painted.image[20:33, 166:220], expected[20:33, 166:220], atol=1e-6)
+        assert np.allclose(painted.image[:, :100], paper[:, :100], atol=1e-6)
+
+    def test_the_lettering_is_the_names_the_strengths_and_the_values(self):
+        """At half the design width, every heading, name and value is where and what it should be."""
+        washes = wash_rows(["wood", "cerulean"], width=SMALL)
+        extra = [
+            Setting(text, px, anchor=at, backing_wash=False)
+            for text, px, at in [
+                ("transp.", 7.0, (287, 14.0)),
+                ("CI", 7.0, (320, 14.0)),
+                ("0.05", 10.5, (287, 30.0)),
+                ("0.22", 10.5, (287, 47.0)),
+                ("PB35", 10.5, (320, 47.0)),
+            ]
+        ]
+        style = LabelStyle(px=10.5, pen_px=0.75, gran_px=3.0, col_dy=6, row_dx=6, row_dy=3.5)
+        expected = label_grid(
+            washes.image, washes.boxes, [0.3, 0.6, 0.9], ["wood", "cerulean"], style, extra=extra
+        )
+        assert (paint_pigment_sheet(["wood", "cerulean"], width=SMALL) == expected).all()
 
     def test_the_codes_are_lettered_only_where_there_are_any(self):
         """A map pigment has no Colour Index code, so its sheet's last column is bare."""
@@ -104,6 +155,30 @@ class TestBrushSheet:
                 ink = np.asarray(rgb(brush_from_id(brush_id, 7.0)[1]))
                 assert _darkness(cell.min(axis=0)) > 0.25, f"{brush_id} is not stroked"
                 assert np.abs(darkest - ink).max() < 0.45, (brush_id, darkest, ink)
+
+    def test_a_stroke_is_one_wave_across_its_cell(self):
+        """The pen's stroke starts 8 pixels in, ends 12 short, dips first and rises after."""
+        cell = paint_brush_sheet()[44:90, 92 + 96 * 5 : 92 + 96 * 6]
+        inked = cell[..., 0] < 0.45
+        rows, columns = np.nonzero(inked)
+        assert abs(columns.min() - 8) <= 4 and abs(columns.max() - 84) <= 4
+        middles = [float(rows[columns == x].mean()) - 23 for x in (27, 46, 65)]
+        assert middles[0] == pytest.approx(7, abs=2)
+        assert middles[1] == pytest.approx(0, abs=2)
+        assert middles[2] == pytest.approx(-7, abs=2)
+
+    def test_a_row_is_named_by_its_first_id(self):
+        """The names left of the cells are the first ids', as `label_grid` writes them on white."""
+        sheet = paint_brush_sheet()
+        firsts = [brush_id for brush_id in brush_ids() if brush_id[3] == "1"]
+        boxes = [[(92 + 96 * c, 44 + 46 * r, 96, 46) for c in range(8)] for r in range(14)]
+        white = np.ones_like(sheet)
+        named = label_grid(white, boxes, range(1, 9), firsts, LabelStyle(col_dy=12))
+        # Halfway between the ink and the ground, on the paper and on the white.
+        band = (slice(44, None), slice(16, 90))
+        written, expected = sheet[band].sum(axis=-1) < 1.5, named[band].sum(axis=-1) < 1.6
+        assert expected.sum() > 1000
+        assert (written ^ expected).sum() < 0.1 * expected.sum()
 
     def test_the_rows_and_columns_are_named(self):
         """There is lettering left of every row and above every column."""

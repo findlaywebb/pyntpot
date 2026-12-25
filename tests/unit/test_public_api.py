@@ -63,6 +63,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "glow",
     "ink_aux",
     "ink_density",
+    "paint_drawing",
     "paper_plate",
     "pen_casing",
     "pigment",
@@ -83,14 +84,20 @@ LETTERS_PUBLIC: tuple[str, ...] = (
     "FaceStyle",
     "Hand",
     "HandStyle",
+    "LabelStyle",
     "Mark",
     "NibGroups",
     "NibStyle",
     "NibSurface",
     "Setting",
+    "label_grid",
     "letter_over",
     "nib_plate",
     "nib_rgba",
+    "paint_brush_sheet",
+    "paint_pigment_sheet",
+    "paint_word",
+    "write_over",
 )
 
 MAPS_PUBLIC: tuple[str, ...] = (
