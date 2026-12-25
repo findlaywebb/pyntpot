@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from pyntpot.ink import read_svg
+
 from support import REPO_ROOT
 from support.examples import EXAMPLES_DIR, run_example
 from support.site_pages import fenced_blocks
@@ -17,6 +19,23 @@ def pixels(path) -> np.ndarray:
     with Image.open(path) as image:
         assert image.mode == "RGB"
         return np.asarray(image, np.int16)
+
+
+def test_the_default_drawing_reads_whole():
+    """All 17 paths are read: eight washes, then nine strokes with their pens."""
+    path = EXAMPLES_DIR / "drawings" / "fell.svg"
+    shapes = read_svg(path, w=600, h=400)
+    assert [s.name for s in shapes[:4]] == ["sun", "far-fell", "main-fell", "tarn"]
+    assert [s.stroke is None for s in shapes] == [True] * 8 + [False] * 9
+    assert [s.classes for s in shapes[8:13]] == [
+        ("pen",),
+        ("pen",),
+        ("pen",),
+        ("track",),
+        ("beck",),
+    ]
+    assert len(shapes[10].lines) == 28
+    assert (shapes[3].fill, shapes[12].stroke_width) == ("#9ec4de", 2)
 
 
 def test_the_default_drawing_is_painted(tmp_path):

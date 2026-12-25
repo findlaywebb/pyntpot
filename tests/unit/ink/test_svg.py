@@ -5,9 +5,8 @@ import dataclasses
 import numpy as np
 import pytest
 
-from pyntpot.ink import Colour, Shape, read_svg
+from pyntpot.ink import Colour, Shape
 
-from support import REPO_ROOT
 from support.svg import ROOT, drawing, read_body, read_text
 
 SQUARE = 'd="M 0 0 h 10 v 10 h -10 z"'
@@ -187,23 +186,3 @@ class TestMask:
         """A mask is at least one pixel each way."""
         with pytest.raises(ValueError, match="at least 1 by 1"):
             Shape(lines=[[(0, 0), (1, 1)]]).mask(w=0, h=4)
-
-
-class TestTheFellDrawing:
-    """The repository's own drawing reads whole."""
-
-    def test_its_shapes_come_back_in_order(self):
-        """All 17 paths are read: eight washes, then nine strokes with their pens."""
-        path = REPO_ROOT / "examples" / "drawings" / "fell.svg"
-        shapes = read_svg(path, w=600, h=400)
-        assert [s.name for s in shapes[:4]] == ["sun", "far-fell", "main-fell", "tarn"]
-        assert [s.stroke is None for s in shapes] == [True] * 8 + [False] * 9
-        assert [s.classes for s in shapes[8:13]] == [
-            ("pen",),
-            ("pen",),
-            ("pen",),
-            ("track",),
-            ("beck",),
-        ]
-        assert len(shapes[10].lines) == 28
-        assert (shapes[3].fill, shapes[12].stroke_width) == ("#9ec4de", 2)
