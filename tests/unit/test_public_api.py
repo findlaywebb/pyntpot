@@ -33,6 +33,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "PIGMENT_REGISTRY",
     "PIGMENTS",
     "TRANSPARENCY",
+    "Along",
     "Blooms",
     "Box",
     "Brush",
@@ -59,10 +60,12 @@ INK_PUBLIC: tuple[str, ...] = (
     "composite",
     "fluid_modulate",
     "glow",
+    "ink_aux",
     "ink_density",
     "paper_plate",
     "pen_casing",
     "pigment",
+    "pigment_densities",
     "read_svg",
     "reserve",
     "rgb",
@@ -70,6 +73,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "separated",
     "shadow",
     "stamp",
+    "stamp_along",
     "wash",
 )
 

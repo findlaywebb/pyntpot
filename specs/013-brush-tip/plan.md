@@ -1,6 +1,6 @@
 # 013 — plan
 
-Revision 2 (after `review-plan.md`).
+Revision 3 (revision 2 followed `review-plan.md`; revision 3 is #171's signatures, below).
 
 ## Order
 
@@ -21,27 +21,32 @@ turns on in the last commit.
 
 ## #171: profiles
 
-Signatures (the profiles are keyword-only):
+Signatures:
 
 ```python
-stamp(acc, pts, b, rng, aux=None, wprof=None, *, dprof=None, mprof=None) -> None
+Along(*, width=None, density=None, mix=None)
+stamp_along(acc, pts, b, rng, along, aux=None) -> None
 ink_aux(shape, b, *, pigments=1) -> dict[str, np.ndarray] | None
 pigment_densities(dens, aux, b) -> list[np.ndarray]
 ```
 
+Revision 2 had `dprof` and `mprof` keywords on `stamp`. That is eight arguments and the lint
+budget is six, so what changes along a stroke is a value type, as `WashOptions` is, and
+`stamp` keeps its signature. `ink_aux` was not public; it has to be.
+
 - New module `src/pyntpot/ink/profiles.py`: checking and interpolating the profiles, laying
   the pigments' shares, and `pigment_densities`. `stamping.py` calls it.
-- `dprof` multiplies the weights before `channels`, so the ink, the reservoir and the break
+- `density` multiplies the weights before `channels`, so the ink, the reservoir and the break
   accumulators scale together and their ratios, which the paper gate reads, hold. The blot
   is multiplied by the profile's first value.
-- `mprof` is `(samples, pigments)`, normalised row by row. Pigment `k`'s share of every
-  deposit, the blot's included, goes into `aux["pigment<k>"]`. A stroke with no `mprof` laid
+- `mix` is `(samples, pigments)`, normalised row by row. Pigment `k`'s share of every
+  deposit, the blot's included, goes into `aux["pigment<k>"]`. A stroke with no mix laid
   into such accumulators is all pigment 0.
 - `pigment_densities` divides a density by those accumulators' proportions. They are blurred
   by the brush's bleed first, so the edge the bleed wicked out has a colour too.
 - Refused with `ValueError`, before anything is drawn or laid: a negative, non-finite or
-  empty `dprof`; an `mprof` that is not 2D, is negative or non-finite, or has a row of
-  zeros; an `mprof` whose pigments do not match the accumulators given.
+  empty density; a mix that is not 2D, is negative or non-finite, or has a row of
+  zeros; a mix whose pigments do not match the accumulators given.
 
 ## #75: held ends
 

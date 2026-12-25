@@ -2,8 +2,8 @@
 
 Key types: `Brush`, one mark-making tool in render pixels; `brush_from_id`, which builds one
 from a brush sheet cell and the `BrushStyle`; `scaled_brush`, the same tool on a finer grid;
-`ink_aux`, the extra accumulators a brush's flags need; `brush_id_known`, whether a brush id
-names a sheet cell; `brush_ids`, every id it accepts; `BRUSH_OVERRIDE_KEYS`, the keys a
+`ink_aux`, the extra accumulators a brush's flags or a pigment mix need, and `pigment_keys`,
+which of them are a mix's; `brush_id_known`, whether a brush id names a sheet cell; `brush_ids`, every id it accepts; `BRUSH_OVERRIDE_KEYS`, the keys a
 `brush_overrides` entry may set. The sheet's tables are in `ink.brush_sheet`.
 
 A brush id `<PREFIX><row>-<column>`, such as `MAJ2-a`, is an opaque sheet cell name: this
@@ -43,6 +43,9 @@ BRUSH_OVERRIDE_KEYS: frozenset[str] = frozenset(
         "solid",
     }
 )
+
+#: What the name of a pigment's accumulator starts with; its place in the mix follows.
+_PIGMENT_KEY = "pigment"
 
 
 @dataclass
@@ -297,28 +300,38 @@ def _load_quality(brush: Brush, style: BrushStyle, scale: float) -> None:
     brush.coherence = max(style.bristle_drift_coherence, 0.0)
 
 
-def ink_aux(shape: tuple[int, int], b: Brush) -> dict[str, np.ndarray] | None:
-    """The extra accumulators a brush's reservoir and break flags need, or None.
+def ink_aux(shape: tuple[int, int], b: Brush, *, pigments: int = 1) -> dict[str, np.ndarray] | None:
+    """The extra accumulators a brush's flags or a pigment mix need, or None.
 
-    Both are weighted sums over the same deposits as the ink itself, so
+    Each is a weighted sum over the same deposits as the ink itself, so
     dividing one by the ink gives a per-pixel weighted mean of whatever it
     carries. That is why they exist: the reservoir and the break texture have
     to be read off the final density, because the splat and the `1 - exp(-acc)`
-    saturation dilute a per-sample gate to nothing.
+    saturation dilute a per-sample gate to nothing. A mix's pigments are shares
+    of the ink, read back by `pigment_densities`.
 
     Args:
-        shape: The plate's pixel shape.
+        shape: The plate's pixel shape, `(height, width)`.
         b: The brush whose flags decide what is needed.
+        pigments: How many pigments the strokes are mixed from. 1 is no mix, and keeps
+            no accumulator for it.
 
     Returns:
-        Accumulators by name, or None when the brush asks for neither.
+        Accumulators by name, or None when neither the brush nor a mix asks for any.
     """
     aux: dict[str, np.ndarray] = {}
     if b.starve:
         aux["res"] = np.zeros(shape, F32)
     if b.dir_dry:
         aux["tooth"] = np.zeros(shape, F32)
+    if pigments > 1:
+        aux |= {f"{_PIGMENT_KEY}{k}": np.zeros(shape, F32) for k in range(pigments)}
     return aux or None
+
+
+def pigment_keys(aux: dict[str, np.ndarray] | None) -> list[str]:
+    """The names of a mix's accumulators in `aux`, in the mix's own order."""
+    return [key for key in aux or {} if key.startswith(_PIGMENT_KEY)]
 
 
 def scaled_brush(b: Brush, k: int) -> Brush:

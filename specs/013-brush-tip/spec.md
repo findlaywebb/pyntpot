@@ -19,9 +19,9 @@ Decision records: ADR 0085 (the profiles) and ADR 0086 (the held ends).
 ## What this adds
 
 1. The same sums, bit for bit, in fewer and longer steps.
-2. `stamp(..., dprof=)`, a density multiplier along the stroke, and `stamp(..., mprof=)`,
-   the shares of two or more pigments along it, with `ink_aux(..., pigments=)` to hold them
-   and `pigment_densities` to read one density a pigment back.
+2. `stamp_along`, a stamp whose width, density and pigments change along the stroke as an
+   `Along` says, with `ink_aux(..., pigments=)` to keep the pigments apart and
+   `pigment_densities` to read one density a pigment back.
 3. `BrushStyle.stroke_hold_ends`, which keeps a smoothed stroke's ends on the way's own.
 
 ## Acceptance criteria
@@ -30,7 +30,7 @@ Decision records: ADR 0085 (the profiles) and ADR 0086 (the held ends).
    by a Hypothesis property, and are faster on the calls a Lynmouth paint makes.
 2. With no profile given a stroke's accumulators are byte-identical to the base commit's.
    A profile of ones is byte-identical to none.
-3. `dprof` scales every accumulator's ink in proportion, the set-down blot included; it
+3. A density profile scales every accumulator's ink in proportion, the set-down blot included; it
    draws nothing from the generator. A negative or non-finite value raises `ValueError`.
 4. The densities `pigment_densities` returns sum to the density it was given, and none is
    negative; a stroke that is all one pigment gives that pigment the whole density.

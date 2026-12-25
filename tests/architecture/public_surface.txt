@@ -12,6 +12,11 @@ pyntpot.__version__
 pyntpot.compose: pyntpot.maps.compose
 pyntpot.composite: pyntpot.ink.composite
 pyntpot.fetch: pyntpot.maps.fetch
+pyntpot.ink.Along: class() @dataclass(frozen=True, kw_only=True, eq=False)
+pyntpot.ink.Along.__init__(self, *, width: np.ndarray | None = None, density: np.ndarray | None = None, mix: np.ndarray | None = None) -> None
+pyntpot.ink.Along.density: np.ndarray | None = None
+pyntpot.ink.Along.mix: np.ndarray | None = None
+pyntpot.ink.Along.width: np.ndarray | None = None
 pyntpot.ink.Blooms: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float) -> None
 pyntpot.ink.Blooms.count: int
@@ -295,10 +300,12 @@ pyntpot.ink.casing(rgb: np.ndarray, mask: np.ndarray, effect: Casing, *, thresho
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
+pyntpot.ink.ink_aux(shape: tuple[int, int], b: Brush, *, pigments: int = 1) -> dict[str, np.ndarray] | None
 pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, np.ndarray] | None = None, paper: np.ndarray | None = None, *, bleed: bool = True) -> np.ndarray
 pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
 pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]
 pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment
+pyntpot.ink.pigment_densities(dens: np.ndarray, aux: dict[str, np.ndarray] | None, b: Brush) -> list[np.ndarray]
 pyntpot.ink.read_svg(path: Path, *, w: int, h: int, margin: float = 0.0, tolerance: float = 0.1) -> list[Shape]
 pyntpot.ink.reserve(rgb: np.ndarray, mask: np.ndarray, effect: Reserve, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.rgb(hex_s: str) -> np.ndarray
@@ -306,6 +313,7 @@ pyntpot.ink.save_image(image: np.ndarray, path: Path, *, seed: int = 0) -> int
 pyntpot.ink.separated(dens: np.ndarray, key: str, pig: np.ndarray, transparency: float, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.shadow(rgb: np.ndarray, mask: np.ndarray, effect: Shadow, *, azimuth_deg: float, threshold: float = LINE_THRESHOLD) -> np.ndarray
 pyntpot.ink.stamp(acc: np.ndarray, pts: np.ndarray, b: Brush, rng: np.random.Generator, aux: dict[str, np.ndarray] | None = None, wprof: np.ndarray | None = None) -> None
+pyntpot.ink.stamp_along(acc: np.ndarray, pts: np.ndarray, b: Brush, rng: np.random.Generator, along: Along, aux: dict[str, np.ndarray] | None = None) -> None
 pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float, pool: float, options: WashOptions | None = None) -> np.ndarray
 pyntpot.letter: pyntpot.maps.letter
 pyntpot.letters.Align = Literal['start', 'middle', 'end']

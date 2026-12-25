@@ -29,6 +29,8 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-treatment"></span>treatment | One row of the brush sheet, `1` to `8`: how a brush behaves, how dark, how many bristles, how dry, whatever its width and ink. | `pyntpot.ink.brush_from_id` |
 | <span id="term-dab"></span>dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. |  |
 | <span id="term-accumulator"></span>accumulator | The float array a stroke's bristles deposit ink into, before `ink_density` turns it into a density. | `pyntpot.ink.ink_density` |
+| <span id="term-profile"></span>profile | Values sampled evenly from a stroke's start to its end that say how its width, its density or its mix changes along it. | `pyntpot.ink.Along`, `pyntpot.ink.stamp_along` |
+| <span id="term-mix"></span>mix | The shares of the pigments one stroke is laid in, which may change along it; read back as one density a pigment, each its own pigment layer. | `pyntpot.ink.Along`, `pyntpot.ink.pigment_densities` |
 | <span id="term-line-class"></span>line class | The kind of a line on the map, such as a major road, a lane or a river, by which the style picks its brush and width. | `pyntpot.ink.BrushStyle` |
 | <span id="term-drawing"></span>drawing | A picture given as shapes rather than painted: an SVG file, read by `read_svg` as its shapes, back to front, fitted to a canvas. | `pyntpot.ink.read_svg` |
 | <span id="term-shape"></span>shape | One filled or stroked outline of a drawing, on the canvas: its flattened lines, its fill and stroke colours, and its coverage mask. | `pyntpot.ink.Shape` |

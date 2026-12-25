@@ -87,4 +87,5 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0078 | A typed features payload: `Features` returns `FeaturePayload` records, the cache stores the payload's own JSON, and the file names and the key stay (amends 0068) |
 | 0079 | The staircase ripple bound is the whole tent's; a cut tent has twice it (amends 0055's pinned staircase property: 0.12 a window or more from a stroke's ends, 0.24 at them; no pixel moves) |
 | 0080 | Command and option names of the wider command line (amends 0069: `pyntpot theme list`, `check` and `new`; on `pyntpot map`, `--size`, `--route-colour`, `--route-width`, `--landmarks` and `--offline`; exit status 1 for a file or a fetch, 2 for an argument or a theme; results on standard output) |
+| 0085 | A stroke's density and pigments may change along it (amends 0068: `pyntpot.ink` gains `stamp_along`, `Along`, `pigment_densities` and `ink_aux`; no pixel moves) |
 | 0087 | An SVG reader in `ink` (amends 0068: `read_svg`, `Shape` and `PigmentRegistry.nearest`; written on the standard library and fontTools, no new dependency; what it cannot paint faithfully is refused, and a file is untrusted input) |
