@@ -28,7 +28,12 @@ seat had cost or what the next best one was.
    settled and three runners-up), each seat a `SeatReport` holding the cost of every term,
    and the card's `PlacementMetrics`. It is JSON both ways. `draw_placement` draws it over a
    card. `letter` and its result are unchanged, and it keeps no log.
-5. **Which metrics are gates** (the note's first open question): those every place card meets
+5. **A compare command**, `pyntpot placement compare BEFORE.png AFTER.png -o SHEET.png`, a noun
+   then a verb as ADR 0080 has it. It reads the reports `pyntpot map --placement-report` writes
+   beside each map, lists the names that moved with the metrics before and after, and saves
+   crops of them side by side. It is a thin call into `compare_placements` and
+   `draw_comparison`.
+6. **Which metrics are gates** (the note's first open question): those every place card meets
    today, and no more: no two leaders cross, no flat name is on a lake, no name is dropped,
    and only the leaders listed as hemmed in cross the route (`tests/golden/test_places.py`).
    Leader lengths, leaders over water, wraps and the total cost are reported and not gated.
@@ -36,4 +41,5 @@ seat had cost or what the next best one was.
 ## Consequences
 
 No pixel moves. `pyntpot.maps` gains `PlacementStyle`, `placement_report`, `draw_placement`,
-`PlacementReport`, `NameReport`, `SeatReport` and `PlacementMetrics`.
+`PlacementReport`, `NameReport`, `SeatReport`, `PlacementMetrics`, `compare_placements`,
+`draw_comparison` and `NameMove`.

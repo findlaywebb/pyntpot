@@ -164,3 +164,9 @@
 ::: pyntpot.maps.PlacementMetrics
 
 ::: pyntpot.maps.draw_placement
+
+::: pyntpot.maps.compare_placements
+
+::: pyntpot.maps.NameMove
+
+::: pyntpot.maps.draw_comparison

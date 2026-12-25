@@ -1,4 +1,4 @@
-"""The `pyntpot` command: `pyntpot map` paints a GPX track, `pyntpot theme` works with themes.
+"""The `pyntpot` command: `map` paints a GPX track, `theme` works with themes, `placement` compares.
 
 Key names: `main`, the entry point `pyntpot` runs; `build_parser`, the argparse
 parser it reads.
@@ -7,13 +7,14 @@ parser it reads.
 painted map PNG; its options and what it does are in `pyntpot.maps.cli_map`.
 `pyntpot theme list`, `pyntpot theme check THEME` and `pyntpot theme new FILE` list the
 packaged themes, check that a theme loads and start a theme file; they are in
-`pyntpot.maps.cli_theme`. Each command is a thin call into the public names of
+`pyntpot.maps.cli_theme`. `pyntpot placement compare BEFORE.png AFTER.png -o SHEET.png` shows
+the names that moved between two maps; it is in `pyntpot.maps.cli_placement`. Each command is a thin call into the public names of
 `pyntpot.maps`: the command line adds no painting, lettering or theme behaviour of its own.
 
 It uses the standard library's `argparse` only, takes every path and the contact as
 arguments, and reads nothing from the environment. Logging is configured inside
 `main` and nowhere else. Progress and problems are logged to standard error. A command's
-result that is text, the names `theme list` writes, goes to standard output through the
+result that is text, the names `theme list` writes or the moves `placement compare` finds, goes to standard output through the
 logger `OUTPUT`, which `main` gives a handler for the length of one call. It does not
 paint reference sheets, letter a word or read a drawing.
 
@@ -29,17 +30,19 @@ import sys
 from collections.abc import Sequence
 
 from pyntpot.maps.cli_map import MAP_HELP, add_map_arguments
+from pyntpot.maps.cli_placement import PLACEMENT_HELP, add_placement_commands
 from pyntpot.maps.cli_theme import OUTPUT, THEME_HELP, add_theme_commands
 
 log = logging.getLogger(__name__)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Return the parser for the `pyntpot` command, its `map` and its `theme` commands."""
+    """Return the parser for the `pyntpot` command, with its `map`, `theme` and `placement` commands."""
     parser = argparse.ArgumentParser(prog="pyntpot", description="Hand-drawn watercolour maps.")
     commands = parser.add_subparsers(dest="command", required=True)
     add_map_arguments(commands.add_parser("map", help=MAP_HELP))
     add_theme_commands(commands.add_parser("theme", help=THEME_HELP))
+    add_placement_commands(commands.add_parser("placement", help=PLACEMENT_HELP))
     return parser
 
 

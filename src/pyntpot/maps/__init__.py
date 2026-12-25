@@ -30,6 +30,8 @@ exported so a caller can read them: `Card`, `Credit`, `Manifest`, `DarkGrid`,
 `placement_report` says why each name went where it did, as a `PlacementReport` of one
 `NameReport` a name, each seat a `SeatReport` with its cost by term, and the card's
 `PlacementMetrics`; `draw_placement` draws a report over a card.
+`compare_placements` gives a `NameMove` for each name two reports seat differently, and
+`draw_comparison` crops both cards round them.
 """
 
 from pyntpot.maps.annotations import (
@@ -49,6 +51,11 @@ from pyntpot.maps.credit import Credit
 from pyntpot.maps.lettering.explain import draw_placement, placement_report
 from pyntpot.maps.lettering.label import Label, Span
 from pyntpot.maps.lettering.pipeline import Lettering, letter
+from pyntpot.maps.lettering.placement_compare import (
+    NameMove,
+    compare_placements,
+    draw_comparison,
+)
 from pyntpot.maps.lettering.placement_report import (
     NameReport,
     PlacementMetrics,
@@ -135,6 +142,7 @@ __all__: list[str] = [
     "LetteringStyle",
     "Line",
     "Manifest",
+    "NameMove",
     "NameReport",
     "OpenTopoData",
     "OverpassFeatures",
@@ -162,7 +170,9 @@ __all__: list[str] = [
     "VectorLayers",
     "VectorLine",
     "candidate_export",
+    "compare_placements",
     "compose",
+    "draw_comparison",
     "draw_placement",
     "fetch",
     "letter",

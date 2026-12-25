@@ -5,12 +5,13 @@ which runs it; `CommandError`, a failure the user can put right, with its exit s
 
 `pyntpot map TRACK.gpx -o OUT.png --cache DIR --contact STR [--style THEME] [--size PX]
 [--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--margin-m M] [--offline]
-[--no-attribution]` loads the theme, a packaged theme's name or a `.yaml` theme file, with
+[--no-attribution] [--placement-report]` loads the theme, a packaged theme's name or a `.yaml` theme file, with
 `Style.from_theme`, sets the display width and the route ink the options give, reads the
 track, fills the cache directory for any payload it lacks from Overpass and OpenTopoData
 (identified by `--contact`), paints the plates into the cache's plates directory for the
 track's key, letters the map with the landmarks file's landmarks and journal notes, or
-with no annotations, and composes the PNG. A cache that already holds the payloads sends
+with no annotations, and composes the PNG. With `--placement-report` it also writes why each
+name went where it did, beside the PNG. A cache that already holds the payloads sends
 no request, and with `--offline` a payload the cache lacks fails the run before a request
 is made.
 
@@ -38,7 +39,9 @@ from pyntpot.maps import pipeline
 from pyntpot.maps.annotations import Annotations
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.cache import LANDCOVER_MARGIN_M, MARGIN_M, Cache, FetchError, FetchMargins
+from pyntpot.maps.cli_placement import write_report
 from pyntpot.maps.cli_theme import themed
+from pyntpot.maps.lettering.explain import placement_report
 from pyntpot.maps.lettering.pipeline import Lettering, letter
 from pyntpot.maps.plates import Plates
 from pyntpot.maps.providers.opentopodata import OpenTopoData
@@ -130,6 +133,11 @@ def add_map_arguments(route: argparse.ArgumentParser) -> None:
     route.add_argument(
         "--no-attribution", action="store_true", help="leave the data attribution off the map"
     )
+    route.add_argument(
+        "--placement-report",
+        action="store_true",
+        help="also write why each name went where it did, as JSON and drawn over the map",
+    )
     route.set_defaults(run=run_map)
 
 
@@ -175,6 +183,8 @@ def _paint_map(themed_style: Style, args: argparse.Namespace) -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     image.save(args.output)
     log.info("wrote %s", args.output)
+    if args.placement_report:
+        write_report(args.output, image, placement_report(plates, basemap, annotations, style))
 
 
 def _display_px(text: str) -> int:

@@ -5,7 +5,7 @@
 - [x] #115: lettering costs less, with every label and span equal.
 - [x] Prices in one value a theme can set (ADR 0089).
 - [x] Placement report and metrics.
-- [ ] Compare command.
+- [x] Compare command.
 - [ ] Repair pass behind its switch.
 - [ ] Backing wash off pins and leaders (ADR 0090).
 - [ ] #132: the start place is always lettered.

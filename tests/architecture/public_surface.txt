@@ -695,6 +695,14 @@ pyntpot.maps.Manifest.to_json(self) -> str
 pyntpot.maps.Manifest.water_px: int
 pyntpot.maps.Manifest.wet_px: Mapping[str, float]
 pyntpot.maps.Manifest.wood_px: int
+pyntpot.maps.NameMove: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.NameMove.__init__(self, *, name: str, anchor: Point, before: SeatReport | None, after: SeatReport | None) -> None
+pyntpot.maps.NameMove.after: SeatReport | None
+pyntpot.maps.NameMove.anchor: Point
+pyntpot.maps.NameMove.before: SeatReport | None
+pyntpot.maps.NameMove.name: str
+pyntpot.maps.NameMove.shift_px: float | None @property
+pyntpot.maps.NameMove.words(self) -> str
 pyntpot.maps.NameReport: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.maps.NameReport.__init__(self, *, name: str, kind: str, anchor: Point, seat: SeatReport | None, chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'fixed'] = 'cheapest', runners_up: tuple[SeatReport, ...] = (), seats_tried: int = 0) -> None
 pyntpot.maps.NameReport.anchor: Point
@@ -961,7 +969,9 @@ pyntpot.maps.VectorLine.name: str = ''
 pyntpot.maps.VectorLine.path: str
 pyntpot.maps.VectorLine.weight: float = 1.0
 pyntpot.maps.candidate_export(track: Track, cache: Cache, key: str) -> dict[str, Any]
+pyntpot.maps.compare_placements(before: PlacementReport, after: PlacementReport) -> tuple[NameMove, ...]
 pyntpot.maps.compose(plates: Plates, lettering: Lettering, basemap: Basemap, style: Style, *, attribution: bool = True) -> Image.Image
+pyntpot.maps.draw_comparison(before: Image.Image, after: Image.Image, moves: Sequence[NameMove], width: int) -> Image.Image
 pyntpot.maps.draw_placement(image: Image.Image, report: PlacementReport) -> Image.Image
 pyntpot.maps.fetch(track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style, points_of_interest: Sequence[Mapping[str, Any]] = ()) -> Basemap
 pyntpot.maps.letter(plates: Plates, basemap: Basemap, annotations: Annotations | None, style: Style) -> Lettering
