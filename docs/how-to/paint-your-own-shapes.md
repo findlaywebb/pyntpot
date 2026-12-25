@@ -44,6 +44,24 @@ or `Hand` again.
    corners to round them, as the script does three times. Otherwise the line shows every
    vertex.
 
+   To let the line run paler or change colour as it goes, stamp it with `stamp_along`. An
+   `Along` holds what changes, each profile sampled evenly from the line's start to its end.
+   This one falls to half its ink, and blends from ultramarine to sap green:
+
+   ```python
+   keys = ("ultramarine", "sap_green")
+   aux = ink_aux((H, W), brush, pigments=2)
+   along = Along(density=np.array([1.0, 0.5]), mix=np.array([[1.0, 0.0], [0.0, 1.0]]))
+   stamp_along(acc, line, brush, np.random.default_rng(SEED), along, aux)
+   line_density = ink_density(acc, brush, sheet, aux)
+   layers = [
+       (part, rgb(PAINTERS_PIGMENTS[key]))
+       for part, key in zip(pigment_densities(line_density, aux, brush), keys, strict=True)
+   ]
+   ```
+
+   Hand `composite` those layers in place of the one the plain line made.
+
 3. Set a name along a path of your own. Give a `Setting` a `path` of at least two `(x, y)`
    points. The hand writes the name along it from the first point to the last, each letter
    on the line's tangent:
@@ -92,6 +110,8 @@ or `Hand` again.
   to its last. Reverse the path.
 - The picture has no name on it: the hand wrote no marks, so `letter_over` returned the
   painting as it was. Check that the name is not empty.
+- `ValueError: the mix has 3 pigments and aux keeps 2`: open the `aux` with
+  as many `pigments` as the mix has columns.
 - `KeyError: 'watr'`, or `ValueError: no such brush 'MAJ9-z'`: a pigment key or a brush id
   that does not exist. [Pigments](../reference/pigments.md) and
   [Brushes](../reference/brushes.md) list every one.

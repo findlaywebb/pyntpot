@@ -21,6 +21,10 @@
 
 ::: pyntpot.ink.stamp
 
+::: pyntpot.ink.stamp_along
+
+::: pyntpot.ink.Along
+
 ::: pyntpot.ink.wash
 
 ::: pyntpot.ink.composite
@@ -41,7 +45,11 @@
 
 ::: pyntpot.ink.brush_from_id
 
+::: pyntpot.ink.ink_aux
+
 ::: pyntpot.ink.ink_density
+
+::: pyntpot.ink.pigment_densities
 
 ## Colour and pigment
 

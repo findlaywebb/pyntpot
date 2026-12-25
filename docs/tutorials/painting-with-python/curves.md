@@ -227,7 +227,10 @@ Where loops cross, the washes add up and the crossings deepen. The stroke itself
 brush (`TRK3-a`) cut into sixteen short pieces laid end to end. Each piece is a step
 further along a blend from `ultramarine` through `cerulean` to `sap_green` (`_mixed`), so
 the colour changes gradually. `wprof` thins the width along the stroke, and the density
-falls with it, so the line thins and lightens towards the end.
+falls with it, so the line thins and lightens towards the end. The cutting is a
+workaround, and the joins show as small breaks: `stamp_along` changes one whole stroke's
+density and pigments along its length, as
+[Paint your own shapes](../../how-to/paint-your-own-shapes.md#steps) shows.
 
 <!-- from examples/curves.py -->
 

@@ -1543,6 +1543,11 @@
           "default": 0.7,
           "description": "The corner radius, as a multiple of the brush's own width."
         },
+        "stroke_hold_ends": {
+          "type": "boolean",
+          "default": false,
+          "description": "Start and finish a smoothed stroke where its way does. Off, the smoothing draws each end in along the way by about four tenths of the corner radius, so a mark starts and stops a little short and a closed curve gapes. It does nothing with `stroke_smooth` off, where the ends are the way's own already."
+        },
         "bristle_bandlimit_px": {
           "type": "number",
           "default": 0.9,

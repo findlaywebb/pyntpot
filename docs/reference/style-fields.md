@@ -156,6 +156,7 @@ A theme may give any pigment key of `cover.pigments`. A class it does not name s
 | `ink_join_tol_px` | number | `2.5` | How close two ends have to be to count as one mark, in render pixels. |
 | `stroke_smooth` | boolean | `true` | Round a corner before stamping. |
 | `stroke_smooth_mult` | number | `0.7` | The corner radius, as a multiple of the brush's width. |
+| `stroke_hold_ends` | boolean | `false` | Start and finish a smoothed stroke where its way does. |
 | `bristle_bandlimit_px` | number | `0.9` | Smoothing of the tip's weights across the tip, as a sigma in render pixels. 0 leaves the tip unsmoothed. |
 | `bristle_contrast` | number | `1.0` | Multiplier on the variation of the bristle weights about their mean. |
 | `bristle_drift_coherence` | number | `0.25` | How much of its sideways drift a bristle shares with its neighbours, as a share of the tip's width. 0 draws each independently. |

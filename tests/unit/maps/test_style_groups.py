@@ -145,6 +145,7 @@ PINNED: dict[type, tuple[str, ...]] = {
         "ink_join_tol_px",
         "stroke_smooth",
         "stroke_smooth_mult",
+        "stroke_hold_ends",
         "bristle_bandlimit_px",
         "bristle_contrast",
         "bristle_drift_coherence",
@@ -255,7 +256,7 @@ PINNED: dict[type, tuple[str, ...]] = {
 SOURCED: dict[type, str] = {
     PaperStyle: "afbb709ca8a06fde",
     WashStyle: "42edd0f93fa39dea",
-    BrushStyle: "0187926c89a1b075",
+    BrushStyle: "5a0296095bf720ce",
     FaceStyle: "760ec6039a286528",
     HandStyle: "b25b34674433d32c",
     NibStyle: "76aa066043386bcf",

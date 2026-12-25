@@ -1,12 +1,14 @@
 """The stamp: one stroke's bristles laid into an ink accumulator.
 
-Key name: `stamp`, which walks a path in render pixels, draws a tip of logical bristles from
+Key names: `stamp`, and `stamp_along` for a stroke whose density or pigments change along it.
+A stamp walks a path in render pixels, draws a tip of logical bristles from
 the generator, and deposits every bristle's ink bilinearly into the accumulator. It is split
 into named steps, each a stage of a stroke: the path (`_trace`), the pressure and width along
 it (`_pressure`, `_width`, with a nib's run and reload in `_nib_spent`), the wander
 (`_wobble`), the tip (`_draw_tip`, `_sample_tip`), where each bristle lands (`_offsets`) and
 what each carries (`_lanes`). What the weights are and how they are deposited is
-`pyntpot.ink.deposit`.
+`pyntpot.ink.deposit`; a density or a pigment mix that changes along the stroke is
+`pyntpot.ink.profiles`.
 
 It does not turn an accumulator into density (`pyntpot.ink.pad`) and builds no brush
 (`pyntpot.ink.brush`).
@@ -24,6 +26,7 @@ import numpy as np
 from pyntpot.ink.brush import Brush
 from pyntpot.ink.deposit import channels, deposit, pool, weights
 from pyntpot.ink.noise import F32
+from pyntpot.ink.profiles import Along, at_stamps, density_profile, lay_mix, mix_profile
 from pyntpot.ink.stroke import Lay, Sampled, StrokeProfile, Tip, Trace
 from pyntpot.ink.tip import fbm1, smooth_path, spread, tip_band, tip_drift, unfold
 
@@ -57,7 +60,7 @@ def _trace(pts: np.ndarray, b: Brush) -> Trace | None:
     y = np.interp(t, cum, pts[:, 1]).astype(F32)
     if b.smooth > 0:
         # Before the tangent, because the fold at a cusp is in the normal.
-        x, y = smooth_path(x, y, b.smooth, total / max(n - 1, 1))
+        x, y = smooth_path(x, y, b.smooth, total / max(n - 1, 1), hold_ends=b.hold_ends)
     tx = np.gradient(x)
     ty = np.gradient(y)
     ln = np.hypot(tx, ty)
@@ -321,20 +324,62 @@ def stamp(
             the stroke and the nib, and there is no other way to say so,
             because pressure is generated inside here and width follows it.
     """
+    stamp_along(acc, pts, b, rng, Along(width=wprof), aux)
+
+
+def stamp_along(
+    acc: np.ndarray,
+    pts: np.ndarray,
+    b: Brush,
+    rng: np.random.Generator,
+    along: Along,
+    aux: dict[str, np.ndarray] | None = None,
+) -> None:
+    """Stamp one stroke whose width, density or pigments change along its length.
+
+    It is `stamp` in every other way: one tip, drawn once, for the whole stroke. The
+    profiles draw nothing from the generator, so the same seed gives the same bristles
+    with and without them.
+
+    Source: `bristle-brush` in docs/explanation/references.md.
+
+    Args:
+        acc: The accumulator, added to in place.
+        pts: The path in render pixels, as `stamp` takes it.
+        b: The brush.
+        rng: The generator the bristle pattern is drawn from.
+        along: What changes along the stroke. One with nothing set is a plain `stamp`.
+        aux: The accumulators from `ink_aux`, added to in place alongside the ink. A
+            mix needs one opened with its number of `pigments`; a stroke with no mix
+            laid into such an `aux` is all the first pigment.
+
+    Raises:
+        ValueError: When the density or the mix is empty, of the wrong rank, negative or
+            not finite, when a sample of the mix has no pigment in it, or when the mix and
+            `aux` disagree on the number of pigments. Nothing has been laid or drawn.
+    """
+    dens, mix = density_profile(along.density), mix_profile(along.mix, aux)
     tr = _trace(pts, b)
     if tr is None:
         return
     if _enters(pts, acc.shape, b):
         b = replace(b, load=0.0, pool=0.0)
     ph = float(rng.random()) * _TAU
-    ink = _width(tr, b, _pressure(tr, b, ph, rng), wprof)
+    ink = _width(tr, b, _pressure(tr, b, ph, rng), along.width)
     tr = _wobble(tr, b, ph, rng)
     tip = _draw_tip(tr.t, b, rng)
     smp = _sample_tip(tip, b, ink.width)
     lay = Lay(tr, ink, tip, smp, _offsets(tr, ink, tip, smp, b))
-    wgt, wgt_r, wgt_t = channels(lay, weights(lay, _lanes(tr, tip, smp, b), b), aux, b)
+    laid = weights(lay, _lanes(tr, tip, smp, b), b)
+    if dens is not None:
+        # Before the channels, so the reservoir and the break keep their ratio to the ink.
+        laid = laid * at_stamps(dens, tr)[:, None]
+        b = replace(b, pool=b.pool * float(dens[0]))
+    wgt, wgt_r, wgt_t = channels(lay, laid, aux, b)
     px = tr.x[:, None] + tr.nx[:, None] * lay.off
     py = tr.y[:, None] + tr.ny[:, None] * lay.off
     deposit(acc, aux, (px, py), wgt, wgt_r, wgt_t)
     if b.pool > 0:
         pool(acc, b, lay, (px, py), wgt)
+    if aux is not None and mix is not None:
+        lay_mix(aux, mix, b, lay, (px, py), wgt)

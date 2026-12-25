@@ -2,12 +2,15 @@
 
 Public names: `Sheet` and `Canvas` (the paper and what is painted on it), `Point` and
 `Box` (a point and an axis-aligned box, in whatever units hold them), `Brush` and
-`stamp` (a nib's marks), `wash` and `composite` (pigment laid and combined). A wash
+`stamp` (a nib's marks), `stamp_along` and `Along` (a mark whose width, density or pigments
+change along it), `wash` and `composite` (pigment laid and combined). A wash
 takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backruns are
 `Blooms`; `separated` turns one wash into the one or two pigments it is mixed from, and
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
-brush sheet cell) and `ink_density` (a stamped accumulator as density). To colour
+brush sheet cell), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
+`ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
+among the pigments a stroke was mixed from). To colour
 and lay pigment: `Colour` (a `#rrggbb` that is also a `str`), `Pigment` (a colour with its
 transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the 25 shipped
 pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the registry's
@@ -27,7 +30,7 @@ It does not letter, read geographic data or touch the network.
 """
 
 from pyntpot.ink.bloom import Blooms
-from pyntpot.ink.brush import Brush, brush_from_id
+from pyntpot.ink.brush import Brush, brush_from_id, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.compositing import PigmentLayer, composite
@@ -49,8 +52,9 @@ from pyntpot.ink.pigment_table import (
     Pigment,
 )
 from pyntpot.ink.polyline import Box, Point
+from pyntpot.ink.profiles import Along, pigment_densities
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
-from pyntpot.ink.stamping import stamp
+from pyntpot.ink.stamping import stamp, stamp_along
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import Shape, read_svg
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
@@ -61,6 +65,7 @@ __all__: list[str] = [
     "PIGMENTS",
     "PIGMENT_REGISTRY",
     "TRANSPARENCY",
+    "Along",
     "Blooms",
     "Box",
     "Brush",
@@ -87,10 +92,12 @@ __all__: list[str] = [
     "composite",
     "fluid_modulate",
     "glow",
+    "ink_aux",
     "ink_density",
     "paper_plate",
     "pen_casing",
     "pigment",
+    "pigment_densities",
     "read_svg",
     "reserve",
     "rgb",
@@ -98,5 +105,6 @@ __all__: list[str] = [
     "separated",
     "shadow",
     "stamp",
+    "stamp_along",
     "wash",
 ]
