@@ -152,3 +152,17 @@ def test_the_rule_decides_a_ring_inside_another_wound_alike(evenodd, middle):
     cover = fill_cov([outer, inner], Canvas.pixels(w=9, h=9), evenodd=evenodd)
     assert cover[4, 4] == middle
     assert cover[1, 1] == 1
+
+
+def test_a_ring_past_the_canvas_after_one_too_short_to_fill():
+    """A ring of two points is skipped, the ring after it filled, and nothing off the grid touched."""
+    past = [(2.0, -50.0), (4.0, -50.0), (4.0, 50.0), (2.0, 50.0)]
+    cover = fill_cov([[(0.0, 0.0), (6.0, 6.0)], past], Canvas.pixels(w=6, h=6))
+    assert cover.tolist() == [[0, 0, 1, 1, 0, 0]] * 6
+
+
+def test_the_nonzero_rule_is_the_default():
+    """Without a rule, two rings wound the same way fill as one."""
+    outer = [(0.0, 0.0), (9.0, 0.0), (9.0, 9.0), (0.0, 9.0)]
+    inner = [(3.0, 3.0), (6.0, 3.0), (6.0, 6.0), (3.0, 6.0)]
+    assert fill_cov([outer, inner], Canvas.pixels(w=9, h=9)).min() == 1

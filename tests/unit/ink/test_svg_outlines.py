@@ -5,6 +5,7 @@ import math
 import pytest
 
 from pyntpot.ink import read_svg
+from pyntpot.ink.polyline import foot_on
 
 from support.svg import drawing, read_body, read_text
 
@@ -65,7 +66,7 @@ class TestPaths:
     def test_curves_pass_their_middle(self, tmp_path, d, middle):
         """Each curve command passes within its tolerance of a point worked out by hand."""
         line = one_line(tmp_path, f'<path d="{d}"/>', tolerance=1e-3)
-        assert min(math.dist(p, middle) for p in line) < 0.3
+        assert foot_on(middle, line)[0] <= 1e-3
 
     def test_a_looser_tolerance_gives_fewer_points(self, tmp_path):
         """A quarter of the tolerance doubles the pieces."""
@@ -152,9 +153,11 @@ class TestBasicShapes:
         assert min(y for _, y in line) == 20
         assert max(y for _, y in line) == 80
         assert line[0] == line[-1]
-        # A corner bulges out from its chord, towards the square's own corner.
-        near = min(line, key=lambda p: math.dist(p, (50, 20)))
-        assert (near[0] - (50 - rx)) / rx + (20 + ry - near[1]) / ry > 1.2
+        # Each corner is a quarter of an ellipse about its own centre, bulging outwards.
+        for x, y in line:
+            across, down = abs(x - 30) - (20 - rx), abs(y - 50) - (30 - ry)
+            if across > 0 and down > 0:
+                assert math.hypot(across / rx, down / ry) == pytest.approx(1)
 
     @pytest.mark.parametrize(
         "body",
@@ -197,10 +200,15 @@ class TestTransforms:
         """A transform with no area turns its element off, as in SVG."""
         assert read_body(tmp_path, '<path transform="scale(0 1)" d="M 0 0 h 5 v 5"/>') == []
 
-    def test_a_stroke_scales_by_the_mean_stretch(self, tmp_path):
-        """Scaling by 2 and 8 widens a stroke of 3 fourfold; a mirror does not turn it negative."""
-        body = '<path transform="scale(-2 8)" stroke="red" stroke-width="3" d="M 0 0 h 5"/>'
-        assert read_body(tmp_path, body)[0].stroke_width == pytest.approx(12)
+    @pytest.mark.parametrize(
+        ("transform", "width"),
+        [("scale(-2 8)", 12), ("matrix(5 2 8 5 0 0)", 9), ("rotate(30)", 3)],
+        ids=["mirrored", "sheared", "turned"],
+    )
+    def test_a_stroke_scales_by_the_mean_stretch(self, tmp_path, transform, width):
+        """A stroke of 3 widens by the root of what the transform does to an area."""
+        body = f'<path transform="{transform}" stroke="red" stroke-width="3" d="M 0 0 h 5"/>'
+        assert read_body(tmp_path, body)[0].stroke_width == pytest.approx(width)
 
 
 class TestFit:

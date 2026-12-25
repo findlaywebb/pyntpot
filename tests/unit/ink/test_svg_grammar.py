@@ -61,7 +61,7 @@ class TestLength:
         """A plain number and one in px are the same length."""
         assert length(text) == 12.5
 
-    @pytest.mark.parametrize("text", ["5mm", "50%", "", "1 2", "px", "2em"])
+    @pytest.mark.parametrize("text", ["5mm", "50%", "", "1 2", "px", "2em", "\u00a05"])
     def test_refuses(self, text):
         """Any other unit, or no number, is an error."""
         with pytest.raises(ValueError) as caught:

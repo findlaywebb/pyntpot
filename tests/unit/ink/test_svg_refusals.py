@@ -78,12 +78,14 @@ class TestUnsupported:
     def test_a_style_element_is_refused_wherever_it_is(self, tmp_path, where):
         """A stylesheet reaches the whole drawing, so none is passed over."""
         body = where.format("<style>path{fill:red}</style>")
-        assert "a <style> element is not read" in refusal(tmp_path, drawing(body))
+        found = "a <style> element is not read; give each shape its own attributes"
+        assert refusal(tmp_path, drawing(body)) == f"line 1: {found}"
 
     def test_a_linked_stylesheet_is_refused(self, tmp_path):
         """A stylesheet named before the drawing would change its colours."""
         text = drawing("", before='<?xml-stylesheet href="a.css"?>')
-        assert "a stylesheet is not read" in refusal(tmp_path, text)
+        found = "a stylesheet is not read; give each shape its own attributes"
+        assert refusal(tmp_path, text) == f"line 1: {found}"
 
     def test_another_instruction_is_ignored(self, tmp_path):
         """Any other processing instruction changes nothing."""
@@ -115,7 +117,8 @@ class TestUnsupported:
 
     def test_a_root_that_is_not_svg(self, tmp_path):
         """Another kind of document in the SVG namespace is not a drawing."""
-        assert "the file's root is <g>" in refusal(tmp_path, f"<g {NAMESPACE}/>")
+        found = "the file's root is <g>, not an <svg> in the SVG namespace"
+        assert refusal(tmp_path, f"<g {NAMESPACE}/>") == f"line 1: {found}"
 
     def test_the_message_names_the_file_and_the_line(self, tmp_path):
         """The error starts with the path and the line the bad element is on."""
@@ -160,7 +163,11 @@ class TestUntrusted:
     def test_an_undefined_entity_is_refused(self, tmp_path, before, encoding):
         """A reference to nothing is an error, never dropped from the path data."""
         text = drawing('<path d="M 0 0 h 1&x;0"/>', before=before).encode(encoding)
-        assert "entity" in refusal(tmp_path, text)
+        found = {
+            PUBLIC: "line 1: a reference to an entity the file does not define",
+            "": "line 1: not XML that can be read: undefined entity",
+        }
+        assert refusal(tmp_path, text).startswith(found[before])
 
     @pytest.mark.parametrize("before", [PUBLIC, ""], ids=["document type", "none"])
     def test_xmls_own_references_are_read(self, tmp_path, before):
@@ -193,31 +200,37 @@ class TestUntrusted:
     @pytest.mark.parametrize(
         ("body", "found"),
         [
-            ('<path d="M 0 0 C 0 1e15 1e15 0 0 0"/>', "a curve needs more than 1000000 points"),
-            ('<path d="M 0 0 l 1e308 0 l 1e308 0"/>', "a point too far away to hold"),
+            (
+                '<path d="M 0 0 C 0 1e15 1e15 0 0 0"/>',
+                "a curve needs more than 1000000 points at this tolerance",
+            ),
+            (
+                '<path d="M 0 0 l 1e308 0 l 1e308 0"/>',
+                "an outline has a point too far away to hold",
+            ),
             (
                 '<g transform="scale(1e200)"><path transform="scale(1e200)" d="M0 0h1"/></g>',
-                "scale the drawing past",
+                "the transforms here scale the drawing past what a number holds",
             ),
             (
                 '<path transform="matrix(1e308 0 1e308 0.1 0 0)" d="M 0 0 h 0.1"/>',
-                "scale the drawing past",
+                "the transforms here scale the drawing past what a number holds",
             ),
         ],
         ids=["curve", "point", "transform", "stretch"],
     )
     def test_numbers_past_measure_are_refused(self, tmp_path, body, found):
         """A curve, a point or a transform too large to hold is an error."""
-        assert found in refusal(tmp_path, drawing(body))
+        assert refusal(tmp_path, drawing(body)) == f"line 1: {found}"
 
     def test_the_points_of_one_outline_are_limited(self, tmp_path):
         """Many curves that are each allowed are refused together."""
         d = "M 0 0" + "C 0 2e10 2e10 0 0 0" * 2
-        assert "an outline needs more than 1000000 points" in refusal(
-            tmp_path, drawing(f'<path d="{d}"/>')
-        )
+        found = "an outline needs more than 1000000 points at this tolerance"
+        assert refusal(tmp_path, drawing(f'<path d="{d}"/>')) == f"line 1: {found}"
 
     def test_the_points_of_a_drawing_are_limited(self, tmp_path):
         """Many outlines that are each allowed are refused together."""
         body = '<path d="M 0 0 C 0 2e10 2e10 0 0 0"/>' * 2
-        assert "the drawing needs more than 1000000 points" in refusal(tmp_path, drawing(body))
+        found = "the drawing needs more than 1000000 points at this tolerance"
+        assert refusal(tmp_path, drawing(body)) == f"line 1: {found}"

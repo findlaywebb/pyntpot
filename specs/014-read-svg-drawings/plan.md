@@ -44,8 +44,8 @@ runs one way.
 ## Files to touch
 
 - The six modules above; `ink/__init__.py`, `ink/raster.py`, `ink/pigment_registry.py`.
-- `tests/unit/ink/test_svg*.py`, `test_flatten.py`, `test_raster.py`,
-  `test_pigment_registry.py`; `tests/property/test_flatten.py`, `test_svg.py`;
+- `tests/unit/ink/test_svg*.py`, `test_flatten.py`, `tests/support/svg.py`, `test_raster.py`,
+  `test_pigment_registry.py`; `tests/property/test_svg.py`;
   `tests/unit/test_public_api.py`; `tests/architecture/public_surface.txt`.
 - `examples/how_to_svg_drawing.py`, `examples/README.md`, `tests/examples/`.
 - `docs/how-to/paint-an-svg-drawing.md` with its index and nav rows, `docs/reference/ink.md`,

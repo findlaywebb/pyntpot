@@ -1,6 +1,7 @@
 """Curves cut into segments: how many, where they end, and which way an arc turns."""
 
 import math
+from itertools import pairwise
 
 import pytest
 
@@ -20,12 +21,18 @@ class TestCubic:
         assert cubic((0, 0), (1, 1), (2, 2), (3, 3), 0.1) == [(3, 3)]
 
     @pytest.mark.parametrize(
-        ("p1", "p2"), [((4, 0), (0, 0)), ((0, 0), (0, 4))], ids=["x bend", "y bend"]
+        "points",
+        [
+            ((9, 5), (5, 5), (9, 5), (13, 5)),
+            ((5, 9), (5, 5), (5, 9), (5, 13)),
+            ((1, 5), (5, 5), (9, 5), (5, 5)),
+            ((5, 1), (5, 5), (5, 9), (5, 5)),
+        ],
+        ids=["x first", "y first", "x last", "y last"],
     )
-    def test_the_count_follows_the_larger_bend(self, p1, p2):
-        """A largest second difference of 8 or 4 gives the pinned count at a tolerance of 0.01."""
-        count = len(cubic((0, 0), p1, p2, (0, 0), 0.01))
-        assert count == math.ceil(math.sqrt(6 * 8 / 0.08))
+    def test_the_count_follows_the_larger_bend(self, points):
+        """A largest second difference of 8, on either axis at either end, is 25 pieces at 0.01."""
+        assert len(cubic(*points, 0.01)) == 25
 
     def test_a_curve_past_the_limit_is_refused(self):
         """A curve too long for its tolerance is an error, not a million points."""
@@ -56,6 +63,21 @@ class TestArc:
         points = arc(((0, -10), (10, 0)), (10, 10), 0, 1e-4, large=large, sweep=sweep)
         assert min(math.dist(p, middle) for p in points) < 0.05
         assert points[-1] == (10, 0)
+
+    @pytest.mark.parametrize(
+        ("large", "sweep", "length"),
+        [
+            (False, True, 15.708),
+            (False, False, 15.708),
+            (True, True, 47.124),
+            (True, False, 47.124),
+        ],
+        ids=["short sweep", "short back", "long sweep", "long back"],
+    )
+    def test_an_arc_goes_round_once(self, large, sweep, length):
+        """A quarter of a circle of radius 10 is 15.7 long and the rest of it 47.1, either way."""
+        line = [(0, -10), *arc(((0, -10), (10, 0)), (10, 10), 0, 1e-4, large=large, sweep=sweep)]
+        assert sum(math.dist(a, b) for a, b in pairwise(line)) == pytest.approx(length, abs=0.01)
 
     def test_a_turned_ellipse(self):
         """Half an ellipse of radii 20 and 10 turned a quarter reaches 10 along x, not 20."""
