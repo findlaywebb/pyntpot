@@ -100,6 +100,7 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0093 | A theme chooses the pin at the end of a leader (amends 0067: the open ring facing its leader is the default; `LetteringStyle` gains `pin_icon`, `pin_turns`, `pin_angle_deg`, `pin_size_mult` and `pin_gap_mult`; no pixel moves) |
 | 0094 | Water-lines are contours of the distance from the shore (`BasemapStyle` gains `water_lines`, 0 by default, and its gap, growth, width and brush; no pixel moves) |
 | 0095 | A bridge breaks the painted water under its road (amends 0068: `pyntpot.maps` gains `Bridge`, `Layers` gains `bridges` and `BasemapStyle` `bridge_gap_px`, 0 by default; no base hash and no pixel moves) |
+| 0096 | A lake's blooms fit inside it (amends 0084: the lakes' backruns take the sea's clearance and are sized to the widest water; cards with a lake move) |
 | 0097 | The nib may follow the writing line (`NibStyle` gains `label_pen_follows_line`, off by default, and `Mark` gains `line_angle`; no pixel moves) |
 | 0098 | A name's path may be an array, and the brush ids are public (amends 0068: `Setting.path` takes any sequence of points or an `(n, 2)` array and keeps a tuple; `pyntpot.ink` gains `brush_ids`; no pixel moves) |
 | 0099 | A style copied with some fields changed (amends 0068: `Style` gains `with_fields`; no pixel moves) |

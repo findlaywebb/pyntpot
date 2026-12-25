@@ -12,8 +12,8 @@ patches along the shore.
 Water is cut out of every land pigment, so `paint_water` runs first. The lake wash is
 trimmed with the rest of the land cover, so a reservoir two valleys away does not
 float on the paper; the sea runs to the card edge and is never trimmed. Each wash's
-blooms are keyed from the style's bloom seed and the wash's name, and the sea's are
-seated clear of its shore, so no bloom's pale centre is cut by the coast.
+blooms are keyed from the style's bloom seed and the wash's name and seated clear of the
+shore, so no bloom's pale centre is cut by it; the lakes' are also sized to fit (`lake_blooms`).
 
 It does not paint the land cover or the wood, and `sea_layer` returns nothing when the
 sea is off, empty or not painted to the card edge.
@@ -24,6 +24,7 @@ from dataclasses import replace
 
 import numpy as np
 
+from pyntpot.ink.bloom import Blooms
 from pyntpot.ink.compositing import PigmentLayer
 from pyntpot.ink.noise import F32, blur, chamfer_distance, fbm, fbm_aniso
 from pyntpot.ink.raster import fill_cov
@@ -37,9 +38,12 @@ from pyntpot.maps.painter.water_lines import water_lining
 _COAST_BLUR = 3.0
 #: A distance gradient weaker than this has no direction worth reading.
 _MIN_GRADIENT = 1e-3
-#: How far the sea's blooms are seated from its shore, in base bloom radii: far enough
-#: that no bloom's pale centre is cut by the coast (`ink.Blooms.edge_clear`).
+#: How far a bloom in the sea or a lake is seated from the shore, in base bloom radii: far
+#: enough that no bloom's pale centre is cut by it (`ink.Blooms.edge_clear`).
 _SHORE_CLEAR = 1.6
+#: A lake's blooms are sized to be seated clear of the shore with this much room to spare, so
+#: the lake's middle holds a few seats and the radius may round up a step.
+_SEAT_ROOM = 1.2
 
 
 def coast_run(d_sea: np.ndarray, wet: np.ndarray, band: float) -> float:
@@ -136,6 +140,22 @@ def paint_water(job: PaintJob, stack: PlateStack) -> None:
     stack.water = np.maximum(stack.sea_cov, stack.lake_cov) > INSIDE
 
 
+def lake_blooms(job: PaintJob, lake_cov: np.ndarray) -> Blooms | None:
+    """The lakes' blooms, seated clear of the shore and no larger than the lakes can hold.
+
+    The base radius follows the area of every lake together, which is far larger than one long
+    lake is wide, so the clearance the sea takes would leave a card's lakes with no seat at all.
+    The radius is held to what the widest water can seat instead.
+    """
+    blooms = job.bloom(lake_cov, "lake")
+    if blooms is None:
+        return None
+    wet = lake_cov > INSIDE
+    deepest = float(chamfer_distance(~wet).max())
+    fits = deepest / (_SHORE_CLEAR * _SEAT_ROOM * math.sqrt(float(wet.sum())))
+    return replace(blooms, edge_clear=_SHORE_CLEAR, radius_frac=min(blooms.radius_frac, fits))
+
+
 def paint_lakes(job: PaintJob, stack: PlateStack) -> None:
     """Wash the lakes among the trimmed layers, so a reservoir two valleys away is trimmed too."""
     lake_cov = stack.lake_cov
@@ -155,7 +175,7 @@ def paint_lakes(job: PaintJob, stack: PlateStack) -> None:
                     gran=0.22,
                     gran_gamma=job.gran_gamma,
                     flow=job.flow,
-                    blooms=job.bloom(lake_cov, "lake"),
+                    blooms=lake_blooms(job, lake_cov),
                 ),
             ),
             rgb(job.style.cover.pigments["water"].colour),

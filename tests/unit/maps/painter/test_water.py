@@ -4,11 +4,13 @@ import dataclasses
 import math
 
 import numpy as np
+import pytest
 
 from pyntpot.ink.noise import blur, chamfer_distance
 from pyntpot.ink.sheet import Sheet
 from pyntpot.ink.style import WashStyle
 from pyntpot.ink.washing import WashOptions, wash
+from pyntpot.maps.basemap import Line
 from pyntpot.maps.painter.job import PlateStack
 from pyntpot.maps.painter.water import coast_run, paint_lakes, paint_water, sea_layer, sea_patches
 
@@ -140,3 +142,40 @@ class TestWashes:
         # The sea is the left 100 columns: blooms are laid in it, none at its shore.
         assert float(lifted[:, :60].max()) > 0.08
         assert float(lifted[:, 94:100].max()) < 0.02
+
+
+class TestLakeBlooms:
+    """A lake's backruns sit inside it, however small it is beside a bloom."""
+
+    def _lifted(self, tmp_path, *lakes: Line) -> np.ndarray:
+        """How much pigment the blooms take out of the lakes' wash, pixel by pixel."""
+        dens = []
+        for wash_fields in ({"blooms": True, "bloom_max": 1}, {"blooms": False}):
+            job = tiny_job(tmp_path, tiny_style(wash=wash_fields), lakes=lakes)
+            stack = PlateStack.blank(job.shape)
+            paint_water(job, stack)
+            paint_lakes(job, stack)
+            density = stack.trimmed[0][0]
+            assert density is not None
+            dens.append(density)
+        return dens[1] - dens[0]
+
+    @pytest.mark.parametrize(
+        "lake",
+        [square(40.0, 40.0, 280.0, 200.0), square(20.0, 90.0, 300.0, 150.0)],
+        ids=["broad", "long-and-narrow"],
+    )
+    def test_a_lake_keeps_its_bloom_and_the_shore_does_not_cut_it(self, tmp_path, lake) -> None:
+        """The pale centre is there, and no pigment is lifted within a pixel or two of the shore."""
+        lifted = self._lifted(tmp_path, lake)
+        assert float(lifted.max()) > 0.08
+        x0, x1 = int(lake[0][0] / 2), int(lake[1][0] / 2)
+        y0, y1 = 120 - int(lake[2][1] / 2), 120 - int(lake[0][1] / 2)
+        shore = np.zeros(lifted.shape, bool)
+        shore[y0:y1, x0:x1] = True
+        shore[y0 + 3 : y1 - 3, x0 + 3 : x1 - 3] = False
+        assert float(lifted[shore].max()) < 0.02
+
+    def test_a_lake_too_narrow_to_hold_a_bloom_has_none(self, tmp_path) -> None:
+        """A strip of water 14 pixels across is washed plain rather than cut a bloom in half."""
+        assert not self._lifted(tmp_path, square(20.0, 106.0, 300.0, 134.0)).any()
