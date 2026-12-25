@@ -138,15 +138,15 @@ def _collapse(usage: str) -> str:
     return " ".join(usage.split())
 
 
-def _parsers() -> list[argparse.ArgumentParser]:
-    """Return the command's parser, then each subcommand parser in its subparsers' order."""
-    parser = build_parser()
+def _parsers(parser: argparse.ArgumentParser | None = None) -> list[argparse.ArgumentParser]:
+    """Return the command's parser, then each subcommand parser under it, each before its own."""
+    parser = build_parser() if parser is None else parser
     found = [parser]
     for action in parser._actions:
         if isinstance(action, argparse._SubParsersAction):
             for sub in action.choices.values():
                 assert isinstance(sub, argparse.ArgumentParser)
-                found.append(sub)
+                found.extend(_parsers(sub))
     return found
 
 

@@ -25,6 +25,12 @@ from the [tutorial](../tutorials/index.md). Every field a theme can set is on th
     [Editor completion](#editor-completion)); pyntpot reads it as a comment. Quote every
     colour: in YAML an unquoted `#` starts a comment.
 
+    The command line writes the first two lines for you. It never overwrites a file:
+
+    ```bash
+    pyntpot theme new my-theme.yaml --extends sepia
+    ```
+
 2. Load it, and paint with it instead of `Style.default()`:
 
     ```python
@@ -392,7 +398,13 @@ pyntpot.maps.theme_errors.ThemeError: /home/you/maps/my-theme.yaml:3: colours.sk
 ```
 
 `pyntpot map --style my-theme.yaml` prints the same lines, each after `pyntpot map: `,
-and exits with status 2 before it fetches anything.
+and exits with status 2 before it fetches anything. To read them without painting a map,
+check the theme. It prints each line after `pyntpot theme check: ` and exits with status
+2, or with status 0 when the theme loads:
+
+```bash
+pyntpot theme check my-theme.yaml
+```
 
 Other messages you may meet:
 

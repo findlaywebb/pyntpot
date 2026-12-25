@@ -1,22 +1,46 @@
 # The command line
 
-The `pyntpot` command paints a GPX track as a map PNG. It is the entry point `pyntpot.maps.cli.main`. This page lists the command, its subcommand and every option the parser holds.
+The `pyntpot` command paints a GPX track as a map PNG and works with themes. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
 
 ## Synopsis
 
 ```text
-pyntpot [-h] {map} ...
-pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--margin-m MARGIN_M] [--no-attribution] track
+pyntpot [-h] {map,theme} ...
+pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--size PX] [--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--margin-m MARGIN_M] [--offline] [--no-attribution] track
+pyntpot theme [-h] {list,check,new} ...
+pyntpot theme list [-h]
+pyntpot theme check [-h] theme
+pyntpot theme new [-h] [--extends THEME] file
 ```
 
-`{map}` is the command, and `map` its one value. The parser names it `command`, and it is required. The program reads the track, fills the fetch cache for any payload it lacks, paints the plates into the cache's plates directory for the track's key, letters the map with no annotations and composes the PNG. A cache that already holds the payloads sends no request. See [Cache layout](cache-layout.md) for the files it writes.
+`{map,theme}` is the command. The parser names it `command`, and it is required. `{list,check,new}` is the command under `theme`. The parser names it `theme_command`, and it is required too.
 
 ## Commands
 
 ### `map`
 
 - Help text: paint a GPX track as a map PNG
-- Description: reads a GPX file and writes one PNG. Fetches from Overpass and OpenTopoData when the cache lacks a payload, and identifies itself to them with `--contact`.
+- Description: reads a GPX file and writes one PNG. It reads the track, fills the fetch cache for any payload it lacks, paints the plates into the cache's plates directory for the track's key, letters the map and composes the PNG. It fetches from Overpass and OpenTopoData when the cache lacks a payload, and identifies itself to them with `--contact`. A cache that already holds the payloads sends no request. See [Cache layout](cache-layout.md) for the files it writes.
+
+### `theme`
+
+- Help text: list, check or start a theme
+- Description: holds three commands, `list`, `check` and `new`. None of them fetches or paints.
+
+### `theme list`
+
+- Help text: list the packaged themes, one name a line
+- Description: writes the names `Style.themes()` returns to standard output, sorted, `default` among them. Each is a value `--style` and `--extends` take.
+
+### `theme check`
+
+- Help text: check that a theme loads, without painting
+- Description: loads a theme with `Style.from_theme`. A theme that loads logs `<theme> loads` and exits with status 0. A theme with a problem prints each problem on its own line, after `pyntpot theme check: `, and exits with status 2.
+
+### `theme new`
+
+- Help text: start a theme file that extends another theme
+- Description: writes a theme file of two lines: the directive that names the theme schema for an editor, and an `extends` line. The new theme is the theme it extends until you add a key. The file's missing parent directories are created.
 
 ## Options of `pyntpot`
 
@@ -25,7 +49,7 @@ pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--ma
 - Argument: none
 - Required: no
 - Help text: show this help message and exit
-- Description: prints the usage and exits with status 0.
+- Description: prints the usage and exits with status 0. Every command takes it and prints its own usage.
 
 ## Arguments and options of `pyntpot map`
 
@@ -56,21 +80,56 @@ pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--ma
 - Argument: `CONTACT`, a string
 - Required: yes
 - Help text: how the data providers' operators can reach you, such as an email address
-- Description: sent to Overpass and OpenTopoData to identify the caller. It is not sent when the cache already holds every payload.
+- Description: sent to Overpass and OpenTopoData to identify the caller. It is not sent when the cache already holds every payload, or with `--offline`, but it is still required.
 
 ### `--style`
 
 - Argument: `THEME`, a theme name or a path
 - Required: no
 - Help text: a theme name or a .yaml theme file; the default look when absent
-- Description: a packaged theme by name (`Style.themes()` lists them) or a `.yaml` theme file, loaded with `Style.from_theme`. A theme with a problem prints each problem and exits with status 2.
+- Description: a packaged theme by name (`pyntpot theme list` lists them) or a `.yaml` theme file, loaded with `Style.from_theme`. A theme with a problem prints each problem and exits with status 2.
+
+### `--size`
+
+- Argument: `PX`, a whole number of pixels, at least 1
+- Required: no
+- Help text: the card's display width in pixels (default: the theme's, 900 unless it says otherwise)
+- Description: sets the theme's `card.display_px`. The height follows the card's aspect, and the PNG is the display size times the theme's `supersample`, so 900 writes a PNG 1800 pixels wide. A new size repaints the plates.
+
+### `--route-colour`
+
+- Argument: `COLOUR`, a `#` and six hexadecimal digits
+- Required: no
+- Help text: the route's colour as #rrggbb (default: the theme's)
+- Description: inks the route, and its "start" and "finish" markers, through `Style.with_route_ink`. Quote the value, because a shell reads `#` as the start of a comment. A colour name or the short `#abc` form is refused with status 2.
+
+### `--route-width`
+
+- Argument: `PX`, a number of display pixels above zero
+- Required: no
+- Help text: the route's width in display pixels (default: the theme's)
+- Description: the width of the route line, through `Style.with_route_ink`. In a theme whose route is `drawn_as: pen` the width changes nothing drawn. A width that is not above zero is refused with status 2.
+
+### `--landmarks`
+
+- Argument: `FILE`, a path to a TOML file
+- Required: no
+- Help text: a TOML file of the landmarks and journal notes to letter
+- Description: the file holds `landmarks`, a list of tables with `name`, `lat` and `lng`, and optionally `notes`, a list of tables with `text`, `lat` and `lng`. It is one place's table of `examples/places.toml`. They are passed to `letter` as an `Annotations` value. Any other key is refused. Without the option the map is lettered with no annotations.
 
 ### `--margin-m`
 
 - Argument: `MARGIN_M`, a number of metres
 - Required: no
-- Help text: metres of ground fetched around the track's extent
+- Help text: metres of ground fetched around the track's extent (default: 1500); land cover is fetched at no less than 2600
 - Description: how far beyond the track's bounding box the features and the elevation grid are fetched, 1500 by default. The land cover is fetched over the larger of 2600 and this margin. Each margin is at most 20 000. A margin that differs from the default gives a different cache key, so the payloads are fetched afresh. The card clips every layer to its own box, so ground fetched beyond the card is never painted.
+
+### `--offline`
+
+- Argument: none
+- Required: no
+- Help text: send no request: fail when the cache lacks a payload
+- Description: builds both providers with a budget of 0. A provider with no budget refuses before it sends a request, so a payload the cache lacks stops the run with status 1.
 
 ### `--no-attribution`
 
@@ -79,21 +138,47 @@ pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--ma
 - Help text: leave the data attribution off the map
 - Description: composes the map without the credit line. The duty to credit the data then moves to the caller.
 
-### `-h`, `--help`
+## Arguments of `pyntpot theme check`
 
-- Argument: none
+### `theme`
+
+- Form: positional
+- Argument: a theme name or a path
+- Required: yes
+- Help text: a theme name or a .yaml theme file to check
+- Description: read as `--style` reads it. A relative path is read from where you run the command.
+
+## Arguments and options of `pyntpot theme new`
+
+### `file`
+
+- Form: positional
+- Argument: a path ending `.yaml`
+- Required: yes
+- Help text: the .yaml theme file to write; never overwritten
+- Description: the theme file to start. A file that exists is left as it is, and the command exits with status 1. A name that does not end `.yaml` is refused with status 2.
+
+### `--extends`
+
+- Argument: `THEME`, a theme name or a path
 - Required: no
-- Help text: show this help message and exit
-- Description: prints the usage of `map` and exits with status 0.
+- Help text: the theme name or .yaml theme file the new theme extends (default: default)
+- Description: the theme the new file stands on. It is loaded first, so a theme with a problem prints each problem, after `pyntpot theme new: `, and nothing is written. A `.yaml` path is written relative to the new file's directory, which is where a theme's `extends` is read from.
 
 ## Exit status
 
 | Status | Meaning |
 | --- | --- |
-| 0 | The PNG was written. |
-| 1 | Any other error, such as a missing GPX file or a failed fetch; the traceback names it. |
-| 2 | A required argument is missing or an argument is not understood, as `argparse` exits, or the `--style` theme does not load; each of its problems is printed on its own line, after `pyntpot map: `. |
+| 0 | The command did its work: the PNG or the theme file was written, the names were listed, or the theme loads. |
+| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a provider could not answer or `--offline` refused a fetch, or the file `theme new` would write exists. One line says why, after `pyntpot map: error: ` or `pyntpot theme new: error: `. |
+| 2 | A required argument is missing or an argument is not understood, as `argparse` exits; an option's value is refused; or a theme does not load, and each of its problems is printed on its own line, after `pyntpot map: `, `pyntpot theme check: ` or `pyntpot theme new: `. |
+
+An error raised while painting or composing is a defect, not one of these. It ends in a Python traceback and status 1.
+
+## Standard output and standard error
+
+`pyntpot theme list` writes the names to standard output. Everything else, progress and problems alike, is logged to standard error.
 
 ## What the command does not take
 
-It takes no annotations, places or provider options, and it reads nothing from the environment. Progress is logged to standard error.
+`pyntpot map` takes no places, roads, spans or provider options. No command paints a reference sheet, letters a word or reads a drawing. Nothing is read from the environment.

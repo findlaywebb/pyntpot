@@ -120,6 +120,8 @@ MODULES: tuple[str, ...] = (
     "pyntpot.maps.lettering_marks",
     "pyntpot.maps.lettering_furniture",
     "pyntpot.maps.lettering_window",
+    "pyntpot.maps.cli_theme",
+    "pyntpot.maps.cli_map",
     "pyntpot.maps.cli",
     "pyntpot.maps.painter.job",
     "pyntpot.maps.painter.brushes",

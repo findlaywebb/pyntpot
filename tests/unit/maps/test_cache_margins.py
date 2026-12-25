@@ -177,9 +177,12 @@ class TestCli:
         assert main(argv) == 0
         assert (tmp_path / "plates" / key).is_dir()
 
-    def test_a_negative_margin_exits_nonzero(self, tmp_path: Path) -> None:
-        """A margin outside the allowed range raises `ValueError` rather than fetching."""
+    def test_a_negative_margin_exits_nonzero(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A margin outside the allowed range returns 2 with the range, rather than fetching."""
         argv = ["map", str(FIXTURE_DIR / "track.gpx"), "--cache", str(tmp_path), "--contact", "t"]
         argv += ["--margin-m", "-1", "-o", str(tmp_path / "o.png")]
-        with pytest.raises(ValueError, match="-1"):
-            main(argv)
+        assert main(argv) == 2
+        assert "pyntpot map: error: margin -1.0 m is outside 0 to 20000 m" in caplog.text
+        assert list(tmp_path.glob("*.json")) == []
