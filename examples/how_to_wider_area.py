@@ -46,8 +46,7 @@ MARGIN_M = 3000.0
 def wider(cache_dir: Path, margin_m: float) -> Cache:
     """Return a cache in `cache_dir` that fetches `margin_m` metres round the track.
 
-    The land cover is fetched at the larger of `margin_m` and its own 2600 m. Write the
-    margin with a decimal point: `3000` and `3000.0` make different cache keys.
+    The land cover is fetched at the larger of `margin_m` and its own 2600 m.
     """
     return Cache(cache_dir, FetchMargins(margin_m, max(margin_m, 2600.0)))
 

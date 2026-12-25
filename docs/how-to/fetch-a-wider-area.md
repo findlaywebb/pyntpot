@@ -54,8 +54,7 @@ of 283 km, it is 16 871 m, which is why that one was recorded at 18 000 m.
    def wider(cache_dir: Path, margin_m: float) -> Cache:
        """Return a cache in `cache_dir` that fetches `margin_m` metres round the track.
 
-       The land cover is fetched at the larger of `margin_m` and its own 2600 m. Write the
-       margin with a decimal point: `3000` and `3000.0` make different cache keys.
+       The land cover is fetched at the larger of `margin_m` and its own 2600 m.
        """
        return Cache(cache_dir, FetchMargins(margin_m, max(margin_m, 2600.0)))
    ```
@@ -94,8 +93,5 @@ Skye, at 18 000 m.
   this provider`, with `--offline`: the cache has no payloads for this margin. The cache key
   changes with the margin, so a cache filled at 1500 m has nothing for 3000 m. Run once
   online with the margin, then offline.
-- In a script, the cache seems empty for a margin you copied from a command line: write the
-  margin as `3000.0` and not `3000`. The two make different keys, and the command line's
-  margin is the decimal one.
 - `ValueError: margin 25000.0 m is outside 0 to 20000 m`: the margin is above the largest
   allowed.

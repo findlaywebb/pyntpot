@@ -113,7 +113,7 @@ class FetchMargins:
     landcover_m: float = LANDCOVER_MARGIN_M
 
     def __post_init__(self) -> None:
-        """Check both margins."""
+        """Check both margins, and keep each as a float so that equal margins make one key."""
         for value in (self.features_m, self.landcover_m):
             if not 0.0 <= value <= MAX_MARGIN_M:
                 raise ValueError(f"margin {value} m is outside 0 to {MAX_MARGIN_M:g} m")
@@ -121,6 +121,8 @@ class FetchMargins:
             raise ValueError(
                 f"land cover margin {self.landcover_m} m is under the margin {self.features_m} m"
             )
+        object.__setattr__(self, "features_m", float(self.features_m))
+        object.__setattr__(self, "landcover_m", float(self.landcover_m))
 
 
 #: The margins a fetch uses unless told otherwise.
