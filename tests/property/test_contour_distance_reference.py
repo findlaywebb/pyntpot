@@ -1,9 +1,10 @@
 """Properties of `contour_distance` against the plain search: every bit agrees, on any mask.
 
-The library searches from the pixels beside the contour where they are few and moves the
-whole array where they are many; the reference in `support.contour_reference` always moves
-the whole array. A mask of a few marks takes the first way and a mask of noise the second, so
-between them the two strategies below hold both to the reference.
+The library searches from the pixels beside the contour where they are few and round each pixel
+near the line where they are many; the reference in `support.contour_reference` always moves
+the whole array. A mask of a few marks takes the first way, and a mask of noise or of thick
+marks with open ground between them the second, so the strategies below hold both to the
+reference.
 """
 
 import numpy as np
@@ -41,6 +42,18 @@ def marks(draw: st.DrawFn) -> np.ndarray:
     for _ in range(count):
         y, x = draw(st.integers(0, h - 1)), draw(st.integers(0, w - 1))
         mask[y, x] = draw(STEPPED | UNIT32)
+    return mask
+
+
+@st.composite
+def patches(draw: st.DrawFn) -> np.ndarray:
+    """A float32 mask of up to three noisy patches: many pixels beside a contour, many far from one."""
+    h, w = draw(st.integers(8, 32)), draw(st.integers(8, 32))
+    mask = np.zeros((h, w), np.float32)
+    for _ in range(draw(st.integers(1, 3))):
+        noise = draw(hnp.arrays(np.float32, (8, 8), elements=STEPPED | UNIT32))
+        y, x = draw(st.integers(0, h - 8)), draw(st.integers(0, w - 8))
+        mask[y : y + 8, x : x + 8] = noise
     return mask
 
 
@@ -85,4 +98,14 @@ class TestAgainstThePlainSearch:
         d = contour_distance(mask, threshold=tau, radius=radius)
         expected = reference_contour_distance(mask, threshold=tau, radius=radius)
         assert d.dtype == np.float32
+        assert np.array_equal(_bits(d), _bits(expected))
+
+    @UNTIMED
+    @given(mask=patches(), tau=THRESHOLD | STEPPED.filter(lambda v: v > 0), radius=RADIUS)
+    def test_patches_on_open_ground_agree_bit_for_bit(
+        self, mask: np.ndarray, tau: float, radius: float
+    ) -> None:
+        """Pixels far from a dense patch have the plain search's distance in every bit."""
+        d = contour_distance(mask, threshold=tau, radius=radius)
+        expected = reference_contour_distance(mask, threshold=tau, radius=radius)
         assert np.array_equal(_bits(d), _bits(expected))
