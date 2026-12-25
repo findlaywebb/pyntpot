@@ -28,7 +28,7 @@ The ink, a stroke at a time:
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `BrushStyle`,
 `paper_plate`, `wash`, `PAINTERS_PIGMENTS`, `rgb`, `composite`, `brush_from_id`, `stamp`,
 `ink_density` and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`,
-`Setting`, `NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`; and `GridSpec` and
+`Setting`, `NibStyle`, `NibGroups` and `letter_over`; and `GridSpec` and
 `write_over` from the sibling `labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/nib_stages.py out/ --figure angles`; it writes
@@ -38,14 +38,10 @@ grids, `angles` and `hands`, are designed at 900 and scale with it.
 
 import argparse
 import logging
-import tempfile
-from collections.abc import Sequence
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 from labelled_grid import GridSpec, write_over
-from PIL import Image
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
@@ -67,12 +63,10 @@ from pyntpot.letters import (
     FaceStyle,
     Hand,
     HandStyle,
-    Mark,
     NibGroups,
     NibStyle,
-    NibSurface,
     Setting,
-    nib_plate,
+    letter_over,
 )
 
 logger = logging.getLogger(__name__)
@@ -93,8 +87,6 @@ GRID_W = 900
 ANGLES, THINS = (-38.0, 0.0, 38.0, 90.0), (0.0, 0.52, 0.85)
 #: The width the figures are designed at, in pixels; the height is five ninths of it.
 DESIGN_W = 360
-#: How many times larger the nib plate is painted than the figure or grid, before it is downsized.
-NIB_SCALE = 2
 #: The size of the paper's granulation noise, in pixels at the design width.
 GRAN_PX = 3.0
 #: The seed of the paper's noise, the hand, the nib and the dither the file is written with.
@@ -139,37 +131,20 @@ def _name(figure: str, canvas: Canvas, sheet: Sheet, paper: np.ndarray, unit: fl
     guide = _stroke(paper, sheet, canvas, [_line(canvas.w / unit, h / unit)], BrushStyle(), 1.4)
     paper = (1 - GUIDE_SHARE) * paper + GUIDE_SHARE * guide
     thin = 0.0 if figure == "centreline" else NibStyle().label_pen_thin
-    nib = NibStyle(label_size_px=TYPE_PX, label_pen_angle_deg=DEFAULT_ANGLE, label_pen_thin=thin)
-    nib = replace(
-        nib, label_pen_width_px=4.6, label_ink=Colour("#241c14"), label_backing_wash_spread=0.35
+    nib = NibStyle(
+        label_size_px=TYPE_PX * unit,
+        label_pen_angle_deg=DEFAULT_ANGLE,
+        label_pen_thin=thin,
+        label_pen_width_px=4.6 * unit,
+        label_ink=Colour("#241c14"),
+        label_backing_wash_spread=0.35,
     )
-    face, hand_style = FaceStyle(), HandStyle()
-    hand = Hand(face, hand_style)
+    hand = Hand(FaceStyle(), HandStyle())
     setting = Setting(
-        NAME, TYPE_PX, path=_line(canvas.w / unit, h / unit), backing_wash=figure != "ground"
+        NAME, TYPE_PX * unit, path=_line(canvas.w, h), backing_wash=figure != "ground"
     )
     marks = hand.write(setting, hand.generator(SEED))
-    nib_canvas = Canvas.pixels(w=NIB_SCALE * canvas.w, h=NIB_SCALE * canvas.h)
-    nib_ground = np.repeat(np.repeat(ground, NIB_SCALE, axis=0), NIB_SCALE, axis=1)
-    surface = NibSurface(nib_canvas, NIB_SCALE * unit, nib_ground, GRAN_PX * NIB_SCALE * unit)
-    groups = NibGroups(nib=nib)
-    return _lay_plate(marks, surface, groups, paper)
-
-
-def _lay_plate(
-    marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, paper: np.ndarray
-) -> np.ndarray:
-    """Stroke the marks onto one RGBA plate and lay it over the paper by its alpha."""
-    with tempfile.TemporaryDirectory() as scratch:
-        written = nib_plate(marks, surface, groups, Path(scratch) / "plate.webp")
-        if written is None:
-            raise RuntimeError("the hand wrote no marks")
-        with Image.open(written) as plate:
-            size = (surface.canvas.w // NIB_SCALE, surface.canvas.h // NIB_SCALE)
-            small = plate.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
-    rgba = np.asarray(small, np.float32) / 255
-    alpha = rgba[..., 3:]
-    return paper * (1 - alpha) + rgba[..., :3] * alpha
+    return letter_over(paper, marks, NibGroups(nib=nib), gran_px=GRAN_PX * unit, dark=ground)
 
 
 def _stroke(
