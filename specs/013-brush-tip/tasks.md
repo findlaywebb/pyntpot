@@ -7,4 +7,5 @@
       rewritten to the spirograph alone.
 - [ ] Gates and mutation run for #92 and #171.
 - [x] #75: ADR 0086; the switch, off by default; docs; note deleted.
-- [ ] #75: the default turned on, last commit; the images it moves listed.
+- [x] #75: turning the default on was tried and left out. The maintainer's ruling stands
+      (`specs/001-port/p10-triage.md`, Q6): keep the current look, held ends as an option.
