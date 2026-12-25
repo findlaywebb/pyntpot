@@ -99,6 +99,7 @@ MAPS_PUBLIC: tuple[str, ...] = (
     "Basemap",
     "BasemapStyle",
     "BoundingBox",
+    "Bridge",
     "Cache",
     "Card",
     "CardStyle",

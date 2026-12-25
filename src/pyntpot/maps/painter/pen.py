@@ -45,7 +45,7 @@ from pyntpot.maps.painter.job import PaintJob, PlateStack, drawable
 from pyntpot.maps.strands import STRAND_MERGE_WIDTHS, merge_strands
 
 #: The road classes the pen lays, each with the band of road it carries.
-_ROAD_BANDS = {"road_major": "major", "lane": "minor", "track": "path"}
+ROAD_BANDS = {"road_major": "major", "lane": "minor", "track": "path"}
 
 
 class PenGroup(NamedTuple):
@@ -153,7 +153,7 @@ def _road_pads(job: PaintJob, br: dict[str, tuple[Brush, str]]) -> PenGroup:
     """One pad per road band, the minor bands only when the card carries minor roads."""
     layers = job.layers
     out = PenGroup([], {})
-    for key, band in _ROAD_BANDS.items():
+    for key, band in ROAD_BANDS.items():
         if key != "road_major" and not layers.minor_roads:
             continue
         pad = InkPad(job.shape, br[key][0], job.style.brush)

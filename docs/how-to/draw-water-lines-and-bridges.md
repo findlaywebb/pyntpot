@@ -1,7 +1,8 @@
 # Draw water-lines and bridges
 
 Give the water on your map a hand-drawn finish: fading lines that follow each shore out into
-the water. It is a set of fields in a theme's `basemap` group, and it is off until you set it.
+the water, and roads that pass over a river instead of tangling with it. Both are fields in a
+theme's `basemap` group, and both are off until you set them.
 
 **Before you start:** you need a theme file. [Write a theme](write-a-theme.md) shows how to
 make one.
@@ -38,6 +39,32 @@ What to expect:
 - A lake is lined as far as the ribbon paints it. The sea is lined to the card's edge.
 - The lines are painted into the wash plate, so changing any of these fields paints the
   plates again. Nothing is fetched again.
+
+## Carry the roads over the water
+
+Set `bridge_gap_px` to the bare paper you want on each side of the road, in display pixels.
+Three suits most cards:
+
+```yaml
+basemap:
+  bridge_gap_px: 3
+```
+
+Where OpenStreetMap maps a road as a bridge and the drawn road crosses painted water, the
+water stops short of the road on both sides, and a short pen line marks each edge of the
+bridge. The road keeps its own colour.
+
+What to expect:
+
+- A bridge needs water the map draws. One over a railway, a road or a stream the map leaves
+  out is not marked, and a road mapped without a bridge still crosses as it did.
+- A bridge shorter than one display pixel at the card's scale is left out, so a map of a whole
+  island shows only its long bridges.
+- Where several bridges stand a few pixels apart, as at a harbour, their lines crowd. A smaller
+  gap or a [larger card](change-the-card-size.md) helps.
+- In a script, set the field before you call `fetch`: the bridges are read into the basemap
+  only for a style that draws them. The cached payloads already hold them, so nothing is
+  requested again.
 
 [Style fields](../reference/style-fields.md#basemap) lists every field with its default and
 range.

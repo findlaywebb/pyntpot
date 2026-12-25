@@ -2765,6 +2765,12 @@
           "type": "string",
           "default": "RIV5-a",
           "description": "The brush id the water-lines are drawn with, ink colour included."
+        },
+        "bridge_gap_px": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.0,
+          "description": "Display pixels of bare paper left each side of a road where it is mapped as a bridge and crosses painted water, so the water passes under it. Zero draws no bridge. Read when the basemap is fetched too."
         }
       }
     }

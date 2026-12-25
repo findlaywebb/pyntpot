@@ -33,11 +33,12 @@ def test_every_yaml_block_loads_or_fails_as_marked(tmp_path: Path) -> None:
     assert len(_check_page(_EFFECTS_PAGE, tmp_path / "effects")) >= 3
 
 
-def test_the_water_page_sets_water_lines(tmp_path: Path) -> None:
-    """Each block on the water how-to loads, and the first draws the four lines the page says."""
-    first, *_ = _check_page(_WATER_PAGE, tmp_path / "water")
-    assert isinstance(first, Style)
+def test_the_water_page_sets_what_it_says(tmp_path: Path) -> None:
+    """Each block on the water how-to loads: four lines first, and a gap of three pixels last."""
+    first, *_, last = _check_page(_WATER_PAGE, tmp_path / "water")
+    assert isinstance(first, Style) and isinstance(last, Style)
     assert first.basemap.water_lines == 4
+    assert last.basemap.bridge_gap_px == 3
 
 
 @pytest.mark.parametrize("page", [_THEME_PAGE, _EFFECTS_PAGE], ids=["write-a-theme", "effects"])

@@ -172,6 +172,8 @@ STYLE_RANGES: Mapping[tuple[str, ...], Range] = MappingProxyType(
         ("basemap", "water_line_gap_px"): _POSITIVE,
         ("basemap", "water_line_growth"): _POSITIVE,
         ("basemap", "water_line_width_px"): Range(low=0.4),
+        # maps.painter.bridges draws none at or below nought.
+        ("basemap", "bridge_gap_px"): _NOT_NEGATIVE,
     }
 )
 

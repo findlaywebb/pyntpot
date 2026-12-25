@@ -2,7 +2,7 @@
 
 Key names: `roads_from_paths` and `rivers_from_paths`, which turn the vector map's
 road and river path strings into the typed `Road` and `River` strokes the painter
-reads; `drawn`, which simplifies a line and rounds its corners; `line_of`, a point list
+reads; `bridges_from_paths`, the road pieces mapped as bridges; `drawn`, which simplifies a line and rounds its corners; `line_of`, a point list
 as the basemap carries it; `Frame`, the clip box, tolerance and sizes the strokes are
 stated against.
 
@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any
 from pyntpot.ink.chains import join_strokes
 from pyntpot.ink.cut import cut_line
 from pyntpot.ink.polyline import Point, clip_line, eased, foot_on, length, simplify, smooth
-from pyntpot.maps.basemap import Line, River, Road
+from pyntpot.maps.basemap import Bridge, Line, River, Road
 from pyntpot.maps.rivers import CHANNEL_EASE_SAMPLES, channel, major_rivers, painted_width_px
 from pyntpot.maps.svg_path import parse_path
 
@@ -211,6 +211,26 @@ def roads_from_paths(rows: list[dict[str, Any]], frame: Frame) -> list[Road]:
         )
         for i, (chain, info) in enumerate(chains)
         if i not in dropped
+    ]
+
+
+def bridges_from_paths(rows: list[dict[str, Any]], frame: Frame) -> list[Bridge]:
+    """The mapped bridges among the vector map's road rows, each cut to the card.
+
+    Args:
+        rows: The road rows, those tagged as a bridge marked `b`.
+        frame: The clip box, tolerance and sizes.
+
+    Returns:
+        One bridge per mapped piece, in the rows' order, unrounded and unchained.
+    """
+    return [
+        Bridge(line=line_of(piece), band=_band(row))
+        for row in rows
+        if row.get("b")
+        for seg in parse_path(row["d"])
+        for piece in clip_line(seg, frame.clip)
+        if len(piece) > 1
     ]
 
 

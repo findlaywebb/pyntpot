@@ -415,9 +415,10 @@ pyntpot.maps.Basemap.span_m: int
 pyntpot.maps.Basemap.track: Line
 pyntpot.maps.Basemap.track_time: tuple[float, ...] | None = None
 pyntpot.maps.BasemapStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.BasemapStyle.__init__(self, *, hillshade_mode: Literal['bands', 'raster', 'contours', 'hachures', 'off'] = 'off', hillshade_levels: int = 5, hillshade_opacity: float = 0.5, hachure_spacing_m: float = 75.0, hachure_min_slope: float = 0.035, hachure_max_length_m: float = 90.0, sea_style: Literal['fill', 'waves'] = 'fill', contour_interval: float = 50.0, roads: Literal['all', 'key', 'major'] = 'key', minor_road_classes: tuple[str, ...] = MINOR_ROADS, rivers: Literal['all', 'key', 'rivers'] = 'key', interaction_m: float = 60.0, interaction_run_m: float = 100.0, landmarks: Literal['heuristic', 'all', 'payload'] = 'all', landmark_max: int = 40, landmark_radius_m: float = 300.0, pick_landmarks: tuple[str, ...] = (), pick_roads: tuple[str, ...] = (), pick_places: tuple[str, ...] = (), name_tags: tuple[str, ...] = ('name',), generalise: bool = False, cell_m: float = 60.0, morph_cells: int = 2, min_area_ha: float = 4.0, smooth_passes: int = 3, blob_jitter_m: float = 22.0, inset_cells: int = 2, tree_spacing_m: float = 450.0, all_variants: bool = False, line_effects: dict[str, EffectStack] = dict(), casing_unions: tuple[tuple[str, ...], ...] = (), water_lines: int = 0, water_line_gap_px: float = 5.0, water_line_growth: float = 1.35, water_line_width_px: float = 1.1, water_line_brush: str = 'RIV5-a') -> None
+pyntpot.maps.BasemapStyle.__init__(self, *, hillshade_mode: Literal['bands', 'raster', 'contours', 'hachures', 'off'] = 'off', hillshade_levels: int = 5, hillshade_opacity: float = 0.5, hachure_spacing_m: float = 75.0, hachure_min_slope: float = 0.035, hachure_max_length_m: float = 90.0, sea_style: Literal['fill', 'waves'] = 'fill', contour_interval: float = 50.0, roads: Literal['all', 'key', 'major'] = 'key', minor_road_classes: tuple[str, ...] = MINOR_ROADS, rivers: Literal['all', 'key', 'rivers'] = 'key', interaction_m: float = 60.0, interaction_run_m: float = 100.0, landmarks: Literal['heuristic', 'all', 'payload'] = 'all', landmark_max: int = 40, landmark_radius_m: float = 300.0, pick_landmarks: tuple[str, ...] = (), pick_roads: tuple[str, ...] = (), pick_places: tuple[str, ...] = (), name_tags: tuple[str, ...] = ('name',), generalise: bool = False, cell_m: float = 60.0, morph_cells: int = 2, min_area_ha: float = 4.0, smooth_passes: int = 3, blob_jitter_m: float = 22.0, inset_cells: int = 2, tree_spacing_m: float = 450.0, all_variants: bool = False, line_effects: dict[str, EffectStack] = dict(), casing_unions: tuple[tuple[str, ...], ...] = (), water_lines: int = 0, water_line_gap_px: float = 5.0, water_line_growth: float = 1.35, water_line_width_px: float = 1.1, water_line_brush: str = 'RIV5-a', bridge_gap_px: float = 0.0) -> None
 pyntpot.maps.BasemapStyle.all_variants: bool = False
 pyntpot.maps.BasemapStyle.blob_jitter_m: float = 22.0
+pyntpot.maps.BasemapStyle.bridge_gap_px: float = 0.0
 pyntpot.maps.BasemapStyle.casing_unions: tuple[tuple[str, ...], ...] = ()
 pyntpot.maps.BasemapStyle.cell_m: float = 60.0
 pyntpot.maps.BasemapStyle.contour_interval: float = 50.0
@@ -457,6 +458,10 @@ pyntpot.maps.BoundingBox.east: float
 pyntpot.maps.BoundingBox.north: float
 pyntpot.maps.BoundingBox.south: float
 pyntpot.maps.BoundingBox.west: float
+pyntpot.maps.Bridge: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Bridge.__init__(self, *, line: Line, band: str) -> None
+pyntpot.maps.Bridge.band: str
+pyntpot.maps.Bridge.line: Line
 pyntpot.maps.Cache: class() @dataclass(frozen=True)
 pyntpot.maps.Cache.__init__(self, directory: Path, margins: FetchMargins = DEFAULT_MARGINS) -> None
 pyntpot.maps.Cache.base_key(basemap: Basemap, style: Style) -> str @staticmethod
@@ -634,8 +639,9 @@ pyntpot.maps.Landmark.lng: float | None = None
 pyntpot.maps.Landmark.name: str
 pyntpot.maps.Landmark.why: str = ''
 pyntpot.maps.Layers: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.Layers.__init__(self, *, route: Line, cover: Mapping[str, tuple[Line, ...]], cover_order: tuple[str, ...], lakes: tuple[Line, ...], sea: tuple[Line, ...], coastline: tuple[Line, ...], roads: tuple[Road, ...], rivers: tuple[River, ...], elevation: ElevationPatch | None, ribbon_m: int, wet_px: Mapping[str, float], minor_roads: bool, blotch_m: float, dab_spacing_m: float, gran_m: float) -> None
+pyntpot.maps.Layers.__init__(self, *, route: Line, cover: Mapping[str, tuple[Line, ...]], cover_order: tuple[str, ...], lakes: tuple[Line, ...], sea: tuple[Line, ...], coastline: tuple[Line, ...], roads: tuple[Road, ...], rivers: tuple[River, ...], elevation: ElevationPatch | None, ribbon_m: int, wet_px: Mapping[str, float], minor_roads: bool, blotch_m: float, dab_spacing_m: float, gran_m: float, bridges: tuple[Bridge, ...] = ()) -> None
 pyntpot.maps.Layers.blotch_m: float
+pyntpot.maps.Layers.bridges: tuple[Bridge, ...] = ()
 pyntpot.maps.Layers.coastline: tuple[Line, ...]
 pyntpot.maps.Layers.cover: Mapping[str, tuple[Line, ...]]
 pyntpot.maps.Layers.cover_order: tuple[str, ...]

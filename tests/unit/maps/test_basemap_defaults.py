@@ -43,6 +43,7 @@ BASEMAP_DEFAULTS: dict[str, Any] = {
     "water_line_growth": 1.35,
     "water_line_width_px": 1.1,
     "water_line_brush": "RIV5-a",
+    "bridge_gap_px": 0.0,
 }
 
 

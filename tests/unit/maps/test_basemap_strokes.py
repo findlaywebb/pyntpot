@@ -7,6 +7,7 @@ from pyntpot.ink.polyline import Point
 from pyntpot.maps.basemap_strokes import (
     STUB_FLOOR_PX,
     Frame,
+    bridges_from_paths,
     rivers_from_paths,
     roads_from_paths,
     stubs,
@@ -131,3 +132,22 @@ class TestRiverEdgeCut:
         first, second = rivers_from_paths([row], [], edge_frame())
         ends = sorted([first.line[0], first.line[-1], second.line[0], second.line[-1]])
         assert [p for p in ends if p[1] == EDGE_CLIP[1]] == [(220.0, 0.0), (680.0, 0.0)]
+
+
+class TestBridges:
+    """The road rows mapped as bridges, as the lines the painter finds its decks by."""
+
+    def test_only_a_marked_row_is_a_bridge_and_it_keeps_its_band(self) -> None:
+        """One bridge comes back, in the band its road is painted in."""
+        rows = [
+            _road(MAIN, "residential", "Lake Road"),
+            {**_road(LINK, "footway", "Miller Bridge"), "b": True},
+        ]
+        (bridge,) = bridges_from_paths(rows, FRAME)
+        assert (bridge.line, bridge.band) == (tuple(LINK), "path")
+
+    def test_a_bridge_off_the_card_is_left_out(self) -> None:
+        """A marked row outside the clip box gives no bridge."""
+        away: list[Point] = [(5000.0, 0.0), (5000.0, 100.0)]
+        rows = [{**_road(away, "primary", "Rydal Bridge", cls="major"), "b": True}]
+        assert bridges_from_paths(rows, FRAME) == []

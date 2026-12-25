@@ -127,6 +127,7 @@ every page are generated from this file: after an edit, run
 | ink pad | One line class's accumulator on a plate's grid, which strokes are laid into and density is read back from. | `pyntpot.ink.pad.InkPad` |
 | layers | The typed geometry and measurements of a basemap that the painter reads; the base hash covers exactly these and the card. | `pyntpot.maps.Layers` |
 | elevation patch | The elevation samples a basemap carries, placed in card metres. | `pyntpot.maps.ElevationPatch` |
+| deck | The stretch of a drawn road that a mapped bridge carries over painted water, its ends on the banks: the water is broken under it and a parapet, a short pen line, is drawn along each side. Read off the painted river, which is wider than the real one, not off the mapped bridge's length. | `pyntpot.maps.painter.bridges.decks` |
 | backdrop | What every name on the card is priced against: the card, the route in display pixels, the dark grid, the named road centrelines and the water. | `pyntpot.maps.lettering.placement_costs.Backdrop` |
 | terms | What one name is priced against where it is tried: the card, the dark grid, the boxes already on the map, the roads it is charged for crossing, the weighted route, the water and the route's segments its leader is charged for crossing. | `pyntpot.maps.lettering.placement_costs.Terms` |
 | water | The lakes and watercourse strokes a flat name and its backing wash keep off, in display pixels. | `pyntpot.maps.lettering.placement_water.Water` |

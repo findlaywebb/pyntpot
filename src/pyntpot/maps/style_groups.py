@@ -284,6 +284,9 @@ class BasemapStyle:
         water_line_width_px: Width of the first water-line, in display pixels; the others thin
             from it.
         water_line_brush: The brush id the water-lines are drawn with, ink colour included.
+        bridge_gap_px: Display pixels of bare paper left each side of a road where it is mapped
+            as a bridge and crosses painted water, so the water passes under it. Zero draws no
+            bridge. Read when the basemap is fetched too.
     """
 
     hillshade_mode: Literal["bands", "raster", "contours", "hachures", "off"] = "off"
@@ -322,6 +325,7 @@ class BasemapStyle:
     water_line_growth: float = 1.35
     water_line_width_px: float = 1.1
     water_line_brush: str = "RIV5-a"
+    bridge_gap_px: float = 0.0
 
     def __post_init__(self) -> None:
         """Refuse a `line_effects` key that is no basemap class and a bad union; drop empties.

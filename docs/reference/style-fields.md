@@ -429,6 +429,7 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `water_line_growth` | number | `1.35` | Each gap between water-lines, as a multiple of the one before it. |
 | `water_line_width_px` | number | `1.1` | Width of the first water-line, in display pixels; the others thin from it. |
 | `water_line_brush` | string | `"RIV5-a"` | Brush id the water-lines are drawn with; its ink colour is the lines'. |
+| `bridge_gap_px` | number | `0.0` | Display pixels of bare paper left each side of a road where it is mapped as a bridge and crosses painted water. 0 draws no bridge. Read when the basemap is fetched too. |
 
 ### `basemap.line_effects`
 
@@ -494,6 +495,7 @@ A number in one of these fields must lie in its range. A value outside it is an 
 | `basemap.water_line_gap_px` | more than 0 |
 | `basemap.water_line_growth` | more than 0 |
 | `basemap.water_line_width_px` | 0.4 or more |
+| `basemap.bridge_gap_px` | 0 or more |
 
 ## Fields with no reader
 

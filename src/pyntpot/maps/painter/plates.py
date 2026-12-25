@@ -56,8 +56,8 @@ def _dark_grid(job: PaintJob, lum: np.ndarray) -> DarkGrid:
 def _wash_plate(job: PaintJob, stack: PlateStack) -> np.ndarray:
     """The wash: the ground, then the sea, the pooled rim and the ink over it.
 
-    With no basemap line effect this is one `composite` call; otherwise `lay_wash` lays each
-    ink group's effects beneath its ink.
+    With no basemap line effect and no bridge this is one `composite` call; otherwise
+    `lay_wash` lays each ink group's effects beneath its ink, and the bridges between the two.
     """
     style = job.style
     ground, rim = paint_ribbon(job, stack)
@@ -74,8 +74,8 @@ def _wash_plate(job: PaintJob, stack: PlateStack) -> np.ndarray:
             job.transp("rim"),
         )
     )
-    if style.basemap.line_effects:
-        return lay_wash(job, ground, over, pen_groups(job))
+    if style.basemap.line_effects or (style.basemap.bridge_gap_px > 0 and job.layers.bridges):
+        return lay_wash(job, stack, ground, over, pen_groups(job))
     over.extend(paint_pen(job))
     return composite(over, ground, style.paper)
 

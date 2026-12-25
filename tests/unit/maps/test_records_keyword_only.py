@@ -12,6 +12,7 @@ import pytest
 
 from pyntpot.maps import (
     BoundingBox,
+    Bridge,
     Card,
     Credit,
     DarkGrid,
@@ -95,6 +96,7 @@ FROZEN: dict[type, dict[str, Any]] = {
         "name": "",
         "ref": "A39",
     },
+    Bridge: {"line": ((0.0, 0.0), (1.0, 1.0)), "band": "major"},
     ElevationPatch: {
         "n": 1,
         "x0": 0.0,

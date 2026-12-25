@@ -151,8 +151,13 @@ class TestTheWaterOptions:
 
     @pytest.mark.parametrize(
         ("name", "value"),
-        [("water_lines", 3), ("water_line_brush", "RIV6-a"), ("water_line_gap_px", 7.0)],
-        ids=["count", "brush", "gap"],
+        [
+            ("water_lines", 3),
+            ("water_line_brush", "RIV6-a"),
+            ("water_line_gap_px", 7.0),
+            ("bridge_gap_px", 3.0),
+        ],
+        ids=["count", "brush", "gap", "bridge"],
     )
     def test_a_water_option_moves_the_base_digest_only_when_set(
         self, name: str, value: object

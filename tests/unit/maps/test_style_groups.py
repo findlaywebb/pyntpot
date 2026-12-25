@@ -246,6 +246,7 @@ PINNED: dict[type, tuple[str, ...]] = {
         "water_line_growth",
         "water_line_width_px",
         "water_line_brush",
+        "bridge_gap_px",
     ),
     LetteringStyle: (
         "label_max",
