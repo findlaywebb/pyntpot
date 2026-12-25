@@ -79,6 +79,15 @@ class TestKey:
         )
         assert key != KEY
 
+    def test_a_whole_number_margin_gives_the_decimal_margins_key(
+        self, track: Track, tmp_path: Path
+    ) -> None:
+        """Margins that are equal make one key, whether each is written as an int or a float."""
+        whole = Cache(tmp_path, FetchMargins(3000, 3000))
+        decimal = Cache(tmp_path, FetchMargins(3000.0, 3000.0))
+        features, elevation = FixtureFeatures(), FixtureElevation()
+        assert whole.key(track, features, elevation) == decimal.key(track, features, elevation)
+
     def test_the_landcover_margin_alone_changes_the_key(self, track: Track, tmp_path: Path) -> None:
         """Two keys that differ only in the land cover margin differ."""
         wide = Cache(tmp_path, FetchMargins(MARGIN_M, 3500.0)).key(

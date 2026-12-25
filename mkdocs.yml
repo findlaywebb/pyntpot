@@ -117,18 +117,28 @@ nav:
       - how-to/case-light-or-shadow-a-line.md
       - how-to/draw-water-lines-and-bridges.md
       - how-to/change-the-card-size.md
+      - how-to/add-or-remove-relief.md
+      - how-to/use-another-font.md
+      - how-to/get-another-variation.md
       - how-to/letter-your-own-landmarks.md
+      - how-to/letter-places-and-roads.md
       - how-to/choose-names-from-the-candidates.md
       - how-to/mark-a-stretch-of-the-route.md
       - how-to/pin-journal-notes.md
       - how-to/map-a-planned-route.md
+      - how-to/fetch-a-wider-area.md
+      - how-to/map-many-tracks-with-one-cache.md
       - how-to/work-offline-and-reuse-the-cache.md
       - how-to/handle-a-failed-fetch.md
       - how-to/credit-the-map-data.md
       - how-to/self-host-providers.md
       - how-to/write-a-provider.md
       - how-to/paint-your-own-shapes.md
+      - how-to/change-a-wash-colour.md
+      - how-to/letter-a-title-on-your-picture.md
       - how-to/paint-an-svg-drawing.md
+      - how-to/draw-your-own-map-from-vector-layers.md
+      - how-to/use-the-plates-in-another-tool.md
   - Reference:
       - reference/index.md
       - reference/cli.md
