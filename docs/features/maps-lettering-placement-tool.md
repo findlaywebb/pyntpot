@@ -68,4 +68,3 @@ five focus places), before and after:
 
 The repair pass moves four names on those cards, and none looks better for it: it buys clear
 space with a longer leader. A dearer leader and the pass together have not been tried.
-
