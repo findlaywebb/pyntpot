@@ -60,3 +60,16 @@ class TestReachAndCap:
         d = contour_distance(_dot(), threshold=0.3, radius=radius)
         assert d[CENTRE - int(radius) - 2, CENTRE - 2] == cap
         assert d[CENTRE - int(radius) - 2, CENTRE - 1] == cap
+
+
+class TestAFartherSeedWins:
+    """On a mask with many seeds, a seed almost 2 px past the nearest can still set the distance."""
+
+    def test_a_seed_just_under_two_pixels_past_the_nearest_sets_the_distance(self) -> None:
+        """The nearest seed gives 5.099 + 1; one 7.071 px away, a whole pixel inside its line, gives less."""
+        mask = np.zeros((13, 7), F32)
+        mask[0, 1] = 0.5
+        mask[11, 5] = 1.0
+        mask[[10, 12, 11, 11], [5, 5, 4, 6]] = 0.4999
+        d = contour_distance(mask, threshold=0.5, radius=8.0)
+        assert d[6, 0] == pytest.approx(np.sqrt(50) - 1, abs=1e-3)

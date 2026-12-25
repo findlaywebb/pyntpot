@@ -106,6 +106,22 @@ A default-look stroke at `ink_ss` 3 is 3 to 11 % faster for it, and the whole pa
 0.2 s. The benchmarks above that stamp a stroke hold every flag off, so they do not reach
 `tip_band` with any smoothing to do and do not show it.
 
+`contour_distance`, which every casing and reserve measures its ring with, once moved the
+whole array for each offset of a disc on a mask with many pixels beside its contour (the
+seeds). It now finds each pixel's nearest seed and reads only the offsets in the 2 px ring
+past it (#214). The results are the same bit for bit. Best of 3 on a 1800 x 1281 array, on a
+busy 4-core machine, before and after:
+
+| Mask | Seeds | Radius 3 | Radius 8 | Radius 16 | Radius 33 |
+| --- | --- | --- | --- | --- | --- |
+| Twenty lines | 6 % | 0.17 s, 0.21 s | 0.34 s, 0.37 s | 0.73 s, 0.70 s | 2.84 s, 2.35 s |
+| Sixty lines | 17 % | 0.22 s, 0.27 s | 0.97 s, 0.78 s | 1.63 s, 0.89 s | 7.52 s, 1.18 s |
+| A soft texture | 12 % | 0.34 s, 0.34 s | 1.02 s, 0.43 s | 2.47 s, 0.40 s | 8.66 s, 0.29 s |
+
+A mask with fewer seeds than 6 % is searched from the seeds, as before: twelve lines take
+1.4 s at radius 33 and one line 0.15 s. The denser way holds more in memory, at most 152 MB
+against 62 MB on these arrays.
+
 ## The gates on CI
 
 Job wall time on GitHub's runners, serial on `main` at `8b5253e` and with xdist after
@@ -136,25 +152,32 @@ median `golden (ubuntu-latest)` job ran 6 min 55 s (25 runs) and the median
 
 ### The macOS shards
 
-The macOS golden run is split across two runners (#91). `--golden-shard=K/N` keeps shard K
+The macOS golden run can be split across runners, and runs on one. The shard list in
+`.github/workflows/golden.yml` sets how many: `[1]` today. `--golden-shard=K/N` keeps shard K
 of the golden tests, and `tests/support/golden_shards.py` balances the shards by the CPU
 seconds its `COSTS` table gives the dearest ones. On a Linux machine with 4 cores shared
 with other work, the suite's 166 tests took 1,486 CPU seconds, which the table splits 739
-to 747. When one shard runs well past the other, measure again and correct the table.
+to 747 between two. When one shard runs well past the other, measure again and correct the
+table.
 
-| macOS leg | One runner (measured) | Two shards (expected) |
+Two runners were tried on 25 December 2026 (#91) and given up the same evening. A half took
+about 7 minutes, against a median of 13 min 34 s for the whole, but a pull request waits for
+both, and GitHub's macOS runners were scarce:
+
+| Pull request | From queued to both halves done | What happened |
 | --- | --- | --- |
-| Run time, start to finish | 13 min 34 s | about 7 min |
-| Runner minutes | about 14 | about 14 |
+| #251 | 7 min | Both halves started at once |
+| #253 | 13 min | One half queued for 5 min |
+| #254 | 17 min | The halves queued for 5 and 10 min |
+| #252 | 34 min, with a rerun | One half never got a runner, and was dropped after 15 min |
+| #257 | Not done after 30 min | One half was dropped twice |
 
-Two shards rather than three: at about 7 minutes the macOS leg takes as long as the Linux
-job, so a third would save a pull request nothing. It would add a wait: of 45 successful
-macOS jobs from 10 November to 12 December 2026, 38 waited under a minute for a runner
-(median 3 s), but the other 7 waited 2 to 6 minutes, and GitHub never found a runner for
-two more. A pull request waits for its slowest shard, so each shard is one more chance of
-that wait.
+One evening is a small sample, and one runner can be scarce too: from 10 November to 12
+December, 38 of 45 successful macOS jobs waited under a minute, 7 waited 2 to 6 minutes, and
+two more were dropped. Needing two runners doubles the chances of that. To try again, put
+`[1, 2]` back in the list; a test holds the shards to the whole golden selection.
 
-Each shard runs two workers on the runner's 3 cores and 7 GB. Most whole-map paints now
+The job runs two workers on the runner's 3 cores and 7 GB. Most whole-map paints now
 peak near 1 GB, but the largest, `how-to/line-effects-presets.webp`, peaks at 2.5 GB and
 `social-preview.jpg` at 1.8 GB (resident memory per test, same run), so three workers
 could come close to the runner's memory.
