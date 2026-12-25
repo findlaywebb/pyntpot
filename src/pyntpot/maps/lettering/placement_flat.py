@@ -43,7 +43,6 @@ from pyntpot.maps.lettering.placement_lines import (
     off_own_feature,
     points_of,
     road_cost,
-    roads_under,
 )
 from pyntpot.maps.lettering.placement_marks import mark_gap, mark_through
 from pyntpot.maps.lettering.placement_report import SeatReport, total
@@ -63,45 +62,19 @@ COURSE_KINDS = ("river",)
 COURSE_ANCHORS = 12
 
 
-#: How many roads a name with a leader has to lie across in its cheapest seat before it is
-#: crowded: tried further out, and charged for each road rather than once for them all. Three
-#: or four streets under a name are ordinary on a city card and cost it little; across half a
-#: dozen the strokes run through every other letter.
-CROWDED_ROADS = 6
-
-
 def best_flat(
     lb: LabelDraft, terms: Terms, measure_fn: Measure, forms: list[list[str]] | None = None
 ) -> float:
     """The cheapest horizontal answer over every way the name may be broken.
 
-    A name with a leader whose cheapest seat lies across `CROWDED_ROADS` roads or
-    more is seated again as a crowded one. The label is left holding whichever form
-    won, with the block's own box. `forms` offers only those forms instead of every
-    way `wrap_forms` allows, for a caller that has already chosen how the name is
-    broken.
-    """
-    offered = forms or wrap_forms(lb.name, lb.kind, lb.tier)
-    first = len(terms.tried or ())
-    cost = _best_form(lb, terms, measure_fn, offered)
-    assert lb.box is not None
-    if lb.tier == TIER_SPAN or lb.kind in NO_LEADER:
-        return cost
-    if roads_under(lb.box, terms.road_lines) < CROWDED_ROADS:
-        return cost
-    if terms.tried is not None:
-        del terms.tried[first:]
-    return _best_form(lb, replace(terms, crowded=True), measure_fn, offered)
-
-
-def _best_form(lb: LabelDraft, terms: Terms, measure_fn: Measure, forms: list[list[str]]) -> float:
-    """Seat the name in the cheapest of the forms offered, and return what it cost.
-
     A second line is charged `PlacementStyle.wrap_cost`, so it is taken when it buys a
-    materially better position and not when it merely ties.
+    materially better position and not when it merely ties. The label is left
+    holding whichever form won, with the block's own box. `forms` offers only
+    those forms instead of every way `wrap_forms` allows, for a caller that has
+    already chosen how the name is broken.
     """
     best: tuple[float, list[str], Any] | None = None
-    for form in forms:
+    for form in forms or wrap_forms(lb.name, lb.kind, lb.tier):
         tw, th = block_size(form, lb.size, measure_fn)
         first = len(terms.tried or ())
         cost = _place_flat(lb, tw, th, terms, len(form))
@@ -155,18 +128,18 @@ _SIDES = ((1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, -1), (0, 1))
 type _Step = tuple[int, int, float, float]
 
 
-def _steps(rails: tuple[float, ...]) -> list[_Step]:
-    """Every side at every rail, a corner's gap the same across and down."""
-    return [(ox, oy, rail, rail) for ox, oy in _SIDES for rail in rails]
+def _steps(rails: tuple[float, ...], reach: tuple[float, ...]) -> list[_Step]:
+    """Every side at every rail, a corner's gap the same across and down.
 
-
-def _far_steps(rails: tuple[float, ...], far: float) -> list[_Step]:
-    """The seats `_steps` leaves out: every side at one rail more, and the uneven corners."""
-    reach = (*rails, far)
-    out: list[_Step] = [(ox, oy, far, far) for ox, oy in _SIDES if not (ox and oy)]
-    corners = [side for side in _SIDES if side[0] and side[1]]
-    return out + [
-        (ox, oy, a, b) for ox, oy in corners for a in reach for b in reach if a != b or a == far
+    With a `reach`, every side at every gap of that instead, and a corner at every two of them.
+    """
+    if not reach:
+        return [(ox, oy, rail, rail) for ox, oy in _SIDES for rail in rails]
+    return [
+        (ox, oy, across, down)
+        for ox, oy in _SIDES
+        for across in reach
+        for down in (reach if ox and oy else (across,))
     ]
 
 
@@ -179,8 +152,7 @@ def _place_flat(
 ) -> float:
     """One horizontal name beside its anchor, on the cheapest rail that fits.
 
-    A crowded name (`Terms.crowded`) is tried further out as well, and at the
-    corners between the rails.
+    A hard name is tried at the gaps of `Terms.reach` instead.
 
     Fills the label in and returns what that answer cost, so the caller can
     hold it against setting the same name along its own line.
@@ -188,10 +160,7 @@ def _place_flat(
     near_mark = lb.tier == TIER_SPAN or lb.kind in NO_LEADER
     prices = terms.prices
     rails = prices.near_rails_px if near_mark else prices.leader_rails_px
-    steps = _steps(rails)
-    if terms.crowded:
-        steps += _far_steps(rails, prices.leader_far_rail_px)
-    chosen = _cheapest(lb, (tw, th), terms, steps)
+    chosen = _cheapest(lb, (tw, th), terms, _steps(rails, terms.reach))
     assert chosen is not None
     _seat_block(lb, chosen, tw, th, nlines)
     return float(chosen[0])
@@ -226,7 +195,9 @@ def _cheapest(
             # A placement being reported prices every seat to the end.
             bar = _bar(best, on_paper, inside=inside) if terms.tried is None else math.inf
             foot = (cx - ox * tw / 2 if ox else cx, cy)
-            seat = (pull, inside, max(across, down), gap_px, (ax, ay), foot)
+            # A corner of `reach` is uneven, so its gap is measured from end to end.
+            rail = math.dist((ax, ay), foot) if terms.reach else max(across, down)
+            seat = (pull, inside, rail, gap_px, (ax, ay), foot)
             costs = seat_costs(lb, box, terms, seat, feature, bar)
             if costs is None:
                 continue
@@ -311,8 +282,7 @@ def seat_costs(
     floor += route + apart
     if floor >= bar:
         return None
-    further = prices.further_road_cost if terms.crowded else 0.0
-    road = road_cost(box, terms.road_lines, prices.road_cost, further)
+    road = road_cost(box, terms.road_lines, prices.road_cost, terms.further_road)
     over = (
         leader_route_crossings(anchor, foot, terms.segments) * prices.leader_route_cost
         if leader

@@ -17,6 +17,7 @@ from pyntpot.maps.lettering.placement_lines import (
     on_road,
     points_of,
     road_cost,
+    roads_crossed,
     roads_under,
 )
 from pyntpot.maps.lettering.span_clear import seg_in_box
@@ -109,6 +110,16 @@ def test_each_road_under_a_box_is_counted_once_however_often_it_crosses() -> Non
     box = (100.0, 100.0, 160.0, 116.0)
     assert roads_under(box, RoadLines.of([back])) == 1
     assert roads_under(box, RoadLines.of([back, beyond, other])) == 2
+
+
+def test_each_road_a_leader_runs_over_is_counted_once() -> None:
+    """A leader meets a lane that doubles back twice and it is one road; one it stops short of is none."""
+    back = [(110.0, 0.0), (110.0, 200.0), (130.0, 200.0), (130.0, 0.0)]
+    other = [(140.0, 0.0), (140.0, 200.0)]
+    beyond = [(200.0, 0.0), (200.0, 200.0)]
+    assert roads_crossed((100.0, 100.0), (160.0, 100.0), RoadLines.of([back])) == 1
+    assert roads_crossed((100.0, 100.0), (160.0, 100.0), RoadLines.of([back, beyond, other])) == 2
+    assert roads_crossed((100.0, 100.0), (160.0, 100.0), RoadLines.of([])) == 0
 
 
 def test_further_roads_cost_only_what_they_are_priced_at() -> None:

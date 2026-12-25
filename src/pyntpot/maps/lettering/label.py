@@ -40,6 +40,10 @@ TIER_LANDMARK = 60
 
 TIER_MARKER = 70
 
+#: The place the route starts in, when it is named only for that. It is an extra name, so it
+#: takes what the others leave: "start" keeps the seat beside the first point.
+TIER_START_PLACE = 80
+
 #: The kinds whose name sits on its own mark, so a leader would only decorate.
 NO_LEADER = ("settlement", "river", "road", "marker")
 

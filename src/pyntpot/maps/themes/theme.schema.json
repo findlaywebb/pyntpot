@@ -2551,7 +2551,7 @@
               "type": "number",
               "minimum": 0,
               "default": 20.0,
-              "description": "Each further road under a crowded name, one whose near seats all lie across many roads. Any other name is charged once."
+              "description": "Each further road under a crowded name, one that lies across many roads and is tried further out. Any other name is charged once."
             },
             "route_cost": {
               "type": "number",

@@ -1,7 +1,8 @@
 """Swapping two flat names over where their leaders cross, and the seat a swap moves.
 
 Key names: `uncross_leaders`, the passes that swap crossing pairs; `reseat`, which moves
-a placed flat block to a new middle and rebuilds what hangs off it; `_seat_cost`, a
+a placed flat block to a new middle and rebuilds what hangs off it; `sit`, which sets a name in
+a seat already priced; `_seat_cost`, a
 seat priced on the ground terms the flat placer used; `LEADER_UNCROSS_PASSES`.
 
 It does not place a name in the first place, and draws nothing.
@@ -35,6 +36,7 @@ from pyntpot.maps.lettering.placement_lines import (
     road_cost,
     route_for,
 )
+from pyntpot.maps.lettering.placement_report import SeatReport
 from pyntpot.maps.lettering.placement_water import water_cost
 
 #: How many times the placer looks for two leaders that cross and swaps the
@@ -87,6 +89,17 @@ def reseat(lb: LabelDraft, cx: float, cy: float) -> None:
     lb.ty = cy + 6 - (len(lb.text_lines) - 1) * lb.size * WRAP_LEADING / 2
     lb.anchor = "middle" if not ox else ("end" if ox < 0 else "start")
     lb.leader = ((ax, ay), (cx - ox * tw / 2 if ox else cx, cy))
+
+
+def sit(lb: LabelDraft, seat: SeatReport) -> None:
+    """Set a flat name in a seat that was priced for it, on the lines it was priced for."""
+    x0, y0, x1, y1 = seat.box
+    lb.window, lb.flat = [], True
+    lb.lines = list(seat.lines) if len(seat.lines) > 1 else []
+    lb.box = seat.box
+    lb.leader = ((lb.px, lb.py), (lb.px, lb.py))
+    reseat(lb, (x0 + x1) / 2, (y0 + y1) / 2)
+    lb.box = seat.box
 
 
 def _seat_cost(lb: LabelDraft, ground: Backdrop, others: list[Box]) -> float:

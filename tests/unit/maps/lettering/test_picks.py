@@ -4,6 +4,7 @@ import math
 
 from pyntpot.maps.annotations import Annotations, Landmark
 from pyntpot.maps.basemap import River, Road
+from pyntpot.maps.lettering.label import TIER_MARKER
 from pyntpot.maps.lettering.picks import (
     home_labels,
     journal_heuristic,
@@ -133,41 +134,45 @@ class TestTheStartPlace:
     """The settlement a route sets off from is lettered whatever the other rules would pick."""
 
     def _picked(self, *nodes, **asked):
-        """The names picked on a card with these settlements, in the order they are seated."""
+        """The names picked on a card with these settlements, in the order they come back."""
         basemap, card, route_px = _labelled_card(candidates=list(nodes))
         return [label.name for label in pick_settlements(basemap, card, route_px, **asked)]
 
     def test_a_village_beside_a_larger_town_is_named_when_the_route_starts_in_it(self):
-        """Lynmouth is at the start and Lynton a stone's throw away: both are named, Lynmouth first."""
+        """Lynmouth is at the start and Lynton a stone's throw away: both are named."""
         lynmouth = _place_node("Lynmouth", "village", 20.0, 44.0, 60)
         lynton = _place_node("Lynton", "town", 80.0, 44.0, 30)
-        assert self._picked(lynton, lynmouth) == ["Lynmouth", "Lynton"]
+        assert self._picked(lynton, lynmouth) == ["Lynton", "Lynmouth"]
 
-    def test_it_keeps_away_a_neighbour_no_larger_than_itself(self):
-        """Lynbridge is a village as Lynmouth is, too near it for both to be lettered."""
+    def test_it_is_seated_after_every_other_name(self):
+        """It waits for the landmarks and for the word "start", and is lettered as a village is."""
         lynmouth = _place_node("Lynmouth", "village", 20.0, 44.0, 60)
-        lynbridge = _place_node("Lynbridge", "village", 80.0, 44.0, 30)
-        assert self._picked(lynbridge, lynmouth) == ["Lynmouth"]
+        lynton = _place_node("Lynton", "town", 80.0, 44.0, 30)
+        basemap, card, route_px = _labelled_card(candidates=[lynton, lynmouth])
+        first, last = pick_settlements(basemap, card, route_px)
+        assert first.tier < TIER_MARKER < last.tier
+        assert last.kind == "settlement"
+        assert last.size < first.size
 
-    def test_it_is_seated_first_and_takes_one_of_the_slots(self):
-        """A full card loses its lowest ranked settlement to the start, not its best."""
+    def test_it_takes_nothing_from_the_other_settlements(self):
+        """A full card keeps every settlement it had, and one too near the start keeps its name."""
         start = _place_node("Brendon", "hamlet", 20.0, 44.0, 90)
-        town = _place_node("Y Fenni", "town", 600.0, 45.0, 3)
+        town = _place_node("Y Fenni", "town", 90.0, 45.0, 3)
         village = _place_node("Rydal", "village", 1100.0, 45.0, 3)
         assert self._picked(town, village, budget=2) == ["Y Fenni", "Rydal"]
-        assert self._picked(town, village, start, budget=2) == ["Brendon", "Y Fenni"]
+        assert self._picked(town, village, start, budget=2) == ["Y Fenni", "Rydal", "Brendon"]
 
-    def test_a_name_the_caller_asked_for_is_not_lost_to_it(self):
-        """A place asked for by name keeps its label beside the start's."""
-        lynmouth = _place_node("Lynmouth", "village", 20.0, 44.0, 60)
-        lynton = _place_node("Lynton", "hamlet", 80.0, 44.0, 30)
-        assert self._picked(lynton, lynmouth, wanted=["Lynton"]) == ["Lynmouth", "Lynton"]
+    def test_one_the_other_rules_pick_is_named_once_and_in_its_ordinary_turn(self):
+        """A town the route starts in is picked by its rank, so nothing about it changes."""
+        ambleside = _place_node("Ambleside", "town", 20.0, 44.0, 10)
+        rydal = _place_node("Rydal", "village", 1100.0, 45.0, 3)
+        assert self._picked(rydal, ambleside) == ["Ambleside", "Rydal"]
 
     def test_the_nearest_settlement_is_the_start_whatever_its_rank(self):
         """Of two settlements in reach, the route starts in the one it is nearer."""
         near = _place_node("Rydal", "hamlet", 60.0, 44.0, 30)
-        far = _place_node("Ambleside", "town", 500.0, 44.0, 10)
-        assert self._picked(far, near)[0] == "Rydal"
+        far = _place_node("Ambleside", "town", 100.0, 44.0, 10)
+        assert self._picked(far, near) == ["Ambleside", "Rydal"]
 
     def test_a_route_that_sets_off_in_open_country_has_no_start_place(self):
         """A hamlet further off than a village reaches is not where the route began."""

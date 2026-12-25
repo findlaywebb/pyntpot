@@ -722,9 +722,9 @@ pyntpot.maps.NameMove.name: str
 pyntpot.maps.NameMove.shift_px: float | None @property
 pyntpot.maps.NameMove.words(self) -> str
 pyntpot.maps.NameReport: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.NameReport.__init__(self, *, name: str, kind: str, anchor: Point, seat: SeatReport | None, chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'fixed'] = 'cheapest', runners_up: tuple[SeatReport, ...] = (), seats_tried: int = 0) -> None
+pyntpot.maps.NameReport.__init__(self, *, name: str, kind: str, anchor: Point, seat: SeatReport | None, chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'spread', 'fixed'] = 'cheapest', runners_up: tuple[SeatReport, ...] = (), seats_tried: int = 0) -> None
 pyntpot.maps.NameReport.anchor: Point
-pyntpot.maps.NameReport.chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'fixed'] = 'cheapest'
+pyntpot.maps.NameReport.chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'spread', 'fixed'] = 'cheapest'
 pyntpot.maps.NameReport.kind: str
 pyntpot.maps.NameReport.name: str
 pyntpot.maps.NameReport.runners_up: tuple[SeatReport, ...] = ()

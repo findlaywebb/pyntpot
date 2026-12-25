@@ -396,7 +396,7 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | Key | Default | Sets |
 | --- | --- | --- |
 | `road_cost` | `90.0` | A road or a watercourse's line under a name set flat, once however many. |
-| `further_road_cost` | `20.0` | Each further road under a crowded name, one whose near seats all lie across many roads. Any other name is charged once. |
+| `further_road_cost` | `20.0` | Each further road under a crowded name, one that lies across many roads and is tried further out. Any other name is charged once. |
 | `route_cost` | `260.0` | The route running through a name; less in proportion beside it. |
 | `route_reach_px` | `9.0` | How near the route still costs a name, in display pixels, at the least; a name larger than this is charged from its own size away. |
 | `span_route_share` | `0.25` | What a span's own stretch of the route counts for, against the rest. |

@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from pyntpot.ink.polyline import Box, Point, foot_on
+from pyntpot.ink.polyline import Box, Point, foot_on, meet
 from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import NO_LEADER
 from pyntpot.maps.lettering.span_clear import seg_in_box
@@ -69,6 +69,12 @@ def roads_under(box: Box, roads: RoadLines) -> int:
         if owner not in crossed and seg_in_box(*roads.segments[k], x0, y0, x1, y1):
             crossed.add(owner)
     return len(crossed)
+
+
+def roads_crossed(start: Point, end: Point, roads: RoadLines) -> int:
+    """How many of the lines a leader from `start` to `end` runs over, each counted once."""
+    pairs = zip(roads.owners, roads.segments, strict=True)
+    return len({owner for owner, (a, b) in pairs if meet(start, end, a, b) is not None})
 
 
 def road_cost(box: Box, roads: RoadLines, first: float, further: float = 0.0) -> float:

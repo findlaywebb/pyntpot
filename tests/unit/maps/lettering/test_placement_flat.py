@@ -1,5 +1,6 @@
 """Setting a name flat beside its anchor, broken over lines when that pays."""
 
+import math
 from functools import partial
 
 import pytest
@@ -18,13 +19,10 @@ from pyntpot.maps.lettering.placement_costs import (
     RouteSegments,
     Terms,
     leader_route_crossings,
-    terms_for,
 )
-from pyntpot.maps.lettering.placement_flat import CROWDED_ROADS, _place_flat, best_flat
-from pyntpot.maps.lettering.placement_lines import RoadLines, roads_under
+from pyntpot.maps.lettering.placement_flat import _place_flat
 from pyntpot.maps.lettering.span_clear import seg_in_box
 from pyntpot.maps.lettering_marks import box_size, label_marks
-from pyntpot.maps.style_placement import PlacementStyle
 
 from support.basemaps import hung_card
 from support.lettering import finished_label, flat_dark, map_card, open_hand
@@ -89,55 +87,18 @@ def test_a_leader_is_not_run_across_the_route_beside_its_pin():
     assert mark.box[2] < track[0][0], "the name was not kept to its pin's side of the track"
 
 
-def _streets(apart: int) -> list[list[Point]]:
-    """Streets running down the card that far apart, all ending 85 pixels below the pin."""
-    return [[(float(x), 0.0), (float(x), 215.0)] for x in range(0, 401, apart)]
-
-
-def _bridge() -> LabelDraft:
-    """Magdalen Bridge, its pin in the thick of the streets."""
-    return LabelDraft(name="Magdalen Bridge", kind="bridge", px=200.0, py=130.0, size=14.0)
-
-
-def _seated_among(streets: list[list[Point]]) -> LabelDraft:
-    """The bridge seated on a card with those streets."""
-    ground = Backdrop(map_card(), [(0.0, 295.0), (400.0, 295.0)], flat_dark(), streets)
-    name = _bridge()
-    best_flat(name, terms_for(name, ground, []), flat_measure)
-    return name
-
-
-class TestACrowdedName:
-    """A name whose near seats all lie across many roads is tried further out."""
-
-    def test_it_is_seated_past_the_streets(self) -> None:
-        """With a street every eight pixels the clear ground is past the last ordinary rail."""
-        streets = _streets(8)
-        name = _seated_among(streets)
-        assert name.box is not None
-        assert name.box[1] - 130.0 == PlacementStyle().leader_far_rail_px
-        assert roads_under(name.box, RoadLines.of(streets)) == 0
-
-    def test_a_name_across_a_few_streets_stays_near_its_pin(self) -> None:
-        """Streets that cost a name but do not crowd it leave it the ordinary rails."""
-        streets = _streets(40)
-        name = _seated_among(streets)
-        assert name.box is not None
-        assert 0 < roads_under(name.box, RoadLines.of(streets)) < CROWDED_ROADS
-        assert name.leader is not None
-        x0, y0, x1, y1 = name.box
-        gap = max(x0 - 200.0, 200.0 - x1, y0 - 130.0, 130.0 - y1)
-        assert gap <= max(PlacementStyle().leader_rails_px)
-
-    def test_its_report_holds_each_seat_once(self) -> None:
-        """The seats priced before it was known to be crowded give way to the crowded prices."""
-        name = _bridge()
-        terms = Terms(map_card(), flat_dark(), [], _streets(8), [], tried=[])
-        best_flat(name, terms, flat_measure)
-        assert terms.tried is not None
-        seats = {(seat.box, seat.lines) for seat in terms.tried}
-        assert len(seats) == len(terms.tried)
-        assert max(seat.costs["road"] for seat in terms.tried) > PlacementStyle().road_cost
+def test_a_name_with_a_reach_is_tried_at_every_corner_of_it() -> None:
+    """Each corner gets every gap across with every gap down, and pays for its leader end to end."""
+    name = LabelDraft(name="Magdalen Bridge", kind="bridge", px=200.0, py=150.0, size=14.0)
+    terms = Terms(map_card(), flat_dark(), [], [], [], reach=(10.0, 30.0), tried=[])
+    _place_flat(name, 60.0, 20.0, terms)
+    assert terms.tried is not None
+    gaps = {(seat.box[0] - 200.0, seat.box[1] - 150.0): seat for seat in terms.tried}
+    corners = {(10.0, 10.0), (10.0, 30.0), (30.0, 10.0), (30.0, 30.0)}
+    assert {gap for gap in gaps if min(gap) > 0.0} == corners
+    assert len(terms.tried) == 4 * 4 + 4 * 2
+    uneven = gaps[30.0, 10.0]
+    assert uneven.costs["gap"] == pytest.approx(math.hypot(30.0, 20.0) * 0.4)
 
 
 def _set_flat(name: LabelDraft, card: Card, taken: list[Box]) -> tuple[list[LabelDraft], Hand]:

@@ -49,6 +49,10 @@ runs again.
 
 ## When it goes wrong
 
+- A name lies across many roads and stays there: a name across six or more is tried further out by
+  itself, and `chosen_by` says `spread` when it moved. It stays when no seat in reach is across
+  fewer than half as many roads with a leader as clear as the one it has. Raise
+  `leader_far_rail_px` to let it look further.
 - Another name moved as well: names are seated one at a time and each keeps clear of those
   before it, so one that moves makes room or takes it. Read that name's report too.
 - `no name moved`: the change was too small to make another seat the cheapest. Compare the cost

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 #   spend than a road crossing, and "Braemar Castle" should step left rather than let "Castle"
 #   sit on the tarmac.
 # further_road_cost: On Oxford, "Magdalen Bridge" lies across eleven streets beside its pin and
-#   across four a hundred pixels off. Anything from 15 to 40 seats it there; at 10 it stays.
+#   across four a hundred pixels off. Anything from 8 to 80 seats it there; at 5 it stays.
 # route_reach_px: Nine pixels is under half a line height: alone it would let a twenty-pixel
 #   name sit ten pixels off the track for nothing and read as written through the route, so the
 #   placer takes the larger of this and the name's type size.
@@ -93,8 +93,8 @@ class PlacementStyle:
 
     Attributes:
         road_cost: A road or a watercourse's line under a name set flat, once however many.
-        further_road_cost: Each further road under a crowded name, one whose near seats all lie
-            across many roads. Any other name is charged once.
+        further_road_cost: Each further road under a crowded name, one that lies across many
+            roads and is tried further out. Any other name is charged once.
         route_cost: The route running through a name; less in proportion beside it.
         route_reach_px: How near the route still costs a name, in display pixels, at the
             least; a name larger than this is charged from its own size away.

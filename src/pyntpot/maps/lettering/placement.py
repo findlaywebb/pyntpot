@@ -1,8 +1,9 @@
 """Placing every name on the card: the order, the leaders, and the swaps that uncross them.
 
 Key names: `place`, which places every label and every span request in tier order and
-then swaps leaders that cross (`placement_leaders.uncross_leaders`) and, when the style asks,
-seats the flat names again (`placement_repair`); `_place`, one name's
+then swaps leaders that cross (`placement_leaders.uncross_leaders`), when the style asks seats
+the flat names again (`placement_repair`), moves names off many roads (`placement_spread`) and
+seats the place the route starts in (`placement_start`); `_place`, one name's
 cheapest seat; `_places_to_avoid`, the settlements a span keeps off.
 
 It does not pick what is named (a caller hands in the labels), does not measure a name
@@ -21,7 +22,7 @@ import math
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft
-from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, Measure
+from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, TIER_START_PLACE, Measure
 from pyntpot.maps.lettering.label_sizing import MeasureTracked, kind_measure
 from pyntpot.maps.lettering.placement_along import box_round, place_along
 from pyntpot.maps.lettering.placement_costs import (
@@ -35,6 +36,8 @@ from pyntpot.maps.lettering.placement_lift import TILT_EXEMPT_KINDS
 from pyntpot.maps.lettering.placement_names import dedupe_names
 from pyntpot.maps.lettering.placement_repair import card_cost, repair_seats
 from pyntpot.maps.lettering.placement_report import ChosenBy
+from pyntpot.maps.lettering.placement_spread import spread_crowded
+from pyntpot.maps.lettering.placement_start import seat_start_place
 from pyntpot.maps.lettering.spans import SpanSurroundings, place_spans
 
 #: Under this many characters a curve is noise rather than a baseline. Three,
@@ -100,7 +103,9 @@ def place(
         place_spans(spans, around, measure_fn)
         todo += [span.label for span in spans if span.label is not None]
     ordered = sorted(dedupe_names(todo, ground.card), key=lambda lb: lb.tier)
-    return _place(ordered, ground, boxes, measure_tracked=measure_tracked)
+    last = [lb for lb in ordered if lb.tier == TIER_START_PLACE]
+    first = ordered[: len(ordered) - len(last)]
+    return _place(first, last, ground, boxes, measure_tracked=measure_tracked)
 
 
 #: How far a settlement's own ground reaches, in multiples of the size its
@@ -126,6 +131,7 @@ def _places_to_avoid(labels: list[LabelDraft]) -> list[tuple[float, float, float
 
 def _place(
     labels: list[LabelDraft],
+    last: list[LabelDraft],
     ground: Backdrop,
     boxes: list[Box],
     *,
@@ -187,12 +193,28 @@ def _place(
         if entry is not None:
             entry.take(_settled(flat, lb, on_paper=on_paper))
         placed.append(lb)
+    _settle(placed, last, ground, fixed, measure_tracked=measure_tracked)
+    return placed
+
+
+def _settle(
+    placed: list[LabelDraft],
+    last: list[LabelDraft],
+    ground: Backdrop,
+    fixed: list[Box],
+    *,
+    measure_tracked: MeasureTracked,
+) -> None:
+    """What waits until every name has a seat: the swaps, the passes, then the names seated last."""
     uncross_leaders(placed, ground)
     if ground.repair:
         repair_seats(placed, ground, fixed, measure_tracked=measure_tracked)
+    spread_crowded(placed, ground, fixed, measure_tracked=measure_tracked)
+    for lb in last:
+        seat_start_place(lb, placed, ground, fixed, measure_tracked=measure_tracked)
+        placed.append(lb)
     if ground.log is not None:
         ground.log.card_cost = card_cost(placed, ground, fixed)
-    return placed
 
 
 def _set_along(

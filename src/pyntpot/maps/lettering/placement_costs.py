@@ -128,8 +128,9 @@ class Terms:
         water: The lakes and watercourse strokes, for the water cost.
         segments: The whole route as segments, for what a leader crossing it costs.
         prices: What each of them costs.
-        crowded: Whether the name is one whose near seats all lie across many roads, which is
-            tried further out and charged for each road.
+        reach: The gaps a hard name is tried at, every one across with every one down, in
+            place of its ordinary rails; empty for any other name.
+        further_road: What each road under the name after the first costs.
         tried: Where every seat priced is kept, when the placement is to be reported.
     """
 
@@ -141,7 +142,8 @@ class Terms:
     water: Water = field(default_factory=Water)
     segments: RouteSegments = field(default_factory=RouteSegments)
     prices: PlacementStyle = field(default_factory=PlacementStyle)
-    crowded: bool = False
+    reach: tuple[float, ...] = ()
+    further_road: float = 0.0
     tried: list[SeatReport] | None = None
 
     @cached_property
