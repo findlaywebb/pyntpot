@@ -1,0 +1,1214 @@
+{
+  "before": "/tmp/claude-0/s/062999798365/scratchpad/pb",
+  "after": "/tmp/claude-0/s/062999798365/scratchpad/pa",
+  "channel_delta": 2,
+  "max_differing_fraction": 0.005,
+  "files": [
+    {
+      "path": "docs/images/explanation/line-effects-draw-order.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 260,
+      "changed_fraction": 0.14450320512820514,
+      "over_bound": true,
+      "max_delta": 175,
+      "box": [
+        0,
+        0,
+        720,
+        260
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/line-effects-draw-order.webp.diff.png",
+      "crop_image": "docs/images/explanation/line-effects-draw-order.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/line-effects-glaze-or-rgb.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 264,
+      "changed_fraction": 0.10811763468013467,
+      "over_bound": true,
+      "max_delta": 178,
+      "box": [
+        0,
+        16,
+        720,
+        264
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/line-effects-glaze-or-rgb.webp.diff.png",
+      "crop_image": "docs/images/explanation/line-effects-glaze-or-rgb.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/nib-angles.webp",
+      "status": "changed",
+      "width": 840,
+      "height": 386,
+      "changed_fraction": 0.07744571922033062,
+      "over_bound": true,
+      "max_delta": 216,
+      "box": [
+        57,
+        20,
+        811,
+        349
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/nib-angles.webp.diff.png",
+      "crop_image": "docs/images/explanation/nib-angles.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/nib-backing.webp",
+      "status": "changed",
+      "width": 360,
+      "height": 200,
+      "changed_fraction": 0.19655555555555557,
+      "over_bound": true,
+      "max_delta": 209,
+      "box": [
+        37,
+        19,
+        296,
+        136
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/nib-backing.webp.diff.png",
+      "crop_image": "docs/images/explanation/nib-backing.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/nib-centreline.webp",
+      "status": "changed",
+      "width": 360,
+      "height": 200,
+      "changed_fraction": 0.06255555555555556,
+      "over_bound": true,
+      "max_delta": 216,
+      "box": [
+        43,
+        34,
+        270,
+        112
+      ],
+      "extent": "local",
+      "diff_image": "docs/images/explanation/nib-centreline.webp.diff.png",
+      "crop_image": "docs/images/explanation/nib-centreline.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/nib-ground.webp",
+      "status": "changed",
+      "width": 360,
+      "height": 200,
+      "changed_fraction": 0.053375,
+      "over_bound": true,
+      "max_delta": 209,
+      "box": [
+        43,
+        34,
+        269,
+        111
+      ],
+      "extent": "local",
+      "diff_image": "docs/images/explanation/nib-ground.webp.diff.png",
+      "crop_image": "docs/images/explanation/nib-ground.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/nib-hands.webp",
+      "status": "changed",
+      "width": 840,
+      "height": 335,
+      "changed_fraction": 0.10273276474769012,
+      "over_bound": true,
+      "max_delta": 216,
+      "box": [
+        55,
+        34,
+        786,
+        299
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/nib-hands.webp.diff.png",
+      "crop_image": "docs/images/explanation/nib-hands.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/wash-glaze.webp",
+      "status": "changed",
+      "width": 800,
+      "height": 350,
+      "changed_fraction": 0.06816785714285714,
+      "over_bound": true,
+      "max_delta": 175,
+      "box": [
+        0,
+        7,
+        800,
+        350
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/wash-glaze.webp.diff.png",
+      "crop_image": "docs/images/explanation/wash-glaze.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/wash-granulation-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 444,
+      "changed_fraction": 0.0650243993993994,
+      "over_bound": true,
+      "max_delta": 182,
+      "box": [
+        0,
+        16,
+        720,
+        444
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/wash-granulation-sweep.webp.diff.png",
+      "crop_image": "docs/images/explanation/wash-granulation-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/explanation/wash-pool-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 312,
+      "changed_fraction": 0.08090277777777778,
+      "over_bound": true,
+      "max_delta": 180,
+      "box": [
+        19,
+        0,
+        720,
+        312
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/explanation/wash-pool-sweep.webp.diff.png",
+      "crop_image": "docs/images/explanation/wash-pool-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/gallery/composition.webp",
+      "status": "changed",
+      "width": 480,
+      "height": 320,
+      "changed_fraction": 0.08326822916666667,
+      "over_bound": true,
+      "max_delta": 191,
+      "box": [
+        0,
+        0,
+        480,
+        320
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/gallery/composition.webp.diff.png",
+      "crop_image": "docs/images/gallery/composition.webp.crop.png"
+    },
+    {
+      "path": "docs/images/gallery/lettering.webp",
+      "status": "changed",
+      "width": 360,
+      "height": 240,
+      "changed_fraction": 0.022615740740740742,
+      "over_bound": true,
+      "max_delta": 212,
+      "box": [
+        90,
+        87,
+        217,
+        131
+      ],
+      "extent": "local",
+      "diff_image": "docs/images/gallery/lettering.webp.diff.png",
+      "crop_image": "docs/images/gallery/lettering.webp.crop.png"
+    },
+    {
+      "path": "docs/images/gallery/route-map.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.26971299913194446,
+      "over_bound": true,
+      "max_delta": 158,
+      "box": [
+        0,
+        0,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/gallery/route-map.webp.diff.png",
+      "crop_image": "docs/images/gallery/route-map.webp.crop.png"
+    },
+    {
+      "path": "docs/images/hero.webp",
+      "status": "changed",
+      "width": 1200,
+      "height": 854,
+      "changed_fraction": 0.15544789227166275,
+      "over_bound": true,
+      "max_delta": 193,
+      "box": [
+        0,
+        16,
+        1200,
+        854
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/hero.webp.diff.png",
+      "crop_image": "docs/images/hero.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/casing-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 212,
+      "changed_fraction": 0.1302869496855346,
+      "over_bound": true,
+      "max_delta": 169,
+      "box": [
+        0,
+        0,
+        720,
+        212
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/casing-sweep.webp.diff.png",
+      "crop_image": "docs/images/how-to/casing-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/command-line.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 583,
+      "changed_fraction": 0.20316609491137794,
+      "over_bound": true,
+      "max_delta": 195,
+      "box": [
+        0,
+        0,
+        720,
+        583
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/command-line.webp.diff.png",
+      "crop_image": "docs/images/how-to/command-line.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/glow-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 270,
+      "changed_fraction": 0.1477469135802469,
+      "over_bound": true,
+      "max_delta": 176,
+      "box": [
+        0,
+        12,
+        720,
+        270
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/glow-sweep.webp.diff.png",
+      "crop_image": "docs/images/how-to/glow-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/line-effects-presets.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 500,
+      "changed_fraction": 0.14575833333333332,
+      "over_bound": true,
+      "max_delta": 171,
+      "box": [
+        0,
+        16,
+        720,
+        500
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/line-effects-presets.webp.diff.png",
+      "crop_image": "docs/images/how-to/line-effects-presets.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/line-effects.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.20145399305555556,
+      "over_bound": true,
+      "max_delta": 197,
+      "box": [
+        0,
+        0,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/line-effects.webp.diff.png",
+      "crop_image": "docs/images/how-to/line-effects.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/own-shapes.webp",
+      "status": "changed",
+      "width": 480,
+      "height": 320,
+      "changed_fraction": 0.022044270833333334,
+      "over_bound": true,
+      "max_delta": 202,
+      "box": [
+        127,
+        208,
+        480,
+        320
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/own-shapes.webp.diff.png",
+      "crop_image": "docs/images/how-to/own-shapes.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/relief-strength.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 174,
+      "changed_fraction": 0.14910600255427842,
+      "over_bound": true,
+      "max_delta": 174,
+      "box": [
+        12,
+        16,
+        720,
+        174
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/relief-strength.webp.diff.png",
+      "crop_image": "docs/images/how-to/relief-strength.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/reserve-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 212,
+      "changed_fraction": 0.15089753668763103,
+      "over_bound": true,
+      "max_delta": 177,
+      "box": [
+        0,
+        0,
+        720,
+        212
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/reserve-sweep.webp.diff.png",
+      "crop_image": "docs/images/how-to/reserve-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/route-ink-grid.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 306,
+      "changed_fraction": 0.215159767610748,
+      "over_bound": true,
+      "max_delta": 171,
+      "box": [
+        0,
+        12,
+        720,
+        306
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/route-ink-grid.webp.diff.png",
+      "crop_image": "docs/images/how-to/route-ink-grid.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/route-ink.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.14312879774305556,
+      "over_bound": true,
+      "max_delta": 198,
+      "box": [
+        0,
+        96,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/route-ink.webp.diff.png",
+      "crop_image": "docs/images/how-to/route-ink.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/shadow-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 196,
+      "changed_fraction": 0.14727891156462586,
+      "over_bound": true,
+      "max_delta": 172,
+      "box": [
+        0,
+        0,
+        720,
+        196
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/shadow-sweep.webp.diff.png",
+      "crop_image": "docs/images/how-to/shadow-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/bold.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.2564751519097222,
+      "over_bound": true,
+      "max_delta": 235,
+      "box": [
+        0,
+        0,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/bold.webp.diff.png",
+      "crop_image": "docs/images/map-styles/bold.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/pen-and-ink.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.09037543402777778,
+      "over_bound": true,
+      "max_delta": 215,
+      "box": [
+        0,
+        108,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/pen-and-ink.webp.diff.png",
+      "crop_image": "docs/images/map-styles/pen-and-ink.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/sepia.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.13801812065972222,
+      "over_bound": true,
+      "max_delta": 161,
+      "box": [
+        0,
+        100,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/sepia.webp.diff.png",
+      "crop_image": "docs/images/map-styles/sepia.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/winter.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.18944498697916667,
+      "over_bound": true,
+      "max_delta": 198,
+      "box": [
+        0,
+        0,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/winter.webp.diff.png",
+      "crop_image": "docs/images/map-styles/winter.webp.crop.png"
+    },
+    {
+      "path": "docs/images/painting-with-python/cased-stroke.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 294,
+      "changed_fraction": 0.21913832199546485,
+      "over_bound": true,
+      "max_delta": 179,
+      "box": [
+        0,
+        0,
+        600,
+        294
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/painting-with-python/cased-stroke.webp.diff.png",
+      "crop_image": "docs/images/painting-with-python/cased-stroke.webp.crop.png"
+    },
+    {
+      "path": "docs/images/painting-with-python/derwentwater.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 480,
+      "changed_fraction": 0.13379050925925925,
+      "over_bound": true,
+      "max_delta": 172,
+      "box": [
+        0,
+        0,
+        720,
+        480
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/painting-with-python/derwentwater.webp.diff.png",
+      "crop_image": "docs/images/painting-with-python/derwentwater.webp.crop.png"
+    },
+    {
+      "path": "docs/images/painting-with-python/pen-casing-sweep.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 196,
+      "changed_fraction": 0.03470238095238095,
+      "over_bound": true,
+      "max_delta": 180,
+      "box": [
+        46,
+        17,
+        561,
+        165
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/painting-with-python/pen-casing-sweep.webp.diff.png",
+      "crop_image": "docs/images/painting-with-python/pen-casing-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/ambleside.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.26971299913194446,
+      "over_bound": true,
+      "max_delta": 158,
+      "box": [
+        0,
+        0,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/ambleside.webp.diff.png",
+      "crop_image": "docs/images/places/ambleside.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/oxford.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 643,
+      "changed_fraction": 0.19819422844306203,
+      "over_bound": true,
+      "max_delta": 194,
+      "box": [
+        0,
+        95,
+        720,
+        643
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/oxford.webp.diff.png",
+      "crop_image": "docs/images/places/oxford.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/skye.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 643,
+      "changed_fraction": 0.5203494902367375,
+      "over_bound": true,
+      "max_delta": 198,
+      "box": [
+        0,
+        0,
+        720,
+        643
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/skye.webp.diff.png",
+      "crop_image": "docs/images/places/skye.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/y-fenni.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 643,
+      "changed_fraction": 0.14337307758769657,
+      "over_bound": true,
+      "max_delta": 198,
+      "box": [
+        0,
+        248,
+        720,
+        643
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/y-fenni.webp.diff.png",
+      "crop_image": "docs/images/places/y-fenni.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/yr-wyddfa.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 582,
+      "changed_fraction": 0.1646262886597938,
+      "over_bound": true,
+      "max_delta": 148,
+      "box": [
+        0,
+        31,
+        720,
+        582
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/yr-wyddfa.webp.diff.png",
+      "crop_image": "docs/images/places/yr-wyddfa.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/bold.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.20889303482587065,
+      "over_bound": true,
+      "max_delta": 216,
+      "box": [
+        0,
+        0,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/bold.webp.diff.png",
+      "crop_image": "docs/images/preview/bold.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/default.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.1951834577114428,
+      "over_bound": true,
+      "max_delta": 189,
+      "box": [
+        0,
+        0,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/default.webp.diff.png",
+      "crop_image": "docs/images/preview/default.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/pen-and-ink.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.16942164179104477,
+      "over_bound": true,
+      "max_delta": 207,
+      "box": [
+        0,
+        0,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/pen-and-ink.webp.diff.png",
+      "crop_image": "docs/images/preview/pen-and-ink.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/sepia.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.18292288557213932,
+      "over_bound": true,
+      "max_delta": 156,
+      "box": [
+        0,
+        0,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/sepia.webp.diff.png",
+      "crop_image": "docs/images/preview/sepia.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/winter.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.19882462686567165,
+      "over_bound": true,
+      "max_delta": 189,
+      "box": [
+        0,
+        0,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/winter.webp.diff.png",
+      "crop_image": "docs/images/preview/winter.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/brush-dryness-sweep.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 312,
+      "changed_fraction": 0.07094017094017094,
+      "over_bound": true,
+      "max_delta": 174,
+      "box": [
+        2,
+        0,
+        720,
+        312
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/brush-dryness-sweep.webp.diff.png",
+      "crop_image": "docs/images/reference/brush-dryness-sweep.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/brush-gallery-maj.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 664,
+      "changed_fraction": 0.13950803212851406,
+      "over_bound": true,
+      "max_delta": 180,
+      "box": [
+        0,
+        0,
+        720,
+        664
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/brush-gallery-maj.webp.diff.png",
+      "crop_image": "docs/images/reference/brush-gallery-maj.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/brush-gallery-riv-str-lan.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 664,
+      "changed_fraction": 0.14457831325301204,
+      "over_bound": true,
+      "max_delta": 182,
+      "box": [
+        0,
+        10,
+        720,
+        664
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/brush-gallery-riv-str-lan.webp.diff.png",
+      "crop_image": "docs/images/reference/brush-gallery-riv-str-lan.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/brush-gallery-trk.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 664,
+      "changed_fraction": 0.11275309571619813,
+      "over_bound": true,
+      "max_delta": 177,
+      "box": [
+        0,
+        0,
+        720,
+        664
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/brush-gallery-trk.webp.diff.png",
+      "crop_image": "docs/images/reference/brush-gallery-trk.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/brush-sheet.webp",
+      "status": "changed",
+      "width": 960,
+      "height": 354,
+      "changed_fraction": 0.076530131826742,
+      "over_bound": true,
+      "max_delta": 181,
+      "box": [
+        4,
+        0,
+        960,
+        354
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/brush-sheet.webp.diff.png",
+      "crop_image": "docs/images/reference/brush-sheet.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/glyph-sheet.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 464,
+      "changed_fraction": 0.06614284003831418,
+      "over_bound": true,
+      "max_delta": 215,
+      "box": [
+        20,
+        33,
+        685,
+        446
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/glyph-sheet.webp.diff.png",
+      "crop_image": "docs/images/reference/glyph-sheet.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/palettes.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 222,
+      "changed_fraction": 0.15348473473473473,
+      "over_bound": true,
+      "max_delta": 177,
+      "box": [
+        0,
+        12,
+        720,
+        222
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/palettes.webp.diff.png",
+      "crop_image": "docs/images/reference/palettes.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/pigment-gallery-glazes.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 326,
+      "changed_fraction": 0.24723500340831628,
+      "over_bound": true,
+      "max_delta": 161,
+      "box": [
+        0,
+        0,
+        720,
+        326
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/pigment-gallery-glazes.webp.diff.png",
+      "crop_image": "docs/images/reference/pigment-gallery-glazes.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/pigment-gallery-painters.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 386,
+      "changed_fraction": 0.18667602187679908,
+      "over_bound": true,
+      "max_delta": 181,
+      "box": [
+        0,
+        2,
+        720,
+        386
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/pigment-gallery-painters.webp.diff.png",
+      "crop_image": "docs/images/reference/pigment-gallery-painters.webp.crop.png"
+    },
+    {
+      "path": "docs/images/reference/pigment-gallery-roles.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 556,
+      "changed_fraction": 0.0984662270183853,
+      "over_bound": true,
+      "max_delta": 180,
+      "box": [
+        0,
+        9,
+        720,
+        556
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/reference/pigment-gallery-roles.webp.diff.png",
+      "crop_image": "docs/images/reference/pigment-gallery-roles.webp.crop.png"
+    },
+    {
+      "path": "docs/images/social-preview.jpg",
+      "status": "changed",
+      "width": 1280,
+      "height": 640,
+      "changed_fraction": 0.073907470703125,
+      "over_bound": true,
+      "max_delta": 224,
+      "box": [
+        127,
+        64,
+        1232,
+        640
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/social-preview.jpg.diff.png",
+      "crop_image": "docs/images/social-preview.jpg.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/composition.webp",
+      "status": "changed",
+      "width": 480,
+      "height": 320,
+      "changed_fraction": 0.08326822916666667,
+      "over_bound": true,
+      "max_delta": 191,
+      "box": [
+        0,
+        0,
+        480,
+        320
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/composition.webp.diff.png",
+      "crop_image": "docs/images/tutorials/composition.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-brush.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 328,
+      "changed_fraction": 0.059777269647696474,
+      "over_bound": true,
+      "max_delta": 180,
+      "box": [
+        23,
+        12,
+        720,
+        328
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-brush.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-brush.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-composition.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 374,
+      "changed_fraction": 0.13572489601901366,
+      "over_bound": true,
+      "max_delta": 182,
+      "box": [
+        40,
+        16,
+        720,
+        374
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-composition.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-composition.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-lettering.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 344,
+      "changed_fraction": 0.09945494186046512,
+      "over_bound": true,
+      "max_delta": 215,
+      "box": [
+        47,
+        41,
+        674,
+        305
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-lettering.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-lettering.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-nib.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 274,
+      "changed_fraction": 0.10740571776155718,
+      "over_bound": true,
+      "max_delta": 216,
+      "box": [
+        48,
+        18,
+        697,
+        230
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-nib.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-nib.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-paper.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 374,
+      "changed_fraction": 0.08266117052881759,
+      "over_bound": true,
+      "max_delta": 144,
+      "box": [
+        8,
+        14,
+        720,
+        374
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-paper.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-paper.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-pigments.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 374,
+      "changed_fraction": 0.21502153891859774,
+      "over_bound": true,
+      "max_delta": 182,
+      "box": [
+        0,
+        0,
+        720,
+        374
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-pigments.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-pigments.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/grid-wash.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 374,
+      "changed_fraction": 0.07129753416518123,
+      "over_bound": true,
+      "max_delta": 147,
+      "box": [
+        8,
+        8,
+        720,
+        374
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/grid-wash.webp.diff.png",
+      "crop_image": "docs/images/tutorials/grid-wash.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/lettering.webp",
+      "status": "changed",
+      "width": 360,
+      "height": 240,
+      "changed_fraction": 0.022615740740740742,
+      "over_bound": true,
+      "max_delta": 212,
+      "box": [
+        90,
+        87,
+        217,
+        131
+      ],
+      "extent": "local",
+      "diff_image": "docs/images/tutorials/lettering.webp.diff.png",
+      "crop_image": "docs/images/tutorials/lettering.webp.crop.png"
+    },
+    {
+      "path": "docs/images/tutorials/route-map.webp",
+      "status": "changed",
+      "width": 900,
+      "height": 640,
+      "changed_fraction": 0.1282934027777778,
+      "over_bound": true,
+      "max_delta": 211,
+      "box": [
+        0,
+        23,
+        900,
+        640
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/tutorials/route-map.webp.diff.png",
+      "crop_image": "docs/images/tutorials/route-map.webp.crop.png"
+    },
+    {
+      "path": "docs/images/word.webp",
+      "status": "changed",
+      "width": 480,
+      "height": 270,
+      "changed_fraction": 0.03466049382716049,
+      "over_bound": true,
+      "max_delta": 195,
+      "box": [
+        131,
+        98,
+        352,
+        190
+      ],
+      "extent": "local",
+      "diff_image": "docs/images/word.webp.diff.png",
+      "crop_image": "docs/images/word.webp.crop.png"
+    },
+    {
+      "path": "tests/golden/lynmouth/labels-centreline.webp",
+      "status": "changed",
+      "width": 1800,
+      "height": 1457,
+      "changed_fraction": 0.02717875390833524,
+      "over_bound": true,
+      "max_delta": 255,
+      "box": [
+        255,
+        307,
+        1800,
+        1109
+      ],
+      "extent": "widespread",
+      "diff_image": "tests/golden/lynmouth/labels-centreline.webp.diff.png",
+      "crop_image": "tests/golden/lynmouth/labels-centreline.webp.crop.png"
+    },
+    {
+      "path": "tests/golden/lynmouth/map.png",
+      "status": "changed",
+      "width": 1800,
+      "height": 1457,
+      "changed_fraction": 0.07708991077556623,
+      "over_bound": true,
+      "max_delta": 209,
+      "box": [
+        221,
+        0,
+        1589,
+        1107
+      ],
+      "extent": "widespread",
+      "diff_image": "tests/golden/lynmouth/map.png.diff.png",
+      "crop_image": "tests/golden/lynmouth/map.png.crop.png"
+    },
+    {
+      "path": "tests/golden/lynmouth/wash.webp",
+      "status": "changed",
+      "width": 1800,
+      "height": 1457,
+      "changed_fraction": 0.06254213376039046,
+      "over_bound": true,
+      "max_delta": 37,
+      "box": [
+        221,
+        0,
+        1568,
+        443
+      ],
+      "extent": "local",
+      "diff_image": "tests/golden/lynmouth/wash.webp.diff.png",
+      "crop_image": "tests/golden/lynmouth/wash.webp.crop.png"
+    }
+  ]
+}
