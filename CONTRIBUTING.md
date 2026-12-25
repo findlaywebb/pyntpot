@@ -18,7 +18,7 @@ uv run pytest -n auto --dist loadgroup
 
 `--dist loadgroup` keeps the tests of a module that paints a whole map once on one worker, so the map is painted once; such a test's ID prints with a `@<group>` suffix, which you drop to rerun it. To reproduce a parallel failure, rerun it serially (without `-n` and `--dist`) with the `--randomly-seed=N` the run printed; if it passes serially, the failure depends on which tests shared a worker, which is coupled state to fix.
 
-On CI the macOS golden run is split across two runners, each with `--golden-shard=K/2`; the `golden (macos-15)` check passes when both do. A new golden test joins a shard by itself. To run one shard's tests here, pass the same option:
+The golden tests can be split into shards of about equal cost, and a new golden test joins one by itself. CI runs them whole, on one macOS runner (`docs/runbooks/performance.md` says why). To run one shard's tests here:
 
 ```bash
 uv run pytest -m golden --golden-tolerance --golden-shard=1/2 -n auto --dist loadgroup

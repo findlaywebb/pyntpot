@@ -131,8 +131,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The golden selection in two halves, on a runner each: about the time the Linux run takes,
-  # so a third would add a wait for a scarce runner and save none (docs/runbooks/performance.md).
+  # The golden selection on one runner. Two halves on a runner each finished in 7 minutes when
+  # GitHub had both to give, but it dropped a half on two of the first five pull requests, so
+  # the split is off until runners are easier to get (#91, docs/runbooks/performance.md).
   # `tests/support/golden_shards.py` puts each golden test in exactly one shard. The shard count
   # is the length of this list, which runs from 1 without a gap.
   golden-macos-shard:
@@ -146,7 +147,7 @@ jobs:
       # A failing shard leaves the other running, so one run shows every failing image.
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1]
     env:
       GOLDEN_OS: macos-15
       # A worker peaks at 2.5 GB on the biggest paint (measured on Linux); macos-15 has
