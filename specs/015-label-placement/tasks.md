@@ -10,4 +10,8 @@
 - [x] Backing wash off pins and leaders (ADR 0090).
 - [x] #132: the start place is always lettered.
 - [x] #52: seats further out.
-- [ ] Notes rewritten or deleted; gate stack green.
+- [x] Notes: #115, #132 and #52 deleted, #113 rewritten to what remains.
+- [x] Gate stack green, but for the goldens that wait for the regenerated images.
+
+Issue #113 stays open: its note keeps the interactive tool and the price changes not made.
+Issues #115, #132 and #52 are done.
