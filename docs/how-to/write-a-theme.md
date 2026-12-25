@@ -325,6 +325,39 @@ under them, which suits a map of mountains. Past about 8 the relief stops growin
 is the default's own, a quieter shade than any of these cells. `cover.relief` set to `false`
 turns the relief off whatever its strength.
 
+## Choose which land cover shows on top
+
+Where two kinds of land overlap on the map, one of them shows. `cover.cover_order` lists the
+cover classes from the bottom up, and a later class paints over an earlier one. The default
+paints school, college and university land (`campus`) first, so a college's quads and gardens
+stay green on top of it, and paints the town (`built`) over the greens.
+
+This theme puts `campus` above `built` instead, so college land reads as solid town:
+
+<!-- theme: cover-order.yaml -->
+```yaml
+extends: sepia
+cover:
+  cover_order:
+    - farmland
+    - meadow
+    - orchard
+    - scrub
+    - heath
+    - sand
+    - rock
+    - wetland
+    - built
+    - campus
+    - works
+    - wood
+```
+
+The list is taken whole, so name every class once. A theme that leaves one out does not load,
+and the message names the missing class. The order moves no outline and no colour: `campus` is
+washed with `built`'s pigment wherever it sits. The order is read when the basemap is fetched,
+so pass the same style to `fetch` and to `paint`.
+
 ## Editor completion
 
 The directive line at the top of a theme names the JSON Schema for theme files:

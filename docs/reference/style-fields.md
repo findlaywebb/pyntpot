@@ -292,6 +292,7 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `relief` | boolean | `true` | Paint the relief from the elevation grid. |
 | `relief_strength` | number | `1.0` | Multiplies the relief's density, and the ceiling the density is held to, so 2 paints the slopes twice as dark. |
 | `min_patch_px` | number | `0.0` | Display pixels below which a painted cover patch takes the class of its largest painted neighbour; a patch nothing painted touches, such as an island's wood, is kept. Zero keeps every patch. |
+| `cover_order` | list | `["campus", "farmland", "meadow", "orchard", "scrub", "heath", "sand", "rock", "wetland", "built", "works", "wood"]` | The order the cover classes paint in, low to high: where two overlap, the later one shows. Names every class once. `campus` is school, college and university land, washed with `built` wherever it sits in the order. |
 | `cover_cfg` | table | table | Table of cover class to two numbers: how dark a wash of the class goes and how hard its edge pools. |
 | `pigments` | table | table | Table of cover class to its pigment: a `#rrggbb`, a pigment name or a colour alias, or a table `{pigment, transparency}`. Each entry holds the colour a full-strength wash transmits and the pigment's transparency; one with none takes the pigment's own, else the class's built-in. An entry replaces its parent theme's whole. See [Pigments](pigments.md). |
 | `pale_base` | number | `0.5` | Density of the pale single wash. |
@@ -429,7 +430,6 @@ Empty by default. A theme gives a stack per line class in the top-level `line_ef
 
 These painter fields are read by no module. They belong to no group and a theme may not name them. They are kept for the upstream consumer.
 
-- `cover_order`
 - `label_font`
 - `label_pin_colour`
 - `label_glow_colour`

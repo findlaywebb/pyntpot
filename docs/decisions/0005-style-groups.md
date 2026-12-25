@@ -180,7 +180,7 @@ digest's key list is not a reader.
 | `sea_to_edge` | `PaintStyle` | `RibbonStyle` | maps | `paint.paint` (maps base) |
 | `land_cover` | `PaintStyle` | `CoverStyle` | maps | `paint.paint` (maps base) |
 | `relief` | `PaintStyle` | `CoverStyle` | maps | `paint.paint` (maps base) |
-| `cover_order` | `PaintStyle` | `CONSUMER_ONLY` | none | none in `src/` |
+| `cover_order` | `PaintStyle` | `CONSUMER_ONLY` (`CoverStyle` since ADR 0092) | none | none in `src/` |
 | `cover_cfg` | `PaintStyle` | `CoverStyle` | maps | `paint.paint` (maps base) |
 | `pigments` | `PaintStyle` | `CoverStyle` | maps | `paint.paint` (maps base) |
 | `pale_base` | `PaintStyle` | `CoverStyle` | maps | `paint.paint` (maps base) |

@@ -31,6 +31,7 @@ from typing import Literal
 
 from pyntpot.ink.colour import Colour, normalise_colours
 from pyntpot.maps.casing_unions import union_problems
+from pyntpot.maps.cover import COVER_ORDER, cover_order_problems
 from pyntpot.maps.cover_pigment import CoverPigment, coerce_cover_pigment, default_pigments
 from pyntpot.maps.line_effects import EffectStack, checked_line_effects
 from pyntpot.maps.providers.overpass import MINOR_ROADS
@@ -38,7 +39,6 @@ from pyntpot.maps.providers.overpass import MINOR_ROADS
 #: The painter fields no module reads, kept by the upstream consumer and left
 #: out of every group.
 CONSUMER_ONLY: tuple[str, ...] = (
-    "cover_order",
     "label_font",
     "label_pin_colour",
     "label_glow_colour",
@@ -128,6 +128,10 @@ class CoverStyle:
         min_patch_px: Display pixels below which a painted cover patch takes its largest
             painted neighbour's class; a patch nothing painted touches is kept. Zero keeps
             every patch.
+        cover_order: The order the classes paint in, low to high: a later class is painted over
+            an earlier one where they overlap. It names every class once. The default paints
+            college land (`campus`) under the greens and the town (`built`) over them. A
+            basemap takes the order of the style it was fetched with.
         cover_cfg: How dark a wash of each class goes, and how hard its edge pools.
         pigments: Each cover class's pigment: the multiply colour a full-strength wash transmits,
             and its transparency, what it shows over black as a share of over white. A theme
@@ -153,6 +157,7 @@ class CoverStyle:
     relief: bool = True
     relief_strength: float = 1.0
     min_patch_px: float = 0.0
+    cover_order: tuple[str, ...] = COVER_ORDER
     cover_cfg: dict[str, tuple[float, float]] = field(
         default_factory=lambda: {
             "farmland": (0.52, 0.2),
@@ -179,7 +184,16 @@ class CoverStyle:
     dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)
 
     def __post_init__(self) -> None:
-        """Rebuild `pigments` as `CoverPigment`s: a plain `str` takes its class's built-in transparency."""
+        """Refuse a partial `cover_order`, and rebuild `pigments` as `CoverPigment`s.
+
+        A plain `str` pigment takes its class's built-in transparency.
+
+        Raises:
+            ValueError: With the first problem, when `cover_order` leaves out a cover class,
+                repeats one or names something else.
+        """
+        if problems := cover_order_problems(self.cover_order):
+            raise ValueError(f"cover_order: {problems[0]}")
         object.__setattr__(
             self,
             "pigments",

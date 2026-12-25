@@ -7,7 +7,8 @@ style group's field types.
 Every key at every level is checked: a group's fields, a dict field's entries against its
 vocabulary in `theme_vocab`, and a `brush_overrides` entry's keys. Each leaf is validated by
 pydantic in strict mode against its field's type, a brush id must name a cell on the
-brush sheet, and a number must lie in its field's range in `theme_ranges`, when it has one.
+brush sheet, a number must lie in its field's range in `theme_ranges`, when it has one, and
+`cover.cover_order` must name every cover class once.
 
 Does not read files, resolve `extends`, merge themes or raise, and
 imports nothing from `theme_check`, so the modules `theme_check` dispatches to import this one.
@@ -28,13 +29,14 @@ from pydantic import BeforeValidator
 from pyntpot.ink.brush import brush_id_known, brush_ids
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.naming import did_you_mean
+from pyntpot.maps.cover import cover_order_problems
 from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.theme_bindings import TABLE_HINTS, resolve_cover_pigment
 from pyntpot.maps.theme_errors import ThemeProblem
 from pyntpot.maps.theme_ranges import range_at
 from pyntpot.maps.theme_read import ThemeFile
 from pyntpot.maps.theme_scope import ThemeScope, resolve_colour
-from pyntpot.maps.theme_vocab import BRUSH_ID_FIELDS, VOCABULARIES
+from pyntpot.maps.theme_vocab import BRUSH_ID_FIELDS, COVER_ORDER_FIELD, VOCABULARIES
 
 #: The message for a value that should be a mapping.
 _TABLE = "is a table of keys"
@@ -172,11 +174,10 @@ class TableCheck:
             for message in _messages(hint, value, exc):
                 self.problem(path, message)
             return None
-        message = _sheet_and_colour(converted, path) or _out_of_range(converted, path)
-        if message is not None:
+        refused = _refusals(converted, path)
+        for message in refused:
             self.problem(path, message)
-            return None
-        return converted
+        return None if refused else converted
 
 
 def _messages(hint: object, value: object, exc: pydantic.ValidationError) -> list[str]:
@@ -210,6 +211,14 @@ def _message(
     if kind in _MESSAGES:
         return _MESSAGES[kind].format(v=given)
     return None
+
+
+def _refusals(value: object, path: _Path) -> tuple[str, ...]:
+    """What is wrong with the converted `value` for the field at `path`, beyond its type."""
+    if path == COVER_ORDER_FIELD and isinstance(value, tuple):
+        return cover_order_problems(value)
+    message = _sheet_and_colour(value, path) or _out_of_range(value, path)
+    return () if message is None else (message,)
 
 
 def _sheet_and_colour(value: object, path: _Path) -> str | None:

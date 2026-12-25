@@ -18,6 +18,8 @@ sub-table carries its class docstring's summary line. The top level also takes `
 `palette`, `pigments`, `colours`, `effect_presets` and `line_effects`, whose schemas are in
 `theme_schema_tables`.
 
+`cover.cover_order` is an array of every cover class, each once.
+
 A number whose field has a range in
 `theme_ranges` carries it as `minimum`, `exclusiveMinimum` and `maximum`, each item of a fixed
 tuple alike.
@@ -41,8 +43,13 @@ from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.style import Style
 from pyntpot.maps.theme_check import EXTENDS
 from pyntpot.maps.theme_ranges import range_at
-from pyntpot.maps.theme_schema_tables import colour_schema, cover_pigment_schema, top_level_tables
-from pyntpot.maps.theme_vocab import LOADER_FIELDS, VOCABULARIES
+from pyntpot.maps.theme_schema_tables import (
+    colour_schema,
+    cover_order_schema,
+    cover_pigment_schema,
+    top_level_tables,
+)
+from pyntpot.maps.theme_vocab import COVER_ORDER_FIELD, LOADER_FIELDS, VOCABULARIES
 
 #: The schema's address on the docs site.
 SCHEMA_ID = "https://findlaywebb.github.io/pyntpot/reference/theme.schema.json"
@@ -125,7 +132,10 @@ def _object_schema(group: type, path: _Path) -> dict[str, object]:
     for spec in dataclasses.fields(group):
         if len(path) == 1 and (path[0], spec.name) in LOADER_FIELDS:
             continue
-        node = _value_schema(hints[spec.name], (*path, spec.name))
+        at = (*path, spec.name)
+        node = (
+            cover_order_schema() if at == COVER_ORDER_FIELD else _value_schema(hints[spec.name], at)
+        )
         node["default"] = _json(getattr(defaults, spec.name))
         if spec.name in described:
             node["description"] = described[spec.name]

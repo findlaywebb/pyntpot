@@ -6,7 +6,7 @@ theme, after `extends`: `palette`, `pigments`, `colours`, `effect_presets`, `lin
 `colour_schema`, the node of a `Colour` value, shared with
 `theme_schema` so a colour field and a `colours` entry read alike; `cover_pigment_schema`, the
 node of a `CoverPigment`: that colour node, or an object of a required `pigment` and an optional
-`transparency`.
+`transparency`; `cover_order_schema`, the node of the painting order.
 
 A colour is `anyOf` three branches: an enum of the registry's pigment names, the hex pattern and
 the alias pattern. The schema is static and cannot know a theme's own aliases or pigments, so
@@ -35,6 +35,7 @@ from collections.abc import Callable
 
 from pyntpot.ink import Casing, Glow, Reserve, Shadow
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY
+from pyntpot.maps.cover import COVER_ORDER
 from pyntpot.maps.line_effects import BUILT_IN_PRESETS, LINE_CLASSES, ROAD_GROUP, WATER_GROUP
 from pyntpot.maps.theme_palette import Palette
 from pyntpot.maps.theme_vocab import ALIAS_PATTERN, COLOUR_PATTERN
@@ -63,6 +64,17 @@ def cover_pigment_schema() -> dict[str, object]:
         },
     }
     return {"anyOf": [colour_schema(), table]}
+
+
+def cover_order_schema() -> dict[str, object]:
+    """The node of `cover.cover_order`: every cover class, each once."""
+    return {
+        "type": "array",
+        "items": {"enum": list(COVER_ORDER)},
+        "minItems": len(COVER_ORDER),
+        "maxItems": len(COVER_ORDER),
+        "uniqueItems": True,
+    }
 
 
 type SubTable = Callable[[type, tuple[str, ...]], dict[str, object]]

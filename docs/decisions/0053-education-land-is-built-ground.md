@@ -23,9 +23,8 @@ college land, was cream paper with the green of the quads, while the suburbs
   where they overlap, so a quad, a lawn or a college garden mapped inside college land
   keeps its green, while a green inside ordinary town `built` is still painted over as
   before. Plain `built` was tried first and covered the quads and college meadows, the
-  green heart of the Oxford card; the maintainer chose quads on top. The order is a
-  constant: a layering order a theme could set is issue #147
-  (`docs/features/maps-cover-layering-order.md`).
+  green heart of the Oxford card; the maintainer chose quads on top. The order is the
+  default of a field a theme can set (ADR 0092).
 - **`amenity` is read, and read first.** `cover_rings` takes the class of the last of
   `amenity`, `landuse`, `natural` and `leisure` that matches, so a college's own garden or
   park (`leisure=garden` on the same element) keeps its green.
@@ -100,6 +99,6 @@ means did not move.
 - A quad or lawn mapped as its own green element inside college land stays green; one
   that is not mapped is painted as built ground.
 - `campus` is a cover class that no theme colours: it always takes `built`'s pigment and
-  wash. A theme that wants campuses to read differently, or the greens painted under
-  them, needs the configurable layering of issue #147, which is a further ADR.
+  wash. A theme that wants the greens painted under campuses sets `cover.cover_order`
+  (ADR 0092); it cannot give them a pigment of their own.
 - A further regeneration needs its own ADR.

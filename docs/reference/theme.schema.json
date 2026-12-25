@@ -1995,6 +1995,43 @@
           "default": 0.0,
           "description": "Display pixels below which a painted cover patch takes its largest painted neighbour's class; a patch nothing painted touches is kept. Zero keeps every patch."
         },
+        "cover_order": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "campus",
+              "farmland",
+              "meadow",
+              "orchard",
+              "scrub",
+              "heath",
+              "sand",
+              "rock",
+              "wetland",
+              "built",
+              "works",
+              "wood"
+            ]
+          },
+          "minItems": 12,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "default": [
+            "campus",
+            "farmland",
+            "meadow",
+            "orchard",
+            "scrub",
+            "heath",
+            "sand",
+            "rock",
+            "wetland",
+            "built",
+            "works",
+            "wood"
+          ],
+          "description": "The order the classes paint in, low to high: a later class is painted over an earlier one where they overlap. It names every class once. The default paints college land (`campus`) under the greens and the town (`built`) over them. A basemap takes the order of the style it was fetched with."
+        },
         "cover_cfg": {
           "type": "object",
           "propertyNames": {

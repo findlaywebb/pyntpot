@@ -195,6 +195,7 @@ PINNED: dict[type, tuple[str, ...]] = {
         "relief",
         "relief_strength",
         "min_patch_px",
+        "cover_order",
         "cover_cfg",
         "pigments",
         "pale_base",
@@ -262,7 +263,7 @@ SOURCED: dict[type, str] = {
     NibStyle: "b32817e0e4aa9e05",
     CardStyle: "5e73ba4b178084f2",
     RibbonStyle: "6c8fdf4184013394",
-    CoverStyle: "a0c76eb286c16cb5",
+    CoverStyle: "70fa81512f3e553c",
     RouteStyle: "e7af799eb721f445",
     LetteringStyle: "252f33e095df0b01",
     RouteInkStyle: "6a536a78d3ad069a",
@@ -306,8 +307,8 @@ def test_clip_margin_is_not_a_style_field() -> None:
 
 
 def test_consumer_only_is_pinned() -> None:
-    """`CONSUMER_ONLY` names the four fields no painter reads, in source order."""
-    assert CONSUMER_ONLY == ("cover_order", "label_font", "label_pin_colour", "label_glow_colour")
+    """`CONSUMER_ONLY` names the three fields no painter reads, in source order."""
+    assert CONSUMER_ONLY == ("label_font", "label_pin_colour", "label_glow_colour")
 
 
 @pytest.mark.parametrize(("group", "names"), PINNED.items(), ids=GROUP_IDS)

@@ -93,3 +93,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0086 | A smoothed stroke may hold its ends (`BrushStyle` gains `stroke_hold_ends`, off by default; no pixel moves) |
 | 0087 | An SVG reader in `ink` (amends 0068: `read_svg`, `Shape` and `PigmentRegistry.nearest`; written on the standard library and fontTools, no new dependency; what it cannot paint faithfully is refused, and a file is untrusted input) |
 | 0088 | Golden regeneration: a generator per glyph, and sea blooms clear of the shore (applies 0083 and 0084; 64 docs images and Lynmouth's wash, lettering and map move once) |
+| 0092 | A theme sets the order land cover paints in (amends 0005: `cover_order` leaves `CONSUMER_ONLY` and joins `CoverStyle`; quads stay on top by default; no pixel moves) |

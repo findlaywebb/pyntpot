@@ -11,8 +11,8 @@ The stage between `paint` and `compose` is `maps.lettering.pipeline.letter`.
 
 `fetch` takes the style, because the card, the ribbon and the watercourse widths
 are fitted to it. `paint` uses the basemap's card and layers as given: a basemap
-fetched with one style and painted with another paints the first style's card,
-in the second style's pigments. `paint` places the basemap's track on the card
+fetched with one style and painted with another paints the first style's card and
+land cover order, in the second style's pigments. `paint` places the basemap's track on the card
 for the plates it returns, both as recorded and with each stretch the route runs
 more than once pulled onto one line (`Plates.strands`), the line the route is drawn
 along.
@@ -111,8 +111,8 @@ def fetch(
 def paint(basemap: Basemap, style: Style, out_dir: Path) -> Plates:
     """Paint a basemap's plates into a directory, unless the plates there are current.
 
-    The basemap's card and layers are painted as given; only the style's
-    pigments, brushes and paper come from `style`.
+    The basemap's card and layers, the land cover order among them, are painted as
+    given; only the style's pigments, brushes and paper come from `style`.
 
     Args:
         basemap: The basemap to paint.

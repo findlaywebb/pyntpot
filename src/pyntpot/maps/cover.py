@@ -3,14 +3,16 @@
 Key names: `cover_rings`, the land cover polygons by pigment class, clipped to the card
 and simplified; `wood_rings`, the woods of the feature payload; `coastline_chains`, the
 coast as surveyed, joined and never smoothed; `COVER_TAGS` and `COVER_ORDER`, the
-tag-to-pigment table and the painting order; `PAINTED_AS`, the classes washed in
-another class's pigment. The sea made from the coast is in `sea`.
+tag-to-pigment table and the default painting order, which a theme's `cover.cover_order`
+replaces; `cover_order_problems`, what is wrong with such an order; `PAINTED_AS`, the classes
+washed in another class's pigment. The sea made from the coast is in `sea`.
 
 It does not fetch payloads, project a track, or paint anything: it reads the files the
 cache already holds and returns rings in card metres. Invariants: a missing payload
 is an empty result, never an error; the coast keeps its own vertices and an open chain
-ends on the card edge; a class later in
-`COVER_ORDER` is painted over an earlier one, so a plate carries one class per pixel.
+ends on the card edge; an order with no problem names every class of `COVER_ORDER` once,
+and a class later in it is painted over an earlier one, so a plate carries one class per
+pixel.
 """
 
 from __future__ import annotations
@@ -20,12 +22,15 @@ import math
 from typing import TYPE_CHECKING
 
 from pyntpot.ink.chains import join_chains
+from pyntpot.ink.naming import did_you_mean
 from pyntpot.ink.polyline import Box, Point, simplify
 from pyntpot.maps.osm_elements import polygon_rings
 from pyntpot.maps.providers.payload import FeaturePayload, FeatureWay
 from pyntpot.maps.rings import clip_ring, cut_line
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from pyntpot.maps.cache import Cache
     from pyntpot.maps.projection import Projection
 
@@ -85,7 +90,7 @@ COVER_TAGS: tuple[tuple[str, str, str], ...] = (
     ("natural", "wood", "wood"),
 )
 
-#: Painting order, low to high. A later class replaces an earlier one where they
+#: The default painting order, low to high (`CoverStyle.cover_order`). A later class replaces an earlier one where they
 #: overlap, so the plate carries one class per pixel and no two land pigments stack.
 COVER_ORDER: tuple[str, ...] = (
     "campus",
@@ -106,6 +111,29 @@ COVER_ORDER: tuple[str, ...] = (
 #: class's pigment and as one wash with it. Education land is the town's ground, yet a
 #: green inside it is painted over it, where a green inside the town is painted under.
 PAINTED_AS: dict[str, str] = {"campus": "built"}
+
+
+def cover_order_problems(order: Sequence[str]) -> tuple[str, ...]:
+    """What is wrong with a painting order: it names every class of `COVER_ORDER` once.
+
+    Args:
+        order: The classes, low to high.
+
+    Returns:
+        One message for each entry that is no cover class or repeats one, in the order given,
+        then one naming every class left out; empty when the order is whole.
+    """
+    found: list[str] = []
+    seen: set[str] = set()
+    for name in order:
+        if name not in COVER_ORDER:
+            found.append(f"{name!r} is not a cover class{did_you_mean(name, COVER_ORDER)}")
+        elif name in seen:
+            found.append(f"{name} is named twice")
+        seen.add(name)
+    if missing := [name for name in COVER_ORDER if name not in seen]:
+        found.append(f"leaves out {', '.join(missing)}; it must name every cover class once")
+    return tuple(dict.fromkeys(found))
 
 
 def cover_rings(
