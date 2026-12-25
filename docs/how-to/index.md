@@ -18,3 +18,4 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Self-host the providers](self-host-providers.md)
 - [Write a provider of your own](write-a-provider.md)
 - [Paint your own shapes](paint-your-own-shapes.md)
+- [Paint an SVG drawing](paint-an-svg-drawing.md)

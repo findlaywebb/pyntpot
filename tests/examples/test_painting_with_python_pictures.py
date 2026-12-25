@@ -144,14 +144,12 @@ class TestSvgDrawing:
 class TestPages:
     """The two pages."""
 
-    def test_the_vector_page_says_pyntpot_does_not_read_svg_and_links_the_feature(self):
-        """The vector page states that pyntpot reads no SVG and links the feature note."""
+    def test_the_vector_page_points_to_the_reader(self):
+        """The vector page says its script reads by hand, and links the guide that uses `read_svg`."""
         text = (PAGES / "vector-drawing.md").read_text()
-        assert "does not read SVG" in text
-        assert (
-            "(https://github.com/findlaywebb/pyntpot/blob/main/docs/features/ink-read-svg-drawings.md)"
-            in text
-        )
+        assert "reads one file by hand" in text
+        assert "let `read_svg` do the reading: [Paint an SVG drawing]" in text
+        assert "does not read SVG" not in text
 
     def test_the_vector_page_shows_every_step_of_the_drawing(self):
         """The vector page shows the flat drawing, the washes, the inks and the painting."""

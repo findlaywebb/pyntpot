@@ -127,6 +127,7 @@ nav:
       - how-to/self-host-providers.md
       - how-to/write-a-provider.md
       - how-to/paint-your-own-shapes.md
+      - how-to/paint-an-svg-drawing.md
   - Reference:
       - reference/index.md
       - reference/cli.md

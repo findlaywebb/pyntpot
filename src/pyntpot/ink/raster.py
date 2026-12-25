@@ -137,11 +137,14 @@ def deform_rings(rings: list[list[Point]], deform: Deform | None) -> list[Any]:
     return [deform_ring(r, deform) for r in rings]
 
 
-def fill_cov(rings: list[list[Point]], canvas: Canvas, ss: int = 2) -> np.ndarray:
+def fill_cov(
+    rings: list[list[Point]], canvas: Canvas, ss: int = 2, *, evenodd: bool = False
+) -> np.ndarray:
     """Coverage of a set of rings, supersampled and averaged down.
 
     Filled by the nonzero winding rule, so a ring wound against the one around
-    it cuts a hole and two rings wound the same way fill as one.
+    it cuts a hole and two rings wound the same way fill as one. With `evenodd` a
+    ring inside another cuts a hole whichever way it is wound.
 
     Raises:
         ValueError: When a ring has a coordinate that is not finite.
@@ -157,7 +160,8 @@ def fill_cov(rings: list[list[Point]], canvas: Canvas, ss: int = 2) -> np.ndarra
             raise ValueError(f"a ring has a coordinate that is not finite: {ring[:3]}...")
         # Integer windings, so the order they are added in cannot change the sum.
         np.add.at(acc_flat, *_crossings(p[:, 0], p[:, 1], hs, ws))
-    inside = (np.cumsum(acc, axis=1, dtype=np.int32)[:, :ws] != 0).view(np.uint8)
+    winding = np.cumsum(acc, axis=1, dtype=np.int32)[:, :ws]
+    inside = ((winding & 1 if evenodd else winding) != 0).view(np.uint8)
     # The supersamples counted in integers and divided once: what `mean` gives,
     # bit for bit, since a count of at most `ss * ss` is exact in float32.
     count = np.zeros((canvas.h, canvas.w), np.uint16)

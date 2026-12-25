@@ -228,7 +228,7 @@ Order: after P7.R (the 0.1.0 release, the outline's P7.4), P8, P10 (both parts) 
 Not part of the port. Each item becomes its own spec under `specs/` when it is taken up
 (maintainer, 2026-10-23, `p7-research.md` section 9).
 
-- [ ] A public SVG reader in `ink` (`docs/features/ink-read-svg-drawings.md`)
+- [x] A public SVG reader in `ink` (#74, `specs/014-read-svg-drawings/`)
 - [ ] Themes shipped in the package and chosen by name (`docs/features/maps-named-themes.md`)
 - [ ] A wider command line: theme cloning and checking, reference sheets, lettering, SVG drawings (`docs/features/cli-wider-commands.md`)
 - [ ] Bring the README hero to 5 of 5: small cover patches and the river-start blob (`docs/issues/maps-cover-small-patches-speckle.md`, `docs/issues/maps-river-start-pools-into-a-blob.md`)

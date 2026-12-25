@@ -36,6 +36,8 @@ every page are generated from this file: after an edit, run
 | dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. | | dab, dabs |
 | accumulator | The float array a stroke's bristles deposit ink into, before `ink_density` turns it into a density. | `pyntpot.ink.ink_density` | accumulator, accumulators |
 | line class | The kind of a line on the map, such as a major road, a lane or a river, by which the style picks its brush and width. | `pyntpot.ink.BrushStyle` | line class, line classes |
+| drawing | A picture given as shapes rather than painted: an SVG file, read by `read_svg` as its shapes, back to front, fitted to a canvas. | `pyntpot.ink.read_svg` | no |
+| shape | One filled or stroked outline of a drawing, on the canvas: its flattened lines, its fill and stroke colours, and its coverage mask. | `pyntpot.ink.Shape` | no |
 | pigment registry | The one catalogue of pigments: each with its canonical name, colour, transparency (or none, meaning the paper's `km_transparency`) and Colour Index code, looked up by name with the nearest names suggested on a miss. Read-only: adding pigments gives a new registry. | `pyntpot.ink.PIGMENT_REGISTRY` | pigment registry |
 | line effect | A casing, reserve, glow or shadow laid round a line class or the route, composited on the colours beneath rather than glazed; off unless a theme sets one. Never applied to lettering or leaders. | | line effect, line effects |
 | effect stack | A line class's ordered line effects, at most one of each kind, applied in order; a theme gives one, or an effect preset's name, per line class. | `pyntpot.maps.EffectStack` | effect stack, effect stacks |

@@ -20,7 +20,10 @@ function that does not exist yet. The command line is a thin layer over public c
 - lettering a word or a place card. The wordmark is `examples/word.py`, and the place card
   is `examples/place_card.py`, which is `pyntpot map` with `--style`, `--size` and
   `--landmarks` apart from its per-place fetch margins;
-- painting a drawing from an SVG file, once the SVG reader exists.
+- painting a drawing from an SVG file. The reader now exists, `pyntpot.ink.read_svg`
+  (ADR 0087), but no public function paints what it reads: which brush a stroke takes and how
+  overlapping washes are laid are still a script's choices
+  (`examples/how_to_svg_drawing.py`).
 
 Smaller gaps in the commands that exist:
 

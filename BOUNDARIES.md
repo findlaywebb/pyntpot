@@ -11,7 +11,7 @@ enforces it as a layers contract, and a second contract keeps `httpx`, `pydantic
 
 | Layer | Owns | May import |
 |---|---|---|
-| `pyntpot.ink` | The painting engine: sheet, noise, brush, stamp, wash, pigment, raster I/O | nothing outside `ink` |
+| `pyntpot.ink` | The painting engine: sheet, noise, brush, stamp, wash, pigment, raster I/O, reading an SVG drawing (ADR 0087) | nothing outside `ink` |
 | `pyntpot.letters` | Hand lettering: the font, tracing glyphs to strokes, the hand | `ink` |
 | `pyntpot.maps` | Route maps: providers, cache, projection, layers, plates, placement, compose, style, CLI | `letters`, `ink` |
 

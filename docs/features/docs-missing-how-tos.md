@@ -2,7 +2,7 @@
 
 GitHub issue: [#173](https://github.com/findlaywebb/pyntpot/issues/173)
 
-**What exists today.** `docs/how-to/` holds sixteen guides and an index. Six of them came
+**What exists today.** `docs/how-to/` holds seventeen guides and an index. Six of them came
 from the review's list of tasks with no guide
 (`specs/005-feature-scoping/review/03-how-to.md`, "Missing how-tos"): changing the card's
 size or resolution, marking a stretch of the route, pinning journal notes, mapping a

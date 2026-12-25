@@ -10,7 +10,8 @@ To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from
 brush sheet cell) and `ink_density` (a stamped accumulator as density). To colour
 and lay pigment: `Colour` (a `#rrggbb` that is also a `str`), `Pigment` (a colour with its
 transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the 25 shipped
-pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex), the tables
+pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the registry's
+`nearest` matches any colour to a pigment), the tables
 `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` built from the
 registry, `rgb`, `PigmentLayer`, and the style groups `PaperStyle`, which `composite` reads,
 and `WashStyle`, which `separated` and `fluid_modulate` read. To make and keep an image: `paper_plate` (the cream paper) and `save_image`
@@ -19,6 +20,8 @@ To lay an effect round a line: `casing`, `glow` and `shadow` (a ring of colour, 
 toward the paper and a multiplying darken, set by `Casing`, `Glow` and `Shadow`) and
 `pen_casing` (a reserve between two ink edge lines, set by `PenCasing`) and `reserve` (the
 paper laid back in a ring, with an optional pool, set by `Reserve`).
+To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
+`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours).
 
 It does not letter, read geographic data or touch the network.
 """
@@ -49,6 +52,7 @@ from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.stamping import stamp
 from pyntpot.ink.style import PaperStyle, WashStyle
+from pyntpot.ink.svg import Shape, read_svg
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 
 __all__: list[str] = [
@@ -74,6 +78,7 @@ __all__: list[str] = [
     "Point",
     "Reserve",
     "Shadow",
+    "Shape",
     "Sheet",
     "WashOptions",
     "WashStyle",
@@ -86,6 +91,7 @@ __all__: list[str] = [
     "paper_plate",
     "pen_casing",
     "pigment",
+    "read_svg",
     "reserve",
     "rgb",
     "save_image",
