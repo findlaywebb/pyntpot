@@ -87,6 +87,25 @@ The golden suite, `uv run pytest -m golden --golden-tolerance -n auto --dist loa
 this machine: 9 min 15 s before, 3 min 34 s after. The exact run (the local gate) took
 4 min 40 s after.
 
+## The brush tip's running sums
+
+One Lynmouth paint calls `tip_band` 657 times and `smooth_path` 219 times, on 5 to 116
+samples across the tip and up to 13,196 along the stroke. `specs/013-brush-tip/` lays their
+padding and sums into buffers kept between passes and sums a long stroke down the rows of a
+transposed one. The results are the same bit for bit. Those calls replayed on random values
+of the same shapes, best of 15, on a busy 4-core machine, and their instruction counts under
+callgrind:
+
+| Calls | Before | After |
+| --- | --- | --- |
+| `tip_band` | 214 ms | 65 ms |
+| `smooth_path` | 15 ms | 4 ms |
+| Both, instructions | 901 million | 349 million |
+
+A default-look stroke at `ink_ss` 3 is 3 to 11 % faster for it, and the whole paint about
+0.2 s. The benchmarks above that stamp a stroke hold every flag off, so they do not reach
+`tip_band` with any smoothing to do and do not show it.
+
 ## The gates on CI
 
 Job wall time on GitHub's runners, serial on `main` at `8b5253e` and with xdist after

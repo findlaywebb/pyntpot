@@ -21,6 +21,9 @@ from pyntpot.ink.noise import F32
 _MIN_TIP = 3
 #: Fewest samples across a tip that has a neighbour to cross.
 _MIN_PAIR = 2
+#: The samples along a stroke from which `tip_band` sums down the rows of a transposed
+#: buffer. Shorter, one row add per sample across the tip costs more than a `cumsum`.
+_ROW_SUM_MIN_SAMPLES = 200
 
 
 def tip_band(w: np.ndarray, sigma: float) -> np.ndarray:
@@ -53,13 +56,47 @@ def tip_band(w: np.ndarray, sigma: float) -> np.ndarray:
     r = min(r, (w.shape[1] - 1) // 2)
     if r < 1:
         return w
+    if len(w) >= _ROW_SUM_MIN_SAMPLES:
+        return _boxes_down(w, r)
+    return _boxes_along(w, r)
+
+
+def _boxes_along(w: np.ndarray, r: int) -> np.ndarray:
+    """Three edge-padded box passes along axis 1, by `cumsum`, in buffers kept between passes."""
+    n, m = w.shape
+    k = 2 * r + 1
+    pad = np.empty((n, m + 2 * r), F32)
+    cs = np.zeros((n, m + k), F32)
     out = w
     for _ in range(3):
-        pad = np.pad(out, ((0, 0), (r, r)), mode="edge")
-        cs = np.cumsum(pad, axis=1, dtype=F32)
-        cs = np.concatenate([np.zeros((len(out), 1), F32), cs], axis=1)
-        out = (cs[:, 2 * r + 1 :] - cs[:, : out.shape[1]]) / F32(2 * r + 1)
-    return out.astype(F32)
+        pad[:, :r] = out[:, :1]
+        pad[:, r : r + m] = out
+        pad[:, r + m :] = out[:, -1:]
+        np.cumsum(pad, axis=1, out=cs[:, 1:])
+        out = (cs[:, k:] - cs[:, :m]) / F32(k)
+    return out
+
+
+def _boxes_down(w: np.ndarray, r: int) -> np.ndarray:
+    """The passes of `_boxes_along`, the running sums made by row adds down a transposed buffer.
+
+    Each add is one contiguous row, a sample across the tip for the whole stroke at once, and
+    makes the same sequential float32 sum a `cumsum` along the tip makes, so the weights are
+    the same bit for bit. They are handed back in row order, because a mean or a spread the
+    caller takes of them adds in memory order.
+    """
+    n, m = w.shape
+    k = 2 * r + 1
+    cs = np.zeros((m + k, n), F32)
+    out = w.T
+    for _ in range(3):
+        cs[1 : r + 1] = out[0]
+        cs[r + 1 : r + 1 + m] = out
+        cs[r + 1 + m :] = out[-1]
+        for i in range(2, m + k):
+            np.add(cs[i - 1], cs[i], out=cs[i])
+        out = (cs[k:] - cs[:m]) / F32(k)
+    return np.ascontiguousarray(out.T)
 
 
 def tip_drift(m: int, b: Brush, rng: np.random.Generator) -> np.ndarray:
@@ -221,9 +258,14 @@ def smooth_path(
         `x` and `y`, smoothed in place.
     """
     r = int(min(max(round(radius / max(step, 1e-3)), 1), max(len(x) // 3, 1)))
-    for _ in range(2):
-        for arr in (x, y):
-            pad = np.pad(arr, (r, r), mode="edge")
-            cs = np.cumsum(np.concatenate([[F32(0)], pad]), dtype=F32)
-            arr[:] = (cs[2 * r + 1 :] - cs[: len(arr)]) / F32(2 * r + 1)
+    n, k = len(x), 2 * r + 1
+    pad = np.zeros(n + k, F32)
+    cs = np.empty(n + k, F32)
+    for arr in (x, y):
+        for _ in range(2):
+            pad[1 : r + 1] = arr[0]
+            pad[r + 1 : r + 1 + n] = arr
+            pad[r + 1 + n :] = arr[-1]
+            np.cumsum(pad, out=cs)
+            arr[:] = (cs[k:] - cs[:n]) / F32(k)
     return x, y
