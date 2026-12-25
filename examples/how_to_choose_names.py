@@ -80,11 +80,11 @@ def main(
     Returns:
         The path of the saved map, `out_dir / "chosen.png"`.
     """
-    route = Track.from_gpx(track)
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
     style = style or Style.default()
-    basemap = fetch(route, cache, features, elevation, style)
-    export = candidate_export(route, cache, basemap.key)
+    basemap = fetch(gps_track, cache, features, elevation, style)
+    export = candidate_export(gps_track, cache, basemap.key)
     for candidate in export["candidates"]:
         log.info(
             "%s (%s), %d m from the route",
@@ -95,10 +95,10 @@ def main(
     annotations = Annotations(landmarks=nearest(export, CLASS, WITHIN_M))
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, annotations, style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "chosen.png"
-    card.save(path)
+    route_map.save(path)
     log.info("wrote %s", path)
     return path
 

@@ -29,7 +29,7 @@ Public names: nothing new. From `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
 `PAINTERS_TRANSPARENCY`, `rgb`, `composite`, `brush_from_id`, `stamp`,
 `ink_density` and `save_image`.
 
-It writes one file: `svg_drawing.png` for `painting`, `svg_drawing-<figure>.png` for the
+It writes one file: `svg-drawing.png` for `painting`, `svg_drawing-<figure>.png` for the
 others. Every seed is fixed, so one run writes the same file. `size` is the picture's width
 in pixels; its height is two thirds of that, and the drawing is fitted inside the sheet
 with a margin of bare paper.
@@ -70,7 +70,7 @@ from pyntpot.ink import (
 
 logger = logging.getLogger(__name__)
 
-STEM = "svg_drawing"
+#: The seed of the paper's noise, the pens and the dither the file is written with.
 SEED = 5
 #: The pictures `figure=` selects, from the plain drawing to the finished painting.
 FIGURES = ("flat", "washes", "ink", "painting")
@@ -275,14 +275,14 @@ def main(out_dir: Path, figure: str = "painting", size: int = 720) -> Path:
         size: The picture's width in pixels; its height is two thirds of that.
 
     Returns:
-        The path of the finished image: `svg_drawing.png` for `painting`, else
+        The path of the finished image: `svg-drawing.png` for `painting`, else
         `svg_drawing-<figure>.png`.
 
     Raises:
         ValueError: When `figure` is not one of `FIGURES`.
     """
     if figure not in FIGURES:
-        raise ValueError(f"figure must be one of {FIGURES}, not {figure!r}")
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     w, h = size, size * 2 // 3
     (view_w, view_h), shapes = read_drawing(DRAWING)
@@ -298,14 +298,16 @@ def main(out_dir: Path, figure: str = "painting", size: int = 720) -> Path:
         layers = _washes(shapes, fit, sheet, h, w) if figure != "ink" else []
         layers += _inks(shapes, fit, sheet, h, w) if figure != "washes" else []
         out = composite(layers, paper, style)
-    path = out_dir / (f"{STEM}.png" if figure == "painting" else f"{STEM}-{figure}.png")
+    path = out_dir / ("svg-drawing.png" if figure == "painting" else f"svg-drawing-{figure}.png")
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Paint one stage of an SVG drawing and write a PNG."
+    )
     parser.add_argument("out_dir", type=Path, help="the directory to write the image into")
     parser.add_argument("--figure", choices=FIGURES, default="painting", help="which picture")
     parser.add_argument("--size", type=int, default=720, help="the picture's width in pixels")

@@ -63,15 +63,15 @@ documentation covers setting them up.
    takes them as arguments. In your own script they go to `fetch` and to `Cache.key`:
 
    ```python
-   route = Track.from_gpx(Path("route.gpx"))
+   track = Track.from_gpx(Path("route.gpx"))
    cache = Cache(Path("cache"))
    style = Style.default()
-   basemap = fetch(route, cache, features, elevation, style)
+   basemap = fetch(track, cache, features, elevation, style)
    plates = paint(basemap, style, cache.plates_dir(basemap.key))
    lettering = letter(plates, basemap, None, style)
-   card = compose(plates, lettering, basemap, style)
+   route_map = compose(plates, lettering, basemap, style)
    Path("out").mkdir(exist_ok=True)
-   card.save("out/self-hosted.png")
+   route_map.save("out/self-hosted.png")
    ```
 
    The imports are `Cache`, `Credit` (if you give one), `OpenTopoData`, `OverpassFeatures`,

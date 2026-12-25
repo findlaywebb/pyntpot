@@ -299,7 +299,7 @@ def main(out_dir: Path, figure: str = "nib") -> Path:
     Raises:
         ValueError: When `figure` is not one of `FIGURES`.
     """
-    if figure not in _PAINTERS:
+    if figure not in FIGURES:
         raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     out = _PAINTERS[figure]()

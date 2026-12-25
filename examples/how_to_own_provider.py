@@ -3,7 +3,7 @@
 `fetch` takes any features provider that satisfies `Features` and any elevation provider
 that satisfies `Elevation`. This script writes one of each, `SavedFeatures` and
 `SavedElevation`, which read three files saved on disk instead of asking a server, and
-paints the card `examples/route_map.py` paints from them. Nothing here touches the network.
+paints the map `examples/route_map.py` paints from them. Nothing here touches the network.
 
 Key names:
 
@@ -20,7 +20,7 @@ it does not; `SavedFeatures` cannot tell, and a file of other ground paints an e
 
 Public names it uses, all from `pyntpot.maps`: `BoundingBox`, `Cache`, `Credit`,
 `ElevationGrid`, `FeaturePayload`, `ProviderError`, `Style`, `Track`, `compose`, `fetch`,
-`letter` and `paint`. It writes `out_dir / "own_provider.png"`.
+`letter` and `paint`. It writes `out_dir / "own-provider.png"`.
 
 Run it with a track, the three saved files, a cache directory and an output directory::
 
@@ -210,18 +210,18 @@ def main(
             painted from them.
 
     Returns:
-        The path of the saved picture, `out_dir / "own_provider.png"`.
+        The path of the saved picture, `out_dir / "own-provider.png"`.
     """
-    route = Track.from_gpx(track)
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
     style = Style.default()
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "own_provider.png"
-    card.save(path)
+    path = out_dir / "own-provider.png"
+    route_map.save(path)
     log.info("wrote %s from %s and %s", path, features.id, elevation.id)
     return path
 

@@ -218,7 +218,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ![The Ambleside map with its main road cased in the paper's colour and its maroon route lifted off the page by a soft shadow.](images/how-to/line-effects.webp)
 
-*Painted by `examples/how_to_line_effects.py` (figure card, theme `examples/themes/ambleside-cased.yaml`).*
+*Painted by `examples/how_to_line_effects.py` (figure map, theme `examples/themes/ambleside-cased.yaml`).*
 
 ![One brown road crossing farmland and wood, cased in the paper's colour in the top row and in Payne's grey in the bottom row, the casing widening from nothing at the left to five pixels at the right.](images/how-to/casing-sweep.webp)
 

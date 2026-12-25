@@ -87,7 +87,7 @@ or `Hand` again.
    uv run python examples/how_to_own_shapes.py out/
    ```
 
-   It writes `out/own_shapes.png`.
+   It writes `out/own-shapes.png`.
 
 ## Result
 

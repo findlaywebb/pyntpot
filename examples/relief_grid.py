@@ -1,18 +1,18 @@
-"""How-to: the relief at four strengths, one close window of the Ambleside card in each.
+"""How-to: the relief at four strengths, one close window of the Ambleside map in each.
 
 `CoverStyle.relief_strength` multiplies the shaded relief's density, and the ceiling it is held
 to, so 1 is the style's own relief, 0 is none, and above 1 is a heavier hill. This script paints
-the Ambleside fixture four times with the default style, once at each of 0, 2, 4 and 8, and shows the same close window of each card, on the slope of
+the Ambleside fixture four times with the default style, once at each of 0, 2, 4 and 8, and shows the same close window of each map, on the slope of
 Loughrigg Fell, side by side. The relief is part of what `paint` draws, so each strength paints its own plates, each in its own directory of the cache, and
 nothing else changes from one cell to the next: the route, the washes and the paper are the same.
-Each cell is the card composed with no lettering and no attribution, so the hill is what is seen;
+Each cell is the map composed with no lettering and no attribution, so the hill is what is seen;
 the strengths are lettered over the cells, in the hand.
 
 Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch` and `paint`; from `pyntpot.ink`,
 `Sheet` and `save_image`; `LABELS`, `GridSpec`, `grid_paper` and `label_grid` from the sibling
 `labelled_grid.py`. It introduces none. It writes
-`out_dir / "relief_strength.png"`.
+`out_dir / "relief-strength.png"`.
 
 Run it with a track, a cache directory, an output directory and a contact::
 
@@ -20,7 +20,6 @@ Run it with a track, a cache directory, an output directory and a contact::
 """
 
 import argparse
-import dataclasses
 import logging
 from pathlib import Path
 
@@ -49,8 +48,8 @@ logger = logging.getLogger(__name__)
 STRENGTHS: tuple[float, ...] = (0.0, 2.0, 4.0, 8.0)
 #: The grid's width in pixels, the room left of the cells, above them, round them and between them.
 GRID_W, LEFT, TOP, PAD, GAP = 720, 12, 44, 12, 12
-#: How many times a cell's width the card is painted across, and where the close window's top left
-#: corner is, as shares of the card's width and height. The window is `1 / ZOOM` of the card across.
+#: How many times a cell's width the map is painted across, and where the close window's top left
+#: corner is, as shares of the map's width and height. The window is `1 / ZOOM` of the map across.
 ZOOM, WINDOW_AT = 2, (0.28, 0.26)
 #: The seed of the paper's noise and of the dither the file is written with.
 SEED = 7
@@ -58,20 +57,16 @@ SEED = 7
 
 def _style(strength: float, cell_w: int) -> Style:
     """The default style at card size, cropped to the loop, with the relief at `strength`."""
-    base = Style()
-    return base.model_copy(
-        update={
-            "card": dataclasses.replace(base.card, display_px=cell_w * ZOOM),
-            "cover": dataclasses.replace(base.cover, relief_strength=strength),
-        }
+    return Style().with_fields(
+        card={"display_px": cell_w * ZOOM}, cover={"relief_strength": strength}
     )
 
 
-def _window(card: Image.Image) -> Image.Image:
-    """The close window of a composed card that its cell shows: the same box in every cell."""
-    width, height = card.size
+def _window(route_map: Image.Image) -> Image.Image:
+    """The close window of a composed map that its cell shows: the same box in every cell."""
+    width, height = route_map.size
     left, top = round(WINDOW_AT[0] * width), round(WINDOW_AT[1] * height)
-    return card.crop((left, top, left + round(width / ZOOM), top + round(height / ZOOM)))
+    return route_map.crop((left, top, left + round(width / ZOOM), top + round(height / ZOOM)))
 
 
 def paint_cells(
@@ -82,10 +77,10 @@ def paint_cells(
     elevation: OpenTopoData,
     cell_w: int,
 ) -> list[Image.Image]:
-    """The close window of the card painted at each of `STRENGTHS`, in order, `cell_w * ZOOM` wide."""
-    route, cache = Track.from_gpx(track), Cache(cache_dir)
+    """The close window of the map painted at each of `STRENGTHS`, in order, `cell_w * ZOOM` wide."""
+    gps_track, cache = Track.from_gpx(track), Cache(cache_dir)
     styles = [_style(s, cell_w) for s in STRENGTHS]
-    basemap = fetch(route, cache, features, elevation, styles[0])
+    basemap = fetch(gps_track, cache, features, elevation, styles[0])
     key_dir = cache.plates_dir(basemap.key)
     unlettered = Lettering((), (), None)
     cells: list[Image.Image] = []
@@ -103,7 +98,7 @@ def main(
     features: OverpassFeatures,
     elevation: OpenTopoData,
 ) -> Path:
-    """Paint the card at each relief strength, crop one window of each and save the grid.
+    """Paint the map at each relief strength, crop one window of each and save the grid.
 
     Args:
         out_dir: Where the picture is written; created when missing.
@@ -113,7 +108,7 @@ def main(
         elevation: The elevation provider.
 
     Returns:
-        The path of the saved picture, `out_dir / "relief_strength.png"`.
+        The path of the saved picture, `out_dir / "relief-strength.png"`.
     """
     cell_w = (GRID_W - LEFT - PAD - GAP * (len(STRENGTHS) - 1)) // len(STRENGTHS)
     cells = paint_cells(
@@ -128,7 +123,7 @@ def main(
         resized = cell.resize((cell_w, cell_h), Image.Resampling.LANCZOS)
         grid[y : y + cell_h, x : x + cell_w] = np.asarray(resized, np.float32) / 255
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "relief_strength.png"
+    path = out_dir / "relief-strength.png"
     save_image(label_grid(grid, boxes, STRENGTHS, [""], LABELS), path, seed=SEED)
     logger.info("wrote %s", path)
     return path

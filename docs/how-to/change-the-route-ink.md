@@ -43,10 +43,10 @@ after `pyntpot map: error: `.
 2. Pass that `style` to every stage, where the script passed `Style.default()`:
 
    ```python
-   basemap = fetch(route, cache, features, elevation, style)
+   basemap = fetch(gps_track, cache, features, elevation, style)
    plates = paint(basemap, style, cache.plates_dir(basemap.key))
    lettering = letter(plates, basemap, None, style)
-   card = compose(plates, lettering, basemap, style)
+   route_map = compose(plates, lettering, basemap, style)
    ```
 
    `Style` is frozen, so `with_route_ink` does not change the style you call it on. The
@@ -59,7 +59,7 @@ after `pyntpot map: error: `.
 
    ```text
    INFO:pyntpot.maps.pipeline:plates in cache/plates/f0a137ce97afcb43 are current, nothing repainted
-   INFO:__main__:wrote out/route_ink.png
+   INFO:__main__:wrote out/route-ink.png
    ```
 
    No base plate is painted from the route ink. `paint` reads the width only to decide how

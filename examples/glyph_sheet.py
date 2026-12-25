@@ -22,7 +22,7 @@ Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `Brus
 `paper_plate` and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`,
 `Setting`, `NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`.
 
-Run it with `uv run python examples/glyph_sheet.py out/`; it writes `out/glyph_sheet.png`.
+Run it with `uv run python examples/glyph_sheet.py out/`; it writes `out/glyph-sheet.png`.
 Every seed is fixed, so one run writes the same file.
 """
 
@@ -90,7 +90,6 @@ SEED = 11
 LINE_KEY = 0x110000
 #: How many times its size each render is painted before it is brought down.
 NIB_SCALE = 2
-STEM = "glyph_sheet"
 
 #: A box on the sheet: left, top, right and bottom, in pixels, the right and bottom excluded.
 Box = tuple[int, int, int, int]
@@ -200,19 +199,19 @@ def paint(nibs: Mapping[str, NibStyle] | None = None) -> np.ndarray:
 
 
 def main(out_dir: Path) -> Path:
-    """Write every glyph on the paper and return the path of `glyph_sheet.png` in `out_dir`.
+    """Write every glyph on the paper and return the path of `glyph-sheet.png` in `out_dir`.
 
     Args:
         out_dir: The directory the image is written into.
 
     Returns:
-        The path of the image, `glyph_sheet.png`.
+        The path of the image, `glyph-sheet.png`.
 
     Raises:
         RuntimeError: When the hand wrote no marks for a cell or a line.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "glyph-sheet.png"
     save_image(paint(), path, seed=SEED)
     logger.info("wrote %s", path)
     return path

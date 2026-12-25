@@ -99,7 +99,7 @@ class TestPictures:
 
     def test_an_unknown_figure_is_refused(self, tmp_path: Path) -> None:
         """A figure outside the four raises `ValueError`."""
-        with pytest.raises(ValueError, match="figure must be one of"):
+        with pytest.raises(ValueError, match="no such figure"):
             run_example("site_theme", tmp_path, figure="banner")
 
 

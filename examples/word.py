@@ -55,8 +55,8 @@ GRAN_PX = 5.0
 SEED = 7
 #: The hand's seed, chosen from the first thirty for a level baseline.
 HAND_SEED = 11
+#: The name the hand writes.
 NAME = "pyntpot"
-STEM = "word"
 #: The size the name is set at, in pixels.
 NAME_PX = 104.0
 #: How wide the name is set, in multiples of its size, as the hand writes it.
@@ -69,12 +69,12 @@ def _disc(centre_x: float, centre_y: float, radius: float) -> np.ndarray:
     return ((xx - centre_x) ** 2 + (yy - centre_y) ** 2 <= radius**2).astype(np.float32)
 
 
-def _line() -> tuple[tuple[float, float], ...]:
+def _line() -> np.ndarray:
     """Return a gentle rise across the disc, in pixels: the line the name is set along."""
     span = NAME_WIDTH * NAME_PX
     x = np.linspace(0.5 * (W - span), 0.5 * (W + span), 40)
     y = 0.6 * H - 0.045 * H * (x - x[0]) / span
-    return tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
+    return np.column_stack([x, y])
 
 
 def main(out_dir: Path) -> Path:
@@ -105,14 +105,14 @@ def main(out_dir: Path) -> Path:
 
     out = letter_over(washed, marks, gran_px=GRAN_PX)
 
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "word.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Paint the wordmark and write a PNG.")
     parser.add_argument("out_dir", type=Path, help="the directory to write the images into")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)

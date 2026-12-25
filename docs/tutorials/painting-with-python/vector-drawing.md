@@ -23,20 +23,20 @@ uv run python examples/svg_drawing.py out/ --figure washes
 It reads [`examples/drawings/fell.svg`](https://github.com/findlaywebb/pyntpot/blob/main/examples/drawings/fell.svg), a drawing
 made for this repository and released under its MIT licence. `--figure` picks the picture:
 `flat`, `washes`, `ink` or `painting` (the default). Each run writes one image into
-`out/`. It is `svg_drawing-<figure>.png`, or `svg_drawing.png` for the painting.
+`out/`. It is `svg_drawing-<figure>.png`, or `svg-drawing.png` for the painting.
 
 ## Start with a short program
 
 This program paints the page's idea and nothing else. It holds a drawing of two paths, washes the filled one and inks the stroked one. Copy it into a file of
 your own, or run `uv run python examples/opening_vector_drawing.py out/`. It writes
-`out/opening_vector_drawing.png`.
+`out/opening-vector-drawing.png`.
 
 <!-- from examples/opening_vector_drawing.py -->
 ```python
 """The Vector drawing page's opening program: a two-path SVG, its fill washed and its stroke inked.
 
 Run it with `uv run python examples/opening_vector_drawing.py out/`; it writes
-`out/opening_vector_drawing.png`.
+`out/opening-vector-drawing.png`.
 """
 
 import sys
@@ -91,7 +91,7 @@ def main(out_dir: Path) -> Path:
             ink = (ink_density(acc, pen, sheet), rgb(path.attrib["stroke"]))
             out = composite([ink], out, PaperStyle())
 
-    target = out_dir / "opening_vector_drawing.png"
+    target = out_dir / "opening-vector-drawing.png"
     save_image(out, target, seed=SEED)
     return target
 

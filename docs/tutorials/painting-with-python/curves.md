@@ -18,13 +18,13 @@ Run any of them with `uv run python examples/curves.py out/ --figure rose`. Choo
 
 This program paints the page's idea and nothing else. It steps one rule, a five-petalled rose, and draws the points with the pen. Copy it into a file of
 your own, or run `uv run python examples/opening_curves.py out/`. It writes
-`out/opening_curves.png`.
+`out/opening-curves.png`.
 
 <!-- from examples/opening_curves.py -->
 ```python
 """The Curves page's opening program: one rule, stepped and drawn with the pen.
 
-Run it with `uv run python examples/opening_curves.py out/`; it writes `out/opening_curves.png`.
+Run it with `uv run python examples/opening_curves.py out/`; it writes `out/opening-curves.png`.
 """
 
 import sys
@@ -50,7 +50,7 @@ SIDE, SEED = 360, 5
 
 
 def main(out_dir: Path) -> Path:
-    """Draw a five-petalled rose with the pen and return the path of `opening_curves.png`."""
+    """Draw a five-petalled rose with the pen and return the path of `opening-curves.png`."""
     sheet = Sheet(w=SIDE, h=SIDE, gran_px=8.0, seed=SEED)
     paper = paper_plate(sheet, Canvas.pixels(w=SIDE, h=SIDE), PaperStyle())
 
@@ -64,7 +64,7 @@ def main(out_dir: Path) -> Path:
     stamp(acc, curve, pen, np.random.default_rng(SEED))
     out = composite([(ink_density(acc, pen, sheet), rgb(ink_hex))], paper, PaperStyle())
 
-    path = out_dir / "opening_curves.png"
+    path = out_dir / "opening-curves.png"
     save_image(out, path, seed=SEED)
     return path
 
@@ -131,7 +131,7 @@ every side.
 ```python
 def _points(figure: str, size: int) -> np.ndarray:
     """Return the figure's points in pixels, centred, scaled to `REACH` of the image."""
-    formula, t_end, _pigment, _width = FIGURES[figure]
+    formula, t_end, _pigment, _width = CURVES[figure]
     x, y = formula(np.linspace(0.0, t_end, STEPS))
     scale = REACH * size / max(np.abs(x).max(), np.abs(y).max())
     return np.column_stack([size / 2 + scale * x, size / 2 + scale * y])

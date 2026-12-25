@@ -10,14 +10,14 @@ one species, then a tree, then nine trees of one species.
 
 This program paints the page's idea and nothing else. It applies Barnsley's four maps to a cloud of points sixty times and washes where they land. Copy it into a file of
 your own, or run `uv run python examples/opening_fractals.py out/`. It writes
-`out/opening_fractals.png`.
+`out/opening-fractals.png`.
 
 <!-- from examples/opening_fractals.py -->
 ```python
 """The Fractals page's opening program: four maps, applied again and again, washed as a fern.
 
 Run it with `uv run python examples/opening_fractals.py out/`; it writes
-`out/opening_fractals.png`.
+`out/opening-fractals.png`.
 """
 
 import sys
@@ -53,7 +53,7 @@ PROBABILITIES = (0.01, 0.85, 0.07, 0.07)
 
 
 def main(out_dir: Path) -> Path:
-    """Wash a Barnsley fern and return the path of `opening_fractals.png`."""
+    """Wash a Barnsley fern and return the path of `opening-fractals.png`."""
     sheet = Sheet(w=W, h=H, gran_px=8.0, seed=SEED)
     paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), PaperStyle())
 
@@ -70,7 +70,7 @@ def main(out_dir: Path) -> Path:
     density = wash(np.minimum(counts, 1.0).astype(np.float32), sheet, body=0.7, pool=0.2)
     out = composite([(density, rgb(PAINTERS_PIGMENTS["sap_green"]))], paper, PaperStyle())
 
-    path = out_dir / "opening_fractals.png"
+    path = out_dir / "opening-fractals.png"
     save_image(out, path, seed=SEED)
     return path
 
@@ -79,7 +79,7 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
-The rest of this page works through `examples/fern.py`, `examples/fern_family.py` and `examples/trees.py`, which paint the fern in two greens with a stem, then a family of ferns, then trees.
+The rest of this page works through `examples/fern.py` and `examples/trees.py`, which paint the fern in two greens with a stem, then a family of ferns, then trees.
 
 ## The fern
 
@@ -184,7 +184,7 @@ def _count(pixels: np.ndarray, w: int, h: int) -> np.ndarray:
     return grid.astype(np.float32)
 
 
-def _cover(grid: np.ndarray, k: float) -> np.ndarray:
+def _saturated(grid: np.ndarray, k: float) -> np.ndarray:
     """A coverage mask in 0 to 1: a pixel saturates once it is well covered."""
     return (1.0 - np.exp(-k * grid)).astype(np.float32)
 ```
@@ -318,9 +318,10 @@ few dabs of a darker green on top.
 A tree is one rule applied to itself. A limb grows along a heading, bending a little. At
 its tip it splits into two limbs, and now and then three. Each child is shorter than its
 parent by `ratio` and turned away from it by `spread` degrees. Old limbs sag. The numbers
-of the rule are the fields of `Shape`:
+of the rule are the fields of `Shape`. The rule is in `examples/tree_limbs.py`, which
+`trees.py` imports:
 
-<!-- from examples/trees.py -->
+<!-- from examples/tree_limbs.py -->
 
 ```python
 @dataclass(frozen=True)
@@ -341,7 +342,7 @@ class Shape:
 holds a path of points, the number of splits from the trunk, the width the limb starts
 at and the width it ends at, and the stroke it belongs to:
 
-<!-- from examples/trees.py -->
+<!-- from examples/tree_limbs.py -->
 
 ```python
 @dataclass(frozen=True)
@@ -358,7 +359,7 @@ class Limb:
 The child nearest to straight carries on its parent's stroke. It starts exactly as wide
 as its parent ends, so the widths taper by depth with no step at a joint:
 
-<!-- from examples/trees.py -->
+<!-- from examples/tree_limbs.py -->
 
 ```python
 def grow(
@@ -473,7 +474,7 @@ A family is the same rule with nine seeds. `perturbed` moves `spread`, `ratio` a
 `droop` by a few per cent and leans the tree by a few degrees. The seed also draws every
 limb's own wander:
 
-<!-- from examples/trees.py -->
+<!-- from examples/tree_limbs.py -->
 
 ```python
 def perturbed(shape: Shape, rng: np.random.Generator) -> Shape:

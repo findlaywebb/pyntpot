@@ -1,7 +1,7 @@
 """The Fractals page's opening program: four maps, applied again and again, washed as a fern.
 
 Run it with `uv run python examples/opening_fractals.py out/`; it writes
-`out/opening_fractals.png`.
+`out/opening-fractals.png`.
 """
 
 import sys
@@ -37,7 +37,7 @@ PROBABILITIES = (0.01, 0.85, 0.07, 0.07)
 
 
 def main(out_dir: Path) -> Path:
-    """Wash a Barnsley fern and return the path of `opening_fractals.png`."""
+    """Wash a Barnsley fern and return the path of `opening-fractals.png`."""
     sheet = Sheet(w=W, h=H, gran_px=8.0, seed=SEED)
     paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), PaperStyle())
 
@@ -54,7 +54,7 @@ def main(out_dir: Path) -> Path:
     density = wash(np.minimum(counts, 1.0).astype(np.float32), sheet, body=0.7, pool=0.2)
     out = composite([(density, rgb(PAINTERS_PIGMENTS["sap_green"]))], paper, PaperStyle())
 
-    path = out_dir / "opening_fractals.png"
+    path = out_dir / "opening-fractals.png"
     save_image(out, path, seed=SEED)
     return path
 

@@ -65,19 +65,19 @@ def main(
     Returns:
         The path of the saved map, `out_dir / "stretch.png"`.
     """
-    route = Track.from_gpx(track)
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
     style = style or Style.default()
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     annotations = Annotations(spans=STRETCHES)
     lettering = letter(plates, basemap, annotations, style)
     for span in lettering.spans:
         log.info("marked %s, points %d to %d", span.name, span.i0, span.i1)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "stretch.png"
-    card.save(path)
+    route_map.save(path)
     log.info("wrote %s", path)
     return path
 

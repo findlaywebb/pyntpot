@@ -107,11 +107,11 @@ GUIDE_SHARE = 0.3
 DEFAULT_ANGLE = -38.0
 
 
-def _line(w: float, h: float) -> tuple[tuple[float, float], ...]:
+def _line(w: float, h: float) -> np.ndarray:
     """A gentle sine across the middle of the figure, in display pixels at the design width."""
     x = np.linspace(0.1 * w, 0.9 * w, 60)
     y = 0.52 * h + 0.045 * h * np.sin(2 * np.pi * (x - 0.1 * w) / (0.8 * w))
-    return tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
+    return np.column_stack([x, y])
 
 
 def _ground(sheet: Sheet, w: int, h: int) -> np.ndarray:
@@ -176,7 +176,7 @@ def _stroke(
     paper: np.ndarray,
     sheet: Sheet,
     canvas: Canvas,
-    lines: list[tuple[tuple[float, float], ...]],
+    lines: list[np.ndarray],
     style: BrushStyle,
     width_px: float,
 ) -> np.ndarray:
@@ -186,15 +186,15 @@ def _stroke(
     acc = np.zeros((canvas.h, canvas.w), np.float32)
     rng = np.random.default_rng(SEED)
     for line in lines:
-        stamp(acc, np.asarray(line, np.float64) * unit, brush, rng)
+        stamp(acc, line * unit, brush, rng)
     return composite([(ink_density(acc, brush, sheet), rgb(ink_hex))], paper, PaperStyle())
 
 
-def _pen_line(w: float, h: float) -> tuple[tuple[float, float], ...]:
+def _pen_line(w: float, h: float) -> np.ndarray:
     """A long wavy line for the pen stroke, in display pixels at the design width."""
     x = np.linspace(0.08 * w, 0.92 * w, 400)
     y = 0.5 * h + 0.2 * h * np.sin(2 * np.pi * 2 * (x - 0.08 * w) / (0.84 * w))
-    return tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
+    return np.column_stack([x, y])
 
 
 def _letter(img: np.ndarray, settings: list[Setting], nib: NibStyle, seed: int) -> np.ndarray:

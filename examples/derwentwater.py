@@ -65,10 +65,10 @@ logger = logging.getLogger(__name__)
 
 #: The seed of the paper, the ridges, the ripples and the nib.
 SEED = 21
-STEM = "derwentwater"
+#: The name the hand writes.
 NAME = "Derwentwater"
 #: Each hill, far to near: the pigment, where its ridge runs (as a share of the height),
-#: how far the ridge swings, the density at its crest and how granulating it is.
+#: how far the ridge swings, the density of its wash's body and how granulating it is.
 HILLS: tuple[tuple[str, float, float, float, float], ...] = (
     ("wetland", 0.30, 0.075, 0.80, 0.0),
     ("rock", 0.38, 0.065, 0.80, 0.3),
@@ -178,9 +178,9 @@ def _hills(scene: _Scene, rng: np.random.Generator) -> tuple[list[Layer], np.nda
     ridges[-1] += _ridge(rng, w, 0.0, 0.025) * h
     looks = [(k, c, g) for k, _, _, c, g in HILLS] + [(k, 0.95, 1.0) for k, *_ in BANKS]
     layers: list[Layer] = []
-    for ridge, (key, crest, gran) in zip(ridges, looks, strict=True):
+    for ridge, (key, body, gran) in zip(ridges, looks, strict=True):
         cover = ((yy >= ridge[None, :]) & (yy < shore + 2) & scene.inside).astype(np.float32)
-        dens = wash(cover, scene.sheet, body=crest, pool=0.25)
+        dens = wash(cover, scene.sheet, body=body, pool=0.25)
         mist = 0.62 + 0.38 * np.exp(-np.clip(yy - ridge[None, :], 0, None) / (0.14 * h))
         grain = np.clip((scene.sheet.gran - 0.5) * 2.4, -0.7, 1.0)
         dens = np.clip(dens * mist * (1.0 + gran * 0.5 * grain), 0, 1).astype(np.float32)
@@ -272,14 +272,14 @@ def main(out_dir: Path, size: int = 720) -> Path:
 
     out = letter_over(painted, _name(w, h), gran_px=gran_px)
 
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "derwentwater.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Paint a view of Derwentwater and write a PNG.")
     parser.add_argument("out_dir", type=Path, help="the directory to write the images into")
     parser.add_argument("--size", type=int, default=720, help="the picture's width in pixels")
     args = parser.parse_args()

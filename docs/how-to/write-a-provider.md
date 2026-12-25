@@ -174,13 +174,13 @@ directory of a map you have already painted
 
    <!-- from examples/how_to_own_provider.py -->
    ```python
-       route = Track.from_gpx(track)
+       gps_track = Track.from_gpx(track)
        cache = Cache(cache_dir)
        style = Style.default()
-       basemap = fetch(route, cache, features, elevation, style)
+       basemap = fetch(gps_track, cache, features, elevation, style)
        plates = paint(basemap, style, cache.plates_dir(basemap.key))
        lettering = letter(plates, basemap, None, style)
-       card = compose(plates, lettering, basemap, style)
+       route_map = compose(plates, lettering, basemap, style)
    ```
 
 7. Run it with your track, the three files, a cache directory and an output directory:
@@ -191,7 +191,7 @@ directory of a map you have already painted
 
 ## Result
 
-`out/own_provider.png` is the map, painted from your files, with your credits at the
+`out/own-provider.png` is the map, painted from your files, with your credits at the
 bottom right. The cache directory holds the three payloads under a key made from your two
 ids, so a second run calls neither provider. Change a file and its id changes, the key
 with it, and the next run fetches and paints afresh.

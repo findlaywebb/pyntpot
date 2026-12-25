@@ -105,7 +105,7 @@ IMAGES_009A: tuple[DocsImage, ...] = (
     _sweep("shadow-sweep", "shadow"),
     _sweep("reserve-sweep", "reserve"),
     _sweep("pen-casing-sweep", "pen-casing", "painting-with-python", 600),
-    _how_to("line-effects", "card"),
+    _how_to("line-effects", "map"),
     _how_to("line-effects-presets", "presets"),
     _reasons("line-effects-glaze-or-rgb", "glaze-or-rgb"),
     _reasons("line-effects-draw-order", "draw-order"),

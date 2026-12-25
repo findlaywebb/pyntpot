@@ -147,7 +147,7 @@ def test_the_script_paints_the_map_from_its_own_providers(
         elevation=script["SavedElevation"](ELEVATION),
         cache_dir=tmp_path / "cache",
     )
-    assert written == tmp_path / "out" / "own_provider.png"
+    assert written == tmp_path / "out" / "own-provider.png"
     with Image.open(written) as card:
         assert card.mode == "RGB"
 

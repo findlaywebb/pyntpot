@@ -62,16 +62,16 @@ def main(
     Returns:
         The path of the saved map, `out_dir / "map.png"`.
     """
-    route = Track.from_gpx(track)
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
     style = Style.default()
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "map.png"
-    card.save(path)
+    route_map.save(path)
     logger.info("wrote %s", path)
     return path
 

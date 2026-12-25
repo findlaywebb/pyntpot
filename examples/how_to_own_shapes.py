@@ -15,7 +15,7 @@ Public names it uses, all met in the tutorial: from `pyntpot.ink`, `Sheet`, `Can
 `Hand`, `HandStyle`, `Mark`, `Setting` and `letter_over`. What is new is where the shapes come from: the mask is rasterised from a
 polygon and the line and the lettering path are your own points.
 
-It writes one file into the directory it is given, the finished image `own_shapes.png`.
+It writes one file into the directory it is given, the finished image `own-shapes.png`.
 Every seed is fixed.
 
 Run it with:
@@ -55,15 +55,18 @@ from pyntpot.letters import (
 
 logger = logging.getLogger(__name__)
 
+#: The image's width and height, in pixels.
 W, H = 480, 320
+#: The size of the paper's granulation noise, in pixels.
 GRAN_PX = 3.0
+#: The seed of the paper's noise, the line and the dither the file is written with.
 SEED = 5
 #: The hand's seed, chosen so that the name has even spacing.
 HAND_SEED = 2
+#: The name the hand writes.
 NAME = "Skiddaw"
 #: The size the name is set at, in pixels.
 NAME_PX = 38.0
-STEM = "own_shapes"
 
 #: Where the fell's filled foot is, and how many pixels above it the wash fades out over.
 FOOT, FADE = 262, 60
@@ -102,12 +105,12 @@ def _outline_mask(skyline: np.ndarray) -> np.ndarray:
     return np.asarray(image, np.float32) / 255 * ramp
 
 
-def _lettering_path() -> tuple[tuple[float, float], ...]:
+def _lettering_path() -> np.ndarray:
     """Return a gentle rise below the fell, in display pixels, as long as the name is wide and centred."""
     width, _ = Hand(FaceStyle(), HandStyle()).measure(NAME, NAME_PX)
     x = np.linspace(0.5 * (W - width), 0.5 * (W + width), 50)
     y = 298 - 8 * np.sin(np.pi * (x - x[0]) / width)
-    return tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
+    return np.column_stack([x, y])
 
 
 def main(out_dir: Path) -> Path:
@@ -117,7 +120,7 @@ def main(out_dir: Path) -> Path:
         out_dir: The directory the finished image is written into.
 
     Returns:
-        The path of the finished image, `own_shapes.png`.
+        The path of the finished image, `own-shapes.png`.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
@@ -142,14 +145,16 @@ def main(out_dir: Path) -> Path:
     )
     out = letter_over(painted, marks, gran_px=GRAN_PX)
 
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "own-shapes.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Paint a picture from your own shapes and write a PNG."
+    )
     parser.add_argument("out_dir", type=Path, help="the directory to write the images into")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)

@@ -114,7 +114,7 @@ def main(out_dir: Path, drawing: Path = DRAWING) -> Path:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Paint an SVG drawing and write a PNG.")
     parser.add_argument("out_dir", type=Path, help="the directory to write the image into")
     parser.add_argument("--drawing", type=Path, default=DRAWING, help="the SVG file to paint")
     args = parser.parse_args()

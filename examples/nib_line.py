@@ -10,7 +10,7 @@ Public names it uses: `brush_from_id`, `stamp`, `ink_density`, `Sheet`,
 `Canvas`, `PaperStyle`, `paper_plate`, `rgb`, `composite` and `save_image`, all from
 `pyntpot.ink`; it introduces none beyond the brush stroke's.
 
-Run it with `uv run python examples/nib_line.py out/`; it writes `out/nib_line.png`.
+Run it with `uv run python examples/nib_line.py out/`; it writes `out/nib-line.png`.
 """
 
 import argparse
@@ -45,7 +45,7 @@ TURNS = 3
 
 
 def main(out_dir: Path) -> Path:
-    """Draw a spiral with a pen nib, write `nib_line.png` into `out_dir` and return its path."""
+    """Draw a spiral with a pen nib, write `nib-line.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
     canvas = Canvas.pixels(w=W, h=H)
     paper = paper_plate(sheet, canvas, PaperStyle())
@@ -60,7 +60,7 @@ def main(out_dir: Path) -> Path:
     density = ink_density(acc, brush, sheet)
 
     out = composite([(density, rgb(ink_hex))], paper, PaperStyle())
-    path = out_dir / "nib_line.png"
+    path = out_dir / "nib-line.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path

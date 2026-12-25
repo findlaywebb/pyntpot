@@ -39,7 +39,7 @@ def test_the_program_writes_its_picture(stem: str, tmp_path) -> None:
     """The program writes one PNG of its size, and the picture is not one flat colour."""
     path = run_example(f"opening_{stem}", tmp_path)
     assert list(tmp_path.iterdir()) == [path]
-    assert path.name == f"opening_{stem}.png"
+    assert path.name == f"opening-{stem.replace('_', '-')}.png"
     with Image.open(path) as image:
         assert image.mode == "RGB"
         assert image.size == OPENINGS[stem][1]

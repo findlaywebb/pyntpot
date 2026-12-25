@@ -109,18 +109,20 @@ def spirograph(t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 #: Each figure: its formulas, the range of `t`, and the wash pigment and the nib's width at 640 px
 #: that the penned figure uses; the brushed figures choose their painter's pigments themselves.
-FIGURES: dict[
+CURVES: dict[
     str, tuple[Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]], float, str, float]
 ] = {
     "rose": (rose, np.pi, "heath", 2.6),
     "lissajous": (lissajous, 2 * np.pi, "water", 2.4),
     "spirograph": (spirograph, 8 * np.pi, "wood", 2.0),
 }
+#: The figures `figure=` selects.
+FIGURES = tuple(CURVES)
 
 
 def _points(figure: str, size: int) -> np.ndarray:
     """Return the figure's points in pixels, centred, scaled to `REACH` of the image."""
-    formula, t_end, _pigment, _width = FIGURES[figure]
+    formula, t_end, _pigment, _width = CURVES[figure]
     x, y = formula(np.linspace(0.0, t_end, STEPS))
     scale = REACH * size / max(np.abs(x).max(), np.abs(y).max())
     return np.column_stack([size / 2 + scale * x, size / 2 + scale * y])
@@ -235,9 +237,9 @@ def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
         ValueError: When `figure` is not one of the three curves.
     """
     if figure not in FIGURES:
-        raise ValueError(f"figure must be one of {sorted(FIGURES)}, not {figure!r}")
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    _formula, _t_end, pigment, nib_px = FIGURES[figure]
+    _formula, _t_end, pigment, nib_px = CURVES[figure]
 
     sheet = Sheet(w=size, h=size, gran_px=GRAN_PX, seed=SEED)
     canvas = Canvas.pixels(w=size, h=size)
@@ -264,11 +266,11 @@ def main(out_dir: Path, figure: str = "rose", size: int = SIZE) -> Path:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("out_dir", type=Path, help="the directory the PNG is written into")
-    parser.add_argument(
-        "--figure", choices=sorted(FIGURES), default="rose", help="which curve to draw"
+    parser = argparse.ArgumentParser(
+        description="Paint one curve over a light wash and write a PNG."
     )
+    parser.add_argument("out_dir", type=Path, help="the directory the PNG is written into")
+    parser.add_argument("--figure", choices=FIGURES, default="rose", help="which curve to draw")
     parser.add_argument(
         "--size", type=int, default=SIZE, help="the image's width and height in pixels"
     )

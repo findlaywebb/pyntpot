@@ -15,6 +15,9 @@ INFO:__main__:wrote out/wash.png
 returns a density: how much pigment lies at each pixel, from 0 to 1. `composite` lays
 that density over the paper in a pigment's colour. `PIGMENTS` holds each pigment's
 `#rrggbb` hex, and `rgb` turns that into the triple `composite` reads.
+These pigments are named for what a map washes with them: `water` is a pale blue, made to be
+laid at any strength. The colours a painter buys by the tube are stronger, and come in
+[Mix two pigments](mix-two-pigments.md).
 
 <!-- from examples/wash.py -->
 ```python

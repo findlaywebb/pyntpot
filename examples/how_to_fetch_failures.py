@@ -41,11 +41,11 @@ log = logging.getLogger(__name__)
 
 
 def fetch_or_explain(
-    route: Track, cache: Cache, features: Features, elevation: Elevation, style: Style
+    track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style
 ) -> Basemap | None:
     """Fetch a track's basemap, or log why the fetch failed and return `None`."""
     try:
-        return fetch(route, cache, features, elevation, style)
+        return fetch(track, cache, features, elevation, style)
     except FetchError as error:
         if isinstance(error.__cause__, ProviderBudgetExceededError):
             log.warning("out of budget, nothing was sent: %s", error.__cause__)
@@ -78,18 +78,18 @@ def main(
     Returns:
         The path of the saved map, `out_dir / "map.png"`, or `None` when the fetch failed.
     """
-    route = Track.from_gpx(track)
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
     style = style or Style.default()
-    basemap = fetch_or_explain(route, cache, features, elevation, style)
+    basemap = fetch_or_explain(gps_track, cache, features, elevation, style)
     if basemap is None:
         return None
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "map.png"
-    card.save(path)
+    route_map.save(path)
     log.info("wrote %s", path)
     return path
 

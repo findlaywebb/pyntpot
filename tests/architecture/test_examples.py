@@ -26,8 +26,9 @@ EXAMPLES: tuple[str, ...] = (
     "wash",
 )
 
-#: The sibling helper modules in examples/ that a script may import by name.
-_EXAMPLE_SIBLINGS = frozenset({"labelled_grid", "line_effect_scenes"})
+#: The sibling modules in examples/ that a script may import by name: the helpers, the
+#: geometry `trees.py` paints, and the place card, which the social preview paints and crops.
+_EXAMPLE_SIBLINGS = frozenset({"labelled_grid", "line_effect_scenes", "place_card", "tree_limbs"})
 #: The five grid scripts, whose label round trip lives only in `labelled_grid.py`.
 _GRID_SCRIPTS = (
     "tutorial_grids",

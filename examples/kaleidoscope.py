@@ -82,7 +82,7 @@ def _petal(r0: float, r1: float, angle: float, half_width: float) -> list[Polar]
     return out + back
 
 
-def _disc(r: float, angle: float, radius: float) -> list[Polar]:
+def _circle(r: float, angle: float, radius: float) -> list[Polar]:
     """Return a circle of `radius` (in the figure's units) centred at `r` and `angle` degrees."""
     cx, cy = r * math.cos(math.radians(angle)), r * math.sin(math.radians(angle))
     ring = [
@@ -97,7 +97,7 @@ SHAPES: dict[str, list[list[Polar]]] = {
     "water": [_petal(0.12, 0.58, 14.0, 11.0)],
     "wetland": [_petal(0.20, 0.56, 30.0, 4.5)],
     "wood": [[(0.60, 30.0), (0.78, 21.0), (0.94, 30.0), (0.78, 39.0)]],
-    "heath": [_disc(0.76, 0.0, 0.07), [(0.11, 30.0), (0.11, 90.0), (0.11, 150.0)]],
+    "heath": [_circle(0.76, 0.0, 0.07), [(0.11, 30.0), (0.11, 90.0), (0.11, 150.0)]],
 }
 
 #: The lines inked: the shapes' outlines and the spokes between the petals.
@@ -169,7 +169,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Paint a kaleidoscope and write a PNG.")
     parser.add_argument("out_dir", type=Path, help="the directory the PNG is written into")
     parser.add_argument(
         "--size", type=int, default=SIZE, help="the image's width and height in pixels"

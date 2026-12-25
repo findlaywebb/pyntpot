@@ -1,20 +1,20 @@
-"""A focus place's route map: the card the README, the gallery and the social preview show.
+"""A focus place's route map: the one the README, the gallery and the social preview show.
 
-The card is the one `examples/route_map.py` paints, with two options. `theme` is a theme
+The map is the one `examples/route_map.py` paints, with two options. `theme` is a theme
 name or a .yaml file, read from the working directory with `Style.from_theme` as
-`pyntpot map --style` reads it; without it the card takes `Style()`. `size` is the card's
+`pyntpot map --style` reads it; without it the map takes `Style()`. `size` is the map's
 display width in pixels, 900 unless you say otherwise: the script copies the style with
-that `card.display_px` and paints the card at it, so the pixel grid, and with it the
+that `card.display_px` and paints the map at it, so the pixel grid, and with it the
 hand's lettering, is set for that width. The track, the cache and the providers are the
 ones `route_map.py` takes, and the four stages are the same.
 
 `margin_m` and `landcover_margin_m` are the fetch margins the place's cache was recorded
 with, in metres (the library's defaults when absent), for a place recorded wider. `place` names
-the place's fixture: the card letters the curated landmarks and journal notes that
+the place's fixture: the map letters the curated landmarks and journal notes that
 `examples/places.toml` holds for it, read with `tomllib`, and letters none for a place it does
 not list.
 
-The README's hero is the Ambleside card at 1200 pixels, in `examples/themes/ambleside-hero.yaml`,
+The README's hero is the Ambleside map at 1200 pixels, in `examples/themes/ambleside-hero.yaml`,
 a calmer version of `ambleside.yaml` with fewer cover patches, thinner becks and roads and a heavier route.
 The five place cards of the gallery, Ambleside, Skye, Yr Wyddfa, Oxford and Y Fenni, are
 painted at 720, each in its own theme from `examples/themes/`. Y Fenni takes
@@ -24,7 +24,7 @@ Run it with a track, a cache directory, an output directory and a contact::
 
     uv run python examples/place_card.py route.gpx cache/ out/ you@example.org
 
-The card is saved as `<place>.png`, or `map.png` when no place is named, so the places can
+The map is saved as `<place>.png`, or `map.png` when no place is named, so the places can
 share one output directory. It does not annotate the route or fetch anything the
 cache already holds.
 """
@@ -32,7 +32,6 @@ cache already holds.
 import argparse
 import logging
 import tomllib
-from dataclasses import replace
 from pathlib import Path
 
 from pyntpot.maps import (
@@ -81,10 +80,10 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     landcover_margin_m: float | None = None,
     place: str | None = None,
 ) -> Path:
-    """Paint a place's route map at a display width, in a theme if one is named, and save the card.
+    """Paint a place's route map at a display width, in a theme if one is named, and save it.
 
     Args:
-        out_dir: Where the card is written; created when missing.
+        out_dir: Where the map is written; created when missing.
         track: The GPX file of the route.
         cache_dir: The fetch cache: provider payloads, and the plates painted from them.
         features: The map feature and land cover provider.
@@ -96,29 +95,29 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
             metres; the library's default when absent.
         landcover_margin_m: The same for land cover; the larger of its default and
             `margin_m` when absent. Both must match what the cache was recorded with, as they are part of its key.
-        place: The name of the place's fixture; the card letters the landmarks and journal notes
+        place: The name of the place's fixture; the map letters the landmarks and journal notes
             `examples/places.toml` holds for it, and none when absent or not listed there.
 
     Returns:
-        The path of the saved card: `out_dir / "<place>.png"`, or `out_dir / "map.png"`
+        The path of the saved map: `out_dir / "<place>.png"`, or `out_dir / "map.png"`
         when no place is named.
     """
     base = Style.from_theme(theme) if theme is not None and theme != "" else Style()
-    style = base.model_copy(update={"card": replace(base.card, display_px=size)})
-    route = Track.from_gpx(track)
+    style = base.with_fields(card={"display_px": size})
+    gps_track = Track.from_gpx(track)
     defaults = FetchMargins()
     features_m = defaults.features_m if margin_m is None else margin_m
     landcover_m = (
         max(defaults.landcover_m, features_m) if landcover_margin_m is None else landcover_margin_m
     )
     cache = Cache(cache_dir, FetchMargins(features_m, landcover_m))
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, curated(place), style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{place or 'map'}.png"
-    card.save(path)
+    route_map.save(path)
     logger.info("wrote %s", path)
     return path
 
@@ -127,7 +126,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint a place's route map.")
     parser.add_argument("track", type=Path, help="the GPX file of the route")
     parser.add_argument("cache_dir", type=Path, help="the fetch cache directory")
-    parser.add_argument("out_dir", type=Path, help="where the card is written")
+    parser.add_argument("out_dir", type=Path, help="where the map is written")
     parser.add_argument(
         "contact", help="how the public servers' operators can reach you, such as an email"
     )

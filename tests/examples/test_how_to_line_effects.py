@@ -11,7 +11,7 @@ from pyntpot.maps.line_effects import BUILT_IN_PRESETS
 from support import REPO_ROOT
 from support.examples import run_example
 
-FIGURES = ("card", "presets")
+FIGURES = ("map", "presets")
 THEME = REPO_ROOT / "examples" / "themes" / "ambleside-cased.yaml"
 
 
@@ -40,7 +40,7 @@ class TestFigures:
     def test_an_unknown_figure_is_refused(self, tmp_path) -> None:
         """A figure the script does not have is a ValueError before any provider is read."""
         options = fixture_options("ambleside", tmp_path / "cache")
-        with pytest.raises(ValueError, match="figure must be one of"):
+        with pytest.raises(ValueError, match="no such figure"):
             run_example("how_to_line_effects", tmp_path / "out", figure="nonesuch", **options)
 
     @pytest.mark.golden

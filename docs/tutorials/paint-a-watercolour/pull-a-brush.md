@@ -8,7 +8,7 @@ You pull two brushes across the paper, a wet one and a dry one. Run the script:
 
 ```console
 $ uv run python examples/brush_stroke.py out/
-INFO:__main__:wrote out/brush_stroke.png
+INFO:__main__:wrote out/brush-stroke.png
 ```
 
 `brush_from_id` reads a brush from the brush sheet by its id and gives back the brush
@@ -30,7 +30,7 @@ def _stroke(
 
 
 def main(out_dir: Path) -> Path:
-    """Paint a wet and a dry stroke on the paper, write `brush_stroke.png` into `out_dir` and return its path."""
+    """Paint a wet and a dry stroke on the paper, write `brush-stroke.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
     canvas = Canvas.pixels(w=W, h=H)
     paper = paper_plate(sheet, canvas, PaperStyle())
@@ -42,7 +42,7 @@ def main(out_dir: Path) -> Path:
     dry, dry_hex = _stroke("TRK4-d", 4.0, dry_line, sheet)
 
     out = composite([(wet, rgb(wet_hex)), (dry, rgb(dry_hex))], paper, PaperStyle())
-    path = out_dir / "brush_stroke.png"
+    path = out_dir / "brush-stroke.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
