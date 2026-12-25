@@ -50,7 +50,7 @@ def _placed(
     names: list[LabelDraft], prices: PlacementStyle, log: SeatLog | None
 ) -> list[LabelDraft]:
     """The names placed on one card at the prices given, noted in `log` when there is one."""
-    ground = Backdrop(map_card(), ROUTE, flat_dark(), [LANE], Water([TARN]), prices, log)
+    ground = Backdrop(map_card(), ROUTE, flat_dark(), [LANE], Water([TARN]), prices, log=log)
     return place(
         names,
         [],

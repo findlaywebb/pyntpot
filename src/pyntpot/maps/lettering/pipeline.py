@@ -174,6 +174,7 @@ def seat_names(
         road_lines(lines, card),
         water_from(basemap),
         style.lettering.placement,
+        style.lettering.placement_repair,
         log,
     )
     # Notes are seated before any other name; `place` is told their boxes and never sees them.

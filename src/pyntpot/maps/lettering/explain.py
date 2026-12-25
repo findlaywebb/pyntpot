@@ -70,7 +70,7 @@ def placement_report(
         seated.ground.water,
         seated.ground.route_px,
         dropped=sum(name.seat is None for name in names),
-        cost=sum(name.seat.cost for name in names if name.seat is not None),
+        cost=log.card_cost,
     )
     return PlacementReport(width=width, height=height, names=names, metrics=metrics)
 

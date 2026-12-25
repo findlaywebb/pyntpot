@@ -1,7 +1,8 @@
 """Placing every name on the card: the order, the leaders, and the swaps that uncross them.
 
 Key names: `place`, which places every label and every span request in tier order and
-then swaps leaders that cross (`placement_leaders.uncross_leaders`); `_place`, one name's
+then swaps leaders that cross (`placement_leaders.uncross_leaders`) and, when the style asks,
+seats the flat names again (`placement_repair`); `_place`, one name's
 cheapest seat; `_places_to_avoid`, the settlements a span keeps off.
 
 It does not pick what is named (a caller hands in the labels), does not measure a name
@@ -17,7 +18,7 @@ over when the swap uncrosses them and makes the pair cheaper.
 
 import math
 
-from pyntpot.ink.polyline import Box
+from pyntpot.ink.polyline import Box, Point
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft
 from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, Measure
@@ -32,6 +33,7 @@ from pyntpot.maps.lettering.placement_flat import best_flat
 from pyntpot.maps.lettering.placement_leaders import uncross_leaders
 from pyntpot.maps.lettering.placement_lift import TILT_EXEMPT_KINDS
 from pyntpot.maps.lettering.placement_names import dedupe_names
+from pyntpot.maps.lettering.placement_repair import card_cost, repair_seats
 from pyntpot.maps.lettering.placement_report import ChosenBy
 from pyntpot.maps.lettering.spans import SpanSurroundings, place_spans
 
@@ -141,6 +143,7 @@ def _place(
     with no seat on the paper: half a name in the torn margin is worse than none.
     """
     placed: list[LabelDraft] = []
+    fixed = list(boxes)
     # Where each name has already been set along its own line, so the major
     # river's second name lands somewhere else on the water rather than beside
     # its first.
@@ -175,17 +178,9 @@ def _place(
         if along is not None and (lb.kind in TILT_EXEMPT_KINDS or not on_paper):
             flat = float("inf")
         if along is not None and along[0] - ground.prices.along_reward < flat:
-            cells, window = along[1], along[2]
-            lb.window = window
-            lb.lift = along[4]
-            lb.flat = False
-            # A name on a curve is one line by construction.
-            lb.lines = []
-            lb.box = box_round(cells)
-            lb.tx, lb.ty = window[len(window) // 2]
-            lb.anchor = "middle"
-            lb.leader = None
+            cells = _set_along(lb, along)
             boxes.extend(cells)
+            fixed.extend(cells)
             repeats.setdefault(lb.name, []).append(along[3])
         else:
             boxes.append(lb.box)
@@ -193,7 +188,28 @@ def _place(
             entry.take(_settled(flat, lb, on_paper=on_paper))
         placed.append(lb)
     uncross_leaders(placed, ground)
+    if ground.repair:
+        repair_seats(placed, ground, fixed, measure_tracked=measure_tracked)
+    if ground.log is not None:
+        ground.log.card_cost = card_cost(placed, ground, fixed)
     return placed
+
+
+def _set_along(
+    lb: LabelDraft, along: tuple[float, list[Box], list[Point], float, float]
+) -> list[Box]:
+    """Set a name on the window `place_along` chose, and return the boxes it takes there."""
+    _cost, cells, window, _at, lift = along
+    lb.window = window
+    lb.lift = lift
+    lb.flat = False
+    # A name on a curve is one line by construction.
+    lb.lines = []
+    lb.box = box_round(cells)
+    lb.tx, lb.ty = window[len(window) // 2]
+    lb.anchor = "middle"
+    lb.leader = None
+    return cells
 
 
 def _settled(flat: float, lb: LabelDraft, *, on_paper: bool) -> ChosenBy:

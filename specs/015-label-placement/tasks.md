@@ -6,7 +6,7 @@
 - [x] Prices in one value a theme can set (ADR 0089).
 - [x] Placement report and metrics.
 - [x] Compare command.
-- [ ] Repair pass behind its switch.
+- [x] Repair pass behind its switch.
 - [ ] Backing wash off pins and leaders (ADR 0090).
 - [ ] #132: the start place is always lettered.
 - [ ] #52: seats further out.

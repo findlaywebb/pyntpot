@@ -90,6 +90,7 @@ class Backdrop:
         water: The lakes and watercourse strokes a flat name and its backing
             wash keep off.
         prices: What each fault of a seat costs, from the style.
+        repair: Whether the flat names are seated again once all are placed.
         log: Where every seat tried is kept, when the placement is to be reported.
     """
 
@@ -99,6 +100,7 @@ class Backdrop:
     roads: list[list[Point]] = field(default_factory=list)
     water: Water = field(default_factory=Water)
     prices: PlacementStyle = field(default_factory=PlacementStyle)
+    repair: bool = False
     log: SeatLog | None = None
 
     @property

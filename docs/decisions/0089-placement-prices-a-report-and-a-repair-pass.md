@@ -33,7 +33,16 @@ seat had cost or what the next best one was.
    beside each map, lists the names that moved with the metrics before and after, and saves
    crops of them side by side. It is a thin call into `compare_placements` and
    `draw_comparison`.
-6. **Which metrics are gates** (the note's first open question): those every place card meets
+6. **A repair pass behind a switch**, `LetteringStyle.placement_repair`, off by default and left
+   out of the digests while it is. Once every name is placed it takes the flat names, the
+   dearest first, seats each afresh against all the others, and keeps the move when the names
+   cost at least 1 less together and no more leaders cross. It goes round three times at the
+   most. Names along their lines, journal notes and the caller's own places do not move.
+   On the six place cards it moves four names on three of them (Skye, Yr Wyddfa, Oxford).
+   Each card's cost falls, by 10 to 28, and none looks better for it: the cost it saves is
+   mostly clear space bought with a longer leader. It is there for a crowded card, not as a
+   candidate default.
+7. **Which metrics are gates** (the note's first open question): those every place card meets
    today, and no more: no two leaders cross, no flat name is on a lake, no name is dropped,
    and only the leaders listed as hemmed in cross the route (`tests/golden/test_places.py`).
    Leader lengths, leaders over water, wraps and the total cost are reported and not gated.

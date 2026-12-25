@@ -387,6 +387,7 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `pin_size_mult` | number | `1.0` | Multiplies the icon's size, which follows the size of the name. The label placer leaves no more room for a larger one. |
 | `pin_gap_mult` | number | `1.0` | Multiplies the open ring's gap, which fits the pens that draw the ring and its leader. 0 closes the ring; at most half of it opens. |
 | `placement` | table | `table` | What the placer charges a name for where it sits. |
+| `placement_repair` | boolean | `false` | Once every name is placed, seat the flat ones again, the worst placed first, keeping a move that leaves the card better as a whole. Slower. |
 
 ### `lettering.placement`
 

@@ -106,6 +106,7 @@ DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "water_line_brush",
     "bridge_gap_px",
     "placement",
+    "placement_repair",
 )
 
 

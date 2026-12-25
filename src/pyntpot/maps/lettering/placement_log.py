@@ -61,9 +61,11 @@ class SeatLog:
 
     Attributes:
         names: One entry a name, in the order they were seated.
+        card_cost: What the flat names cost together on the finished card.
     """
 
     names: list[NameLog] = field(default_factory=list)
+    card_cost: float = 0.0
 
     def open(self, draft: LabelDraft) -> NameLog:
         """Start a name's entry."""

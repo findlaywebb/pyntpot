@@ -102,7 +102,9 @@ class PlacementMetrics:
         leader_water_px: How much of the leaders, in all, runs over water.
         mean_leader_px: How long the leaders are on average.
         longest_leader_px: How long the longest is.
-        cost: What the seats of all the names that were priced cost together.
+        cost: What the names set flat cost together, each priced against every other name on
+            the finished card. A seat's own `cost` is what it was when the name took it, with
+            only the names before it on the card.
     """
 
     names: int

@@ -44,6 +44,8 @@ class LetteringStyle:
         pin_gap_mult: Multiplies the open ring's gap, which fits the pens that draw it and
             its leader. At 0 the ring is closed; at most half of the ring opens.
         placement: What the placer charges a name for where it sits.
+        placement_repair: Once every name is placed, seat the flat ones again, the worst
+            placed first, keeping a move that leaves the card better as a whole. Slower.
     """
 
     label_max: int = 3
@@ -57,3 +59,4 @@ class LetteringStyle:
     pin_size_mult: float = 1.0
     pin_gap_mult: float = 1.0
     placement: PlacementStyle = field(default_factory=PlacementStyle)
+    placement_repair: bool = False
