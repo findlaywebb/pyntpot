@@ -3,6 +3,7 @@
 import dataclasses
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pyntpot.letters.setting import DEFAULT_LINE_PX, Mark, Setting
@@ -22,6 +23,27 @@ class TestSetting:
         assert setting.path == LINE
         assert setting.anchor is None
         assert (setting.slant, setting.tracking, setting.ink) == (0.22, 0.24, "water")
+
+    def test_a_path_given_as_an_array_is_kept_as_float_pairs(self) -> None:
+        """An `(n, 2)` array, a list and a tuple of the same points make one equal, hashable setting, copied from the array."""
+        points = np.array(LINE)
+        setting = Setting("Grasmere", 14.0, path=points)
+        points[0] = 0.0
+        same = Setting("Grasmere", 14.0, path=[(10, 40), (60, 38), (110, 41)])
+        assert setting.path == LINE
+        assert isinstance(setting.path, tuple)
+        assert {type(number) for point in setting.path for number in point} == {float}
+        assert len({setting, same, Setting("Grasmere", 14.0, path=LINE)}) == 1
+
+    @pytest.mark.parametrize(
+        "path",
+        [np.zeros((3, 3)), np.zeros(4), [(0.0, 1.0), (2.0,)]],
+        ids=["three-columns", "flat", "ragged"],
+    )
+    def test_a_path_that_is_not_points_is_refused(self, path: Any) -> None:
+        """A path whose rows are not two numbers raises a `ValueError` that says what a path is."""
+        with pytest.raises(ValueError, match=r"^a path to write along is \(x, y\) points or an"):
+            Setting("Tweed", 14.0, path=path)
 
     def test_a_flat_setting_defaults_to_one_upright_row_in_label_ink(self) -> None:
         """A flat setting with only an anchor is upright, untracked, label ink, washed."""

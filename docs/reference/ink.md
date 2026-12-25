@@ -45,6 +45,8 @@
 
 ::: pyntpot.ink.brush_from_id
 
+::: pyntpot.ink.brush_ids
+
 ::: pyntpot.ink.ink_aux
 
 ::: pyntpot.ink.ink_density

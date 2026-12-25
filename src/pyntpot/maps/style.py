@@ -4,7 +4,8 @@ Key type: `Style`, a frozen pydantic model holding one value of each style group
 `paper`, `wash` and `brush` (ink), `face`, `nib` and `hand` (letters), `card`,
 `ribbon`, `cover`, `route`, `route_ink`, `lettering` and `basemap` (maps).
 `Style.from_yaml` reads a theme file, `Style.named` a packaged theme by its name, and
-`Style.from_theme` either; `Style.themes` lists the packaged names. A theme names only
+`Style.from_theme` either; `Style.themes` lists the packaged names. `Style.with_fields`
+copies a style with some fields of some groups changed. A theme names only
 what it changes over the theme it extends, and a theme with problems raises one
 `ThemeError` holding every problem in it. `Style()` is the default look: every group's
 defaults are the default theme, with nothing overridden.
@@ -45,6 +46,7 @@ import pydantic
 
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.colour import Colour
+from pyntpot.ink.naming import did_you_mean
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.letters.style import FaceStyle, HandStyle, NibStyle
 from pyntpot.maps.lettering_style import LetteringStyle
@@ -234,6 +236,39 @@ class Style(pydantic.BaseModel, frozen=True, extra="forbid"):
     def lettering_digest(self) -> str:
         """A short hash of the groups only the lettering reads."""
         return _combined(self, LETTERING_GROUPS)
+
+    def with_fields(self, **groups: Mapping[str, typing.Any]) -> Self:
+        """A copy of the style with the named fields of the named groups changed.
+
+        `style.with_fields(card={"display_px": 720}, cover={"relief_strength": 2.0})` sets one
+        field of each of two groups and leaves every other field as it was. A value is held as
+        it is given: a group checks what its own construction checks, and not each value's type
+        and range as a theme file's are. To feed the route's colour, use
+        `with_route_ink`, which also inks the route's markers.
+
+        Args:
+            **groups: The fields to change, by name, for each group, by its name in the style.
+
+        Returns:
+            A copy with those fields changed; with nothing named, a copy equal to this style.
+
+        Raises:
+            ValueError: When a name is not a group of the style or a field of its group; the
+                message names the nearest one. A group also raises for a value it refuses.
+        """
+        update: dict[str, object] = {}
+        for name, changes in groups.items():
+            if name not in type(self).model_fields:
+                raise ValueError(
+                    f"no style group {name!r}{did_you_mean(name, type(self).model_fields)}"
+                )
+            group = getattr(self, name)
+            known = [spec.name for spec in dataclasses.fields(group)]
+            for field in changes:
+                if field not in known:
+                    raise ValueError(f"no field {field!r} in {name}{did_you_mean(field, known)}")
+            update[name] = dataclasses.replace(group, **changes)
+        return self.model_copy(update=update)
 
     def with_route_ink(self, *, colour: str | None = None, width_px: float | None = None) -> Self:
         """A copy of the style whose route is inked in this colour and spaced for this width.

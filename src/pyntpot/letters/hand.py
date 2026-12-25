@@ -37,6 +37,7 @@ angle as `Mark.line_angle` and a flat one carries 0; `measure` is the face's own
 """
 
 import math
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -151,14 +152,14 @@ class Hand:
         ]
 
     def _along(
-        self, setting: Setting, walk: tuple[Point, ...], rng: np.random.Generator
+        self, setting: Setting, walk: Sequence[Point] | np.ndarray, rng: np.random.Generator
     ) -> list[tuple[list[Point], float]]:
         """The text set along a line, each glyph on its own tangent.
 
         Each stroke comes with its glyph's tangent angle, which the stroke is
         turned by and the nib may be.
         """
-        line = list(walk)
+        line = [(float(x), float(y)) for x, y in walk]
         cum = cumulative_length(line)
         seed = _glyph_seed(rng)
         out: list[tuple[list[Point], float]] = []

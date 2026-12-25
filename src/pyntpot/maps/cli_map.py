@@ -30,7 +30,6 @@ import argparse
 import logging
 import tomllib
 import xml.etree.ElementTree as ET
-from dataclasses import replace
 from pathlib import Path
 
 import pydantic
@@ -192,7 +191,7 @@ def _display_px(text: str) -> int:
 def _with_options(style: Style, args: argparse.Namespace) -> Style:
     """The style at the display width and in the route ink the options give."""
     if args.size is not None:
-        style = style.model_copy(update={"card": replace(style.card, display_px=args.size)})
+        style = style.with_fields(card={"display_px": args.size})
     try:
         return style.with_route_ink(colour=args.route_colour, width_px=args.route_width)
     except ValueError as exc:
