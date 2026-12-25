@@ -17,7 +17,9 @@ sets in its `line_effects` table and which sit in `BasemapStyle.line_effects` an
 `RouteInkStyle.effects`. A theme that cannot be loaded raises `ThemeError`, which holds every
 `ThemeProblem` found, each located by file, key and line. `Palette` is a named set of colour
 aliases, packaged or read from a YAML or GIMP `.gpl` file, which a theme chooses with `palette:`. `Features` and `Elevation` are
-the protocols a caller's own provider satisfies, and `ElevationGrid` is what an elevation provider returns. `Landmark`,
+the protocols a caller's own provider satisfies, and `ElevationGrid` is what an elevation provider returns.
+`FeaturePayload` is what a features provider returns: `FeatureNode`, `FeatureWay` and
+`FeatureRelation` elements, a relation's rings each a `FeatureMember`. `Landmark`,
 `SpanRequest`, `MAX_NOTES` and `MAX_NOTE_CHARS` sit beside `Annotations`, the parts and
 limits of a caller's request. The records `fetch`, `paint` and `letter` hand back are
 exported so a caller can read them: `Card`, `Credit`, `Manifest`, `DarkGrid`,

@@ -26,8 +26,9 @@ Slices and files are in `plan.md` (revision 2).
 - [x] ADR 0078, how-to note, reference, glossary, snapshot; the note deleted (closes #192).
 - [x] Gate stack green; committed.
 
-Notes: the worktree has no `tests/architecture/public_surface.txt`, so no snapshot was
-regenerated. The reference pages are generated from the docstrings; `docs/reference/maps.md`
-gained the five payload names. Slice B's hashes were compared for the five fixtures the
+Notes: `tests/architecture/public_surface.txt` was regenerated after the rebase. The
+reference pages are generated from the docstrings; `docs/reference/maps.md` gained the five
+payload names, and the provider how-to, its example and its test were rewritten for the
+payload. Slice B's hashes were compared for the five fixtures the
 default margins key; Skye and Yr Wyddfa are keyed by other margins and are covered by the
 suite.
