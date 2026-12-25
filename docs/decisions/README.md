@@ -100,3 +100,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0097 | The nib may follow the writing line (`NibStyle` gains `label_pen_follows_line`, off by default, and `Mark` gains `line_angle`; no pixel moves) |
 | 0098 | A name's path may be an array, and the brush ids are public (amends 0068: `Setting.path` takes any sequence of points or an `(n, 2)` array and keeps a tuple; `pyntpot.ink` gains `brush_ids`; no pixel moves) |
 | 0099 | A style copied with some fields changed (amends 0068: `Style` gains `with_fields`; no pixel moves) |
+| 0100 | Golden regeneration: the spirograph as one stroke, and two nib figures through `letter_over` (applies 0085; three docs images move) |
