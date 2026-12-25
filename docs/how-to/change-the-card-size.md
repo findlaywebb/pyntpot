@@ -6,12 +6,21 @@ style's `card` group set the size: `display_px`, the card's display width in pix
 product wide: 900 times 2, so 1800 pixels, by default.
 
 **Before you start:** you need a track that `pyntpot map` already paints
-([Map from the command line](map-from-the-command-line.md)). `pyntpot map` has no size
-option, so the size goes in a theme.
+([Map from the command line](map-from-the-command-line.md)).
 
 ## Steps
 
-1. Write a theme file that names only the two fields. A theme overrides the fields it
+1. To change the display width alone, give `--size` the width in pixels. The saved image is
+   twice that wide, because `supersample` stays at 2:
+
+   ```bash
+   pyntpot map route.gpx -o out/route.png --cache cache/ --contact you@example.org --size 1350
+   ```
+
+   `--size` sets `display_px` and takes precedence over a theme's. For the other field, or to
+   keep the size with a look, write a theme.
+
+2. Write a theme file that names the two fields. A theme overrides the fields it
    names and leaves the rest of the look alone. Save this as `large.yaml`:
 
    ```yaml
@@ -23,13 +32,13 @@ option, so the size goes in a theme.
    This card is 2700 pixels wide. For a quick draft use `display_px: 450` and
    `supersample: 1`, which is 450 pixels wide.
 
-2. Pass the file to `--style`:
+3. Pass the file to `--style`:
 
    ```bash
    pyntpot map route.gpx -o out/route.png --cache cache/ --contact you@example.org --style large.yaml
    ```
 
-3. Wait for the plates to repaint. The card's size is part of what `paint` draws, so a new
+4. Wait for the plates to repaint. The card's size is part of what `paint` draws, so a new
    size paints new plates. Nothing is fetched again.
 
 To change the size of a theme you already use, add the `card` group to that theme, or
