@@ -17,6 +17,7 @@ from pyntpot.maps import (
     BoundingBox,
     Cache,
     ElevationGrid,
+    FeaturePayload,
     FetchError,
     ProviderError,
     Style,
@@ -59,8 +60,13 @@ def test_fetch_fills_an_empty_cache_from_the_saved_files(
 
     key = cache.key(route, features, elevation)
     assert basemap.key == key != KEY
-    assert cache.features_path(key).read_text() == FEATURES.read_text()
-    assert cache.landcover_path(key).read_text() == LANDCOVER.read_text()
+    for cached_file, saved in (
+        (cache.features_path(key), FEATURES),
+        (cache.landcover_path(key), LANDCOVER),
+    ):
+        assert FeaturePayload.from_json(cached_file.read_text()) == FeaturePayload.from_json(
+            saved.read_text()
+        )
     cached = ElevationGrid.from_json(cache.elevation_path(key).read_text())
     assert cached == ElevationGrid.from_json(ELEVATION.read_text())
     assert basemap.credits == (script["OSM_CREDIT"], script["SRTM_CREDIT"])
@@ -94,7 +100,17 @@ class TestIds:
 
 
 class TestFailure:
-    """A saved grid that cannot serve the box fails the way a shipped provider does."""
+    """A saved file that cannot serve the box fails the way a shipped provider does."""
+
+    def test_a_features_file_that_is_not_a_payload_is_refused(
+        self, script: dict[str, Any], tmp_path: Path
+    ) -> None:
+        """A features file that is not JSON raises `ProviderError` naming it."""
+        page = tmp_path / "Lynton.json"
+        page.write_text("<html>busy</html>")
+        saved = script["SavedFeatures"](page, LANDCOVER)
+        with pytest.raises(ProviderError, match=r"Lynton\.json is not a features payload"):
+            saved.features(AMBLESIDE)
 
     def test_a_grid_of_other_ground_is_refused(self, script: dict[str, Any]) -> None:
         """Asked for Ambleside, the Lynmouth grid raises `ProviderError`."""

@@ -1,4 +1,4 @@
-"""Land cover, wood and coast rings from the cached Overpass payloads.
+"""Land cover, wood and coast rings from the cached features payloads.
 
 Key names: `cover_rings`, the land cover polygons by pigment class, clipped to the card
 and simplified; `wood_rings`, the woods of the feature payload; `coastline_chains`, the
@@ -15,7 +15,6 @@ ends on the card edge; a class later in
 
 from __future__ import annotations
 
-import json
 import logging
 import math
 from typing import TYPE_CHECKING
@@ -23,6 +22,7 @@ from typing import TYPE_CHECKING
 from pyntpot.ink.chains import join_chains
 from pyntpot.ink.polyline import Box, Point, simplify
 from pyntpot.maps.osm_elements import polygon_rings
+from pyntpot.maps.providers.payload import FeaturePayload, FeatureWay
 from pyntpot.maps.rings import clip_ring, cut_line
 
 if TYPE_CHECKING:
@@ -128,9 +128,8 @@ def cover_rings(
     if not path.exists():
         return out
     lookup = {(key, value): cls for key, value, cls in COVER_TAGS}
-    payload = json.loads(path.read_text())
-    for entry in payload.get("elements", []):
-        tags = entry.get("tags") or {}
+    for entry in FeaturePayload.from_json(path.read_text()).elements:
+        tags = entry.tags
         cls = None
         for tag_key in ("amenity", "landuse", "natural", "leisure"):
             if tag_key in tags:
@@ -153,8 +152,8 @@ def wood_rings(
     rings: list[list[Point]] = []
     if not path.exists():
         return rings
-    for entry in json.loads(path.read_text()).get("elements", []):
-        tags = entry.get("tags") or {}
+    for entry in FeaturePayload.from_json(path.read_text()).elements:
+        tags = entry.tags
         if tags.get("landuse") != "forest" and tags.get("natural") != "wood":
             continue
         outer, _ = polygon_rings(entry, proj)
@@ -190,10 +189,10 @@ def coastline_chains(
     if not path.exists():
         return []
     ways: list[list[Point]] = []
-    for entry in json.loads(path.read_text()).get("elements", []):
-        if (entry.get("tags") or {}).get("natural") != "coastline":
+    for entry in FeaturePayload.from_json(path.read_text()).elements:
+        if not isinstance(entry, FeatureWay) or entry.tags.get("natural") != "coastline":
             continue
-        pts = [proj(g["lat"], g["lon"]) for g in entry.get("geometry", []) if g]
+        pts = [proj(lat, lon) for lat, lon in entry.points]
         ways += cut_line(pts, clip)
     joined = [c for c in join_chains(ways, tol=JOIN_TOL_M) if len(c) > RING_POINTS_OVER]
     return [c for c in joined if _chain_length(c) > min_length_m]

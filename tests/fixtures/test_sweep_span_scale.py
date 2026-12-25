@@ -22,7 +22,7 @@ from fixtures.span_sweep_score import (
 from fixtures.sweep_span_scale import FIXTURES, fixture_route, report
 
 from pyntpot.ink.polyline import Point
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS, span_line
 from pyntpot.maps.lettering.span_sides import _convex_side
 
@@ -48,7 +48,7 @@ def _bend_then_strand(y: float) -> list[Point]:
 
 def _shares(route: list[Point], i1: int) -> dict[int, float | None]:
     """Each side's kept share over the span `0..i1`, measured as `judge` measures it."""
-    _, marks = _convex_side(Span(name="Loughrigg", i0=0, i1=i1), route, 14.0)
+    _, marks = _convex_side(SpanDraft(name="Loughrigg", i0=0, i1=i1), route, 14.0)
     return {
         side: kept_share(
             marks[side],
@@ -141,7 +141,7 @@ class TestJudge:
     def test_a_strand_by_the_inside_mark_makes_the_outside_right(self):
         """A later strand trims the inside mark, so the outside keeps more and is right."""
         route = _bend_then_strand(72.0)
-        got = judge(Span(name="Loughrigg", i0=0, i1=59), route, 14.0)
+        got = judge(SpanDraft(name="Loughrigg", i0=0, i1=59), route, 14.0)
         assert got == Verdict("decisive", 1, 1)
         assert got.right
         assert _shares(route, 59) == {
@@ -152,7 +152,7 @@ class TestJudge:
     def test_a_strand_by_the_outside_mark_makes_the_outside_wrong(self):
         """A later strand trims the outside mark, so the inside keeps more and is better."""
         route = _bend_then_strand(40.0)
-        got = judge(Span(name="Loughrigg", i0=0, i1=59), route, 14.0)
+        got = judge(SpanDraft(name="Loughrigg", i0=0, i1=59), route, 14.0)
         assert got == Verdict("decisive", 1, -1)
         assert not got.right
         assert _shares(route, 59) == {
@@ -163,7 +163,7 @@ class TestJudge:
     def test_an_isolated_tight_arc_is_even(self):
         """With nothing to clear, both sides keep all of their own mark, whatever the bend."""
         route = arc(120.0, r=16.0)
-        got = judge(Span(name="Loughrigg", i0=0, i1=len(route) - 1), route, 14.0)
+        got = judge(SpanDraft(name="Loughrigg", i0=0, i1=len(route) - 1), route, 14.0)
         assert got == Verdict("even", 1, 0)
         assert _shares(route, len(route) - 1) == {
             1: pytest.approx(1.0, rel=1e-9),
@@ -181,13 +181,13 @@ class TestJudge:
             for i in range(60)
         ]
         route = bend + _leg((200.0, 50.0), inner[0]) + inner
-        assert judge(Span(name="Loughrigg", i0=0, i1=59), route, 14.0) == Verdict(
+        assert judge(SpanDraft(name="Loughrigg", i0=0, i1=59), route, 14.0) == Verdict(
             "empty-mark", 1, 0
         )
 
     def test_a_straight_stretch_has_no_outside(self):
         """A straight stretch has no outside to judge."""
-        assert judge(Span(name="Loughrigg", i0=0, i1=100), STRAIGHT, 14.0) == Verdict(
+        assert judge(SpanDraft(name="Loughrigg", i0=0, i1=100), STRAIGHT, 14.0) == Verdict(
             "no-outside", 0, 0
         )
 

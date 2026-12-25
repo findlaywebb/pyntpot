@@ -1,8 +1,8 @@
 """The shipped `Features` provider: OpenStreetMap data from the public Overpass API.
 
 Key type: `OverpassFeatures`, which posts the feature query and the land cover query
-for a bounding box to an Overpass endpoint and returns the JSON text unparsed. The
-query templates and the tag lists they are formatted with live here as module
+for a bounding box to an Overpass endpoint and returns each reply as a
+`FeaturePayload`. The query templates and the tag lists they are formatted with live here as module
 constants.
 
 The provider keeps to Overpass's published usage limits by default: one request at a
@@ -12,8 +12,10 @@ use), and a `[maxsize:N]` header bounding every response at `MAXSIZE_BYTES`. A
 contact string is required and travels in the User-Agent, so an operator can reach
 the caller.
 
-It does not parse, validate or cache the payloads, retry an endpoint it has already
-tried, or share a budget between instances: two instances have two budgets.
+It does not cache the payloads, check that a tag means anything, retry an endpoint it
+has already tried, or share a budget between instances: two instances have two budgets.
+A reply that is not Overpass JSON, such as a busy server's error page sent with a 200,
+is a `ProviderError`; it is not tried on the next endpoint.
 
 Its errors are `ProviderError` and `ProviderBudgetExceededError`, public through
 `pyntpot.maps`.
@@ -33,6 +35,7 @@ import httpx
 
 from pyntpot.maps.credit import Credit
 from pyntpot.maps.providers.base import ProviderBudgetExceededError, ProviderError
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.track import BoundingBox
 
 log = logging.getLogger(__name__)
@@ -179,6 +182,18 @@ def _with_maxsize(query: str) -> str:
     return query.replace("[out:json]", f"[out:json][maxsize:{MAXSIZE_BYTES}]", 1)
 
 
+def _payload(reply: str) -> FeaturePayload:
+    """An Overpass reply as a payload.
+
+    Raises:
+        ProviderError: When the reply is not Overpass JSON, as a busy server's error page is not.
+    """
+    try:
+        return FeaturePayload.from_json(reply)
+    except ValueError as exc:
+        raise ProviderError(f"the Overpass reply was not a features payload: {exc}") from exc
+
+
 class OverpassFeatures:
     """OpenStreetMap features and land cover from Overpass, within its usage limits.
 
@@ -230,12 +245,12 @@ class OverpassFeatures:
         self._sleep = sleep
         self._lock = threading.Lock()
 
-    def features(self, box: BoundingBox) -> str:
-        """Return the feature query's Overpass JSON for the box.
+    def features(self, box: BoundingBox) -> FeaturePayload:
+        """Return the feature query's reply for the box, as a payload.
 
         Raises:
             ProviderBudgetExceededError: When this instance has spent its budget.
-            ProviderError: When every endpoint failed.
+            ProviderError: When every endpoint failed, or the reply was not Overpass JSON.
         """
         query = FEATURE_QUERY.format(
             box=_box_text(box),
@@ -246,14 +261,14 @@ class OverpassFeatures:
             amenities="|".join(AMENITY_LANDMARKS),
             leisure="|".join(LEISURE_LANDMARKS),
         )
-        return self._query(query, FEATURE_TIMEOUT_S)
+        return _payload(self._query(query, FEATURE_TIMEOUT_S))
 
-    def landcover(self, box: BoundingBox) -> str:
-        """Return the land cover query's Overpass JSON for the box.
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
+        """Return the land cover query's reply for the box, as a payload.
 
         Raises:
             ProviderBudgetExceededError: When this instance has spent its budget.
-            ProviderError: When every endpoint failed.
+            ProviderError: When every endpoint failed, or the reply was not Overpass JSON.
         """
         query = LANDCOVER_QUERY.format(
             box=_box_text(box),
@@ -262,7 +277,7 @@ class OverpassFeatures:
             leisure=LANDCOVER_LEISURE,
             amenity=LANDCOVER_AMENITY,
         )
-        return self._query(query, LANDCOVER_TIMEOUT_S)
+        return _payload(self._query(query, LANDCOVER_TIMEOUT_S))
 
     def _query(self, query: str, timeout: float) -> str:
         """Spend one query of the budget, then send it, one at a time per instance."""

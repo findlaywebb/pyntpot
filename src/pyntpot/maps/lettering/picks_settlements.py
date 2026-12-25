@@ -15,7 +15,8 @@ from pyntpot.ink.polyline import Point, length
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import TIER_SETTLEMENT, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_SETTLEMENT
 from pyntpot.maps.lettering.placement_names import name_stem
 
 #: What a settlement is worth before the route is taken into account.
@@ -95,7 +96,7 @@ def pick_settlements(
     always: list[str] | None = None,
     wanted: list[str] | None = None,
     budget: int | None = None,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """Which settlements the map names, by rank and by route relationship.
 
     Never by raw distance order: a distance sort exhausts itself inside one
@@ -112,7 +113,7 @@ def pick_settlements(
         budget: How many to letter; from the card's width when not given.
 
     Returns:
-        One `Label` a settlement, highest score first, anchored in display pixels.
+        One `LabelDraft` a settlement, highest score first, anchored in display pixels.
     """
     always_set = {str(n).casefold() for n in (always or [])}
     wanted_set = {str(n).casefold() for n in (wanted or [])}
@@ -135,7 +136,7 @@ def pick_settlements(
         )
         scored.append((score, forced, entry, at))
     scored.sort(key=lambda s: -s[0])
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     spent = 0
     for score, forced, entry, (x, y) in scored:
         if not (0 < x < card.w and 0 < y < card.h):
@@ -147,7 +148,7 @@ def pick_settlements(
             continue
         town = entry["kind"] in ("city", "town")
         out.append(
-            Label(
+            LabelDraft(
                 name=entry["name"],
                 kind="settlement",
                 why=f"{entry['kind']}, {entry['off_route_m']:.0f} m off the route",

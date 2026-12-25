@@ -1,6 +1,7 @@
 """What a name costs where it sits: the roads, its own feature and the route."""
 
-from pyntpot.maps.lettering.label import TIER_ROAD, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_ROAD
 from pyntpot.maps.lettering.picks_lines import road_lines
 from pyntpot.maps.lettering.placement_costs import (
     LEADER_ROUTE_SLACK_PX,
@@ -20,10 +21,10 @@ def test_a_road_name_stays_near_the_road_it_names():
     # that they are near each other, so distance from its own centreline is a
     # cost in its own right.
     tarmac = [(float(x), 150.0) for x in range(20, 380, 5)]
-    near = Label(
+    near = LabelDraft(
         name="A361", kind="road", px=200.0, py=150.0, tier=TIER_ROAD, size=14.0, baseline=tarmac
     )
-    far = Label(
+    far = LabelDraft(
         name="A361", kind="road", px=200.0, py=150.0, tier=TIER_ROAD, size=14.0, baseline=tarmac
     )
     close = (0.0, 0.0, 40.0, 40.0)

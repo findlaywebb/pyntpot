@@ -4,13 +4,8 @@ import math
 
 from pyntpot.ink.polyline import length
 from pyntpot.letters.setting import DEFAULT_LINE_PX
-from pyntpot.maps.lettering.label import (
-    TIER_LANDMARK,
-    TIER_RIVER,
-    TIER_SETTLEMENT,
-    TIER_SPAN,
-    Label,
-)
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_RIVER, TIER_SETTLEMENT, TIER_SPAN
 from pyntpot.maps.lettering.picks_rivers import pick_rivers
 from pyntpot.maps.lettering.placement_along import RIVER_REPEAT_FRAC
 from pyntpot.maps.lettering.placement_names import (
@@ -27,7 +22,7 @@ from support.lettering import map_card
 
 def _named(name, kind, tier, x, y):
     """One label at a point, for the repeat and near-duplicate guards."""
-    return Label(
+    return LabelDraft(
         name=name, kind=kind, why="", px=float(x), py=float(y), tier=tier, size=DEFAULT_LINE_PX
     )
 

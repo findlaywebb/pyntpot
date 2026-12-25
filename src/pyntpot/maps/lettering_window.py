@@ -49,11 +49,11 @@ def baseline(lb: Label, width: float) -> list[Point] | None:
         has no run of its line that is straight enough.
     """
     if lb.window:
-        return lb.window
+        return list(lb.window)
     if lb.flat or not lb.baseline or len(lb.name) < MIN_CURVED_CHARS:
         return None
     want = width * _WINDOW_SLACK
-    line = resample(lb.baseline, max(want / 24.0, 2.0))
+    line = resample(list(lb.baseline), max(want / 24.0, 2.0))
     if length(line) < want:
         return None
     at = _best_window(line, want, (lb.px, lb.py))

@@ -24,7 +24,8 @@ import numpy as np
 
 from pyntpot.ink.polyline import Box, Point, foot_on
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import NO_LEADER, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import NO_LEADER
 from pyntpot.maps.lettering.placement_water import Water
 from pyntpot.maps.lettering.span_clear import seg_in_box
 
@@ -280,7 +281,7 @@ def _is_own_feature(line: list[Point], baseline: list[Point]) -> bool:
     return near >= OWN_LINE_FRAC * len(line)
 
 
-def off_own(roads: list[list[Point]], lb: Label) -> list[list[Point]]:
+def off_own(roads: list[list[Point]], lb: LabelDraft) -> list[list[Point]]:
     """The lines a name is charged for crossing, its own feature removed.
 
     `road_lines` is everything a name should not be laid across, and it holds
@@ -299,7 +300,7 @@ def off_own(roads: list[list[Point]], lb: Label) -> list[list[Point]]:
     return [line for line in roads if not _is_own_feature(line, lb.baseline)]
 
 
-def off_own_feature(box: Box, lb: Label) -> float:
+def off_own_feature(box: Box, lb: LabelDraft) -> float:
     """What sitting away from the thing it names costs a road or a river name.
 
     A name set flat beside a line still belongs to that line, and with no
@@ -377,7 +378,7 @@ SPAN_OWN_ROUTE_FRAC = 0.25
 
 
 def route_for(
-    lb: Label, route_px: list[Point], thin: list[Point]
+    lb: LabelDraft, route_px: list[Point], thin: list[Point]
 ) -> list[tuple[list[Point], float]]:
     """The route this label keeps off, and how much each part of it counts.
 

@@ -19,7 +19,8 @@ from pyntpot.ink.polyline import Point, length
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import TIER_ROAD, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_ROAD
 from pyntpot.maps.lettering.label_sizing import feature_px
 from pyntpot.maps.lettering.picks_lines import NamedLines
 
@@ -51,7 +52,7 @@ def pick_roads(
     card: Card,
     route_px: list[Point],
     budget: int = ROAD_MAX,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """Which named roads the map numbers, set along their own tarmac.
 
     A road number is the quietest thing on the map and one of the most useful:
@@ -77,7 +78,7 @@ def pick_roads(
         budget: How many to letter.
 
     Returns:
-        One `Label` a road, best first, carrying the tarmac as its baseline.
+        One `LabelDraft` a road, best first, carrying the tarmac as its baseline.
     """
     thin = route_px[::4] or route_px
     pieces, widths, _osm_names = _road_pieces(
@@ -94,11 +95,11 @@ def pick_roads(
         if near > ROAD_ON_ROUTE_PX:  # a road the track was never on is not this map's
             continue
         best[key] = (length(line) - near, line)
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     for key, (_score, line) in sorted(best.items(), key=lambda kv: -kv[1][0])[:budget]:
         mid = line[len(line) // 2]
         out.append(
-            Label(
+            LabelDraft(
                 name=key,
                 kind="road",
                 why="road the track was on",
@@ -115,7 +116,7 @@ def pick_roads(
 
 def named_roads(
     basemap: Basemap, lines: NamedLines, card: Card, names: tuple[str, ...]
-) -> list[Label]:
+) -> list[LabelDraft]:
     """The roads the caller names, each set along its own tarmac, in the caller's order.
 
     A name matches a road by its number or by any OSM name its pieces carry, ignoring
@@ -140,7 +141,7 @@ def named_roads(
         names: The road numbers or names the caller listed.
 
     Returns:
-        One `Label` a matched road long enough to letter, in the order listed.
+        One `LabelDraft` a matched road long enough to letter, in the order listed.
 
     Raises:
         ValueError: A listed name matches no road the map draws; every such name is
@@ -152,7 +153,7 @@ def named_roads(
     shortest = road_min_px(size)
     seen: set[str] = set()
     unmatched: list[str] = []
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     for name in names:
         wanted = name.casefold()
         keys = [k for k in pieces if k.casefold() == wanted or wanted in osm_names[k]]
@@ -168,7 +169,7 @@ def named_roads(
                 continue
             mid = line[len(line) // 2]
             out.append(
-                Label(
+                LabelDraft(
                     name=key,
                     kind="road",
                     why="road the caller named",

@@ -6,6 +6,8 @@ that stand for the ribbon a curved name covers; `line_tilt` and `tilt_max`, how 
 line leans.
 
 It does not choose a window of a line or a position for a name, and it draws nothing.
+`lift_px` and `lift_baseline` take a placer's draft or a finished `Label`, because the
+placer reserves with them and the drawing writes with them.
 
 Invariants: the lift the placer reserves is the lift the pen writes with, so the boxes
 defended are the pixels the reader sees.
@@ -15,6 +17,7 @@ import itertools
 import math
 
 from pyntpot.ink.polyline import Box, Point, cumulative_length
+from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import Label
 from pyntpot.maps.lettering.placement_window import on_line
 
@@ -106,7 +109,7 @@ INK_ASCENT_CAPS = 0.70
 INK_DESCENT_CAPS = 0.32
 
 
-def lift_px(lb: Label) -> float:
+def lift_px(lb: Label | LabelDraft) -> float:
     """How far the ink of a curved name keeps off its own feature, in display px.
 
     A river's centreline is not its water: the Eden is painted eight or nine
@@ -131,7 +134,7 @@ def lift_px(lb: Label) -> float:
     return lb.size * LIFT_SPAN_CAPS
 
 
-def lift_baseline(lb: Label, side: float) -> float:
+def lift_baseline(lb: Label | LabelDraft, side: float) -> float:
     """The signed offset the baseline of a name set along a line takes.
 
     Args:
@@ -152,7 +155,7 @@ def lift_baseline(lb: Label, side: float) -> float:
     return -(lift + lb.size * INK_ASCENT_CAPS)
 
 
-def lift_middle(lb: Label, side: float) -> float:
+def lift_middle(lb: LabelDraft, side: float) -> float:
     """Where the middle of that name's ink band sits, off the feature's line.
 
     The placer reserves boxes and the pen writes glyphs, and the two have to be
@@ -182,7 +185,9 @@ def offset_line(line: list[Point], lift: float) -> list[Point]:
     return out
 
 
-def curved_boxes(window: list[Point], lb: Label, th: float, side: float | None = None) -> list[Box]:
+def curved_boxes(
+    window: list[Point], lb: LabelDraft, th: float, side: float | None = None
+) -> list[Box]:
     """One small box every few characters of a name set along a line.
 
     A curved name's real extent is a ribbon, and the placer works in rectangles,

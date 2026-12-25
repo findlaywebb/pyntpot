@@ -19,7 +19,7 @@ from typing import Any
 
 from pyntpot.ink.polyline import Point
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS, resample, span_line
 
 log = logging.getLogger(__name__)
@@ -211,7 +211,7 @@ def _outward(sub: list[Point]) -> tuple[Point, Point]:
 
 
 def _convex_side(
-    span: Span, route_px: list[Point], cap_px: float
+    span: SpanDraft, route_px: list[Point], cap_px: float
 ) -> tuple[int, dict[int, list[Point]]]:
     """Which side draws the bracket on the outside of the bend, by measurement.
 
@@ -255,7 +255,9 @@ def _convex_side(
     return (1 if reach[1] > reach[-1] else -1), marks
 
 
-def curved_side(span: Span, route_px: list[Point], base: int, margin: float, cap_px: float) -> int:
+def curved_side(
+    span: SpanDraft, route_px: list[Point], base: int, margin: float, cap_px: float
+) -> int:
     """The side the bracket goes on once the bend has had its say.
 
     A weighted term and never an override. The free-paper choice arrives with
@@ -308,7 +310,7 @@ def curved_side(span: Span, route_px: list[Point], base: int, margin: float, cap
 
 
 def freer_side(
-    span: Span, route_px: list[Point], dark: dict[str, Any], card: Card, cap_px: float
+    span: SpanDraft, route_px: list[Point], dark: dict[str, Any], card: Card, cap_px: float
 ) -> tuple[int, float]:
     """Which side of its own extent has the more free paper, and by how much.
 

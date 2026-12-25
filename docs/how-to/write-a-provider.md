@@ -8,21 +8,23 @@ This guide builds the pair in `examples/how_to_own_provider.py`, which reads thr
 files and never touches the network. To point the shipped providers at another server
 instead, see [Self-host the providers](self-host-providers.md).
 
-**Before you start:** you need a GPX track and data that covers it. For the features that
-is Overpass JSON, the only features format pyntpot reads. The quickest source of all three
-files is the cache directory of a map you have already painted
+**Before you start:** you need a GPX track and data that covers it. A features provider
+returns a `FeaturePayload`: records of nodes, ways and relations tagged with
+OpenStreetMap's keys and values. This guide reads them from saved files; step 2 builds
+them by hand from any other source. The quickest source of all three files is the cache
+directory of a map you have already painted
 ([Work offline and reuse the cache](work-offline-and-reuse-the-cache.md)).
 
 ## Steps
 
 1. Write the features provider. It has an `id`, a `credit` and two methods, `features` and
-   `landcover`, each taking the box the map wants and returning Overpass JSON as text.
+   `landcover`, each taking the box the map wants and returning a `FeaturePayload`.
    There is nothing to inherit from: any class with those four members will do.
 
    <!-- from examples/how_to_own_provider.py -->
    ```python
    class SavedFeatures:
-       """A features provider that reads two saved Overpass JSON files.
+       """A features provider that reads two saved features files.
 
        Attributes:
            id: The source's name in the fetch cache key, from `file_id`.
@@ -33,8 +35,9 @@ files is the cache directory of a map you have already painted
            """Name the two files and take the id from what they hold now.
 
            Args:
-               features: The saved answer to a feature query, Overpass JSON.
-               landcover: The saved answer to a land cover query, Overpass JSON.
+               features: The saved answer to a feature query: an Overpass reply, or a
+                   features file from a fetch cache.
+               landcover: The saved answer to a land cover query, in the same format.
                credit: The attribution the data is owed.
 
            Raises:
@@ -45,22 +48,66 @@ files is the cache directory of a map you have already painted
            self.id = file_id("saved-features", features, landcover)
            self.credit = credit
 
-       def features(self, box: BoundingBox) -> str:
-           """Return the feature file's text, whatever the box."""
-           del box
-           return self._features.read_text(encoding="utf-8")
+       def features(self, box: BoundingBox) -> FeaturePayload:
+           """Return the feature file's payload, whatever the box.
 
-       def landcover(self, box: BoundingBox) -> str:
-           """Return the land cover file's text, whatever the box."""
+           Raises:
+               ProviderError: When the file is not a features payload.
+           """
            del box
-           return self._landcover.read_text(encoding="utf-8")
+           return saved_payload(self._features)
+
+       def landcover(self, box: BoundingBox) -> FeaturePayload:
+           """Return the land cover file's payload, whatever the box.
+
+           Raises:
+               ProviderError: When the file is not a features payload.
+           """
+           del box
+           return saved_payload(self._landcover)
    ```
 
    The box is south, west, north and east in degrees. `landcover` is asked for a wider box
    than `features`. A provider that queries something passes the box on; this one answers
    with its whole file, so the files must cover the track.
 
-2. Choose an `id` that changes when the data does. The id goes into the fetch cache key,
+2. Build the payload. `FeaturePayload.from_json` reads a saved Overpass reply, or a
+   features file from a fetch cache, as it is:
+
+   <!-- from examples/how_to_own_provider.py -->
+   ```python
+       try:
+           return FeaturePayload.from_json(path.read_text(encoding="utf-8"))
+       except (OSError, ValueError) as exc:
+           raise ProviderError(f"{path} is not a features payload: {exc!r}") from exc
+   ```
+
+   Data in any other format needs no Overpass JSON: build the records yourself. A
+   `FeatureWay` is a line or a ring of `(lat, lon)` points, a `FeatureNode` a point, and
+   a `FeatureRelation` an area of several rings, each a `FeatureMember` whose `role` is
+   `inner` for a hole:
+
+   ```python
+   from pyntpot.maps import FeatureNode, FeaturePayload, FeatureWay
+
+   payload = FeaturePayload(
+       elements=(
+           FeatureWay(
+               id=1,
+               points=((51.2291, -3.8301), (51.2302, -3.8277)),
+               tags={"highway": "primary", "ref": "A39"},
+           ),
+           FeatureNode(id=2, lat=51.2296, lon=-3.8284, tags={"place": "village", "name": "Lynmouth"}),
+       )
+   )
+   ```
+
+   The tags are OpenStreetMap's, because the map decides what a thing is from them:
+   `highway`, `waterway`, `natural`, `landuse`, `place`, `name` and `ref`. The map keeps
+   the order of the elements, and reads an `id` only to tell two unnamed roads or streams
+   apart, so give each way its own.
+
+3. Choose an `id` that changes when the data does. The id goes into the fetch cache key,
    and a payload already cached under a key is never fetched again. An id that stays the
    same while the data changes leaves the old map in the cache. Here the id is made from
    the bytes of the files:
@@ -80,7 +127,7 @@ files is the cache directory of a map you have already painted
    `opentopodata-srtm30m` does. Keep addresses, contacts and secrets out of it: the id is
    written into file names.
 
-3. Give each provider the `credit` its data is owed. A `Credit` holds the full `text`, a
+4. Give each provider the `credit` its data is owed. A `Credit` holds the full `text`, a
    link in `url` and the `short` line drawn on the map:
 
    <!-- from examples/how_to_own_provider.py -->
@@ -96,7 +143,7 @@ files is the cache directory of a map you have already painted
    your own file is still owed OpenStreetMap's credit.
    [Credit the map data](credit-the-map-data.md) says what each source asks for.
 
-4. Write the elevation provider. It has an `id`, a `credit` and one method, `grid`, which
+5. Write the elevation provider. It has an `id`, a `credit` and one method, `grid`, which
    takes the box and a number of samples a side and returns an `ElevationGrid`. When it
    cannot answer it raises `ProviderError`:
 
@@ -123,7 +170,7 @@ files is the cache directory of a map you have already painted
    side, the box, the `n` latitudes from the south, the `n` longitudes from the west, and
    the `n * n` elevations in metres, row by row from the south.
 
-5. Hand the pair to `fetch`. Everything after it is the same as with the shipped providers:
+6. Hand the pair to `fetch`. Everything after it is the same as with the shipped providers:
 
    <!-- from examples/how_to_own_provider.py -->
    ```python
@@ -136,7 +183,7 @@ files is the cache directory of a map you have already painted
        card = compose(plates, lettering, basemap, style)
    ```
 
-6. Run it with your track, the three files, a cache directory and an output directory:
+7. Run it with your track, the three files, a cache directory and an output directory:
 
    ```bash
    uv run python examples/how_to_own_provider.py route.gpx features.json landcover.json elevation.json cache/ out/
@@ -157,9 +204,9 @@ The same pair works wherever a provider is taken: `fetch`, `Cache.key` and `Cach
   `ProviderError`, and the rest of the line is its message. `fetch` turns only
   `ProviderError` and `ProviderBudgetExceededError` into `FetchError`; any other exception
   from your provider reaches you as it was raised.
-- The map is one pale wash with only the route on it: the features file holds no ground under the
-  track, or it is not what an Overpass server sends. Ways and relations need their
-  geometry in the payload, which Overpass writes with `out geom`.
+- The map is one pale wash with only the route on it: the payload holds no ground under
+  the track, or its ways carry no points. A saved Overpass reply needs its geometry, which
+  Overpass writes with `out geom`; a record built by hand needs tags the map knows.
 - The map did not change after you changed the data: the id did not change, so the cache
   answered. Make the id follow the data, or call `Cache.ensure` with `force=True`.
 - A type checker refuses your class where a provider is wanted: a member is missing or has
@@ -169,7 +216,8 @@ The same pair works wherever a provider is taken: `fetch`, `Cache.key` and `Cach
 ## See also
 
 - [`Features`](../reference/maps.md#pyntpot.maps.Features),
-  [`Elevation`](../reference/maps.md#pyntpot.maps.Elevation) and
+  [`Elevation`](../reference/maps.md#pyntpot.maps.Elevation),
+  [`FeaturePayload`](../reference/maps.md#pyntpot.maps.FeaturePayload) and
   [`ElevationGrid`](../reference/maps.md#pyntpot.maps.ElevationGrid): what each member
   promises.
 - [Cache layout](../reference/cache-layout.md): the payload files and how the key is made.

@@ -53,7 +53,7 @@ from pyntpot.maps import (
     fetch,
 )
 from pyntpot.maps.cache import LANDCOVER_MARGIN_M, MARGIN_M
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS
 from pyntpot.maps.strands import merge_strands, strand_merge_px
 
@@ -96,7 +96,7 @@ def _judged(
     out = {}
     for name, route in routes.items():
         out[name] = [
-            (route[i0 : i1 + 1], judge(Span(name="stretch", i0=i0, i1=i1), route, cap_px))
+            (route[i0 : i1 + 1], judge(SpanDraft(name="stretch", i0=i0, i1=i1), route, cap_px))
             for i0, i1 in stretches(route, cap_px, length_caps, STEP_CAPS)
         ]
     return out

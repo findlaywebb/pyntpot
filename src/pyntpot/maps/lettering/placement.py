@@ -17,7 +17,8 @@ over when the swap uncrosses them and makes the pair cheaper.
 
 from pyntpot.ink.polyline import Box
 from pyntpot.letters.setting import DEFAULT_LINE_PX
-from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, Label, Measure, Span
+from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft
+from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, Measure
 from pyntpot.maps.lettering.label_sizing import MeasureTracked, kind_measure
 from pyntpot.maps.lettering.placement_along import place_along
 from pyntpot.maps.lettering.placement_costs import (
@@ -48,14 +49,14 @@ MIN_CURVED_CHARS = 3
 
 
 def place(
-    labels: list[Label],
-    spans: list[Span],
+    labels: list[LabelDraft],
+    spans: list[SpanDraft],
     ground: Backdrop,
     taken: list[Box],
     measure_fn: Measure,
     *,
     measure_tracked: MeasureTracked,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """Put every name in its cheapest seat, one at a time in tier order.
 
     Curved names are placed here too: a river, a road or a span has its window
@@ -115,7 +116,7 @@ def place(
 SETTLEMENT_GROUND_SIZES = 3.0
 
 
-def _places_to_avoid(labels: list[Label]) -> list[tuple[float, float, float, float]]:
+def _places_to_avoid(labels: list[LabelDraft]) -> list[tuple[float, float, float, float]]:
     """The settlements a span mark would rather not be drawn through.
 
     `(x, y, weight, radius)` in display pixels, weighted by how large the name is
@@ -129,12 +130,12 @@ def _places_to_avoid(labels: list[Label]) -> list[tuple[float, float, float, flo
 
 
 def _place(
-    labels: list[Label],
+    labels: list[LabelDraft],
     ground: Backdrop,
     boxes: list[Box],
     *,
     measure_tracked: MeasureTracked,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """Place each label, curved along its own line where it has one.
 
     The cost is what the reader would complain about: text over the route, text
@@ -146,7 +147,7 @@ def _place(
     left on that water, is not placed at all, and nor is a river or road name
     with no seat on the paper: half a name in the torn margin is worse than none.
     """
-    placed: list[Label] = []
+    placed: list[LabelDraft] = []
     route_px, thin = ground.route_px, ground.thin
     # Where each name has already been set along its own line, so the major
     # river's second name lands somewhere else on the water rather than beside

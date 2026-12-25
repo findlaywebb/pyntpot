@@ -91,6 +91,16 @@
 
 ::: pyntpot.maps.ElevationGrid
 
+::: pyntpot.maps.FeaturePayload
+
+::: pyntpot.maps.FeatureNode
+
+::: pyntpot.maps.FeatureWay
+
+::: pyntpot.maps.FeatureRelation
+
+::: pyntpot.maps.FeatureMember
+
 ## Annotation parts and limits
 
 ::: pyntpot.maps.Landmark

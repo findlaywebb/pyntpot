@@ -12,6 +12,7 @@ from pyntpot.maps.cli import main
 from pyntpot.maps.providers.base import ElevationGrid
 from pyntpot.maps.providers.opentopodata import OpenTopoData
 from pyntpot.maps.providers.overpass import OverpassFeatures
+from pyntpot.maps.providers.payload import FeaturePayload
 from pyntpot.maps.style import Style
 from pyntpot.maps.track import BoundingBox, Track
 
@@ -28,13 +29,13 @@ class _BoxFeatures(FixtureFeatures):
         self.boxes: dict[str, BoundingBox] = {}
 
     @override
-    def features(self, box: BoundingBox) -> str:
+    def features(self, box: BoundingBox) -> FeaturePayload:
         """Keep the box, then answer from the fixture."""
         self.boxes["features"] = box
         return super().features(box)
 
     @override
-    def landcover(self, box: BoundingBox) -> str:
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
         """Keep the box, then answer from the fixture."""
         self.boxes["landcover"] = box
         return super().landcover(box)

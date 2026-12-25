@@ -112,6 +112,16 @@ class TestLetter:
         """Lettering the fixture without annotations places the window's pinned names."""
         assert tuple(label.name for label in lettered.labels) == PINNED_LABELS
 
+    def test_every_record_handed_back_is_frozen(self, painted: Painted, tmp_path: Path) -> None:
+        """The labels and spans `letter` returns refuse assignment, and a span's name is one of the labels."""
+        notes = Annotations(spans=(SpanRequest(name="Countisbury Hill", from_i=60, to_i=150),))
+        got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, painted.style)
+        (span,) = got.spans
+        for record in (*got.labels, span):
+            with pytest.raises(dataclasses.FrozenInstanceError):
+                setattr(record, "name", "Lynton")  # noqa: B010
+        assert any(span.label is label for label in got.labels)
+
     def test_the_label_plate_is_written_beside_the_plates(
         self, lettered: Lettering, painted: Painted
     ) -> None:

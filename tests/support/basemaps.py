@@ -6,7 +6,7 @@ import math
 from pyntpot.maps.basemap import Basemap, Layers
 from pyntpot.maps.card import Card
 from pyntpot.maps.card_geometry import journal_geometry
-from pyntpot.maps.lettering.label import Label
+from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.picks_rivers import pick_rivers
 from pyntpot.maps.projection import track_projection
 from pyntpot.maps.style import Style
@@ -134,7 +134,7 @@ def hung_card(w: int, h: int, mpp: float, top: float = 0.0) -> Card:
     )
 
 
-def river_label(width_px: float) -> Label:
+def river_label(width_px: float) -> LabelDraft:
     """One river of a given painted width, placed, 400 pixels down a card that is 671 high."""
     lines = {
         "rivers": [

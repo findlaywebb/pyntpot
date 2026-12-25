@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 from pyntpot.ink.polyline import Point
-from pyntpot.maps.lettering.label import Span
+from pyntpot.maps.lettering.drafts import SpanDraft
 from pyntpot.maps.lettering.span_line import SPAN_OFFSET_CAPS, span_line
 from pyntpot.maps.lettering.span_sides import _convex_side, bend_strength
 
@@ -148,7 +148,7 @@ class Verdict:
         return self.case == "decisive" and self.outside == self.better
 
 
-def judge(span: Span, route_px: list[Point], cap_px: float) -> Verdict:
+def judge(span: SpanDraft, route_px: list[Point], cap_px: float) -> Verdict:
     """Which case a stretch is, by the marks the shipped code draws for rail 0."""
     outside, marks = _convex_side(span, route_px, cap_px)
     if outside == 0:

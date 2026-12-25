@@ -2,7 +2,8 @@
 
 import pytest
 
-from pyntpot.maps.lettering.label import TIER_RIVER, TIER_ROAD, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_RIVER, TIER_ROAD
 from pyntpot.maps.lettering.label_sizing import WET_SPREAD, feature_px
 from pyntpot.maps.lettering.placement_lift import (
     INK_ASCENT_CAPS,
@@ -33,8 +34,8 @@ def test_a_river_name_is_lifted_clear_of_the_water_it_names():
     # the letters in it. The clearance carries the painted half-width of the
     # watercourse now, so a wide river pushes its name further out than a thin
     # one and a card drawn at another size scales with it.
-    thin = Label(name="Heddon", kind="river", size=18.0, feature_px=2.2)
-    wide = Label(name="Lyn", kind="river", size=18.0, feature_px=8.4)
+    thin = LabelDraft(name="Heddon", kind="river", size=18.0, feature_px=2.2)
+    wide = LabelDraft(name="Lyn", kind="river", size=18.0, feature_px=8.4)
     assert lift_px(wide) > lift_px(thin), "a wide river lifts no further"
     # And both clear their own water: the baseline is off the centreline by
     # more than half the mark is wide.
@@ -65,7 +66,7 @@ def test_a_name_clears_its_own_feature_on_whichever_side_it_takes():
     # baseline rather than straddling it: one side cleared the feature and the
     # other wrote the whole ascent back across it. Both "Lyn" labels
     # took the second side and seven glyph pixels in ten were in the river.
-    river = Label(
+    river = LabelDraft(
         name="Lyn",
         kind="river",
         why="",
@@ -89,7 +90,7 @@ def test_a_name_clears_its_own_feature_on_whichever_side_it_takes():
 
 def test_the_box_a_curved_name_reserves_is_centred_on_its_own_ink():
     """The placer defends boxes and the pen writes glyphs, and they are one thing."""
-    road = Label(
+    road = LabelDraft(
         name="A361",
         kind="road",
         why="",
@@ -115,7 +116,7 @@ def test_the_clearance_scales_with_the_water_the_painter_actually_laid_down():
     assert WET_SPREAD > 1.0
     wide = label_basemap(wet_px={"major": 12.0, "medium": 3.0, "minor": 1.0})
     narrow = label_basemap(wet_px={"major": 4.0, "medium": 3.0, "minor": 1.0})
-    big = Label(
+    big = LabelDraft(
         name="Lyn",
         kind="river",
         why="",
@@ -125,7 +126,7 @@ def test_the_clearance_scales_with_the_water_the_painter_actually_laid_down():
         size=18.0,
         feature_px=feature_px(wide, "river", "major"),
     )
-    small = Label(
+    small = LabelDraft(
         name="Lyn",
         kind="river",
         why="",

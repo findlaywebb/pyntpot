@@ -16,10 +16,8 @@ the cost returned is on the same scale as the flat answer so the two can be comp
 import math
 
 from pyntpot.ink.polyline import Box, Point, cumulative_length, length
-from pyntpot.maps.lettering.label import (
-    TIER_SPAN,
-    Label,
-)
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_SPAN
 from pyntpot.maps.lettering.placement_costs import (
     ROUTE_REACH_PX,
     Terms,
@@ -90,7 +88,7 @@ SPAN_MAX_BOW_FRAC = 0.19
 
 
 def _window_shape(
-    lb: Label, window: list[Point], turn_max: float, bow_max: float
+    lb: LabelDraft, window: list[Point], turn_max: float, bow_max: float
 ) -> tuple[float, float, float] | None:
     """How a window of the line bends, or None when the name may not be set on it.
 
@@ -118,7 +116,7 @@ def _window_shape(
     return turn, tilt, bow
 
 
-def ink_band(lb: Label, window: list[Point], side: float) -> list[Point]:
+def ink_band(lb: LabelDraft, window: list[Point], side: float) -> list[Point]:
     """Points over the ink of a name set along a window: its middle line and both edges.
 
     The band is the one the pen writes, `INK_ASCENT_CAPS` and `INK_DESCENT_CAPS`
@@ -130,7 +128,7 @@ def ink_band(lb: Label, window: list[Point], side: float) -> list[Point]:
 
 
 def _ground_cost(
-    lb: Label, window: list[Point], cells: list[Box], terms: Terms, side: float
+    lb: LabelDraft, window: list[Point], cells: list[Box], terms: Terms, side: float
 ) -> float:
     """What a window costs a reader, per box, on the terms the flat answer is scored on.
 
@@ -177,7 +175,7 @@ def _ground_cost(
     return ground
 
 
-def _sides(lb: Label) -> tuple[float, ...]:
+def _sides(lb: LabelDraft) -> tuple[float, ...]:
     """The sides of its line a curved name is tried on."""
     # A span's bracket is a contour and a contour can loop, so which side of it
     # is "away from the route" is not one answer for the whole line: read once
@@ -208,7 +206,7 @@ def _read_side(window: list[Point], side: float) -> tuple[list[Point], float]:
 
 
 def place_along(
-    lb: Label,
+    lb: LabelDraft,
     tw: float,
     th: float,
     terms: Terms,

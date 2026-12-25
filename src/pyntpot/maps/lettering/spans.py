@@ -1,6 +1,6 @@
 """Resolving span requests onto the route and placing each span's line beside it.
 
-Key names: `resolve_spans`, which turns the caller's span requests into `Span`s by
+Key names: `resolve_spans`, which turns the caller's span requests into `SpanDraft`s by
 point index, distance or time; `place_spans`, which gives each its line, its ticks and
 the side it is drawn on, within the pixels it may reach from the route.
 
@@ -18,7 +18,8 @@ from typing import Any
 from pyntpot.ink.polyline import Point, foot_on, length
 from pyntpot.maps.annotations import Annotations, SpanRequest
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import Measure, Span
+from pyntpot.maps.lettering.drafts import SpanDraft
+from pyntpot.maps.lettering.label import Measure
 from pyntpot.maps.lettering.span_clear import (
     SPAN_ALONG_MAX_BEARING_DEG,
     SPAN_CLEAR_CAPS,
@@ -43,7 +44,7 @@ SPAN_MAX = 3
 
 def resolve_spans(
     picks: Annotations | None, times: list[float], dist_m: list[float], cap: int = SPAN_MAX
-) -> list[Span]:
+) -> list[SpanDraft]:
     """The annotations' span requests, each resolved to a pair of route indices.
 
     A caller states an extent in one of three vocabularies, because it has one
@@ -62,12 +63,12 @@ def resolve_spans(
             decides which survive.
 
     Returns:
-        One `Span` per span request that lands inside the route, longest first.
+        One `SpanDraft` per span request that lands inside the route, longest first.
     """
     wanted = list(getattr(picks, "spans", None) or [])
     if not wanted or len(dist_m) < _FEWEST_FOR_A_SEGMENT:
         return []
-    out: list[Span] = []
+    out: list[SpanDraft] = []
     for entry in wanted:
         i0 = _span_index(entry, "from", times, dist_m)
         i1 = _span_index(entry, "to", times, dist_m)
@@ -75,7 +76,7 @@ def resolve_spans(
             log.info("span %r does not land on the route", getattr(entry, "name", ""))
             continue
         out.append(
-            Span(
+            SpanDraft(
                 name=getattr(entry, "name", ""),
                 kind=getattr(entry, "kind", "climb") or "climb",
                 why=getattr(entry, "why", "") or "",
@@ -142,13 +143,13 @@ class SpanSurroundings:
 
 
 def place_spans(
-    spans: list[Span],
+    spans: list[SpanDraft],
     around: SpanSurroundings,
     measure_fn: Measure,
     cap_px: float = 14.0,
     rails: int = 3,
     along_max_deg: float = SPAN_ALONG_MAX_BEARING_DEG,
-) -> list[Span]:
+) -> list[SpanDraft]:
     """Choose a side and a rail for every span, and draw its mark.
 
     The ground takes the side of the route with more free paper over its own
@@ -181,7 +182,7 @@ def place_spans(
         so is one no arc of whose envelope clears the route.
     """
     route_px = around.route_px
-    placed: list[Span] = []
+    placed: list[SpanDraft] = []
     used: dict[int, list[tuple[int, int, int]]] = {1: [], -1: []}
     for span in spans:
         free, margin = freer_side(span, route_px, around.dark, around.card, cap_px)
@@ -250,7 +251,7 @@ SPAN_FEATURE_COST = 1.5
 
 
 def _drawn_side(
-    span: Span,
+    span: SpanDraft,
     route_px: list[Point],
     cap_px: float,
     offset_px: float,
@@ -367,7 +368,7 @@ def _feature_cost(
 
 
 def _rail(
-    used: dict[int, list[tuple[int, int, int]]], span: Span, side: int, rails: int
+    used: dict[int, list[tuple[int, int, int]]], span: SpanDraft, side: int, rails: int
 ) -> int | None:
     """Which rail of one side this span nests on, or None when the side is full."""
     rank = 0

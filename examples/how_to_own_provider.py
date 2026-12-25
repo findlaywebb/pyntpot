@@ -7,7 +7,8 @@ paints the card `examples/route_map.py` paints from them. Nothing here touches t
 
 Key names:
 
-- `SavedFeatures`: the feature and land cover payloads, each one saved Overpass JSON file.
+- `SavedFeatures`: the feature and land cover payloads, each read from one saved file.
+- `saved_payload`: one saved file read into a `FeaturePayload`.
 - `SavedElevation`: the elevation grid, one saved file in the fetch cache's elevation format.
 - `file_id`: the `id` both give themselves, made from the bytes of the files they read, so
   the fetch cache key changes when a file does.
@@ -18,8 +19,8 @@ cover the track. `SavedElevation` checks that its grid does and raises `Provider
 it does not; `SavedFeatures` cannot tell, and a file of other ground paints an empty map.
 
 Public names it uses, all from `pyntpot.maps`: `BoundingBox`, `Cache`, `Credit`,
-`ElevationGrid`, `ProviderError`, `Style`, `Track`, `compose`, `fetch`, `letter` and
-`paint`. It writes `out_dir / "own_provider.png"`.
+`ElevationGrid`, `FeaturePayload`, `ProviderError`, `Style`, `Track`, `compose`, `fetch`,
+`letter` and `paint`. It writes `out_dir / "own_provider.png"`.
 
 Run it with a track, the three saved files, a cache directory and an output directory::
 
@@ -36,6 +37,7 @@ from pyntpot.maps import (
     Cache,
     Credit,
     ElevationGrid,
+    FeaturePayload,
     ProviderError,
     Style,
     Track,
@@ -85,8 +87,20 @@ def file_id(prefix: str, *files: Path) -> str:
     return f"{prefix}-{digest.hexdigest()[:12]}"
 
 
+def saved_payload(path: Path) -> FeaturePayload:
+    """Read one saved features file into the records a features provider returns.
+
+    Raises:
+        ProviderError: When the file cannot be read or is not a features payload.
+    """
+    try:
+        return FeaturePayload.from_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ProviderError(f"{path} is not a features payload: {exc!r}") from exc
+
+
 class SavedFeatures:
-    """A features provider that reads two saved Overpass JSON files.
+    """A features provider that reads two saved features files.
 
     Attributes:
         id: The source's name in the fetch cache key, from `file_id`.
@@ -97,8 +111,9 @@ class SavedFeatures:
         """Name the two files and take the id from what they hold now.
 
         Args:
-            features: The saved answer to a feature query, Overpass JSON.
-            landcover: The saved answer to a land cover query, Overpass JSON.
+            features: The saved answer to a feature query: an Overpass reply, or a
+                features file from a fetch cache.
+            landcover: The saved answer to a land cover query, in the same format.
             credit: The attribution the data is owed.
 
         Raises:
@@ -109,15 +124,23 @@ class SavedFeatures:
         self.id = file_id("saved-features", features, landcover)
         self.credit = credit
 
-    def features(self, box: BoundingBox) -> str:
-        """Return the feature file's text, whatever the box."""
-        del box
-        return self._features.read_text(encoding="utf-8")
+    def features(self, box: BoundingBox) -> FeaturePayload:
+        """Return the feature file's payload, whatever the box.
 
-    def landcover(self, box: BoundingBox) -> str:
-        """Return the land cover file's text, whatever the box."""
+        Raises:
+            ProviderError: When the file is not a features payload.
+        """
         del box
-        return self._landcover.read_text(encoding="utf-8")
+        return saved_payload(self._features)
+
+    def landcover(self, box: BoundingBox) -> FeaturePayload:
+        """Return the land cover file's payload, whatever the box.
+
+        Raises:
+            ProviderError: When the file is not a features payload.
+        """
+        del box
+        return saved_payload(self._landcover)
 
 
 class SavedElevation:
@@ -206,8 +229,8 @@ def main(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint a route map from saved provider files.")
     parser.add_argument("track", type=Path, help="the GPX file of the route")
-    parser.add_argument("features", type=Path, help="the saved feature payload, Overpass JSON")
-    parser.add_argument("landcover", type=Path, help="the saved land cover payload, Overpass JSON")
+    parser.add_argument("features", type=Path, help="the saved feature payload")
+    parser.add_argument("landcover", type=Path, help="the saved land cover payload")
     parser.add_argument("elevation", type=Path, help="the saved elevation grid")
     parser.add_argument("cache_dir", type=Path, help="the fetch cache directory")
     parser.add_argument("out_dir", type=Path, help="where the picture is written")

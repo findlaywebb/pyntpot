@@ -518,11 +518,36 @@ pyntpot.maps.ElevationPatch.x0: float
 pyntpot.maps.ElevationPatch.x1: float
 pyntpot.maps.ElevationPatch.y0: float
 pyntpot.maps.ElevationPatch.y1: float
+pyntpot.maps.FeatureMember: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.FeatureMember.__init__(self, *, points: tuple[tuple[float, float], ...], role: str = 'outer') -> None
+pyntpot.maps.FeatureMember.points: tuple[tuple[float, float], ...]
+pyntpot.maps.FeatureMember.role: str = 'outer'
+pyntpot.maps.FeatureNode: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.FeatureNode.__init__(self, *, id: int, lat: float, lon: float, tags: Mapping[str, str] = dict()) -> None
+pyntpot.maps.FeatureNode.id: int
+pyntpot.maps.FeatureNode.lat: float
+pyntpot.maps.FeatureNode.lon: float
+pyntpot.maps.FeatureNode.tags: Mapping[str, str] = field(default_factory=dict)
+pyntpot.maps.FeaturePayload: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.FeaturePayload.__init__(self, *, elements: tuple[FeatureNode | FeatureWay | FeatureRelation, ...] = ()) -> None
+pyntpot.maps.FeaturePayload.elements: tuple[FeatureNode | FeatureWay | FeatureRelation, ...] = ()
+pyntpot.maps.FeaturePayload.from_json(cls, text: str) -> Self @classmethod
+pyntpot.maps.FeaturePayload.to_json(self) -> str
+pyntpot.maps.FeatureRelation: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.FeatureRelation.__init__(self, *, id: int, members: tuple[FeatureMember, ...], tags: Mapping[str, str] = dict()) -> None
+pyntpot.maps.FeatureRelation.id: int
+pyntpot.maps.FeatureRelation.members: tuple[FeatureMember, ...]
+pyntpot.maps.FeatureRelation.tags: Mapping[str, str] = field(default_factory=dict)
+pyntpot.maps.FeatureWay: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.FeatureWay.__init__(self, *, id: int, points: tuple[tuple[float, float], ...], tags: Mapping[str, str] = dict()) -> None
+pyntpot.maps.FeatureWay.id: int
+pyntpot.maps.FeatureWay.points: tuple[tuple[float, float], ...]
+pyntpot.maps.FeatureWay.tags: Mapping[str, str] = field(default_factory=dict)
 pyntpot.maps.Features: class(Protocol)
 pyntpot.maps.Features.credit: Credit @property
-pyntpot.maps.Features.features(self, box: BoundingBox) -> str
+pyntpot.maps.Features.features(self, box: BoundingBox) -> FeaturePayload
 pyntpot.maps.Features.id: str @property
-pyntpot.maps.Features.landcover(self, box: BoundingBox) -> str
+pyntpot.maps.Features.landcover(self, box: BoundingBox) -> FeaturePayload
 pyntpot.maps.FetchError: class(RuntimeError)
 pyntpot.maps.FetchMargins: class() @dataclass(frozen=True)
 pyntpot.maps.FetchMargins.__init__(self, features_m: float = MARGIN_M, landcover_m: float = LANDCOVER_MARGIN_M) -> None
@@ -546,11 +571,10 @@ pyntpot.maps.JournalNote: class(pydantic.BaseModel)
 pyntpot.maps.JournalNote.lat: float
 pyntpot.maps.JournalNote.lng: float
 pyntpot.maps.JournalNote.text: Annotated[str, pydantic.Field(max_length=MAX_NOTE_CHARS)]
-pyntpot.maps.Label: class() @dataclass(kw_only=True)
-pyntpot.maps.Label.__init__(self, *, name: str, kind: str = '', why: str = '', px: float = 0.0, py: float = 0.0, tier: int = TIER_LANDMARK, size: float = DEFAULT_LINE_PX, box: Box | None = None, tx: float = 0.0, ty: float = 0.0, anchor: Align = 'start', leader: tuple[Point, Point] | None = None, lines: list[str] = list(), baseline: list[Point] = list(), window: list[Point] = list(), flat: bool = False, lift: float = 1.0, in_water: bool = False, feature_px: float = 0.0, intent: str = '', mark: list[Point] = list(), anchors: list[Point] = list(), span_range: tuple[int, int] | None = None) -> None
+pyntpot.maps.Label: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Label.__init__(self, *, name: str, kind: str = '', why: str = '', px: float = 0.0, py: float = 0.0, tier: int = TIER_LANDMARK, size: float = DEFAULT_LINE_PX, box: Box | None = None, tx: float = 0.0, ty: float = 0.0, anchor: Align = 'start', leader: tuple[Point, Point] | None = None, lines: tuple[str, ...] = (), baseline: tuple[Point, ...] = (), window: tuple[Point, ...] = (), flat: bool = False, lift: float = 1.0, in_water: bool = False, feature_px: float = 0.0, intent: str = '') -> None
 pyntpot.maps.Label.anchor: Align = 'start'
-pyntpot.maps.Label.anchors: list[Point] = field(default_factory=list)
-pyntpot.maps.Label.baseline: list[Point] = field(default_factory=list)
+pyntpot.maps.Label.baseline: tuple[Point, ...] = ()
 pyntpot.maps.Label.box: Box | None = None
 pyntpot.maps.Label.feature_px: float = 0.0
 pyntpot.maps.Label.flat: bool = False
@@ -559,21 +583,19 @@ pyntpot.maps.Label.intent: str = ''
 pyntpot.maps.Label.kind: str = ''
 pyntpot.maps.Label.leader: tuple[Point, Point] | None = None
 pyntpot.maps.Label.lift: float = 1.0
-pyntpot.maps.Label.lines: list[str] = field(default_factory=list)
+pyntpot.maps.Label.lines: tuple[str, ...] = ()
 pyntpot.maps.Label.lx: float @property
 pyntpot.maps.Label.ly: float @property
-pyntpot.maps.Label.mark: list[Point] = field(default_factory=list)
 pyntpot.maps.Label.name: str
 pyntpot.maps.Label.px: float = 0.0
 pyntpot.maps.Label.py: float = 0.0
 pyntpot.maps.Label.size: float = DEFAULT_LINE_PX
-pyntpot.maps.Label.span_range: tuple[int, int] | None = None
-pyntpot.maps.Label.text_lines: list[str] @property
+pyntpot.maps.Label.text_lines: tuple[str, ...] @property
 pyntpot.maps.Label.tier: int = TIER_LANDMARK
 pyntpot.maps.Label.tx: float = 0.0
 pyntpot.maps.Label.ty: float = 0.0
 pyntpot.maps.Label.why: str = ''
-pyntpot.maps.Label.window: list[Point] = field(default_factory=list)
+pyntpot.maps.Label.window: tuple[Point, ...] = ()
 pyntpot.maps.Landmark: class(pydantic.BaseModel)
 pyntpot.maps.Landmark.kind: str = ''
 pyntpot.maps.Landmark.lat: float | None = None
@@ -639,9 +661,9 @@ pyntpot.maps.OverpassFeatures: class()
 pyntpot.maps.OverpassFeatures.__init__(self, contact: str, endpoints: tuple[str, ...] = DEFAULT_ENDPOINTS, *, budget: int = 100, client: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep) -> None
 pyntpot.maps.OverpassFeatures.credit = Credit(text='© OpenStreetMap contributors', url='https://www.openstreetmap.org/copyright', short='© OpenStreetMap contributors (openstreetmap.org/copyright)')
 pyntpot.maps.OverpassFeatures.endpoints = endpoints
-pyntpot.maps.OverpassFeatures.features(self, box: BoundingBox) -> str
+pyntpot.maps.OverpassFeatures.features(self, box: BoundingBox) -> FeaturePayload
 pyntpot.maps.OverpassFeatures.id = 'overpass'
-pyntpot.maps.OverpassFeatures.landcover(self, box: BoundingBox) -> str
+pyntpot.maps.OverpassFeatures.landcover(self, box: BoundingBox) -> FeaturePayload
 pyntpot.maps.OverpassFeatures.user_agent = f"pyntpot/{version('pyntpot')} ({contact})"
 pyntpot.maps.Palette: class() @dataclass(frozen=True)
 pyntpot.maps.Palette.__init__(self, name: str, pigments: Mapping[str, Pigment]) -> None
@@ -721,20 +743,17 @@ pyntpot.maps.RouteStyle.__init__(self, *, route_pen: bool = True, route_pen_brus
 pyntpot.maps.RouteStyle.route_pen: bool = True
 pyntpot.maps.RouteStyle.route_pen_brush: str = 'MAJ6-e'
 pyntpot.maps.RouteStyle.route_pen_width_px: float = 3.0
-pyntpot.maps.Span: class() @dataclass(kw_only=True)
-pyntpot.maps.Span.__init__(self, *, name: str, kind: str = 'climb', why: str = '', intent: str = 'note', i0: int = 0, i1: int = 0, side: int = 0, rank: int = 0, offset_px: float = 0.0, line: list[Point] = list(), ticks: list[list[Point]] = list(), label: Label | None = None) -> None
+pyntpot.maps.Span: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.Span.__init__(self, *, name: str, kind: str = 'climb', why: str = '', intent: str = 'note', i0: int = 0, i1: int = 0, line: tuple[Point, ...] = (), ticks: tuple[tuple[Point, ...], ...] = (), label: Label | None = None) -> None
 pyntpot.maps.Span.ground: bool @property
 pyntpot.maps.Span.i0: int = 0
 pyntpot.maps.Span.i1: int = 0
 pyntpot.maps.Span.intent: str = 'note'
 pyntpot.maps.Span.kind: str = 'climb'
 pyntpot.maps.Span.label: Label | None = None
-pyntpot.maps.Span.line: list[Point] = field(default_factory=list)
+pyntpot.maps.Span.line: tuple[Point, ...] = ()
 pyntpot.maps.Span.name: str
-pyntpot.maps.Span.offset_px: float = 0.0
-pyntpot.maps.Span.rank: int = 0
-pyntpot.maps.Span.side: int = 0
-pyntpot.maps.Span.ticks: list[list[Point]] = field(default_factory=list)
+pyntpot.maps.Span.ticks: tuple[tuple[Point, ...], ...] = ()
 pyntpot.maps.Span.why: str = ''
 pyntpot.maps.SpanRequest: class(pydantic.BaseModel)
 pyntpot.maps.SpanRequest.from_i: int | None = None

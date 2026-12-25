@@ -14,7 +14,8 @@ set along a line sits on the far side of the line from the route.
 import math
 
 from pyntpot.ink.polyline import Point, length
-from pyntpot.maps.lettering.label import TIER_SPAN, Label, Measure, Span
+from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft
+from pyntpot.maps.lettering.label import TIER_SPAN, Measure
 from pyntpot.maps.lettering.label_sizing import outboard
 from pyntpot.maps.lettering.span_clear import (
     FEWEST_FOR_A_SEGMENT,
@@ -32,7 +33,7 @@ from pyntpot.maps.lettering.span_clear import (
 SPAN_TICK_CAPS = 0.85
 
 
-def span_ticks(span: Span, route_px: list[Point], cap_px: float) -> list[list[Point]]:
+def span_ticks(span: SpanDraft, route_px: list[Point], cap_px: float) -> list[list[Point]]:
     """A tick from each end of the mark, pointing at the end of the stretch.
 
     The end marks run from the end of the line towards the end of the segment,
@@ -69,12 +70,12 @@ def span_ticks(span: Span, route_px: list[Point], cap_px: float) -> list[list[Po
 
 
 def span_label(
-    span: Span,
+    span: SpanDraft,
     route_px: list[Point],
     cap_px: float,
     measure_fn: Measure,
     along_max_deg: float = SPAN_ALONG_MAX_BEARING_DEG,
-) -> Label:
+) -> LabelDraft:
     """The span's own name: along the line where that reads, beside it where not.
 
     A span whose line is too short to carry its own name falls back to the same
@@ -103,7 +104,7 @@ def span_label(
         push = lift * cap_px * 0.9
         anchors = [_beside(span.line, f, (nx * push, ny * push)) for f in SPAN_ANCHOR_FRACS]
         mid = anchors[len(anchors) // 2]
-    return Label(
+    return LabelDraft(
         name=span.name,
         kind=span.kind,
         why=span.why,

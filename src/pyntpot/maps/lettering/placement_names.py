@@ -15,7 +15,8 @@ import math
 import re
 
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import TIER_SPAN, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_SPAN
 
 log = logging.getLogger(__name__)
 
@@ -117,7 +118,7 @@ def _one_place(a: str, b: str) -> bool:
     return whole[: len(short)] == short or whole[extra:] == short
 
 
-def dedupe_names(labels: list[Label], card: Card) -> list[Label]:
+def dedupe_names(labels: list[LabelDraft], card: Card) -> list[LabelDraft]:
     """One name a place, and one name for a place, in the caller's own order.
 
     Two rules, and they are the same rule at two distances.
@@ -148,7 +149,7 @@ def dedupe_names(labels: list[Label], card: Card) -> list[Label]:
     """
     scale = max(float(getattr(card, "scale", 0.0)), 1e-9)
     order = sorted(labels, key=lambda lb: (lb.tier, len(str(lb.name))))
-    kept: list[Label] = []
+    kept: list[LabelDraft] = []
     used: dict[tuple[str, str], int] = {}
     for lb in order:
         if lb.tier == TIER_SPAN:

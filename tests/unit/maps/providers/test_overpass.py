@@ -10,12 +10,24 @@ import pytest
 
 from pyntpot.maps.providers.base import Features, ProviderBudgetExceededError, ProviderError
 from pyntpot.maps.providers.overpass import OverpassFeatures
+from pyntpot.maps.providers.payload import FeatureNode, FeaturePayload
 from pyntpot.maps.track import BoundingBox
 
 from support.http_server import Request, Server, serve
 
 #: A box around Lynmouth, inside the fixture box.
 LYNMOUTH = BoundingBox(51.2, -3.86, 51.24, -3.82)
+
+#: An Overpass reply holding one village, and the payload it reads to.
+VILLAGE_REPLY = (
+    '{"version": 0.6, "elements": [{"type": "node", "id": 7, "lat": 51.2296, "lon": -3.8284,'
+    ' "tags": {"place": "village", "name": "Lynmouth"}}]}'
+)
+VILLAGE = FeaturePayload(
+    elements=(
+        FeatureNode(id=7, lat=51.2296, lon=-3.8284, tags={"place": "village", "name": "Lynmouth"}),
+    )
+)
 
 
 @contextmanager
@@ -60,16 +72,32 @@ def test_user_agent_carries_the_contact() -> None:
 
 
 def test_too_many_requests_backs_off_then_tries_the_next_endpoint() -> None:
-    """A 429 sleeps 30 s once and the second endpoint's body is returned."""
+    """A 429 sleeps 30 s once and the second endpoint's reply is returned as a payload."""
     slept: list[float] = []
-    with _servers([(429, "")], [(200, '{"elements": []}')]) as (busy, free), _client() as client:
+    with _servers([(429, "")], [(200, VILLAGE_REPLY)]) as (busy, free), _client() as client:
         provider = OverpassFeatures(
             "walker@example.org", (busy.url, free.url), client=client, sleep=slept.append
         )
-        text = provider.landcover(LYNMOUTH)
-    assert text == '{"elements": []}'
+        payload = provider.landcover(LYNMOUTH)
+    assert payload == VILLAGE
     assert slept == [30.0]
     assert (len(busy.requests), len(free.requests)) == (1, 1)
+
+
+def test_a_reply_that_is_not_overpass_json_raises_provider_error() -> None:
+    """A busy server's error page sent with a 200 is a `ProviderError` from the parse error."""
+    with serve([(200, "<html>The server is too busy</html>")]) as server, _client() as client:
+        provider = OverpassFeatures("walker@example.org", (server.url,), client=client)
+        with pytest.raises(ProviderError, match="not a features payload") as caught:
+            provider.features(LYNMOUTH)
+    assert isinstance(caught.value.__cause__, ValueError)
+
+
+def test_a_reply_naming_no_elements_is_an_empty_payload() -> None:
+    """An Overpass reply with no `elements` reads as a payload of none."""
+    with serve([(200, "{}")]) as server, _client() as client:
+        provider = OverpassFeatures("walker@example.org", (server.url,), client=client)
+        assert provider.features(LYNMOUTH) == FeaturePayload()
 
 
 def test_every_endpoint_failing_raises_provider_error() -> None:

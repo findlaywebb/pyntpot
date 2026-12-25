@@ -14,7 +14,8 @@ import math
 from typing import Any
 
 from pyntpot.ink.polyline import Box, Point, meet
-from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN
 from pyntpot.maps.lettering.label_sizing import WRAP_LEADING
 from pyntpot.maps.lettering.placement_costs import (
     ROUTE_REACH_PX,
@@ -48,7 +49,7 @@ from pyntpot.maps.lettering.placement_water import water_cost
 LEADER_UNCROSS_PASSES = 3
 
 
-def _leader_px(lb: Label) -> float:
+def _leader_px(lb: LabelDraft) -> float:
     """How long one label's leader is, in display pixels."""
     return math.dist(lb.leader[0], lb.leader[1]) if lb.leader else 0.0
 
@@ -58,17 +59,17 @@ def _centre(box: Box) -> Point:
     return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
 
 
-def _seat(lb: Label) -> tuple[Any, ...]:
+def _seat(lb: LabelDraft) -> tuple[Any, ...]:
     """Everything `reseat` overwrites, so a refused swap can be put back."""
     return (lb.box, lb.tx, lb.ty, lb.anchor, lb.leader)
 
 
-def _unseat(lb: Label, state: tuple[Any, ...]) -> None:
+def _unseat(lb: LabelDraft, state: tuple[Any, ...]) -> None:
     """Put a label back where it was before a swap was tried."""
     lb.box, lb.tx, lb.ty, lb.anchor, lb.leader = state
 
 
-def reseat(lb: Label, cx: float, cy: float) -> None:
+def reseat(lb: LabelDraft, cx: float, cy: float) -> None:
     """Move a placed flat block so its middle sits at `(cx, cy)`.
 
     The block keeps its own width, its own wrap and its own size: only where it
@@ -89,7 +90,7 @@ def reseat(lb: Label, cx: float, cy: float) -> None:
     lb.leader = ((ax, ay), (cx - ox * tw / 2 if ox else cx, cy))
 
 
-def _seat_cost(lb: Label, ground: Backdrop, others: list[Box]) -> float:
+def _seat_cost(lb: LabelDraft, ground: Backdrop, others: list[Box]) -> float:
     """What one flat block's position costs, leader length aside.
 
     The same ground terms `_place_flat` scored the candidate on, so a swap that
@@ -118,7 +119,7 @@ def _seat_cost(lb: Label, ground: Backdrop, others: list[Box]) -> float:
     return cost
 
 
-def _pair_cost(a: Label, b: Label, ground: Backdrop, others: list[Box]) -> float:
+def _pair_cost(a: LabelDraft, b: LabelDraft, ground: Backdrop, others: list[Box]) -> float:
     """What two names cost where they currently sit, leaders included.
 
     `b` is costed against `a`'s box as well as the rest of the map, so the
@@ -133,7 +134,7 @@ def _pair_cost(a: Label, b: Label, ground: Backdrop, others: list[Box]) -> float
     )
 
 
-def _swap_seats(a: Label, b: Label, placed: list[Label], ground: Backdrop) -> bool:
+def _swap_seats(a: LabelDraft, b: LabelDraft, placed: list[LabelDraft], ground: Backdrop) -> bool:
     """Put each of two names where the other was, and keep it if it reads better.
 
     Returns True when the swap was kept.
@@ -157,7 +158,7 @@ def _swap_seats(a: Label, b: Label, placed: list[Label], ground: Backdrop) -> bo
     return False
 
 
-def uncross_leaders(placed: list[Label], ground: Backdrop) -> None:
+def uncross_leaders(placed: list[LabelDraft], ground: Backdrop) -> None:
     """Swap two names over where their leaders cross.
 
     The placer is greedy in tier order: each name takes the cheapest paper it

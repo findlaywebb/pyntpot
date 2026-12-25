@@ -20,7 +20,8 @@ from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.annotations import Annotations
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.card import Card
-from pyntpot.maps.lettering.label import TIER_MARKER, TIER_PLACE, Label, Measure
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_MARKER, TIER_PLACE, Measure
 from pyntpot.maps.lettering.picks_lines import NamedLines
 from pyntpot.maps.lettering.picks_rivers import pick_rivers
 from pyntpot.maps.lettering.picks_settlements import MERGE_M, pick_settlements
@@ -97,14 +98,14 @@ def journal_heuristic(basemap: Basemap, cap: int) -> list[dict[str, Any]]:
     return out
 
 
-def home_places(basemap: Basemap, card: Card) -> list[Label]:
+def home_places(basemap: Basemap, card: Card) -> list[LabelDraft]:
     """The user's points of interest marked `kind: settlement`, as settlement labels.
 
     Such an entry is lettered like any other settlement, which is what
     "Swell, a village" wants and what a house marker would say wrongly. Every
     other entry, and one whose position falls outside the card, is left out.
     """
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     for place in basemap.points_of_interest:
         if place.get("kind") != "settlement":
             continue
@@ -112,7 +113,7 @@ def home_places(basemap: Basemap, card: Card) -> list[Label]:
         if not (0 < x < card.w and 0 < y < card.h):
             continue
         out.append(
-            Label(
+            LabelDraft(
                 name=place.get("n", ""),
                 kind="settlement",
                 why=place.get("note", ""),
@@ -131,7 +132,7 @@ def ground_labels(
     card: Card,
     route_px: list[Point],
     picks: Annotations | None = None,
-) -> list[Label]:
+) -> list[LabelDraft]:
     """The names the ground is entitled to, whatever the annotations asked for.
 
     Settlements come from the basemap's candidates and watercourses from its
@@ -174,7 +175,7 @@ def ground_labels(
     return mine + settled + pick_rivers(basemap, lines, card, route_px)
 
 
-def route_markers(route_px: list[Point], size: float = DEFAULT_LINE_PX * 0.65) -> list[Label]:
+def route_markers(route_px: list[Point], size: float = DEFAULT_LINE_PX * 0.65) -> list[LabelDraft]:
     """Where the track set off and where it finished, in the route's own ink.
 
     The ground is drawn in the map's ink and the track in the route's, and
@@ -186,7 +187,7 @@ def route_markers(route_px: list[Point], size: float = DEFAULT_LINE_PX * 0.65) -
     start, end = route_px[0], route_px[-1]
     if math.dist(start, end) < LOOP_CLOSE_PX:
         return [
-            Label(
+            LabelDraft(
                 name="start",
                 kind="marker",
                 why="where the track began",
@@ -197,7 +198,7 @@ def route_markers(route_px: list[Point], size: float = DEFAULT_LINE_PX * 0.65) -
             )
         ]
     return [
-        Label(
+        LabelDraft(
             name="start",
             kind="marker",
             why="where the track began",
@@ -206,7 +207,7 @@ def route_markers(route_px: list[Point], size: float = DEFAULT_LINE_PX * 0.65) -
             tier=TIER_MARKER,
             size=size,
         ),
-        Label(
+        LabelDraft(
             name="finish",
             kind="marker",
             why="where the track ended",
@@ -228,7 +229,7 @@ HOME_NAME_DROP = 25.0
 
 def home_labels(
     basemap: Basemap, card: Card, style: Style, measure_fn: Measure
-) -> tuple[list[Label], list[Box]]:
+) -> tuple[list[LabelDraft], list[Box]]:
     """The user's houses, already placed, and the room they need.
 
     A house (a point of interest with `sym: house`) is not placed by the placer: it is
@@ -248,7 +249,7 @@ def home_labels(
     if not style.lettering.home_glyph:
         return [], []
     size = style.nib.label_size_px * 0.85
-    out: list[Label] = []
+    out: list[LabelDraft] = []
     boxes: list[Box] = []
     for place in basemap.points_of_interest:
         if place.get("sym") != "house":
@@ -258,7 +259,7 @@ def home_labels(
         wide = max(measure_fn(name, size)[0], 26.0)
         box = (x - wide / 2, y - 10, x + wide / 2, y + 28)
         out.append(
-            Label(
+            LabelDraft(
                 name=name,
                 kind="home",
                 why="home",

@@ -8,7 +8,8 @@ import pytest
 from pyntpot.ink.polyline import length
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.basemap import Basemap, Road
-from pyntpot.maps.lettering.label import TIER_ROAD, Label
+from pyntpot.maps.lettering.drafts import LabelDraft
+from pyntpot.maps.lettering.label import TIER_ROAD
 from pyntpot.maps.lettering.picks_lines import NamedLines, named_lines
 from pyntpot.maps.lettering.picks_roads import named_roads, pick_roads, road_min_px, road_ref
 
@@ -257,7 +258,7 @@ class TestNamedRoads:
             named_roads(label_basemap(), lines, CARD, ("Countisbury Hill",))
 
 
-def _assert_road_label(label: Label) -> None:
+def _assert_road_label(label: LabelDraft) -> None:
     """The A39 along northing 0, 300 px long: mid-run at (150, 40), road tier, major width."""
     assert (label.name, label.px, label.py) == ("A39", pytest.approx(150.0), pytest.approx(40.0))
     assert (label.tier, label.size) == (TIER_ROAD, pytest.approx(DEFAULT_LINE_PX * 0.7))
