@@ -47,11 +47,11 @@ from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.letters.style import FaceStyle, HandStyle, NibStyle
+from pyntpot.maps.lettering_style import LetteringStyle
 from pyntpot.maps.style_groups import (
     BasemapStyle,
     CardStyle,
     CoverStyle,
-    LetteringStyle,
     RibbonStyle,
     RouteInkStyle,
     RouteStyle,
@@ -76,10 +76,10 @@ LETTERING_GROUPS: tuple[str, ...] = ("face", "nib", "hand", "lettering")
 _DIGEST_HEX = 16
 #: Fields left out of a group digest while they equal their default, or what its default
 #: factory builds, so a field added later moves no digest of a style that leaves it alone:
-#: the basemap's `name_tags` and `minor_road_classes`, and the cover's `relief_strength` and
-#: `min_patch_px` and `cover_order`, and the basemap's `line_effects` and `casing_unions` and the route ink's
-#: `effects`, and the brush's `stroke_hold_ends` (each name is unique across the groups, because
-#: the rule matches by name).
+#: the basemap's `name_tags`, `minor_road_classes`, `line_effects` and `casing_unions`; the
+#: cover's `relief_strength`, `min_patch_px` and `cover_order`; the route ink's `effects`; the
+#: brush's `stroke_hold_ends`; and the lettering's five `pin_*` fields (each name is unique
+#: across the groups, because the rule matches by name).
 DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "name_tags",
     "minor_road_classes",
@@ -90,6 +90,11 @@ DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "effects",
     "casing_unions",
     "stroke_hold_ends",
+    "pin_icon",
+    "pin_turns",
+    "pin_angle_deg",
+    "pin_size_mult",
+    "pin_gap_mult",
 )
 
 

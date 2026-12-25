@@ -2466,7 +2466,7 @@
     },
     "lettering": {
       "type": "object",
-      "description": "Which names a map letters, and how many: the landmark cap and the switches.",
+      "description": "Which names a map letters, how many, and the pin at the end of a leader.",
       "additionalProperties": false,
       "properties": {
         "label_max": {
@@ -2494,6 +2494,42 @@
           "type": "boolean",
           "default": true,
           "description": "Letter the user's marked places, each under its own name."
+        },
+        "pin_icon": {
+          "enum": [
+            "open_ring",
+            "closed_ring",
+            "dot",
+            "cross",
+            "flag",
+            "none"
+          ],
+          "default": "open_ring",
+          "description": "What a leader ends in: `open_ring`, `closed_ring`, `dot`, `cross`, `flag` or `none`. With `none` the leader runs bare to the place it names."
+        },
+        "pin_turns": {
+          "type": "boolean",
+          "default": true,
+          "description": "Turn the icon to face its leader. Off, it faces `pin_angle_deg`."
+        },
+        "pin_angle_deg": {
+          "type": "number",
+          "minimum": -360.0,
+          "maximum": 360.0,
+          "default": 0.0,
+          "description": "Which way an icon that does not turn faces, in degrees with y down: 0 is right, 90 down and -90 up. An open ring faces with its gap, a cross with the space between two arms and a flag with its staff, which stays upright."
+        },
+        "pin_size_mult": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.0,
+          "description": "Multiplies the icon's size, which follows the type size. The label placer does not leave more room for a larger one."
+        },
+        "pin_gap_mult": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1.0,
+          "description": "Multiplies the open ring's gap, which fits the pens that draw it and its leader. At 0 the ring is closed; at most half of the ring opens."
         }
       }
     },

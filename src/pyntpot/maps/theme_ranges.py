@@ -151,6 +151,12 @@ STYLE_RANGES: Mapping[tuple[str, ...], Range] = MappingProxyType(
         ("route_ink", "opacity"): _SHARE,
         # maps.lettering.picks stops at the cap, so a cap below nought is nought.
         ("lettering", "label_max"): _NOT_NEGATIVE,
+        # maps.lettering_pins turns by it, a whole turn either way; it cannot turn by infinity.
+        ("lettering", "pin_angle_deg"): Range(low=-360.0, high=360.0),
+        # maps.lettering_furniture divides a gap by the pin's size.
+        ("lettering", "pin_size_mult"): _POSITIVE,
+        # maps.lettering_furniture draws a closed ring at or below nought.
+        ("lettering", "pin_gap_mult"): _NOT_NEGATIVE,
         # maps.relief_strokes and maps.generalise divide by these.
         ("basemap", "hachure_spacing_m"): _POSITIVE,
         ("basemap", "cell_m"): _POSITIVE,

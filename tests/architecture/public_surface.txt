@@ -649,12 +649,17 @@ pyntpot.maps.Lettering.labels: tuple[Label, ...]
 pyntpot.maps.Lettering.plate_path: Path | None
 pyntpot.maps.Lettering.spans: tuple[Span, ...]
 pyntpot.maps.LetteringStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True) -> None
+pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True, pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring', pin_turns: bool = True, pin_angle_deg: float = 0.0, pin_size_mult: float = 1.0, pin_gap_mult: float = 1.0) -> None
 pyntpot.maps.LetteringStyle.home_glyph: bool = True
 pyntpot.maps.LetteringStyle.label_geom_tol_px: float = 8.0
 pyntpot.maps.LetteringStyle.label_ground: bool = True
 pyntpot.maps.LetteringStyle.label_max: int = 3
 pyntpot.maps.LetteringStyle.labels: bool = True
+pyntpot.maps.LetteringStyle.pin_angle_deg: float = 0.0
+pyntpot.maps.LetteringStyle.pin_gap_mult: float = 1.0
+pyntpot.maps.LetteringStyle.pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring'
+pyntpot.maps.LetteringStyle.pin_size_mult: float = 1.0
+pyntpot.maps.LetteringStyle.pin_turns: bool = True
 pyntpot.maps.Line = tuple[Point, ...]
 pyntpot.maps.MAX_NOTES
 pyntpot.maps.MAX_NOTE_CHARS

@@ -43,6 +43,7 @@ from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.credit import Credit
 from pyntpot.maps.lettering.label import Label, Span
 from pyntpot.maps.lettering.pipeline import Lettering, letter
+from pyntpot.maps.lettering_style import LetteringStyle
 from pyntpot.maps.line_effects import EffectStack
 from pyntpot.maps.pipeline import compose, fetch, paint
 from pyntpot.maps.plates import DarkGrid, Manifest, Plates
@@ -68,7 +69,6 @@ from pyntpot.maps.style_groups import (
     BasemapStyle,
     CardStyle,
     CoverStyle,
-    LetteringStyle,
     RibbonStyle,
     RouteInkStyle,
     RouteStyle,

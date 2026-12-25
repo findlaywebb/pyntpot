@@ -15,8 +15,8 @@ the state the face's glyphs left it, so the same label always draws the same mar
 
 It places nothing: the window a placer chose stays on the label, and a name the
 placer never saw is set along the best window of its feature's line only as a
-fallback. It reads no style but the face and the seed, and it does not stroke
-the marks into a plate.
+fallback. It reads no style but the face, the seed, the nib's pen widths and the
+lettering's pin fields, and it does not stroke the marks into a plate.
 
 Invariants: one generator a label and one a span, seeded from what names it (the
 name and the anchor, or the name, the start index and `span`); a name set along a
@@ -37,18 +37,16 @@ from pyntpot.letters.style import NibStyle
 from pyntpot.maps.lettering.label import NO_LEADER, SPAN_EFFORT, TIER_SPAN, Label, Span
 from pyntpot.maps.lettering.label_sizing import KIND_TRACKING
 from pyntpot.maps.lettering.placement_lift import lift_baseline, offset_line
-from pyntpot.maps.lettering_furniture import (
-    leader,
-    leader_angle,
-    pin,
-    pin_gap_px,
-    pin_radius,
-    underline,
-)
+from pyntpot.maps.lettering_furniture import leader, underline
+from pyntpot.maps.lettering_pins import PinPens, pinned
+from pyntpot.maps.lettering_style import LetteringStyle
 from pyntpot.maps.lettering_window import baseline
 from pyntpot.maps.style import Style
 
 log = logging.getLogger(__name__)
+
+#: The lettering style a caller with no theme in hand gets: the default pin.
+_DEFAULT_LETTERING = LetteringStyle()
 
 #: Which ink a kind is written in. The ground is the map's own dark, the water
 #: is the water, and the track is the route's colour. Everything else in the
@@ -107,7 +105,14 @@ def box_size(hand: Hand, text: str, size: float, tracking: float = 0.0) -> tuple
     return width + size * 0.5, height
 
 
-def marks(hand: Hand, placed: Sequence[Label], spans: Sequence[Span], nib: NibStyle) -> list[Mark]:
+def marks(
+    hand: Hand,
+    placed: Sequence[Label],
+    spans: Sequence[Span],
+    nib: NibStyle,
+    *,
+    lettering: LetteringStyle = _DEFAULT_LETTERING,
+) -> list[Mark]:
     """Everything on the label layer, as strokes in display pixels.
 
     Args:
@@ -116,6 +121,7 @@ def marks(hand: Hand, placed: Sequence[Label], spans: Sequence[Span], nib: NibSt
         spans: The placed spans, whose lines and ticks are drawn too.
         nib: The nib the marks will be stroked with, for the pen widths a
             pin's gap is sized from.
+        lettering: The lettering style, for the pin icon a leader ends in.
 
     Returns:
         The marks, spans first, in the order they are laid down.
@@ -124,7 +130,7 @@ def marks(hand: Hand, placed: Sequence[Label], spans: Sequence[Span], nib: NibSt
     for span in spans:
         out.extend(span_marks(hand, span))
     for lb in placed:
-        out.extend(label_marks(hand, lb, nib))
+        out.extend(label_marks(hand, lb, nib, lettering=lettering))
     return out
 
 
@@ -154,12 +160,15 @@ def span_marks(hand: Hand, span: Span) -> list[Mark]:
     return out
 
 
-def label_marks(hand: Hand, lb: Label, nib: NibStyle) -> list[Mark]:
+def label_marks(
+    hand: Hand, lb: Label, nib: NibStyle, *, lettering: LetteringStyle = _DEFAULT_LETTERING
+) -> list[Mark]:
     """One name, and whatever furniture its kind is entitled to.
 
     `lb.lift` is which side of its own baseline a curved name sits on: above it
     for a river or a road, outboard of the route for a span. `nib` is the nib
     the marks will be stroked with: a pin's gap is sized from its pens.
+    `lettering` chooses the pin icon.
     """
     rng = hand.generator(_crc(lb.name, round(lb.px, 1), round(lb.py, 1)))
     track = KIND_TRACKING.get(lb.kind, 0.0)
@@ -168,7 +177,7 @@ def label_marks(hand: Hand, lb: Label, nib: NibStyle) -> list[Mark]:
     out = hand.write(_setting(lb, base, track), rng)
     ink = _ink(lb)
     if base is None:
-        out.extend(_furniture(hand, lb, rng, ink, nib))
+        out.extend(_furniture(hand, lb, rng, ink, nib, lettering))
     if lb.kind == "home":
         pts = hand.stroke([(lb.px + x, lb.py + y) for x, y in HOME_GLYPH], rng, 0.35)
         out.append(Mark(pts=pts, role="span", ink=ink, size=lb.size))
@@ -224,7 +233,12 @@ def _setting(lb: Label, base: list[Point] | None, track: float) -> Setting:
 
 
 def _furniture(
-    hand: Hand, lb: Label, rng: np.random.Generator, ink: str, nib: NibStyle
+    hand: Hand,
+    lb: Label,
+    rng: np.random.Generator,
+    ink: str,
+    nib: NibStyle,
+    lettering: LetteringStyle,
 ) -> list[Mark]:
     """The pin and the leader a pinned name takes; a span and a kind that is its place take none.
 
@@ -232,17 +246,18 @@ def _furniture(
     bracket, and a connector between two marks a reader can already see belong
     together is one more line on a map that has enough.
 
-    The leader is drawn first, so the pin's ring opens where the wandered
-    leader reaches it: the gap faces the leader and is as wide as `pin_gap_px`
-    gives for the nib's `leader` and `pin` pens at the name's size.
+    The leader is drawn first, so the pin can face where the wandered leader
+    reaches it. `nib` gives the pens the two are drawn with, and `lettering`
+    the icon.
     """
     ends = lb.leader
     if not ends or lb.kind in NO_LEADER or lb.tier == TIER_SPAN:
         return []
-    line = leader(hand, ends, rng)
-    gap = pin_gap_px(mark_width_px(nib, "leader", lb.size), mark_width_px(nib, "pin", lb.size))
-    ring = pin(hand, lb, rng, gap_at=leader_angle(line, (lb.px, lb.py), pin_radius(lb)), gap_px=gap)
-    return [
-        Mark(pts=ring, role="pin", ink=ink, size=lb.size),
-        Mark(pts=line, role="leader", ink=ink, size=lb.size),
-    ]
+    pens = PinPens(
+        icon=mark_width_px(nib, "pin", lb.size), leader=mark_width_px(nib, "leader", lb.size)
+    )
+    icon, line = pinned(hand, lb, leader(hand, ends, rng), pens, lettering, rng)
+    out = [Mark(pts=stroke, role="pin", ink=ink, size=lb.size) for stroke in icon]
+    if line:
+        out.append(Mark(pts=line, role="leader", ink=ink, size=lb.size))
+    return out

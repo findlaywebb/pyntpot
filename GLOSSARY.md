@@ -64,6 +64,7 @@ every page are generated from this file: after an edit, run
 | backing wash | A pale patch of the paper's own colour lifted under a name so it reads over paint; a setting's `backing_wash` flag asks for it, and the nib style's `label_backing_wash` says whether a style lays any. | `pyntpot.letters.Setting` | backing wash, backing washes, Backing wash |
 | nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
 | leader | The thin line from a name set beside its anchor to that anchor, ending at its pin. | | leader, leaders |
+| pin | The small icon a leader ends in, on the place it names: an open ring facing the leader, unless a theme's `pin_icon` chooses another. | `pyntpot.maps.LetteringStyle` | no |
 
 ### Maps
 
