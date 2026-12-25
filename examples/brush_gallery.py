@@ -19,8 +19,8 @@ The colour columns of each prefix are read from `brush_ids`.
 `cell_ids` and `figure_ids` say which ids a figure paints.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `brush_from_id`,
-`brush_ids`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`; from `pyntpot.letters`, `Setting`;
-and `LABELS`, `GridSpec`, `LabelStyle`, `grid_paper` and `label_grid` from `labelled_grid.py`.
+`brush_ids`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`; from `pyntpot.letters`, `Setting` and `label_grid`;
+and `LABELS`, `GridSpec` and `grid_paper` from `labelled_grid.py`.
 It introduces none.
 
 Run it with `uv run python examples/brush_gallery.py out/ --figure maj`; it writes
@@ -28,12 +28,11 @@ Run it with `uv run python examples/brush_gallery.py out/ --figure maj`; it writ
 """
 
 import argparse
-import dataclasses
 import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import LABELS, GridSpec, LabelStyle, grid_paper, label_grid
+from labelled_grid import LABELS, GridSpec, grid_paper
 
 from pyntpot.ink import (
     PaperStyle,
@@ -46,7 +45,7 @@ from pyntpot.ink import (
     save_image,
     stamp,
 )
-from pyntpot.letters import Setting
+from pyntpot.letters import Setting, label_grid
 
 logger = logging.getLogger(__name__)
 
@@ -116,19 +115,6 @@ def _headings(figure: str) -> list[str]:
     return [key[0].split("-")[1] for key in _columns(figure)]
 
 
-def _scaled(style: LabelStyle, unit: float) -> LabelStyle:
-    """Return `style` scaled by `unit`."""
-    return dataclasses.replace(
-        style,
-        px=style.px * unit,
-        pen_px=style.pen_px * unit,
-        gran_px=style.gran_px * unit,
-        col_dy=style.col_dy * unit,
-        row_dx=style.row_dx * unit,
-        row_dy=style.row_dy * unit,
-    )
-
-
 def _stroke(x: int, y: float, w: int, amplitude: float) -> np.ndarray:
     """An S-shaped line across `w` pixels from `x`, centred on `y`."""
     t = np.linspace(0.0, 1.0, 70)
@@ -188,7 +174,7 @@ def main(out_dir: Path, figure: str = "riv-str-lan", size: int = DESIGN_W) -> Pa
         for (x, y, w, cell_h), cell in zip(row, cells, strict=True)
     ]
     rows = [f"{n} {kind}" for n, kind in enumerate(KINDS, start=1)]
-    labelled = label_grid(out, boxes, _headings(figure), rows, _scaled(LABELS, unit), extra=ids)
+    labelled = label_grid(out, boxes, _headings(figure), rows, LABELS.scaled(unit), extra=ids)
     path = out_dir / f"brush-gallery-{figure}.png"
     save_image(labelled, path, seed=SEED)
     logger.info("wrote %s", path)

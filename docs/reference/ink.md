@@ -114,3 +114,5 @@
 ::: pyntpot.ink.read_svg
 
 ::: pyntpot.ink.Shape
+
+::: pyntpot.ink.paint_drawing

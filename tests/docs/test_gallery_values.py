@@ -66,7 +66,7 @@ class TestPigmentGalleryTables:
     def test_the_pigment_gallery_table_matches_the_registry(self, title, figure):
         """Each row of a wash table is the registry's pigment: name, hex, transparency and Colour Index code, in row order."""
         namespace = load_example("pigment_gallery", "example_pigment_gallery")
-        names = namespace["wash_rows"](figure, 360).names
+        names = namespace["pigment_names"](figure)
         header, rows = _table(_sections("pigment-gallery.md")[title])
         assert header == ["Row", "Name", "Colour", "Transparency", "Colour Index"]
         assert [_code(row[1]) for row in rows] == list(names)

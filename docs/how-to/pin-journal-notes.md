@@ -6,7 +6,8 @@ hold each sentence and its point.
 
 **Before you start:** you need a script that calls `fetch`, `paint`, `letter` and
 `compose`, such as `examples/route_map.py` from the [First map](../tutorials/first-map.md)
-tutorial. The command line has no option for notes.
+tutorial. From the command line, put the notes in the file
+`pyntpot map --landmarks` reads.
 
 ## Steps
 

@@ -20,8 +20,8 @@ The figures, in the order the essay builds them:
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
 `paper_plate`, `wash`, `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS`,
 `PAINTERS_TRANSPARENCY`, `PigmentLayer`, `rgb`, `composite` and `save_image`; for the grid's
-labels, `GridSpec`, `LabelStyle` and `label_grid` from the sibling `labelled_grid.py`, which
-lays out the cells and letters the names. It introduces none. It does not reach the wash options that give backruns,
+labels, from `pyntpot.letters`, `LabelStyle` and `label_grid`; and `GridSpec` from the sibling
+`labelled_grid.py`, which lays out the cells. It introduces none. It does not reach the wash options that give backruns,
 a bleed into a shared wet area, a flow rim or a granulation that follows the paper's pits,
 because `pyntpot.ink` does not export them.
 
@@ -35,7 +35,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import GridSpec, LabelStyle, label_grid
+from labelled_grid import GridSpec
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
@@ -53,6 +53,7 @@ from pyntpot.ink import (
     save_image,
     wash,
 )
+from pyntpot.letters import LabelStyle, label_grid
 
 logger = logging.getLogger(__name__)
 

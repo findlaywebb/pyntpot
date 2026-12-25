@@ -224,7 +224,7 @@ class TestPigments:
 
 
 class TestBrushes:
-    """The brushes page names every brush id, and the sheet script lists the same ids."""
+    """The brushes page names every brush id the brush tables make."""
 
     @staticmethod
     def _table_ids() -> set[str]:
@@ -235,15 +235,6 @@ class TestBrushes:
             for column in columns
             for row in BRUSH_TREATMENTS
         }
-
-    def test_the_sheet_strokes_every_id_once_treatments_across(self):
-        """The rows of examples/brush_sheet.py hold every id once, each row one prefix and column, treatments 1 to 8 in order."""
-        rows = load_example("brush_sheet", "example_brush_sheet")["sheet_rows"]()
-        listed = [brush for row in rows for brush in row]
-        assert len(listed) == len(set(listed)), "brush_sheet.py strokes an id twice"
-        assert set(listed) == self._table_ids()
-        assert {"".join(brush[3] for brush in row) for row in rows} == {"12345678"}
-        assert all(len({brush[:3] + brush[4:] for brush in row}) == 1 for row in rows)
 
     def test_every_id_is_named(self):
         """Each brush id is in brushes.md as code."""
@@ -264,8 +255,8 @@ class TestGalleries:
 
     def test_the_pigment_gallery_paints_every_registry_pigment(self):
         """The roles and painters figures hold the registry's names between them, each once."""
-        rows = load_example("pigment_gallery", "example_pigment_gallery")["wash_rows"]
-        names = (*rows("roles", 360).names, *rows("painters", 360).names)
+        names_of = load_example("pigment_gallery", "example_pigment_gallery")["pigment_names"]
+        names = (*names_of("roles"), *names_of("painters"))
         assert sorted(names) == sorted(PIGMENT_REGISTRY.names())
 
     def test_the_palettes_figure_shows_every_bundled_palette(self):

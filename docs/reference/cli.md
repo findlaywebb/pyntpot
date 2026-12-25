@@ -1,21 +1,26 @@
 # The command line
 
-The `pyntpot` command paints a GPX track as a map PNG, works with themes and compares where two maps put their names. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
+The `pyntpot` command paints a GPX track as a map PNG works with themes and compares where two maps put their names. It also paints the reference sheets, a word and an SVG drawing. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
 
 ## Synopsis
 
 ```text
-pyntpot [-h] {map,theme,placement} ...
-pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--size PX] [--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--margin-m MARGIN_M] [--offline] [--no-attribution] [--placement-report] track
+pyntpot [-h] {map,theme,sheet,letter,drawing,placement} ...
+pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--size PX] [--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--place NAME] [--road NAME] [--margin-m MARGIN_M] [--offline] [--no-attribution] [--placement-report] track
 pyntpot theme [-h] {list,check,new} ...
 pyntpot theme list [-h]
 pyntpot theme check [-h] theme
 pyntpot theme new [-h] [--extends THEME] file
+pyntpot sheet [-h] {pigments,brushes} ...
+pyntpot sheet pigments [-h] -o OUTPUT
+pyntpot sheet brushes [-h] -o OUTPUT
+pyntpot letter [-h] -o OUTPUT [--type-size PX] [--ink COLOUR] [--font FILE] [--seed N] text
+pyntpot drawing [-h] -o OUTPUT [--width PX] [--height PX] [--brush CLASS=ID] [--seed N] drawing
 pyntpot placement [-h] {compare} ...
 pyntpot placement compare [-h] -o OUTPUT before after
 ```
 
-`{map,theme,placement}` is the command. The parser names it `command`, and it is required. `{list,check,new}` is the command under `theme`. The parser names it `theme_command`, and it is required too. `{compare}` is the command under `placement`, named `placement_command` and required.
+`{map,theme,sheet,letter,drawing,placement}` is the command. The parser names it `command`, and it is required. `{list,check,new}` is the command under `theme`, which the parser names `theme_command`, and `{pigments,brushes}` is the command under `sheet`, which it names `sheet_command`. `{compare}` is the command under `placement`, named `placement_command`. Each is required too.
 
 ## Commands
 
@@ -43,6 +48,31 @@ pyntpot placement compare [-h] -o OUTPUT before after
 
 - Help text: start a theme file that extends another theme
 - Description: writes a theme file of two lines: the directive that names the theme schema for an editor, and an `extends` line. The new theme is the theme it extends until you add a key. The file's missing parent directories are created.
+
+### `sheet`
+
+- Help text: paint every pigment or every brush, named, to choose from
+- Description: holds two commands, `pigments` and `brushes`. Each writes one image and reads nothing.
+
+### `sheet pigments`
+
+- Help text: each pigment as three washes, light to deep, with its transparency
+- Description: writes what `pyntpot.letters.paint_pigment_sheet()` paints, 720 pixels wide: a row for each of the 25 pigments, with its name, its washes at strengths 0.3, 0.6 and 0.9, its transparency and its Colour Index code where it has one. The names are the ones a theme and `PIGMENT_REGISTRY` take.
+
+### `sheet brushes`
+
+- Help text: each brush id stroked once
+- Description: writes what `pyntpot.letters.paint_brush_sheet()` paints: a row for each prefix and ink, named by its first id, and a column for each treatment, 1 to 8. The brush in the row `MAJ1-a` and the column `5` is `MAJ5-a`. Each is stroked 7 pixels wide.
+
+### `letter`
+
+- Help text: write a word in the hand on paper
+- Description: writes one line of text with `pyntpot.letters.paint_word`, on a piece of paper cut to fit it. A character the font lacks is left as a gap.
+
+### `drawing`
+
+- Help text: paint an SVG drawing
+- Description: reads an SVG file with `pyntpot.ink.read_svg` and paints it with `pyntpot.ink.paint_drawing`: each fill a wash in the nearest pigment, each stroke inked with a brush. The drawing keeps its proportions, is centred, and has a twelfth of the picture's shorter side left bare round it.
 
 ### `placement`
 
@@ -127,7 +157,21 @@ pyntpot placement compare [-h] -o OUTPUT before after
 - Argument: `FILE`, a path to a TOML file
 - Required: no
 - Help text: a TOML file of the landmarks and journal notes to letter
-- Description: the file holds `landmarks`, a list of tables with `name`, `lat` and `lng`, and optionally `notes`, a list of tables with `text`, `lat` and `lng`. It is one place's table of `examples/places.toml`. They are passed to `letter` as an `Annotations` value. Any other key is refused. Without the option the map is lettered with no annotations.
+- Description: the file holds `landmarks`, a list of tables with `name`, `lat` and `lng`, and optionally `notes`, a list of tables with `text`, `lat` and `lng`. It is one place's table of `examples/places.toml`. They are passed to `letter` as an `Annotations` value. Any other key is refused. Without the option the map letters the landmarks it picks.
+
+### `--place`
+
+- Argument: `NAME`, a settlement's name
+- Required: no
+- Help text: letter this settlement whatever its rank; give it once a settlement
+- Description: adds the name to the `places` of the `Annotations` value `letter` takes. The name matches in either case. A settlement the map has no candidate for, or one more than 1.5 km from the route, is left out, and a line in the log says so. The exit status is still 0.
+
+### `--road`
+
+- Argument: `NAME`, a road's number or name
+- Required: no
+- Help text: letter this road, by number or name, in place of the roads the map picks; give it once a road
+- Description: adds the name to the `roads` of the `Annotations` value `letter` takes. A road the map does not draw is refused with status 2, after the plates are painted. A road too short to carry its name is left out, and a line in the log says so.
 
 ### `--margin-m`
 
@@ -184,6 +228,89 @@ pyntpot placement compare [-h] -o OUTPUT before after
 - Help text: the theme name or .yaml theme file the new theme extends (default: default)
 - Description: the theme the new file stands on. It is loaded first, so a theme with a problem prints each problem, after `pyntpot theme new: `, and nothing is written. A `.yaml` path is written relative to the new file's directory, which is where a theme's `extends` is read from.
 
+## Arguments and options of `pyntpot sheet pigments` and `pyntpot sheet brushes`
+
+### `-o`, `--output`
+
+- Argument: `OUTPUT`, a path
+- Required: yes
+- Help text: the image to write
+- Description: where the picture is saved. Its suffix chooses the format, such as `.png` or `.webp`, which is written lossless. Missing parent directories are created. `letter` and `drawing` take the same option.
+
+## Arguments and options of `pyntpot letter`
+
+It takes `-o` as the sheets do, and:
+
+### `text`
+
+- Form: positional
+- Argument: one line of text
+- Required: yes
+- Help text: the word or the line to write; quote one with spaces
+- Description: text the font draws nothing for is refused with status 2.
+
+### `--type-size`
+
+- Argument: `PX`, a number of pixels above zero
+- Required: no
+- Help text: the size of the letters in pixels (default: 104); the paper fits the word
+- Description: the type size, not the picture's.
+
+### `--ink`
+
+- Argument: `COLOUR`, a `#` and six hexadecimal digits
+- Required: no
+- Help text: the ink's colour as #rrggbb (default: the nib's dark ink)
+- Description: quote the value, because a shell reads `#` as the start of a comment.
+
+### `--font`
+
+- Argument: `FILE`, a path to a `.ttf` file
+- Required: no
+- Help text: a .ttf font to write in (default: the one pyntpot ships)
+- Description: a file that is missing or is not a font ends the command with status 1.
+
+### `--seed`
+
+- Argument: `N`, a whole number, 0 or more
+- Required: no
+- Help text: another number is another writing of the same word (default: 0)
+- Description: seeds the hand and the paper. The same number writes the same file.
+
+## Arguments and options of `pyntpot drawing`
+
+It takes `-o` as the sheets do, and:
+
+### `drawing`
+
+- Form: positional
+- Argument: a path to an SVG file
+- Required: yes
+- Help text: the SVG file to paint
+- Description: the [`ink` reference](ink.md#drawings) lists what the reader takes and refuses. A file it refuses ends the command with status 1, and the message names the line.
+
+### `--width`, `--height`
+
+- Argument: `PX`, a whole number of pixels, at least 1
+- Required: no
+- Help text: the picture's width in pixels (default: 720)
+- Help text: the picture's height in pixels (default: 480)
+- Description: the picture's size, whatever the drawing's own proportions.
+
+### `--brush`
+
+- Argument: `CLASS=ID`, a class in the drawing and a [brush id](brushes.md)
+- Required: no
+- Help text: ink the strokes of a class with a brush id, as beck=RIV1-a; give it once a class
+- Description: a stroke whose `class` holds a name given here takes that brush, in the stroke's own nearest pigment. Any other stroke takes `MAJ6-e`, a pen. An id the brush sheet lacks is refused with status 2.
+
+### `--seed` of `drawing`
+
+- Argument: `N`, a whole number, 0 or more
+- Required: no
+- Help text: another number is another painting of the same drawing (default: 0)
+- Description: seeds the paper and the bristles. The same number writes the same file.
+
 ## Arguments and options of `pyntpot placement compare`
 
 ### `before`
@@ -213,9 +340,9 @@ pyntpot placement compare [-h] -o OUTPUT before after
 
 | Status | Meaning |
 | --- | --- |
-| 0 | The command did its work: the PNG or the theme file was written, the names were listed, the theme loads, or the two maps were compared. |
-| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a provider could not answer or `--offline` refused a fetch, the file `theme new` would write exists, or a map or its report for `placement compare` is missing, unreadable or of another size. One line says why, after `pyntpot map: error: `, `pyntpot theme new: error: ` or `pyntpot placement compare: error: `. |
-| 2 | A required argument is missing or an argument is not understood, as `argparse` exits; an option's value is refused; or a theme does not load, and each of its problems is printed on its own line, after `pyntpot map: `, `pyntpot theme check: ` or `pyntpot theme new: `. |
+| 0 | The command did its work: the picture or the theme file was written, the names were listed, the theme loads, or the two maps were compared. |
+| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a font or an SVG file cannot be read as one, a picture of `sheet`, `letter` or `drawing` cannot be written, a provider could not answer or `--offline` refused a fetch, the file `theme new` would write exists, or a map or its report for `placement compare` is missing, unreadable or of another size. One line says why, after the command's name and `error: `, such as `pyntpot map: error: `. |
+| 2 | A required argument is missing or an argument is not understood, as `argparse` exits; an option's value is refused, a road the map does not draw and a text the font draws nothing for among them; or a theme does not load, and each of its problems is printed on its own line, after `pyntpot map: `, `pyntpot theme check: ` or `pyntpot theme new: `. |
 
 An error raised while painting or composing is a defect, not one of these. It ends in a Python traceback and status 1.
 
@@ -225,4 +352,4 @@ An error raised while painting or composing is a defect, not one of these. It en
 
 ## What the command does not take
 
-`pyntpot map` takes no places, roads, spans or provider options. No command paints a reference sheet, letters a word or reads a drawing. Nothing is read from the environment.
+`pyntpot map` takes no spans, no separate land cover margin and no provider options. The pixels of the PNG for each pixel of `--size` are a theme's `card.supersample`. No command writes over a picture of yours ([Letter a title on your own picture](../how-to/letter-a-title-on-your-picture.md)), paints a sheet of nibs or writes a theme out in full. Nothing is read from the environment.

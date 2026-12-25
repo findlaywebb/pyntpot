@@ -20,38 +20,28 @@ default hand through the sibling `labelled_grid.py`.
   `PaperStyle.km_transparency` and is lettered with its hex.
 
 Transparency is shown the one way in every figure: as washes at three strengths beside the
-lettered value. There is no ink bar. `wash_rows` returns the painted `roles` or `painters`
-figure before lettering, with each wash's box, so a test can measure the washes themselves.
+lettered value. There is no ink bar. `paint_pigment_sheet`, which `pyntpot sheet pigments`
+runs, paints the `roles` and `painters` figures whole; `pigment_names` lists what each holds.
 `palette_swatches` lists the palettes figure's swatches.
 
 It paints no map and reads no theme file; the palettes are read through `Palette.named`.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `PIGMENT_REGISTRY`, `PIGMENTS`,
 `PAINTERS_PIGMENTS`, `PigmentLayer`, `wash`, `rgb`, `composite` and `save_image`; from
-`pyntpot.letters`, `Setting` and `NibStyle`; from `pyntpot.maps`, `Palette`; and `LABELS`,
-`GridSpec`, `LabelStyle`, `grid_paper`, `label_grid` and `write_over` from `labelled_grid.py`.
-It introduces none.
+`pyntpot.letters`, `Setting`, `NibStyle`, `NibGroups`, `label_grid`, `paint_pigment_sheet` and
+`write_over`; from `pyntpot.maps`, `Palette`; and `LABELS`, `GridSpec` and `grid_paper` from
+`labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/pigment_gallery.py out/ --figure glazes`; it writes
 `out/pigment-gallery-glazes.png`. `--size` sets the width in pixels, 720 by default.
 """
 
 import argparse
-import dataclasses
 import logging
 from pathlib import Path
-from typing import NamedTuple
 
 import numpy as np
-from labelled_grid import (
-    LABELS,
-    Box,
-    GridSpec,
-    LabelStyle,
-    grid_paper,
-    label_grid,
-    write_over,
-)
+from labelled_grid import LABELS, Box, GridSpec, grid_paper
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
@@ -65,7 +55,14 @@ from pyntpot.ink import (
     save_image,
     wash,
 )
-from pyntpot.letters import NibStyle, Setting
+from pyntpot.letters import (
+    NibGroups,
+    NibStyle,
+    Setting,
+    label_grid,
+    paint_pigment_sheet,
+    write_over,
+)
 from pyntpot.maps import Palette
 
 logger = logging.getLogger(__name__)
@@ -101,33 +98,6 @@ SMALL_PX = 14.0
 PALETTE_COLUMNS = 5
 
 
-class WashRows(NamedTuple):
-    """The painted `roles` or `painters` figure before it is lettered.
-
-    Attributes:
-        image: The float32 RGB figure, `(h, w, 3)`.
-        boxes: The three washes of each row, as `(x, y, w, h)`, a list for each pigment.
-        names: The pigments, one for each row, in registry order.
-    """
-
-    image: np.ndarray
-    boxes: list[list[Box]]
-    names: tuple[str, ...]
-
-
-def _scaled(style: LabelStyle, unit: float, px: float | None = None) -> LabelStyle:
-    """Return `style` scaled by `unit`, at `px` (design pixels) if given."""
-    return dataclasses.replace(
-        style,
-        px=(style.px if px is None else px) * unit,
-        pen_px=style.pen_px * unit,
-        gran_px=style.gran_px * unit,
-        col_dy=style.col_dy * unit,
-        row_dx=style.row_dx * unit,
-        row_dy=style.row_dy * unit,
-    )
-
-
 def _mask(w: int, h: int, boxes: list[Box]) -> np.ndarray:
     """A coverage mask, 1 inside each of the boxes."""
     mask = np.zeros((h, w), np.float32)
@@ -150,76 +120,9 @@ def _layer(density: np.ndarray, name: str) -> PigmentLayer:
     return (density, rgb(found.colour), found.transparency)
 
 
-def _names(figure: str) -> tuple[str, ...]:
-    """The pigments a wash figure paints, in registry order."""
+def pigment_names(figure: str) -> tuple[str, ...]:
+    """Return the pigments the `roles` or `painters` figure paints, in registry order."""
     return tuple(PIGMENTS if figure == "roles" else PAINTERS_PIGMENTS)
-
-
-def wash_rows(figure: str, size: int = DESIGN_W) -> WashRows:
-    """Paint the `roles` or `painters` figure's washes on paper, before any lettering.
-
-    Args:
-        figure: `roles` or `painters`.
-        size: The width in pixels.
-
-    Returns:
-        The painted figure, the boxes of the washes and the pigments, one for each row.
-
-    Raises:
-        ValueError: When `figure` is not a wash figure.
-    """
-    if figure not in {"roles", "painters"}:
-        raise ValueError(f"no such wash figure {figure!r}; the wash figures are roles, painters")
-    names = _names(figure)
-    unit = size / DESIGN_W
-    spec = GridSpec(size, len(STRENGTHS), len(names), 26, 215, 40, 8, 160, 14, unit)
-    boxes, w, h = spec.boxes(), size, spec.height
-    sheet = Sheet(w=w, h=h, gran_px=GRAN_PX * unit, seed=SEED)
-    out = grid_paper(sheet)
-    for column, strength in enumerate(STRENGTHS):
-        density = wash(_mask(w, h, [row[column] for row in boxes]), sheet, body=strength, pool=POOL)
-        for name, row in zip(names, boxes, strict=True):
-            x, y, bw, bh = row[column]
-            crop = (slice(y, y + bh), slice(x, x + bw))
-            out[crop] = composite(
-                [_layer(density[crop], name)], out[crop], PaperStyle(km_glazing=True)
-            )
-    return WashRows(out, boxes, names)
-
-
-def _wash_figure(figure: str, size: int) -> np.ndarray:
-    """The lettered `roles` or `painters` figure."""
-    unit = size / DESIGN_W
-    painted = wash_rows(figure, size)
-    margin = painted.boxes[0][-1][0] + painted.boxes[0][-1][2] + round(18 * unit)
-    small = _scaled(LABELS, unit, SMALL_PX)
-    top = painted.boxes[0][0][1] - small.col_dy
-    notes = [Setting("transp.", small.px, anchor=(margin, top), backing_wash=False)]
-    if figure == "painters":
-        notes.append(Setting("CI", small.px, anchor=(margin + 66 * unit, top), backing_wash=False))
-    for name, row in zip(painted.names, painted.boxes, strict=True):
-        found = PIGMENT_REGISTRY.get(name)
-        baseline = row[0][1] + row[0][3] / 2 + 7 * unit
-        notes.append(
-            Setting(
-                f"{found.transparency:.2f}",
-                21.0 * unit,
-                anchor=(margin, baseline),
-                backing_wash=False,
-            )
-        )
-        if found.colour_index is not None:
-            notes.append(
-                Setting(
-                    found.colour_index,
-                    21.0 * unit,
-                    anchor=(margin + 66 * unit, baseline),
-                    backing_wash=False,
-                )
-            )
-    return label_grid(
-        painted.image, painted.boxes, STRENGTHS, painted.names, _scaled(LABELS, unit), extra=notes
-    )
 
 
 def _glaze_figure(size: int) -> np.ndarray:
@@ -254,7 +157,7 @@ def _glaze_figure(size: int) -> np.ndarray:
             out[crop] = composite(
                 order, out[crop], PaperStyle(km_glazing=GLAZE_ROWS[r] != "multiply")
             )
-    small = _scaled(LABELS, unit, SMALL_PX)
+    small = LABELS.scaled(unit, px=SMALL_PX)
     firsts = [
         Setting(
             first,
@@ -301,7 +204,7 @@ def _palettes_figure(size: int) -> np.ndarray:
     out = grid_paper(sheet)
     chosen = [boxes[r][c] for r, c, _, _, _ in placed]
     density = wash(_mask(w, h, chosen), sheet, body=SWATCH_STRENGTH, pool=POOL)
-    small = _scaled(LABELS, unit, SMALL_PX)
+    small = LABELS.scaled(unit, px=SMALL_PX)
     notes: list[Setting] = []
     for (r, _, palette, alias, bound), (x, y, bw, bh) in zip(placed, chosen, strict=True):
         crop = (slice(y, y + bh), slice(x, x + bw))
@@ -334,7 +237,9 @@ def _palettes_figure(size: int) -> np.ndarray:
                 )
             )
     nib = NibStyle(label_ink=LABELS.ink, label_pen_width_px=LABELS.pen_px * unit)
-    return write_over(out, notes, nib, gran_px=LABELS.gran_px * unit, seed=LABELS.seed)
+    return write_over(
+        out, notes, NibGroups(nib=nib), gran_px=LABELS.gran_px * unit, seed=LABELS.seed
+    )
 
 
 def _swatch_layer(density: np.ndarray, pigment_name: str) -> PigmentLayer:
@@ -365,7 +270,7 @@ def main(out_dir: Path, figure: str = "roles", size: int = DESIGN_W) -> Path:
     elif figure == "palettes":
         image = _palettes_figure(size)
     else:
-        image = _wash_figure(figure, size)
+        image = paint_pigment_sheet(pigment_names(figure), strengths=STRENGTHS, width=size)
     path = out_dir / f"pigment-gallery-{figure}.png"
     save_image(image, path, seed=SEED)
     logger.info("wrote %s", path)

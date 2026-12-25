@@ -4,6 +4,7 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 
 - [Write a theme: copy the default, change a group and load it](write-a-theme.md)
 - [Map from the command line](map-from-the-command-line.md)
+- [Paint a word, a drawing or a sheet of colours from the command line](paint-from-the-command-line.md)
 - [Change the route ink](change-the-route-ink.md)
 - [Case, light or shadow a line](case-light-or-shadow-a-line.md)
 - [Draw water-lines and bridges](draw-water-lines-and-bridges.md)

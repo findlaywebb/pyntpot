@@ -1,4 +1,4 @@
-"""The labelled-grid helper lays out and letters the five grid scripts exactly as each did inline.
+"""The labelled-grid helper lays out the five grid scripts exactly as each did inline.
 
 The box literals below were recorded from the scripts' own layout code (`tutorial_grids._layout`,
 `nib_stages._cells` and the layouts inline in `brush_sheet`, `wash_stages` and `how_to_route_ink`)
@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from pyntpot.ink import Colour
-from pyntpot.letters import NibStyle, Setting
+from pyntpot.letters import LabelStyle, label_grid
 
 from support.examples import load_example
 
@@ -229,61 +229,6 @@ class TestGridSpec:
         assert spec.height == 414
 
 
-class TestWriteOver:
-    """`write_over` is the one lettering step: a hand writes the settings and they are laid over an image."""
-
-    def test_no_marks_raises(self, helper):
-        """Lettering no settings raises the RuntimeError every old `_letter` raised."""
-        img = np.ones((40, 60, 3), np.float32)
-        with pytest.raises(RuntimeError, match="no marks"):
-            helper["write_over"](
-                img, [], NibStyle(label_ink=Colour("#241c14")), gran_px=6.0, seed=7
-            )
-
-    def test_a_name_darkens_pixels_and_leaves_the_input_alone(self, helper):
-        """A lettered name changes some pixels of a copy, never the array passed in."""
-        img = np.ones((60, 160, 3), np.float32)
-        setting = Setting("Ambleside", 24.0, anchor=(80, 40), align="middle", backing_wash=False)
-        out = helper["write_over"](
-            img, [setting], NibStyle(label_ink=Colour("#241c14")), gran_px=6.0, seed=7
-        )
-        assert out.shape == img.shape
-        assert (img == 1).all()
-        assert (out < 1).any()
-
-
-class TestLabelGrid:
-    """`label_grid` letters the column names above the boxes and the row names beside them."""
-
-    def test_labels_land_above_and_left_of_the_grid(self, helper):
-        """Ink falls in the band above the first row and the band left of the first column, not inside the cells."""
-        spec = helper["GridSpec"](width=400, cols=2, rows=2, cell_h=60, left=90, top=40)
-        style = helper["LabelStyle"](
-            px=20.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=6.0, seed=7
-        )
-        img = np.ones((spec.height, 400, 3), np.float32)
-        out = helper["label_grid"](img, spec.boxes(), ["a", "b"], ["x", "y"], style)
-        changed = (out != img).any(axis=-1)
-        assert changed[:40, 90:].any()
-        assert changed[40:, :90].any()
-        for row in spec.boxes():
-            for x, y, w, h in row:
-                assert not changed[y : y + h, x : x + w].any()
-
-    def test_extra_settings_are_lettered_too(self, helper):
-        """A setting in `extra` is lettered with the labels."""
-        spec = helper["GridSpec"](width=400, cols=2, rows=1, cell_h=60, left=90, top=40)
-        style = helper["LabelStyle"](
-            px=20.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=6.0, seed=7
-        )
-        img = np.ones((spec.height + 40, 400, 3), np.float32)
-        foot = Setting(
-            "end", 20.0, anchor=(200, spec.height + 25), align="middle", backing_wash=False
-        )
-        out = helper["label_grid"](img, spec.boxes(), ["a", "b"], ["x"], style, extra=[foot])
-        assert (out[spec.height :] != 1).any()
-
-
 class TestSupersample:
     """A figure painted at `SUPERSAMPLE` times its size is reduced once and lettered at 1x."""
 
@@ -326,11 +271,9 @@ class TestSupersample:
     def test_lettering_a_reduced_figure_is_lettering_at_1x(self, helper):
         """Reducing a flat 2x paint then lettering at 1x equals lettering the flat 1x paint."""
         spec = helper["GridSpec"](width=400, cols=2, rows=1, cell_h=60, left=90, top=40)
-        style = helper["LabelStyle"](
-            px=20.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=6.0, seed=7
-        )
+        style = LabelStyle(px=20.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=6.0, seed=7)
         flat = np.ones((spec.height, 400, 3), np.float32)
         big = np.ones((spec.height * 2, 800, 3), np.float32)
         args = (spec.boxes(), ["a", "b"], ["x"], style)
-        reduced = helper["label_grid"](helper["reduce"](big, 2), *args)
-        assert np.allclose(reduced, helper["label_grid"](flat, *args), atol=1e-6)
+        reduced = label_grid(helper["reduce"](big, 2), *args)
+        assert np.allclose(reduced, label_grid(flat, *args), atol=1e-6)

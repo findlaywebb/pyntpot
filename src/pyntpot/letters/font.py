@@ -19,6 +19,7 @@ it knows nothing of nibs, marks or placement.
 from __future__ import annotations
 
 import functools
+import io
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
@@ -205,7 +206,8 @@ class OutlineFont:
         """Open the face and read its metrics."""
         self.path = Path(path)
         self.trace = trace
-        self._font = TTFont(str(self.path), lazy=True)
+        # Read whole, so that no file is left open, by a face kept or by one that is refused.
+        self._font = TTFont(io.BytesIO(self.path.read_bytes()), lazy=True)
         self._pen_cls = DecomposingRecordingPen
         self._glyphs = self._font.getGlyphSet()
         self._cmap = self._font.getBestCmap() or {}

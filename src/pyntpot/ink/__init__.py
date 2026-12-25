@@ -24,7 +24,8 @@ toward the paper and a multiplying darken, set by `Casing`, `Glow` and `Shadow`)
 `pen_casing` (a reserve between two ink edge lines, set by `PenCasing`) and `reserve` (the
 paper laid back in a ring, with an optional pool, set by `Reserve`).
 To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
-`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours).
+`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours), and
+`paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
 
 It does not letter, read geographic data or touch the network.
 """
@@ -34,6 +35,7 @@ from pyntpot.ink.brush import Brush, brush_from_id, brush_ids, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.compositing import PigmentLayer, composite
+from pyntpot.ink.drawing import paint_drawing
 from pyntpot.ink.effect_casing import casing
 from pyntpot.ink.effect_glow import glow
 from pyntpot.ink.effect_pen_casing import pen_casing
@@ -95,6 +97,7 @@ __all__: list[str] = [
     "glow",
     "ink_aux",
     "ink_density",
+    "paint_drawing",
     "paper_plate",
     "pen_casing",
     "pigment",

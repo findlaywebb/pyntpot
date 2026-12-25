@@ -4,12 +4,29 @@ Name a village the map left out, or name the road you walked, in place of the on
 would pick. `Annotations.places` asks for settlements and `Annotations.roads` asks for
 roads, and `letter` takes both.
 
-**Before you start:** you need a script that calls `fetch`, `paint`, `letter` and `compose`,
-such as `examples/route_map.py` from the [First map](../tutorials/first-map.md) tutorial.
-The landmarks file of `pyntpot map` holds landmarks and journal notes only, so it cannot
-carry either. A command-line way to name a place is under the steps.
+**Before you start:** you need a track that `pyntpot map` already paints
+([Map from the command line](map-from-the-command-line.md)), or a script that calls `fetch`,
+`paint`, `letter` and `compose`, such as `examples/route_map.py` from the
+[First map](../tutorials/first-map.md) tutorial.
 
-## Steps
+## From the command line
+
+Give `--place` once for each settlement and `--road` once for each road:
+
+```bash
+pyntpot map route.gpx -o out/places.png --cache cache/ --contact you@example.org --place Clappersgate --place Waterhead --road A593
+```
+
+The plates are current in the cache, so nothing is repainted. Only the lettering and the
+composition run. Which names the map can letter is step 1 of the script's steps, and holds
+here too. A name it left out is a line in the log:
+
+```text
+place 'Elterwater' is not lettered: no settlement of that name near the route
+road Greenbank Road is too short on this card to letter
+```
+
+## From a script
 
 1. Find out what the map knows. A settlement can be lettered only if it is among the map's
    candidates as a place of kind city, town, village, suburb or hamlet, and lies within
@@ -38,22 +55,10 @@ carry either. A command-line way to name a place is under the steps.
 4. Run the script. The plates are current in the cache, so nothing is repainted. Only the
    lettering and the composition run.
 
-## The command line
-
-`pyntpot map` has no option for places or roads. To have a settlement lettered from the
-command line, put its name in a landmarks file with no latitude or longitude, and the map
-looks it up among its candidates ([Letter your own landmarks](letter-your-own-landmarks.md)):
-
-```toml
-landmarks = [
-    { name = "Clappersgate" },
-]
-```
-
-That letters it as a landmark, with a leader line, and not as a settlement. It also replaces
-the landmarks the map would have chosen, so the names you do not list are gone. A theme's
-`basemap.pick_roads` is another field, and setting it does not change which roads are
-lettered.
+A name in a landmarks file is another thing: it is lettered as a landmark, with a leader line,
+and it replaces the landmarks the map would have chosen
+([Letter your own landmarks](letter-your-own-landmarks.md)). A theme's `basemap.pick_roads` is
+another again, and setting it does not change which roads are lettered.
 
 ## Result
 
@@ -82,14 +87,17 @@ this one letters the A593.
 
 - `ValueError: no road the map draws is numbered or named 'Mill Lane'`: no road on the card
   carries that number or name. `letter` raises it at once. The Ambleside map draws, for
-  example, `A593`, `B5287`, `Rydal Road` and `Lake Road`.
+  example, `A593`, `B5287`, `Rydal Road` and `Lake Road`. The command line prints the same
+  words after `pyntpot map: error: ` and exits with status 2.
 - The road you named is not lettered, and the map letters its usual road: a road is
-  lettered only along a stretch long enough to carry its name. When none of the roads you
-  named is long enough, the map falls back to the roads it picks. `Lake Road` and `Rydal
-  Road` are drawn at Ambleside but too short, so naming either gives the usual A591. A
-  smaller card needs a longer road: on a card 450 pixels wide `Under Loughrigg Road` is too
-  short as well.
-- A place you named is missing and nothing says why: the name matches no settlement among
+  lettered only along a stretch long enough to carry its name, and the log says which was too
+  short. When none of the roads you named is long enough, the map falls back to the roads it
+  picks. `Greenbank Road` is drawn at Ambleside but too short, so naming it alone gives the
+  usual A591. A smaller card needs a longer road: on a card 450 pixels wide `Under Loughrigg
+  Road` is too short as well.
+- The map letters a number you did not name: the road has that number. `Lake Road` and `Rydal
+  Road` are both the A591.
+- A place you named is missing, and in a script nothing says why: the name matches no settlement among
   the candidates, or the settlement lies more than 1.5 km from the route. `Elterwater` lies
   1690 m from the Ambleside loop, so it is never lettered, and a name that is no place at
   all, such as `Nowhere`, is left out without a message.

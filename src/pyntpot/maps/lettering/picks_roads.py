@@ -1,7 +1,8 @@
 """Which named roads a map numbers, set along their own tarmac.
 
 Key names: `pick_roads`, the labels for the roads the track was on; `named_roads`, the
-labels for the roads the caller names; `road_ref`, the number to letter out of OSM's
+labels for the roads the caller names, and `RoadNotDrawnError`, what it raises for one the map
+does not draw; `road_ref`, the number to letter out of OSM's
 `ref`; `road_min_px`, the shortest run a number may be set along.
 
 It does not pick settlements or rivers, and it does not place a name.
@@ -34,6 +35,10 @@ log = logging.getLogger(__name__)
 #: is enough for the number to read as a name along the tarmac rather than as a
 #: tag on the end of it.
 ROAD_MIN_CAPS = 6.4
+
+
+class RoadNotDrawnError(ValueError):
+    """A road the caller named matches none the map draws."""
 
 
 def road_min_px(size: float) -> float:
@@ -144,7 +149,7 @@ def named_roads(
         One `LabelDraft` a matched road long enough to letter, in the order listed.
 
     Raises:
-        ValueError: A listed name matches no road the map draws; every such name is
+        RoadNotDrawnError: A listed name matches no road the map draws; every such name is
             given.
     """
     entries = (lines.get("roads") or []) + (lines.get("numbered") or [])
@@ -183,7 +188,7 @@ def named_roads(
             )
     if unmatched:
         joined_names = ", ".join(repr(n) for n in unmatched)
-        raise ValueError(f"no road the map draws is numbered or named {joined_names}")
+        raise RoadNotDrawnError(f"no road the map draws is numbered or named {joined_names}")
     return out
 
 
