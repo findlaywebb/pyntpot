@@ -1,6 +1,7 @@
 """A theme's numbers are range-checked at load, from one table the schema is written from too."""
 
 import dataclasses
+import operator
 import typing
 from pathlib import Path
 from typing import Any
@@ -17,8 +18,11 @@ from pyntpot.maps.theme_schema import theme_schema
 from support import REPO_ROOT
 from support.theme_files import theme_file, write_theme
 
+#: The gaps a name is tried at from its anchor, `PlacementStyle`'s two ladders.
+RAILS = tuple[float, float, float, float]
+
 #: The types a ranged field may have: a number, or a fixed tuple of numbers.
-NUMERIC = (int, float, tuple[int, int], tuple[float, float])
+NUMERIC = (int, float, tuple[int, int], tuple[float, float], RAILS)
 
 
 def _found(text: str) -> list[tuple[str, int | None, str]]:
@@ -93,15 +97,15 @@ class TestTheTable:
     @pytest.mark.parametrize("path", sorted(STYLE_RANGES), ids=".".join)
     def test_each_path_is_a_numeric_field_of_the_model(self, path: tuple[str, ...]) -> None:
         """Every ranged key path is a group's field typed as a number or a tuple of numbers."""
-        group, field = path
-        hints = typing.get_type_hints(_groups()[group])
-        assert hints[field] in NUMERIC
+        hint: typing.Any = _groups()[path[0]]
+        for field in path[1:]:
+            hint = typing.get_type_hints(hint)[field]
+        assert hint in NUMERIC
 
     @pytest.mark.parametrize("path", sorted(STYLE_RANGES), ids=".".join)
     def test_each_default_lies_in_its_range(self, path: tuple[str, ...]) -> None:
         """The default look's value for every ranged field is inside the field's range."""
-        group, field = path
-        value = getattr(getattr(Style(), group), field)
+        value = operator.attrgetter(".".join(path))(Style())
         assert [STYLE_RANGES[path].problem(number) for number in _numbers(value)] == [None] * len(
             _numbers(value)
         )
@@ -196,13 +200,15 @@ class TestInTheSchema:
     def test_every_range_is_written_at_its_field(self) -> None:
         """Each ranged field's schema node, or each item's of a tuple, carries the keywords."""
         schema: Any = theme_schema()
-        for (group, field), bounds in STYLE_RANGES.items():
-            node = schema["properties"][group]["properties"][field]
+        for path, bounds in STYLE_RANGES.items():
+            node = schema
+            for key in path:
+                node = node["properties"][key]
             for leaf in node.get("prefixItems", [node]):
                 stated = {
                     k: leaf[k] for k in ("minimum", "exclusiveMinimum", "maximum") if k in leaf
                 }
-                assert stated == bounds.schema(), f"{group}.{field}"
+                assert stated == bounds.schema(), ".".join(path)
 
     def test_the_pinned_nodes(self) -> None:
         """The opacity, the display width and the grid cell are written as pinned here."""

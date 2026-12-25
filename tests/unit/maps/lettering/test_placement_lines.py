@@ -10,7 +10,6 @@ from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import TIER_ROAD
 from pyntpot.maps.lettering.picks_lines import road_lines
 from pyntpot.maps.lettering.placement_lines import (
-    ROUTE_ON_COST,
     RoadLines,
     near_route,
     off_own,
@@ -19,8 +18,12 @@ from pyntpot.maps.lettering.placement_lines import (
     points_of,
 )
 from pyntpot.maps.lettering.span_clear import seg_in_box
+from pyntpot.maps.style_placement import PlacementStyle
 
 from support.basemaps import hung_card, river_label
+
+#: The shipped prices.
+PRICES = PlacementStyle()
 
 #: Boxes the size of a name, spread over a 400 by 300 card by a fixed generator.
 BOXES = [
@@ -48,8 +51,8 @@ def test_a_road_name_stays_near_the_road_it_names():
         name="A361", kind="road", px=200.0, py=150.0, tier=TIER_ROAD, size=14.0, baseline=tarmac
     )
     close = (0.0, 0.0, 40.0, 40.0)
-    assert off_own_feature(close, far, points_of(tarmac)) > 0.0
-    assert off_own_feature((190.0, 140.0, 230.0, 160.0), near, points_of(tarmac)) == 0.0
+    assert off_own_feature(close, far, points_of(tarmac), PRICES) > 0.0
+    assert off_own_feature((190.0, 140.0, 230.0, 160.0), near, points_of(tarmac), PRICES) == 0.0
 
 
 def test_a_name_is_not_charged_for_crossing_the_thing_it_names():
@@ -120,17 +123,17 @@ class TestNearRoute:
     ) -> None:
         """The price is full on the box and falls in a straight line to nothing at the reach."""
         route = [(points_of([(0.0, 0.0), point]), 1.0)]
-        assert near_route(self.BOX, route, 20.0) == pytest.approx(ROUTE_ON_COST * (1 - gap / 20.0))
-        assert near_route(self.BOX, route, gap) == 0.0
+        assert near_route(self.BOX, route, 20.0, PRICES) == pytest.approx(260.0 * (1 - gap / 20.0))
+        assert near_route(self.BOX, [(points_of([(130.0, 89.0)]), 1.0)], 5.0, PRICES) == 0.0
 
     def test_a_part_at_a_lower_weight_is_dear_again_under_the_name(self) -> None:
         """A span's own stretch is discounted beside the name and full price through it."""
         beside, through = points_of([(130.0, 130.0)]), points_of([(130.0, 110.0)])
-        assert near_route(self.BOX, [(beside, 0.25)], 20.0) == ROUTE_ON_COST * 0.5 * 0.25
-        assert near_route(self.BOX, [(through, 0.25)], 20.0) == ROUTE_ON_COST
+        assert near_route(self.BOX, [(beside, 0.25)], 20.0, PRICES) == 260.0 * 0.5 * 0.25
+        assert near_route(self.BOX, [(through, 0.25)], 20.0, PRICES) == 260.0
 
     def test_the_dearest_part_sets_the_cost_and_an_empty_one_costs_nothing(self) -> None:
         """Parts are not added up, and a part with no points is passed over."""
         near, far = points_of([(130.0, 125.0)]), points_of([(130.0, 135.0)])
-        got = near_route(self.BOX, [(points_of([]), 1.0), (far, 1.0), (near, 1.0)], 20.0)
-        assert got == ROUTE_ON_COST * 0.75
+        got = near_route(self.BOX, [(points_of([]), 1.0), (far, 1.0), (near, 1.0)], 20.0, PRICES)
+        assert got == 260.0 * 0.75

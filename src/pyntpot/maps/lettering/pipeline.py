@@ -124,6 +124,7 @@ def letter(
         {"w": dark.w, "h": dark.h, "v": dark.values},
         road_lines(lines, card),
         water_from(basemap),
+        style.lettering.placement,
     )
     # Notes are seated before any other name; `place` is told their boxes and never sees them.
     notes, taken = seat_notes(

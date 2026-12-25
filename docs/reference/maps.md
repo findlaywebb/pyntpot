@@ -71,6 +71,8 @@
 
 ::: pyntpot.maps.RouteInkStyle
 
+::: pyntpot.maps.PlacementStyle
+
 ::: pyntpot.maps.CoverPigment
 
 ::: pyntpot.maps.EffectStack

@@ -33,14 +33,6 @@ from pyntpot.maps.lettering.placement_lines import off_own, route_for
 from pyntpot.maps.lettering.placement_names import dedupe_names
 from pyntpot.maps.lettering.spans import SpanSurroundings, place_spans
 
-#: What setting a name on the thing it names is worth, against setting it in
-#: clear paper beside it. A river written along its water and a span written
-#: along its bracket both say something a horizontal name cannot, so the curve
-#: wins ties and wins near-ties; it does not win when the only window left puts
-#: the name on top of two others.
-ALONG_BONUS = 70.0
-
-
 #: Under this many characters a curve is noise rather than a baseline. Three,
 #: because "Eden" is a river name and the whole reason a river has a baseline is
 #: that the water says which water it is.
@@ -153,7 +145,7 @@ def _place(
     # its first.
     repeats: dict[str, list[float]] = {}
     for lb in labels:
-        mine = route_for(lb, route_px, thin)
+        mine = route_for(lb, route_px, thin, ground.prices)
         terms = Terms(
             ground.card,
             ground.dark,
@@ -162,6 +154,7 @@ def _place(
             mine,
             ground.water,
             ground.segments,
+            ground.prices,
         )
         # Flat or curved, the hand writes a name with its kind's tracking.
         measure_kind = kind_measure(measure_tracked, lb.kind)
@@ -179,7 +172,7 @@ def _place(
         if along is None and not on_paper and lb.kind in OFF_PAPER_DROPPED_KINDS:
             continue
         # Two real candidates, one scale. Setting a name on its own feature is
-        # worth something in itself, and `ALONG_BONUS` is that something; past
+        # worth something in itself, and `along_reward` is that something; past
         # it, a name jammed against three others on its river is worse than the
         # same name in clear paper beside it, and the placer should be able to
         # say so rather than always preferring the curve.
@@ -189,7 +182,7 @@ def _place(
         # the flat answer costs. So does any name whose flat answer is off the paper.
         if along is not None and (lb.kind in TILT_EXEMPT_KINDS or not on_paper):
             flat = float("inf")
-        if along is not None and along[0] - ALONG_BONUS < flat:
+        if along is not None and along[0] - ground.prices.along_reward < flat:
             cells, window = along[1], along[2]
             lb.window = window
             lb.lift = along[4]

@@ -105,6 +105,7 @@ DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "water_line_width_px",
     "water_line_brush",
     "bridge_gap_px",
+    "placement",
 )
 
 
@@ -123,7 +124,7 @@ class Style(pydantic.BaseModel, frozen=True, extra="forbid"):
         cover: Land cover and the wood.
         route: The route's own painted plate.
         route_ink: The route's ink, read only when the route is placed and drawn.
-        lettering: Which names a map letters, and how many.
+        lettering: Which names a map letters, how many and what each seat costs.
         basemap: What the basemap draws, and how much of it.
     """
 

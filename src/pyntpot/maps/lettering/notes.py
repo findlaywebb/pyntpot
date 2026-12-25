@@ -84,6 +84,7 @@ def seat_notes(
             [(ground.thin, 1.0)],
             ground.water,
             ground.segments,
+            ground.prices,
         )
         best_flat(lb, terms, measure_fn, [_form(lb, ground.card.w, measure_fn)])
         if lb.box is None or not box_on_paper(lb.box, ground.card):

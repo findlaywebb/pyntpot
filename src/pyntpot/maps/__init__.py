@@ -11,7 +11,8 @@ own modules, not exported here.
 
 The seven map style groups sit beside `Style`, one per field of it: `CardStyle`,
 `RibbonStyle`, `CoverStyle`, `RouteStyle`, `BasemapStyle`, `LetteringStyle` and
-`RouteInkStyle`. `CoverPigment` is one entry of `CoverStyle.pigments`: a colour with its own
+`RouteInkStyle`. `PlacementStyle`, held by `LetteringStyle.placement`, is what a name is charged
+for where it sits. `CoverPigment` is one entry of `CoverStyle.pigments`: a colour with its own
 transparency. `EffectStack` is the casing, glow and shadow of one line class, which a theme
 sets in its `line_effects` table and which sit in `BasemapStyle.line_effects` and
 `RouteInkStyle.effects`. A theme that cannot be loaded raises `ThemeError`, which holds every
@@ -73,6 +74,7 @@ from pyntpot.maps.style_groups import (
     RouteInkStyle,
     RouteStyle,
 )
+from pyntpot.maps.style_placement import PlacementStyle
 from pyntpot.maps.theme_errors import ThemeError, ThemeProblem
 from pyntpot.maps.theme_palette import Palette
 from pyntpot.maps.track import BoundingBox, Track
@@ -125,6 +127,7 @@ __all__: list[str] = [
     "OpenTopoData",
     "OverpassFeatures",
     "Palette",
+    "PlacementStyle",
     "Plates",
     "Projection",
     "ProviderBudgetExceededError",

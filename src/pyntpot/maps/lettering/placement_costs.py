@@ -26,17 +26,13 @@ from pyntpot.maps.card import Card
 from pyntpot.maps.lettering.placement_lines import RoadLines, points_of
 from pyntpot.maps.lettering.placement_water import Water
 from pyntpot.maps.lettering.span_clear import seg_in_box
+from pyntpot.maps.style_placement import PlacementStyle
 
 #: The fewest points that make a segment.
 _FEWEST_FOR_A_SEGMENT = 2
 
 #: Every how-manyth route point the placer prices the route at.
 _ROUTE_THINNING = 3
-
-#: Past this, more room is not worth having. A name this far from its nearest
-#: neighbour is as separated as a reader can tell.
-SEPARATION_CAP_PX = 90.0
-
 
 #: How far inside the card's edge a name's box has to stay, in display pixels.
 #: The edge is a constraint and never a penalty: a name in the torn margin is
@@ -89,6 +85,7 @@ class Backdrop:
             costed, never forbidden.
         water: The lakes and watercourse strokes a flat name and its backing
             wash keep off.
+        prices: What each fault of a seat costs, from the style.
     """
 
     card: Card
@@ -96,6 +93,7 @@ class Backdrop:
     dark: dict[str, Any]
     roads: list[list[Point]] = field(default_factory=list)
     water: Water = field(default_factory=Water)
+    prices: PlacementStyle = field(default_factory=PlacementStyle)
 
     @property
     def thin(self) -> list[Point]:
@@ -121,6 +119,7 @@ class Terms:
         route: The route in weighted parts, for the route cost.
         water: The lakes and watercourse strokes, for the water cost.
         segments: The whole route as segments, for what a leader crossing it costs.
+        prices: What each of them costs.
     """
 
     card: Card
@@ -130,6 +129,7 @@ class Terms:
     route: list[tuple[list[Point], float]]
     water: Water = field(default_factory=Water)
     segments: RouteSegments = field(default_factory=RouteSegments)
+    prices: PlacementStyle = field(default_factory=PlacementStyle)
 
     @cached_property
     def road_lines(self) -> RoadLines:
@@ -175,29 +175,29 @@ def leader_route_crossings(start: Point, end: Point, segments: RouteSegments) ->
     return float(np.count_nonzero(cut))
 
 
-def overlap(box: Box, boxes: list[Box]) -> float:
-    """Total area a box shares with what is already placed."""
+def overlap(box: Box, boxes: list[Box], prices: PlacementStyle) -> float:
+    """What the area a box shares with what is already placed costs."""
     x0, y0, x1, y1 = box
     total = 0.0
     for bx0, by0, bx1, by1 in boxes:
         wide = min(x1, bx1) - max(x0, bx0)
         tall = min(y1, by1) - max(y0, by0)
         if wide > 0 and tall > 0:
-            total += 6 + wide * tall * 0.5
+            total += prices.overlap_cost + wide * tall * prices.overlap_cost_per_px2
     return total
 
 
-def separation(box: Box, boxes: list[Box]) -> float:
+def separation(box: Box, boxes: list[Box], cap_px: float) -> float:
     """How far a box sits from the nearest thing already on the map.
 
-    Capped, because past `SEPARATION_CAP_PX` more room is not something a
+    Capped, because past `cap_px` more room is not something a
     reader can tell apart, and uncapped it would drag every name to the corner
     of the card furthest from the rest.
     """
     if not boxes:
-        return SEPARATION_CAP_PX
+        return cap_px
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    best = SEPARATION_CAP_PX
+    best = cap_px
     for bx0, by0, bx1, by1 in boxes:
         dx = max(bx0 - cx, 0.0, cx - bx1)
         dy = max(by0 - cy, 0.0, cy - by1)

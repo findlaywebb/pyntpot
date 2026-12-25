@@ -19,6 +19,7 @@ from pyntpot.maps.lettering.placement_water import (
     water_cost,
 )
 from pyntpot.maps.rings import point_in_ring
+from pyntpot.maps.style_placement import PlacementStyle
 
 from support.lettering import flat_dark, map_card
 from support.measure import flat_measure
@@ -190,7 +191,7 @@ def test_the_water_share_is_the_one_pinned(
     water = Water([LAKE, ISLAND, MERE], [(STREAM, 3.0), (BECK, 2.5)])
     assert on_water(box, water, 14.0) == washed
     assert on_water(box, water, 0.0) == bare
-    assert water_cost(box, water, 14.0) == cost
+    assert water_cost(box, water, 14.0, PlacementStyle()) == cost
 
 
 class TestInkOnWater:

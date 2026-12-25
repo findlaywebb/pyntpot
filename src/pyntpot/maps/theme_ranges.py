@@ -23,8 +23,10 @@ upper bound or both, and its lower bound is closed or open, never both.
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from types import MappingProxyType
+
+from pyntpot.maps.style_placement import PlacementStyle
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -157,6 +159,14 @@ STYLE_RANGES: Mapping[tuple[str, ...], Range] = MappingProxyType(
         ("lettering", "pin_size_mult"): _POSITIVE,
         # maps.lettering_furniture draws a closed ring at or below nought.
         ("lettering", "pin_gap_mult"): _NOT_NEGATIVE,
+        # maps.lettering.placement_flat gives a seat up once what it has priced is too dear,
+        # which holds only while no price is negative; placement_water divides by the share.
+        **{
+            ("lettering", "placement", spec.name): _NOT_NEGATIVE
+            for spec in fields(PlacementStyle)
+            if spec.name != "water_under_share"
+        },
+        ("lettering", "placement", "water_under_share"): _POSITIVE,
         # maps.relief_strokes and maps.generalise divide by these.
         ("basemap", "hachure_spacing_m"): _POSITIVE,
         ("basemap", "cell_m"): _POSITIVE,

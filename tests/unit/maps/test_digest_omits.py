@@ -95,6 +95,16 @@ class TestTheOmitNames:
         assert base == DEFAULT_DIGESTS[1]
         assert lettering != DEFAULT_DIGESTS[2]
 
+    def test_a_placement_price_moves_only_the_lettering_once_it_is_changed(self) -> None:
+        """Another price in `lettering.placement` letters the map again and repaints no plate."""
+        lettering = Style().lettering
+        dearer = dataclasses.replace(lettering.placement, wrap_cost=40.0)
+        lettering = dataclasses.replace(lettering, placement=dearer)
+        digest, base, lettered = _digests(Style().model_copy(update={"lettering": lettering}))
+        assert digest != DEFAULT_DIGESTS[0]
+        assert base == DEFAULT_DIGESTS[1]
+        assert lettered != DEFAULT_DIGESTS[2]
+
     @pytest.mark.parametrize("name", DIGEST_OMITS_AT_DEFAULT, ids=DIGEST_OMITS_AT_DEFAULT)
     def test_each_name_matches_exactly_one_field_across_all_groups(self, name: str) -> None:
         """The rule matches by name, so a name two groups share would omit both."""

@@ -50,7 +50,7 @@ def test_a_name_is_never_set_along_a_line_that_turns_too_far():
 def test_a_long_span_name_breaks_over_two_lines_and_reserves_the_block():
     """The root cause of every awkward span placement: one line and only one.
 
-    A break is offered, never forced: it costs `WRAP_COST` and is taken only
+    A break is offered, never forced: it costs `wrap_cost` and is taken only
     where it buys a materially better position. What it must never do is claim
     a one-line box and then write two lines in it.
     """

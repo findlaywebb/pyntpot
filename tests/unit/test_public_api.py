@@ -133,6 +133,7 @@ MAPS_PUBLIC: tuple[str, ...] = (
     "OpenTopoData",
     "OverpassFeatures",
     "Palette",
+    "PlacementStyle",
     "Plates",
     "Projection",
     "ProviderBudgetExceededError",

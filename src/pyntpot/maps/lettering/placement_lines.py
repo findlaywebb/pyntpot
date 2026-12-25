@@ -5,7 +5,7 @@ segments, worked out once a name; `on_road`, whether a box sits on any of them;
 `near_route`, what sitting on or beside the route costs; `points_of`, a line's points as
 the array the distances are measured over; `off_own` and `off_own_feature`, which leave a
 name's own line out of the roads it keeps off and price a name set away from it;
-`route_for`, the route a name keeps off, its span's own stretch at `SPAN_OWN_ROUTE_FRAC`.
+`route_for`, the route a name keeps off, its span's own stretch at a lower weight.
 
 It does not choose a position and does not move a box, and it knows nothing of the other
 names, the water or the dark grid, which `placement_costs` and `placement_water` price.
@@ -24,29 +24,10 @@ from pyntpot.ink.polyline import Box, Point, foot_on
 from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import NO_LEADER
 from pyntpot.maps.lettering.span_clear import seg_in_box
+from pyntpot.maps.style_placement import PlacementStyle
 
 #: The fewest points that make a segment.
 _FEWEST_FOR_A_SEGMENT = 2
-
-#: How near the track still costs a name something, at the least, in display
-#: pixels, and what sitting on it costs. Nine pixels is under half a line
-#: height: alone it would let a twenty-pixel name sit ten pixels off the track
-#: for nothing and read as written through the route, so the placer passes the
-#: larger of this and the name's type size.
-ROUTE_REACH_PX = 9.0
-
-
-ROUTE_ON_COST = 260.0
-
-
-#: How near its own feature a road or a river name set flat has to stay, in
-#: display pixels beyond its own type size, and what a pixel past that costs.
-#: A road name a reader cannot join to a road is not a road name: "Keswick
-#: Road" sat far enough off its tarmac that the association was a guess.
-OWN_FEATURE_SLACK_PX = 6.0
-
-
-OWN_FEATURE_COST_PX = 3.0
 
 
 @dataclass(frozen=True, eq=False)
@@ -140,7 +121,7 @@ def off_own(roads: list[list[Point]], lb: LabelDraft) -> list[list[Point]]:
     return [line for line in roads if not _is_own_feature(line, lb.baseline)]
 
 
-def off_own_feature(box: Box, lb: LabelDraft, feature: np.ndarray) -> float:
+def off_own_feature(box: Box, lb: LabelDraft, feature: np.ndarray, prices: PlacementStyle) -> float:
     """What sitting away from the thing it names costs a road or a river name.
 
     A name set flat beside a line still belongs to that line, and with no
@@ -153,31 +134,31 @@ def off_own_feature(box: Box, lb: LabelDraft, feature: np.ndarray) -> float:
     if not lb.baseline or lb.kind not in NO_LEADER:
         return 0.0
     near = _nearest_px(box, feature)
-    return max(near - lb.size - OWN_FEATURE_SLACK_PX, 0.0) * OWN_FEATURE_COST_PX
+    return max(near - lb.size - prices.own_feature_slack_px, 0.0) * prices.own_feature_cost_per_px
 
 
 def near_route(
-    box: Box, route: list[tuple[np.ndarray, float]], reach: float = ROUTE_REACH_PX
+    box: Box, route: list[tuple[np.ndarray, float]], size: float, prices: PlacementStyle
 ) -> float:
     """What sitting on or beside the route costs one box.
 
     Takes the route in weighted parts, because a span's own stretch counts for
     less than the rest of the track does.
 
-    `reach` is how near counts as near; the placer passes the larger of the
-    label's own type size and `ROUTE_REACH_PX`. The cost falls off linearly to
-    zero at `reach`, so widening it puts no step in the middle of the costs the
-    placer compares.
+    How near counts as near is the larger of the name's own type size and
+    `prices.route_reach_px`. The cost falls off linearly to zero there, so
+    widening it puts no step in the middle of the costs the placer compares.
 
     Args:
         box: The box being scored.
         route: The route in weighted parts, each its points as `points_of` holds them.
-        reach: How far from the track still costs, in display pixels.
+        size: The name's type size, in display pixels.
+        prices: What the route costs, and how near it still does.
 
     Returns:
         The cost, worst part of the route wins.
     """
-    reach = max(reach, 1.0)
+    reach = max(prices.route_reach_px, size, 1.0)
     worst = 0.0
     for points, weight in route:
         if not len(points):
@@ -192,18 +173,12 @@ def near_route(
         # crossing the road.
         counts = 1.0 if near <= 0.0 else weight
         if near < reach:
-            worst = max(worst, ROUTE_ON_COST * (1.0 - near / reach) * counts)
+            worst = max(worst, prices.route_cost * (1.0 - near / reach) * counts)
     return worst
 
 
-#: What a span's own stretch of route counts for, against every other part of
-#: the track. A quarter: enough to break a tie between two windows on the same
-#: bracket, not enough to send the name away from the bracket altogether.
-SPAN_OWN_ROUTE_FRAC = 0.25
-
-
 def route_for(
-    lb: LabelDraft, route_px: list[Point], thin: list[Point]
+    lb: LabelDraft, route_px: list[Point], thin: list[Point], prices: PlacementStyle
 ) -> list[tuple[list[Point], float]]:
     """The route this label keeps off, and how much each part of it counts.
 
@@ -221,5 +196,5 @@ def route_for(
     rest = [p for j, p in enumerate(thin) if not (i0 <= j * 3 <= i1)]
     out: list[tuple[list[Point], float]] = [(rest, 1.0)] if rest else []
     if own:
-        out.append((own, SPAN_OWN_ROUTE_FRAC))
+        out.append((own, prices.span_route_share))
     return out or [(thin, 1.0)]
