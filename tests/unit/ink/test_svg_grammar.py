@@ -33,12 +33,25 @@ class TestNumbers:
             ("1,,2", "',2' is not a number"),
             (",1", "',1' is not a number"),
             ("1 2,", "'1 2,' ends in a comma"),
+            ("1,", "'1,' ends in a comma"),
+            ("\u00a01", "'\\xa01' is not a number"),
             ("1 2 , ", "'1 2 ,' ends in a comma"),
             ("1 nan", "'nan' is not a number"),
             ("\u0661", "'\u0661' is not a number"),
             ("1e999", "'1e999' is too large a number"),
         ],
-        ids=["letter", "two commas", "leading", "trailing", "spaced", "nan", "digit", "overflow"],
+        ids=[
+            "letter",
+            "two commas",
+            "leading",
+            "trailing",
+            "one trailing",
+            "no-break space",
+            "spaced",
+            "nan",
+            "digit",
+            "overflow",
+        ],
     )
     def test_refuses(self, text, found):
         """Anything else is an error that quotes what was found."""
@@ -98,6 +111,7 @@ class TestTransform:
         ("text", "found"),
         [
             ("spin(3)", "'spin(3)' is not a transform"),
+            ("\u00a0scale(2)", "'\\xa0scale(2)' is not a transform"),
             ("scale(2) wobble", "'wobble' is not a transform"),
             ("scale 2", "'scale 2' is not a transform"),
             ("rotate(1 2)", "transform rotate does not take 2 numbers"),
@@ -128,12 +142,22 @@ class TestPathData:
                 "M 0.0 0.0 C 1.0 2.0 3.0 4.0 5.0 6.0 S 1.0 2.0 3.0 4.0 Q 1.0 2.0 3.0 4.0 T 5.0 6.0",
             ),
             ("M0 0A5 6 7 0110 11", "M 0.0 0.0 A 5.0 6.0 7.0 0 1 10.0 11.0"),
+            ("M0 0a5 6 7 0110 11", "M 0.0 0.0 a 5.0 6.0 7.0 0 1 10.0 11.0"),
             (
                 "M0 0a5 5 0 1,0 1 1 5 5 0 0 1 2 2",
                 "M 0.0 0.0 a 5.0 5.0 0.0 1 0 1.0 1.0 5.0 5.0 0.0 0 1 2.0 2.0",
             ),
         ],
-        ids=["empty", "blank", "compact", "implicit", "curves", "packed flags", "two arcs"],
+        ids=[
+            "empty",
+            "blank",
+            "compact",
+            "implicit",
+            "curves",
+            "packed flags",
+            "packed small",
+            "two arcs",
+        ],
     )
     def test_reads(self, text, plain):
         """Each command keeps its letter and its numbers, everything parted by one space."""
@@ -144,6 +168,7 @@ class TestPathData:
         [
             ("L 1 2", "path data begins with L, not with M"),
             ("12 M 0 0", "path data begins '12', not with M"),
+            (" \u00a0M 0 0", "path data begins '\\xa0', not with M"),
             ("M 0 0 L 5 x 5", "path command L: 'x 5' is not a number"),
             ("M 0 0 L 5", "path command L takes 2 numbers, not 1"),
             ("M 0 0 L", "path command L takes 2 numbers, not 0"),
