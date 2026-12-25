@@ -6,5 +6,5 @@
 - [x] #171: ADR 0085; `stamp_along`, `Along`, `ink_aux(pigments=)`, `pigment_densities`; docs; note
       rewritten to the spirograph alone.
 - [ ] Gates and mutation run for #92 and #171.
-- [ ] #75: ADR 0086; the switch, off by default; docs; note deleted.
+- [x] #75: ADR 0086; the switch, off by default; docs; note deleted.
 - [ ] #75: the default turned on, last commit; the images it moves listed.

@@ -60,7 +60,7 @@ def _trace(pts: np.ndarray, b: Brush) -> Trace | None:
     y = np.interp(t, cum, pts[:, 1]).astype(F32)
     if b.smooth > 0:
         # Before the tangent, because the fold at a cusp is in the normal.
-        x, y = smooth_path(x, y, b.smooth, total / max(n - 1, 1))
+        x, y = smooth_path(x, y, b.smooth, total / max(n - 1, 1), hold_ends=b.hold_ends)
     tx = np.gradient(x)
     ty = np.gradient(y)
     ln = np.hypot(tx, ty)

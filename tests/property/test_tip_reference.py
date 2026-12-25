@@ -1,4 +1,4 @@
-"""Properties of the tip's running sums: the same bits as the plain sums they stand for."""
+"""Properties of the tip's running sums: the same bits as the plain sums, and ends that hold."""
 
 import numpy as np
 import pytest
@@ -88,3 +88,20 @@ class TestSmoothPath:
         got = smooth_path(x, y, radius, step)
         assert np.array_equal(_bits(got[0]), _bits(want[0]))
         assert np.array_equal(_bits(got[1]), _bits(want[1]))
+
+    @UNTIMED
+    @given(
+        n=st.integers(3, 600),
+        radius=st.floats(0.0, 60.0, allow_nan=False),
+        step=st.floats(0.05, 2.0, allow_nan=False),
+        seed=SEEDS,
+    )
+    def test_held_ends_are_the_path_s_own(
+        self, n: int, radius: float, step: float, seed: int
+    ) -> None:
+        """At any length, radius and spacing a held path keeps its first and last point in every bit."""
+        walk = np.cumsum(np.random.default_rng(seed).normal(size=(2, n)), axis=1) + 300.0
+        path = walk.astype(np.float32)
+        x, y = smooth_path(*path.copy(), radius, step, hold_ends=True)
+        assert np.array_equal(_bits(np.array([x[[0, -1]], y[[0, -1]]])), _bits(path[:, [0, -1]]))
+        assert not np.array_equal(np.array([x, y]), path)

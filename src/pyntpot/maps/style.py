@@ -78,7 +78,8 @@ _DIGEST_HEX = 16
 #: factory builds, so a field added later moves no digest of a style that leaves it alone:
 #: the basemap's `name_tags` and `minor_road_classes`, and the cover's `relief_strength` and
 #: `min_patch_px`, and the basemap's `line_effects` and `casing_unions` and the route ink's
-#: `effects` (off by default; each name is unique across the groups, because the rule matches by name).
+#: `effects`, and the brush's `stroke_hold_ends` (each name is unique across the groups, because
+#: the rule matches by name).
 DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "name_tags",
     "minor_road_classes",
@@ -87,6 +88,7 @@ DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "line_effects",
     "effects",
     "casing_unions",
+    "stroke_hold_ends",
 )
 
 

@@ -121,6 +121,10 @@ class BrushStyle:
             through that folds over itself and leaves a bead; no brush draws a corner tighter than
             it is wide.
         stroke_smooth_mult: The corner radius, as a multiple of the brush's own width.
+        stroke_hold_ends: Start and finish a smoothed stroke where its way does. Off, the smoothing
+            draws each end in along the way by about four tenths of the corner radius, so a mark
+            starts and stops a little short and a closed curve gapes. It does nothing with
+            `stroke_smooth` off, where the ends are the way's own already.
         bristle_bandlimit_px: Bandlimit the tip's own lanes to what a mark this wide can show, with
             this sigma in render pixels. A treatment names a fixed number of logical bristles
             whatever it is painted at, so `road_major` at 7.2 render pixels carries 22 of them. One
@@ -237,6 +241,7 @@ class BrushStyle:
     ink_join_tol_px: float = 2.5
     stroke_smooth: bool = True
     stroke_smooth_mult: float = 0.7
+    stroke_hold_ends: bool = False
     bristle_bandlimit_px: float = 0.9
     bristle_contrast: float = 1.0
     bristle_drift_coherence: float = 0.25

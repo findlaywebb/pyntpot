@@ -9,7 +9,7 @@ It stamps nothing and builds no brush. Every random draw takes the generator it 
 so the order the caller draws in is the pattern.
 
 Invariants: no field here has a period; the smoothed path's ends are drawn in along the
-path by about four tenths of the corner radius.
+path by about four tenths of the corner radius, or, held, are the path's own exactly.
 """
 
 import numpy as np
@@ -232,7 +232,7 @@ def spread(vals: np.ndarray, u_log: np.ndarray, u: np.ndarray) -> np.ndarray:
 
 
 def smooth_path(
-    x: np.ndarray, y: np.ndarray, radius: float, step: float
+    x: np.ndarray, y: np.ndarray, radius: float, step: float, *, hold_ends: bool = False
 ) -> tuple[np.ndarray, np.ndarray]:
     """Round a polyline's corners to a brush's own width.
 
@@ -247,12 +247,16 @@ def smooth_path(
     without pulling a long straight off its line. Edge padding keeps the ends
     near the way's own, but draws each in along the path by about four tenths
     of the radius, so a mark starts and finishes a little short of the way.
+    With `hold_ends` the padding is the path itself turned half round about its
+    end, so a mean taken there is the end: the mark starts and finishes where the
+    way does, and a straight end stays straight with no kink to blend out.
 
     Args:
         x: Column coordinate per sample, in render pixels.
         y: Row coordinate per sample.
         radius: The corner radius, in render pixels.
         step: The spacing of the samples, in render pixels.
+        hold_ends: Keep the first and last sample where they are.
 
     Returns:
         `x` and `y`, smoothed in place.
@@ -262,10 +266,18 @@ def smooth_path(
     pad = np.zeros(n + k, F32)
     cs = np.empty(n + k, F32)
     for arr in (x, y):
+        first, last = arr[0], arr[-1]
         for _ in range(2):
-            pad[1 : r + 1] = arr[0]
+            if hold_ends:
+                pad[1 : r + 1] = 2 * first - arr[r:0:-1]
+                pad[r + 1 + n :] = 2 * last - arr[-2 : -r - 2 : -1]
+            else:
+                pad[1 : r + 1] = arr[0]
+                pad[r + 1 + n :] = arr[-1]
             pad[r + 1 : r + 1 + n] = arr
-            pad[r + 1 + n :] = arr[-1]
             np.cumsum(pad, out=cs)
             arr[:] = (cs[k:] - cs[:n]) / F32(k)
+            if hold_ends:
+                # The mean there is the end already, but for the running sum's rounding.
+                arr[0], arr[-1] = first, last
     return x, y

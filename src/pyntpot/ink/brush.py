@@ -99,12 +99,14 @@ class Brush:
         pen_starve: The nib thins and lightens as it runs down.
         pen_thin: How much of the width and the ink an empty nib has lost.
         organic: Drift and pressure from a lattice, not a sine. The brush quality fields from here
-            to `smooth` are inert at their defaults, so a brush built without the flags is the plain
+            to `hold_ends` are inert at their defaults, so a brush built without the flags is the plain
             stamped brush.
         org_oct: Octaves in each lattice noise.
         org_lac: The ratio between those octaves' cells.
         org_mult: Lattice cell, as a share of the sine's wavelength.
         smooth: Corner radius in render pixels; 0 leaves the path.
+        hold_ends: Keep a smoothed path's two ends on the way's own, rather than drawn in along it
+            by about four tenths of the corner radius.
         unit: Pixels of the brush's own grid per render pixel. 1 is the plate itself; `scaled_brush`
             sets it when the ink is painted on a finer grid, so the wavelengths written into `stamp`
             stay the same lengths on the plate.
@@ -154,6 +156,7 @@ class Brush:
     org_lac: float = 2.17
     org_mult: float = 0.5
     smooth: float = 0.0
+    hold_ends: bool = False
     unit: float = 1.0
     band_px: float = 0.0
     contrast: float = 1.0
@@ -295,6 +298,7 @@ def _load_quality(brush: Brush, style: BrushStyle, scale: float) -> None:
         brush.org_mult = max(style.organic_cell_mult, 0.05)
     if style.stroke_smooth:
         brush.smooth = max(brush.width * style.stroke_smooth_mult, 0.0)
+        brush.hold_ends = style.stroke_hold_ends
     brush.band_px = max(style.bristle_bandlimit_px, 0.0)
     brush.contrast = max(style.bristle_contrast, 0.0)
     brush.coherence = max(style.bristle_drift_coherence, 0.0)

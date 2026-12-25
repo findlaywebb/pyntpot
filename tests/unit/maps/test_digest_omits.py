@@ -77,6 +77,14 @@ class TestTheOmitNames:
         assert "line_effects" in DIGEST_OMITS_AT_DEFAULT
         assert "effects" in DIGEST_OMITS_AT_DEFAULT
 
+    def test_the_held_ends_switch_moves_a_digest_only_when_turned(self) -> None:
+        """`brush.stroke_hold_ends` moves every digest a brush is in, once it leaves its default."""
+        brush = Style().brush
+        turned = dataclasses.replace(brush, stroke_hold_ends=not brush.stroke_hold_ends)
+        digest, base, _ = _digests(Style().model_copy(update={"brush": turned}))
+        assert digest != DEFAULT_DIGESTS[0]
+        assert base != DEFAULT_DIGESTS[1]
+
     @pytest.mark.parametrize("name", DIGEST_OMITS_AT_DEFAULT, ids=DIGEST_OMITS_AT_DEFAULT)
     def test_each_name_matches_exactly_one_field_across_all_groups(self, name: str) -> None:
         """The rule matches by name, so a name two groups share would omit both."""
