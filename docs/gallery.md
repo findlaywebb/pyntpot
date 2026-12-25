@@ -4,7 +4,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ## Tutorials
 
-### [Paint a watercolour](tutorials/paint-a-watercolour.md)
+### [Stretch the paper](tutorials/paint-a-watercolour/stretch-the-paper.md)
 
 ![A piece of cream paper with a soft grain, a narrow brown edge that wanders a little, and a few small rust specks of foxing](images/tutorials/paper.webp)
 
@@ -14,6 +14,8 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/tutorial_grids.py` (figure paper). The labels read 0.04, 0.085 and 0.16 across, and classic and warm down.*
 
+### [Lay a wash](tutorials/paint-a-watercolour/lay-a-wash.md)
+
 ![A soft blue disc on cream paper, its edge a little darker than its middle and its body lightly granular](images/tutorials/wash.webp)
 
 *Painted by `examples/wash.py` (seed 11).*
@@ -21,6 +23,8 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![Six pale blue discs in two rows of three, each on its own piece of paper. The discs deepen from the left column to the right. The two rows differ in the wobble of the edge and in the pattern of the mottle.](images/tutorials/grid-wash.webp)
 
 *Painted by `examples/tutorial_grids.py` (figure wash). The labels read 0.3, 0.6 and 0.9 across, and seed 11 and seed 23 down.*
+
+### [Pull a brush](tutorials/paint-a-watercolour/pull-a-brush.md)
 
 ![Two strokes on cream paper: a steady, wet blue stroke above a drier olive stroke that breaks into flecks towards its end](images/tutorials/brush-stroke.webp)
 
@@ -30,6 +34,8 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/tutorial_grids.py` (figure brush). The labels read RIV1-a, MAJ3-b, TRK4-d and MAJ7-e across, and 3 px, 6 px and 12 px down.*
 
+### [Mix two pigments](tutorials/paint-a-watercolour/mix-two-pigments.md)
+
 ![Two panels, each with a blue disc overlapping a yellow-ochre one; the overlap is a different green in the two panels](images/tutorials/pigments.webp)
 
 *Painted by `examples/pigments.py` (seed 11).*
@@ -37,6 +43,8 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![Eight pairs of overlapping discs in two rows of four. The pairs are blue over ochre, which makes green; rose over blue, which makes violet; ochre over rose, which makes orange; and sienna over blue, which makes a dark grey-brown. The top row is multiplied and the bottom row glazed, so the overlaps in the bottom row are cleaner.](images/tutorials/grid-pigments.webp)
 
 *Painted by `examples/tutorial_grids.py` (figure pigments). The labels read 1 to 4 across, and multiply and glazed down.*
+
+### [Take up the pen](tutorials/paint-a-watercolour/take-up-the-pen.md)
 
 ![A dark ink spiral of three turns drawn with a pen nib on cream paper, its line slightly uneven where the ink meets the grain](images/tutorials/nib-line.webp)
 
@@ -46,6 +54,8 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/tutorial_grids.py` (figure nib). The name is Ambleside. The labels read -38, 0 and 90 across, and 0.5 and 0.85 down.*
 
+### [Letter a name](tutorials/paint-a-watercolour/letter-a-name.md)
+
 ![The name Ambleside written by hand in dark ink along a gentle wave, its letters each a little different in size and slant](images/tutorials/lettering.webp)
 
 *Painted by `examples/lettering.py` (seed 7).*
@@ -53,6 +63,8 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![The name Keswick written nine times in three rows of three. Every copy is the same word and no two are alike: the letters lean differently, sit at different heights and differ in size.](images/tutorials/grid-lettering.webp)
 
 *Painted by `examples/tutorial_grids.py` (figure lettering). The name is Keswick; the nine copies are nine hand seeds.*
+
+### [Compose the painting](tutorials/paint-a-watercolour/compose-the-painting.md)
 
 ![A pale blue wash disc on cream paper with the name Keswick written by hand across its middle, and a wet burnt sienna brush stroke curving under the name and across the disc's foot](images/tutorials/composition.webp)
 
@@ -98,7 +110,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ![Nine ferns in a three by three grid, each in two greens on cream paper. All nine have the same pale lowest leaflets and curling tip, and no two curl or spread alike.](images/painting-with-python/fern-family.webp)
 
-*Painted by `examples/fern_family.py` (seed 7).*
+*Painted by `examples/fern.py` (seed 7, `figure="family"`).*
 
 ![A tree with a brown trunk that forks into thinner limbs and fine dark twigs, with washes of green and yellow ochre and flecks of leaf laid over its outer limbs as foliage, and a short ochre stroke of ground at its foot.](images/painting-with-python/tree.webp)
 

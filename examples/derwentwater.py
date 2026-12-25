@@ -15,17 +15,16 @@ pixels sideways row by row so it ripples, softened and laid at a fraction of the
 A wooded island and two tree-lined banks are washes of `wood`.
 
 The hand then writes "Derwentwater" across the bottom with the nib, as the lettering rung
-did, and the nib plate is laid over the painting by its alpha. Every wash stops short of
+did, and `letter_over` lays the nib's marks over the painting. Every wash stops short of
 the edge, so the sheet keeps a margin of bare paper.
 
 Public names: nothing new. From `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
-`paper_plate`, `wash`, `PIGMENTS`, `rgb`, `composite`, `BrushStyle` and `save_image`;
+`paper_plate`, `wash`, `PIGMENTS`, `rgb`, `composite` and `save_image`;
 from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`, `Mark`,
-`NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`.
+and `letter_over`.
 
-It writes two files into the directory it is given: the nib plate,
-`derwentwater-plate.webp`, and the finished image, `derwentwater.png`. Every seed is
-fixed, so one run writes the same files. `size` is the picture's width in pixels; its
+It writes one file into the directory it is given, the finished image
+`derwentwater.png`. Every seed is fixed, so one run writes the same file. `size` is the picture's width in pixels; its
 height is two thirds of that.
 
 Run it with:
@@ -43,7 +42,6 @@ from PIL import Image
 
 from pyntpot.ink import (
     PIGMENTS,
-    BrushStyle,
     Canvas,
     PaperStyle,
     PigmentLayer,
@@ -59,11 +57,8 @@ from pyntpot.letters import (
     Hand,
     HandStyle,
     Mark,
-    NibGroups,
-    NibStyle,
-    NibSurface,
     Setting,
-    nib_plate,
+    letter_over,
 )
 
 logger = logging.getLogger(__name__)
@@ -71,8 +66,6 @@ logger = logging.getLogger(__name__)
 #: The seed of the paper, the ridges, the ripples and the nib.
 SEED = 21
 STEM = "derwentwater"
-#: How many times larger the nib plate is painted than the picture, before it is downsized.
-NIB_SCALE = 2
 NAME = "Derwentwater"
 #: Each hill, far to near: the pigment, where its ridge runs (as a share of the height),
 #: how far the ridge swings, the density at its crest and how granulating it is.
@@ -200,9 +193,8 @@ def _sky(scene: _Scene, far: np.ndarray) -> Layer:
     top, yy = 0.07 * scene.h, scene.yy
     cover = ((yy < far[None, :] + 4) & (yy > top) & scene.inside).astype(np.float32)
     grade = np.clip((yy - top) / (far[None, :] - top + 1), 0, 1) ** 1.4
-    return (wash(cover, scene.sheet, body=0.5, pool=0.1) * grade).astype(np.float32), rgb(
-        PIGMENTS["sand"]
-    )
+    density = (wash(cover, scene.sheet, body=0.5, pool=0.1) * grade).astype(np.float32)
+    return density, rgb(PIGMENTS["sand"])
 
 
 def _trees(scene: _Scene, rng: np.random.Generator) -> Layer:
@@ -240,49 +232,30 @@ def _lake(scene: _Scene, rng: np.random.Generator, sources: list[Layer]) -> list
     return layers
 
 
-def _name(canvas: Canvas, gran_px: float, plate: Path) -> np.ndarray:
-    """Write the name across the bottom with the nib and return the plate as RGBA floats.
-
-    Raises:
-        RuntimeError: When the hand wrote no marks, so there is no plate to lay.
-    """
-    w, h = canvas.w, canvas.h
-    face, hand_style = FaceStyle(), HandStyle()
-    hand = Hand(face, hand_style)
+def _name(w: int, h: int) -> list[Mark]:
+    """Write the name across the bottom with the hand and return its marks."""
+    hand = Hand(FaceStyle(), HandStyle())
     setting = Setting(NAME, 0.072 * w, anchor=(w / 2, 0.935 * h), align="middle", ink="#4a4a58")
-    marks: list[Mark] = hand.write(setting, hand.generator(SEED))
-    canvas2 = Canvas(0, 0, NIB_SCALE * w, NIB_SCALE * h, NIB_SCALE * w, NIB_SCALE * h)
-    dark2 = np.zeros((NIB_SCALE * h, NIB_SCALE * w), np.float32)
-    surface = NibSurface(canvas2, NIB_SCALE, dark2, gran_px * NIB_SCALE)
-    groups = NibGroups(NibStyle(), face, hand_style, BrushStyle(), PaperStyle())
-    plate_path = nib_plate(marks, surface, groups, plate)
-    if plate_path is None:
-        raise RuntimeError("the hand wrote no marks")
-    with Image.open(plate_path) as big:
-        small = big.convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
-    return np.asarray(small, np.float32) / 255
+    return hand.write(setting, hand.generator(SEED))
 
 
 def main(out_dir: Path, size: int = 720) -> Path:
-    """Paint Derwentwater, write `derwentwater.png` and its nib plate into `out_dir`.
+    """Paint Derwentwater and write `derwentwater.png` into `out_dir`.
 
     Args:
-        out_dir: The directory the nib plate and the finished image are written into.
+        out_dir: The directory the finished image is written into.
         size: The picture's width in pixels; its height is two thirds of that.
 
     Returns:
         The path of the finished image, `derwentwater.png`.
-
-    Raises:
-        RuntimeError: When the hand wrote no marks, so there is no plate to lay.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     w, h = size, size * 2 // 3
     gran_px = max(size / 120, 2.0)
     rng = np.random.default_rng(SEED)
     sheet = Sheet(w=w, h=h, gran_px=gran_px, seed=SEED)
-    canvas = Canvas(0, 0, w, h, w, h)
-    paper = paper_plate(sheet, canvas, PaperStyle(), w)
+    canvas = Canvas.pixels(w=w, h=h)
+    paper = paper_plate(sheet, canvas, PaperStyle())
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     inside = (xx > MARGIN * w) & (xx < w - MARGIN * w)
     scene = _Scene(sheet, yy, xx, inside, int(SHORE * h), int(LAKE_END * h))
@@ -297,9 +270,7 @@ def main(out_dir: Path, size: int = 720) -> Path:
     ]
     painted = composite(layers, paper, PaperStyle())
 
-    rgba = _name(canvas, gran_px, out_dir / f"{STEM}-plate.webp")
-    alpha = rgba[..., 3:]
-    out = painted * (1 - alpha) + rgba[..., :3] * alpha
+    out = letter_over(painted, _name(w, h), gran_px=gran_px)
 
     path = out_dir / f"{STEM}.png"
     save_image(out, path, seed=SEED)

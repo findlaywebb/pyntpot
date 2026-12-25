@@ -32,7 +32,6 @@ Run it with `uv run python examples/kaleidoscope.py out/`; it writes
 import argparse
 import logging
 import math
-from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -133,15 +132,6 @@ def _cover(shapes: list[list[Polar]], size: int) -> np.ndarray:
     return np.asarray(mask, np.float32) / 255
 
 
-def _dense(points: np.ndarray, step: float) -> np.ndarray:
-    """Return the polyline resampled so no two neighbours are more than `step` pixels apart."""
-    out = [points[:1]]
-    for a, b in pairwise(points):
-        n = max(1, math.ceil(float(np.hypot(*(b - a))) / step))
-        out.append(a + (b - a) * (np.arange(1, n + 1)[:, None] / n))
-    return np.concatenate(out)
-
-
 def main(out_dir: Path, size: int = SIZE) -> Path:
     """Paint the washed and inked motif, repeated by mirror and rotation, into `out_dir`.
 
@@ -154,8 +144,8 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     sheet = Sheet(w=size, h=size, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, size, size, size, size)
-    paper = paper_plate(sheet, canvas, PaperStyle(), size)
+    canvas = Canvas.pixels(w=size, h=size)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     washes: list[PigmentLayer] = [
         (wash(_cover(shapes, size), sheet, body=0.55, pool=0.35), rgb(PIGMENTS[pigment]))
@@ -168,7 +158,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     rng = np.random.default_rng(SEED)
     ring = _to_xy([(1.0, a) for a in np.linspace(0.0, 360.0, 361)], 0, size, mirror=False)
     for points in [ring, *(copy for line in LINES for copy in _copies(line, size))]:
-        stamp(acc, _dense(points, 1.0), brush, rng)
+        stamp(acc, points, brush, rng)
     density = ink_density(acc, brush, sheet)
 
     out = composite([(density, rgb(ink_hex))], paper, PaperStyle())

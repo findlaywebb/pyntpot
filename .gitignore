@@ -40,3 +40,8 @@ mutants/
 
 # The built docs site (mkdocs build)
 /site/
+
+# What the docs' commands write when they are run from the top of the clone
+/out/
+/cache/
+/ambleside/

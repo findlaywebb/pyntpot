@@ -58,8 +58,8 @@ IMAGES_P7V += (
     ),
     DocsImage(
         "painting-with-python/fern-family.webp",
-        "fern_family",
-        (),
+        "fern",
+        (("figure", "family"),),
         None,
         900,
         "page",

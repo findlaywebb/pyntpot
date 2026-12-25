@@ -1,4 +1,4 @@
-"""The labelled grid: one layout, one label step and one nib-plate round trip for the grid scripts.
+"""The labelled grid: one layout, one label step and one lettering step for the grid scripts.
 
 The five grid scripts (`tutorial_grids.py`, `nib_stages.py`, `brush_sheet.py`,
 `wash_stages.py` and `how_to_route_ink.py`) each paint cells on paper and then letter the
@@ -10,10 +10,9 @@ so each script keeps only what is its own: what goes in a cell, and the names.
   width. Every size is a design value scaled by `unit` and rounded, as the scripts did
   inline, so a grid designed at one width paints at another.
 - `LabelStyle`: a frozen record of how a grid's names are lettered: the font size, the label
-  nib's ink and pen width, the plate's grain and seed, and the offsets from the cells.
-- `letter_over`: the one nib-plate round trip. It paints the plate at `NIB_SCALE` times the
-  size of an image, brings it down with Lanczos as premultiplied `RGBa`, and lays it by its
-  alpha.
+  nib's ink and pen width, the paper's grain, the hand's seed and the offsets from the cells.
+- `write_over`: the one lettering step. One hand writes the settings, and
+  `pyntpot.letters.letter_over` lays the marks over an image.
 - `label_grid`: letters the column names above and the row names beside a grid's boxes.
 - `sweep_grid`: lays one painted cell in each box of a grid over a copy of the paper, for a
   grid that sweeps one setting across and another down.
@@ -35,18 +34,16 @@ draws each setting from one random stream and a different order is a different h
 Public names it uses: from `pyntpot.ink`, `Canvas`, `Colour`, `BrushStyle`, `PaperStyle`,
 `Sheet` and `paper_plate`;
 from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`, `Mark`, `NibSurface`,
-`NibStyle`, `NibGroups` and `nib_plate`. It introduces none.
+`NibStyle`, `NibGroups` and `letter_over`. It introduces none.
 """
 
-import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from pyntpot.ink import BrushStyle, Canvas, Colour, PaperStyle, Sheet, paper_plate
+from pyntpot.ink import Canvas, Colour, PaperStyle, Sheet, paper_plate
 from pyntpot.letters import (
     FaceStyle,
     Hand,
@@ -54,13 +51,9 @@ from pyntpot.letters import (
     Mark,
     NibGroups,
     NibStyle,
-    NibSurface,
     Setting,
-    nib_plate,
+    letter_over,
 )
-
-#: How many times the size of an image its nib plate is painted before it is brought down.
-NIB_SCALE = 2
 
 #: How many times its display size a 2x figure is painted before `reduce` brings it down.
 SUPERSAMPLE = 2
@@ -128,7 +121,7 @@ class LabelStyle:
     """How a grid's names are lettered.
 
     `px` is the font size and `ink` and `pen_px` the label nib's ink and pen width. `gran_px`
-    and `seed` are the plate's grain and the hand's seed. `col_dy` is how far above the first
+    and `seed` are the paper's grain, in the image's pixels, and the hand's seed. `col_dy` is how far above the first
     row a column's name sits, `row_dx` how far left of the first column a row's name ends, and
     `row_dy` how far below a row's middle its baseline falls.
     """
@@ -145,10 +138,10 @@ class LabelStyle:
 
 #: How the line effect, setting and gallery figures letter their names: one hand, the literals
 #: of the tutorial grids, with the columns' names 12 pixels above the cells.
-LABELS = LabelStyle(px=21.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=12.0, seed=7, col_dy=12)
+LABELS = LabelStyle(px=21.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=6.0, seed=7, col_dy=12)
 
 
-def letter_over(
+def write_over(
     img: np.ndarray,
     settings: Sequence[Setting],
     nib: NibStyle,
@@ -157,36 +150,23 @@ def letter_over(
     seed: int,
     ground: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Letter the settings over `img` with the nib and return the result.
+    """Write the settings with one hand and letter them over `img` with the nib.
 
-    The nib plate is painted at `NIB_SCALE` times the size of `img`, then brought down to it
-    with Lanczos, and laid over `img` by its alpha. `gran_px` is the size of the plate's
-    granulation noise at that painted size and `seed` the hand's. `ground` is how dark the paint
-    is under each pixel of `img`, as the nib's backing wash reads it; none means bare paper.
+    The hand writes every setting from one generator seeded with `seed`, and `letter_over`
+    lays the marks over `img`. `gran_px` is the grain of the paper `img` was painted on, in
+    its pixels. `ground` is how dark the paint is under each pixel of `img`, as the nib's
+    backing wash reads it; none means bare paper.
 
     Raises:
-        RuntimeError: When the hand wrote no marks, so there is no plate to lay.
+        RuntimeError: When the hand wrote no marks, so there is nothing to lay.
     """
-    h, w = img.shape[:2]
-    big_w, big_h = w * NIB_SCALE, h * NIB_SCALE
-    face, hand_style = FaceStyle(), HandStyle()
-    hand = Hand(face, hand_style)
+    hand = Hand(FaceStyle(), HandStyle())
     rng = hand.generator(seed)
     marks: list[Mark] = [mark for s in settings for mark in hand.write(s, rng)]
-    dark = np.zeros((h, w), np.float32) if ground is None else ground.astype(np.float32)
-    dark = np.asarray(Image.fromarray(dark).resize((big_w, big_h), Image.Resampling.BILINEAR))
-    canvas = Canvas(0, 0, big_w, big_h, big_w, big_h)
-    surface = NibSurface(canvas, NIB_SCALE, dark, gran_px)
-    groups = NibGroups(nib, face, hand_style, BrushStyle(), PaperStyle())
-    with tempfile.TemporaryDirectory() as scratch:
-        written = nib_plate(marks, surface, groups, Path(scratch) / "plate.webp")
-        if written is None:
-            raise RuntimeError("the hand wrote no marks")
-        with Image.open(written) as plate:
-            small = plate.convert("RGBa").resize((w, h), Image.Resampling.LANCZOS)
-            rgba = np.asarray(small.convert("RGBA"), np.float32) / 255
-    alpha = rgba[..., 3:]
-    return img * (1 - alpha) + rgba[..., :3] * alpha
+    if not marks:
+        raise RuntimeError("the hand wrote no marks")
+    dark = None if ground is None else ground.astype(np.float32)
+    return letter_over(img, marks, NibGroups(nib=nib), gran_px=gran_px, dark=dark)
 
 
 def _name(value: object) -> str:
@@ -231,7 +211,7 @@ def label_grid(
         for text, row in zip(rows, boxes, strict=True)
     ]
     nib = NibStyle(label_ink=style.ink, label_pen_width_px=style.pen_px)
-    return letter_over(img, settings, nib, gran_px=style.gran_px, seed=style.seed)
+    return write_over(img, settings, nib, gran_px=style.gran_px, seed=style.seed)
 
 
 def sweep_grid(
@@ -296,7 +276,7 @@ def reduce(rgb: np.ndarray, factor: int) -> np.ndarray:
 def grid_paper(sheet: Sheet) -> np.ndarray:
     """Return the `paper_plate` of the whole of `sheet`, with no foxing, at one pixel to one."""
     w, h = sheet.w, sheet.h
-    return paper_plate(sheet, Canvas(0, 0, w, h, w, h), PaperStyle(paper_foxing=0.0), w)
+    return paper_plate(sheet, Canvas.pixels(w=w, h=h), PaperStyle(paper_foxing=0.0))
 
 
 def on_paper(laid: np.ndarray, paper: np.ndarray, at: tuple[int, int]) -> np.ndarray:

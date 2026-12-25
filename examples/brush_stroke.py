@@ -57,8 +57,8 @@ def _stroke(
 def main(out_dir: Path) -> Path:
     """Paint a wet and a dry stroke on the paper, write `brush_stroke.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     x = np.linspace(0.1 * W, 0.9 * W, 200)
     wet_line = np.column_stack([x, H / 2 + 0.12 * H * np.sin(2 * np.pi * x / W)])

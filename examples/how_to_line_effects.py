@@ -53,7 +53,7 @@ from pyntpot.maps import (
     paint,
 )
 
-log = logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 #: The pictures `main` paints.
 FIGURES: tuple[str, ...] = ("card", "presets")
@@ -95,7 +95,7 @@ def _card(
     features, elevation = providers
     style = Style.from_yaml(CARD_THEME)
     basemap = fetch(route, cache, features, elevation, style)
-    plates = paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
     card = compose(plates, letter(plates, basemap, None, style), basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "line_effects.png"
@@ -144,7 +144,7 @@ def _presets(
     with tempfile.TemporaryDirectory() as scratch:
         styles = [_cell_style(s, cell_w) for s in _styles(Path(scratch))]
     basemap = fetch(route, cache, features, elevation, styles[0])
-    plates = paint(basemap, styles[0], cache.plates_dir(cache.key(route, features, elevation)))
+    plates = paint(basemap, styles[0], cache.plates_dir(basemap.key))
     unlettered = Lettering((), (), None)
     cells = [_window(compose(plates, unlettered, basemap, s, attribution=False)) for s in styles]
     cell_h = round(cells[0].height * cell_w / cells[0].width)
@@ -205,7 +205,7 @@ def main(
     route = Track.from_gpx(track)
     paint_figure = _card if figure == "card" else _presets
     path = paint_figure(out_dir, route, Cache(cache_dir), (features, elevation))
-    log.info("wrote %s", path)
+    logger.info("wrote %s", path)
     return path
 
 

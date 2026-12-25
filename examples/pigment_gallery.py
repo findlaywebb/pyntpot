@@ -29,7 +29,7 @@ It paints no map and reads no theme file; the palettes are read through `Palette
 Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `PIGMENT_REGISTRY`, `PIGMENTS`,
 `PAINTERS_PIGMENTS`, `PigmentLayer`, `wash`, `rgb`, `composite` and `save_image`; from
 `pyntpot.letters`, `Setting` and `NibStyle`; from `pyntpot.maps`, `Palette`; and `LABELS`,
-`GridSpec`, `LabelStyle`, `grid_paper`, `label_grid` and `letter_over` from `labelled_grid.py`.
+`GridSpec`, `LabelStyle`, `grid_paper`, `label_grid` and `write_over` from `labelled_grid.py`.
 It introduces none.
 
 Run it with `uv run python examples/pigment_gallery.py out/ --figure glazes`; it writes
@@ -50,7 +50,7 @@ from labelled_grid import (
     LabelStyle,
     grid_paper,
     label_grid,
-    letter_over,
+    write_over,
 )
 
 from pyntpot.ink import (
@@ -334,7 +334,7 @@ def _palettes_figure(size: int) -> np.ndarray:
                 )
             )
     nib = NibStyle(label_ink=LABELS.ink, label_pen_width_px=LABELS.pen_px * unit)
-    return letter_over(out, notes, nib, gran_px=LABELS.gran_px * unit, seed=LABELS.seed)
+    return write_over(out, notes, nib, gran_px=LABELS.gran_px * unit, seed=LABELS.seed)
 
 
 def _swatch_layer(density: np.ndarray, pigment_name: str) -> PigmentLayer:

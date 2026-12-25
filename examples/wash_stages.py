@@ -92,7 +92,7 @@ def _glaze_grid(size: int) -> np.ndarray:
     cell_w, cell_h, h = spec.cell_w, round(CELL_H * size), spec.height
     boxes = spec.boxes()
     sheet = Sheet(w=size, h=h, gran_px=SLOW_GRAN_PX * unit / 2, seed=SEED)
-    paper = paper_plate(sheet, Canvas(0, 0, size, h, size, h), PaperStyle(paper_foxing=0.0), size)
+    paper = paper_plate(sheet, Canvas.pixels(w=size, h=h), PaperStyle(paper_foxing=0.0))
 
     out = paper
     blue, warm = rgb(PAINTERS_PIGMENTS["ultramarine"]), rgb(PAINTERS_PIGMENTS["burnt_sienna"])
@@ -124,7 +124,7 @@ def _glaze_grid(size: int) -> np.ndarray:
         px=21.0 * unit,
         ink=Colour("#3a2c20"),
         pen_px=1.5 * size / GRID_W,
-        gran_px=SLOW_GRAN_PX * size / DESIGN_W,
+        gran_px=0.5 * SLOW_GRAN_PX * size / DESIGN_W,
         seed=SEED,
         col_dy=14 * unit,
         row_dx=12 * unit,
@@ -159,7 +159,7 @@ def main(out_dir: Path, figure: str = "rim", size: int = DESIGN_W) -> Path:
     unit = size / DESIGN_W
     gran = (FINE_GRAN_PX if figure in {"grain", "overlap"} else SLOW_GRAN_PX) * unit
     sheet = Sheet(w=w, h=h, gran_px=gran, seed=SEED)
-    paper = paper_plate(sheet, Canvas(0, 0, w, h, w, h), PaperStyle(paper_foxing=0.0), w)
+    paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), PaperStyle(paper_foxing=0.0))
     pool = POOL if figure != "body" else 0.0
 
     blue = _disc(w, h, 0.5 if figure in {"mask", "body", "rim", "grain"} else 0.4)

@@ -44,7 +44,7 @@ after `pyntpot map: error: `.
 
    ```python
    basemap = fetch(route, cache, features, elevation, style)
-   plates = paint(basemap, style, cache.plates_dir(cache.key(route, features, elevation)))
+   plates = paint(basemap, style, cache.plates_dir(basemap.key))
    lettering = letter(plates, basemap, None, style)
    card = compose(plates, lettering, basemap, style)
    ```

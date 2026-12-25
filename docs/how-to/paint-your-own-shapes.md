@@ -3,7 +3,7 @@
 Wash an outline of your own, ink its edge and letter a name along a line, with no map
 involved. The outline can be a polygon you drew, a silhouette, or an image's alpha channel.
 
-**Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour.md).
+**Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md).
 This guide shows where your own shapes go in; it does not teach `Sheet`, `wash`, `stamp`
 or `Hand` again.
 
@@ -52,8 +52,14 @@ or `Hand` again.
    marks = hand.write(Setting(NAME, 38.0, path=path), hand.generator(SEED))
    ```
 
-   Then stroke the marks onto a plate with `nib_plate` and lay the plate over the painting
-   by its alpha, as the tutorial's lettering step does. The letters sit on the path, so
+   Then lay the marks over the painting with `letter_over`, as the tutorial's lettering
+   step does:
+
+   ```python
+   out = letter_over(painted, marks, gran_px=GRAN_PX)
+   ```
+
+   The letters sit on the path, so
    leave room for it below or above the shapes. Run it left to right to read left to right.
 
 4. Run the whole script. It holds these steps with the polygon, the line and the path
@@ -63,7 +69,7 @@ or `Hand` again.
    uv run python examples/how_to_own_shapes.py out/
    ```
 
-   It writes `out/own_shapes.png` and the nib plate, `out/own_shapes-plate.webp`.
+   It writes `out/own_shapes.png`.
 
 ## Result
 
@@ -84,8 +90,8 @@ or `Hand` again.
   one point or none.
 - The name is upside down or reads backwards: the hand writes from the path's first point
   to its last. Reverse the path.
-- `RuntimeError: the hand wrote no marks`, from the script's own check: the hand wrote
-  nothing, so `nib_plate` returned nothing. Check that the name is not empty.
+- The picture has no name on it: the hand wrote no marks, so `letter_over` returned the
+  painting as it was. Check that the name is not empty.
 - `KeyError: 'watr'`, or `ValueError: no such brush 'MAJ9-z'`: a pigment key or a brush id
   that does not exist. [Pigments](../reference/pigments.md) and
   [Brushes](../reference/brushes.md) list every one.

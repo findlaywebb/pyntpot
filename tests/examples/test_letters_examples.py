@@ -1,4 +1,4 @@
-"""The lettering and composition scripts run offline and each writes its image."""
+"""The lettering, composition, wordmark and own-shapes scripts run offline and each writes its image alone."""
 
 import numpy as np
 import pytest
@@ -10,6 +10,8 @@ from support.examples import run_example
 SIZES: dict[str, tuple[int, int]] = {
     "lettering": (360, 240),
     "composition": (480, 320),
+    "word": (640, 360),
+    "how_to_own_shapes": (480, 320),
 }
 
 
@@ -27,19 +29,18 @@ def test_the_script_writes_an_image(stem, tmp_path):
     assert (pixels.min(axis=(0, 1)) != pixels.max(axis=(0, 1))).all()
 
 
-def test_the_lettering_plate_carries_alpha_only_near_the_name(tmp_path):
-    """The lettering script's RGBA plate is transparent at its corners and opaque somewhere."""
-    path = run_example("lettering", tmp_path)
-    with Image.open(path.with_name("lettering-plate.webp")) as plate:
-        alpha = np.asarray(plate.convert("RGBA"))[..., 3]
-    corners = (alpha[0, 0], alpha[0, -1], alpha[-1, 0], alpha[-1, -1])
-    assert all(value == 0 for value in corners)
-    assert alpha.max() == 255
+@pytest.mark.parametrize("stem", list(SIZES), ids=list(SIZES))
+def test_the_script_writes_its_image_and_no_plate_file(stem, tmp_path):
+    """The lettering is laid in memory, so the image is the only file in the output directory."""
+    path = run_example(stem, tmp_path)
+    assert list(tmp_path.iterdir()) == [path]
 
 
 @pytest.mark.parametrize("stem", list(SIZES), ids=list(SIZES))
-def test_the_nib_plate_is_painted_at_twice_the_image_size(stem, tmp_path):
-    """The nib plate written beside the image is twice the image's size, so the lettering is downsized."""
+def test_the_name_is_lettered_inside_the_margins(stem, tmp_path):
+    """The four corners are paper, lighter than the darkest pixel, which is the name's ink."""
     path = run_example(stem, tmp_path)
-    with Image.open(path) as image, Image.open(path.with_name(f"{stem}-plate.webp")) as plate:
-        assert plate.size == (2 * image.size[0], 2 * image.size[1])
+    with Image.open(path) as image:
+        grey = np.asarray(image.convert("L"), np.int16)
+    corners = (grey[0, 0], grey[0, -1], grey[-1, 0], grey[-1, -1])
+    assert min(corners) - grey.min() > 60

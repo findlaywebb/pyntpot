@@ -29,7 +29,7 @@ Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `Brus
 `paper_plate`, `wash`, `PAINTERS_PIGMENTS`, `rgb`, `composite`, `brush_from_id`, `stamp`,
 `ink_density` and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`,
 `Setting`, `NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`; and `GridSpec` and
-`letter_over` from the sibling `labelled_grid.py`. It introduces none.
+`write_over` from the sibling `labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/nib_stages.py out/ --figure angles`; it writes
 `out/nib-angles.png`. `--size` sets the image's width in pixels, 360 by default; the two
@@ -44,7 +44,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import GridSpec, letter_over
+from labelled_grid import GridSpec, write_over
 from PIL import Image
 
 from pyntpot.ink import (
@@ -147,12 +147,10 @@ def _name(figure: str, canvas: Canvas, sheet: Sheet, paper: np.ndarray, unit: fl
         NAME, TYPE_PX, path=_line(canvas.w / unit, h / unit), backing_wash=figure != "ground"
     )
     marks = hand.write(setting, hand.generator(SEED))
-    big = Canvas(
-        0, 0, NIB_SCALE * canvas.w, NIB_SCALE * canvas.h, NIB_SCALE * canvas.w, NIB_SCALE * canvas.h
-    )
-    dark2 = np.repeat(np.repeat(ground, NIB_SCALE, axis=0), NIB_SCALE, axis=1)
-    surface = NibSurface(big, NIB_SCALE * unit, dark2, GRAN_PX * NIB_SCALE * unit)
-    groups = NibGroups(nib, face, hand_style, BrushStyle(), PaperStyle())
+    nib_canvas = Canvas.pixels(w=NIB_SCALE * canvas.w, h=NIB_SCALE * canvas.h)
+    nib_ground = np.repeat(np.repeat(ground, NIB_SCALE, axis=0), NIB_SCALE, axis=1)
+    surface = NibSurface(nib_canvas, NIB_SCALE * unit, nib_ground, GRAN_PX * NIB_SCALE * unit)
+    groups = NibGroups(nib=nib)
     return _lay_plate(marks, surface, groups, paper)
 
 
@@ -198,13 +196,13 @@ def _pen_line(w: float, h: float) -> tuple[tuple[float, float], ...]:
 
 
 def _letter(img: np.ndarray, settings: list[Setting], nib: NibStyle, seed: int) -> np.ndarray:
-    """Letter the settings over `img`, the plate painted at `NIB_SCALE` times and brought down with Lanczos.
+    """Letter the settings over `img`, a grid `GRID_W` wide by design, on its paper's grain.
 
     Raises:
-        RuntimeError: When the hand wrote no marks, so there is no plate to lay.
+        RuntimeError: When the hand wrote no marks, so there is nothing to lay.
     """
-    gran_px = GRAN_PX * NIB_SCALE * img.shape[1] / GRID_W
-    return letter_over(img, settings, nib, gran_px=gran_px, seed=seed)
+    gran_px = GRAN_PX * img.shape[1] / GRID_W
+    return write_over(img, settings, nib, gran_px=gran_px, seed=seed)
 
 
 def _cells(
@@ -232,7 +230,7 @@ def _angles_grid(size: int) -> np.ndarray:
     unit = size / GRID_W
     boxes, h = _cells(size, len(ANGLES), len(THINS), 108, 110, 54)
     sheet = Sheet(w=size, h=h, gran_px=GRAN_PX * unit, seed=SEED)
-    out = paper_plate(sheet, Canvas(0, 0, size, h, size, h), PaperStyle(paper_foxing=0.0), size)
+    out = paper_plate(sheet, Canvas.pixels(w=size, h=h), PaperStyle(paper_foxing=0.0))
     px = 22.0 * unit
     for (x, y, w, ch), (thin, angle) in zip(
         boxes, [(t, a) for t in THINS for a in ANGLES], strict=True
@@ -267,7 +265,7 @@ def _hands_grid(size: int) -> np.ndarray:
     unit = size / GRID_W
     boxes, h = _cells(size, 3, 3, 104, 12, 12)
     sheet = Sheet(w=size, h=h, gran_px=GRAN_PX * unit, seed=SEED)
-    out = paper_plate(sheet, Canvas(0, 0, size, h, size, h), PaperStyle(paper_foxing=0.0), size)
+    out = paper_plate(sheet, Canvas.pixels(w=size, h=h), PaperStyle(paper_foxing=0.0))
     nib = NibStyle(label_pen_width_px=2.8 * unit, label_ink=Colour("#241c14"))
     for seed, (x, y, w, ch) in enumerate(boxes, start=1):
         setting = Setting(
@@ -302,8 +300,8 @@ def main(out_dir: Path, figure: str = "angles", size: int = DESIGN_W) -> Path:
     w, h = size, size * 5 // 9
     unit = size / DESIGN_W
     sheet = Sheet(w=w, h=h, gran_px=GRAN_PX * unit, seed=SEED)
-    canvas = Canvas(0, 0, w, h, w, h)
-    paper = paper_plate(sheet, canvas, PaperStyle(paper_foxing=0.0), w)
+    canvas = Canvas.pixels(w=w, h=h)
+    paper = paper_plate(sheet, canvas, PaperStyle(paper_foxing=0.0))
     if figure in {"set-down", "runs-dry"}:
         style = BrushStyle(
             pen_starve=figure == "runs-dry", pen_reservoir=22.0, pen_thin=1.0, ink_dip_mult=1.4

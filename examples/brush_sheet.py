@@ -87,14 +87,10 @@ GRID_W, GRID_WIDTHS, GRID_INK = 960, (3.0, 6.0, 12.0), "MAJ{row}-c"
 KINDS = ("wet", "soft", "gritty", "dry", "nib", "pen", "driest", "light nib")
 #: The grid's cell height, left margin, top margin and gap, in pixels.
 GRID_CELL_H, GRID_LEFT, GRID_TOP, GRID_GAP = 84, 74, 44, 8
-#: How many times its size the nib plate is painted before it is brought down.
-NIB_SCALE = 2
 #: The size of the grid's labels, in pixels.
 LABEL_PX = 20.0
 #: How the grid's names are lettered.
-LABELS = LabelStyle(
-    px=LABEL_PX, ink=Colour("#3a2c20"), pen_px=1.5, gran_px=GRAN_PX * NIB_SCALE, seed=SEED
-)
+LABELS = LabelStyle(px=LABEL_PX, ink=Colour("#3a2c20"), pen_px=1.5, gran_px=GRAN_PX, seed=SEED)
 
 
 def _cell_line(row: int, column: int) -> np.ndarray:
@@ -110,7 +106,7 @@ def _sheet(out_dir: Path) -> Path:
     rows = len(BRUSH_IDS) // COLUMNS
     w, h = 2 * MARGIN + COLUMNS * CELL_W, 2 * MARGIN + rows * CELL_H
     sheet = Sheet(w=w, h=h, gran_px=GRAN_PX, seed=SEED)
-    paper = paper_plate(sheet, Canvas(0, 0, w, h, w, h), PaperStyle(paper_foxing=0.0), w)
+    paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), PaperStyle(paper_foxing=0.0))
 
     by_ink: dict[str, np.ndarray] = {}
     for index, brush_id in enumerate(BRUSH_IDS):
@@ -136,9 +132,7 @@ def _grid(out_dir: Path) -> Path:
     cell_w, h = spec.cell_w, spec.height
     boxes = spec.boxes()
     sheet = Sheet(w=GRID_W, h=h, gran_px=GRAN_PX, seed=SEED)
-    paper = paper_plate(
-        sheet, Canvas(0, 0, GRID_W, h, GRID_W, h), PaperStyle(paper_foxing=0.0), GRID_W
-    )
+    paper = paper_plate(sheet, Canvas.pixels(w=GRID_W, h=h), PaperStyle(paper_foxing=0.0), GRID_W)
 
     by_ink: dict[str, np.ndarray] = {}
     for r, width in enumerate(GRID_WIDTHS):

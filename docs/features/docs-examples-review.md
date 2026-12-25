@@ -3,43 +3,46 @@
 GitHub issue: [#63](https://github.com/findlaywebb/pyntpot/issues/63)
 
 **What exists today.** The examples in `examples/` paint every image in the docs, and the
-tutorials quote them. They were written and critiqued for the pictures they make, and the
-prose round fixed the pages around them, but no pass has read every script as code a
-newcomer copies: its names, its nesting, how its settings are grouped, and whether a hard
-passage is hard because of the prose, the code or the terms.
+tutorials quote them. A review read every script as code a newcomer copies; its findings
+are in `specs/005-feature-scoping/review/04-examples.md`. Most are fixed: the scripts build
+a blank canvas with `Canvas.pixels`, leave `display_px` to `paper_plate`, letter with
+`pyntpot.letters.letter_over`, take the plates directory from `basemap.key`, and name their
+logger `logger`. The grid scripts share `labelled_grid.py`, whose `write_over` has one hand
+write the settings and `letter_over` lay them.
 
-**What the feature would add.** One review of every example script and the page that
-quotes it, recording for each unclear passage whether the cause is the prose, the code or
-the terminology, then fixing it where it lies: smells in the code (long functions, deep
-nesting, loose module constants that belong together, magic numbers), weak prose, or a term
-that needs a better name or a glossary entry.
+**What is left.** Each of these is still true of the scripts as they are:
 
-**Why it is not a defect.** The examples run, are tested and paint the pinned images; this
-is about how well they teach.
+- **Two nib plates still go through a file.** `nib_stages.py` (`_lay_plate`) and
+  `glyph_sheet.py` (`_ink`) write a plate with `nib_plate`, reopen it and shrink it, and keep
+  their own `NIB_SCALE`. The first strokes its plate at a scale that is not a whole number
+  and grows its ground by repeating pixels; the second wants the shrunk plate itself, not a
+  picture with the plate laid on. `letter_over` does neither, and `letters` exports no way
+  to shrink a plate, so both wait on the API.
+- **Map-role pigments used as paint colours** (finding F5). `composition.py`,
+  `derwentwater.py`, `fern.py`, `kaleidoscope.py`, `how_to_own_shapes.py`, `wash.py`,
+  `word.py` and three build scripts paint with `PIGMENTS["water"]`, `"wood"` and the like,
+  where the glossary gives the painter's pigments for a picture that is not a map. Moving
+  them changes every one of those docs images, so it belongs to a golden regeneration.
+- **Unnamed numbers** (F10). `trees.py`'s `paint_tree` holds about 25 bare fractions, and
+  the file is at the line budget, so naming them means splitting it. `composition.py`,
+  `lettering.py` and `how_to_own_shapes.py` lack the `#:` comments `paper.py` gives its
+  constants.
+- **Naming drift** (F11). Output names mix `brush_grid.png` with `grid-<figure>.png`; the
+  `argparse` description is the docstring's first line in eight scripts and a literal in the
+  rest; figures are validated against a `FIGURES` tuple, a `SIZES` dict or a `_PAINTERS`
+  dict; `_disc` and `_cover` mean different things in different scripts. Renaming an output
+  file moves the pages that name it.
+- **A path is unpacked into tuples** (F14). Seven places build a `Setting`'s path in numpy
+  and convert it with `tuple((float(px), float(py)) for ...)`, because `Setting.path` is a
+  tuple of points. Taking an array there is a public-API change.
+- **A style group is changed two levels deep** (F3). Four places write
+  `style.model_copy(update={"card": replace(style.card, display_px=...)})`; only the route
+  ink has a helper.
+- **`brush_sheet.BRUSH_IDS` copies a private table** (F8), kept in step by an architecture
+  test, because `pyntpot.ink` exports no list of brush ids.
 
-**Possible shape.** A checklist per script (names say what a thing is, three to four levels
-of nesting at most, settings grouped in a small dataclass or a dict where they belong
-together, no unexplained numbers), a findings table under `specs/`, and fixes in small
-slices that keep every docs image pin exact unless a picture is meant to change.
+**Possible shape.** Small slices, each keeping every docs image pin exact
+(`tests/golden/output_hashes.py check`) unless a picture is meant to change: the API ones
+each with their ADR, the pigment one inside a golden regeneration.
 
-## The sweep onto the new calls (010b)
-
-ADR 0073 added `Canvas.pixels`, a default `display_px` on `paper_plate`, and keyword
-arguments for `Sheet`, `wash` and `brush_from_id`. The examples and tutorials still spell
-the older long forms, which spec 010's change leaves untouched so that no image moves. The
-sweep belongs here:
-
-- the 42 `Canvas(0, 0, w, h, w, h)` in 25 example files, and the watercolour tutorial's 12,
-  move onto `Canvas.pixels`;
-- the 35 `display_px` arguments are dropped where they equal the canvas width;
-- the nine nib round trips and `labelled_grid.letter_over` move onto `pyntpot.letters.letter_over`
-  (#165, decided by ADR 0073), and `NIB_SCALE` goes from the 12 scripts that define it;
-- the 9 `cache.plates_dir(cache.key(...))` lines in 7 scripts and the three docs pages
-  (`docs/tutorials/first-map.md`, `docs/how-to/change-the-route-ink.md`,
-  `docs/how-to/self-host-providers.md`) move onto `basemap.key` (#167, decided by ADR 0073);
-- the tutorial and `paint-your-own-shapes.md` teach `letter_over`, and
-  `tests/examples/test_letters_examples.py`'s plate-file pin is retired with the plate files;
-- the grid scripts' `gran_px` (`labelled_grid.LABELS.gran_px`, 12.0) is in plate pixels and
-  halves on the sweep, because `letter_over` takes the image's grain; `(g / 2) * 2 == g`
-  exactly, so no pixel moves;
-- tidy ruff's reflow of `_sky` in `examples/derwentwater.py` (`rgb(\n PIGMENTS["sand"]\n)`).
+**Related.** `docs-examples-housekeeping.md` (#174), `ink-one-pigment-registry` (#72).

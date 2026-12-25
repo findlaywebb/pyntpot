@@ -2,45 +2,35 @@
 
 GitHub issue: [#173](https://github.com/findlaywebb/pyntpot/issues/173)
 
-**What exists today.** `docs/how-to/` holds eight guides and an index: writing a theme, the
-command line, working offline, crediting the data, changing the route ink, lettering your
-own landmarks, painting your own shapes and self-hosting the providers. The review of them
-(`specs/005-feature-scoping/review/03-how-to.md`, "Missing how-tos") lists 16 tasks a user
-plausibly has with no guide. The ones most often wanted:
+**What exists today.** `docs/how-to/` holds sixteen guides and an index. Six of them came
+from the review's list of tasks with no guide
+(`specs/005-feature-scoping/review/03-how-to.md`, "Missing how-tos"): changing the card's
+size or resolution, marking a stretch of the route, pinning journal notes, mapping a
+planned route, choosing names from the candidate export, and handling a failed fetch in a
+script. Each of the five that needs Python has a script in `examples/` that
+`tests/examples/test_how_to_map_tasks.py` runs offline on the Ambleside fixture.
 
-1. **Change the card's size or resolution.** Needs `model_copy` with `dataclasses.replace`
-   on `card.display_px` and `supersample` in Python; `pyntpot map --size` sets the
-   display width, and nothing on the command line sets `supersample`.
-2. **Mark a stretch of the route** (a climb, a stop, a bad section) through
-   `Annotations.spans`, by track index, kilometre or seconds. `SpanRequest` is exported
-   from `pyntpot.maps`, but no guide shows how to build one.
-3. **Pin journal notes to the map.** `JournalNote` is public and the Skye card uses notes,
-   but no guide gives the limits (6 notes of 60 characters).
-4. **Map a planned route or a track that is not GPX.** `Track(lat=..., lng=...)` already
-   takes a list of points; the command-line guide only says to export the recorded track.
-5. **Choose names from the candidate export.** `candidate_export`, pick, then
-   `Annotations.landmarks`. A landmark placed at coordinates is a `Landmark`, exported
-   from `pyntpot.maps` too.
-6. **Add relief or turn it off**: `basemap.hillshade_mode` and `contour_interval`.
-7. **Use another font for the lettering**: `face.label_face` takes a `.ttf` path.
-8. **Handle fetch failures in a script**: `FetchError` and `ProviderBudgetExceededError` are
-   exported, but the guides quote them only as command-line output to read.
+**What the feature would add.** A guide for each task still without one:
 
-The other eight: letter a settlement or pick roads, draw your own map from
-`vector_layers`, fetch a wider area (`--margin-m`), get another variation through the
-seeds, letter a title on your own picture, map many tracks sharing one cache, change a
-wash colour in your own painting, and use the plates on disk in another tool.
+1. **Add relief or turn it off**: `basemap.hillshade_mode` and `contour_interval`, and how
+   they sit beside `cover.relief_strength`, which `docs/how-to/write-a-theme.md` already
+   shows.
+2. **Use another font for the lettering**: `face.label_face` takes a `.ttf` path.
+3. **Letter a settlement or pick roads**: `Annotations.places`, and `Annotations.roads`,
+   which letters the roads it names, by name or number (as opposed to `basemap.pick_roads`
+   in a theme).
+4. **Draw your own map from `vector_layers`.**
+5. **Fetch a wider area** (`--margin-m`).
+6. **Get another variation through the seeds.**
+7. **Letter a title on your own picture.**
+8. **Map many tracks sharing one cache.**
+9. **Change a wash colour in your own painting.**
+10. **Use the plates on disk in another tool.**
 
-**What the feature would add.** A guide for each of the eight above, grouped in the how-to
-index by task, each with a command-line path first where `pyntpot map` can do it and Python
-second.
-
-**Possible shape.** Write the ones that need no library change first (2, 3, 4, 5, 6, 7,
-8); `SpanRequest` and `Landmark` are public, so guides 2 and 5 need nothing more. Guide 1
-is one line for the width, with `pyntpot map --size`; a theme already overrides only the fields it
-names, so a three-line theme setting `card.display_px` and `card.supersample` does it today
-(`docs/how-to/write-a-theme.md`). Picking roads per card (as opposed to
-`basemap.pick_roads` in a theme) is `Annotations.roads`, which letters the roads it names,
-by name or number.
+**Possible shape.** One page a task, in `docs/how-to/` and the nav, each with a
+command-line path first where `pyntpot map` can do it and Python second. Code a guide
+quotes lives in a new `examples/how_to_*.py` held by an offline test, as the six above do.
+The size guide becomes one line once `pyntpot map` takes `--size` (`cli-wider-commands.md`,
+#68).
 
 **Related.** `cli-wider-commands.md` (#68).

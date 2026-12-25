@@ -19,7 +19,7 @@ for users are:
 - `tutorials/`: learn by painting, then `tutorials/painting-with-python/`.
 - `how-to/`: one task per guide.
 - `reference/`: the command line, style fields, cache, manifest, pigments, brushes, glossary.
-- `explanation/`: how the wash works, the hand and the nib, the data policy, references.
+- `explanation/`: how the wash works, the hand and the nib, the painter's order, the data policy, references.
 
 Subfolders:
 

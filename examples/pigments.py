@@ -55,8 +55,8 @@ def _disc(centre_x: float) -> np.ndarray:
 def main(out_dir: Path) -> Path:
     """Composite two overlapping washes both ways, write `pigments.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     layers: list[PigmentLayer] = [
         (

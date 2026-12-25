@@ -3,18 +3,17 @@
 On a 480 by 320 sheet of cream paper a water wash fills a disc and one wet `RIV1-a`
 brush stroke in burnt sienna runs along a sine under it; both are composited over the
 paper. The hand then sets "Keswick" along a path as long as the word is wide, centred on
-the disc and above the stroke, the nib strokes its marks onto one RGBA plate, and the
-plate is laid over the painted paper the normal way, by its alpha.
+the disc and above the stroke, and `letter_over` strokes its marks with the nib and lays
+them over the painted paper.
 
 Public names: nothing new. It puts together what earlier rungs introduced: from
 `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `paper_plate`, `wash`, `PIGMENTS`,
 `PAINTERS_PIGMENTS`, `rgb`, `BrushStyle`, `brush_from_id`, `stamp`, `ink_density`, `composite` and
 `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`,
-`Mark`, `NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`.
+`Mark` and `letter_over`.
 
-It writes two files into the directory it is given: the nib plate,
-`composition-plate.webp`, and the finished image, `composition.png`. Every seed is
-fixed, so one run writes the same files. The setting takes its default ink.
+It writes one file into the directory it is given, the finished image `composition.png`.
+Every seed is fixed, so one run writes the same file. The setting takes its default ink.
 
 Run it with:
 
@@ -26,12 +25,10 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
     PIGMENTS,
-    BrushStyle,
     Canvas,
     PaperStyle,
     Sheet,
@@ -49,11 +46,8 @@ from pyntpot.letters import (
     Hand,
     HandStyle,
     Mark,
-    NibGroups,
-    NibStyle,
-    NibSurface,
     Setting,
-    nib_plate,
+    letter_over,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,8 +59,6 @@ NAME = "Keswick"
 #: The size the name is set at, in pixels.
 NAME_PX = 46.0
 STEM = "composition"
-#: How many times larger the nib plate is painted than the picture, before it is downsized.
-NIB_SCALE = 2
 
 
 def _line() -> tuple[tuple[float, float], ...]:
@@ -96,18 +88,15 @@ def main(out_dir: Path) -> Path:
     """Paint a wash and a stroke, write a name over them, and return the finished image's path.
 
     Args:
-        out_dir: The directory the nib plate and the finished image are written into.
+        out_dir: The directory the finished image is written into.
 
     Returns:
         The path of the finished image, `composition.png`.
-
-    Raises:
-        RuntimeError: When the hand wrote no marks, so there is no plate to lay.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     wash_density, stroke_density, stroke_hex = _wash_and_stroke(sheet)
     paper = composite(
@@ -116,23 +105,10 @@ def main(out_dir: Path) -> Path:
         PaperStyle(),
     )
 
-    face, hand_style = FaceStyle(), HandStyle()
-    hand = Hand(face, hand_style)
+    hand = Hand(FaceStyle(), HandStyle())
     marks: list[Mark] = hand.write(Setting(NAME, NAME_PX, path=_line()), hand.generator(SEED))
 
-    canvas2 = Canvas(0, 0, NIB_SCALE * W, NIB_SCALE * H, NIB_SCALE * W, NIB_SCALE * H)
-    dark2 = np.zeros((NIB_SCALE * H, NIB_SCALE * W), np.float32)
-    surface = NibSurface(canvas2, NIB_SCALE, dark2, GRAN_PX * NIB_SCALE)
-    groups = NibGroups(NibStyle(), face, hand_style, BrushStyle(), PaperStyle())
-    plate_path = nib_plate(marks, surface, groups, out_dir / f"{STEM}-plate.webp")
-    if plate_path is None:
-        raise RuntimeError("the hand wrote no marks")
-
-    with Image.open(plate_path) as big:
-        small = big.convert("RGBA").resize((W, H), Image.Resampling.LANCZOS)
-    rgba = np.asarray(small, np.float32) / 255
-    alpha = rgba[..., 3:]
-    out = paper * (1 - alpha) + rgba[..., :3] * alpha
+    out = letter_over(paper, marks, gran_px=GRAN_PX)
 
     path = out_dir / f"{STEM}.png"
     save_image(out, path, seed=SEED)
