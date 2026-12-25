@@ -23,6 +23,8 @@ from dataclasses import dataclass
 #   two hundred pixels of one. That ratio is the rule: a longer leader is a cheaper thing to
 #   spend than a road crossing, and "Braemar Castle" should step left rather than let "Castle"
 #   sit on the tarmac.
+# further_road_cost: On Oxford, "Magdalen Bridge" lies across eleven streets beside its pin and
+#   across four a hundred pixels off. Anything from 15 to 40 seats it there; at 10 it stays.
 # route_reach_px: Nine pixels is under half a line height: alone it would let a twenty-pixel
 #   name sit ten pixels off the track for nothing and read as written through the route, so the
 #   placer takes the larger of this and the name's type size.
@@ -91,6 +93,8 @@ class PlacementStyle:
 
     Attributes:
         road_cost: A road or a watercourse's line under a name set flat, once however many.
+        further_road_cost: Each further road under a crowded name, one whose near seats all lie
+            across many roads. Any other name is charged once.
         route_cost: The route running through a name; less in proportion beside it.
         route_reach_px: How near the route still costs a name, in display pixels, at the
             least; a name larger than this is charged from its own size away.
@@ -105,6 +109,7 @@ class PlacementStyle:
             `water_under_cost`.
         leader_cost_per_px: Each display pixel of gap a leader spans.
         leader_rails_px: The gaps tried between a pin and its name, in display pixels.
+        leader_far_rail_px: One gap more, tried only for a crowded name.
         leader_label_cost: A leader drawn through a placed name, for each name.
         leader_route_cost: A leader drawn across the route, for each time past its own pin.
         near_cost_per_px: Each display pixel between a name with no leader and its mark.
@@ -132,6 +137,7 @@ class PlacementStyle:
     """
 
     road_cost: float = 90.0
+    further_road_cost: float = 20.0
     route_cost: float = 260.0
     route_reach_px: float = 9.0
     span_route_share: float = 0.25
@@ -144,6 +150,7 @@ class PlacementStyle:
     water_under_share: float = 0.1
     leader_cost_per_px: float = 0.4
     leader_rails_px: tuple[float, float, float, float] = (16.0, 30.0, 46.0, 64.0)
+    leader_far_rail_px: float = 90.0
     leader_label_cost: float = 90.0
     leader_route_cost: float = 90.0
     near_cost_per_px: float = 4.0

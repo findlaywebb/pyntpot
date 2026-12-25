@@ -128,6 +128,8 @@ class Terms:
         water: The lakes and watercourse strokes, for the water cost.
         segments: The whole route as segments, for what a leader crossing it costs.
         prices: What each of them costs.
+        crowded: Whether the name is one whose near seats all lie across many roads, which is
+            tried further out and charged for each road.
         tried: Where every seat priced is kept, when the placement is to be reported.
     """
 
@@ -139,6 +141,7 @@ class Terms:
     water: Water = field(default_factory=Water)
     segments: RouteSegments = field(default_factory=RouteSegments)
     prices: PlacementStyle = field(default_factory=PlacementStyle)
+    crowded: bool = False
     tried: list[SeatReport] | None = None
 
     @cached_property
@@ -172,7 +175,7 @@ def terms_for(
         ground.water,
         ground.segments,
         ground.prices,
-        tried,
+        tried=tried,
     )
 
 

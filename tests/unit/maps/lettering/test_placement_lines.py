@@ -16,6 +16,8 @@ from pyntpot.maps.lettering.placement_lines import (
     off_own_feature,
     on_road,
     points_of,
+    road_cost,
+    roads_under,
 )
 from pyntpot.maps.lettering.span_clear import seg_in_box
 from pyntpot.maps.style_placement import PlacementStyle
@@ -97,6 +99,25 @@ def test_a_box_is_on_a_road_exactly_when_one_of_its_segments_touches_it():
     ]
     assert [bool(on_road(box, roads)) for box in BOXES] == every
     assert len(set(every)) == 2, "the boxes do not try both answers"
+
+
+def test_each_road_under_a_box_is_counted_once_however_often_it_crosses() -> None:
+    """A lane that doubles back under a name is one road, and two lanes are two."""
+    back = [(110.0, 0.0), (110.0, 200.0), (130.0, 200.0), (130.0, 0.0)]
+    other = [(0.0, 105.0), (300.0, 105.0)]
+    beyond = [(0.0, 250.0), (300.0, 250.0)]
+    box = (100.0, 100.0, 160.0, 116.0)
+    assert roads_under(box, RoadLines.of([back])) == 1
+    assert roads_under(box, RoadLines.of([back, beyond, other])) == 2
+
+
+def test_further_roads_cost_only_what_they_are_priced_at() -> None:
+    """Any number of roads costs the first's price, and each further one its own when it has one."""
+    lanes = RoadLines.of([[(x, 0.0), (x, 300.0)] for x in (110.0, 120.0, 130.0)])
+    box = (100.0, 100.0, 160.0, 116.0)
+    assert road_cost(box, lanes, 90.0) == 90.0
+    assert road_cost(box, lanes, 90.0, 20.0) == 130.0
+    assert road_cost((200.0, 100.0, 260.0, 116.0), lanes, 90.0, 20.0) == 0.0
 
 
 def test_a_box_on_a_card_with_no_roads_is_on_none():

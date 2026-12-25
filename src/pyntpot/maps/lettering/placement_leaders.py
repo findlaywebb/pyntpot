@@ -31,8 +31,8 @@ from pyntpot.maps.lettering.placement_lines import (
     RoadLines,
     near_route,
     off_own_feature,
-    on_road,
     points_of,
+    road_cost,
     route_for,
 )
 from pyntpot.maps.lettering.placement_water import water_cost
@@ -109,7 +109,7 @@ def _seat_cost(lb: LabelDraft, ground: Backdrop, others: list[Box]) -> float:
     cost += near_route(box, route, lb.size, prices)
     cost += overlap(box, others, prices)
     cost += darkness(box, ground.card, ground.dark) * prices.dark_cost
-    cost += on_road(box, RoadLines.of(ground.roads)) * prices.road_cost
+    cost += road_cost(box, RoadLines.of(ground.roads), prices.road_cost)
     cost += off_own_feature(box, lb, points_of(lb.baseline), prices)
     if not lb.in_water:
         cost += water_cost(box, ground.water, lb.size, prices)

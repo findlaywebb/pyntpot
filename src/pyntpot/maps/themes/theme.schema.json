@@ -2547,6 +2547,12 @@
               "default": 90.0,
               "description": "A road or a watercourse's line under a name set flat, once however many."
             },
+            "further_road_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 20.0,
+              "description": "Each further road under a crowded name, one whose near seats all lie across many roads. Any other name is charged once."
+            },
             "route_cost": {
               "type": "number",
               "minimum": 0,
@@ -2642,6 +2648,12 @@
                 64.0
               ],
               "description": "The gaps tried between a pin and its name, in display pixels."
+            },
+            "leader_far_rail_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 90.0,
+              "description": "One gap more, tried only for a crowded name."
             },
             "leader_label_cost": {
               "type": "number",
@@ -2790,6 +2802,7 @@
           },
           "default": {
             "road_cost": 90.0,
+            "further_road_cost": 20.0,
             "route_cost": 260.0,
             "route_reach_px": 9.0,
             "span_route_share": 0.25,
@@ -2807,6 +2820,7 @@
               46.0,
               64.0
             ],
+            "leader_far_rail_px": 90.0,
             "leader_label_cost": 90.0,
             "leader_route_cost": 90.0,
             "near_cost_per_px": 4.0,
