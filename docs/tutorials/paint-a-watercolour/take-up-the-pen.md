@@ -22,8 +22,8 @@ with.
 def main(out_dir: Path) -> Path:
     """Draw a spiral with a pen nib, write `nib_line.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     theta = np.linspace(0.0, TURNS * 2 * np.pi, 600)
     radius = 0.42 * min(W, H) * (0.1 + 0.9 * theta / theta[-1])

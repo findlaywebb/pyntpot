@@ -32,8 +32,8 @@ def _stroke(
 def main(out_dir: Path) -> Path:
     """Paint a wet and a dry stroke on the paper, write `brush_stroke.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     x = np.linspace(0.1 * W, 0.9 * W, 200)
     wet_line = np.column_stack([x, H / 2 + 0.12 * H * np.sin(2 * np.pi * x / W)])
@@ -75,7 +75,7 @@ def _brush_grid() -> np.ndarray:
     brushes, widths = ("RIV1-a", "MAJ3-b", "TRK4-d", "MAJ7-e"), (3.0, 6.0, 12.0)
     boxes, h = _layout(len(brushes), len(widths), 80, 92, 46)
     sheet = Sheet(w=W, h=h, gran_px=GRAN_PX, seed=SEED)
-    out = paper_plate(sheet, Canvas(0, 0, W, h, W, h), PaperStyle(paper_foxing=0.0), W)
+    out = paper_plate(sheet, Canvas.pixels(w=W, h=h), PaperStyle(paper_foxing=0.0))
     t = np.linspace(0.0, 1.0, 120)
     for r, width in enumerate(widths):
         for c, brush_id in enumerate(brushes):

@@ -21,8 +21,8 @@ that density over the paper in a pigment's colour. `PIGMENTS` holds each pigment
 def main(out_dir: Path) -> Path:
     """Lay a disc of water over the paper, write it into `out_dir` as `wash.png` and return that path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     yy, xx = np.mgrid[0:H, 0:W]
     disc = ((xx - W / 2) ** 2 + (yy - H / 2) ** 2 <= (0.3 * min(W, H)) ** 2).astype(np.float32)
@@ -69,7 +69,7 @@ def _wash_grid() -> np.ndarray:
         for c, body in enumerate(bodies):
             x, y, w, ch = boxes[r][c]
             sheet = Sheet(w=w, h=ch, gran_px=GRAN_PX, seed=seed)
-            paper = paper_plate(sheet, Canvas(0, 0, w, ch, w, ch), PaperStyle(sheet_seed=seed), w)
+            paper = paper_plate(sheet, Canvas.pixels(w=w, h=ch), PaperStyle(sheet_seed=seed))
             density = wash(_disc(w, ch, w / 2, ch / 2, 0.36 * ch), sheet, body=body, pool=0.5)
             out[y : y + ch, x : x + w] = composite(
                 [(density, rgb(PIGMENTS["water"]))], paper, PaperStyle()

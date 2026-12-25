@@ -29,8 +29,8 @@ def _disc(centre_x: float) -> np.ndarray:
 def main(out_dir: Path) -> Path:
     """Composite two overlapping washes both ways, write `pigments.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
 
     layers: list[PigmentLayer] = [
         (
@@ -79,7 +79,7 @@ def _pigment_grid() -> np.ndarray:
     )
     boxes, h = _layout(len(pairs), 2, 150, 92, 46)
     sheet = Sheet(w=W, h=h, gran_px=GRAN_PX, seed=SEED)
-    out = paper_plate(sheet, Canvas(0, 0, W, h, W, h), PaperStyle(paper_foxing=0.0), W)
+    out = paper_plate(sheet, Canvas.pixels(w=W, h=h), PaperStyle(paper_foxing=0.0))
     for r, glazed in enumerate((False, True)):
         for c, pair in enumerate(pairs):
             x, y, w, ch = boxes[r][c]

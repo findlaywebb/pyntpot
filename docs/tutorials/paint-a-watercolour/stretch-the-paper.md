@@ -20,8 +20,8 @@ paint on. `paper_plate` paints the cream paper from them as a `PaperStyle` asks,
 def main(out_dir: Path) -> Path:
     """Paint the paper, write it into `out_dir` as `paper.png` and return that path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
-    canvas = Canvas(0, 0, W, H, W, H)
-    paper = paper_plate(sheet, canvas, PaperStyle(), W)
+    canvas = Canvas.pixels(w=W, h=H)
+    paper = paper_plate(sheet, canvas, PaperStyle())
     path = out_dir / "paper.png"
     save_image(paper, path, seed=SEED)
     logger.info("wrote %s", path)
