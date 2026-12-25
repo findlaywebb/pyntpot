@@ -325,6 +325,83 @@ under them, which suits a map of mountains. Past about 8 the relief stops growin
 is the default's own, a quieter shade than any of these cells. `cover.relief` set to `false`
 turns the relief off whatever its strength.
 
+## Choose which land cover shows on top
+
+Where two kinds of land overlap on the map, one of them shows. `cover.cover_order` lists the
+cover classes from the bottom up, and a later class paints over an earlier one. The default
+paints school, college and university land (`campus`) first, so a college's quads and gardens
+stay green on top of it, and paints the town (`built`) over the greens.
+
+This theme puts `campus` above `built` instead, so college land reads as solid town:
+
+<!-- theme: cover-order.yaml -->
+```yaml
+extends: sepia
+cover:
+  cover_order:
+    - farmland
+    - meadow
+    - orchard
+    - scrub
+    - heath
+    - sand
+    - rock
+    - wetland
+    - built
+    - campus
+    - works
+    - wood
+```
+
+The list is taken whole, so name every class once. A theme that leaves one out does not load,
+and the message names the missing class. The order moves no outline and no colour: `campus` is
+washed with `built`'s pigment wherever it sits. The order is read when the basemap is fetched,
+so pass the same style to `fetch` and to `paint`.
+
+## Change the pin at the end of a leader
+
+A leader is the thin line from a landmark's or a note's name to its place, and it ends in a
+pin: by default a ring that opens towards the leader. `lettering.pin_icon` chooses another:
+
+| `pin_icon` | What is drawn | Where the leader ends |
+| --- | --- | --- |
+| `open_ring` | a ring with a gap | at the centre, through the gap |
+| `closed_ring` | a whole ring | at the ring |
+| `dot` | a small solid dot | in the dot |
+| `cross` | two crossed strokes | at the edge of the cross |
+| `flag` | an upright flag | at the foot of the staff |
+| `none` | nothing | at the place itself |
+
+This theme draws a flag half as large again:
+
+<!-- theme: pins.yaml -->
+```yaml
+extends: sepia
+lettering:
+  pin_icon: flag
+  pin_size_mult: 1.5
+```
+
+An icon turns to face its leader. To make every pin on the map face one way, turn that off and
+give an angle in degrees: 0 is right, 90 is down and -90 is up. This theme opens every ring
+upwards, with a gap wide enough to make it a cup:
+
+<!-- theme: pins-fixed.yaml -->
+```yaml
+extends: sepia
+lettering:
+  pin_turns: false
+  pin_angle_deg: -90
+  pin_gap_mult: 1.3
+```
+
+A leader that does not come through the gap of such a ring stops at the ring. A flag faces its
+leader with its staff and flies its cloth to the other side, so `pin_angle_deg: 180` flies
+every flag to the right.
+
+One pin serves every name on the map. The label placer does not move names away from a larger
+pin, so look at the map after raising `pin_size_mult`.
+
 ## Editor completion
 
 The directive line at the top of a theme names the JSON Schema for theme files:

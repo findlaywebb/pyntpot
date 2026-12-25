@@ -85,6 +85,16 @@ class TestTheOmitNames:
         assert digest != DEFAULT_DIGESTS[0]
         assert base != DEFAULT_DIGESTS[1]
 
+    def test_the_nib_following_the_line_moves_the_lettering_digest_only_when_turned(self) -> None:
+        """`nib.label_pen_follows_line` moves the lettering digest once it leaves its default."""
+        nib = Style().nib
+        assert "label_pen_follows_line" in DIGEST_OMITS_AT_DEFAULT
+        turned = dataclasses.replace(nib, label_pen_follows_line=True)
+        digest, base, lettering = _digests(Style().model_copy(update={"nib": turned}))
+        assert digest != DEFAULT_DIGESTS[0]
+        assert base == DEFAULT_DIGESTS[1]
+        assert lettering != DEFAULT_DIGESTS[2]
+
     @pytest.mark.parametrize("name", DIGEST_OMITS_AT_DEFAULT, ids=DIGEST_OMITS_AT_DEFAULT)
     def test_each_name_matches_exactly_one_field_across_all_groups(self, name: str) -> None:
         """The rule matches by name, so a name two groups share would omit both."""

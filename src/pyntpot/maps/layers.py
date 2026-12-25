@@ -35,7 +35,6 @@ from pyntpot.maps.candidates.landmarks import pick_landmarks, rank_landmarks
 from pyntpot.maps.card import Card
 from pyntpot.maps.card_geometry import journal_geometry
 from pyntpot.maps.cover import (
-    COVER_ORDER,
     coastline_chains,
     cover_rings,
     wood_rings,
@@ -302,7 +301,7 @@ def build_basemap(
     layers = Layers(
         route=line_of(track),
         cover={k: tuple(line_of(r) for r in v) for k, v in cover.items()},
-        cover_order=tuple(c for c in COVER_ORDER if c in cover),
+        cover_order=tuple(c for c in style.cover.cover_order if c in cover),
         lakes=tuple(line_of(r) for r in lakes if len(r) > LAKE_POINTS_OVER),
         sea=tuple(line_of(r) for r in sea),
         coastline=tuple(line_of(c) for c in coast),

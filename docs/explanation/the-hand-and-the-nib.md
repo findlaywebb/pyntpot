@@ -87,10 +87,14 @@ rise to the right are the thin ones, at 38 the ones that fall to the right, and 
 upright ones. The figure exaggerates the thinning at its last row so that it shows at this
 size.
 
-The nib's angle is fixed to the page and not to the line. For a name set along a steep line,
-the thick and thin strokes stay where the page puts them, not where the letter would have
-put them. [A feature note](https://github.com/findlaywebb/pyntpot/blob/main/docs/features/letters-nib-follows-writing-line.md) records the
-alternative.
+By default the nib's angle is fixed to the page and not to the line. For a name set along a
+steep line, each glyph is turned onto the line's tangent but the nib is not, so the thick and
+thin strokes stay where the page puts them, not where the letter would have put them. That is
+the look the goldens record. With `label_pen_follows_line` on, each glyph's tangent angle is
+added to the nib's, as a pen held in a hand turns with the line it writes along: a name set
+along a straight line at any angle has the strokes of the same name set flat, turned with it,
+thick and thin in the same places on each letter. A flat block is the same either way, because
+its line is the page's horizontal and its angle is 0.
 
 Source: `nib` in [references](references.md).
 

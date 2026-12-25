@@ -32,7 +32,8 @@ whatever it writes flat (the pen's tilt, the block's tilt, then the glyphs'
 seed); a glyph's own draw order is fixed (its drift, then for each of its
 strokes the lean, scale, rotation, nudge and wobble); so the same setting and a
 generator in the same state write the same marks, and a glyph's marks depend on
-no other glyph's strokes; `measure` is the face's own width, with no padding.
+no other glyph's strokes; a stroke written along a line carries its glyph's tangent
+angle as `Mark.line_angle` and a flat one carries 0; `measure` is the face's own width, with no padding.
 """
 
 import math
@@ -143,19 +144,24 @@ class Hand:
                 ink=setting.ink,
                 size=setting.size,
                 pen=pen,
+                line_angle=line_angle,
                 backing_wash=setting.backing_wash,
             )
-            for pts in strokes
+            for pts, line_angle in strokes
         ]
 
     def _along(
         self, setting: Setting, walk: tuple[Point, ...], rng: np.random.Generator
-    ) -> list[list[Point]]:
-        """The text set along a line, each glyph on its own tangent."""
+    ) -> list[tuple[list[Point], float]]:
+        """The text set along a line, each glyph on its own tangent.
+
+        Each stroke comes with its glyph's tangent angle, which the stroke is
+        turned by and the nib may be.
+        """
         line = list(walk)
         cum = cumulative_length(line)
         seed = _glyph_seed(rng)
-        out: list[list[Point]] = []
+        out: list[tuple[list[Point], float]] = []
         run = self.font.run(setting.text, setting.size, setting.tracking)
         for place, (ch, pen_x, adv, paths) in enumerate(run):
             if not paths:
@@ -169,11 +175,16 @@ class Hand:
                 for gx, gy in self._vary(path, setting, own):
                     x, y = gx - adv * 0.5, gy + drift
                     pts.append((ox + x * cos_t + y * sin_t, oy + x * sin_t - y * cos_t))
-                out.append(self.stroke(pts, own, 0.14))
+                out.append((self.stroke(pts, own, 0.14), theta))
         return out
 
-    def _flat(self, setting: Setting, anchor: Point, rng: np.random.Generator) -> list[list[Point]]:
+    def _flat(
+        self, setting: Setting, anchor: Point, rng: np.random.Generator
+    ) -> list[tuple[list[Point], float]]:
         """The text set horizontally from its anchor, one row at a time.
+
+        Each stroke comes with a line angle of 0: the page's horizontal is the
+        line a flat block is written along, which the nib is already held to.
 
         Each row is aligned on the block, not on itself, so a `start` block
         stays flush left and a `middle` block stays centred.
@@ -185,7 +196,7 @@ class Hand:
         tilt = float(rng.normal(0.0, 0.012))
         cos_t, sin_t = math.cos(tilt), math.sin(tilt)
         seed = _glyph_seed(rng)
-        out: list[list[Point]] = []
+        out: list[tuple[list[Point], float]] = []
         for index, text in enumerate(rows):
             run = self.font.measure(text, size, track)[0]
             x0 = ax - _held_back(setting.align, width) + _row_pad(setting.align, width, run)
@@ -200,7 +211,7 @@ class Hand:
                     for gx, gy in self._vary(path, setting, own):
                         x, y = pen_x + gx, gy + drift
                         pts.append((x0 + x * cos_t + y * sin_t, baseline + x * sin_t - y * cos_t))
-                    out.append(self.stroke(pts, own, 0.14))
+                    out.append((self.stroke(pts, own, 0.14), 0.0))
         return out
 
     def _vary(self, path: list[Point], setting: Setting, rng: np.random.Generator) -> list[Point]:

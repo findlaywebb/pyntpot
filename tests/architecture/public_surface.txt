@@ -337,9 +337,10 @@ pyntpot.letters.HandStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.HandStyle.__init__(self, *, label_seed: int = 17) -> None
 pyntpot.letters.HandStyle.label_seed: int = 17
 pyntpot.letters.Mark: class() @dataclass
-pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, backing_wash: bool = True) -> None
+pyntpot.letters.Mark.__init__(self, pts: list[Point], role: str = 'glyph', ink: str = 'label', size: float = DEFAULT_LINE_PX, pen: float = 0.0, line_angle: float = 0.0, backing_wash: bool = True) -> None
 pyntpot.letters.Mark.backing_wash: bool = True
 pyntpot.letters.Mark.ink: str = 'label'
+pyntpot.letters.Mark.line_angle: float = 0.0
 pyntpot.letters.Mark.pen: float = 0.0
 pyntpot.letters.Mark.pts: list[Point]
 pyntpot.letters.Mark.role: str = 'glyph'
@@ -352,7 +353,7 @@ pyntpot.letters.NibGroups.hand: HandStyle = field(default_factory=HandStyle)
 pyntpot.letters.NibGroups.nib: NibStyle = field(default_factory=NibStyle)
 pyntpot.letters.NibGroups.paper: PaperStyle = field(default_factory=PaperStyle)
 pyntpot.letters.NibStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_backing_wash: bool = True, label_backing_wash_alpha: float = 0.5, label_backing_wash_dark_floor: float = 0.22, label_backing_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
+pyntpot.letters.NibStyle.__init__(self, *, label_size_px: float = 20.0, label_ink: Colour = Colour('#241c14'), label_brush: str = 'MAJ6-e', label_pen_width_px: float = 1.05, label_outline_width_frac: float = 0.62, label_leader_brush: str = 'MAJ6-e', label_leader_width_px: float = 0.85, label_pen_angle_deg: float = -38.0, label_pen_thin: float = 0.52, label_pen_follows_line: bool = False, label_backing_wash: bool = True, label_backing_wash_alpha: float = 0.5, label_backing_wash_dark_floor: float = 0.22, label_backing_wash_spread: float = 0.75, label_route_ink: Colour = Colour('#c22050'), label_water_ink: Colour = Colour('#4a7691'), label_in_water_ink: Colour = Colour('#f8f4e9')) -> None
 pyntpot.letters.NibStyle.label_backing_wash: bool = True
 pyntpot.letters.NibStyle.label_backing_wash_alpha: float = 0.5
 pyntpot.letters.NibStyle.label_backing_wash_dark_floor: float = 0.22
@@ -364,6 +365,7 @@ pyntpot.letters.NibStyle.label_leader_brush: str = 'MAJ6-e'
 pyntpot.letters.NibStyle.label_leader_width_px: float = 0.85
 pyntpot.letters.NibStyle.label_outline_width_frac: float = 0.62
 pyntpot.letters.NibStyle.label_pen_angle_deg: float = -38.0
+pyntpot.letters.NibStyle.label_pen_follows_line: bool = False
 pyntpot.letters.NibStyle.label_pen_thin: float = 0.52
 pyntpot.letters.NibStyle.label_pen_width_px: float = 1.05
 pyntpot.letters.NibStyle.label_route_ink: Colour = Colour('#c22050')
@@ -489,8 +491,9 @@ pyntpot.maps.CoverPigment.as_table(self) -> dict[str, str | float]
 pyntpot.maps.CoverPigment.colour: Colour
 pyntpot.maps.CoverPigment.transparency: float | None
 pyntpot.maps.CoverStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.CoverStyle.__init__(self, *, dither_seed: int = 23, land_cover: bool = True, relief: bool = True, relief_strength: float = 1.0, min_patch_px: float = 0.0, cover_cfg: dict[str, tuple[float, float]] = (lambda: {'farmland': (0.52, 0.2), 'meadow': (0.55, 0.22), 'orchard': (0.55, 0.24), 'scrub': (0.58, 0.26), 'heath': (0.6, 0.26), 'sand': (0.5, 0.22), 'rock': (0.52, 0.26), 'wetland': (0.6, 0.28), 'built': (0.55, 0.2), 'works': (0.58, 0.22), 'wood': (0.72, 0.3)})(), pigments: dict[str, CoverPigment] = default_pigments(), pale_base: float = 0.5, pale_pool: float = 0.16, wood_texture: float = 0.75, wood_dabs: float = 0.78, wood_tex_scales: tuple[float, ...] = (2.1, 1.0, 0.45), wood_tex_strengths: tuple[float, ...] = (0.3, 0.4, 0.48), dab_spacings: tuple[float, ...] = (1.7, 1.0, 0.6), dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)) -> None
+pyntpot.maps.CoverStyle.__init__(self, *, dither_seed: int = 23, land_cover: bool = True, relief: bool = True, relief_strength: float = 1.0, min_patch_px: float = 0.0, cover_order: tuple[str, ...] = COVER_ORDER, cover_cfg: dict[str, tuple[float, float]] = (lambda: {'farmland': (0.52, 0.2), 'meadow': (0.55, 0.22), 'orchard': (0.55, 0.24), 'scrub': (0.58, 0.26), 'heath': (0.6, 0.26), 'sand': (0.5, 0.22), 'rock': (0.52, 0.26), 'wetland': (0.6, 0.28), 'built': (0.55, 0.2), 'works': (0.58, 0.22), 'wood': (0.72, 0.3)})(), pigments: dict[str, CoverPigment] = default_pigments(), pale_base: float = 0.5, pale_pool: float = 0.16, wood_texture: float = 0.75, wood_dabs: float = 0.78, wood_tex_scales: tuple[float, ...] = (2.1, 1.0, 0.45), wood_tex_strengths: tuple[float, ...] = (0.3, 0.4, 0.48), dab_spacings: tuple[float, ...] = (1.7, 1.0, 0.6), dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)) -> None
 pyntpot.maps.CoverStyle.cover_cfg: dict[str, tuple[float, float]] = field(default_factory=lambda: {'farmland': (0.52, 0.2), 'meadow': (0.55, 0.22), 'orchard': (0.55, 0.24), 'scrub': (0.58, 0.26), 'heath': (0.6, 0.26), 'sand': (0.5, 0.22), 'rock': (0.52, 0.26), 'wetland': (0.6, 0.28), 'built': (0.55, 0.2), 'works': (0.58, 0.22), 'wood': (0.72, 0.3)})
+pyntpot.maps.CoverStyle.cover_order: tuple[str, ...] = COVER_ORDER
 pyntpot.maps.CoverStyle.dab_spacings: tuple[float, ...] = (1.7, 1.0, 0.6)
 pyntpot.maps.CoverStyle.dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)
 pyntpot.maps.CoverStyle.dither_seed: int = 23
@@ -648,12 +651,17 @@ pyntpot.maps.Lettering.labels: tuple[Label, ...]
 pyntpot.maps.Lettering.plate_path: Path | None
 pyntpot.maps.Lettering.spans: tuple[Span, ...]
 pyntpot.maps.LetteringStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True) -> None
+pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True, pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring', pin_turns: bool = True, pin_angle_deg: float = 0.0, pin_size_mult: float = 1.0, pin_gap_mult: float = 1.0) -> None
 pyntpot.maps.LetteringStyle.home_glyph: bool = True
 pyntpot.maps.LetteringStyle.label_geom_tol_px: float = 8.0
 pyntpot.maps.LetteringStyle.label_ground: bool = True
 pyntpot.maps.LetteringStyle.label_max: int = 3
 pyntpot.maps.LetteringStyle.labels: bool = True
+pyntpot.maps.LetteringStyle.pin_angle_deg: float = 0.0
+pyntpot.maps.LetteringStyle.pin_gap_mult: float = 1.0
+pyntpot.maps.LetteringStyle.pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring'
+pyntpot.maps.LetteringStyle.pin_size_mult: float = 1.0
+pyntpot.maps.LetteringStyle.pin_turns: bool = True
 pyntpot.maps.Line = tuple[Point, ...]
 pyntpot.maps.MAX_NOTES
 pyntpot.maps.MAX_NOTE_CHARS

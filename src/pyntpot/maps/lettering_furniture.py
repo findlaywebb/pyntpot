@@ -4,12 +4,15 @@ Key names: `pin`, the ring a leader points at, open where the leader comes in or
 closed when it is given no gap; `leader`, the curve from the pin's centre to the
 name; `leader_angle`, the direction a leader leaves its pin's ring, which the
 ring's gap faces; `pin_gap_px`, how wide that gap is for the pens that draw the
-two; `pin_radius`, the ring's radius for a type size; `underline`, the rule under
+two; `pin_radius`, the ring's radius for a type size; `ring_crossing`, where a
+leader reaches a ring, and `gap_half_angle`, half the turn a gap takes out of one;
+`underline`, the rule under
 a town's name. Each stroke is wandered by `Hand.stroke` from the generator the
 name's glyphs were written with.
 
 It draws nothing into a plate and it decides nothing about which label takes
-which, nor which way a pin's gap turns: that is `maps.lettering_marks`. The
+which, which is `maps.lettering_marks`, nor which icon a leader ends in, which way
+it faces or how large it is, which is `maps.lettering_pins`. The
 geometry is the map's, the wander is the hand's.
 
 Invariants: the draws a stroke takes from the generator before it is wandered
@@ -72,6 +75,11 @@ def pin_gap_px(leader_px: float, ring_px: float) -> float:
     return leader_px + PIN_GAP_RING_PENS * ring_px + PIN_GAP_CLEAR_PX
 
 
+def gap_half_angle(radius: float, gap_px: float) -> float:
+    """Half the angle a chord of `gap_px` takes out of a ring, a quarter turn at most."""
+    return math.asin(min(gap_px / (2.0 * radius), 1.0))
+
+
 def pin(
     hand: Hand,
     lb: Label,
@@ -79,6 +87,7 @@ def pin(
     *,
     gap_at: float | None = None,
     gap_px: float = 0.0,
+    radius: float | None = None,
 ) -> list[Point]:
     """The ring a leader points at, drawn round rather than filled, open where the leader comes in.
 
@@ -96,15 +105,17 @@ def pin(
             with y down (`leader_angle` of the leader passing through it); None
             draws a closed ring.
         gap_px: The gap's width; a closed ring when it is not positive.
+        radius: The ring's radius at its centreline, in display pixels;
+            `pin_radius` of the label when None.
 
     Returns:
         The wandered ring or arc, in display pixels.
     """
-    r = pin_radius(lb)
+    r = pin_radius(lb) if radius is None else radius
     if gap_at is None or gap_px <= 0:
         start, sweep, sides = 0.0, math.tau, _PIN_SIDES
     else:
-        half = math.asin(min(gap_px / (2.0 * r), 1.0))
+        half = gap_half_angle(r, gap_px)
         start, sweep = gap_at + half, math.tau - 2.0 * half
         sides = max(round(_PIN_SIDES * sweep / math.tau), 2)
     ring = [
@@ -159,17 +170,34 @@ def leader_angle(line: list[Point], centre: Point, radius: float) -> float:
     Returns:
         The angle from the centre to the crossing.
     """
+    crossing = ring_crossing(line, centre, radius)
+    x, y = line[-1] if crossing is None else crossing[1]
+    return math.atan2(y - centre[1], x - centre[0])
+
+
+def ring_crossing(line: list[Point], centre: Point, radius: float) -> tuple[int, Point] | None:
+    """Where a leader first reaches `radius` from a pin's centre.
+
+    Args:
+        line: The leader, from the pin's centre outwards.
+        centre: The pin's centre.
+        radius: The ring's radius.
+
+    Returns:
+        The index of the first point at or past the radius, and the point between it and
+        the one before that lies on the radius; None when the leader never reaches it.
+    """
     cx, cy = centre
     last = line[0]
-    for pt in line:
+    for index, pt in enumerate(line):
         out = math.hypot(pt[0] - cx, pt[1] - cy)
         if out >= radius:
             was = math.hypot(last[0] - cx, last[1] - cy)
             t = (radius - was) / (out - was) if out > was else 1.0
             x, y = last[0] + (pt[0] - last[0]) * t, last[1] + (pt[1] - last[1]) * t
-            return math.atan2(y - cy, x - cx)
+            return index, (x, y)
         last = pt
-    return math.atan2(last[1] - cy, last[0] - cx)
+    return None
 
 
 def underline(hand: Hand, lb: Label, width: float, rng: np.random.Generator) -> list[Point]:

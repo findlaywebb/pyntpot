@@ -232,6 +232,7 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `label_leader_width_px` | number | `0.85` | Width of those marks, in display pixels. |
 | `label_pen_angle_deg` | number | `-38.0` | The pen's angle in degrees from the page's horizontal, y down, so a negative angle turns anticlockwise on the page. |
 | `label_pen_thin` | number | `0.52` | How much of its width the pen takes off a stroke drawn along its angle. |
+| `label_pen_follows_line` | boolean | `false` | Turn the pen with the line a name is written along. Off, the pen's angle is fixed to the page, so a name set down a steep line has its thick and thin strokes where the page puts them; on, each glyph's tangent angle is added to the pen's, so the strokes are thick and thin where a flat block's are, turned with the glyph. A flat block is the same either way. |
 | `label_backing_wash` | boolean | `true` | Lay a paper-coloured backing wash under a name. It is absent where the ground is already pale. |
 | `label_backing_wash_alpha` | number | `0.5` | Opacity of the backing wash. |
 | `label_backing_wash_dark_floor` | number | `0.22` | Darkness of the ground below which no backing wash is laid. |
@@ -292,6 +293,7 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `relief` | boolean | `true` | Paint the relief from the elevation grid. |
 | `relief_strength` | number | `1.0` | Multiplies the relief's density, and the ceiling the density is held to, so 2 paints the slopes twice as dark. |
 | `min_patch_px` | number | `0.0` | Display pixels below which a painted cover patch takes the class of its largest painted neighbour; a patch nothing painted touches, such as an island's wood, is kept. Zero keeps every patch. |
+| `cover_order` | list | `["campus", "farmland", "meadow", "orchard", "scrub", "heath", "sand", "rock", "wetland", "built", "works", "wood"]` | The order the cover classes paint in, low to high: where two overlap, the later one shows. Names every class once. `campus` is school, college and university land, washed with `built` wherever it sits in the order. |
 | `cover_cfg` | table | table | Table of cover class to two numbers: how dark a wash of the class goes and how hard its edge pools. |
 | `pigments` | table | table | Table of cover class to its pigment: a `#rrggbb`, a pigment name or a colour alias, or a table `{pigment, transparency}`. Each entry holds the colour a full-strength wash transmits and the pigment's transparency; one with none takes the pigment's own, else the class's built-in. An entry replaces its parent theme's whole. See [Pigments](pigments.md). |
 | `pale_base` | number | `0.5` | Density of the pale single wash. |
@@ -370,7 +372,7 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 
 ## `lettering`
 
-`LetteringStyle`, from `pyntpot.maps`, read as `Style.default().lettering`. Which names a map letters, and how many.
+`LetteringStyle`, from `pyntpot.maps`, read as `Style.default().lettering`. Which names a map letters, how many, and the pin at the end of a leader.
 
 | Field | Type | Default | Sets |
 | --- | --- | --- | --- |
@@ -379,6 +381,11 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `label_ground` | boolean | `true` | Letter the settlements, watercourses and roads the box holds. |
 | `label_geom_tol_px` | number | `8.0` | How far a named road or watercourse is simplified before a label is set along it, in display pixels. |
 | `home_glyph` | boolean | `true` | Letter the user's marked places, each under its own name. |
+| `pin_icon` | one of `open_ring`, `closed_ring`, `dot`, `cross`, `flag`, `none` | `"open_ring"` | What a leader ends in, at the place it names. With `none` the leader runs bare to the place. |
+| `pin_turns` | boolean | `true` | Turn the icon to face its leader. Off, it faces `pin_angle_deg`. |
+| `pin_angle_deg` | number | `0.0` | Which way an icon that does not turn faces, in degrees, y down: 0 is right, 90 down and -90 up. An open ring faces with its gap, a cross with the space between two arms and a flag with its staff, which stays upright while the cloth flies to the other side. A dot and a closed ring look the same whichever way they face. |
+| `pin_size_mult` | number | `1.0` | Multiplies the icon's size, which follows the size of the name. The label placer leaves no more room for a larger one. |
+| `pin_gap_mult` | number | `1.0` | Multiplies the open ring's gap, which fits the pens that draw the ring and its leader. 0 closes the ring; at most half of it opens. |
 
 ## `basemap`
 
@@ -429,7 +436,6 @@ Empty by default. A theme gives a stack per line class in the top-level `line_ef
 
 These painter fields are read by no module. They belong to no group and a theme may not name them. They are kept for the upstream consumer.
 
-- `cover_order`
 - `label_font`
 - `label_pin_colour`
 - `label_glow_colour`
@@ -471,6 +477,9 @@ A number in one of these fields must lie in its range. A value outside it is an 
 | `route_ink.px` | 0 or more |
 | `route_ink.opacity` | from 0 to 1 |
 | `lettering.label_max` | 0 or more |
+| `lettering.pin_angle_deg` | from -360 to 360 |
+| `lettering.pin_size_mult` | more than 0 |
+| `lettering.pin_gap_mult` | 0 or more |
 | `basemap.hachure_spacing_m` | more than 0 |
 | `basemap.cell_m` | more than 0 |
 | `basemap.contour_interval` | 0 or more |

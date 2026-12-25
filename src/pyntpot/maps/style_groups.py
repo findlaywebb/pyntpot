@@ -4,12 +4,11 @@ Key types: `CardStyle` (the card's size and the dark grid),
 `RibbonStyle` (the trimmed extent of the painted ground and the card's
 frame), `CoverStyle` (land cover and the wood), `RouteStyle` (the route's
 own painted plate), `BasemapStyle` (what the basemap draws and how much of
-it), `LetteringStyle` (which names a map letters) and `RouteInkStyle` (how the
-route is drawn on the map). `CONSUMER_ONLY` names the painter fields that no
+it) and `RouteInkStyle` (how the route is drawn on the map). `LetteringStyle` is in
+`lettering_style`. `CONSUMER_ONLY` names the painter fields that no
 module reads and so belong to no group.
 
-Base groups feed the base plates; `LetteringStyle` feeds only the lettering;
-`RouteInkStyle` is read only when the route is placed and drawn (`paint` takes the
+Base groups feed the base plates; `RouteInkStyle` is read only when the route is placed and drawn (`paint` takes the
 strand merge reach from its width), so changing the ink repaints no plate. The defaults
 are the default look; the default theme is these defaults with nothing overridden.
 A field that takes one of a few words is typed as a `Literal` of those words.
@@ -31,6 +30,7 @@ from typing import Literal
 
 from pyntpot.ink.colour import Colour, normalise_colours
 from pyntpot.maps.casing_unions import union_problems
+from pyntpot.maps.cover import COVER_ORDER, cover_order_problems
 from pyntpot.maps.cover_pigment import CoverPigment, coerce_cover_pigment, default_pigments
 from pyntpot.maps.line_effects import EffectStack, checked_line_effects
 from pyntpot.maps.providers.overpass import MINOR_ROADS
@@ -38,7 +38,6 @@ from pyntpot.maps.providers.overpass import MINOR_ROADS
 #: The painter fields no module reads, kept by the upstream consumer and left
 #: out of every group.
 CONSUMER_ONLY: tuple[str, ...] = (
-    "cover_order",
     "label_font",
     "label_pin_colour",
     "label_glow_colour",
@@ -128,6 +127,10 @@ class CoverStyle:
         min_patch_px: Display pixels below which a painted cover patch takes its largest
             painted neighbour's class; a patch nothing painted touches is kept. Zero keeps
             every patch.
+        cover_order: The order the classes paint in, low to high: a later class is painted over
+            an earlier one where they overlap. It names every class once. The default paints
+            college land (`campus`) under the greens and the town (`built`) over them. A
+            basemap takes the order of the style it was fetched with.
         cover_cfg: How dark a wash of each class goes, and how hard its edge pools.
         pigments: Each cover class's pigment: the multiply colour a full-strength wash transmits,
             and its transparency, what it shows over black as a share of over white. A theme
@@ -153,6 +156,7 @@ class CoverStyle:
     relief: bool = True
     relief_strength: float = 1.0
     min_patch_px: float = 0.0
+    cover_order: tuple[str, ...] = COVER_ORDER
     cover_cfg: dict[str, tuple[float, float]] = field(
         default_factory=lambda: {
             "farmland": (0.52, 0.2),
@@ -179,7 +183,16 @@ class CoverStyle:
     dab_strengths: tuple[float, ...] = (0.34, 0.36, 0.38)
 
     def __post_init__(self) -> None:
-        """Rebuild `pigments` as `CoverPigment`s: a plain `str` takes its class's built-in transparency."""
+        """Refuse a partial `cover_order`, and rebuild `pigments` as `CoverPigment`s.
+
+        A plain `str` pigment takes its class's built-in transparency.
+
+        Raises:
+            ValueError: With the first problem, when `cover_order` leaves out a cover class,
+                repeats one or names something else.
+        """
+        if problems := cover_order_problems(self.cover_order):
+            raise ValueError(f"cover_order: {problems[0]}")
         object.__setattr__(
             self,
             "pigments",
@@ -310,32 +323,6 @@ class BasemapStyle:
         object.__setattr__(self, "line_effects", stacks)
         if problems := union_problems(stacks, self.casing_unions):
             raise ValueError(f"casing_unions: {problems[0][2]}")
-
-
-@dataclass(frozen=True, kw_only=True)
-class LetteringStyle:
-    """Which names a map letters, and how many: the landmark cap and the switches.
-
-    Attributes:
-        label_max: The landmark cap. The ground carries its own names and the landmarks
-            compete with them; three leaves room for both. Spans have their own cap in
-            `lettering.spans.SPAN_MAX`.
-        labels: Letter the map at all. Off, the lettering stage opens no hand: it places no
-            labels or spans and draws no nib plate. The attribution follows `compose`'s
-            `attribution` flag alone.
-        label_ground: Letter the settlements, the watercourses and the roads the box holds,
-            as the hierarchy asks: a settlement beside its dot with no leader, a river along
-            its own water in spaced italic, a road number along its own tarmac.
-        label_geom_tol_px: How far a named road or watercourse is simplified before a label
-            is set along it, in display pixels.
-        home_glyph: Letter the user's marked places, each under its own name.
-    """
-
-    label_max: int = 3
-    labels: bool = True
-    label_ground: bool = True
-    label_geom_tol_px: float = 8.0
-    home_glyph: bool = True
 
 
 @dataclass(frozen=True, kw_only=True)

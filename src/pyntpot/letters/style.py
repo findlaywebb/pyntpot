@@ -91,6 +91,12 @@ class NibStyle:
             thickness the whole way round, which is a plotter and not a pen.
         label_pen_thin: How much of the width the pen takes off a stroke drawn
             along its angle.
+        label_pen_follows_line: Whether the nib turns with the line a name is
+            written along. Off, the nib's angle is fixed to the page, so a name
+            set down a steep line has its thick and thin strokes where the page
+            puts them. On, a name set along a path has each glyph's tangent
+            angle added to the nib's, so its strokes are thick and thin where a
+            flat block's are, turned with the glyph; a flat block is unchanged.
         label_backing_wash: Whether the backing wash is laid: paper-coloured, laid
             through the wash machinery, and absent where the ground is already
             pale enough to read on.
@@ -121,6 +127,7 @@ class NibStyle:
     label_leader_width_px: float = 0.85
     label_pen_angle_deg: float = -38.0
     label_pen_thin: float = 0.52
+    label_pen_follows_line: bool = False
     label_backing_wash: bool = True
     label_backing_wash_alpha: float = 0.5
     label_backing_wash_dark_floor: float = 0.22

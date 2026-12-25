@@ -188,8 +188,9 @@ def _items(marks: Sequence[Mark], groups: NibGroups, scale: float) -> dict[str, 
         if len(pts) < _STROKE_ENDS:
             continue
         pen = brush(mark.role, mark.size)
+        turn = mark.line_angle if nib.label_pen_follows_line else 0.0
         prof = (
-            pen_profile(pts, angle + mark.pen, nib.label_pen_thin, pen.width)
+            pen_profile(pts, angle + mark.pen + turn, nib.label_pen_thin, pen.width)
             if mark.role == "glyph"
             else None
         )
@@ -230,7 +231,8 @@ def nib_rgba(
     Args:
         marks: What to draw. Each carries `pts` in display pixels, a `role`
             naming its weight, an `ink` naming its colour, the type `size` it
-            belongs to and the `pen` angle it was written with.
+            belongs to, the `pen` angle it was written with and the `line_angle` it
+            was written along.
         surface: What the nib writes on.
         groups: The style groups the nib reads.
 
@@ -307,7 +309,8 @@ def nib_plate(
     Args:
         marks: What to draw. Each carries `pts` in display pixels, a `role`
             naming its weight, an `ink` naming its colour, the type `size` it
-            belongs to and the `pen` angle it was written with.
+            belongs to, the `pen` angle it was written with and the `line_angle` it
+            was written along.
         surface: What the nib writes on.
         groups: The style groups the nib reads.
         path: Where to write.

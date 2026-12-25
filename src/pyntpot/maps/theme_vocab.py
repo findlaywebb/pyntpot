@@ -4,6 +4,7 @@ Key names: `VOCABULARIES`, the keys a theme may give each dict-valued field, by 
 computed from the group defaults so a new class or pigment needs no edit here;
 `BRUSH_ID_FIELDS`, the key paths whose values are brush ids; `LOADER_FIELDS`, the group fields
 only the top-level `line_effects` and `casing_unions` tables set, each with the key that sets it;
+`COVER_ORDER_FIELD`, the key path of the list that names every cover class once;
 `COLOUR_PATTERN` and `ALIAS_PATTERN`, the shapes of a hex colour and of a colour alias. A `*` in a key path stands
 for every entry of a dict field. Which fields hold colours is read from the model: they are
 typed `Colour`.
@@ -52,6 +53,9 @@ BRUSH_ID_FIELDS: tuple[tuple[str, ...], ...] = (
     ("nib", "label_brush"),
     ("nib", "label_leader_brush"),
 )
+
+#: The key path of the painting order, a list that names every cover class exactly once.
+COVER_ORDER_FIELD: tuple[str, str] = ("cover", "cover_order")
 
 #: The group fields a theme sets only through a top-level table (`line_effects` or
 #: `casing_unions`), by key path, each with the key that sets it: naming one inside its group is a located error, and the

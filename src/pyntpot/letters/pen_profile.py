@@ -24,8 +24,9 @@ wide. Where the smoothed direction cuts across a sharp corner, the corner is
 read from its legs instead (`pen_profile` says how).
 
 It does not stroke, colour or place anything, and it reads no style: the nib's
-angle, how much it thins and its width arrive as numbers. The nib's angle is
-fixed to the page; no mark but a glyph's stroke has a profile.
+angle, how much it thins and its width arrive as numbers. Whether the nib's angle is the page's or
+turns with the line a name is written along is the caller's to decide; here it is one angle
+in the page's frame; no mark but a glyph's stroke has a profile.
 
 Invariants, wherever the samples fall and however many there are:
 
