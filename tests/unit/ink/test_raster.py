@@ -142,3 +142,13 @@ class TestDeformRingExactly:
         assert len(deform_ring(ring(24000), (9, 0.26, 1, 0.55, 16.0, 0.5))) == 48000
         past = ring(24001)
         assert np.array_equal(deform_ring(past, (9, 0.26, 1, 0.55, 16.0, 0.5)), np.asarray(past))
+
+
+@pytest.mark.parametrize(("evenodd", "middle"), [(False, 1), (True, 0)], ids=["nonzero", "evenodd"])
+def test_the_rule_decides_a_ring_inside_another_wound_alike(evenodd, middle):
+    """Two rings wound the same way fill as one, unless the even-odd rule cuts the inner one out."""
+    outer = [(0.0, 0.0), (9.0, 0.0), (9.0, 9.0), (0.0, 9.0)]
+    inner = [(3.0, 3.0), (6.0, 3.0), (6.0, 6.0), (3.0, 6.0)]
+    cover = fill_cov([outer, inner], Canvas.pixels(w=9, h=9), evenodd=evenodd)
+    assert cover[4, 4] == middle
+    assert cover[1, 1] == 1

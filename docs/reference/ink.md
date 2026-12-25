@@ -98,3 +98,9 @@
 ::: pyntpot.ink.reserve
 
 ::: pyntpot.ink.Reserve
+
+## Drawings
+
+::: pyntpot.ink.read_svg
+
+::: pyntpot.ink.Shape

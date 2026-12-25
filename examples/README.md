@@ -36,13 +36,14 @@ These are written to be read and copied. The page that walks through each is nam
 | `svg_drawing.py` | An SVG drawing, flat, washed, inked and painted | [Vector drawing](../docs/tutorials/painting-with-python/vector-drawing.md) |
 | `derwentwater.py` | A lake view built from hill washes, with a lettered name | [Pictures](../docs/tutorials/painting-with-python/pictures.md) |
 | `how_to_own_shapes.py` | A wash, a line and a name from your own points | [Paint your own shapes](../docs/how-to/paint-your-own-shapes.md) |
+| `how_to_svg_drawing.py` | Any SVG drawing, its fills washed and its strokes inked | [Paint an SVG drawing](../docs/how-to/paint-an-svg-drawing.md) |
 | `how_to_route_ink.py` | The route in another colour, width and pen | [Change the route ink](../docs/how-to/change-the-route-ink.md) |
 | `how_to_line_effects.py` | A cased road and a lifted route from a theme file | [Case, light or shadow a line](../docs/how-to/case-light-or-shadow-a-line.md) |
 | `cased_stroke.py` | A cased, lit and shadowed stroke from the `pyntpot.ink` primitives | [Cased strokes](../docs/tutorials/painting-with-python/cased-strokes.md) |
 | `map_styles.py` | One route map in each of four packaged themes | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `place_card.py` | A place's route map at a size, in a theme, with its curated landmarks from `places.toml` | [Letter your own landmarks](../docs/how-to/letter-your-own-landmarks.md) |
 
-`themes/` holds the example theme files and `drawings/` the SVG that `svg_drawing.py` reads.
+`themes/` holds the example theme files and `drawings/` the SVG that `svg_drawing.py` and `how_to_svg_drawing.py` read.
 
 ## Docs build scripts
 

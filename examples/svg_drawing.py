@@ -1,7 +1,8 @@
 """Painting with Python: a small SVG drawing, flat, then washed, then inked, then painted.
 
-pyntpot does not read SVG. This script reads its own drawing, `drawings/fell.svg`, with
-`xml.etree.ElementTree` and a path subset it states: the absolute commands `M`, `L`, `C`
+This script reads its own drawing, `drawings/fell.svg`, by hand, to show how a drawing
+becomes masks and points; `pyntpot.ink.read_svg`, which `how_to_svg_drawing.py` uses, reads
+SVG files at large. It uses `xml.etree.ElementTree` and a path subset it states: the absolute commands `M`, `L`, `C`
 and `Z`, with a cubic Bezier flattened to `CURVE_SEGMENTS` straight segments. Any other
 command raises `ValueError`, so a drawing outside the subset fails loudly rather than
 painting half of itself.

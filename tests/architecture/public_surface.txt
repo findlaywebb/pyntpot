@@ -188,6 +188,7 @@ pyntpot.ink.PigmentRegistry.__init__(self, pigments: tuple[Pigment, ...]) -> Non
 pyntpot.ink.PigmentRegistry.extended(self, added: tuple[Pigment, ...]) -> PigmentRegistry
 pyntpot.ink.PigmentRegistry.get(self, name: str) -> Pigment
 pyntpot.ink.PigmentRegistry.names(self) -> tuple[str, ...]
+pyntpot.ink.PigmentRegistry.nearest(self, colour: str) -> Pigment
 pyntpot.ink.PigmentRegistry.pigments: tuple[Pigment, ...]
 pyntpot.ink.Point = tuple[float, float]
 pyntpot.ink.Reserve: class() @dataclass(frozen=True, kw_only=True)
@@ -200,6 +201,16 @@ pyntpot.ink.Shadow.blur_px: float = 0.0
 pyntpot.ink.Shadow.colour: Colour = field(default_factory=lambda: pigment('paynes_grey').colour)
 pyntpot.ink.Shadow.offset_px: float = 0.0
 pyntpot.ink.Shadow.strength: float = 0.0
+pyntpot.ink.Shape: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Shape.__init__(self, *, lines: list[list[Point]], fill: Colour | None = None, stroke: Colour | None = None, stroke_width: float = 0.0, evenodd: bool = False, name: str = '', classes: tuple[str, ...] = ()) -> None
+pyntpot.ink.Shape.classes: tuple[str, ...] = ()
+pyntpot.ink.Shape.evenodd: bool = False
+pyntpot.ink.Shape.fill: Colour | None = None
+pyntpot.ink.Shape.lines: list[list[Point]]
+pyntpot.ink.Shape.mask(self, *, w: int, h: int) -> np.ndarray
+pyntpot.ink.Shape.name: str = ''
+pyntpot.ink.Shape.stroke: Colour | None = None
+pyntpot.ink.Shape.stroke_width: float = 0.0
 pyntpot.ink.Sheet: class() @dataclass(kw_only=True)
 pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2) -> None
 pyntpot.ink.Sheet.coarse: np.ndarray = field(init=False)
@@ -288,6 +299,7 @@ pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, 
 pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
 pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]
 pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment
+pyntpot.ink.read_svg(path: Path, *, w: int, h: int, margin: float = 0.0, tolerance: float = 0.1) -> list[Shape]
 pyntpot.ink.reserve(rgb: np.ndarray, mask: np.ndarray, effect: Reserve, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.rgb(hex_s: str) -> np.ndarray
 pyntpot.ink.save_image(image: np.ndarray, path: Path, *, seed: int = 0) -> int

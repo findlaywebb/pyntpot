@@ -9,7 +9,7 @@ application.
 The layering is `maps -> letters -> ink`: each layer imports only the layers to its right.
 
 - `pyntpot.ink` is the painting engine: the sheet of paper and its noise fields, brushes,
-  stamps, washes, pigment compositing and raster I/O. It imports no other pyntpot layer.
+  stamps, washes, pigment compositing, raster I/O and reading an SVG drawing (ADR 0087). It imports no other pyntpot layer.
 - `pyntpot.letters` is hand lettering: the vendored font, tracing glyphs to strokes by
   centreline or outline, and the hand that writes them. Of the other layers it imports
   `ink` only.

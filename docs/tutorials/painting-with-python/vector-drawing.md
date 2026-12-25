@@ -5,9 +5,10 @@ dry-stone wall and two trees. This page shows the file, then the drawing flat, t
 step the script takes towards a painting. You see what each step adds and what it
 changes.
 
-pyntpot does not read SVG itself. The engine paints masks and point lists. This script
-reads one file with the standard library. [The feature note](https://github.com/findlaywebb/pyntpot/blob/main/docs/features/ink-read-svg-drawings.md)
-says what it would look like for pyntpot to read drawings for you.
+The engine paints masks and point lists. This script reads one file by hand, with the
+standard library, so that you see how a drawing becomes them. To paint a drawing of your
+own, let `read_svg` do the reading: [Paint an SVG drawing](../../how-to/paint-an-svg-drawing.md)
+shows how.
 
 ![A pale ochre sun, a blue-grey far fell and a green main fell with a dark pen line along its top. Two green banks lie in front. A tarn sits on the main fell, with a blue beck running down from it and a broken brown track beside the beck. A dry-stone wall crosses the left bank. Two round dark green trees and two birds complete the scene.](../../images/painting-with-python/svg-drawing.webp)
 
@@ -198,6 +199,8 @@ paper. The lines sit on the pigment.
 
 ## Where next
 
+- [Paint an SVG drawing](../../how-to/paint-an-svg-drawing.md) paints a file of your own,
+  with every path command, the basic shapes and transforms.
 - [Paint your own shapes](../../how-to/paint-your-own-shapes.md) turns shapes of your own
   into washes and ink.
 - [Pigments](../../reference/pigments.md) lists the keys of `PIGMENTS`, one of the two tables a

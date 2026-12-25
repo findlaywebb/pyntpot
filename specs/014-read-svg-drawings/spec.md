@@ -36,7 +36,7 @@ To `pyntpot.ink`:
    undefined entity is refused and never dropped, nothing but the named file is opened, and
    deep nesting or a huge curve ends in a `ValueError` or a result, not a crash.
 5. `Shape.mask` honours `nonzero` and `evenodd` and equals the engine's own coverage.
-6. `examples/drawings/fell.svg` reads as its 22 paths, and a how-to script paints a drawing
+6. `examples/drawings/fell.svg` reads as its 17 paths, and a how-to script paints a drawing
    through the reader in an offline test.
 7. No new dependency, the import contracts pass unchanged, and no file under
    `docs/images/` or `tests/golden/` changes.

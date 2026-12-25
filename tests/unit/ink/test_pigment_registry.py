@@ -167,3 +167,35 @@ class TestTables:
             r[0]: r[1] for r in PINNED[15:]
         }
         assert {r[0]: r[2] for r in PINNED[15:]} == PAINTERS_TRANSPARENCY
+
+
+class TestNearest:
+    """`nearest` matches any colour to a registered pigment."""
+
+    @pytest.mark.parametrize(
+        ("colour", "name"),
+        [
+            ("#9ec4de", "water"),
+            ("#4F7D36", "sap_green"),
+            ("#3a3a46", "indigo"),
+            ("#2b3d8f", "ultramarine"),
+            ("#ffffff", "sand"),
+        ],
+    )
+    def test_the_closest_colour_wins(self, colour, name):
+        """An exact colour finds its own pigment and any other the closest, in either case."""
+        assert PIGMENT_REGISTRY.nearest(colour).name == name
+
+    def test_the_first_of_two_as_close_wins(self):
+        """A tie goes to registry order."""
+        light, dark = (
+            Pigment(name=n, colour=Colour(c), transparency=None, colour_index=None)
+            for n, c in (("light", "#121110"), ("dark", "#0e0f10"))
+        )
+        assert PigmentRegistry((light, dark)).nearest("#101010") is light
+        assert PigmentRegistry((dark, light)).nearest("#101010") is dark
+
+    def test_a_colour_that_is_not_hex_is_refused(self):
+        """A colour name is not a colour here."""
+        with pytest.raises(ValueError, match="six hexadecimal digits"):
+            PIGMENT_REGISTRY.nearest("teal")

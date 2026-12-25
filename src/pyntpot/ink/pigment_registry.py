@@ -65,6 +65,28 @@ class PigmentRegistry:
             return found
         raise ValueError(f"no pigment {name!r}{did_you_mean(name, self._index)}")
 
+    def nearest(self, colour: str) -> Pigment:
+        """The pigment whose colour is closest to `colour`: a choice for a drawing's own colour.
+
+        Close is the smallest sum of the differences in red, green and blue. It compares the
+        colour a full-strength wash transmits, and takes no account of transparency.
+
+        Args:
+            colour: A `#rrggbb` string, in either case.
+
+        Returns:
+            The closest pigment, the first in registry order when two are as close.
+
+        Raises:
+            ValueError: When `colour` is not a `#` and six hexadecimal digits, or the registry
+                is empty.
+        """
+        want = Colour.parse(colour).rgb8
+        return min(
+            self.pigments,
+            key=lambda p: sum(abs(a - b) for a, b in zip(p.colour.rgb8, want, strict=True)),
+        )
+
     def __contains__(self, name: object) -> bool:
         """Whether a pigment has the name."""
         return name in self._index
