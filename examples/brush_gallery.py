@@ -15,12 +15,11 @@ above one 12 pixels wide, because dryness reads only when a stroke is wide, and 
 lettered beneath. The nib treatments (5, 6 and 8) are built through the same `brush_from_id`.
 Strokes of one ink are combined before one composite, as `brush_sheet.py` does.
 
-`PREFIX_COLUMNS` lists the colour columns of each prefix as a literal, because the brush tables
-are private to `pyntpot.ink`; `tests/docs/test_reference_pages.py` pins it to those tables.
+The colour columns of each prefix are read from `brush_ids`.
 `cell_ids` and `figure_ids` say which ids a figure paints.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `brush_from_id`,
-`stamp`, `ink_density`, `rgb`, `composite` and `save_image`; from `pyntpot.letters`, `Setting`;
+`brush_ids`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`; from `pyntpot.letters`, `Setting`;
 and `LABELS`, `GridSpec`, `LabelStyle`, `grid_paper` and `label_grid` from `labelled_grid.py`.
 It introduces none.
 
@@ -40,6 +39,7 @@ from pyntpot.ink import (
     PaperStyle,
     Sheet,
     brush_from_id,
+    brush_ids,
     composite,
     ink_density,
     rgb,
@@ -52,14 +52,6 @@ logger = logging.getLogger(__name__)
 
 #: The figures, in the order the reference page shows them.
 FIGURES: tuple[str, ...] = ("riv-str-lan", "maj", "trk")
-#: The colour columns of each brush prefix, as letters.
-PREFIX_COLUMNS: dict[str, str] = {
-    "RIV": "a",
-    "STR": "a",
-    "MAJ": "abcde",
-    "LAN": "a",
-    "TRK": "abcdef",
-}
 #: The kind of each treatment row, 1 to 8.
 KINDS: tuple[str, ...] = ("wet", "soft", "gritty", "dry", "nib", "pen", "driest", "light nib")
 #: The two stroke widths of a cell, in display pixels: the narrow stroke above, the wide below.
@@ -77,16 +69,21 @@ CELL_H, GAP, LEFT, TOP, PAD_RIGHT = 50, 26, 128, 44, 14
 ID_PX = 14.0
 
 
+def _letters(prefix: str) -> str:
+    """The colour column letters of the ids with this prefix, in sheet order."""
+    return "".join(i[-1] for i in brush_ids() if i.startswith(f"{prefix}1"))
+
+
 def _columns(figure: str) -> tuple[tuple[str, ...], ...]:
     """The figure's columns, each the prefix-and-column keys (`RIV-a`) that share its one stroke."""
     if figure == "riv-str-lan":
-        shared = zip(PREFIX_COLUMNS["RIV"], PREFIX_COLUMNS["STR"], strict=True)
+        shared = zip(_letters("RIV"), _letters("STR"), strict=True)
         return (
             *((f"RIV-{a}", f"STR-{b}") for a, b in shared),
-            *((f"LAN-{letter}",) for letter in PREFIX_COLUMNS["LAN"]),
+            *((f"LAN-{letter}",) for letter in _letters("LAN")),
         )
     prefix = figure.upper()
-    return tuple((f"{prefix}-{letter}",) for letter in PREFIX_COLUMNS[prefix])
+    return tuple((f"{prefix}-{letter}",) for letter in _letters(prefix))
 
 
 def _check(figure: str) -> None:

@@ -1,13 +1,12 @@
 """The fern, the tree and the fern family scripts run offline, paint at a small size and keep to their caps."""
 
-import runpy
 from typing import Any
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from support.examples import EXAMPLES_DIR, run_example
+from support.examples import load_example, run_example
 
 #: The width the tests paint at, in pixels.
 SMALL = 96
@@ -15,7 +14,7 @@ SMALL = 96
 
 def _namespace(stem: str) -> dict[str, Any]:
     """Load `examples/<stem>.py` without running its main block and return its names."""
-    return runpy.run_path(str(EXAMPLES_DIR / f"{stem}.py"), run_name=f"example_{stem}")
+    return load_example(stem, f"example_{stem}")
 
 
 CASES: dict[str, tuple[str, dict[str, object]]] = {
@@ -72,7 +71,7 @@ class TestFern:
     def test_an_unknown_figure_is_refused(self, tmp_path):
         """A figure that is neither the fern nor the family raises, naming the two."""
         main = _namespace("fern")["main"]
-        with pytest.raises(ValueError, match="figure must be one of"):
+        with pytest.raises(ValueError, match="no such figure"):
             main(tmp_path, figure="frond")
 
     def test_the_four_maps_have_probabilities_that_sum_to_one(self):

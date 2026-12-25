@@ -22,11 +22,11 @@ same errors as `pyntpot map` prints them, see
    <!-- from examples/how_to_fetch_failures.py -->
    ```python
    def fetch_or_explain(
-       route: Track, cache: Cache, features: Features, elevation: Elevation, style: Style
+       track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style
    ) -> Basemap | None:
        """Fetch a track's basemap, or log why the fetch failed and return `None`."""
        try:
-           return fetch(route, cache, features, elevation, style)
+           return fetch(track, cache, features, elevation, style)
        except FetchError as error:
            if isinstance(error.__cause__, ProviderBudgetExceededError):
                log.warning("out of budget, nothing was sent: %s", error.__cause__)
@@ -41,7 +41,7 @@ same errors as `pyntpot map` prints them, see
 
    <!-- from examples/how_to_fetch_failures.py -->
    ```python
-       basemap = fetch_or_explain(route, cache, features, elevation, style)
+       basemap = fetch_or_explain(gps_track, cache, features, elevation, style)
        if basemap is None:
            return None
        plates = paint(basemap, style, cache.plates_dir(basemap.key))

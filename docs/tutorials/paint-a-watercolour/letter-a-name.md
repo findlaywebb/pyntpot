@@ -42,7 +42,7 @@ def main(out_dir: Path) -> Path:
 
     out = letter_over(paper, marks, gran_px=GRAN_PX)
 
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "lettering.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path

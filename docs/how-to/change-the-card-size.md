@@ -37,16 +37,16 @@ write a theme that `extends` it ([Write a theme](write-a-theme.md)).
 
 ## In a script
 
-Copy the style with a new `card` group and pass the copy to every stage.
-`examples/place_card.py` does it for its `--size` option, with `replace` from
-`dataclasses`:
+Copy the style with the new size and pass the copy to every stage.
+`examples/place_card.py` does it for its `--size` option:
 
 <!-- from examples/place_card.py -->
 ```python
-    style = base.model_copy(update={"card": replace(base.card, display_px=size)})
+    style = base.with_fields(card={"display_px": size})
 ```
 
-`Style` is frozen, so the stages need the copy `model_copy` returns.
+`Style` is frozen, so the stages need the copy `with_fields` returns. It takes any
+fields of any groups, nested as a theme file nests them.
 
 ## Result
 

@@ -8,7 +8,7 @@ takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backru
 `Blooms`; `separated` turns one wash into the one or two pigments it is mixed from, and
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
-brush sheet cell), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
+brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
 among the pigments a stroke was mixed from). To colour
 and lay pigment: `Colour` (a `#rrggbb` that is also a `str`), `Pigment` (a colour with its
@@ -30,7 +30,7 @@ It does not letter, read geographic data or touch the network.
 """
 
 from pyntpot.ink.bloom import Blooms
-from pyntpot.ink.brush import Brush, brush_from_id, ink_aux
+from pyntpot.ink.brush import Brush, brush_from_id, brush_ids, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.compositing import PigmentLayer, composite
@@ -88,6 +88,7 @@ __all__: list[str] = [
     "WashOptions",
     "WashStyle",
     "brush_from_id",
+    "brush_ids",
     "casing",
     "composite",
     "fluid_modulate",

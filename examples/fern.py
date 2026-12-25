@@ -100,6 +100,8 @@ GRAN_PX = 8.0
 #: The pigment of each density a fern is painted in, in painting order: the leaflets' wash,
 #: the frond's wash, the veins and the dabs.
 LAYER_PIGMENTS = ("scrub", "wood", "wood", "wood")
+#: The figures `figure=` selects.
+FIGURES = ("fern", "family")
 #: The default seed, and each figure's default width in pixels.
 SEED = 7
 SIZES = {"fern": 600, "family": 900}
@@ -151,7 +153,7 @@ def _count(pixels: np.ndarray, w: int, h: int) -> np.ndarray:
     return grid.astype(np.float32)
 
 
-def _cover(grid: np.ndarray, k: float) -> np.ndarray:
+def _saturated(grid: np.ndarray, k: float) -> np.ndarray:
     """A coverage mask in 0 to 1: a pixel saturates once it is well covered."""
     return (1.0 - np.exp(-k * grid)).astype(np.float32)
 
@@ -182,10 +184,10 @@ def _densities(pixels: np.ndarray, sheet: Sheet, dabs: np.ndarray) -> list[np.nd
     w, h = sheet.w, sheet.h
     frond = pixels[pixels[:, 2] < LEFT_LEAFLET]
     leaflets = pixels[pixels[:, 2] >= LEFT_LEAFLET]
-    detail = _cover(_count(pixels, w, h), 0.25)
+    detail = _saturated(_count(pixels, w, h), 0.25)
     return [
-        wash(_thicken(_cover(_count(leaflets, w, h), 1.0), 1), sheet, body=0.55, pool=0.25),
-        wash(_thicken(_cover(_count(frond, w, h), 1.0), 1), sheet, body=0.75, pool=0.3),
+        wash(_thicken(_saturated(_count(leaflets, w, h), 1.0), 1), sheet, body=0.55, pool=0.25),
+        wash(_thicken(_saturated(_count(frond, w, h), 1.0), 1), sheet, body=0.75, pool=0.3),
         0.55 * detail * (0.7 + 0.6 * sheet.gran),
         0.5 * dabs,
     ]
@@ -237,8 +239,8 @@ def main(out_dir: Path, figure: str = "fern", size: int | None = None, seed: int
     Raises:
         ValueError: When `figure` is not `fern` or `family`.
     """
-    if figure not in SIZES:
-        raise ValueError(f"figure must be one of {sorted(SIZES)}, not {figure!r}")
+    if figure not in FIGURES:
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     width = size or SIZES[figure]
     w, h = width, width * 4 // 3
@@ -272,7 +274,7 @@ def main(out_dir: Path, figure: str = "fern", size: int | None = None, seed: int
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint a Barnsley fern or a family of nine.")
     parser.add_argument("out_dir", type=Path, help="the directory the PNG is written into")
-    parser.add_argument("--figure", choices=sorted(SIZES), default="fern", help="one fern or nine")
+    parser.add_argument("--figure", choices=FIGURES, default="fern", help="one fern or nine")
     parser.add_argument("--size", type=int, default=None, help="the image's width in pixels")
     parser.add_argument(
         "--seed", type=int, default=SEED, help="the seed of the paper, the points and the dabs"

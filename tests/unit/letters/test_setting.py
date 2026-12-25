@@ -3,6 +3,7 @@
 import dataclasses
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pyntpot.letters.setting import DEFAULT_LINE_PX, Mark, Setting
@@ -22,6 +23,27 @@ class TestSetting:
         assert setting.path == LINE
         assert setting.anchor is None
         assert (setting.slant, setting.tracking, setting.ink) == (0.22, 0.24, "water")
+
+    def test_a_path_given_as_an_array_is_kept_as_float_pairs(self) -> None:
+        """An `(n, 2)` array, a list and a tuple of the same points make one equal, hashable setting, copied from the array."""
+        points = np.array(LINE)
+        setting = Setting("Grasmere", 14.0, path=points)
+        points[0] = 0.0
+        same = Setting("Grasmere", 14.0, path=[(10, 40), (60, 38), (110, 41)])
+        assert setting.path == LINE
+        assert isinstance(setting.path, tuple)
+        assert {type(number) for point in setting.path for number in point} == {float}
+        assert len({setting, same, Setting("Grasmere", 14.0, path=LINE)}) == 1
+
+    @pytest.mark.parametrize(
+        "path",
+        [np.zeros((3, 3)), np.zeros(4), [(0.0, 1.0), (2.0,)]],
+        ids=["three-columns", "flat", "ragged"],
+    )
+    def test_a_path_that_is_not_points_is_refused(self, path: Any) -> None:
+        """A path whose rows are not two numbers raises a `ValueError` that says what a path is."""
+        with pytest.raises(ValueError, match=r"^a path to write along is \(x, y\) points or an"):
+            Setting("Tweed", 14.0, path=path)
 
     def test_a_flat_setting_defaults_to_one_upright_row_in_label_ink(self) -> None:
         """A flat setting with only an anchor is upright, untracked, label ink, washed."""
@@ -53,19 +75,28 @@ class TestSetting:
             delattr(setting, "text")
 
     @pytest.mark.parametrize(
-        "kwargs",
+        ("kwargs", "message"),
         [
-            {},
-            {"anchor": (1.0, 2.0), "path": LINE},
-            {"path": ((1.0, 2.0),)},
-            {"path": LINE, "lines": ("Tw", "eed")},
-            {"path": LINE, "align": "middle"},
+            ({}, "a setting is set from an anchor or along a path, exactly one"),
+            (
+                {"anchor": (1.0, 2.0), "path": LINE},
+                "a setting is set from an anchor or along a path, exactly one",
+            ),
+            ({"path": ((1.0, 2.0),)}, "a path to write along needs at least two points"),
+            (
+                {"path": LINE, "lines": ("Tw", "eed")},
+                "a setting along a path writes one line from the path's start",
+            ),
+            (
+                {"path": LINE, "align": "middle"},
+                "a setting along a path writes one line from the path's start",
+            ),
         ],
         ids=["neither", "both", "one-point-path", "path-with-lines", "path-with-align"],
     )
-    def test_an_unclear_setting_is_refused(self, kwargs: dict[str, Any]) -> None:
-        """A setting that is not plainly flat or plainly along one line is refused."""
-        with pytest.raises(ValueError, match=r"setting|path"):
+    def test_an_unclear_setting_is_refused(self, kwargs: dict[str, Any], message: str) -> None:
+        """A setting that is not plainly flat or plainly along one line is refused, saying which rule it breaks."""
+        with pytest.raises(ValueError, match=f"^{message}$"):
             Setting("Tweed", 14.0, **kwargs)
 
 

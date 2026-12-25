@@ -1,7 +1,7 @@
 """The Pictures page's opening program: three hills washed far to near, and a name beneath.
 
 Run it with `uv run python examples/opening_pictures.py out/`; it writes
-`out/opening_pictures.png`.
+`out/opening-pictures.png`.
 """
 
 import sys
@@ -56,7 +56,7 @@ def main(out_dir: Path) -> Path:
     name = Setting("Derwentwater", 30.0, anchor=(W / 2, 248.0), align="middle")
     out = letter_over(painted, hand.write(name, hand.generator(SEED)), gran_px=GRAN_PX)
 
-    path = out_dir / "opening_pictures.png"
+    path = out_dir / "opening-pictures.png"
     save_image(out, path, seed=SEED)
     return path
 

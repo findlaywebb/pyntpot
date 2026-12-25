@@ -12,17 +12,13 @@ paper's tooth. The sheet has one row for each prefix and colour column and one c
 each treatment row, so a row reads left to right from row 1 to row 8. Strokes of one ink
 are combined before the ink is composited over the paper.
 
-`BRUSH_IDS` lists the ids as a literal tuple, in sheet order, because the brush tables are
-private to `pyntpot.ink`; `tests/docs/test_reference_pages.py` checks it against
-those tables.
-
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `paper_plate`,
-`brush_from_id`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`; for
+`brush_from_id`, `brush_ids`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`; for
 the grid's lettering, from `pyntpot.letters`, `Setting`; and `GridSpec`, `LabelStyle` and
 `label_grid` from the sibling `labelled_grid.py`, which lays out the cells and letters the names.
 
 Run it with `uv run python examples/brush_sheet.py out/ --figure grid`; it writes
-`out/brush_grid.png`. The `sheet` figure writes `out/brush_sheet.png`.
+`out/brush-grid.png`. The `sheet` figure writes `out/brush-sheet.png`.
 """
 
 import argparse
@@ -38,6 +34,7 @@ from pyntpot.ink import (
     PaperStyle,
     Sheet,
     brush_from_id,
+    brush_ids,
     composite,
     ink_density,
     paper_plate,
@@ -49,24 +46,6 @@ from pyntpot.letters import Setting
 
 logger = logging.getLogger(__name__)
 
-#: Every brush id, one row of eight treatments per prefix and colour column.
-# fmt: off
-BRUSH_IDS: tuple[str, ...] = (
-    "RIV1-a", "RIV2-a", "RIV3-a", "RIV4-a", "RIV5-a", "RIV6-a", "RIV7-a", "RIV8-a",
-    "STR1-a", "STR2-a", "STR3-a", "STR4-a", "STR5-a", "STR6-a", "STR7-a", "STR8-a",
-    "MAJ1-a", "MAJ2-a", "MAJ3-a", "MAJ4-a", "MAJ5-a", "MAJ6-a", "MAJ7-a", "MAJ8-a",
-    "MAJ1-b", "MAJ2-b", "MAJ3-b", "MAJ4-b", "MAJ5-b", "MAJ6-b", "MAJ7-b", "MAJ8-b",
-    "MAJ1-c", "MAJ2-c", "MAJ3-c", "MAJ4-c", "MAJ5-c", "MAJ6-c", "MAJ7-c", "MAJ8-c",
-    "MAJ1-d", "MAJ2-d", "MAJ3-d", "MAJ4-d", "MAJ5-d", "MAJ6-d", "MAJ7-d", "MAJ8-d",
-    "MAJ1-e", "MAJ2-e", "MAJ3-e", "MAJ4-e", "MAJ5-e", "MAJ6-e", "MAJ7-e", "MAJ8-e",
-    "LAN1-a", "LAN2-a", "LAN3-a", "LAN4-a", "LAN5-a", "LAN6-a", "LAN7-a", "LAN8-a",
-    "TRK1-a", "TRK2-a", "TRK3-a", "TRK4-a", "TRK5-a", "TRK6-a", "TRK7-a", "TRK8-a",
-    "TRK1-b", "TRK2-b", "TRK3-b", "TRK4-b", "TRK5-b", "TRK6-b", "TRK7-b", "TRK8-b",
-    "TRK1-c", "TRK2-c", "TRK3-c", "TRK4-c", "TRK5-c", "TRK6-c", "TRK7-c", "TRK8-c",
-    "TRK1-d", "TRK2-d", "TRK3-d", "TRK4-d", "TRK5-d", "TRK6-d", "TRK7-d", "TRK8-d",
-    "TRK1-e", "TRK2-e", "TRK3-e", "TRK4-e", "TRK5-e", "TRK6-e", "TRK7-e", "TRK8-e",
-    "TRK1-f", "TRK2-f", "TRK3-f", "TRK4-f", "TRK5-f", "TRK6-f", "TRK7-f", "TRK8-f",
-)
 # fmt: on
 
 #: The treatment rows on one sheet row, and so the cells across.
@@ -101,15 +80,23 @@ def _cell_line(row: int, column: int) -> np.ndarray:
     return np.column_stack([x, y0 + 5.0 * np.sin(2 * np.pi * (x - x0) / (CELL_W - 20))])
 
 
+def sheet_rows() -> list[list[str]]:
+    """Return every brush id, a row for each prefix and colour column, treatments 1 to 8 across."""
+    rows: dict[tuple[str, str], list[str]] = {}
+    for brush_id in brush_ids():
+        rows.setdefault((brush_id[:3], brush_id[-1]), []).append(brush_id)
+    return list(rows.values())
+
+
 def _sheet(out_dir: Path) -> Path:
-    """Stroke every brush id on the paper, write `brush_sheet.png` into `out_dir` and return its path."""
-    rows = len(BRUSH_IDS) // COLUMNS
-    w, h = 2 * MARGIN + COLUMNS * CELL_W, 2 * MARGIN + rows * CELL_H
+    """Stroke every brush id on the paper, write `brush-sheet.png` into `out_dir` and return its path."""
+    rows = sheet_rows()
+    w, h = 2 * MARGIN + COLUMNS * CELL_W, 2 * MARGIN + len(rows) * CELL_H
     sheet = Sheet(w=w, h=h, gran_px=GRAN_PX, seed=SEED)
     paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), PaperStyle(paper_foxing=0.0))
 
     by_ink: dict[str, np.ndarray] = {}
-    for index, brush_id in enumerate(BRUSH_IDS):
+    for index, brush_id in enumerate(brush_id for row in rows for brush_id in row):
         brush, ink_hex = brush_from_id(brush_id, STROKE_PX)
         acc = np.zeros((h, w), np.float32)
         line = _cell_line(*divmod(index, COLUMNS))
@@ -118,14 +105,14 @@ def _sheet(out_dir: Path) -> Path:
         by_ink[ink_hex] = np.maximum(by_ink.get(ink_hex, 0.0), density)
 
     out = composite([(density, rgb(ink)) for ink, density in by_ink.items()], paper, PaperStyle())
-    path = out_dir / "brush_sheet.png"
+    path = out_dir / "brush-sheet.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 def _grid(out_dir: Path) -> Path:
-    """Stroke the eight treatments of one ink at three widths, write `brush_grid.png` into `out_dir` and return its path."""
+    """Stroke the eight treatments of one ink at three widths, write `brush-grid.png` into `out_dir` and return its path."""
     spec = GridSpec(
         GRID_W, COLUMNS, len(GRID_WIDTHS), GRID_CELL_H, GRID_LEFT, GRID_TOP, GRID_GAP, MARGIN, 42
     )
@@ -158,7 +145,7 @@ def _grid(out_dir: Path) -> Path:
     columns = [str(c + 1) for c in range(COLUMNS)]
     rows = [f"{width:g} px" for width in GRID_WIDTHS]
     labelled = label_grid(out, boxes, columns, rows, LABELS, extra=kinds)
-    path = out_dir / "brush_grid.png"
+    path = out_dir / "brush-grid.png"
     save_image(labelled, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
@@ -172,7 +159,7 @@ def main(out_dir: Path, figure: str = "sheet") -> Path:
         figure: `sheet`, every id stroked once, or `grid`, one ink's treatments by width.
 
     Returns:
-        The path of the image, `brush_sheet.png` or `brush_grid.png`.
+        The path of the image, `brush-sheet.png` or `brush-grid.png`.
 
     Raises:
         ValueError: When `figure` is not one of `FIGURES`.

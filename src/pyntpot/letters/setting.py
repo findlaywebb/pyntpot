@@ -14,13 +14,16 @@ draws that make one instance differ from the next are not part of a setting;
 they come from the generator the writer is handed alongside it.
 
 Invariants: a setting is frozen and hashable, and exactly one of `anchor` and
-`path` is given; a setting along a path writes one line, starting at the path's
+`path` is given; a path may be given as an array, and is kept as a tuple of float pairs; a setting along a path writes one line, starting at the path's
 first point, so it carries no `lines` and no `align` but `start`. The module
 imports nothing from `pyntpot` but `ink`.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
+
+import numpy as np
 
 from pyntpot.ink.polyline import Point
 
@@ -33,6 +36,8 @@ Align = Literal["start", "middle", "end"]
 
 #: The fewest points a path can be written along: a line needs two ends.
 _PATH_ENDS = 2
+#: The numbers in one point of a path.
+_PAIR = 2
 
 
 @dataclass(frozen=True)
@@ -50,7 +55,9 @@ class Setting:
         text: What is written; the whole name, even when `lines` wraps it.
         size: The type size, in display pixels.
         anchor: Where a flat block is set from: its baseline and its `align` edge.
-        path: The line a name is written along, at least two points.
+        path: The line a name is written along, at least two points: `(x, y)` pairs or an
+            `(n, 2)` array. It is copied, and is always a tuple of float pairs once the
+            setting is built.
         align: Which edge of a flat block sits on `anchor`.
         slant: How far the letters lean, as a shear of x by y.
         tracking: Extra letter spacing, in em units.
@@ -60,14 +67,14 @@ class Setting:
 
     Raises:
         ValueError: When both or neither of `anchor` and `path` is given, when a
-            path has fewer than two points, or when a setting along a path
+            path has fewer than two points or is not `(x, y)` pairs, or when a setting along a path
             carries `lines` or an `align` other than `start`.
     """
 
     text: str
     size: float
     anchor: Point | None = None
-    path: tuple[Point, ...] | None = None
+    path: Sequence[Point] | np.ndarray | None = None
     align: Align = "start"
     slant: float = 0.0
     tracking: float = 0.0
@@ -88,6 +95,19 @@ class Setting:
         if self.lines or self.align != "start":
             msg = "a setting along a path writes one line from the path's start"
             raise ValueError(msg)
+        object.__setattr__(self, "path", _pairs(self.path))
+
+
+def _pairs(path: Sequence[Point] | np.ndarray) -> tuple[Point, ...]:
+    """The path's points as a tuple of float pairs, which hashes and which no caller can change.
+
+    Raises:
+        ValueError: When the points are not `(x, y)` pairs.
+    """
+    if any(len(np.atleast_1d(point)) != _PAIR for point in path):
+        msg = "a path to write along is (x, y) points or an (n, 2) array"
+        raise ValueError(msg)
+    return tuple((float(x), float(y)) for x, y in path)
 
 
 @dataclass

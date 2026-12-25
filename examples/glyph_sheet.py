@@ -9,8 +9,8 @@ paper with no foxing, so a change to how a glyph is traced shows plainly on the 
 
 Isolation. Every cell is its own render: its own hand generator, seeded by `glyph_seed`
 from the character alone, and its own nib plate, the size of the cell. Every running line
-is likewise its own render, seeded by `line_seed` from its place on the sheet. The cells
-and lines are then laid side by side on one paper. So a change to how one glyph is drawn
+is likewise its own render, seeded by `line_seed` from its place on the sheet. Each
+is written over its own piece of one paper. So a change to how one glyph is drawn
 moves only that glyph's cell and the running lines that hold it; no other pixel on the
 sheet moves. A glyph that reaches past its cell is cut at the cell's edge, never drawn
 into its neighbour.
@@ -20,21 +20,19 @@ drawn. The space is not drawn either, since it has no ink.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `BrushStyle`,
 `paper_plate` and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`,
-`Setting`, `NibSurface`, `NibStyle`, `NibGroups` and `nib_plate`.
+`Setting`, `NibStyle`, `NibGroups` and `letter_over`.
 
-Run it with `uv run python examples/glyph_sheet.py out/`; it writes `out/glyph_sheet.png`.
+Run it with `uv run python examples/glyph_sheet.py out/`; it writes `out/glyph-sheet.png`.
 Every seed is fixed, so one run writes the same file.
 """
 
 import argparse
 import logging
 import string
-import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 from pyntpot.ink import BrushStyle, Canvas, PaperStyle, Sheet, paper_plate, save_image
 from pyntpot.letters import (
@@ -43,9 +41,8 @@ from pyntpot.letters import (
     HandStyle,
     NibGroups,
     NibStyle,
-    NibSurface,
     Setting,
-    nib_plate,
+    letter_over,
 )
 
 logger = logging.getLogger(__name__)
@@ -88,9 +85,6 @@ SEED = 11
 #: The key a running line's seed is mixed from, past every Unicode code point, so a line's
 #: seed is never a character's.
 LINE_KEY = 0x110000
-#: How many times its size each render is painted before it is brought down.
-NIB_SCALE = 2
-STEM = "glyph_sheet"
 
 #: A box on the sheet: left, top, right and bottom, in pixels, the right and bottom excluded.
 Box = tuple[int, int, int, int]
@@ -131,26 +125,16 @@ def line_box(index: int) -> Box:
     return MARGIN, y0, W - MARGIN, y0 + SMALL_LEADING
 
 
-def _ink(
-    hand: Hand, setting: Setting, seed: int, groups: NibGroups, size: tuple[int, int]
+def _written(
+    paper: np.ndarray, hand: Hand, setting: Setting, seed: int, groups: NibGroups
 ) -> np.ndarray:
-    """Return one render's ink, an RGBA float array `size` (width, height) at display scale.
+    """Return one render: the setting written over its own piece of the paper.
 
     The setting is written with a generator of its own from `seed`, on a nib plate of its
-    own the size of the render, so nothing drawn elsewhere on the sheet reaches it.
+    own the size of the piece, so nothing drawn elsewhere on the sheet reaches it.
     """
-    w, h = size
-    big = Canvas.pixels(w=w * NIB_SCALE, h=h * NIB_SCALE)
-    dark = np.zeros((h * NIB_SCALE, w * NIB_SCALE), np.float32)
-    surface = NibSurface(big, NIB_SCALE, dark, GRAN_PX * NIB_SCALE)
     marks = hand.write(setting, hand.generator(seed))
-    with tempfile.TemporaryDirectory() as scratch:
-        written = nib_plate(marks, surface, groups, Path(scratch) / "plate.webp")
-        if written is None:
-            raise RuntimeError(f"the hand wrote no marks for {setting.text!r}")
-        with Image.open(written) as plate:
-            small = plate.convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
-    return np.asarray(small, np.float32) / 255
+    return letter_over(paper, marks, groups, gran_px=GRAN_PX)
 
 
 def _line_nib(line: str, nibs: Mapping[str, NibStyle], default: NibStyle) -> NibStyle:
@@ -168,9 +152,6 @@ def paint(nibs: Mapping[str, NibStyle] | None = None) -> np.ndarray:
 
     Returns:
         The painted sheet: every cell and running line, each its own render, on one paper.
-
-    Raises:
-        RuntimeError: When the hand wrote no marks for a cell or a line.
     """
     named: Mapping[str, NibStyle] = dict[str, NibStyle]() if nibs is None else nibs
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
@@ -182,37 +163,33 @@ def paint(nibs: Mapping[str, NibStyle] | None = None) -> np.ndarray:
         """Return the style groups a render is written with, `nib` its nib."""
         return NibGroups(nib, face, hand_style, BrushStyle(), PaperStyle())
 
-    ink = np.zeros((H, W, 4), np.float32)
+    out = paper.copy()
     for ch in "".join(ROWS):
         x0, y0, x1, y1 = cell_box(ch)
         setting = Setting(
             ch, GLYPH_PX, anchor=(CELL_W / 2, 0.75 * CELL_H), align="middle", backing_wash=False
         )
         nib = groups(named.get(ch, default))
-        ink[y0:y1, x0:x1] = _ink(hand, setting, glyph_seed(ch), nib, (CELL_W, CELL_H))
+        out[y0:y1, x0:x1] = _written(paper[y0:y1, x0:x1], hand, setting, glyph_seed(ch), nib)
     for i, line in enumerate(LINES):
         x0, y0, x1, y1 = line_box(i)
         setting = Setting(line, SMALL_PX, anchor=(0.0, float(LINE_BASELINE)), backing_wash=False)
         nib = groups(_line_nib(line, named, default))
-        ink[y0:y1, x0:x1] = _ink(hand, setting, line_seed(i), nib, (x1 - x0, y1 - y0))
-    alpha = ink[..., 3:]
-    return paper * (1 - alpha) + ink[..., :3] * alpha
+        out[y0:y1, x0:x1] = _written(paper[y0:y1, x0:x1], hand, setting, line_seed(i), nib)
+    return out
 
 
 def main(out_dir: Path) -> Path:
-    """Write every glyph on the paper and return the path of `glyph_sheet.png` in `out_dir`.
+    """Write every glyph on the paper and return the path of `glyph-sheet.png` in `out_dir`.
 
     Args:
         out_dir: The directory the image is written into.
 
     Returns:
-        The path of the image, `glyph_sheet.png`.
-
-    Raises:
-        RuntimeError: When the hand wrote no marks for a cell or a line.
+        The path of the image, `glyph-sheet.png`.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "glyph-sheet.png"
     save_image(paint(), path, seed=SEED)
     logger.info("wrote %s", path)
     return path

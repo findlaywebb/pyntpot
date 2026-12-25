@@ -236,16 +236,14 @@ class TestBrushes:
             for row in BRUSH_TREATMENTS
         }
 
-    def test_sheet_script_lists_exactly_the_table_ids(self):
-        """The literal tuple in examples/brush_sheet.py equals the ids the brush tables make."""
-        script = EXAMPLES / "brush_sheet.py"
-        listed = (
-            load_example("brush_sheet", "example_brush_sheet")["BRUSH_IDS"]
-            if script.is_file()
-            else ()
-        )
-        assert len(listed) == len(set(listed)), "brush_sheet.py lists an id twice"
+    def test_the_sheet_strokes_every_id_once_treatments_across(self):
+        """The rows of examples/brush_sheet.py hold every id once, each row one prefix and column, treatments 1 to 8 in order."""
+        rows = load_example("brush_sheet", "example_brush_sheet")["sheet_rows"]()
+        listed = [brush for row in rows for brush in row]
+        assert len(listed) == len(set(listed)), "brush_sheet.py strokes an id twice"
         assert set(listed) == self._table_ids()
+        assert {"".join(brush[3] for brush in row) for row in rows} == {"12345678"}
+        assert all(len({brush[:3] + brush[4:] for brush in row}) == 1 for row in rows)
 
     def test_every_id_is_named(self):
         """Each brush id is in brushes.md as code."""
@@ -263,13 +261,6 @@ class TestGalleries:
         painted = [i for figure in namespace["FIGURES"] for i in namespace["figure_ids"](figure)]
         assert len(painted) == len(set(painted)), "the brush gallery paints an id twice"
         assert set(painted) == TestBrushes._table_ids()
-
-    def test_the_brush_gallery_literal_columns_equal_the_tables(self):
-        """The script's PREFIX_COLUMNS lists, for each prefix, exactly the colour columns the brush tables hold."""
-        columns = load_example("brush_gallery", "example_brush_gallery")["PREFIX_COLUMNS"]
-        assert {prefix: set(letters) for prefix, letters in columns.items()} == {
-            prefix: set(table) for prefix, table in BRUSH_COLOURS.items()
-        }
 
     def test_the_pigment_gallery_paints_every_registry_pigment(self):
         """The roles and painters figures hold the registry's names between them, each once."""

@@ -75,17 +75,17 @@ def main(
         The path of the saved map, `out_dir / "planned.png"`.
     """
     read = planned_route if route_file.suffix.lower() == ".gpx" else points_file
-    route = read(route_file)
-    log.info("read %d points from %s", len(route.lat), route_file)
+    track = read(route_file)
+    log.info("read %d points from %s", len(track.lat), route_file)
     cache = Cache(cache_dir)
     style = style or Style.default()
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "planned.png"
-    card.save(path)
+    route_map.save(path)
     log.info("wrote %s", path)
     return path
 

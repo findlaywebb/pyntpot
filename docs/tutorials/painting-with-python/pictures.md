@@ -23,14 +23,14 @@ and the height is two thirds of it.
 
 This program paints the page's idea and nothing else. It washes three hills far to near, each a numpy mask, and writes a name under them. Copy it into a file of
 your own, or run `uv run python examples/opening_pictures.py out/`. It writes
-`out/opening_pictures.png`.
+`out/opening-pictures.png`.
 
 <!-- from examples/opening_pictures.py -->
 ```python
 """The Pictures page's opening program: three hills washed far to near, and a name beneath.
 
 Run it with `uv run python examples/opening_pictures.py out/`; it writes
-`out/opening_pictures.png`.
+`out/opening-pictures.png`.
 """
 
 import sys
@@ -85,7 +85,7 @@ def main(out_dir: Path) -> Path:
     name = Setting("Derwentwater", 30.0, anchor=(W / 2, 248.0), align="middle")
     out = letter_over(painted, hand.write(name, hand.generator(SEED)), gran_px=GRAN_PX)
 
-    path = out_dir / "opening_pictures.png"
+    path = out_dir / "opening-pictures.png"
     save_image(out, path, seed=SEED)
     return path
 
@@ -105,11 +105,11 @@ line, down to the shore:
 <!-- from examples/derwentwater.py -->
 ```python
         cover = ((yy >= ridge[None, :]) & (yy < shore + 2) & scene.inside).astype(np.float32)
-        dens = wash(cover, scene.sheet, body=crest, pool=0.25)
+        dens = wash(cover, scene.sheet, body=body, pool=0.25)
 ```
 
 `scene.inside` is the picture less its side margins, so no wash reaches the left or right edge.
-`crest` is the density of the flat body of the wash. `0.25` is the extra pigment that
+`body` is the density of the flat body of the wash. `0.25` is the extra pigment that
 pools at its edge.
 
 The three fells and two banks are painted in order, far to near. Each has its own

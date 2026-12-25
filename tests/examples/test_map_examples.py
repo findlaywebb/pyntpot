@@ -91,7 +91,7 @@ class TestMapStyles:
 
     def test_an_unknown_theme_is_refused(self, tmp_path: Path) -> None:
         """A figure that is not one of the four packaged themes raises before anything is fetched."""
-        with pytest.raises(ValueError, match="figure must be one of"):
+        with pytest.raises(ValueError, match="no such figure"):
             run_example(
                 "map_styles", tmp_path / "out", figure="default", **_fixture_options(tmp_path)
             )
@@ -101,18 +101,34 @@ class TestHowToRouteInk:
     """`how_to_route_ink.py` paints the violet card and the grid of route inks."""
 
     def test_the_violet_card_is_painted_at_a_small_size(self, tmp_path: Path) -> None:
-        """The violet figure writes `route_ink.png` at the small size asked for."""
+        """The violet figure writes `route-ink.png` at the small size asked for."""
         written = run_example(
             "how_to_route_ink", tmp_path / "out", size=SMALL, **_fixture_options(tmp_path)
         )
-        assert written == tmp_path / "out" / "route_ink.png"
+        assert written == tmp_path / "out" / "route-ink.png"
         assert _is_a_small_card(written)
 
     def test_the_grid_is_painted_at_its_own_width(self, tmp_path: Path) -> None:
-        """The grid figure writes `route_ink_grid.png`, 720 pixels wide whatever the size."""
+        """The grid figure writes `route-ink-grid.png`, 720 pixels wide whatever the size."""
         written = run_example(
             "how_to_route_ink", tmp_path / "out", figure="grid", **_fixture_options(tmp_path)
         )
-        assert written == tmp_path / "out" / "route_ink_grid.png"
+        assert written == tmp_path / "out" / "route-ink-grid.png"
         with Image.open(written) as grid:
             assert grid.width == GRID_W
+
+
+class TestSocialPreview:
+    """`social_preview.py` crops the place card and letters the wordmark, in proportion at any size."""
+
+    def test_the_sheet_keeps_its_proportions_at_a_small_size(self, tmp_path: Path) -> None:
+        """A small size writes `social-preview.png` twice as wide as it is high, with the wordmark's ink where the paper patch is."""
+        written = run_example(
+            "social_preview", tmp_path / "out", size=SMALL, **_fixture_options(tmp_path)
+        )
+        assert written == tmp_path / "out" / "social-preview.png"
+        with Image.open(written) as sheet:
+            assert sheet.size == (SMALL, SMALL // 2)
+            patch = np.asarray(sheet.convert("L"))[14:38, 115:189]
+        assert patch.max() > 200
+        assert patch.min() < 90

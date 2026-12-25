@@ -19,13 +19,12 @@ Run it with a theme name, a track, a cache directory, an output directory and a 
 
     uv run python examples/map_styles.py winter route.gpx cache/ out/ you@example.org
 
-The card is saved as `map-<theme>.png`, so the four can share one output directory. It does not change what is drawn, only how: the roads,
+The map is saved as `map-<theme>.png`, so the four can share one output directory. It does not change what is drawn, only how: the roads,
 the rivers and the names are the default theme's choices in every theme.
 """
 
 import argparse
 import logging
-from dataclasses import replace
 from pathlib import Path
 
 from pyntpot.maps import (
@@ -56,7 +55,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     elevation: OpenTopoData,
     size: int | None = None,
 ) -> Path:
-    """Paint the route map in one packaged theme and save the card.
+    """Paint the route map in one packaged theme and save it.
 
     Args:
         out_dir: Where `map-<figure>.png` is written; created when missing.
@@ -68,25 +67,25 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
         size: The card's display width in pixels; the theme's own when absent.
 
     Returns:
-        The path of the saved card, `out_dir / "map-<figure>.png"`.
+        The path of the saved map, `out_dir / "map-<figure>.png"`.
 
     Raises:
         ValueError: When `figure` is not one of `FIGURES`.
     """
     if figure not in FIGURES:
-        raise ValueError(f"figure must be one of {FIGURES}, not {figure!r}")
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     style = Style.named(figure)
     if size is not None:
-        style = style.model_copy(update={"card": replace(style.card, display_px=size)})
-    route = Track.from_gpx(track)
+        style = style.with_fields(card={"display_px": size})
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = letter(plates, basemap, None, style)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"map-{figure}.png"
-    card.save(path)
+    route_map.save(path)
     logger.info("wrote %s", path)
     return path
 

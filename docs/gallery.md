@@ -92,7 +92,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/curves.py` (seed 5, figure lissajous).*
 
-![A spirograph painted with a brush: a pale blue wash fills its loops, and one long line runs round them, deep blue at the start, shading through blue to green and breaking up where the brush runs dry; the washes deepen where the loops cross](images/curves/spirograph.webp)
+![A spirograph painted with a brush: a pale blue wash fills its loops, and one long line runs round them, deep blue at the start, shading through blue to green and thinner towards its end; the washes deepen where the loops cross](images/curves/spirograph.webp)
 
 *Painted by `examples/curves.py` (seed 5, figure spirograph).*
 
@@ -218,7 +218,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ![The Ambleside map with its main road cased in the paper's colour and its maroon route lifted off the page by a soft shadow.](images/how-to/line-effects.webp)
 
-*Painted by `examples/how_to_line_effects.py` (figure card, theme `examples/themes/ambleside-cased.yaml`).*
+*Painted by `examples/how_to_line_effects.py` (figure map, theme `examples/themes/ambleside-cased.yaml`).*
 
 ![One brown road crossing farmland and wood, cased in the paper's colour in the top row and in Payne's grey in the bottom row, the casing widening from nothing at the left to five pixels at the right.](images/how-to/casing-sweep.webp)
 

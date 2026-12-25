@@ -98,3 +98,6 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0094 | Water-lines are contours of the distance from the shore (`BasemapStyle` gains `water_lines`, 0 by default, and its gap, growth, width and brush; no pixel moves) |
 | 0095 | A bridge breaks the painted water under its road (amends 0068: `pyntpot.maps` gains `Bridge`, `Layers` gains `bridges` and `BasemapStyle` `bridge_gap_px`, 0 by default; no base hash and no pixel moves) |
 | 0097 | The nib may follow the writing line (`NibStyle` gains `label_pen_follows_line`, off by default, and `Mark` gains `line_angle`; no pixel moves) |
+| 0098 | A name's path may be an array, and the brush ids are public (amends 0068: `Setting.path` takes any sequence of points or an `(n, 2)` array and keeps a tuple; `pyntpot.ink` gains `brush_ids`; no pixel moves) |
+| 0099 | A style copied with some fields changed (amends 0068: `Style` gains `with_fields`; no pixel moves) |
+| 0100 | Golden regeneration: the spirograph as one stroke, and two nib figures through `letter_over` (applies 0085; three docs images move) |

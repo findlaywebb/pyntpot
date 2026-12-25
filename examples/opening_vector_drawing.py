@@ -1,7 +1,7 @@
 """The Vector drawing page's opening program: a two-path SVG, its fill washed and its stroke inked.
 
 Run it with `uv run python examples/opening_vector_drawing.py out/`; it writes
-`out/opening_vector_drawing.png`.
+`out/opening-vector-drawing.png`.
 """
 
 import sys
@@ -56,7 +56,7 @@ def main(out_dir: Path) -> Path:
             ink = (ink_density(acc, pen, sheet), rgb(path.attrib["stroke"]))
             out = composite([ink], out, PaperStyle())
 
-    target = out_dir / "opening_vector_drawing.png"
+    target = out_dir / "opening-vector-drawing.png"
     save_image(out, target, seed=SEED)
     return target
 

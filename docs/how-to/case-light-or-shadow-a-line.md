@@ -5,7 +5,7 @@ shadow that falls from a route. Each is a line effect, set in a theme per line c
 
 ![The Ambleside map with its main road cased in the paper's colour, so it stands clear of the wash, and its maroon route lifted off the page by a soft shadow to the south-east.](../images/how-to/line-effects.webp)
 
-*Painted by `examples/how_to_line_effects.py` (figure card, theme `examples/themes/ambleside-cased.yaml`). The main road is cased and the route is lifted, both by name.*
+*Painted by `examples/how_to_line_effects.py` (figure map, theme `examples/themes/ambleside-cased.yaml`). The main road is cased and the route is lifted, both by name.*
 
 ![One brown road crossing farmland and wood, cased in the paper's colour and in Payne's grey at five widths.](../images/how-to/casing-sweep.webp)
 

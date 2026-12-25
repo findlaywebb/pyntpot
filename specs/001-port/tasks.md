@@ -240,7 +240,7 @@ Not part of the port. Each item becomes its own spec under `specs/` when it is t
 - [x] Faster painting and gates: the golden run in minutes, not half an hour (#81: `specs/002-parallel-gates/`, `specs/003-painter-hot-paths/`)
 - [ ] Themes in YAML that declare only their overrides over a base theme (`docs/features/maps-themes-as-overrides.md`)
 - [ ] Brushes and pigments declared as data (`docs/features/ink-data-driven-brushes-and-pigments.md`)
-- [ ] Review every example for clarity and code smells: prose, code or terms (`docs/features/docs-examples-review.md`)
+- [x] Review every example for clarity and code smells: prose, code or terms (#63; the findings are in `specs/005-feature-scoping/review/04-examples.md`)
 - [ ] Show a term's glossary definition where the docs use it (`docs/features/docs-glossary-in-place.md`)
 - [ ] Picture grids of what changing each setting does (`docs/features/docs-variable-effect-grids.md`)
 

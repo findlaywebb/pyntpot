@@ -39,10 +39,10 @@ each line. `pyntpot map` reads recorded tracks only, so this needs a script.
 
    <!-- from examples/how_to_planned_route.py -->
    ```python
-       basemap = fetch(route, cache, features, elevation, style)
+       basemap = fetch(track, cache, features, elevation, style)
        plates = paint(basemap, style, cache.plates_dir(basemap.key))
        lettering = letter(plates, basemap, None, style)
-       card = compose(plates, lettering, basemap, style)
+       route_map = compose(plates, lettering, basemap, style)
    ```
 
 3. Run the script. The first run fetches for the route's box, as for any new track.

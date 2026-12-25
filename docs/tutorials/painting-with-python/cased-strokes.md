@@ -6,20 +6,20 @@ A line effect is not only for maps. It is a function of the colours beneath a li
 
 *Painted by `examples/cased_stroke.py`. The names are plain, cased, glow, shadow, reserved and reserved, pooled.*
 
-Run it with `uv run python examples/cased_stroke.py out/`. The script writes `out/cased_stroke.png`.
+Run it with `uv run python examples/cased_stroke.py out/`. The script writes `out/cased-stroke.png`.
 
 ## Start with a short program
 
 This program paints the page's idea and nothing else. It lays one brush stroke over a wash with a casing under it. Copy it into a file of
 your own, or run `uv run python examples/opening_cased_strokes.py out/`. It writes
-`out/opening_cased_strokes.png`.
+`out/opening-cased-strokes.png`.
 
 <!-- from examples/opening_cased_strokes.py -->
 ```python
 """The Cased strokes page's opening program: one stroke over a wash, with a casing under it.
 
 Run it with `uv run python examples/opening_cased_strokes.py out/`; it writes
-`out/opening_cased_strokes.png`.
+`out/opening-cased-strokes.png`.
 """
 
 import sys
@@ -50,7 +50,7 @@ W, H, SEED = 360, 160, 7
 
 
 def main(out_dir: Path) -> Path:
-    """Case one stroke over a wash of wood and return the path of `opening_cased_strokes.png`."""
+    """Case one stroke over a wash of wood and return the path of `opening-cased-strokes.png`."""
     sheet = Sheet(w=W, h=H, gran_px=8.0, seed=SEED)
     paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), PaperStyle())
 
@@ -71,7 +71,7 @@ def main(out_dir: Path) -> Path:
     under = casing(ground, density, ring, paper=None)
     out = composite([(density, rgb(ink_hex))], under, PaperStyle()) * paper
 
-    path = out_dir / "opening_cased_strokes.png"
+    path = out_dir / "opening-cased-strokes.png"
     save_image(out, path, seed=SEED)
     return path
 

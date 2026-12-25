@@ -299,6 +299,7 @@ pyntpot.ink.WashStyle.wet_bleed_px: float = 20.0
 pyntpot.ink.WashStyle.wet_close_px: float = 5.0
 pyntpot.ink.WashStyle.wet_rim_drop: float = 1.0
 pyntpot.ink.brush_from_id(brush_id: str, width_display_px: float, *, scale: float = 1.0, style: BrushStyle | None = None, override: str | None = None) -> tuple[Brush, str]
+pyntpot.ink.brush_ids() -> tuple[str, ...]
 pyntpot.ink.casing(rgb: np.ndarray, mask: np.ndarray, effect: Casing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
@@ -378,13 +379,13 @@ pyntpot.letters.NibSurface.dark: np.ndarray
 pyntpot.letters.NibSurface.gran_px: float
 pyntpot.letters.NibSurface.scale: float
 pyntpot.letters.Setting: class() @dataclass(frozen=True)
-pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: tuple[Point, ...] | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True) -> None
+pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: Sequence[Point] | np.ndarray | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True) -> None
 pyntpot.letters.Setting.align: Align = 'start'
 pyntpot.letters.Setting.anchor: Point | None = None
 pyntpot.letters.Setting.backing_wash: bool = True
 pyntpot.letters.Setting.ink: str = 'label'
 pyntpot.letters.Setting.lines: tuple[str, ...] = ()
-pyntpot.letters.Setting.path: tuple[Point, ...] | None = None
+pyntpot.letters.Setting.path: Sequence[Point] | np.ndarray | None = None
 pyntpot.letters.Setting.size: float
 pyntpot.letters.Setting.slant: float = 0.0
 pyntpot.letters.Setting.text: str
@@ -830,6 +831,7 @@ pyntpot.maps.Style.route: RouteStyle = pydantic.Field(default_factory=RouteStyle
 pyntpot.maps.Style.route_ink: RouteInkStyle = pydantic.Field(default_factory=RouteInkStyle)
 pyntpot.maps.Style.themes(cls) -> tuple[str, ...] @classmethod
 pyntpot.maps.Style.wash: WashStyle = pydantic.Field(default_factory=WashStyle)
+pyntpot.maps.Style.with_fields(self, **groups: Mapping[str, typing.Any]) -> Self
 pyntpot.maps.Style.with_route_ink(self, *, colour: str | None = None, width_px: float | None = None) -> Self
 pyntpot.maps.ThemeError: class(ValueError)
 pyntpot.maps.ThemeError.__init__(self, problems: Sequence[ThemeProblem]) -> None

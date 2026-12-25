@@ -2,7 +2,7 @@
 
 Two figures, picked by `figure`, both painted on the Ambleside fixture.
 
-- `"card"`, the default, is the card in `examples/themes/ambleside-cased.yaml`: the Ambleside
+- `"map"`, the default, is the map in `examples/themes/ambleside-cased.yaml`: the Ambleside
   look, with its main road cased and its route lifted by a shadow. Both are effect presets named
   under `line_effects:` in the theme, so the script paints nothing special: it loads the theme
   and runs `fetch`, `paint`, `letter` and `compose`.
@@ -15,8 +15,8 @@ Two figures, picked by `figure`, both painted on the Ambleside fixture.
   `ambleside.yaml` itself. The cells carry no place names, as `how_to_route_ink.py`'s grid does.
 
 It does not set an effect's numbers: a preset's values are the package's, and a theme that wants
-other numbers writes the stack out in `line_effects:`. It writes `out_dir / "line_effects.png"`
-(`out_dir / "line_effects_presets.png"` for the presets).
+other numbers writes the stack out in `line_effects:`. It writes `out_dir / "line-effects.png"`
+(`out_dir / "line-effects-presets.png"` for the presets).
 
 Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch`, `letter` and `paint`; from
@@ -29,7 +29,6 @@ Run it with a track, a cache directory, an output directory and a contact::
 """
 
 import argparse
-import dataclasses
 import logging
 import tempfile
 from pathlib import Path
@@ -56,11 +55,11 @@ from pyntpot.maps import (
 logger = logging.getLogger(__name__)
 
 #: The pictures `main` paints.
-FIGURES: tuple[str, ...] = ("card", "presets")
+FIGURES: tuple[str, ...] = ("map", "presets")
 #: The example themes' directory.
 THEMES_DIR = Path(__file__).resolve().parent / "themes"
-#: The theme the card is painted in, and the one the presets extend.
-CARD_THEME = THEMES_DIR / "ambleside-cased.yaml"
+#: The theme the map is painted in, and the one the presets extend.
+MAP_THEME = THEMES_DIR / "ambleside-cased.yaml"
 BASE_THEME = THEMES_DIR / "ambleside.yaml"
 #: The cells across the presets figure, named for the route's effect: none, then each preset.
 CELLS: tuple[str, ...] = ("none", "cased", "halo", "lifted")
@@ -71,7 +70,7 @@ ACROSS = 2
 GRID_W, LEFT, TOP, PAD, GAP = 720, 12, 44, 12, 34
 #: How many times a cell's width the loop is painted across, so a cell shows a close window of it and
 #: the route is wide enough for each preset to read; and where the window's top left corner is, as shares
-#: of the card's width and height. The window is `1 / ZOOM` of the card across, the same in every cell,
+#: of the map's width and height. The window is `1 / ZOOM` of the map across, the same in every cell,
 #: where the route crosses a river and a road.
 ZOOM, WINDOW_AT = 5, (0.70, 0.60)
 #: The ribbon fields that crop a cell to the loop, as `how_to_route_ink.py` crops its grid.
@@ -85,39 +84,34 @@ CROP: dict[str, float] = {
 SEED = 7
 
 
-def _card(
+def _map(
     out_dir: Path,
-    route: Track,
+    track: Track,
     cache: Cache,
     providers: tuple[OverpassFeatures, OpenTopoData],
 ) -> Path:
-    """Paint the card in `ambleside-cased.yaml` and save it as `line_effects.png`."""
+    """Paint the map in `ambleside-cased.yaml` and save it as `line-effects.png`."""
     features, elevation = providers
-    style = Style.from_yaml(CARD_THEME)
-    basemap = fetch(route, cache, features, elevation, style)
+    style = Style.from_yaml(MAP_THEME)
+    basemap = fetch(track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
-    card = compose(plates, letter(plates, basemap, None, style), basemap, style)
+    route_map = compose(plates, letter(plates, basemap, None, style), basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "line_effects.png"
-    card.save(path)
+    path = out_dir / "line-effects.png"
+    route_map.save(path)
     return path
 
 
 def _cell_style(style: Style, cell_w: int) -> Style:
     """The style at card size: `cell_w * ZOOM` wide, cropped to the loop."""
-    return style.model_copy(
-        update={
-            "card": dataclasses.replace(style.card, display_px=cell_w * ZOOM),
-            "ribbon": dataclasses.replace(style.ribbon, **CROP),
-        }
-    )
+    return style.with_fields(card={"display_px": cell_w * ZOOM}, ribbon=CROP)
 
 
-def _window(card: Image.Image) -> Image.Image:
-    """The close window of a composed card that its cell shows: the same box in every cell."""
-    width, height = card.size
+def _window(route_map: Image.Image) -> Image.Image:
+    """The close window of a composed map that its cell shows: the same box in every cell."""
+    width, height = route_map.size
     left, top = round(WINDOW_AT[0] * width), round(WINDOW_AT[1] * height)
-    return card.crop((left, top, left + round(width / ZOOM), top + round(height / ZOOM)))
+    return route_map.crop((left, top, left + round(width / ZOOM), top + round(height / ZOOM)))
 
 
 def _styles(scratch: Path) -> list[Style]:
@@ -134,16 +128,16 @@ def _styles(scratch: Path) -> list[Style]:
 
 def _presets(
     out_dir: Path,
-    route: Track,
+    track: Track,
     cache: Cache,
     providers: tuple[OverpassFeatures, OpenTopoData],
 ) -> Path:
-    """Paint the loop once, compose each preset, crop each to its window, name them and save `line_effects_presets.png`."""
+    """Paint the loop once, compose each preset, crop each to its window, name them and save `line-effects-presets.png`."""
     features, elevation = providers
     cell_w = (GRID_W - LEFT - PAD - GAP * (ACROSS - 1)) // ACROSS
     with tempfile.TemporaryDirectory() as scratch:
         styles = [_cell_style(s, cell_w) for s in _styles(Path(scratch))]
-    basemap = fetch(route, cache, features, elevation, styles[0])
+    basemap = fetch(track, cache, features, elevation, styles[0])
     plates = paint(basemap, styles[0], cache.plates_dir(basemap.key))
     unlettered = Lettering((), (), None)
     cells = [_window(compose(plates, unlettered, basemap, s, attribution=False)) for s in styles]
@@ -157,7 +151,7 @@ def _presets(
         resized = cell.resize((cell_w, cell_h), Image.Resampling.LANCZOS)
         grid[y : y + cell_h, x : x + cell_w] = np.asarray(resized, np.float32) / 255
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / "line_effects_presets.png"
+    path = out_dir / "line-effects-presets.png"
     # The first row is named above its cells by `label_grid`; each later row's names sit in the gap above it.
     later = [
         Setting(
@@ -181,9 +175,9 @@ def main(
     cache_dir: Path,
     features: OverpassFeatures,
     elevation: OpenTopoData,
-    figure: str = "card",
+    figure: str = "map",
 ) -> Path:
-    """Paint the cased card or the presets figure and save it.
+    """Paint the cased map or the presets figure and save it.
 
     Args:
         out_dir: Where the picture is written; created when missing.
@@ -194,17 +188,17 @@ def main(
         figure: The picture, one of `FIGURES`.
 
     Returns:
-        The path of the saved picture: `out_dir / "line_effects.png"`, or
-        `out_dir / "line_effects_presets.png"` for the presets.
+        The path of the saved picture: `out_dir / "line-effects.png"`, or
+        `out_dir / "line-effects-presets.png"` for the presets.
 
     Raises:
         ValueError: When `figure` is not one of `FIGURES`.
     """
     if figure not in FIGURES:
-        raise ValueError(f"figure must be one of {FIGURES}, not {figure!r}")
-    route = Track.from_gpx(track)
-    paint_figure = _card if figure == "card" else _presets
-    path = paint_figure(out_dir, route, Cache(cache_dir), (features, elevation))
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
+    gps_track = Track.from_gpx(track)
+    paint_figure = _map if figure == "map" else _presets
+    path = paint_figure(out_dir, gps_track, Cache(cache_dir), (features, elevation))
     logger.info("wrote %s", path)
     return path
 
@@ -217,7 +211,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "contact", help="how the public servers' operators can reach you, such as a project URL"
     )
-    parser.add_argument("--figure", choices=FIGURES, default="card", help="the picture")
+    parser.add_argument("--figure", choices=FIGURES, default="map", help="the picture")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     main(

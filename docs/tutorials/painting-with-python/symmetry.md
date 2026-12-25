@@ -16,14 +16,14 @@ Run it with `uv run python examples/kaleidoscope.py out/`. It writes
 
 This program paints the page's idea and nothing else. It lists half a petal once, mirrors it, turns the pair six times round and washes the rosette. Copy it into a file of
 your own, or run `uv run python examples/opening_symmetry.py out/`. It writes
-`out/opening_symmetry.png`.
+`out/opening-symmetry.png`.
 
 <!-- from examples/opening_symmetry.py -->
 ```python
 """The Symmetry page's opening program: half a petal, mirrored, then turned six times.
 
 Run it with `uv run python examples/opening_symmetry.py out/`; it writes
-`out/opening_symmetry.png`.
+`out/opening-symmetry.png`.
 """
 
 import sys
@@ -51,7 +51,7 @@ HALF_PETAL: list[tuple[float, float]] = [(0.15, 0.0), (0.45, 13.0), (0.75, 9.0),
 
 
 def main(out_dir: Path) -> Path:
-    """Wash a six-petalled rosette and return the path of `opening_symmetry.png`."""
+    """Wash a six-petalled rosette and return the path of `opening-symmetry.png`."""
     sheet = Sheet(w=SIDE, h=SIDE, gran_px=8.0, seed=SEED)
     paper = paper_plate(sheet, Canvas.pixels(w=SIDE, h=SIDE), PaperStyle())
 
@@ -68,7 +68,7 @@ def main(out_dir: Path) -> Path:
     density = wash(np.asarray(mask, np.float32) / 255, sheet, body=0.6, pool=0.4)
     out = composite([(density, rgb(PIGMENTS["water"]))], paper, PaperStyle())
 
-    path = out_dir / "opening_symmetry.png"
+    path = out_dir / "opening-symmetry.png"
     save_image(out, path, seed=SEED)
     return path
 
@@ -92,7 +92,7 @@ SHAPES: dict[str, list[list[Polar]]] = {
     "water": [_petal(0.12, 0.58, 14.0, 11.0)],
     "wetland": [_petal(0.20, 0.56, 30.0, 4.5)],
     "wood": [[(0.60, 30.0), (0.78, 21.0), (0.94, 30.0), (0.78, 39.0)]],
-    "heath": [_disc(0.76, 0.0, 0.07), [(0.11, 30.0), (0.11, 90.0), (0.11, 150.0)]],
+    "heath": [_circle(0.76, 0.0, 0.07), [(0.11, 30.0), (0.11, 90.0), (0.11, 150.0)]],
 }
 
 #: The lines inked: the shapes' outlines and the spokes between the petals.

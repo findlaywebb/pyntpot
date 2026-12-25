@@ -67,10 +67,10 @@ def main(
     Returns:
         The path of the saved map, `out_dir / "notes.png"`.
     """
-    route = Track.from_gpx(track)
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
     style = style or Style.default()
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     log.info("%d of %d notes, each up to %d characters", len(NOTES), MAX_NOTES, MAX_NOTE_CHARS)
     annotations = Annotations(notes=NOTES)
@@ -78,10 +78,10 @@ def main(
     for label in lettering.labels:
         if label.kind == "note":
             log.info("pinned %r", label.name)
-    card = compose(plates, lettering, basemap, style)
+    route_map = compose(plates, lettering, basemap, style)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "notes.png"
-    card.save(path)
+    route_map.save(path)
     log.info("wrote %s", path)
     return path
 

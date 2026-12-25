@@ -37,20 +37,23 @@ from pyntpot.letters import (
 
 logger = logging.getLogger(__name__)
 
+#: The image's width and height, in pixels.
 W, H = 360, 240
+#: The size of the paper's granulation noise, in pixels.
 GRAN_PX = 3.0
+#: The seed of the paper's noise, the hand and the dither the file is written with.
 SEED = 7
+#: The name the hand writes.
 NAME = "Ambleside"
 #: The name's type size, in pixels.
 NAME_PX = 36.0
-STEM = "lettering"
 
 
-def _line() -> tuple[tuple[float, float], ...]:
+def _line() -> np.ndarray:
     """Return a gentle sine across the middle half of the canvas, in display pixels."""
     x = np.linspace(W / 4, 3 * W / 4, 60)
     y = H / 2 + 0.04 * H * np.sin(2 * np.pi * (x - W / 4) / (W / 2))
-    return tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
+    return np.column_stack([x, y])
 
 
 def main(out_dir: Path) -> Path:
@@ -72,14 +75,14 @@ def main(out_dir: Path) -> Path:
 
     out = letter_over(paper, marks, gran_px=GRAN_PX)
 
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "lettering.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Letter a name over the paper and write a PNG.")
     parser.add_argument("out_dir", type=Path, help="the directory to write the images into")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)

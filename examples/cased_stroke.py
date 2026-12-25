@@ -27,7 +27,7 @@ Public names it uses: from `pyntpot.ink`, `Casing`, `Glow`, `Reserve`, `Shadow`,
 `pyntpot.letters`, `Setting`; and `LABELS`, `SUPERSAMPLE`, `GridSpec`, `grid_paper`, `label_grid`,
 `reduce`, `scaled_boxes` and `sweep_grid` from `labelled_grid.py`. It introduces none.
 
-Run it with `uv run python examples/cased_stroke.py out/`; it writes `out/cased_stroke.png`.
+Run it with `uv run python examples/cased_stroke.py out/`; it writes `out/cased-stroke.png`.
 """
 
 import argparse
@@ -202,7 +202,7 @@ def _later(boxes: list[list[Box]]) -> list[Setting]:
 
 
 def main(out_dir: Path) -> Path:
-    """Paint the six cells and return the path of `cased_stroke.png` in `out_dir`."""
+    """Paint the six cells and return the path of `cased-stroke.png` in `out_dir`."""
     boxes = SPEC.boxes()
     big = sweep_grid(
         _paper(),
@@ -215,7 +215,7 @@ def main(out_dir: Path) -> Path:
     labelled = label_grid(
         img, boxes, CELLS[:ACROSS], ("",) * len(boxes), LABELS, extra=_later(boxes)
     )
-    path = out_dir / "cased_stroke.png"
+    path = out_dir / "cased-stroke.png"
     save_image(labelled, path, seed=SEED)
     logger.info("wrote %s", path)
     return path

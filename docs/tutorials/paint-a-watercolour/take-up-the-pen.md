@@ -8,7 +8,7 @@ You draw a spiral of three turns with a pen. Run the script:
 
 ```console
 $ uv run python examples/nib_line.py out/
-INFO:__main__:wrote out/nib_line.png
+INFO:__main__:wrote out/nib-line.png
 ```
 
 The pen is a brush too. Row 6 of the brush sheet is a pen, so
@@ -20,7 +20,7 @@ with.
 <!-- from examples/nib_line.py -->
 ```python
 def main(out_dir: Path) -> Path:
-    """Draw a spiral with a pen nib, write `nib_line.png` into `out_dir` and return its path."""
+    """Draw a spiral with a pen nib, write `nib-line.png` into `out_dir` and return its path."""
     sheet = Sheet(w=W, h=H, gran_px=GRAN_PX, seed=SEED)
     canvas = Canvas.pixels(w=W, h=H)
     paper = paper_plate(sheet, canvas, PaperStyle())
@@ -35,7 +35,7 @@ def main(out_dir: Path) -> Path:
     density = ink_density(acc, brush, sheet)
 
     out = composite([(density, rgb(ink_hex))], paper, PaperStyle())
-    path = out_dir / "nib_line.png"
+    path = out_dir / "nib-line.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path

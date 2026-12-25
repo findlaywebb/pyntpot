@@ -3,7 +3,7 @@
 Every picture in the docs is painted by one of these scripts. Each script has
 `main(out_dir, ...)`, which writes one image and returns its path, and a command line that
 calls it. A script imports only pyntpot's public names, numpy and Pillow, so you can copy
-one into your own project and run it there.
+one into your own project and run it there. `trees.py` also needs `tree_limbs.py` beside it.
 
 Run a script from anywhere with an output directory:
 
@@ -19,8 +19,12 @@ run the script in, as `pyntpot map --style` reads it:
 uv run python examples/place_card.py walk.gpx cache/ out/ you@example.org --theme examples/themes/ambleside.yaml
 ```
 
-Scripts that paint several pictures name each file apart (`map-sepia.png`, `ambleside.png`,
+An output's name is hyphenated. Scripts that paint several pictures name each file apart (`map-sepia.png`, `ambleside.png`,
 `fern-family.png`), so one `out/` holds them all.
+
+`PIGMENTS` are named for what a map washes with them (`water`, `wood`) and are pale. A new
+picture that is not a map takes `PAINTERS_PIGMENTS`, the tubes a painter buys, which are three
+to nine times as strong at the same density. Several older pictures keep the map's pigments.
 
 ## Teaching scripts
 
@@ -50,7 +54,7 @@ These are written to be read and copied. The page that walks through each is nam
 These paint the figures, reference sheets and site furniture of the docs. They are kept to
 the same rules as the teaching scripts, but they are built for one page each, and some lean
 on this repository: `theme_preview.py` reads the fixture in `tests/fixtures/preview/`, and
-`social_preview.py` runs `place_card.py` from beside itself.
+`social_preview.py` imports `place_card.py` from beside itself.
 
 | Script | What it paints |
 | --- | --- |
@@ -62,6 +66,6 @@ on this repository: `theme_preview.py` reads the fixture in `tests/fixtures/prev
 | `theme_preview.py` | A theme's preview card, from the synthetic preview fixture |
 | `word.py`, `social_preview.py` | The wordmark and the repository's social preview |
 | `site_theme.py` | The docs site's paper, rule, header and stylesheet |
-| `labelled_grid.py`, `line_effect_scenes.py` | Not run on their own: the helpers the grid scripts import |
+| `labelled_grid.py`, `line_effect_scenes.py`, `tree_limbs.py` | Not run on their own: the helpers the grid scripts import, and the limbs `trees.py` paints |
 
 The registry of which script paints which docs image is `tests/support/docs_images.py`.

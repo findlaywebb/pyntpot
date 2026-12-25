@@ -1,28 +1,27 @@
 """A theme's preview card: the synthetic Lynmouth route painted in any theme, offline.
 
-The card is made from `tests/fixtures/preview/`, a made-up route and the provider payloads
+The map is made from `tests/fixtures/preview/`, a made-up route and the provider payloads
 cached for it, which hold every feature a theme can get wrong and the awkward meetings between
 them: a coast with an island, a river that splits round a bar, a lake with an island, roads over
 water, lanes the route runs along, and small patches of every cover class. `preview` paints it
-in a `Style` at `DISPLAY_PX` and returns the card and its `Lettering`; `main` reads a theme
+in a `Style` at `DISPLAY_PX` and returns the map and its `Lettering`; `main` reads a theme
 with `Style.from_theme` (a packaged name or a .yaml file, read from the working directory)
-and saves the card. The card letters one curated landmark, Foreland Point, and one
+and saves the map. The map letters one curated landmark, Foreland Point, and one
 journal note pinned to the riverside stretch of the route, track point `NOTE_POINT`.
 
 Run it with a theme and an output directory::
 
     uv run python examples/theme_preview.py --theme default out/
 
-The card is saved as `preview.png`. It copies the fixture into a temporary directory and
+The map is saved as `preview.png`. It copies the fixture into a temporary directory and
 makes no request: its providers have no budget. It does not fetch, record or write anything
-beside the card and the plates in the cache directory it is given.
+beside the map and the plates in the cache directory it is given.
 """
 
 import argparse
 import logging
 import shutil
 import tempfile
-from dataclasses import replace
 from pathlib import Path
 
 from PIL import Image
@@ -77,20 +76,20 @@ def preview(
         elevation: The elevation provider.
 
     Returns:
-        The composed card and the lettering placed on it.
+        The composed map and the lettering placed on it.
     """
-    style = style.model_copy(update={"card": replace(style.card, display_px=DISPLAY_PX)})
-    route = Track.from_gpx(track)
+    style = style.with_fields(card={"display_px": DISPLAY_PX})
+    gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
-    basemap = fetch(route, cache, features, elevation, style)
+    basemap = fetch(gps_track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     annotations = Annotations(
         landmarks=[Landmark(name="Foreland Point")],
         notes=[
             JournalNote(
                 text="High tide at Lynmouth",
-                lat=route.lat[NOTE_POINT],
-                lng=route.lng[NOTE_POINT],
+                lat=gps_track.lat[NOTE_POINT],
+                lng=gps_track.lng[NOTE_POINT],
             )
         ],
     )
@@ -119,15 +118,15 @@ def main(
             `Style.from_theme`.
 
     Returns:
-        The path of the saved card, `out_dir / "preview.png"`.
+        The path of the saved map, `out_dir / "preview.png"`.
     """
     style = Style.from_theme(theme)
-    card, _ = preview(
+    preview_card, _ = preview(
         style, track=track, cache_dir=cache_dir, features=features, elevation=elevation
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "preview.png"
-    card.save(path)
+    preview_card.save(path)
     logger.info("wrote %s", path)
     return path
 

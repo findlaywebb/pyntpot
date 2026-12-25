@@ -333,7 +333,7 @@ def main(out_dir: Path, figure: str = "paper", size: int | None = None) -> Path:
         ValueError: When `figure` is not one of `FIGURES`.
     """
     if figure not in FIGURES:
-        raise ValueError(f"figure must be one of {FIGURES}, not {figure!r}")
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     if figure == "palette":
         path = out_dir / "pyntpot.css"

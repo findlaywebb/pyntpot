@@ -52,21 +52,24 @@ from pyntpot.letters import (
 
 logger = logging.getLogger(__name__)
 
+#: The image's width and height, in pixels.
 W, H = 480, 320
+#: The size of the paper's granulation noise, in pixels.
 GRAN_PX = 3.0
+#: The seed of the paper's noise, the stroke, the hand and the dither the file is written with.
 SEED = 7
+#: The name the hand writes.
 NAME = "Keswick"
 #: The size the name is set at, in pixels.
 NAME_PX = 46.0
-STEM = "composition"
 
 
-def _line() -> tuple[tuple[float, float], ...]:
+def _line() -> np.ndarray:
     """Return a nearly level line, as long as the name is wide and centred on the disc, in display pixels."""
     width, _ = Hand(FaceStyle(), HandStyle()).measure(NAME, NAME_PX)
     x = np.linspace(0.5 * (W - width), 0.5 * (W + width), 40)
     y = 0.45 * H - 0.02 * H * (x - x[0]) / width
-    return tuple((float(px), float(py)) for px, py in zip(x, y, strict=True))
+    return np.column_stack([x, y])
 
 
 def _wash_and_stroke(sheet: Sheet) -> tuple[np.ndarray, np.ndarray, str]:
@@ -110,14 +113,16 @@ def main(out_dir: Path) -> Path:
 
     out = letter_over(paper, marks, gran_px=GRAN_PX)
 
-    path = out_dir / f"{STEM}.png"
+    path = out_dir / "composition.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Paint a wash, a stroke and a name and write a PNG."
+    )
     parser.add_argument("out_dir", type=Path, help="the directory to write the images into")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)

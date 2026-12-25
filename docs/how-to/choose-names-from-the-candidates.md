@@ -16,8 +16,8 @@ tutorial. To letter a place the map data does not hold, see
 
    <!-- from examples/how_to_choose_names.py -->
    ```python
-       basemap = fetch(route, cache, features, elevation, style)
-       export = candidate_export(route, cache, basemap.key)
+       basemap = fetch(gps_track, cache, features, elevation, style)
+       export = candidate_export(gps_track, cache, basemap.key)
    ```
 
 2. Look at `export["candidates"]`. Each is a dictionary with a `name`, a `class` such as
