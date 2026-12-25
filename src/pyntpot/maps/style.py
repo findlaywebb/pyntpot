@@ -81,8 +81,8 @@ _DIGEST_HEX = 16
 #: the basemap's `bridge_gap_px`, `water_line*`, `name_tags`, `minor_road_classes`,
 #: `line_effects` and `casing_unions`; the cover's `relief_strength`, `min_patch_px` and
 #: `cover_order`; the route ink's `effects`; the brush's `stroke_hold_ends`; the nib's
-#: `label_pen_follows_line`; and the lettering's five `pin_*` fields (each name is unique
-#: across the groups, because the rule matches by name).
+#: `label_pen_follows_line`; and the lettering's five `pin_*` fields, `placement` and
+#: `placement_repair` (each name is unique across the groups, because the rule matches by name).
 DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "name_tags",
     "minor_road_classes",
