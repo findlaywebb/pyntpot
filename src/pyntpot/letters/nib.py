@@ -260,26 +260,27 @@ def nib_rgba(
     for ink, items in found.items():
         base = items[0][0]
         pad = InkPad((rh, rw), base, pad_style)
-        pad.lay(
-            [(b, line) for b, line, _p, _w in items],
-            seed,
-            profiles=[prof for _b, _l, prof, _w in items],
-        )
-        dens = pad.read(base, sheet)
         # Only the marks that asked for one are under the backing wash. A name
         # written on its own water is not: the wash exists to make a name
-        # readable on ground it was not meant to be on.
-        if any(w for _b, _l, _p, w in items):
-            if all(w for _b, _l, _p, w in items):
+        # readable on ground it was not meant to be on. They are laid first, so
+        # the pad is read for the wash before the rest go down on it, and no mark
+        # is stroked twice.
+        washed = [item for item in items if item[3]]
+        bare = [item for item in items if not item[3]]
+        dens = None
+        for part in (washed, bare):
+            if not part:
+                continue
+            pad.lay(
+                [(b, line) for b, line, _p, _w in part],
+                seed,
+                profiles=[prof for _b, _l, prof, _w in part],
+            )
+            if part is washed:
+                dens = pad.read(base, sheet)
                 cover = np.maximum(cover, dens)
-            else:
-                keep = InkPad((rh, rw), base, pad_style)
-                keep.lay(
-                    [(b, line) for b, line, _p, w in items if w],
-                    seed,
-                    profiles=[prof for _b, _l, prof, w in items if w],
-                )
-                cover = np.maximum(cover, keep.read(base, sheet))
+        if bare or dens is None:
+            dens = pad.read(base, sheet)
         colour = rgb(_ink_colour(ink, nib))[None, None, :] * tint
         layers.append((np.clip(colour, 0.0, 1.0), np.clip(dens, 0.0, 1.0)))
 
