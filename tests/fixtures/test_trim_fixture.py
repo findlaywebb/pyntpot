@@ -10,9 +10,9 @@ from fixtures.trim_fixture import main, trim_payload
 def _payload() -> dict[str, Any]:
     """A three-element payload: a node, a way with a collinear midpoint, a relation."""
     line = [
-        {"lat": 51.2300, "lon": -3.8300},
-        {"lat": 51.2301, "lon": -3.8299},
-        {"lat": 51.2302, "lon": -3.8298},
+        {"lat": 54.4400, "lon": -2.9900},
+        {"lat": 54.4401, "lon": -2.9899},
+        {"lat": 54.4402, "lon": -2.9898},
     ]
     return {
         "version": 0.6,
@@ -22,10 +22,10 @@ def _payload() -> dict[str, Any]:
             {
                 "type": "node",
                 "id": 1,
-                "lat": 51.23,
-                "lon": -3.83,
+                "lat": 54.44,
+                "lon": -2.99,
                 "tags": {
-                    "name": "Lynmouth",
+                    "name": "Ambleside",
                     "name:cy": "Aber Llyn",
                     "wikidata": "Q1",
                     "source": "survey",
@@ -34,7 +34,7 @@ def _payload() -> dict[str, Any]:
             {
                 "type": "way",
                 "id": 2,
-                "bounds": {"minlat": 51.23, "minlon": -3.83, "maxlat": 51.2302, "maxlon": -3.8298},
+                "bounds": {"minlat": 54.44, "minlon": -2.99, "maxlat": 54.4402, "maxlon": -2.9898},
                 "nodes": [10, 11, 12],
                 "geometry": line,
                 "tags": {"highway": "path", "created_by": "editor"},
@@ -42,7 +42,7 @@ def _payload() -> dict[str, Any]:
             {
                 "type": "relation",
                 "id": 3,
-                "bounds": {"minlat": 51.23, "minlon": -3.83, "maxlat": 51.2302, "maxlon": -3.8298},
+                "bounds": {"minlat": 54.44, "minlon": -2.99, "maxlat": 54.4402, "maxlon": -2.9898},
                 "members": [{"type": "way", "ref": 2, "role": "outer", "geometry": line}],
                 "tags": {"natural": "water", "type": "multipolygon"},
             },
@@ -83,7 +83,7 @@ class TestTrim:
         """`source` and `created_by` are dropped; `name:cy` and `wikidata` are kept."""
         out = trim_payload(_payload())
         assert out["elements"][0]["tags"] == {
-            "name": "Lynmouth",
+            "name": "Ambleside",
             "name:cy": "Aber Llyn",
             "wikidata": "Q1",
         }
@@ -107,8 +107,8 @@ class TestSimplify:
         assert main(["--simplify-m", "5", str(path)]) == 0
         elements = json.loads(path.read_text(encoding="utf-8"))["elements"]
         assert elements[1]["geometry"] == [
-            {"lat": 51.2300, "lon": -3.8300},
-            {"lat": 51.2302, "lon": -3.8298},
+            {"lat": 54.4400, "lon": -2.9900},
+            {"lat": 54.4402, "lon": -2.9898},
         ]
         assert len(elements[2]["members"][0]["geometry"]) == 2
 
@@ -122,36 +122,36 @@ def _ring(lat: float, lon: float, size: float) -> list[dict[str, float]]:
 def _scale_payload() -> dict[str, Any]:
     """Roads of several classes and closed ways and relations of several sizes."""
     small, big = 0.0001, 0.01
-    road = [{"lat": 51.23, "lon": -3.83}, {"lat": 51.24, "lon": -3.82}]
+    road = [{"lat": 54.44, "lon": -2.99}, {"lat": 54.45, "lon": -2.98}]
     elements: list[dict[str, Any]] = [
         {"type": "way", "id": i, "geometry": road, "tags": {"highway": highway}}
         for i, highway in enumerate(("trunk", "tertiary", "path", "steps", "service"), 1)
     ]
     elements += [
-        {"type": "way", "id": 10, "geometry": _ring(51.23, -3.83, small), "tags": {"landuse": "x"}},
-        {"type": "way", "id": 11, "geometry": _ring(51.23, -3.83, big), "tags": {"landuse": "x"}},
+        {"type": "way", "id": 10, "geometry": _ring(54.44, -2.99, small), "tags": {"landuse": "x"}},
+        {"type": "way", "id": 11, "geometry": _ring(54.44, -2.99, big), "tags": {"landuse": "x"}},
         {
             "type": "way",
             "id": 12,
-            "geometry": _ring(51.23, -3.83, small),
+            "geometry": _ring(54.44, -2.99, small),
             "tags": {"natural": "water"},
         },
         {
             "type": "way",
             "id": 13,
-            "geometry": _ring(51.23, -3.83, small),
+            "geometry": _ring(54.44, -2.99, small),
             "tags": {"landuse": "x", "name:gd": "Loch"},
         },
         {
             "type": "relation",
             "id": 14,
-            "members": [{"type": "way", "role": "outer", "geometry": _ring(51.23, -3.83, small)}],
+            "members": [{"type": "way", "role": "outer", "geometry": _ring(54.44, -2.99, small)}],
             "tags": {"type": "multipolygon", "landuse": "x"},
         },
         {
             "type": "relation",
             "id": 15,
-            "members": [{"type": "way", "role": "outer", "geometry": _ring(51.23, -3.83, big)}],
+            "members": [{"type": "way", "role": "outer", "geometry": _ring(54.44, -2.99, big)}],
             "tags": {"type": "multipolygon", "landuse": "x"},
         },
     ]

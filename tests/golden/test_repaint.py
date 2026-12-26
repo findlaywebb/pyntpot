@@ -35,13 +35,13 @@ def test_docs_output_is_placed_at_the_repository_paths(tmp_path: Path) -> None:
 def test_a_directory_in_use_is_refused(tmp_path: Path) -> None:
     """An `OUT` that already holds files is refused before anything is painted."""
     (tmp_path / "keep.txt").write_text("keep\n")
-    assert main([str(tmp_path), "--no-lynmouth", "--no-docs"]) == 2
+    assert main([str(tmp_path), "--no-goldens", "--no-docs"]) == 2
 
 
 def test_skipping_both_halves_still_runs_the_diff(tmp_path: Path) -> None:
     """With nothing painted, the diff still runs on the empty tree and writes an empty summary."""
     out = tmp_path / "repaint"
-    assert main([str(out), "--no-lynmouth", "--no-docs"]) == 0
+    assert main([str(out), "--no-goldens", "--no-docs"]) == 0
     assert (out / "tree").is_dir()
     summary = Summary.from_json((out / "diffs" / SUMMARY_JSON).read_text())
     assert summary.after == str(out / "tree")

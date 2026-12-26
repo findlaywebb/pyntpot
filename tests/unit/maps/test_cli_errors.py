@@ -44,7 +44,7 @@ class TestTrackErrors:
         self, tmp_path: Path, caplog: pytest.LogCaptureFixture
     ) -> None:
         """A track path that names no file returns 1 and logs the path with the reason."""
-        missing = tmp_path / "lynmouth.gpx"
+        missing = tmp_path / "ambleside.gpx"
         assert main(_argv(missing, tmp_path)) == 1
         assert f"pyntpot map: error: {missing}: No such file or directory" in caplog.text
         assert not (tmp_path / "out.png").exists()
@@ -52,13 +52,13 @@ class TestTrackErrors:
     @pytest.mark.parametrize(
         ("text", "message"),
         [
-            ("Lynmouth to Watersmeet", "is not a GPX file: "),
-            (_GPX.format('<trkpt lat="51.23" lon="-3.83"/>'), "a track needs at least two points"),
-            (_GPX.format('<trkpt lon="-3.83"/><trkpt lon="-3.82"/>'), "a trkpt has no lat"),
+            ("Ambleside to Rydal", "is not a GPX file: "),
+            (_GPX.format('<trkpt lat="54.445" lon="-3.00"/>'), "a track needs at least two points"),
+            (_GPX.format('<trkpt lon="-3.00"/><trkpt lon="-2.99"/>'), "a trkpt has no lat"),
             (
                 _GPX.format(
-                    '<trkpt lat="51.23" lon="-3.83"><time>2026-10-24T09:30:00</time></trkpt>'
-                    '<trkpt lat="51.22" lon="-3.81"><time>2026-10-24T09:40:00</time></trkpt>'
+                    '<trkpt lat="54.445" lon="-3.00"><time>2026-10-24T09:30:00</time></trkpt>'
+                    '<trkpt lat="54.435" lon="-2.98"><time>2026-10-24T09:40:00</time></trkpt>'
                 ),
                 "GPX time '2026-10-24T09:30:00' has no time zone",
             ),
@@ -141,14 +141,14 @@ class TestLandmarksErrors:
                 ": unknown key roads; a landmarks file holds landmarks and notes",
             ),
             (
-                'landmarks = [{ nme = "Watersmeet", lat = 51.22, lng = -3.81 }]\n',
+                'landmarks = [{ nme = "Rydal", lat = 54.435, lng = -2.98 }]\n',
                 (
                     ": landmarks.0.name: Field required; "
                     "landmarks.0.nme: Extra inputs are not permitted"
                 ),
             ),
             (
-                'notes = [{ text = "Tea at Watersmeet", lat = 51.22 }]\n',
+                'notes = [{ text = "Tea at Rydal", lat = 54.435 }]\n',
                 ": notes.0.lng: Field required",
             ),
         ],

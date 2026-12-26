@@ -548,7 +548,7 @@ each over the default.
 paints the Ambleside route in one of them. Read the files beside the pictures to see what
 each changes, or pass the name to `--style`.
 [`examples/theme_preview.py`](https://github.com/findlaywebb/pyntpot/blob/main/examples/theme_preview.py)
-paints any theme on the preview fixture, a made-up route in the Lynmouth box that holds every
+paints any theme on the preview fixture, a made-up route on the Exmoor coast at Lynmouth that holds every
 feature a theme can get wrong.
 
 The preview card is the quick way to see a theme whole. To preview your own theme, run:

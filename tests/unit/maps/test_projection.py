@@ -8,10 +8,10 @@ from pyntpot.maps.track import Track
 from support.paths import FIXTURE_DIR
 
 #: The fixture track's first point, in card metres, as the projection put it.
-FIRST_POINT_M = (1642.8932644810945, 1828.3315999999018)
+FIRST_POINT_M = (3280.8333613901123, 11.05399999958152)
 
-#: Synthetic coordinates inside the Lynmouth box, as latitude and longitude.
-INSIDE_BOX = ((51.2270, -3.8200), (51.1950, -3.8750), (51.2580, -3.8050))
+#: Synthetic coordinates inside the Ambleside box, as latitude and longitude.
+INSIDE_BOX = ((54.4410, -2.9900), (54.4310, -3.0150), (54.4490, -2.9650))
 
 
 def test_the_first_fixture_point_lands_on_the_pinned_metres() -> None:
@@ -39,8 +39,8 @@ class TestTrackProjection:
         """The record holds the mean latitude and the track's first latitude and longitude."""
         lat, lng = [p[0] for p in INSIDE_BOX], [p[1] for p in INSIDE_BOX]
         proj, _ = track_projection(lat, lng)
-        assert proj.lat0 == pytest.approx(51.2266666666667, abs=1e-12)
-        assert (proj.lat_ref, proj.lng_ref) == (51.2270, -3.8200)
+        assert proj.lat0 == pytest.approx(54.4403333333333, abs=1e-12)
+        assert (proj.lat_ref, proj.lng_ref) == (54.4410, -2.9900)
 
     def test_unequal_latitudes_and_longitudes_raise(self) -> None:
         """A longitude short of the latitudes is an error, not a shorter track."""

@@ -57,8 +57,8 @@ name paints the same pixels on every run, and the other names are priced round t
   shore.
 - **Price a wrap against the best one-line seat**, not as a flat 26.
 
-Dearer prices alone do not do it. Tried one at a time on the six place cards (Lynmouth and the
-five focus places), before and after:
+Dearer prices alone do not do it. Tried one at a time on six place cards (the five focus
+places and Lynmouth, the test place then), before and after:
 
 | Price | Names moved | Looks |
 |---|---|---|

@@ -15,7 +15,7 @@ from pyntpot.maps.providers.payload import (
 
 from support.paths import FIXTURE_DIR, KEY
 
-#: An Overpass `out geom` reply around Lynmouth: a node, a way and a relation, with the
+#: An Overpass `out geom` reply around Ambleside: a node, a way and a relation, with the
 #: keys the basemap never reads beside the ones it does.
 REPLY = json.dumps(
     {
@@ -25,21 +25,21 @@ REPLY = json.dumps(
             {
                 "type": "node",
                 "id": 11,
-                "lat": 51.2296,
-                "lon": -3.8284,
-                "tags": {"place": "village", "name": "Lynmouth"},
+                "lat": 54.4446,
+                "lon": -2.9984,
+                "tags": {"place": "village", "name": "Ambleside"},
             },
             {
                 "type": "way",
                 "id": 22,
-                "bounds": {"minlat": 51.22, "minlon": -3.84, "maxlat": 51.23, "maxlon": -3.82},
+                "bounds": {"minlat": 54.435, "minlon": -3.01, "maxlat": 54.445, "maxlon": -2.99},
                 "nodes": [1, 2, 3],
                 "geometry": [
-                    {"lat": 51.2291, "lon": -3.8301},
+                    {"lat": 54.4441, "lon": -3.0001},
                     None,
-                    {"lat": 51.2302, "lon": -3.8277},
+                    {"lat": 54.4452, "lon": -2.9977},
                 ],
-                "tags": {"highway": "primary", "ref": "A39"},
+                "tags": {"highway": "primary", "ref": "A591"},
             },
             {
                 "type": "relation",
@@ -49,14 +49,14 @@ REPLY = json.dumps(
                         "type": "way",
                         "ref": 5,
                         "role": "outer",
-                        "geometry": [{"lat": 51.21, "lon": -3.83}, {"lat": 51.22, "lon": -3.82}],
+                        "geometry": [{"lat": 54.432, "lon": -3.0}, {"lat": 54.435, "lon": -2.99}],
                     },
-                    {"type": "node", "ref": 6, "role": "admin_centre", "lat": 51.2, "lon": -3.8},
+                    {"type": "node", "ref": 6, "role": "admin_centre", "lat": 54.431, "lon": -2.97},
                     {
                         "type": "way",
                         "ref": 7,
                         "role": "inner",
-                        "geometry": [{"lat": 51.215, "lon": -3.826}],
+                        "geometry": [{"lat": 54.43, "lon": -2.996}],
                     },
                 ],
                 "tags": {"natural": "wood"},
@@ -69,17 +69,19 @@ REPLY = json.dumps(
 #: The records that reply reads to.
 RECORDS = FeaturePayload(
     elements=(
-        FeatureNode(id=11, lat=51.2296, lon=-3.8284, tags={"place": "village", "name": "Lynmouth"}),
+        FeatureNode(
+            id=11, lat=54.4446, lon=-2.9984, tags={"place": "village", "name": "Ambleside"}
+        ),
         FeatureWay(
             id=22,
-            points=((51.2291, -3.8301), (51.2302, -3.8277)),
-            tags={"highway": "primary", "ref": "A39"},
+            points=((54.4441, -3.0001), (54.4452, -2.9977)),
+            tags={"highway": "primary", "ref": "A591"},
         ),
         FeatureRelation(
             id=33,
             members=(
-                FeatureMember(points=((51.21, -3.83), (51.22, -3.82)), role="outer"),
-                FeatureMember(points=((51.215, -3.826),), role="inner"),
+                FeatureMember(points=((54.432, -3.00), (54.435, -2.99)), role="outer"),
+                FeatureMember(points=((54.43, -2.996),), role="inner"),
             ),
             tags={"natural": "wood"},
         ),
@@ -89,14 +91,14 @@ RECORDS = FeaturePayload(
 #: The cache file those records write.
 WRITTEN = (
     '{"elements": ['
-    '{"type": "node", "id": 11, "lat": 51.2296, "lon": -3.8284,'
-    ' "tags": {"place": "village", "name": "Lynmouth"}}, '
-    '{"type": "way", "id": 22, "geometry": [{"lat": 51.2291, "lon": -3.8301},'
-    ' {"lat": 51.2302, "lon": -3.8277}], "tags": {"highway": "primary", "ref": "A39"}}, '
+    '{"type": "node", "id": 11, "lat": 54.4446, "lon": -2.9984,'
+    ' "tags": {"place": "village", "name": "Ambleside"}}, '
+    '{"type": "way", "id": 22, "geometry": [{"lat": 54.4441, "lon": -3.0001},'
+    ' {"lat": 54.4452, "lon": -2.9977}], "tags": {"highway": "primary", "ref": "A591"}}, '
     '{"type": "relation", "id": 33, "members": ['
-    '{"type": "way", "role": "outer", "geometry": [{"lat": 51.21, "lon": -3.83},'
-    ' {"lat": 51.22, "lon": -3.82}]}, '
-    '{"type": "way", "role": "inner", "geometry": [{"lat": 51.215, "lon": -3.826}]}],'
+    '{"type": "way", "role": "outer", "geometry": [{"lat": 54.432, "lon": -3.0},'
+    ' {"lat": 54.435, "lon": -2.99}]}, '
+    '{"type": "way", "role": "inner", "geometry": [{"lat": 54.43, "lon": -2.996}]}],'
     ' "tags": {"natural": "wood"}}]}'
 )
 
@@ -125,7 +127,7 @@ class TestFromJson:
             '{"elements": 3}',
             '{"elements": [{"type": "node", "id": 1}]}',
             '{"elements": [{"type": "way", "geometry": []}]}',
-            '{"elements": [{"type": "way", "id": 1, "geometry": [{"lat": 51.2}]}]}',
+            '{"elements": [{"type": "way", "id": 1, "geometry": [{"lat": 54.431}]}]}',
         ],
         ids=["not-json", "a-list", "elements-a-number", "node-no-place", "way-no-id", "no-lon"],
     )
@@ -154,9 +156,9 @@ class TestToJson:
         assert FeaturePayload.from_json(payload.to_json()) == payload
 
     def test_a_committed_fixture_round_trips(self) -> None:
-        """The Lynmouth fixture, a raw Overpass reply, reads the same before and after a rewrite."""
+        """The Ambleside fixture, a raw Overpass reply, reads the same before and after a rewrite."""
         read = FeaturePayload.from_json((FIXTURE_DIR / f"overpass-{KEY}.json").read_text())
-        assert len(read.elements) == 648
+        assert len(read.elements) == 2316
         assert FeaturePayload.from_json(read.to_json()) == read
 
 
@@ -166,7 +168,7 @@ class TestRecords:
     @pytest.mark.parametrize(
         "record",
         [
-            FeatureNode(id=1, lat=51.23, lon=-3.83),
+            FeatureNode(id=1, lat=54.445, lon=-3.00),
             FeatureWay(id=2, points=()),
             FeatureMember(points=()),
             FeatureRelation(id=3, members=()),

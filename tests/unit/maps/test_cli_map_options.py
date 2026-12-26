@@ -1,6 +1,6 @@
 """The options of `pyntpot map` reach the library: size, route ink, names and offline.
 
-Every test runs `pyntpot.maps.cli.main` over a copy of the Lynmouth fixture cache, at a
+Every test runs `pyntpot.maps.cli.main` over a copy of the Ambleside fixture cache, at a
 120-pixel display so the painting is quick, and sends no request.
 """
 
@@ -18,7 +18,7 @@ from support.paths import FIXTURE_DIR
 
 @pytest.fixture
 def cache(tmp_path: Path) -> Path:
-    """A copy of the Lynmouth fixture cache that a test may paint into."""
+    """A copy of the Ambleside fixture cache that a test may paint into."""
     path = tmp_path / "cache"
     shutil.copytree(FIXTURE_DIR, path)
     return path
@@ -88,10 +88,10 @@ class TestLandmarks:
     """`--landmarks` letters the caller's landmarks."""
 
     def test_a_landmarks_file_changes_the_lettering(self, cache: Path, tmp_path: Path) -> None:
-        """A map with a landmarks file naming Watersmeet differs from the map without it."""
+        """A map with a landmarks file naming Bridge House differs from the map without it."""
         landmarks = tmp_path / "landmarks.toml"
         landmarks.write_text(
-            'landmarks = [{ name = "Watersmeet", lat = 51.22, lng = -3.81 }]\n',
+            'landmarks = [{ name = "Bridge House", lat = 54.435, lng = -2.98 }]\n',
             encoding="utf-8",
         )
         plain, lettered = tmp_path / "plain.png", tmp_path / "lettered.png"
@@ -103,16 +103,16 @@ class TestLandmarks:
     def test_a_journal_note_off_the_card_returns_1(
         self, cache: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
     ) -> None:
-        """A note pinned in Ambleside, off the Lynmouth card, returns 1 with the file and the reason."""
+        """A note pinned in Oxford, off the Ambleside card, returns 1 with the file and the reason."""
         landmarks = tmp_path / "landmarks.toml"
         landmarks.write_text(
-            'notes = [{ text = "Tea by Bridge House", lat = 54.433168, lng = -2.963484 }]\n',
+            'notes = [{ text = "Tea by Radcliffe Camera", lat = 51.7534, lng = -1.2540 }]\n',
             encoding="utf-8",
         )
         out = tmp_path / "out.png"
         assert _run(cache, out, "--landmarks", str(landmarks)) == 1
         assert (
-            f"pyntpot map: error: {landmarks}: journal note 'Tea by Bridge House' is off the card"
+            f"pyntpot map: error: {landmarks}: journal note 'Tea by Radcliffe Camera' is off the card"
             in caplog.text
         )
         assert not out.exists()
@@ -128,25 +128,25 @@ class TestPlacesAndRoads:
         plain, named = tmp_path / "plain.png", tmp_path / "named.png"
         size = ("--size", "450")
         assert _run(cache, plain, *size) == 0
-        options = ("--place", "barbrook", "--place", "Rydal", "--road", "b3234")
+        options = ("--place", "clappersgate", "--place", "Keswick", "--road", "a593")
         with caplog.at_level("INFO"):
             assert _run(cache, named, *size, *options) == 0
         differing = (np.abs(_pixels(plain) - _pixels(named)).max(axis=-1) > 8).sum()
         assert differing > 200
-        assert "place 'Rydal' is not lettered: no settlement of that name" in caplog.text
-        assert "place 'barbrook'" not in caplog.text
+        assert "place 'Keswick' is not lettered: no settlement of that name" in caplog.text
+        assert "place 'clappersgate'" not in caplog.text
 
     def test_a_road_the_map_does_not_draw_returns_2(
         self, cache: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
     ) -> None:
         """A road of another valley is refused with its name, beside a landmarks file or not."""
         landmarks = tmp_path / "landmarks.toml"
-        landmarks.write_text('landmarks = ["Watersmeet"]\n', encoding="utf-8")
+        landmarks.write_text('landmarks = ["Bridge House"]\n', encoding="utf-8")
         out = tmp_path / "out.png"
-        options = ("--road", "A39", "--road", "A591", "--landmarks", str(landmarks))
+        options = ("--road", "A593", "--road", "A470", "--landmarks", str(landmarks))
         assert _run(cache, out, *options) == 2
         assert (
-            "pyntpot map: error: no road the map draws is numbered or named 'A591'" in caplog.text
+            "pyntpot map: error: no road the map draws is numbered or named 'A470'" in caplog.text
         )
         assert not out.exists()
 
@@ -156,10 +156,10 @@ class TestPlacesAndRoads:
         """With a good road and a note off the card, the status is 1 and the message names the file."""
         landmarks = tmp_path / "landmarks.toml"
         landmarks.write_text(
-            'notes = [{ text = "Tea by Bridge House", lat = 54.433168, lng = -2.963484 }]\n',
+            'notes = [{ text = "Tea by Radcliffe Camera", lat = 51.7534, lng = -1.2540 }]\n',
             encoding="utf-8",
         )
-        options = ("--road", "A39", "--landmarks", str(landmarks))
+        options = ("--road", "A593", "--landmarks", str(landmarks))
         assert _run(cache, tmp_path / "out.png", *options) == 1
         assert f"pyntpot map: error: {landmarks}: journal note" in caplog.text
 

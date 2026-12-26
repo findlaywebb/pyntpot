@@ -122,7 +122,7 @@ IMAGES_P7V += (
         "how-to/command-line.webp",
         "route_map",
         (),
-        "lynmouth",
+        "oxford",
         720,
         "page",
         "webp-lossy",

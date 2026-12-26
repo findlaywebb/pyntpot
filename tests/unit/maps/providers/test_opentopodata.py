@@ -15,7 +15,7 @@ from pyntpot.maps.track import BoundingBox
 
 from support.http_server import serve
 
-BOX = BoundingBox(51.21, -3.85, 51.24, -3.82)
+BOX = BoundingBox(54.43, -3.02, 54.45, -2.99)
 
 
 def _reply(values: list[float | None], status: str = "OK") -> tuple[int, str]:
@@ -36,8 +36,8 @@ class TestGrid:
             grid = provider.grid(BOX, 3)
         assert len(server.requests) == 1
         assert grid.elev == (10.0, 11.0, 12.0, 13.0, 0.0, 15.0, 16.0, 17.0, 18.0)
-        assert grid.lats == pytest.approx((51.21, 51.225, 51.24))
-        assert grid.lons == pytest.approx((-3.85, -3.835, -3.82))
+        assert grid.lats == pytest.approx((54.43, 54.44, 54.45))
+        assert grid.lons == pytest.approx((-3.02, -3.005, -2.99))
         assert pauses == [1.1]
 
     def test_request_path_names_the_dataset_and_locations(self) -> None:
@@ -45,7 +45,7 @@ class TestGrid:
         with serve([_reply([0.0] * 4)]) as server:
             OpenTopoData("test", server.url, "eudem25m", sleep=lambda _: None).grid(BOX, 2)
         path = server.requests[0].path
-        assert path.startswith("/eudem25m?locations=51.210000%2C-3.850000%7C")
+        assert path.startswith("/eudem25m?locations=54.430000%2C-3.020000%7C")
 
     def test_eleven_by_eleven_is_two_calls_and_two_pauses(self) -> None:
         """121 points make two calls of 100 and 21 points and sleep twice."""

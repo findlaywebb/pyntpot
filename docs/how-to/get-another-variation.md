@@ -12,7 +12,7 @@ a new seed is the way to a new one.
 ## Which seed
 
 Eight seed fields shape a map. This table says what moving each one redraws. It was found by
-painting the Lynmouth map twice, with one seed moved by one each time, and comparing the
+painting the theme preview's map twice, because it has a sea, with one seed moved by one each time, and comparing the
 plates.
 
 | Field | Default | Redraws |

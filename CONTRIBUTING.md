@@ -16,7 +16,7 @@ Plain `uv run pytest` runs one test at a time, so a failure reads in order and a
 uv run pytest -n auto --dist loadgroup
 ```
 
-`--dist loadgroup` keeps the tests of a module that paints a whole map once on one worker, so the map is painted once; such a test's ID prints with a `@<group>` suffix, which you drop to rerun it. To reproduce a parallel failure, rerun it serially (without `-n` and `--dist`) with the `--randomly-seed=N` the run printed; if it passes serially, the failure depends on which tests shared a worker, which is coupled state to fix.
+`--dist loadgroup` keeps tests that share a painted map on one worker, so the map is painted once; such a test's ID prints with a `@<group>` suffix, which you drop to rerun it. A golden test that needs the test place in the default style takes the `default_paint` fixture, which joins it to their group and hands out copies of one paint; the run fails at its end if a test wrote to the paint itself (ADR 0104). To reproduce a parallel failure, rerun it serially (without `-n` and `--dist`) with the `--randomly-seed=N` the run printed; if it passes serially, the failure depends on which tests shared a worker, which is coupled state to fix.
 
 The golden tests can be split into shards of about equal cost, and a new golden test joins one by itself. CI runs them whole, on one macOS runner (`docs/runbooks/performance.md` says why). To run one shard's tests here:
 
@@ -75,9 +75,9 @@ The lines are read from the source with griffe, not from the imported package, s
 
 ## Golden and docs images
 
-The Lynmouth goldens (`tests/golden/lynmouth/`), the docs images (`docs/images/`) and their masters (`tests/golden/docs/`) move only in a golden regeneration, which has its own ADR (ADRs 0006 and 0036 set out the process). `make_golden.py` and `make_docs_images.py` paint them; their `--compare` logs one line per image. Golden runs are slow (the whole `-m golden` suite takes about 27 minutes on four cores), so run the images a change can reach, not the suite.
+The test place's goldens (`tests/golden/ambleside/`), the docs images (`docs/images/`) and their masters (`tests/golden/docs/`) move only in a golden regeneration, which has its own ADR (ADRs 0006 and 0036 set out the process). `make_golden.py` and `make_docs_images.py` paint them; their `--compare` logs one line per image. Golden runs are slow (the whole `-m golden` suite takes about 27 minutes on four cores), so run the images a change can reach, not the suite.
 
-To see what a change moves before committing anything, repaint into a scratch directory and diff it with the working tree. NAMEs are docs image paths under `docs/images/`; none means all of them, and `--no-lynmouth` or `--no-docs` skips a half:
+To see what a change moves before committing anything, repaint into a scratch directory and diff it with the working tree. NAMEs are docs image paths under `docs/images/`; none means all of them, and `--no-goldens` or `--no-docs` skips a half:
 
 ```bash
 PYTHONPATH=tests uv run python tests/golden/repaint.py /tmp/repaint map-styles/sepia.webp hero.webp
@@ -142,9 +142,10 @@ same length.
 - **Roads:** A470, A5, A66, A591, A82, A9, B4521.
 - **Parks and landmarks:** Regent's Park, Dovedale, Malham Cove, Cat Bells, Yr Wyddfa.
 
-Coordinates always stay inside a fixture box. Lynmouth is the first box; the focus-place
-fixtures add the others. Names that belong to the Lynmouth fixture (Lyn, Heddon,
-Brendon, Watersmeet) stay as they are.
+Coordinates always stay inside a fixture box. Ambleside is the test place (ADR 0103): put a
+synthetic coordinate in its box unless a test needs another place. The preview fixture has a
+box of its own on the Exmoor coast, which only its own files may use, with the names that
+belong to it (Lynmouth, Lynton, East Lyn River, Watersmeet).
 
 ## Writing docs
 
@@ -165,8 +166,8 @@ the style; the words stay plain.
   "Painted by `examples/<stem>.py`", with the seed where the script takes one. Its alt
   text says what the picture shows or what changed. Lettered text in an image is
   repeated as real text beside it.
-- **Places:** use the focus places for new figures. Lynmouth names appear only for the
-  Lynmouth card. Never invent a name.
+- **Places:** use the focus places for new figures. The Lynmouth names appear only on the
+  theme preview card. Never invent a name.
 - **Designed gaps** are stated as capability facts, never as roadmap numbers.
 
 **Glossary:** to add or change a term, edit `GLOSSARY.md`, then run

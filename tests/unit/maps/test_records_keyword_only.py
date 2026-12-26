@@ -109,17 +109,17 @@ FROZEN: dict[type, dict[str, Any]] = {
     },
     ElevationGrid: {
         "n": 1,
-        "box": BoundingBox(51.2, -3.9, 51.3, -3.8),
-        "lats": (51.2,),
-        "lons": (-3.9,),
+        "box": BoundingBox(54.43, -3.02, 54.45, -2.96),
+        "lats": (54.43,),
+        "lons": (-3.02,),
         "elev": (0.0,),
     },
     VectorArea: {"path": "M0 0", "inner": ""},
     VectorLine: {"path": "M0 0"},
     HillshadeBand: {"path": "M0 0", "sign": 1, "level": 0.5},
     HillshadeImage: {"href": "", "x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0, "px": 1, "py": 1},
-    Projection: {"lat0": 51.23, "lat_ref": 51.23, "lng_ref": -3.83},
-    Label: {"name": "Lynmouth"},
+    Projection: {"lat0": 54.445, "lat_ref": 54.445, "lng_ref": -3.00},
+    Label: {"name": "Ambleside"},
     Span: {"name": "Countisbury Hill"},
 }
 

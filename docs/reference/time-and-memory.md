@@ -33,6 +33,8 @@ The default style, payloads cached, nothing painted yet. Each card is 1800 pixel
 
 Yr Wyddfa ran with `--margin-m 3000` and Skye with `--margin-m 18000`, the margins their fixtures were recorded with.
 
+The Lynmouth rows and tables were measured on a track that was the test place then. Its fixture has since left the repository, so they cannot be run again from it; the Ambleside track, the test place now, takes about the same time.
+
 The card is the same width whatever the track, so the time and memory follow the card's pixels far more than the track's length. The Skye track is over 100 times the length of the Y Fenni one and took under three times the CPU time. The extra went on building the basemap from a much larger payload, not on painting.
 
 ## By card size

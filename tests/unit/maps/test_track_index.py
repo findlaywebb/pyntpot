@@ -5,9 +5,9 @@ import pytest
 from pyntpot.maps.projection import track_projection
 from pyntpot.maps.track_index import TrackIndex
 
-#: A short east-west track inside the Lynmouth box.
-LATS = [51.2250 + 2e-5 * i for i in range(60)]
-LNGS = [-3.8400 + 0.00040 * i for i in range(60)]
+#: A short east-west track inside the Ambleside box.
+LATS = [54.4400 + 2e-5 * i for i in range(60)]
+LNGS = [-3.0100 + 0.00040 * i for i in range(60)]
 
 
 def test_the_track_index_measures_what_it_should():

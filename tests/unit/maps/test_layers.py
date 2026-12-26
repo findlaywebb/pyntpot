@@ -1,7 +1,7 @@
 """The basemap assembled from cached payloads: feature selection, scale and real data.
 
 The vector layers are built from small synthetic Overpass payloads written into a
-temporary cache; the typed basemap is built from the Lynmouth fixture.
+temporary cache; the typed basemap is built from the Ambleside fixture.
 """
 
 import json
@@ -32,9 +32,9 @@ from pyntpot.maps.track import Track
 
 from support.paths import FIXTURE_DIR, KEY
 
-# A short east-west track inside the Lynmouth box.
-LATS = [51.2250 + 2e-5 * i for i in range(60)]
-LNGS = [-3.8400 + 0.00040 * i for i in range(60)]
+# A short east-west track inside the Ambleside box.
+LATS = [54.4400 + 2e-5 * i for i in range(60)]
+LNGS = [-3.0100 + 0.00040 * i for i in range(60)]
 
 #: A feature running alongside the track, 33 m off it for about a kilometre.
 BESIDE = [(LATS[i] + 0.00030, LNGS[i]) for i in range(5, 32)]
@@ -44,8 +44,8 @@ BESIDE = [(LATS[i] + 0.00030, LNGS[i]) for i in range(5, 32)]
 AWAY = [(LATS[i] + 0.00600, LNGS[i]) for i in range(5, 32)]
 
 #: The fixture box's own pinned layer figures.
-FIXTURE_RIBBON_M = 553
-FIXTURE_DISPLAY = (900, 728)
+FIXTURE_RIBBON_M = 574
+FIXTURE_DISPLAY = (900, 640)
 
 
 def _way(way_id: int, tags: dict[str, str], coords: list[tuple[float, float]]) -> dict[str, Any]:
@@ -80,7 +80,7 @@ def _road_names(tmp_path: Path, roads: Literal["all", "key", "major"]) -> set[st
         _way(
             1,
             {"highway": "primary", "name": "A road far away"},
-            [(51.2290, -3.8400), (51.2290, -3.8200)],
+            [(54.4440, -3.0100), (54.4440, -2.9900)],
         ),
         _way(2, {"highway": "residential", "name": "Lane beside the track"}, BESIDE),
         _way(3, {"highway": "residential", "name": "Lane a mile off"}, AWAY),
@@ -180,7 +180,7 @@ def test_rivers_are_always_drawn_and_a_stream_has_to_earn_it(tmp_path: Path) -> 
     """A river is a feature of the ground; a stream is only a feature of the track."""
     elements = [
         _way(
-            1, {"waterway": "river", "name": "The river"}, [(51.2290, -3.8400), (51.2290, -3.8200)]
+            1, {"waterway": "river", "name": "The river"}, [(54.4440, -3.0100), (54.4440, -2.9900)]
         ),
         _way(2, {"waterway": "stream", "name": "Brook beside the track"}, BESIDE),
         _way(3, {"waterway": "stream", "name": "Brook a mile off"}, AWAY),
@@ -202,7 +202,7 @@ def test_no_layer_carries_an_administrative_border(tmp_path: Path) -> None:
         _way(
             1,
             {"boundary": "administrative", "admin_level": "8", "name": "Parish"},
-            [(51.2250, -3.8400), (51.2250, -3.8200)],
+            [(54.4400, -3.0100), (54.4400, -2.9900)],
         )
     ]
     assert "Parish" not in json.dumps(_layers(_inputs(tmp_path, elements)))
@@ -210,7 +210,7 @@ def test_no_layer_carries_an_administrative_border(tmp_path: Path) -> None:
 
 def test_places_are_drawn_from_the_places_passed_in(tmp_path: Path) -> None:
     """Home is a place the caller passes in, not a marker at a track's start."""
-    places = [{"name": "Home", "symbol": "house", "lat": 51.2255, "lng": -3.8350}]
+    places = [{"name": "Home", "symbol": "house", "lat": 54.4405, "lng": -3.0050}]
     data = _layers(_inputs(tmp_path, [], places))
     assert [(p["n"], p["sym"]) for p in data["points_of_interest"]] == [("Home", "house")]
 
@@ -218,17 +218,17 @@ def test_places_are_drawn_from_the_places_passed_in(tmp_path: Path) -> None:
 def test_a_place_off_the_map_is_dropped(tmp_path: Path) -> None:
     """A place passed in that falls off the map is dropped, and one on it is kept."""
     places = [
-        {"name": "Lynton", "lat": 51.2255, "lng": -3.8350},
-        {"name": "Countisbury", "lat": 51.2500, "lng": -3.8300},
+        {"name": "Rydal", "lat": 54.4405, "lng": -3.0050},
+        {"name": "Grasmere", "lat": 54.4500, "lng": -3.0000},
     ]
     data = _layers(_inputs(tmp_path, [], places))
-    assert [p["n"] for p in data["points_of_interest"]] == ["Lynton"]
+    assert [p["n"] for p in data["points_of_interest"]] == ["Rydal"]
 
 
 def test_home_is_untouched_by_the_new_keys() -> None:
     """`Home` has a symbol, no kind and no always_label, and draws as it always did."""
-    entries = [{"name": "Home", "symbol": "house", "lat": 51.2255, "lng": -3.835}]
-    proj = Projection(lat0=51.225, lat_ref=51.225, lng_ref=-3.840)
+    entries = [{"name": "Home", "symbol": "house", "lat": 54.4405, "lng": -3.005}]
+    proj = Projection(lat0=54.440, lat_ref=54.440, lng_ref=-3.010)
     marks = _point_marks(entries, proj, (-9e9, -9e9, 9e9, 9e9))
     assert marks[0]["sym"] == "house"
     assert marks[0]["kind"] == "marker"
@@ -257,14 +257,14 @@ def test_generalisation_scales_with_the_box() -> None:
 
 @pytest.fixture(scope="module")
 def fixture_inputs(tmp_path_factory: pytest.TempPathFactory) -> BasemapInputs:
-    """The Lynmouth fixture box, copied once so no test writes into the fixture."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    """The Ambleside fixture box, copied once so no test writes into the fixture."""
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     return BasemapInputs(KEY, Track.from_gpx(work / "track.gpx"), Cache(work), [])
 
 
 def test_the_generalised_wood_is_smaller_and_simpler(fixture_inputs: BasemapInputs) -> None:
-    """On the Lynmouth box the generalised layer loses rings and bytes."""
+    """On the Ambleside box the generalised layer loses rings and bytes."""
     raw = basemap(fixture_inputs, BasemapStyle(generalise=False))
     fine = basemap(fixture_inputs, BasemapStyle(generalise=True))
     assert raw is not None
@@ -276,7 +276,7 @@ def test_the_generalised_wood_is_smaller_and_simpler(fixture_inputs: BasemapInpu
 def test_the_real_box_assembles_the_layers_the_painter_needs(
     fixture_inputs: BasemapInputs,
 ) -> None:
-    """The Lynmouth box: land cover, roads by brush, and the fitted ribbon."""
+    """The Ambleside box: land cover, roads by brush, and the fitted ribbon."""
     style = Style.default().model_copy(
         update={"card": CardStyle(), "ribbon": RibbonStyle(), "brush": BrushStyle()}
     )
@@ -298,8 +298,8 @@ def _square(south: float, west: float, north: float, east: float) -> list[tuple[
 
 def _lake_with_island() -> dict[str, Any]:
     """A water multipolygon: a lake about 550 m across with one island in it."""
-    lake = _square(51.2300, -3.8380, 51.2340, -3.8300)
-    island = _square(51.2315, -3.8350, 51.2325, -3.8330)
+    lake = _square(54.4450, -3.0080, 54.4490, -3.0000)
+    island = _square(54.4465, -3.0050, 54.4475, -3.0030)
     return {
         "type": "relation",
         "id": 7,

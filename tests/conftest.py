@@ -1,12 +1,20 @@
-"""Pytest configuration: the golden options, and the split of a golden run into shards."""
+"""Pytest configuration: the golden options, the shared default paint, and the split of a golden run into shards."""
 
 import argparse
+from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from support.golden_shards import Shard, keep_shard, parse_shard
 from support.paths import GOLDEN_DIR
+
+if TYPE_CHECKING:
+    from support.default_paint import DefaultPaint
+
+#: The xdist group of every test that reads `default_paint`, so one worker paints it.
+DEFAULT_PAINT_GROUP = "default_paint"
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -41,13 +49,29 @@ def _shard(text: str) -> Shard:
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Deselect the golden tests that `--golden-shard` leaves to the other shards."""
+    """Group the tests that share the default paint, then deselect what `--golden-shard` leaves out."""
+    for item in items:
+        if "default_paint" in getattr(item, "fixturenames", ()):
+            item.add_marker(pytest.mark.xdist_group(DEFAULT_PAINT_GROUP))
     shard = config.getoption("--golden-shard")
     if shard is None:
         return
     kept, left = keep_shard(items, shard)
     config.hook.pytest_deselected(items=left)
     items[:] = kept
+
+
+@pytest.fixture(scope="session")
+def default_paint(tmp_path_factory: pytest.TempPathFactory) -> Iterator["DefaultPaint"]:
+    """The test place painted once in the default style, for every test that reads it (ADR 0104).
+
+    The only fixture wider than a module. Teardown fails the run if a test changed the paint.
+    """
+    # Imported here, because this file also loads in sessions that must not load `pyntpot`.
+    from support.default_paint import shared_default_paint  # noqa: PLC0415
+
+    with shared_default_paint(tmp_path_factory.mktemp("test-place")) as paint:
+        yield paint
 
 
 @pytest.fixture

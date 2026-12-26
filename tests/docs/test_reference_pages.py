@@ -24,10 +24,11 @@ from pyntpot.maps.theme_ranges import STYLE_RANGES
 
 from support import REPO_ROOT
 from support.examples import load_example
+from support.paths import GOLDEN_DIR
 
 REFERENCE = REPO_ROOT / "docs" / "reference"
 EXAMPLES = REPO_ROOT / "examples"
-LYNMOUTH_MANIFEST = REPO_ROOT / "tests" / "golden" / "lynmouth" / "plates.json"
+GOLDEN_MANIFEST = GOLDEN_DIR / "plates.json"
 
 
 def _page(name: str) -> str:
@@ -75,7 +76,7 @@ def _style_fields() -> dict[str, list[str]]:
 
 def _manifest_keys() -> list[str]:
     """Return every key `plates.json` is written with, the dark grid's included."""
-    record = Manifest.from_json(LYNMOUTH_MANIFEST.read_text()).to_dict()
+    record = Manifest.from_json(GOLDEN_MANIFEST.read_text()).to_dict()
     return [*record, *record["dark"]]
 
 
@@ -173,7 +174,7 @@ class TestCacheLayout:
     def test_plate_files_come_from_the_manifest(self):
         """Each plate file a painted map holds is named in cache-layout.md."""
         text = _page("cache-layout.md")
-        files = Manifest.from_json(LYNMOUTH_MANIFEST.read_text()).files.values()
+        files = Manifest.from_json(GOLDEN_MANIFEST.read_text()).files.values()
         missing = [name for name in files if f"`{name}`" not in text]
         assert not missing, f"cache-layout.md lacks: {missing}"
 

@@ -28,19 +28,19 @@ from pyntpot.maps.style import Style
 from pyntpot.maps.track import BoundingBox, Track
 
 from support.basemaps import tiny_basemap, tiny_style
+from support.default_paint import DefaultPaint
 from support.paths import FIXTURE_DIR, KEY
 from support.providers import OSM_CREDIT, SRTM_CREDIT, FixtureElevation, FixtureFeatures
 
-#: The base hash of the regenerated golden `plates.json`; its first half moved with ADR 0062,
-#: when the card's rivers were cut at the card's edge, and with ADR 0058, when streams were
-#: kept whole and short loose strokes dropped.
-GOLDEN_HASH = "90193bbb26f681bf-ebe16b5246aeb21f"
+#: The base hash of the golden `plates.json`; its first half is the basemap's and moved when the
+#: test place did (ADR 0103), and its second is the style's and did not.
+GOLDEN_HASH = "02bbeba32ac10197-ebe16b5246aeb21f"
 
 #: The first three points of the drawn route, taken once from the compose step.
 FIRST_STRANDS = (
-    (468.83826232262174, 230.07720613491287),
-    (465.7273034215539, 230.82761680276627),
-    (462.6976136283987, 231.82571027280628),
+    (684.0605812239401, 438.7797725657133),
+    (681.3606146448305, 437.47860951796974),
+    (678.8879171138527, 437.1772546697774),
 )
 
 
@@ -112,7 +112,7 @@ class _FailingElevation:
 
 @pytest.fixture(scope="module")
 def track() -> Track:
-    """The Lynmouth fixture track, parsed once."""
+    """The Ambleside fixture track, parsed once."""
     return Track.from_gpx(FIXTURE_DIR / "track.gpx")
 
 
@@ -125,7 +125,7 @@ def style() -> Style:
 @pytest.fixture(scope="module")
 def fetched(tmp_path_factory: pytest.TempPathFactory, track: Track, style: Style) -> Fetched:
     """The fixture fetched once over a copy of the fixture directory."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     cache = Cache(work)
     features, elevation = FixtureFeatures(), FixtureElevation()
@@ -134,9 +134,9 @@ def fetched(tmp_path_factory: pytest.TempPathFactory, track: Track, style: Style
 
 
 @pytest.fixture(scope="module")
-def painted(fetched: Fetched, style: Style) -> Plates:
-    """The fetched basemap painted once into the cache's plates directory for its key."""
-    return pipeline.paint(fetched.basemap, style, fetched.cache.plates_dir(KEY))
+def painted(default_paint: DefaultPaint, tmp_path_factory: pytest.TempPathFactory) -> Plates:
+    """The plates of the shared default paint, copied for this module."""
+    return default_paint.painted_in(tmp_path_factory.mktemp("test-place")).plates
 
 
 class TestFetch:
@@ -186,8 +186,8 @@ class TestFetch:
     ) -> None:
         """`points_of_interest` reach the basemap by name; a point with no coordinates does not."""
         points = (
-            {"name": "Watersmeet", "lat": 51.230678, "lng": -3.828447, "symbol": "house"},
-            {"name": "Countisbury"},
+            {"name": "Bridge House", "lat": 54.431118, "lng": -2.964864, "symbol": "house"},
+            {"name": "Rydal"},
         )
         basemap = pipeline.fetch(
             track,
@@ -197,7 +197,9 @@ class TestFetch:
             style,
             points_of_interest=points,
         )
-        assert [(p["n"], p["sym"]) for p in basemap.points_of_interest] == [("Watersmeet", "house")]
+        assert [(p["n"], p["sym"]) for p in basemap.points_of_interest] == [
+            ("Bridge House", "house")
+        ]
         assert fetched.basemap.points_of_interest == ()
 
     def test_features_gone_after_the_fetch_raise(
@@ -232,7 +234,6 @@ class TestFetch:
 
 
 @pytest.mark.golden
-@pytest.mark.xdist_group("test_pipeline_fetch_paint")
 class TestPaint:
     """`paint` writes the three plates once, with the route on the card beside them."""
 
@@ -246,9 +247,9 @@ class TestPaint:
         assert painted.hash == GOLDEN_HASH
 
     def test_route_and_strands_have_a_point_per_track_point(self, painted: Plates) -> None:
-        """`route_px` and `strands` each hold the fixture track's 400 points."""
-        assert len(painted.route_px) == 400
-        assert len(painted.strands) == 400
+        """`route_px` and `strands` each hold the fixture track's 460 points."""
+        assert len(painted.route_px) == 460
+        assert len(painted.strands) == 460
 
     def test_the_strands_start_where_the_compose_step_drew(self, painted: Plates) -> None:
         """The first three strand points equal the compose step's, within a micro-pixel."""
@@ -300,11 +301,9 @@ class _SurveyFeatures:
         )
         self.ground = FeaturePayload(
             elements=(
-                FeatureWay(id=1, points=beside[:200], tags={"highway": "primary", "ref": "A39"}),
-                FeatureWay(
-                    id=2, points=beside[200:], tags={"waterway": "river", "name": "East Lyn"}
-                ),
-                FeatureNode(id=3, lat=lat, lon=lng, tags={"place": "village", "name": "Lynmouth"}),
+                FeatureWay(id=1, points=beside[:200], tags={"highway": "primary", "ref": "A591"}),
+                FeatureWay(id=2, points=beside[200:], tags={"waterway": "river", "name": "Rothay"}),
+                FeatureNode(id=3, lat=lat, lon=lng, tags={"place": "village", "name": "Ambleside"}),
             )
         )
         self.cover = FeaturePayload(
@@ -335,8 +334,8 @@ def test_a_provider_of_hand_built_records_feeds_fetch(
     cache = Cache(tmp_path)
     survey = _SurveyFeatures(track)
     basemap = pipeline.fetch(track, cache, survey, FixtureElevation(), style)
-    assert {(road.ref, road.highway) for road in basemap.layers.roads} == {("A39", "primary")}
-    assert {river.name for river in basemap.layers.rivers} == {"East Lyn"}
+    assert {(road.ref, road.highway) for road in basemap.layers.roads} == {("A591", "primary")}
+    assert {river.name for river in basemap.layers.rivers} == {"Rothay"}
     assert [len(rings) for rings in basemap.layers.cover.values()] == [1]
     key = cache.key(track, survey, FixtureElevation())
     assert cache.features_path(key).read_text() == survey.ground.to_json()

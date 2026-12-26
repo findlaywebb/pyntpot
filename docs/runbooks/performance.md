@@ -21,7 +21,7 @@ once, untimed, as a smoke test (`--benchmark-disable` is in `addopts`).
   the centreline and the outline route. Cold and warm are kept apart because tracing
   is paid once per glyph. And the broad nib's width profile along every glyph stroke
   of that long name, which the hand does not run (the nib plate does).
-- `test_maps.py`: one benchmark per pipeline stage over the offline Lynmouth fixture
+- `test_maps.py`: one benchmark per pipeline stage over the offline test place's fixture, Ambleside
   (`fetch`, `paint`, `letter`, `compose`), so a slowdown names its stage. `paint`
   writes into a fresh directory each round, because `paint` skips work when the
   directory already holds current plates.
@@ -71,6 +71,9 @@ The same machine, one process each, wall time and peak resident memory:
 | --- | --- | --- |
 | Lynmouth, default style (`tests/support/golden.py::paint_fixture`) | 55.9 s, 1688 MB | 22.3 s, 926 MB |
 | Skye card, its theme (`tests/golden/test_places.py`) | 102.0 s, 1981 MB | 59.1 s, 1153 MB |
+
+Lynmouth was the test place until ADR 0103 moved it to Ambleside, so its figures here and below
+cannot be measured again from the repository's fixtures.
 
 Before, `cProfile` put the Lynmouth paint's time in `ink_density` (10.7 s over 8 calls,
 nearly all of it on ink pad pixels that held no ink: 2.5 % were laid), the box blur's
@@ -154,10 +157,10 @@ median `golden (ubuntu-latest)` job ran 6 min 55 s (25 runs) and the median
 
 The macOS golden run can be split across runners, and runs on one. The shard list in
 `.github/workflows/golden.yml` sets how many: `[1]` today. `--golden-shard=K/N` keeps shard K
-of the golden tests, and `tests/support/golden_shards.py` balances the shards by the CPU
+of the golden tests, and `tests/support/golden_shards.py` balances the shards by the
 seconds its `COSTS` table gives the dearest ones. On a Linux machine with 4 cores shared
-with other work, the suite's 166 tests took 1,486 CPU seconds, which the table splits 739
-to 747 between two. When one shard runs well past the other, measure again and correct the
+with other work, the suite's 167 tests took 1,045 s one at a time, which the table splits 527
+to 518 between two. When one shard runs well past the other, measure again and correct the
 table.
 
 Two runners were tried on 25 December 2026 (#91) and given up the same evening. A half took

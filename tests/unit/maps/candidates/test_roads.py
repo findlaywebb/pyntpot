@@ -7,11 +7,11 @@ from pyntpot.maps.candidates.roads import named_roads, rank_roads
 from pyntpot.maps.projection import track_projection
 from pyntpot.maps.providers.payload import FeaturePayload, FeatureWay
 
-from .conftest import Lynmouth
+from .conftest import Route
 
-#: A short track due north from the Lynmouth box's south-west corner, one sample every 44 m.
-LATS = [51.2250 + 4e-4 * i for i in range(40)]
-LNGS = [-3.8400] * 40
+#: A short track due north from the Ambleside box's south-west corner, one sample every 44 m.
+LATS = [54.4400 + 4e-4 * i for i in range(40)]
+LNGS = [-3.0100] * 40
 
 
 def _way(tags: dict[str, str], coords: list[tuple[float, float]]) -> FeatureWay:
@@ -32,24 +32,22 @@ class TestNamedRoads:
         proj, _ = track_projection(LATS, LNGS)
         payload = FeaturePayload(
             elements=(
-                _way(
-                    {"highway": "primary", "name": "Lynmouth Hill", "ref": "A39"}, _alongside(0, 5)
-                ),
-                _way({"highway": "secondary", "ref": "B3234"}, _alongside(5, 10)),
+                _way({"highway": "primary", "name": "Rydal Road", "ref": "A591"}, _alongside(0, 5)),
+                _way({"highway": "secondary", "ref": "B5286"}, _alongside(5, 10)),
             )
         )
         roads = named_roads(payload, proj)
         assert [(r["name"], r["ref"], r["kind"]) for r in roads] == [
-            ("Lynmouth Hill", "A39", "primary"),
-            ("B3234", "B3234", "secondary"),
+            ("Rydal Road", "A591", "primary"),
+            ("B5286", "B5286", "secondary"),
         ]
 
     @pytest.mark.parametrize(
         "way",
         [
-            _way({"name": "Lee Abbey"}, _alongside(0, 5)),
+            _way({"name": "Rydal Hall"}, _alongside(0, 5)),
             _way({"highway": "track"}, _alongside(0, 5)),
-            _way({"highway": "footway", "name": "Hollerday Hill"}, _alongside(0, 0)),
+            _way({"highway": "footway", "name": "Loughrigg Fell"}, _alongside(0, 0)),
         ],
         ids=["not-a-highway", "no-name-or-number", "one-point"],
     )
@@ -59,12 +57,16 @@ class TestNamedRoads:
         assert named_roads(FeaturePayload(elements=(way,)), proj) == []
 
     def test_the_fixture_holds_named_roads_projected_into_card_metres(
-        self, lynmouth: Lynmouth
+        self, ambleside: Route
     ) -> None:
-        """The cached payload yields 164 named roads, the A39 first, each point a pair."""
-        roads = named_roads(lynmouth.payload, lynmouth.projection)
-        assert len(roads) == 164
-        assert (roads[0]["name"], roads[0]["kind"], len(roads[0]["pts"])) == ("A39", "primary", 5)
+        """The cached payload yields 312 named roads, Langdale Road first, each point a pair."""
+        roads = named_roads(ambleside.payload, ambleside.projection)
+        assert len(roads) == 312
+        assert (roads[0]["name"], roads[0]["kind"], len(roads[0]["pts"])) == (
+            "Langdale Road",
+            "tertiary",
+            13,
+        )
 
 
 class TestRankRoads:
@@ -75,15 +77,15 @@ class TestRankRoads:
         proj, pts = track_projection(LATS, LNGS)
         payload = FeaturePayload(
             elements=(
-                _way({"highway": "residential", "name": "Lydiate Lane"}, _alongside(0, 14)),
-                _way({"highway": "primary", "name": "Station Hill"}, _alongside(14, 39)),
+                _way({"highway": "residential", "name": "Stockghyll Lane"}, _alongside(0, 14)),
+                _way({"highway": "primary", "name": "Lake Road"}, _alongside(14, 39)),
             )
         )
         dist = cumulative(LATS, LNGS)
         ranked = rank_roads(named_roads(payload, proj), tuple(pts), dist, (0, 39))
         assert [(c.rank, c.name, c.detail["order"]) for c in ranked] == [
-            (1, "Station Hill", 2),
-            (2, "Lydiate Lane", 1),
+            (1, "Lake Road", 2),
+            (2, "Stockghyll Lane", 1),
         ]
         assert all(c.kind == "road" and c.span == (0, 39) for c in ranked)
         assert all(c.at_m is None and c.where is None for c in ranked)
@@ -92,7 +94,7 @@ class TestRankRoads:
         """A road the track only brushes is not worth a number."""
         proj, pts = track_projection(LATS, LNGS)
         payload = FeaturePayload(
-            elements=(_way({"highway": "track", "name": "Tors Park"}, _alongside(0, 1)),)
+            elements=(_way({"highway": "track", "name": "Millans Park"}, _alongside(0, 1)),)
         )
         dist = cumulative(LATS, LNGS)
         assert rank_roads(named_roads(payload, proj), tuple(pts), dist, (0, 39)) == []
@@ -102,15 +104,14 @@ class TestRankRoads:
         _, pts = track_projection(LATS, LNGS)
         assert rank_roads([], tuple(pts), cumulative(LATS, LNGS), (0, 39)) == []
 
-    def test_the_fixture_stretch_runs_along_five_named_roads(self, lynmouth: Lynmouth) -> None:
-        """The whole fixture track runs along the A39 for 300 m, then four shorter roads."""
-        roads = named_roads(lynmouth.payload, lynmouth.projection)
-        dist = cumulative(lynmouth.track.lat, lynmouth.track.lng)
-        ranked = rank_roads(roads, lynmouth.line, dist, (0, len(lynmouth.line) - 1))
+    def test_the_fixture_stretch_runs_along_four_named_roads(self, ambleside: Route) -> None:
+        """The whole fixture track runs along Rydal Road for 1019 m, then three shorter roads."""
+        roads = named_roads(ambleside.payload, ambleside.projection)
+        dist = cumulative(ambleside.track.lat, ambleside.track.lng)
+        ranked = rank_roads(roads, ambleside.line, dist, (0, len(ambleside.line) - 1))
         assert [(c.rank, c.name, c.detail["metres"], c.detail["order"]) for c in ranked] == [
-            (1, "A39", 300, 9),
-            (2, "Watersmeet Road", 180, 11),
-            (3, "Barbrook Road", 120, 7),
-            (4, "Tors Park", 120, 13),
-            (5, "West Lyn Road", 120, 8),
+            (1, "Rydal Road", 1019, 8),
+            (2, "A591", 776, 5),
+            (3, "Vicarage Road", 291, 1),
+            (4, "Compston Road", 119, 9),
         ]

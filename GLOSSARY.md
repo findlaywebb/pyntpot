@@ -139,6 +139,7 @@ every page are generated from this file: after an edit, run
 | review image | Either picture `diff_images.py` draws of a golden or docs image whose pixels changed, the diff image or the crop image, written under the output directory at the image's own path; `publish_diffs.py` commits them to `pr-assets` for a PR body. Test tooling only. | |
 | diff image | The review image of a whole changed image: before, after, a heat map of the change and its key, shrunk to fit a phone-width PR body. Written as `<path>.diff.png` by the golden tests' `diff_render.py`. | |
 | crop image | The review image of the most-changed region at 1:1: before, after and the heat map over the changed pixels' padded box, and a locator. Written as `<path>.crop.png` by the golden tests' `diff_render.py`. | |
+| test place | The focus place whose fixture the map tests read and whose card the parity goldens hold: Ambleside. `tests/support/paths.py` holds its fixture's directory and key. Test tooling only. | |
 
 ## Retired words
 

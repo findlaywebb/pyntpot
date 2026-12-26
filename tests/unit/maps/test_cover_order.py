@@ -132,7 +132,7 @@ class TestThePaintedOrder:
     """The basemap and the painter take the style's order."""
 
     def test_the_basemap_carries_the_styles_order(self, tmp_path: Path) -> None:
-        """Lynmouth's classes come back in the reverse of the default when the style reverses it."""
+        """Ambleside's classes come back in the reverse of the default when the style reverses it."""
         shutil.copytree(FIXTURE_DIR, tmp_path, dirs_exist_ok=True)
         inputs = BasemapInputs(KEY, Track.from_gpx(tmp_path / "track.gpx"), Cache(tmp_path), [])
         base = Style()

@@ -7,16 +7,16 @@ from pydantic import ValidationError
 
 from pyntpot.maps.track import BoundingBox, Track
 
-from support import REPO_ROOT
+from support.paths import FIXTURE_DIR
 
-GPX = REPO_ROOT / "tests" / "fixtures" / "lynmouth" / "track.gpx"
+GPX = FIXTURE_DIR / "track.gpx"
 
 TIMED_GPX = """<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="{version}" creator="test" xmlns="http://www.topografix.com/GPX/{path}">
-  <trk><name>Watersmeet</name><trkseg>
-    <trkpt lat="51.2300" lon="-3.8300"><ele>10.0</ele><time>2024-05-01T08:00:00+00:00</time></trkpt>
-    <trkpt lat="51.2310" lon="-3.8310"><ele>12.5</ele><time>2024-05-01T08:00:05Z</time></trkpt>
-    <trkpt lat="51.2320" lon="-3.8320"><ele>15.0</ele><time>2024-05-01T08:00:12+00:00</time></trkpt>
+  <trk><name>Loughrigg Terrace</name><trkseg>
+    <trkpt lat="54.4450" lon="-3.0000"><ele>10.0</ele><time>2024-05-01T08:00:00+00:00</time></trkpt>
+    <trkpt lat="54.4460" lon="-3.0010"><ele>12.5</ele><time>2024-05-01T08:00:05Z</time></trkpt>
+    <trkpt lat="54.4470" lon="-3.0020"><ele>15.0</ele><time>2024-05-01T08:00:12+00:00</time></trkpt>
   </trkseg></trk>
 </gpx>
 """
@@ -24,33 +24,33 @@ TIMED_GPX = """<?xml version="1.0" encoding="UTF-8"?>
 
 def _write(tmp_path: Path, version: str, path: str) -> Path:
     """Write the three-point timed GPX in one namespace version."""
-    target = tmp_path / "watersmeet.gpx"
+    target = tmp_path / "loughrigg.gpx"
     target.write_text(TIMED_GPX.format(version=version, path=path))
     return target
 
 
 class TestFixtureTrack:
-    """The Lynmouth fixture read through `from_gpx`."""
+    """The Ambleside fixture read through `from_gpx`."""
 
     def test_reads_every_point_without_time(self) -> None:
-        """The fixture has 400 points and no time or elevation."""
+        """The fixture has 460 points and no time or elevation."""
         track = Track.from_gpx(GPX)
-        assert len(track.lat) == len(track.lng) == 400
+        assert len(track.lat) == len(track.lng) == 460
         assert track.time is None
         assert track.ele is None
 
     def test_first_point_is_pinned(self) -> None:
         """The first point is the pinned coordinate pair."""
         track = Track.from_gpx(GPX)
-        assert (track.lat[0], track.lng[0]) == (51.230678, -3.828447)
+        assert (track.lat[0], track.lng[0]) == (54.431118, -2.964864)
 
     @pytest.mark.parametrize(
         ("margin", "expected"),
         [
-            (0.0, (51.214138, -3.852012, 51.232043, -3.80824)),
-            (500.0, (51.209615, -3.859184, 51.236566, -3.801068)),
+            (0.0, (54.431018, -3.01554, 54.445784, -2.963174)),
+            (100.0, (54.430113, -3.017085, 54.446689, -2.961629)),
         ],
-        ids=["none", "500m"],
+        ids=["none", "100m"],
     )
     def test_bounding_box_is_pinned(
         self, margin: float, expected: tuple[float, float, float, float]
@@ -98,26 +98,26 @@ class TestValidation:
     def test_mismatched_lengths_raise(self) -> None:
         """Latitudes and longitudes of different lengths are rejected."""
         with pytest.raises(ValidationError):
-            Track(lat=(51.23, 51.24, 51.25), lng=(-3.83, -3.84))
+            Track(lat=(54.43, 54.44, 54.45), lng=(-3.00, -3.01))
 
     @pytest.mark.parametrize("field", ["ele", "time"])
     def test_mismatched_optional_series_raise(self, field: str) -> None:
         """An elevation or time series of the wrong length is rejected."""
         with pytest.raises(ValidationError):
-            Track(lat=(51.23, 51.24), lng=(-3.83, -3.84), **{field: (1.0,)})
+            Track(lat=(54.44, 54.45), lng=(-3.00, -3.01), **{field: (1.0,)})
 
     def test_single_point_raises(self) -> None:
         """A track needs at least two points."""
         with pytest.raises(ValidationError):
-            Track(lat=(51.23,), lng=(-3.83,))
+            Track(lat=(54.445,), lng=(-3.00,))
 
     @pytest.mark.parametrize("bad", [90.5, -91.0], ids=["above", "below"])
     def test_latitude_out_of_range_raises(self, bad: float) -> None:
         """A latitude outside [-90, 90] is rejected."""
         with pytest.raises(ValidationError):
-            Track(lat=(51.23, bad), lng=(-3.83, -3.84))
+            Track(lat=(54.445, bad), lng=(-3.00, -3.01))
 
     def test_is_frozen(self) -> None:
         """A track is immutable, so it hashes."""
-        track = Track(lat=(51.23, 51.24), lng=(-3.83, -3.84))
-        assert hash(track) == hash(Track(lat=(51.23, 51.24), lng=(-3.83, -3.84)))
+        track = Track(lat=(54.44, 54.45), lng=(-3.00, -3.01))
+        assert hash(track) == hash(Track(lat=(54.44, 54.45), lng=(-3.00, -3.01)))

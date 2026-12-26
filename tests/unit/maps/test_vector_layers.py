@@ -9,31 +9,32 @@ from typing import Any
 import pytest
 
 from pyntpot.maps import Cache, Style, Track, VectorLayers, vector_layers
+from pyntpot.maps.providers.payload import FeaturePayload, FeatureWay
 
-from support.paths import FIXTURE_DIR, KEY
+from support.paths import FIXTURE_DIR, FIXTURES, KEY, PREVIEW_KEY
 
 #: The fixture box's own pinned figures in the default style.
-FIXTURE_ROADS = 85
-FIXTURE_RIVERS = 9
-FIXTURE_COASTLINE = 4
-FIXTURE_LANDMARKS = 32
-FIXTURE_SPAN_M = 3052
+FIXTURE_ROADS = 114
+FIXTURE_RIVERS = 43
+PREVIEW_COASTLINE = 2
+FIXTURE_LANDMARKS = 57
+FIXTURE_SPAN_M = 3390
 FIXTURE_SCALE = 1.0
 FIXTURE_RIVER_WIDTH_PX = 8.0
 
 #: A landmark candidate the fixture box offers, named by its own payload.
-PICKED = "Lyndale Bridge"
+PICKED = "Pelter Bridge"
 
 #: Supplied places on the track's first points, as a caller supplies them.
 PLACES: tuple[dict[str, object], ...] = (
-    {"name": "Watersmeet", "lat": 51.230678, "lng": -3.828447, "symbol": "house", "note": "tea"},
-    {"name": "Countisbury", "lat": 51.230578, "lng": -3.828998, "kind": "settlement"},
+    {"name": "Bridge House", "lat": 54.431118, "lng": -2.964864, "symbol": "house", "note": "tea"},
+    {"name": "Rothay Park", "lat": 54.431198, "lng": -2.965141, "kind": "settlement"},
 )
 
 
 @pytest.fixture(scope="module")
 def track() -> Track:
-    """The Lynmouth fixture track, parsed once."""
+    """The Ambleside fixture track, parsed once."""
     return Track.from_gpx(FIXTURE_DIR / "track.gpx")
 
 
@@ -84,8 +85,8 @@ def test_an_empty_cache_has_no_vector_layers(track: Track, tmp_path: Path) -> No
     assert vector_layers(track, Cache(tmp_path), KEY, Style.default()) is None
 
 
-def test_the_fixture_box_carries_its_roads_rivers_and_coast(track: Track) -> None:
-    """The fixture box gives its pinned roads, rivers, coast, landmarks and areas."""
+def test_the_fixture_box_carries_its_roads_rivers_and_landmarks(track: Track) -> None:
+    """The fixture box gives its pinned roads, rivers, landmarks, wood and lakes, and no sea."""
     layers = vector_layers(track, Cache(FIXTURE_DIR), KEY, Style.default())
     assert layers is not None
     assert layers.key == KEY
@@ -97,12 +98,39 @@ def test_the_fixture_box_carries_its_roads_rivers_and_coast(track: Track) -> Non
     )
     assert len(layers.roads) == FIXTURE_ROADS
     assert len(layers.rivers) == FIXTURE_RIVERS
-    assert len(layers.coastline) == FIXTURE_COASTLINE
     assert len(layers.landmarks) == FIXTURE_LANDMARKS
     assert {road.cls for road in layers.roads} == {"major", "minor"}
-    assert {river.cls for river in layers.rivers} == {"river"}
-    areas = (layers.sea, layers.mapped_sea, layers.park, layers.wood, layers.lakes)
-    assert all(area.path for area in areas)
+    assert {river.cls for river in layers.rivers} == {"river", "stream"}
+    assert all(area.path for area in (layers.wood, layers.lakes))
+    assert layers.coastline == ()
+
+
+def test_a_box_on_the_coast_carries_its_coastline_and_sea() -> None:
+    """The preview fixture gives its two coastlines, the shore and the island, and a filled sea."""
+    preview = FIXTURES / "preview"
+    layers = vector_layers(
+        Track.from_gpx(preview / "track.gpx"), Cache(preview), PREVIEW_KEY, Style.default()
+    )
+    assert layers is not None
+    assert len(layers.coastline) == PREVIEW_COASTLINE
+    assert layers.sea.path
+
+
+def test_a_bay_and_a_national_park_are_layers_of_their_own(track: Track, tmp_path: Path) -> None:
+    """A closed way tagged as a bay fills `mapped_sea`, and one bounding a national park `park`."""
+    ring = [(54.434, -3.0), (54.434, -2.98), (54.442, -2.98), (54.442, -3.0), (54.434, -3.0)]
+    payload = FeaturePayload(
+        elements=(
+            FeatureWay(id=1, points=tuple(ring), tags={"natural": "bay"}),
+            FeatureWay(id=2, points=tuple(ring), tags={"boundary": "national_park"}),
+        )
+    )
+    cache = Cache(tmp_path)
+    cache.features_path(KEY).write_text(payload.to_json())
+    layers = vector_layers(track, cache, KEY, Style.default())
+    assert layers is not None
+    assert all(area.path for area in (layers.mapped_sea, layers.park))
+    assert layers.lakes.path == ""
 
 
 def test_picked_landmarks_replace_the_chosen_ones(track: Track) -> None:
@@ -161,8 +189,8 @@ def test_supplied_places_inside_the_box_are_carried(track: Track) -> None:
         for place in layers.points_of_interest
     ]
     assert marks == [
-        ("Watersmeet", "house", "marker", False, "tea"),
-        ("Countisbury", "", "settlement", False, ""),
+        ("Bridge House", "house", "marker", False, "tea"),
+        ("Rothay Park", "", "settlement", False, ""),
     ]
     assert all(isinstance(place["x"], float) for place in layers.points_of_interest)
 
@@ -180,13 +208,15 @@ def test_landmark_and_place_entries_are_read_only(track: Track) -> None:
     )
     for entry in entries:
         with pytest.raises(TypeError):
-            entry["n"] = "Lynton"
+            entry["n"] = "Grasmere"
 
 
-def test_an_elevation_only_cache_gives_relief_and_no_features(track: Track, tmp_path: Path) -> None:
-    """With only the elevation payload cached the value is the relief, with no roads or rivers."""
-    shutil.copy(Cache(FIXTURE_DIR).elevation_path(KEY), tmp_path)
-    layers = vector_layers(track, Cache(tmp_path), KEY, Style.default())
+def test_an_elevation_only_cache_gives_relief_and_no_features(tmp_path: Path) -> None:
+    """With only the preview's elevation cached the value is its relief and sea, with no roads or rivers."""
+    preview = FIXTURES / "preview"
+    shutil.copy(Cache(preview).elevation_path(PREVIEW_KEY), tmp_path)
+    track = Track.from_gpx(preview / "track.gpx")
+    layers = vector_layers(track, Cache(tmp_path), PREVIEW_KEY, Style.default())
     assert layers is not None
     assert layers.sources == ("elevation grid read from the fetch cache",)
     assert (layers.roads, layers.rivers, layers.coastline) == ((), (), ())

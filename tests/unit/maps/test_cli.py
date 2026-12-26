@@ -45,15 +45,18 @@ class TestMap:
     """The `map` subcommand over a copy of the fixture cache."""
 
     @pytest.mark.golden
-    def test_a_full_cache_makes_no_request(self, tmp_path: Path) -> None:
-        """The command succeeds and leaves every cached payload untouched."""
+    def test_a_full_cache_makes_no_request_and_paints_the_golden_map(self, tmp_path: Path) -> None:
+        """The command leaves every cached payload untouched, and its PNG is within the golden's bound."""
         cache = tmp_path / "cache"
         shutil.copytree(FIXTURE_DIR, cache)
         before = _snapshot(cache)
         assert _run(cache, tmp_path / "out.png") == 0
         assert _snapshot(cache) == before
         assert sorted(path.name for path in cache.glob("*.json")) == sorted(before)
-        assert (tmp_path / "out.png").is_file()
+        fraction = differing_fraction(
+            tmp_path / "out.png", GOLDEN_DIR / "map.png", MAX_CHANNEL_DELTA
+        )
+        assert fraction <= MAX_DIFFERING_FRACTION
 
     def test_a_small_display_style_paints_a_map_quickly(self, tmp_path: Path) -> None:
         """`--style` with a theme naming only a 120-pixel display writes a 240-pixel-wide PNG."""
@@ -115,17 +118,6 @@ class TestMap:
         assert "did you mean ultramarine?" in caplog.text
         assert not cache.exists()
         assert not (tmp_path / "out.png").exists()
-
-    @pytest.mark.golden
-    def test_the_png_matches_the_golden_map(self, tmp_path: Path) -> None:
-        """The composed PNG is within the pixel bound of the golden map."""
-        cache = tmp_path / "cache"
-        shutil.copytree(FIXTURE_DIR, cache)
-        _run(cache, tmp_path / "out.png")
-        fraction = differing_fraction(
-            tmp_path / "out.png", GOLDEN_DIR / "map.png", MAX_CHANNEL_DELTA
-        )
-        assert fraction <= MAX_DIFFERING_FRACTION
 
     @pytest.mark.parametrize(
         "missing", ["--contact", "--cache", "-o"], ids=["contact", "cache", "output"]

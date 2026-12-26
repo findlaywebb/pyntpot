@@ -25,15 +25,15 @@ one cache directory. Run it again later and nothing is fetched or painted twice.
 
    ```text
    cache/
+   ├── elevation-31d229011257f9fa.json
    ├── elevation-f0a137ce97afcb43.json
-   ├── elevation-f173b2f7a20bb9d4.json
+   ├── landcover-31d229011257f9fa.json
    ├── landcover-f0a137ce97afcb43.json
-   ├── landcover-f173b2f7a20bb9d4.json
+   ├── overpass-31d229011257f9fa.json
    ├── overpass-f0a137ce97afcb43.json
-   ├── overpass-f173b2f7a20bb9d4.json
    └── plates/
-       ├── f0a137ce97afcb43/
-       └── f173b2f7a20bb9d4/
+       ├── 31d229011257f9fa/
+       └── f0a137ce97afcb43/
    ```
 
 3. In a script, make one `Cache` and one pair of providers, and loop. The providers are made
@@ -67,17 +67,17 @@ Run `examples/how_to_many_tracks.py` with a cache directory, an output directory
 and your tracks:
 
 ```bash
-uv run python examples/how_to_many_tracks.py cache/ out/ you@example.org ambleside.gpx lynmouth.gpx
+uv run python examples/how_to_many_tracks.py cache/ out/ you@example.org ambleside.gpx y-fenni.gpx
 ```
 
-It writes `out/ambleside.png` and `out/lynmouth.png`, and logs the key each track is cached
+It writes `out/ambleside.png` and `out/y-fenni.png`, and logs the key each track is cached
 under:
 
 ```text
 INFO:__main__:ambleside.gpx is cached under f0a137ce97afcb43
 INFO:__main__:wrote out/ambleside.png
-INFO:__main__:lynmouth.gpx is cached under f173b2f7a20bb9d4
-INFO:__main__:wrote out/lynmouth.png
+INFO:__main__:y-fenni.gpx is cached under 31d229011257f9fa
+INFO:__main__:wrote out/y-fenni.png
 ```
 
 ## What a long list costs

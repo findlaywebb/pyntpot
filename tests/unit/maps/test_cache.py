@@ -34,13 +34,13 @@ from support.basemaps import tiny_basemap, tiny_style
 from support.paths import FIXTURE_DIR, KEY
 from support.providers import FixtureElevation, FixtureFeatures
 
-#: The key the Lynmouth track gets with the fixture providers at the default margin.
-LYNMOUTH_KEY = "f173b2f7a20bb9d4"
+#: The key the Ambleside track gets with the fixture providers at the default margin.
+AMBLESIDE_KEY = "f0a137ce97afcb43"
 
 
 @pytest.fixture(scope="module")
 def track() -> Track:
-    """The Lynmouth fixture track, parsed once."""
+    """The Ambleside fixture track, parsed once."""
     return Track.from_gpx(FIXTURE_DIR / "track.gpx")
 
 
@@ -169,16 +169,16 @@ class _RecordingElevation:
 class TestKey:
     """The key derives from the box, the margin and both provider ids only."""
 
-    def test_lynmouth_key_is_pinned(self, track: Track, tmp_path: Path) -> None:
-        """The Lynmouth track with the fixture providers keys to the pinned literal."""
+    def test_ambleside_key_is_pinned(self, track: Track, tmp_path: Path) -> None:
+        """The Ambleside track with the fixture providers keys to the pinned literal."""
         cache = Cache(tmp_path)
-        assert cache.key(track, FixtureFeatures(), FixtureElevation()) == LYNMOUTH_KEY
+        assert cache.key(track, FixtureFeatures(), FixtureElevation()) == AMBLESIDE_KEY
 
     def test_shipped_providers_key_to_the_fixture_files(self, track: Track, tmp_path: Path) -> None:
         """The shipped Overpass and OpenTopoData providers give the key the fixture files carry."""
         features = OverpassFeatures("walker@example.org")
         elevation = OpenTopoData("walker@example.org")
-        assert Cache(tmp_path).key(track, features, elevation) == LYNMOUTH_KEY == KEY
+        assert Cache(tmp_path).key(track, features, elevation) == AMBLESIDE_KEY == KEY
 
     @pytest.mark.parametrize(
         ("features", "elevation", "margin_m"),
@@ -200,7 +200,7 @@ class TestKey:
         """Changing the margin or either provider id gives a different key."""
         cache = Cache(tmp_path, FetchMargins(margin_m, max(margin_m, LANDCOVER_MARGIN_M)))
         changed = cache.key(track, features(), elevation())
-        assert changed != LYNMOUTH_KEY
+        assert changed != AMBLESIDE_KEY
 
 
 class TestLetteringKey:
@@ -294,7 +294,7 @@ class TestEnsure:
         cache = Cache(tmp_path / "cache")
         features, elevation = FixtureFeatures(), FixtureElevation()
         key = cache.ensure(track, features, elevation)
-        assert key == LYNMOUTH_KEY
+        assert key == AMBLESIDE_KEY
         assert features.calls == ["features", "landcover"]
         assert elevation.calls == ["grid"]
         written = {
@@ -325,10 +325,10 @@ class TestEnsure:
     def test_order_and_writes_before_the_next_call(self, track: Track, tmp_path: Path) -> None:
         """Features, land cover, elevation in turn, each written before the next call."""
         cache = Cache(tmp_path)
-        recorder = _Recorder(cache, LYNMOUTH_KEY)
+        recorder = _Recorder(cache, AMBLESIDE_KEY)
         features: Features = _RecordingFeatures(recorder)
         elevation: Elevation = _RecordingElevation(recorder)
-        assert cache.ensure(track, features, elevation) == LYNMOUTH_KEY
+        assert cache.ensure(track, features, elevation) == AMBLESIDE_KEY
         assert recorder.calls == ["features", "landcover", "elevation"]
         assert recorder.present == {
             "features": (),

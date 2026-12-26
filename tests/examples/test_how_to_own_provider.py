@@ -1,4 +1,4 @@
-"""The own-provider script feeds `fetch` from the Lynmouth fixture's files, with no shipped provider and no network.
+"""The own-provider script feeds `fetch` from the Ambleside fixture's files, with no shipped provider and no network.
 
 The script's `SavedFeatures` and `SavedElevation` are the reader's own providers: they
 import no HTTP client, so nothing here could reach a server. The fixture's three payload
@@ -37,8 +37,8 @@ FEATURES = FIXTURE_DIR / f"overpass-{KEY}.json"
 LANDCOVER = FIXTURE_DIR / f"landcover-{KEY}.json"
 ELEVATION = FIXTURE_DIR / f"elevation-{KEY}.json"
 TRACK = FIXTURE_DIR / "track.gpx"
-#: Ambleside, in Cumbria: ground the Lynmouth grid does not cover.
-AMBLESIDE = BoundingBox(54.43, -3.02, 54.45, -2.96)
+#: Oxford: ground the Ambleside grid does not cover.
+OXFORD = BoundingBox(51.74, -1.26, 51.76, -1.24)
 
 
 @pytest.fixture(scope="module")
@@ -94,8 +94,8 @@ class TestIds:
         self, script: dict[str, Any], tmp_path: Path
     ) -> None:
         """A file that is not there raises `ProviderError` naming it."""
-        missing = tmp_path / "Lynton.json"
-        with pytest.raises(ProviderError, match=r"Lynton\.json cannot be read"):
+        missing = tmp_path / "Grasmere.json"
+        with pytest.raises(ProviderError, match=r"Grasmere\.json cannot be read"):
             script["SavedElevation"](missing)
 
 
@@ -106,16 +106,16 @@ class TestFailure:
         self, script: dict[str, Any], tmp_path: Path
     ) -> None:
         """A features file that is not JSON raises `ProviderError` naming it."""
-        page = tmp_path / "Lynton.json"
+        page = tmp_path / "Grasmere.json"
         page.write_text("<html>busy</html>")
         saved = script["SavedFeatures"](page, LANDCOVER)
-        with pytest.raises(ProviderError, match=r"Lynton\.json is not a features payload"):
-            saved.features(AMBLESIDE)
+        with pytest.raises(ProviderError, match=r"Grasmere\.json is not a features payload"):
+            saved.features(OXFORD)
 
     def test_a_grid_of_other_ground_is_refused(self, script: dict[str, Any]) -> None:
-        """Asked for Ambleside, the Lynmouth grid raises `ProviderError`."""
+        """Asked for Oxford, the Ambleside grid raises `ProviderError`."""
         with pytest.raises(ProviderError, match="covers"):
-            script["SavedElevation"](ELEVATION).grid(AMBLESIDE, 80)
+            script["SavedElevation"](ELEVATION).grid(OXFORD, 80)
 
     def test_fetch_raises_fetch_error_from_the_provider(
         self, script: dict[str, Any], tmp_path: Path

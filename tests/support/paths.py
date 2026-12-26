@@ -8,15 +8,11 @@ from pathlib import Path
 
 _TESTS = Path(__file__).resolve().parents[1]
 
-#: The cache key of the Lynmouth track with the shipped providers' ids, which names the
-#: fixture's payload files.
-KEY: str = "f173b2f7a20bb9d4"
-
-#: The Lynmouth fixture: track and cached provider payloads.
-FIXTURE_DIR: Path = _TESTS / "fixtures" / "lynmouth"
+#: The directory holding every fixture.
+FIXTURES: Path = _TESTS / "fixtures"
 
 #: The cache keys of the focus-place fixtures with the shipped providers' ids, which name
-#: each fixture's payload files. Each directory beside the Lynmouth one is `FIXTURES / <name>`.
+#: each fixture's payload files. Each fixture's directory is `FIXTURES / <name>`.
 YR_WYDDFA_KEY: str = "353c7a77ae84f4c1"
 OXFORD_KEY: str = "edf326cc49d5cc52"
 Y_FENNI_KEY: str = "31d229011257f9fa"
@@ -27,11 +23,13 @@ SKYE_KEY: str = "ada01f635902a1fd"
 #: `tests/fixtures/make_preview.py`: its track with the shipped providers and default margins.
 PREVIEW_KEY: str = "3fa415870ecbe1a8"
 
-#: The directory holding every fixture, Lynmouth's included.
-FIXTURES: Path = _TESTS / "fixtures"
+#: The test place, Ambleside (ADR 0103): the fixture the map tests read and the parity goldens
+#: paint, its track and cached provider payloads, and its cache key.
+FIXTURE_DIR: Path = FIXTURES / "ambleside"
+KEY: str = AMBLESIDE_KEY
 
-#: The committed golden outputs for the Lynmouth fixture.
-GOLDEN_DIR: Path = _TESTS / "golden" / "lynmouth"
+#: The committed golden outputs for the test place.
+GOLDEN_DIR: Path = _TESTS / "golden" / "ambleside"
 
 #: The smoke box's approved wash plate, the bytes `SMOKE_SHA["wash"]` in the painter's smoke test pins.
 SMOKE_DIR: Path = _TESTS / "golden" / "smoke"

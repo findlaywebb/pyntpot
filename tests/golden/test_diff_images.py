@@ -178,7 +178,7 @@ class TestRefs:
         """Return a repository whose second commit moves a spot in one docs image."""
         repo = scratch_repo(tmp_path / "repo")
         _save(repo / "docs/images/map.webp", lossless=True)
-        _save(repo / "tests/golden/lynmouth/pen.webp", lossless=True)
+        _save(repo / "tests/golden/ambleside/pen.webp", lossless=True)
         _save(repo / "src/ignored.png")
         commit_all(repo, "first")
         _save(repo / "docs/images/map.webp", spot=(10, 10), lossless=True)
@@ -192,11 +192,11 @@ class TestRefs:
 
     def test_the_working_tree_side_includes_untracked_images(self, repo: Path) -> None:
         """Against the working tree, an edited golden and an untracked docs image are listed."""
-        _save(repo / "tests/golden/lynmouth/pen.webp", value=91, lossless=True)
+        _save(repo / "tests/golden/ambleside/pen.webp", value=91, lossless=True)
         _save(repo / "docs/images/fresh.webp", lossless=True)
         assert changed_paths(repo, "HEAD", None) == [
             "docs/images/fresh.webp",
-            "tests/golden/lynmouth/pen.webp",
+            "tests/golden/ambleside/pen.webp",
         ]
 
     def test_a_ref_side_reads_bytes_at_the_ref(self, repo: Path) -> None:

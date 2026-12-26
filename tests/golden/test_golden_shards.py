@@ -80,14 +80,18 @@ class TestTheMacosShards:
         assert all(listing.shards)
         assert sorted(node for shard in listing.shards for node in shard) == sorted(listing.whole)
 
-    def test_a_module_that_paints_once_stays_in_one_shard(self, listing: Listing) -> None:
-        """The tests of an `xdist_group` are never split, so no shard repeats their paint."""
-        parity = [
-            sum(node.startswith("tests/golden/test_parity.py::") for node in shard)
+    def test_the_modules_that_share_a_paint_stay_in_one_shard(self, listing: Listing) -> None:
+        """The tests that read `default_paint` are never split, so no shard repeats its paint."""
+        sharing = (
+            "tests/golden/test_parity.py::",
+            "tests/unit/maps/test_route_ink.py::",
+            "tests/unit/maps/lettering/test_notes.py::",
+        )
+        found = [
+            {module for module in sharing if any(node.startswith(module) for node in shard)}
             for shard in listing.shards
         ]
-        assert sum(parity) > 1
-        assert sum(count > 0 for count in parity) == 1
+        assert [modules for modules in found if modules] == [set(sharing)]
 
     def test_every_test_id_and_module_with_a_cost_is_a_golden_one(self, listing: Listing) -> None:
         """A renamed test takes its cost with it, or the shards drift apart unseen."""

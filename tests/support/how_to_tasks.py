@@ -35,7 +35,8 @@ from support.examples import load_example
 from support.paths import AMBLESIDE_KEY, FIXTURES
 
 AMBLESIDE = FIXTURES / "ambleside"
-LYNMOUTH = FIXTURES / "lynmouth"
+PREVIEW = FIXTURES / "preview"
+Y_FENNI = FIXTURES / "y-fenni"
 YR_WYDDFA = FIXTURES / "yr-wyddfa"
 #: How the providers name the caller; never sent, since no request is made.
 CONTACT = "pyntpot-tests@example.invalid"

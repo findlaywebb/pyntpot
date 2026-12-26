@@ -5,9 +5,9 @@ import base64
 from pyntpot.maps.projection import track_projection
 from pyntpot.maps.relief import Sun, Terrain, _shade, hillshade_png, shade_bands
 
-#: A short east-west track inside the Lynmouth box.
-LATS = [51.2250 + 2e-5 * i for i in range(60)]
-LNGS = [-3.8400 + 0.00040 * i for i in range(60)]
+#: A short east-west track inside the Ambleside box.
+LATS = [54.4400 + 2e-5 * i for i in range(60)]
+LNGS = [-3.0100 + 0.00040 * i for i in range(60)]
 
 
 def test_the_png_encoder_writes_a_real_png():
@@ -25,8 +25,8 @@ def test_shade_bands_come_back_darkest_and_lightest_apart():
     grid = [
         [200.0 - ((row - 6) ** 2 + (col - 6) ** 2) * 2.0 for col in range(12)] for row in range(12)
     ]
-    lats = [51.225 + 4e-4 * i for i in range(12)]
-    lons = [-3.840 + 0.0006 * i for i in range(12)]
+    lats = [54.440 + 4e-4 * i for i in range(12)]
+    lons = [-3.010 + 0.0006 * i for i in range(12)]
     proj, _ = track_projection(LATS, LNGS)
     bands = shade_bands(Terrain(grid, lats, lons, proj, 40.0, 40.0), levels=4)
     assert bands

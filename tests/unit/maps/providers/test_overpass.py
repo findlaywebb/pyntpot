@@ -15,17 +15,17 @@ from pyntpot.maps.track import BoundingBox
 
 from support.http_server import Request, Server, serve
 
-#: A box around Lynmouth, inside the fixture box.
-LYNMOUTH = BoundingBox(51.2, -3.86, 51.24, -3.82)
+#: The box of the Ambleside track.
+AMBLESIDE = BoundingBox(54.43, -3.02, 54.45, -2.96)
 
 #: An Overpass reply holding one village, and the payload it reads to.
 VILLAGE_REPLY = (
-    '{"version": 0.6, "elements": [{"type": "node", "id": 7, "lat": 51.2296, "lon": -3.8284,'
-    ' "tags": {"place": "village", "name": "Lynmouth"}}]}'
+    '{"version": 0.6, "elements": [{"type": "node", "id": 7, "lat": 54.4446, "lon": -2.9984,'
+    ' "tags": {"place": "village", "name": "Ambleside"}}]}'
 )
 VILLAGE = FeaturePayload(
     elements=(
-        FeatureNode(id=7, lat=51.2296, lon=-3.8284, tags={"place": "village", "name": "Lynmouth"}),
+        FeatureNode(id=7, lat=54.4446, lon=-2.9984, tags={"place": "village", "name": "Ambleside"}),
     )
 )
 
@@ -66,7 +66,7 @@ def test_contact_is_required(contact: str) -> None:
 def test_user_agent_carries_the_contact() -> None:
     """Every request names the package version and the caller's contact."""
     with serve([(200, "{}")]) as server, _client() as client:
-        OverpassFeatures("walker@example.org", (server.url,), client=client).features(LYNMOUTH)
+        OverpassFeatures("walker@example.org", (server.url,), client=client).features(AMBLESIDE)
     expected = f"pyntpot/{version('pyntpot')} (walker@example.org)"
     assert server.requests[0].headers["user-agent"] == expected
 
@@ -78,7 +78,7 @@ def test_too_many_requests_backs_off_then_tries_the_next_endpoint() -> None:
         provider = OverpassFeatures(
             "walker@example.org", (busy.url, free.url), client=client, sleep=slept.append
         )
-        payload = provider.landcover(LYNMOUTH)
+        payload = provider.landcover(AMBLESIDE)
     assert payload == VILLAGE
     assert slept == [30.0]
     assert (len(busy.requests), len(free.requests)) == (1, 1)
@@ -89,7 +89,7 @@ def test_a_reply_that_is_not_overpass_json_raises_provider_error() -> None:
     with serve([(200, "<html>The server is too busy</html>")]) as server, _client() as client:
         provider = OverpassFeatures("walker@example.org", (server.url,), client=client)
         with pytest.raises(ProviderError, match="not a features payload") as caught:
-            provider.features(LYNMOUTH)
+            provider.features(AMBLESIDE)
     assert isinstance(caught.value.__cause__, ValueError)
 
 
@@ -97,7 +97,7 @@ def test_a_reply_naming_no_elements_is_an_empty_payload() -> None:
     """An Overpass reply with no `elements` reads as a payload of none."""
     with serve([(200, "{}")]) as server, _client() as client:
         provider = OverpassFeatures("walker@example.org", (server.url,), client=client)
-        assert provider.features(LYNMOUTH) == FeaturePayload()
+        assert provider.features(AMBLESIDE) == FeaturePayload()
 
 
 def test_every_endpoint_failing_raises_provider_error() -> None:
@@ -108,7 +108,7 @@ def test_every_endpoint_failing_raises_provider_error() -> None:
             "walker@example.org", (first.url, second.url), client=client, sleep=slept.append
         )
         with pytest.raises(ProviderError) as caught:
-            provider.features(LYNMOUTH)
+            provider.features(AMBLESIDE)
     assert isinstance(caught.value.__cause__, httpx.HTTPStatusError)
     assert caught.value.__cause__.response.status_code == 502
     assert slept == []
@@ -118,32 +118,32 @@ def test_budget_refuses_the_query_past_it_before_any_request() -> None:
     """With a budget of one, the second query raises and only one request is sent."""
     with serve([(200, "{}")]) as server, _client() as client:
         provider = OverpassFeatures("walker@example.org", (server.url,), budget=1, client=client)
-        provider.features(LYNMOUTH)
+        provider.features(AMBLESIDE)
         with pytest.raises(ProviderBudgetExceededError):
-            provider.landcover(LYNMOUTH)
+            provider.landcover(AMBLESIDE)
     assert len(server.requests) == 1
 
 
 def test_feature_query_carries_the_size_bound_and_the_box() -> None:
     """The posted query starts with the size bound and holds the box as six-decimal text."""
     with serve([(200, "{}")]) as server, _client() as client:
-        OverpassFeatures("walker@example.org", (server.url,), client=client).features(LYNMOUTH)
+        OverpassFeatures("walker@example.org", (server.url,), client=client).features(AMBLESIDE)
     query = _sent_query(server.requests[0])
     assert query.startswith("[out:json][maxsize:67108864][timeout:240];\n")
-    assert 'way["natural"="wood"](51.200000,-3.860000,51.240000,-3.820000);' in query
+    assert 'way["natural"="wood"](54.430000,-3.020000,54.450000,-2.960000);' in query
 
 
 def test_landcover_query_carries_the_size_bound() -> None:
     """The posted land cover query starts with the size bound and its own timeout."""
     with serve([(200, "{}")]) as server, _client() as client:
-        OverpassFeatures("walker@example.org", (server.url,), client=client).landcover(LYNMOUTH)
+        OverpassFeatures("walker@example.org", (server.url,), client=client).landcover(AMBLESIDE)
     assert _sent_query(server.requests[0]).startswith("[out:json][maxsize:67108864][timeout:300];")
 
 
 def test_the_query_asks_for_the_things_a_runner_would_pick() -> None:
     """Buildings, bridges and zoos are in the box's own question to OSM."""
     with serve([(200, "{}")]) as server, _client() as client:
-        OverpassFeatures("walker@example.org", (server.url,), client=client).features(LYNMOUTH)
+        OverpassFeatures("walker@example.org", (server.url,), client=client).features(AMBLESIDE)
     query = _sent_query(server.requests[0])
     assert "zoo" in query
     assert '"bridge"' in query
@@ -154,7 +154,7 @@ def test_the_query_asks_for_the_things_a_runner_would_pick() -> None:
 def test_landcover_query_asks_for_education_land() -> None:
     """Education land is asked for; a campus `site` relation, which is not an area, is not."""
     with serve([(200, "{}")]) as server, _client() as client:
-        OverpassFeatures("walker@example.org", (server.url,), client=client).landcover(LYNMOUTH)
+        OverpassFeatures("walker@example.org", (server.url,), client=client).landcover(AMBLESIDE)
     query = _sent_query(server.requests[0])
     assert "education" in query
     assert 'way["amenity"~"^(university|college)$"]' in query

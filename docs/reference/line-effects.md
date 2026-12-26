@@ -17,7 +17,7 @@ A theme gives an effect stack, or the name of an effect preset, to each of eight
 | `track` | `basemap.line_effects` | road | `base_digest` and `digest` | the base plates are painted again |
 | `route` | `route_ink.effects` | route | `digest` only | one compose, with no plate painted again |
 
-Painting the base plates again took about 22 s for Lynmouth and 59 s for Skye when the effects were measured; one compose is about 0.3 s. `lettering_digest` never moves: no effect is laid on lettering or its leaders. The two tables are set only through `line_effects:`; a theme that names `basemap.line_effects` or `route_ink.effects` directly gets a located error.
+Painting the base plates again took about 22 s for an 8 km walk and 59 s for Skye when the effects were measured; one compose is about 0.3 s. `lettering_digest` never moves: no effect is laid on lettering or its leaders. The two tables are set only through `line_effects:`; a theme that names `basemap.line_effects` or `route_ink.effects` directly gets a located error.
 
 ## Effect fields
 

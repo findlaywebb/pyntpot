@@ -58,7 +58,7 @@ class _BoxElevation(FixtureElevation):
 
 @pytest.fixture(scope="module")
 def track() -> Track:
-    """The Lynmouth fixture track, parsed once."""
+    """The Ambleside fixture track, parsed once."""
     return Track.from_gpx(FIXTURE_DIR / "track.gpx")
 
 
@@ -66,11 +66,11 @@ class TestKey:
     """The land cover margin joins the key only when it is not the default."""
 
     def test_default_margins_give_the_pinned_key(self, track: Track, tmp_path: Path) -> None:
-        """Both margins at their defaults, spelled out, give the pinned Lynmouth key."""
+        """Both margins at their defaults, spelled out, give the pinned Ambleside key."""
         key = Cache(tmp_path, FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)).key(
             track, FixtureFeatures(), FixtureElevation()
         )
-        assert key == KEY == "f173b2f7a20bb9d4"
+        assert key == KEY == "f0a137ce97afcb43"
 
     def test_a_wider_margin_changes_the_key(self, track: Track, tmp_path: Path) -> None:
         """A wider feature margin gives a different key."""

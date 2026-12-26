@@ -302,14 +302,12 @@ class TestReport:
         assert "The outside is the better mark on 1 of the 2." in text
         assert "| ambleside | 3 | 0 | 0 | 0 | 1 | 2 | 1 |" in text
 
-    def test_the_six_place_fixtures_are_swept(self):
-        """The sweep reads every place fixture, and only Lynmouth in the default style."""
+    def test_the_five_place_fixtures_are_swept(self):
+        """The sweep reads every place fixture."""
         assert [name for name, _, _ in FIXTURES] == [
             "ambleside",
             "skye",
             "y-fenni",
             "yr-wyddfa",
             "oxford",
-            "lynmouth",
         ]
-        assert [name for name, theme, _ in FIXTURES if theme is None] == ["lynmouth"]

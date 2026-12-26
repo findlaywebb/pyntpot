@@ -20,7 +20,7 @@ from pyntpot.maps import Cache, Style, Track, vector_layers
 from support.examples import load_example
 from support.how_to_tasks import (
     AMBLESIDE,
-    LYNMOUTH,
+    PREVIEW,
     copy_fixture,
     differs,
     painted_ambleside,
@@ -198,14 +198,14 @@ class TestSeeds:
     def test_a_seed_redraws_what_the_guide_says(
         self, tmp_path: Path, group: str, field: str, changes: set[str]
     ) -> None:
-        """On the Lynmouth fixture, moving one seed by one redraws these plates and leaves every name where it was."""
-        base = plate_arrays(copy_fixture(tmp_path / "a", LYNMOUTH), small_style())
+        """On the preview fixture, which has a sea, moving one seed by one redraws these plates and leaves every name where it was."""
+        base = plate_arrays(copy_fixture(tmp_path / "a", PREVIEW), small_style())
         style = small_style()
         current = getattr(style, group)
         moved = style.model_copy(
             update={group: replace(current, **{field: getattr(current, field) + 1})}
         )
-        other = plate_arrays(copy_fixture(tmp_path / "b", LYNMOUTH), moved)
+        other = plate_arrays(copy_fixture(tmp_path / "b", PREVIEW), moved)
         seen = {name for name in ("paper", "wash", "pen") if differs(base[name], other[name])}
         assert seen == changes
         if field == "label_seed":

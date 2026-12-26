@@ -14,9 +14,9 @@ from pyntpot.maps.projection import track_projection
 from pyntpot.maps.track import Track
 
 
-def _climbs(ele: list[float], lng: float = -3.840) -> list[Candidate]:
-    """The climbs of a track running due north from the Lynmouth box, one sample per `ele`."""
-    lat = [51.225 + 4e-4 * i for i in range(len(ele))]
+def _climbs(ele: list[float], lng: float = -3.010) -> list[Candidate]:
+    """The climbs of a track running due north from the Ambleside box, one sample per `ele`."""
+    lat = [54.440 + 4e-4 * i for i in range(len(ele))]
     track = Track(lat=tuple(lat), lng=(lng,) * len(ele), ele=tuple(ele))
     _, pts = track_projection(lat, [lng] * len(ele))
     return rank_climbs(track, tuple(pts))
@@ -25,20 +25,22 @@ def _climbs(ele: list[float], lng: float = -3.840) -> list[Candidate]:
 class TestMeasures:
     """The great-circle measures a climb is stated in."""
 
-    def test_a_hundredth_of_a_degree_of_longitude_is_about_seven_hundred_metres(self) -> None:
-        """Haversine at 51.2250 degrees north: 0.01 degrees east is 696.37 m."""
-        assert haversine(51.2250, -3.8400, 51.2250, -3.8300) == pytest.approx(696.3734628, abs=1e-6)
+    def test_a_hundredth_of_a_degree_of_longitude_is_about_six_hundred_and_fifty_metres(
+        self,
+    ) -> None:
+        """Haversine at 54.44 degrees north: 0.01 degrees east is 646.66 m."""
+        assert haversine(54.4400, -3.0100, 54.4400, -3.0000) == pytest.approx(646.6598518, abs=1e-6)
 
     @pytest.mark.parametrize(
         ("lat2", "lng2", "expected"),
-        [(51.2350, -3.8400, 0.0), (51.2250, -3.8300, 89.9961019)],
+        [(54.4500, -3.0100, 0.0), (54.4400, -3.0000, 89.9959325)],
         ids=["north", "east"],
     )
     def test_the_initial_bearing_is_clockwise_from_north(
         self, lat2: float, lng2: float, expected: float
     ) -> None:
         """Due north is 0 degrees and due east is about 90."""
-        assert bearing(51.2250, -3.8400, lat2, lng2) == pytest.approx(expected, abs=1e-6)
+        assert bearing(54.4400, -3.0100, lat2, lng2) == pytest.approx(expected, abs=1e-6)
 
     @pytest.mark.parametrize(
         ("degrees", "word"),
@@ -58,7 +60,7 @@ class TestMeasures:
 
     def test_cumulative_distance_starts_at_zero(self) -> None:
         """The metres travelled at each point start at zero and add the haversine of each leg."""
-        assert cumulative([51.2250, 51.2260, 51.2270], [-3.8400] * 3) == pytest.approx(
+        assert cumulative([54.4400, 54.4410, 54.4420], [-3.0100] * 3) == pytest.approx(
             [0.0, 111.1949266, 222.3898533], abs=1e-6
         )
 
@@ -100,10 +102,10 @@ class TestRankClimbs:
             "position_pct": 0,
             "heading": "north",
             "bearing_deg": 0,
-            "start_lat": 51.225,
-            "start_lng": -3.84,
-            "end_lat": 51.233,
-            "end_lng": -3.84,
+            "start_lat": 54.440,
+            "start_lng": -3.01,
+            "end_lat": 54.448,
+            "end_lng": -3.01,
             "rank_by_gain": 1,
             "rank_by_steepness": 1,
             "of_climbs": 1,
@@ -115,9 +117,9 @@ class TestRankClimbs:
 
     def test_a_track_without_elevation_has_no_climbs(self) -> None:
         """No elevation, no climbs: nothing is invented from the track alone."""
-        lat = [51.225 + 4e-4 * i for i in range(40)]
-        _, pts = track_projection(lat, [-3.840] * 40)
-        track = Track(lat=tuple(lat), lng=(-3.840,) * 40)
+        lat = [54.440 + 4e-4 * i for i in range(40)]
+        _, pts = track_projection(lat, [-3.010] * 40)
+        track = Track(lat=tuple(lat), lng=(-3.010,) * 40)
         assert rank_climbs(track, tuple(pts)) == []
 
     def test_a_flat_run_in_is_not_part_of_the_climb(self) -> None:
@@ -130,7 +132,7 @@ class TestRankClimbs:
         assert detail["start_km"] > 0.8
         assert detail["bottom_ele_m"] == 101
         assert detail["avg_grade_pct"] > 10
-        assert detail["start_lat"] > 51.225 + 4e-4 * 10, "the pin is still down on the valley floor"
+        assert detail["start_lat"] > 54.440 + 4e-4 * 10, "the pin is still down on the valley floor"
 
     def test_climbs_come_in_the_order_ridden_and_are_ranked_by_metres_gained(self) -> None:
         """A short climb then a long one: the track's order is kept, rank one is the bigger gain."""
