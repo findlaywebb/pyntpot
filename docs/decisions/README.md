@@ -109,3 +109,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0102 | Golden regeneration: label seats, bare pins and leaders, and lake blooms (applies 0090, 0091 and 0096; 24 docs images and Lynmouth's wash, lettering and map move) |
 | 0103 | The test place is Ambleside (amends 0032, 0072 and D10: the Lynmouth fixture and goldens are deleted, the coast is proved by the preview fixture and Skye, and the preview's box is open to its own files alone; the parity goldens and one docs image are of another place, and the look does not change) |
 | 0104 | One shared paint of the default map (follows 0103: a session-scoped `default_paint` hands out copies, a write to it fails the run, and an architecture test names every fixture wider than a module; no pinned image moves) |
+| 0105 | Docs image regeneration: four figures that show their point (follows spec 021; four docs images move, no map golden does) |
