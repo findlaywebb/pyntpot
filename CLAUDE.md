@@ -63,9 +63,10 @@ import-linter and `tests/architecture/`.
   there, nothing else does.
 - **Never test third-party code.** A test fails only when our code changes.
 - **Fixtures**: function-scoped by default, no `autouse`, shallow; prefer factory builders
-  over fixture chains. One exception: a module-scoped fixture for an immutable object
-  (a built sheet, a loaded font, a parsed fixture file). Group behaviour families in
-  plain classes.
+  over fixture chains. Two exceptions: a module-scoped fixture for an immutable object
+  (a built sheet, a loaded font, a parsed fixture file), and the session-scoped
+  `default_paint`, the default map painted once for every test that reads it (ADR 0104).
+  Group behaviour families in plain classes.
 - **Warnings are errors** (`filterwarnings = ["error"]`), `xfail_strict`, and test order is
   randomised (`pytest-randomly`): an order-dependent failure means coupled state, so fix
   the coupling, never the order. Reproduce with the printed seed.
