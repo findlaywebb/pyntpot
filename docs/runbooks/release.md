@@ -44,6 +44,23 @@ then creates the GitHub release with the changelog section as notes and the dist
 8. Watch the `Publish` run. Check the PyPI page shows the images and the GitHub release
    exists with its notes and two dists.
 
+## Tag without a command line
+
+A Claude Code cloud session can open and merge the release PR but not push the tag: its proxy
+refuses any ref that is not a branch. Without a command line, make the tag in a browser. A phone's
+will do:
+
+1. Check that `main` is still at the release's merge commit. Merge nothing else until the tag
+   exists.
+2. Open https://github.com/findlaywebb/pyntpot/releases/new. In the tag menu type `vX.Y.Z` and
+   choose **Create new tag: vX.Y.Z on publish**. Leave the target as `main` and the title and
+   notes empty, then choose **Publish release**. This makes the tag, which starts the `Publish`
+   workflow.
+3. Delete that release, and keep the tag. The workflow creates the release itself, with the
+   notes and the dists, and its `release` job fails when one is already there.
+4. If the release was still there when the `release` job ran, the upload to PyPI is not
+   affected. Delete the release, then re-run the failed job only.
+
 ## If a publish run fails
 
 A version whose tag was never pushed is on neither PyPI nor GitHub, as 0.2.0 is not: leave its
