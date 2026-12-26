@@ -30,7 +30,7 @@ from pyntpot.maps import (
 from support.examples import load_example
 from support.how_to_tasks import (
     AMBLESIDE,
-    LYNMOUTH,
+    Y_FENNI,
     YR_WYDDFA,
     copy_fixture,
     offline_elevation,
@@ -40,7 +40,7 @@ from support.how_to_tasks import (
     run_script,
     small_style,
 )
-from support.paths import AMBLESIDE_KEY, YR_WYDDFA_KEY
+from support.paths import AMBLESIDE_KEY, Y_FENNI_KEY, YR_WYDDFA_KEY
 
 SVG = "{http://www.w3.org/2000/svg}"
 
@@ -144,7 +144,7 @@ class TestManyTracks:
         cache_dir = tmp_path / "cache"
         cache_dir.mkdir()
         tracks = []
-        for fixture in (AMBLESIDE, LYNMOUTH):
+        for fixture in (AMBLESIDE, Y_FENNI):
             for payload in fixture.glob("*.json"):
                 shutil.copy(payload, cache_dir / payload.name)
             tracks.append(tmp_path / f"{fixture.name}.gpx")
@@ -159,9 +159,9 @@ class TestManyTracks:
                 elevation=offline_elevation(),
                 style=small_style(),
             )
-        assert [path.name for path in written] == ["ambleside.png", "lynmouth.png"]
+        assert [path.name for path in written] == ["ambleside.png", "y-fenni.png"]
         plated = sorted(p.name for p in (cache_dir / "plates").iterdir())
-        assert plated == [AMBLESIDE_KEY, "f173b2f7a20bb9d4"]
+        assert plated == [Y_FENNI_KEY, AMBLESIDE_KEY]
         messages = [r.getMessage() for r in caplog.records]
         assert sum("are current, nothing repainted" in m for m in messages) == 2
         assert f"ambleside.gpx is cached under {AMBLESIDE_KEY}" in messages

@@ -8,13 +8,13 @@ from pyntpot.maps.projection import Projection, track_projection
 
 from support.properties import UNTIMED
 
-LAT = st.floats(51.19, 51.26, allow_nan=False, allow_infinity=False)
-LNG = st.floats(-3.88, -3.80, allow_nan=False, allow_infinity=False)
+LAT = st.floats(54.43, 54.45, allow_nan=False, allow_infinity=False)
+LNG = st.floats(-3.02, -2.96, allow_nan=False, allow_infinity=False)
 METRES = st.floats(-1e4, 1e4, allow_nan=False, allow_infinity=False)
 
 
 class TestProjection:
-    """`inverse` undoes `__call__` over the Lynmouth box."""
+    """`inverse` undoes `__call__` over the Ambleside box."""
 
     @UNTIMED
     @given(

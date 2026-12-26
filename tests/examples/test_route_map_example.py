@@ -1,4 +1,4 @@
-"""The route map script paints the Lynmouth fixture from a full cache, with providers that cannot reach a network."""
+"""The route map script paints the Ambleside fixture from a full cache, with providers that cannot reach a network."""
 
 import shutil
 from pathlib import Path

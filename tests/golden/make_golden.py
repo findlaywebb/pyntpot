@@ -1,4 +1,4 @@
-"""Paint the Lynmouth fixture into a directory and compare it with others.
+"""Paint the test place's fixture into a directory and compare it with others.
 
 Run as `PYTHONPATH=tests uv run python tests/golden/make_golden.py OUT [--compare DIR ...]`.
 It paints into a temporary copy of the fixture and writes the five outputs and
@@ -43,7 +43,7 @@ class Gate:
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
     """Parse the command line."""
-    parser = argparse.ArgumentParser(description="Paint the Lynmouth fixture and compare it.")
+    parser = argparse.ArgumentParser(description="Paint the test place's fixture and compare it.")
     parser.add_argument("out", type=Path, metavar="OUT", help="directory to write into")
     parser.add_argument(
         "--compare", type=Path, action="append", default=[], metavar="DIR", help="compare with DIR"

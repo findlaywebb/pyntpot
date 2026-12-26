@@ -14,6 +14,6 @@ pull requests, one of them twice, so the job went back to one runner.
 that splits the tests stays, and the shard list in `.github/workflows/golden.yml` turns it on.
 
 **What is left.** Try the split again when macOS runners are easier to get, or make the one job
-shorter: `tests-shared-lynmouth-paint.md` (#90) would paint the repeated Lynmouth map once.
+shorter: `tests-shared-lynmouth-paint.md` (#90) would paint the repeated default map once.
 
 **Why it is not a defect.** The job is correct and green; it is slow.

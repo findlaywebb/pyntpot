@@ -27,20 +27,20 @@ from support.providers import FixtureElevation, FixtureFeatures
 
 #: The placed label names, in placement order.
 PINNED_LABELS = (
-    "Lynton",
-    "Barbrook",
-    "East Lyn",
-    "A39",
-    "B3234",
-    "Saint Mary the Virgin",
-    "Lynton and Exmoor Museum",
-    "Wind Hill",
+    "Ambleside",
+    "Rydal",
+    "Rothay",
+    "Rothay",
+    "Brathay",
+    "A591",
+    "Pelter Bridge",
+    "Loughrigg Fell",
+    "St Mary's",
     "start",
-    "Lynmouth",
 )
 
-#: Ten seconds a point over the fixture track's 400 points.
-SYNTHETIC_TIME = tuple(10.0 * i for i in range(400))
+#: Ten seconds a point over the fixture track's 460 points.
+SYNTHETIC_TIME = tuple(10.0 * i for i in range(460))
 
 #: The interim `pyntpot._port` package, emptied by the split and deleted.
 DELETED: tuple[str, ...] = ("pyntpot._port",)
@@ -57,7 +57,7 @@ class Painted(NamedTuple):
 @pytest.fixture(scope="module")
 def painted(tmp_path_factory: pytest.TempPathFactory) -> Painted:
     """The fixture fetched and painted once over a copy of the fixture directory."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     style = Style.default()
     track = Track.from_gpx(work / "track.gpx")
@@ -115,12 +115,12 @@ class TestLetter:
 
     def test_every_record_handed_back_is_frozen(self, painted: Painted, tmp_path: Path) -> None:
         """The labels and spans `letter` returns refuse assignment, and a span's name is one of the labels."""
-        notes = Annotations(spans=(SpanRequest(name="Countisbury Hill", from_i=60, to_i=150),))
+        notes = Annotations(spans=(SpanRequest(name="Loughrigg Terrace", from_i=60, to_i=150),))
         got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, painted.style)
         (span,) = got.spans
         for record in (*got.labels, span):
             with pytest.raises(dataclasses.FrozenInstanceError):
-                setattr(record, "name", "Lynton")  # noqa: B010
+                setattr(record, "name", "Grasmere")  # noqa: B010
         assert any(span.label is label for label in got.labels)
 
     def test_the_label_plate_is_written_beside_the_plates(
@@ -152,19 +152,19 @@ class TestLetter:
         )
         assert tuple(label.name for label in got.labels) == PINNED_LABELS
 
-    def test_named_roads_replace_the_picked_roads(self, painted: Painted, tmp_path: Path) -> None:
-        """Naming the B3234 letters it as the only road, in place of both picked roads."""
-        notes = Annotations(roads=("B3234",))
+    def test_named_roads_replace_the_picked_road(self, painted: Painted, tmp_path: Path) -> None:
+        """Naming the A593 letters it as the only road, in place of the picked A591."""
+        notes = Annotations(roads=("A593",))
         got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, painted.style)
-        assert road_names(got) == ["B3234"]
+        assert road_names(got) == ["A593"]
 
     def test_a_road_named_by_its_street_is_lettered_by_its_number(
         self, painted: Painted, tmp_path: Path
     ) -> None:
-        """Naming Lynbridge Road letters the number its pieces carry, B3234."""
-        notes = Annotations(roads=("Lynbridge Road",))
+        """Naming Rothay Road letters the number its pieces carry, A593."""
+        notes = Annotations(roads=("Rothay Road",))
         got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, painted.style)
-        assert road_names(got) == ["B3234"]
+        assert road_names(got) == ["A593"]
 
     def test_an_unknown_named_road_raises_and_writes_no_plate(
         self, painted: Painted, tmp_path: Path
@@ -172,8 +172,8 @@ class TestLetter:
         """A named road the map does not draw raises before any nib plate is written."""
         plates = copied_plates(painted, tmp_path)
         before = {p.name: p.stat().st_mtime_ns for p in plates.directory.iterdir()}
-        with pytest.raises(ValueError, match="'A591'"):
-            letter(plates, painted.basemap, Annotations(roads=("A591",)), painted.style)
+        with pytest.raises(ValueError, match="'A470'"):
+            letter(plates, painted.basemap, Annotations(roads=("A470",)), painted.style)
         after = {p.name: p.stat().st_mtime_ns for p in plates.directory.iterdir()}
         assert after == before
 
@@ -184,38 +184,38 @@ class TestLetter:
         style = painted.style
         lettering = dataclasses.replace(style.lettering, label_ground=False)
         quiet = style.model_copy(update={"lettering": lettering})
-        notes = Annotations(roads=("B3234",))
+        notes = Annotations(roads=("A593",))
         got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, quiet)
         names = [label.name for label in got.labels]
-        assert "B3234" in names
-        for ground in ("Lynton", "Barbrook", "East Lyn", "start"):
+        assert "A593" in names
+        for ground in ("Ambleside", "Rydal", "Rothay", "start"):
             assert ground not in names
 
     def test_a_named_minor_road_is_set_along_its_lane(self, painted: Painted) -> None:
-        """Lydiate Lane, a minor road on the path band, is set along a run long enough for it."""
+        """Under Loughrigg Road, a minor road, is set along a run long enough for it."""
         basemap = painted.basemap
         lines = named_lines(basemap, painted.style.lettering.label_geom_tol_px)
-        got = named_roads(basemap, lines, basemap.card, ("Lydiate Lane",))
-        assert [label.name for label in got] == ["Lydiate Lane"]
+        got = named_roads(basemap, lines, basemap.card, ("Under Loughrigg Road",))
+        assert [label.name for label in got] == ["Under Loughrigg Road"]
         assert length(got[0].baseline) >= road_min_px(got[0].size)
 
-    def test_a_named_road_too_short_on_the_card_falls_back_to_the_picked_roads(
+    def test_a_named_road_too_short_on_the_card_falls_back_to_the_picked_road(
         self, painted: Painted, tmp_path: Path, caplog: pytest.LogCaptureFixture
     ) -> None:
-        """Lee Road is too short to letter: it is logged, nothing raises, the picked roads stay."""
+        """Greenbank Road is too short to letter: it is logged, nothing raises, the picked road stays."""
         caplog.set_level(logging.INFO, logger="pyntpot.maps.lettering.picks_roads")
-        notes = Annotations(roads=("Lee Road",))
+        notes = Annotations(roads=("Greenbank Road",))
         got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, painted.style)
-        assert "Lee Road" in caplog.text
-        assert road_names(got) == ["A39", "B3234"]
+        assert "Greenbank Road" in caplog.text
+        assert road_names(got) == ["A591"]
 
     def test_a_numbered_road_lettered_only_through_its_unnamed_pieces(
         self, painted: Painted, tmp_path: Path
     ) -> None:
-        """The B3223 reaches its minimum run only with its unnamed numbered piece, and is lettered."""
-        notes = Annotations(roads=("B3223",))
+        """Skelwith Bridge is 34 m of the A593: only with the road's unnamed pieces is it lettered."""
+        notes = Annotations(roads=("Skelwith Bridge",))
         got = letter(copied_plates(painted, tmp_path), painted.basemap, notes, painted.style)
-        assert road_names(got) == ["B3223"]
+        assert road_names(got) == ["A593"]
 
 
 @pytest.mark.golden

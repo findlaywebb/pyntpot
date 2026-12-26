@@ -50,7 +50,7 @@ class TestAnnotations:
 
     def test_a_bare_name_is_kept_as_a_name(self) -> None:
         """A bare string landmark is kept as the string, beside a full `Landmark`."""
-        cove = Landmark(name="Malham Cove", lat=51.23, lng=-3.83)
+        cove = Landmark(name="Malham Cove", lat=54.445, lng=-3.00)
         notes = Annotations(landmarks=(cove, "Watersmeet"))
         assert notes.landmarks == (cove, "Watersmeet")
 

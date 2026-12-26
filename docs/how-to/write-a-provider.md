@@ -94,10 +94,10 @@ directory of a map you have already painted
        elements=(
            FeatureWay(
                id=1,
-               points=((51.2291, -3.8301), (51.2302, -3.8277)),
-               tags={"highway": "primary", "ref": "A39"},
+               points=((54.4319, -2.9640), (54.4335, -2.9632)),
+               tags={"highway": "primary", "ref": "A591"},
            ),
-           FeatureNode(id=2, lat=51.2296, lon=-3.8284, tags={"place": "village", "name": "Lynmouth"}),
+           FeatureNode(id=2, lat=54.4320, lon=-2.9631, tags={"place": "town", "name": "Ambleside"}),
        )
    )
    ```

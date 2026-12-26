@@ -1,4 +1,4 @@
-"""Golden parity: the ported painter reproduces the pre-port Lynmouth plates."""
+"""Golden parity: the painter reproduces the test place's committed plates and card."""
 
 import json
 import shutil
@@ -27,7 +27,7 @@ def painted(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     The outputs are also copied into a `fresh` tree at the goldens' repository path, which
     CI's failure step diffs against the committed goldens (`diff_images.py`).
     """
-    paths, _placed = paint_fixture(tmp_path_factory.mktemp("lynmouth"))
+    paths, _placed = paint_fixture(tmp_path_factory.mktemp("test-place"))
     fresh = tmp_path_factory.mktemp("fresh") / GOLDEN_DIR.relative_to(REPO_ROOT)
     fresh.mkdir(parents=True)
     for name in OUTPUTS:
@@ -45,7 +45,7 @@ def _compare(name: str, got: Path, want: Path, tolerant: bool) -> None:
 
 
 def test_the_manifest_hash_matches_the_golden(painted: dict[str, Path], golden_dir: Path) -> None:
-    """The layers and style hash to the value the pre-port code wrote."""
+    """The layers and style hash to the value the golden manifest holds."""
     want = json.loads((golden_dir / "plates.json").read_text())["hash"]
     got = json.loads(painted["plates.json"].read_text())["hash"]
     assert got == want

@@ -14,8 +14,8 @@ from pyntpot.maps.candidates.landmarks import (
 )
 from pyntpot.maps.projection import track_projection
 
-LATS = [51.2250 + 2e-5 * i for i in range(60)]
-LNGS = [-3.8400 + 0.00040 * i for i in range(60)]
+LATS = [54.4400 + 2e-5 * i for i in range(60)]
+LNGS = [-3.0100 + 0.00040 * i for i in range(60)]
 
 
 def _candidates() -> list[dict[str, Any]]:
@@ -279,7 +279,7 @@ class TestRankLandmarks:
             6000,
             True,
         )
-        assert (hill["lat"], hill["lng"]) == pytest.approx((51.228619, -3.831394), abs=1e-6)
+        assert (hill["lat"], hill["lng"]) == pytest.approx((54.443619, -3.000732), abs=1e-6)
 
     def test_a_long_name_is_offered_after_the_names_that_fit(self) -> None:
         """The export keeps a forty-character chapel at 63 m but ranks it below a statue."""

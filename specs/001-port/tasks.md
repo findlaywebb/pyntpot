@@ -236,7 +236,7 @@ Not part of the port. Each item becomes its own spec under `specs/` when it is t
 - [ ] One pigment registry of `Pigment` objects; layers, brushes and themes take a pigment by name and resolve it, with overrides (`docs/features/ink-one-pigment-registry.md`)
 - [ ] A gallery of every pigment, with names, aliases and glazes (`docs/features/docs-pigment-gallery.md`)
 - [x] A preview card for map styles that holds every feature and awkward interaction (#79: `specs/008a-theme-preview-card/`)
-- [ ] Retire Lynmouth as the test place once the API and the goldens are stable, moving the goldens and tests to the focus places (`docs/features/tests-retire-lynmouth.md`)
+- [x] Retire Lynmouth as the test place once the API and the goldens are stable, moving the goldens and tests to the focus places (`docs/features/tests-retire-lynmouth.md`) (`specs/019-tests-off-lynmouth/`, ADR 0103; the note is deleted)
 - [x] Faster painting and gates: the golden run in minutes, not half an hour (#81: `specs/002-parallel-gates/`, `specs/003-painter-hot-paths/`)
 - [ ] Themes in YAML that declare only their overrides over a base theme (`docs/features/maps-themes-as-overrides.md`)
 - [ ] Brushes and pigments declared as data (`docs/features/ink-data-driven-brushes-and-pigments.md`)

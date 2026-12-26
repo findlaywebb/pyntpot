@@ -99,7 +99,7 @@ def test_a_theme_can_extend_a_named_theme(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("name", NAMES, ids=NAMES)
-def test_every_named_theme_paints_the_lynmouth_card(tmp_path: Path, name: str) -> None:
+def test_every_named_theme_paints_the_test_place(tmp_path: Path, name: str) -> None:
     """`pyntpot map` paints the fixture card at 120 pixels in a theme extending each name."""
     style = tmp_path / "small.yaml"
     style.write_text(f"extends: {name}\ncard:\n  display_px: 120\n", encoding="utf-8")

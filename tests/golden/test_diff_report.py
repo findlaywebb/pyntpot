@@ -44,7 +44,7 @@ class TestJson:
                 _changed("docs/images/hero.webp"),
                 FileDiff("docs/images/old.webp", "removed"),
                 FileDiff("tests/golden/docs/new.png", "added"),
-                FileDiff("tests/golden/lynmouth/map.png", "changed", RESIZED, "m.diff.png"),
+                FileDiff("tests/golden/ambleside/map.png", "changed", RESIZED, "m.diff.png"),
             ),
         )
         assert Summary.from_json(summary.to_json()) == summary

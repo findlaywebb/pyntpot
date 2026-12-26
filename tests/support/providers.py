@@ -1,4 +1,4 @@
-"""Fixture providers that answer from the Lynmouth payloads instead of the network.
+"""Fixture providers that answer from the test place's payloads instead of the network.
 
 `FixtureFeatures` and `FixtureElevation` implement the `Features` and `Elevation`
 protocols with the shipped providers' ids and credits, so a cache key computed for the
@@ -30,7 +30,7 @@ SRTM_CREDIT = Credit(
 
 
 class FixtureFeatures:
-    """The Lynmouth feature and land cover payloads, under the Overpass provider's id."""
+    """The test place's feature and land cover payloads, under the Overpass provider's id."""
 
     id = "overpass"
     credit = OSM_CREDIT
@@ -53,7 +53,7 @@ class FixtureFeatures:
 
 
 class FixtureElevation:
-    """The Lynmouth elevation grid, under the OpenTopoData SRTM provider's id."""
+    """The test place's elevation grid, under the OpenTopoData SRTM provider's id."""
 
     id = "opentopodata-srtm30m"
     credit = SRTM_CREDIT

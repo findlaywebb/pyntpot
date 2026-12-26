@@ -133,7 +133,7 @@ def test_the_real_box_offers_candidates_and_no_climb_without_elevation() -> None
     """What the label step reads: named things and how far off; no climbs without elevation."""
     export = candidate_export(_fixture_track(), Cache(FIXTURE_DIR), KEY)
     names = {c["name"] for c in export["candidates"]}
-    assert {"Lynmouth", "Lynton", "Countisbury"} <= names
+    assert {"Ambleside", "Rydal", "Bridge House"} <= names
     assert all(c["distance_m"] is not None for c in export["candidates"])
     assert export["climbs"] == [], "the fixture track carries no elevation"
 

@@ -50,7 +50,7 @@ class Painted(NamedTuple):
 @pytest.fixture(scope="module")
 def painted(tmp_path_factory: pytest.TempPathFactory) -> Painted:
     """The fixture fetched and painted once over a copy of the fixture directory."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     style = Style.default()
     track = Track.from_gpx(work / "track.gpx")
@@ -124,11 +124,16 @@ class TestFedRouteInk:
         assert painted.style.route_ink.drawn_as != "pen"
         thin_style = painted.style.with_route_ink(colour=FED_COLOUR, width_px=THIN_WIDTH_PX)
         wide_style = painted.style.with_route_ink(colour=FED_COLOUR, width_px=WIDE_WIDTH_PX)
+        plain = compose(
+            painted.plates, UNLETTERED, painted.basemap, painted.style, attribution=False
+        )
         thin = compose(painted.plates, UNLETTERED, painted.basemap, thin_style, attribution=False)
         wide = compose(painted.plates, UNLETTERED, painted.basemap, wide_style, attribution=False)
-        thin_count = _fed_coloured_pixels(thin)
+        # The card's rivers are as blue as the fed colour, so what the plain card has is taken off.
+        rivers = _fed_coloured_pixels(plain)
+        thin_count = _fed_coloured_pixels(thin) - rivers
         assert thin_count > 0
-        assert _fed_coloured_pixels(wide) > 2 * thin_count
+        assert _fed_coloured_pixels(wide) - rivers > 2 * thin_count
 
 
 #: A pale card the route is drawn on, and a dark ink to draw it in.

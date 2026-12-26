@@ -13,8 +13,8 @@ from fixtures.track_chain import (
     resample,
 )
 
-_LAT = 51.23
-_LON0 = -3.84
+_LAT = 54.44
+_LON0 = -3.01
 _STEP = 0.0010
 
 

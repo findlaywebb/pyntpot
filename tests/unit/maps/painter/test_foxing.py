@@ -18,8 +18,8 @@ from support.providers import FixtureElevation, FixtureFeatures
 
 @pytest.fixture(scope="module")
 def job(tmp_path_factory: pytest.TempPathFactory) -> PaintJob:
-    """The Lynmouth card's paint job (a 1800 by 1457 render-pixel sheet), built once."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    """The Ambleside card's paint job (a 1800 by 1457 render-pixel sheet), built once."""
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     style = Style.default()
     track = Track.from_gpx(work / "track.gpx")
@@ -50,7 +50,7 @@ def speck_extents(mask: np.ndarray) -> list[int]:
 
 
 def test_the_foxing_on_a_card_sheet_is_a_few_small_specks(job):
-    """On the Lynmouth card's sheet foxed pixels are under 1% and each speck is at most twice the grain."""
+    """On the Ambleside card's sheet foxed pixels are under 1% and each speck is at most twice the grain."""
     style, canvas, grain = job.style.paper, job.canvas, job.sheet.gran_px
 
     def plate(**over: float) -> np.ndarray:

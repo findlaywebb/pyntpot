@@ -1,4 +1,4 @@
-"""The typed basemap `build_basemap` assembles from the Lynmouth fixture, and its canonical text."""
+"""The typed basemap `build_basemap` assembles from the Ambleside fixture, and its canonical text."""
 
 import dataclasses
 import math
@@ -21,23 +21,25 @@ from support.paths import FIXTURE_DIR, KEY
 
 #: How many land-cover rings of each class the fixture box carries.
 COVER_RINGS = {
-    "built": 107,
-    "meadow": 640,
-    "farmland": 5,
-    "heath": 77,
-    "scrub": 76,
-    "wetland": 2,
-    "sand": 7,
-    "rock": 155,
-    "works": 1,
-    "wood": 91,
+    "scrub": 44,
+    "meadow": 169,
+    "built": 86,
+    "wetland": 74,
+    "rock": 3969,
+    "works": 10,
+    "sand": 9,
+    "farmland": 127,
+    "heath": 41,
+    "orchard": 2,
+    "campus": 2,
+    "wood": 660,
 }
 
 
 @pytest.fixture(scope="module")
 def basemap(tmp_path_factory: pytest.TempPathFactory) -> Basemap:
     """The fixture box's basemap, assembled once from a copy of the fixture."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     track = Track.from_gpx(work / "track.gpx")
     style = Style.default().model_copy(
@@ -52,7 +54,7 @@ def test_the_fixture_box_carries_the_pinned_counts(basemap: Basemap) -> None:
     """The fixture yields the pinned numbers of roads, watercourses and cover rings."""
     layers = basemap.layers
     assert len(layers.roads) == 35
-    assert len(layers.rivers) == 4
+    assert len(layers.rivers) == 32
     assert {cls: len(rings) for cls, rings in layers.cover.items()} == COVER_RINGS
 
 
@@ -62,8 +64,8 @@ def test_every_road_is_a_line(basemap: Basemap) -> None:
 
 
 def test_the_track_keeps_every_point(basemap: Basemap) -> None:
-    """The basemap's track holds all 400 fixture points, not the simplified route."""
-    assert len(basemap.track) == 400
+    """The basemap's track holds all 460 fixture points, not the simplified route."""
+    assert len(basemap.track) == 460
 
 
 def synthetic_basemap() -> Basemap:
@@ -81,7 +83,7 @@ def synthetic_basemap() -> Basemap:
                 cls="major",
                 band="major",
                 highway="primary",
-                name="A39",
+                name="A591",
                 ref="",
             ),
         ),
@@ -89,7 +91,7 @@ def synthetic_basemap() -> Basemap:
             River(
                 line=((3.1234, 4.2341), (5.3412, 6.4123)),
                 cls="major",
-                name="East Lyn",
+                name="Rothay",
                 width_px=4.1234,
                 name_width_px=2.4321,
                 profile=(0.5123, 1.0012),
@@ -113,7 +115,7 @@ def synthetic_basemap() -> Basemap:
         gran_m=6.2341,
     )
     return Basemap(
-        projection=Projection(lat0=51.2234, lat_ref=51.2234, lng_ref=-3.8321),
+        projection=Projection(lat0=54.4384, lat_ref=54.4384, lng_ref=-3.0021),
         card=Card(
             box=(-100.1234, -50.2341, 300.3412, 150.4123),
             display=(900, 728),
@@ -148,8 +150,8 @@ def _nudged(value: object) -> object:
 
 #: Basemap fields outside the hash input, each with a changed value.
 OUTSIDE_THE_HASH: tuple[tuple[str, object], ...] = (
-    ("points_of_interest", ({"n": "Watersmeet", "x": 1.0, "y": 2.0},)),
-    ("candidates", ({"name": "Countisbury", "class": "place"},)),
+    ("points_of_interest", ({"n": "Bridge House", "x": 1.0, "y": 2.0},)),
+    ("candidates", ({"name": "Rydal", "class": "place"},)),
     ("sources", ("OpenStreetMap",)),
     ("credits", (Credit(text="OpenStreetMap contributors", url="https://osm.org", short="OSM"),)),
     ("track", ((11.0, 21.0), (31.0, 41.0), (51.0, 61.0))),

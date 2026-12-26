@@ -1,4 +1,4 @@
-"""Benchmarks for the map pipeline over the Lynmouth fixture: fetch, paint, letter and compose.
+"""Benchmarks for the map pipeline over the test place's fixture: fetch, paint, letter and compose.
 
 The fixture providers answer from the shipped payloads, so nothing here touches the
 network. Every benchmark paints at `DISPLAY_PX`, below the default card, so one round
@@ -26,7 +26,7 @@ pytestmark = pytest.mark.benchmark
 DISPLAY_PX = 450
 
 
-class Lynmouth(NamedTuple):
+class Copied(NamedTuple):
     """A copy of the fixture: its parsed track, its filled cache, and the style it is painted in."""
 
     track: Track
@@ -35,18 +35,18 @@ class Lynmouth(NamedTuple):
 
 
 @pytest.fixture(scope="module")
-def lynmouth(tmp_path_factory: pytest.TempPathFactory) -> Lynmouth:
+def copied(tmp_path_factory: pytest.TempPathFactory) -> Copied:
     """The fixture copied once and its track parsed, in the class style at `DISPLAY_PX`."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     style = flags_off_style(display_px=DISPLAY_PX)
-    return Lynmouth(Track.from_gpx(work / "track.gpx"), Cache(work), style)
+    return Copied(Track.from_gpx(work / "track.gpx"), Cache(work), style)
 
 
 @pytest.fixture(scope="module")
-def basemap(lynmouth: Lynmouth) -> tuple[Basemap, Style]:
+def basemap(copied: Copied) -> tuple[Basemap, Style]:
     """The fixture's basemap, built once from its cached payloads, with the style."""
-    return _fetch(lynmouth), lynmouth.style
+    return _fetch(copied), copied.style
 
 
 @pytest.fixture(scope="module")
@@ -63,16 +63,14 @@ def lettered(basemap: tuple[Basemap, Style], painted: Plates) -> Lettering:
     return letter(painted, base, None, style)
 
 
-def _fetch(lynmouth: Lynmouth) -> Basemap:
+def _fetch(copied: Copied) -> Basemap:
     """Build the fixture's basemap from its filled cache, calling no provider."""
-    return fetch(
-        lynmouth.track, lynmouth.cache, FixtureFeatures(), FixtureElevation(), lynmouth.style
-    )
+    return fetch(copied.track, copied.cache, FixtureFeatures(), FixtureElevation(), copied.style)
 
 
-def test_fetch(benchmark: BenchmarkFixture, lynmouth: Lynmouth) -> None:
+def test_fetch(benchmark: BenchmarkFixture, copied: Copied) -> None:
     """Times building the basemap from cached payloads: parsing, projecting and generalising."""
-    benchmark(_fetch, lynmouth)
+    benchmark(_fetch, copied)
 
 
 def test_paint(benchmark: BenchmarkFixture, basemap: tuple[Basemap, Style], tmp_path: Path) -> None:

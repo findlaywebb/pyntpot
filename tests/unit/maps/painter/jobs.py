@@ -39,7 +39,7 @@ def tiny_style(
 
 def tiny_job(out_dir: Path, style: Style | None = None, **layers: Any) -> PaintJob:
     """A job over `CARD` whose layers hold nothing but what is passed in."""
-    projection = track_projection([51.2250, 51.2255], [-3.8400, -3.8395])[0]
+    projection = track_projection([54.4400, 54.4405], [-3.0100, -3.0095])[0]
     held: dict[str, Any] = {
         "route": ((10.0, 10.0), (300.0, 200.0)),
         "cover": {},

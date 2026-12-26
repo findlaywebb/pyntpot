@@ -21,7 +21,7 @@ once, untimed, as a smoke test (`--benchmark-disable` is in `addopts`).
   the centreline and the outline route. Cold and warm are kept apart because tracing
   is paid once per glyph. And the broad nib's width profile along every glyph stroke
   of that long name, which the hand does not run (the nib plate does).
-- `test_maps.py`: one benchmark per pipeline stage over the offline Lynmouth fixture
+- `test_maps.py`: one benchmark per pipeline stage over the offline test place's fixture, Ambleside
   (`fetch`, `paint`, `letter`, `compose`), so a slowdown names its stage. `paint`
   writes into a fresh directory each round, because `paint` skips work when the
   directory already holds current plates.
@@ -71,6 +71,9 @@ The same machine, one process each, wall time and peak resident memory:
 | --- | --- | --- |
 | Lynmouth, default style (`tests/support/golden.py::paint_fixture`) | 55.9 s, 1688 MB | 22.3 s, 926 MB |
 | Skye card, its theme (`tests/golden/test_places.py`) | 102.0 s, 1981 MB | 59.1 s, 1153 MB |
+
+Lynmouth was the test place until ADR 0103 moved it to Ambleside, so its figures here and below
+cannot be measured again from the repository's fixtures.
 
 Before, `cProfile` put the Lynmouth paint's time in `ink_density` (10.7 s over 8 calls,
 nearly all of it on ink pad pixels that held no ink: 2.5 % were laid), the box blur's

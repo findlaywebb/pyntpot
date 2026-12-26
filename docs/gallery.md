@@ -200,7 +200,7 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ### [Map from the command line](how-to/map-from-the-command-line.md)
 
-![The Lynmouth route map: a pink route over washes of green and blue, with the river, roads and names lettered by hand.](images/how-to/command-line.webp)
+![The Oxford route map: a pink route over washes of green and stone, with the rivers, roads and names lettered by hand.](images/how-to/command-line.webp)
 
 *Painted by `examples/route_map.py`, which makes the same map as the command.*
 

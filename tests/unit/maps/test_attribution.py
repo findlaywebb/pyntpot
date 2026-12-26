@@ -45,7 +45,7 @@ class Composed(NamedTuple):
 @pytest.fixture(scope="module")
 def composed(tmp_path_factory: pytest.TempPathFactory) -> Composed:
     """The fixture fetched, painted, lettered and composed both ways, once."""
-    work = tmp_path_factory.mktemp("lynmouth")
+    work = tmp_path_factory.mktemp("test-place")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     style = Style.default()
     track = Track.from_gpx(work / "track.gpx")

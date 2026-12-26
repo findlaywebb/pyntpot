@@ -22,7 +22,7 @@ from pyntpot.maps.providers.base import ElevationGrid
 
 Point = tuple[float, float]
 
-#: The latitude and longitude the generator's metre frame is centred on, inside the Lynmouth box.
+#: The latitude and longitude the generator's metre frame is centred on, inside the preview box.
 CENTRE_LAT = 51.225
 CENTRE_LNG = -3.84
 
@@ -98,7 +98,7 @@ def payload_text(elements: Sequence[dict[str, Any]]) -> str:
 
 
 def gpx_text(name: str, points: Sequence[Point]) -> str:
-    """Return a GPX file in the Lynmouth `track.gpx` layout: no times, no elevations."""
+    """Return a GPX file in the fixtures' `track.gpx` layout: no times, no elevations."""
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<gpx version="1.1" creator="pyntpot-fixture" xmlns="http://www.topografix.com/GPX/1/1">',
@@ -165,12 +165,12 @@ cache over a copy of this directory finds every payload and fetches nothing.
 
 ## Frame
 
-The track's box is 1.5 km east to west by 1.6 km north to south, centred inside the Lynmouth
-box. The features fetch box (the track's box and 1500 m) is about 4.5 by 4.6 km and lies inside
-the Lynmouth box; it holds every theme's card. Every element lies inside it, rounded inward by
+The track's box is 1.5 km east to west by 1.6 km north to south, centred inside the
+preview box, a stretch of the Exmoor coast that only this fixture uses. The features fetch box (the track's box and 1500 m) is about 4.5 by 4.6 km and lies inside
+the preview box; it holds every theme's card. Every element lies inside it, rounded inward by
 a metre, and the land cover is written only inside it too (the land cover payload has no box
 field). Every coordinate in the payloads, the elevation grid and the GPX lies inside the
-Lynmouth box. The coast, the major road, the river, the stream and the minor road run to the
+preview box. The coast, the major road, the river, the stream and the minor road run to the
 fetch box's edge, so each crosses every theme's card edge. Every feature listed below lies
 within 350 m of the track's box, so it is inside the smallest card.
 

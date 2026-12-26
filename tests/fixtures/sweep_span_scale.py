@@ -1,8 +1,8 @@
 """Sweep the scale a span's bend is read at, over sliding stretches of the fixture tracks.
 
 Run as `PYTHONPATH=tests uv run python tests/fixtures/sweep_span_scale.py --out PATH`.
-For each of the six place fixtures (Ambleside, Skye, Y Fenni, Yr Wyddfa, Oxford and
-Lynmouth) it projects the committed track as the golden place cards do (from a copy of
+For each of the five place fixtures (Ambleside, Skye, Y Fenni, Yr Wyddfa and
+Oxford) it projects the committed track as the golden place cards do (from a copy of
 the fixture, with a request budget of 0), cuts it into sliding
 stretches by arc length, and judges each stretch once: which side is the outside of its
 bend, and whether one side's mark keeps more than a quarter more of itself once cleared of
@@ -62,19 +62,16 @@ log = logging.getLogger("sweep_span_scale")
 REPO = Path(__file__).resolve().parents[2]
 
 #: The fixtures: directory, theme and the margins `tests/golden/test_places.py` records.
-#: Lynmouth has no theme of its own and is projected in the default style, as the unit
-#: tests paint it.
-FIXTURES: tuple[tuple[str, str | None, FetchMargins], ...] = (
+FIXTURES: tuple[tuple[str, str, FetchMargins], ...] = (
     ("ambleside", "examples/themes/ambleside.yaml", FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
     ("skye", "examples/themes/skye.yaml", FetchMargins(18000.0, 18000.0)),
     ("y-fenni", "examples/themes/y-fenni.yaml", FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
     ("yr-wyddfa", "examples/themes/yr-wyddfa.yaml", FetchMargins(3000.0, 3000.0)),
     ("oxford", "examples/themes/oxford.yaml", FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
-    ("lynmouth", None, FetchMargins(MARGIN_M, LANDCOVER_MARGIN_M)),
 )
 
 
-def fixture_route(directory: str, theme: str | None, margins: FetchMargins) -> list[Point]:
+def fixture_route(directory: str, theme: str, margins: FetchMargins) -> list[Point]:
     """A fixture's track in display pixels, pulled into strands, as the lettering sees it."""
     contact = "pyntpot-sweep@example.invalid"
     with tempfile.TemporaryDirectory() as tmp:
@@ -82,7 +79,7 @@ def fixture_route(directory: str, theme: str | None, margins: FetchMargins) -> l
         shutil.copytree(REPO / "tests" / "fixtures" / directory, cache_dir)
         features = OverpassFeatures(contact, ("http://127.0.0.1:9/api/interpreter",), budget=0)
         elevation = OpenTopoData(contact, "http://127.0.0.1:9", budget=0)
-        style = Style() if theme is None else Style.from_yaml(REPO / theme)
+        style = Style.from_yaml(REPO / theme)
         track = Track.from_gpx(cache_dir / "track.gpx")
         basemap = fetch(track, Cache(cache_dir, margins), features, elevation, style)
     route = [basemap.card.xy(x, y) for x, y in basemap.track]

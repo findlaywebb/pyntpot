@@ -30,11 +30,11 @@ PAINT_GROUPS: tuple[str, ...] = (
 )
 
 
-#: A short synthetic track inside the Lynmouth box.
-LATS = [51.2250 + 2e-5 * i for i in range(60)]
+#: A short synthetic track inside the Ambleside box.
+LATS = [54.4400 + 2e-5 * i for i in range(60)]
 
 
-LNGS = [-3.8400 + 0.00040 * i for i in range(60)]
+LNGS = [-3.0100 + 0.00040 * i for i in range(60)]
 
 
 def flags_off_style(**over: object) -> Style:

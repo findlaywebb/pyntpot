@@ -1,4 +1,4 @@
-"""Paint the Lynmouth fixture, and measure how far two images differ.
+"""Paint the test place's fixture, and measure how far two images differ.
 
 The one place golden tooling reaches the painter: `test_parity.py` and
 `make_golden.py` both paint through `paint_fixture`, so they paint the same

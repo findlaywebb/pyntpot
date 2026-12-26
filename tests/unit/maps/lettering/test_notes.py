@@ -34,8 +34,8 @@ class Painted(NamedTuple):
 
 @pytest.fixture(scope="module")
 def painted(tmp_path_factory: pytest.TempPathFactory) -> Painted:
-    """The Lynmouth fixture fetched and painted once over a copy of the fixture directory."""
-    work = tmp_path_factory.mktemp("lynmouth-notes")
+    """The test place fetched and painted once over a copy of the fixture directory."""
+    work = tmp_path_factory.mktemp("test-place-notes")
     shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
     style = Style.default()
     track = Track.from_gpx(work / "track.gpx")
@@ -65,23 +65,23 @@ class TestValidation:
 
     def test_seven_notes_fail_validation(self) -> None:
         """Seven notes raise `ValidationError` naming the notes field."""
-        notes = tuple(JournalNote(text="x", lat=51.2, lng=-3.8) for _ in range(7))
+        notes = tuple(JournalNote(text="x", lat=54.44, lng=-3.0) for _ in range(7))
         with pytest.raises(pydantic.ValidationError, match="notes"):
             Annotations(notes=notes)
 
     def test_six_notes_pass(self) -> None:
         """Six notes are accepted."""
-        notes = tuple(JournalNote(text="x", lat=51.2, lng=-3.8) for _ in range(6))
+        notes = tuple(JournalNote(text="x", lat=54.44, lng=-3.0) for _ in range(6))
         assert len(Annotations(notes=notes).notes) == 6
 
     def test_a_long_note_fails_validation(self) -> None:
         """A note of sixty-one characters raises `ValidationError` naming its text."""
         with pytest.raises(pydantic.ValidationError, match="text"):
-            JournalNote(text="x" * 61, lat=51.2, lng=-3.8)
+            JournalNote(text="x" * 61, lat=54.44, lng=-3.0)
 
     def test_a_note_of_sixty_passes(self) -> None:
         """A note of exactly sixty characters is accepted."""
-        assert len(JournalNote(text="x" * 60, lat=51.2, lng=-3.8).text) == 60
+        assert len(JournalNote(text="x" * 60, lat=54.44, lng=-3.0).text) == 60
 
     def test_no_notes_by_default(self) -> None:
         """`Annotations()` carries no notes."""

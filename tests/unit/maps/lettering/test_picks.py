@@ -238,7 +238,7 @@ def test_a_name_only_landmark_counts_against_the_landmark_cap():
 
 def test_a_cap_of_nought_picks_no_landmark():
     """A cap of nought picks no landmark."""
-    picks = Annotations(landmarks=(Landmark(name="Watersmeet", lat=51.22, lng=-3.81),))
+    picks = Annotations(landmarks=(Landmark(name="Watersmeet", lat=54.435, lng=-2.98),))
     assert journal_picks(picks, label_basemap(), 0) == []
 
 
