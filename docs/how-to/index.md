@@ -2,7 +2,7 @@
 
 Each guide solves one task and assumes you have done the [tutorials](../tutorials/index.md). Pick the one that matches what you want.
 
-- [Write a theme: copy the default, change a group and load it](write-a-theme.md)
+- [Write a theme: name a base, change some fields and load it](write-a-theme.md)
 - [Map from the command line](map-from-the-command-line.md)
 - [Paint a word, a drawing or a sheet of colours from the command line](paint-from-the-command-line.md)
 - [Change the route ink](change-the-route-ink.md)

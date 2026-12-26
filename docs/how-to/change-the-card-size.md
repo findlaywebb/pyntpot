@@ -55,7 +55,8 @@ Copy the style with the new size and pass the copy to every stage.
 ```
 
 `Style` is frozen, so the stages need the copy `with_fields` returns. It takes any
-fields of any groups, nested as a theme file nests them.
+fields of any groups, each group a table of its fields. Each value is held as you give it, so a
+field that is itself a record takes the record: `lettering={"placement": PlacementStyle(wrap_cost=60.0)}`.
 
 ## Result
 

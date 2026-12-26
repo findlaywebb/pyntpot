@@ -62,6 +62,19 @@ or `Hand` again.
 
    Hand `composite` those layers in place of the one the plain line made.
 
+   A smoothed stroke starts a little after its first point and stops a little before its last. To
+   make it reach both, as a closed curve needs, pass `style=BrushStyle(stroke_hold_ends=True)`
+   to `brush_from_id`.
+
+   A wash can also bloom, where water runs back into it as it dries. A bloom may sit on the
+   mask's edge and be cut by it. `edge_clear` keeps each one that many bloom radii inside, and
+   at 1.6 none is cut:
+
+   ```python
+   blooms = Blooms(seed=SEED, count=3, radius_frac=0.12, lift=0.5, warp=0.35, edge_clear=1.6)
+   density = wash(mask, sheet, body=0.6, pool=0.3, options=WashOptions(blooms=blooms))
+   ```
+
 3. Set a name along a path of your own. Give a `Setting` a `path` of at least two `(x, y)`
    points. The hand writes the name along it from the first point to the last, each letter
    on the line's tangent:

@@ -240,6 +240,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_line_effects.py` (figure presets). The names are none, cased, halo and lifted; each cell is the same close window on the loop.*
 
+### [Draw water-lines and bridges](how-to/draw-water-lines-and-bridges.md)
+
+![The same stretch of Grasmere and Rydal Water twice. Above, the lakes are plain blue washes. Below, dark lines follow each shore and the island a little way out into the water.](images/how-to/water-lines.webp)
+
+*Painted by `examples/how_to_water.py` (figure lines, theme `examples/themes/ambleside.yaml`). The cells are named no water-lines and four water-lines.*
+
+![The west side of Oxford twice. Above, the river runs over the roads that cross it. Below, the water stops short of each bridge and a short pen line marks each of its edges.](images/how-to/water-bridges.webp)
+
+*Painted by `examples/how_to_water.py` (figure bridges, theme `examples/themes/oxford.yaml`). The cells are named no bridges and bridges.*
+
 ### [Letter your own landmarks](how-to/letter-your-own-landmarks.md)
 
 ![The Y Fenni route map: a short maroon route winding through the town between a river and a castle, with landmarks lettered by hand on leader lines.](images/places/y-fenni.webp)

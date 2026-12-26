@@ -19,5 +19,7 @@ and not the whole of it. Choose the route that fits what you want to do.
 - **Understand why.** The [explanation](explanation/index.md) pages describe how the wash
   works, the hand and the nib, and the data's licences.
 
+[What's new in 0.3.0](releases/0.3.0.md) shows the latest release and how to upgrade.
+
 Every picture in these docs is in the [gallery](gallery.md), with the script that paints
 it. The [glossary](reference/glossary.md) gives the name of each thing in the studio.

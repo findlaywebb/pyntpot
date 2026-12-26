@@ -17,6 +17,10 @@ basemap:
   water_lines: 4
 ```
 
+![The same stretch of Grasmere and Rydal Water twice. Above, the lakes are plain blue washes. Below, dark lines follow each shore and the island a little way out into the water.](../images/how-to/water-lines.webp)
+
+*Painted by `examples/how_to_water.py` (figure lines, theme `examples/themes/ambleside.yaml`). The cells are named no water-lines and four water-lines.*
+
 The first line lies `water_line_gap_px` out from the shore, 5 display pixels by default. Each
 gap after it is `water_line_growth` times the one before, and each line is thinner and fainter
 than the last. To draw them closer together and evenly spaced:
@@ -49,6 +53,10 @@ Three suits most cards:
 basemap:
   bridge_gap_px: 3
 ```
+
+![The west side of Oxford twice. Above, the river runs over the roads that cross it. Below, the water stops short of each bridge and a short pen line marks each of its edges.](../images/how-to/water-bridges.webp)
+
+*Painted by `examples/how_to_water.py` (figure bridges, theme `examples/themes/oxford.yaml`). The cells are named no bridges and bridges.*
 
 Where OpenStreetMap maps a road as a bridge and the drawn road crosses painted water, the
 water stops short of the road on both sides, and a short pen line marks each edge of the

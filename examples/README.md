@@ -32,7 +32,7 @@ These are written to be read and copied. The page that walks through each is nam
 
 | Script | What it paints | Page |
 | --- | --- | --- |
-| `paper.py`, `wash.py`, `brush_stroke.py`, `pigments.py`, `nib_line.py`, `lettering.py`, `composition.py` | The seven rungs: paper, a wash, brush strokes, two pigments, a pen line, a lettered name, and all of them on one sheet | [Paint a watercolour](../docs/tutorials/paint-a-watercolour.md) |
+| `paper.py`, `wash.py`, `brush_stroke.py`, `pigments.py`, `nib_line.py`, `lettering.py`, `composition.py` | The seven rungs: paper, a wash, brush strokes, two pigments, a pen line, a lettered name, and all of them on one sheet | [Paint a watercolour](../docs/tutorials/paint-a-watercolour/index.md) |
 | `route_map.py` | A route map from a GPX track | [Your first map](../docs/tutorials/first-map.md) |
 | `curves.py` | A rose, a spirograph and a Lissajous figure | [Curves](../docs/tutorials/painting-with-python/curves.md) |
 | `kaleidoscope.py` | One motif repeated by mirror and rotation | [Symmetry](../docs/tutorials/painting-with-python/symmetry.md) |
@@ -43,6 +43,7 @@ These are written to be read and copied. The page that walks through each is nam
 | `how_to_svg_drawing.py` | Any SVG drawing, its fills washed and its strokes inked | [Paint an SVG drawing](../docs/how-to/paint-an-svg-drawing.md) |
 | `how_to_route_ink.py` | The route in another colour, width and pen | [Change the route ink](../docs/how-to/change-the-route-ink.md) |
 | `how_to_line_effects.py` | A cased road and a lifted route from a theme file | [Case, light or shadow a line](../docs/how-to/case-light-or-shadow-a-line.md) |
+| `how_to_water.py` | One map without and with water-lines, or bridges (`--figure bridges`) | [Draw water-lines and bridges](../docs/how-to/draw-water-lines-and-bridges.md) |
 | `cased_stroke.py` | A cased, lit and shadowed stroke from the `pyntpot.ink` primitives | [Cased strokes](../docs/tutorials/painting-with-python/cased-strokes.md) |
 | `map_styles.py` | One route map in each of four packaged themes | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `place_card.py` | A place's route map at a size, in a theme, with its curated landmarks from `places.toml` | [Letter your own landmarks](../docs/how-to/letter-your-own-landmarks.md) |

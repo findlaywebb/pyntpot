@@ -1,6 +1,6 @@
 # The command line
 
-The `pyntpot` command paints a GPX track as a map PNG works with themes and compares where two maps put their names. It also paints the reference sheets, a word and an SVG drawing. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
+The `pyntpot` command paints a GPX track as a map PNG, works with themes and compares where two maps put their names. It also paints the reference sheets, a word and an SVG drawing. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
 
 ## Synopsis
 
