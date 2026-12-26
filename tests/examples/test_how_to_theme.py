@@ -27,5 +27,6 @@ def test_the_second_cell_is_painted_in_its_own_theme(tmp_path) -> None:
         pixels = np.asarray(image, np.int16)
     # The cells are 342 pixels wide from x = 12 and x = 366, below y = 40, over a margin of 12.
     left, right = pixels[40:-12, 12:354], pixels[40:-12, 366:708]
-    changed = (np.abs(left - right).max(axis=2) > 30).mean()
+    # The route and the woods change and the rest does not: about 3% of the map.
+    changed = (np.abs(left - right).max(axis=2) > 15).mean()
     assert 0.01 < changed < 0.3
