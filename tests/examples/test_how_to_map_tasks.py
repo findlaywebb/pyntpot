@@ -113,8 +113,8 @@ class TestMarkAStretch:
         assert _is_a_small_card(written)
         marked = sorted(r.getMessage() for r in caplog.records if "marked" in r.getMessage())
         assert marked == [
-            "marked Loughrigg Fell, points 112 to 216",
             "marked Rydal Water, points 277 to 353",
+            "marked Up Loughrigg Fell, points 112 to 216",
         ]
 
 
@@ -131,8 +131,8 @@ class TestJournalNotes:
         assert _is_a_small_card(written)
         pinned = sorted(r.getMessage() for r in caplog.records if "pinned" in r.getMessage())
         assert pinned == [
-            "pinned 'Lunch on the terrace, Grasmere below'",
-            "pinned 'Pelter Bridge: boots off, feet in'",
+            "pinned 'Feet in the Rothay'",
+            "pinned 'Lunch with a view'",
         ]
 
 

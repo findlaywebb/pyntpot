@@ -10,7 +10,7 @@ standard library, so that you see how a drawing becomes them. To paint a drawing
 own, let `read_svg` do the reading: [Paint an SVG drawing](../../how-to/paint-an-svg-drawing.md)
 shows how.
 
-![A pale ochre sun, a blue-grey far fell and a green main fell with a dark pen line along its top. Two green banks lie in front. A tarn sits on the main fell, with a blue beck running down from it and a broken brown track beside the beck. A dry-stone wall crosses the left bank. Two round dark green trees and two birds complete the scene.](../../images/painting-with-python/svg-drawing.webp)
+![A pale ochre sun, a blue-grey far fell and a green main fell with a dark pen line along its top. Two green banks lie in front. A tarn sits on the main fell, with a blue beck running down from it and a mottled brown track beside the beck. A dry-stone wall crosses the left bank. Two round dark green trees and two birds complete the scene.](../../images/painting-with-python/svg-drawing.webp)
 
 *Painted by `examples/svg_drawing.py`, seed 5.*
 
@@ -100,6 +100,10 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
+![Two joined green peaks washed on cream paper, with one dark pen line running level below their foot.](../../images/painting-with-python/opening-vector-drawing.webp)
+
+*Painted by `examples/opening_vector_drawing.py`.*
+
 The rest of this page works through `examples/svg_drawing.py`, which reads a larger drawing from a file, curves included.
 
 ## The raw SVG
@@ -165,24 +169,23 @@ edges, they keep their hue. The two trees are the darkest washes.
 
 ## Strokes become ink
 
-![The same drawing as pen lines alone on warm paper: a dark skyline along the top of the main fell, a wall of small stones, a broken orange-brown track, a blue beck, two short tree trunks and two birds. There are no washes.](../../images/painting-with-python/svg-ink.webp)
+![The same drawing as pen lines alone on warm paper: a dark skyline along the top of the main fell, a wall of small stones, a mottled orange-brown track, a blue beck, two short tree trunks and two birds. There are no washes.](../../images/painting-with-python/svg-ink.webp)
 
 *Painted by `examples/svg_drawing.py`, figure ink.*
 
 A stroked path is a list of points, which is what `stamp` lays a brush along. The path's
 `class` names the pen. `pen` is a fine nib for the skyline, the wall, the trunks and the
-birds. `track` is a broken line for a footpath. `beck` is a wet blue one for the stream.
+birds. `track` is a mottled one for a footpath. `beck` is a wet blue one for the stream.
 The `stroke-width` sets the brush's width. `ink_density` turns what the stamps laid into
 ink. The `stroke` colour picks its pigment from the same two tables, so `#3a3a46` is
 `indigo`, a dark blue-black.
 
-This adds lines with soft edges and a track that breaks into dashes where the brush
-lifts. A stroke is a stamp of a brush, not a stripe of constant width, so the lines are
+This adds lines with soft edges and a track whose ink gathers in dark flecks. A stroke is a stamp of a brush, not a stripe of constant width, so the lines are
 not as clean as the flat ones.
 
 ## The painting
 
-![A pale ochre sun, a blue-grey far fell and a green main fell with a dark pen line along its top. Two green banks lie in front. A tarn sits on the main fell, with a blue beck running down from it and a broken brown track beside the beck. A dry-stone wall crosses the left bank. Two round dark green trees and two birds complete the scene.](../../images/painting-with-python/svg-drawing.webp)
+![A pale ochre sun, a blue-grey far fell and a green main fell with a dark pen line along its top. Two green banks lie in front. A tarn sits on the main fell, with a blue beck running down from it and a mottled brown track beside the beck. A dry-stone wall crosses the left bank. Two round dark green trees and two birds complete the scene.](../../images/painting-with-python/svg-drawing.webp)
 
 *Painted by `examples/svg_drawing.py`, seed 5.*
 

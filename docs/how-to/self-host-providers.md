@@ -14,76 +14,76 @@ documentation covers setting them up.
 ## Steps
 
 1. Build the two providers with your servers' addresses. Overpass takes the full URL of its
-   interpreter, in a tuple because it tries them in order. OpenTopoData takes the base URL
-   up to the version, without the dataset, and then the dataset's name:
+    interpreter, in a tuple because it tries them in order. OpenTopoData takes the base URL
+    up to the version, without the dataset, and then the dataset's name:
 
-   ```python
-   contact = "https://example.org/your-project"
-   features = OverpassFeatures(
-       contact,
-       ("http://localhost:12345/api/interpreter",),
-       budget=10_000,
-   )
-   elevation = OpenTopoData(
-       contact,
-       "http://localhost:5000/v1",
-       "srtm30m",
-       budget=10_000,
-       sleep=lambda seconds: None,
-   )
-   ```
+    ```python
+    contact = "https://example.org/your-project"
+    features = OverpassFeatures(
+        contact,
+        ("http://localhost:12345/api/interpreter",),
+        budget=10_000,
+    )
+    elevation = OpenTopoData(
+        contact,
+        "http://localhost:5000/v1",
+        "srtm30m",
+        budget=10_000,
+        sleep=lambda seconds: None,
+    )
+    ```
 
-   The contact is still required. It goes in the `User-Agent` of each request, so your own
-   server's logs show who asked. The `budget` is the most queries or calls one provider
-   instance sends. The defaults, 100 and 1000, match the public servers' limits and are too
-   low for a busy day on your own server. `sleep` is what OpenTopoData calls to pause 1.1
-   seconds after each call, a pause the public server asks for. A function that does
-   nothing, as here, removes the pause and takes about 70 seconds off a map.
+    The contact is still required. It goes in the `User-Agent` of each request, so your own
+    server's logs show who asked. The `budget` is the most queries or calls one provider
+    instance sends. The defaults, 100 and 1000, match the public servers' limits and are too
+    low for a busy day on your own server. `sleep` is what OpenTopoData calls to pause 1.1
+    seconds after each call, a pause the public server asks for. A function that does
+    nothing, as here, removes the pause and takes about 70 seconds off a map.
 
-   The credit lettered on the map follows the dataset's name: `srtm30m` and `srtm90m` are
-   credited to NASA SRTM, and any other dataset under its own name. When your server holds
-   other data, say whose it is with `with_credit`, which returns the provider owed the
-   credit you give. For EU-DEM, for example:
+    The credit lettered on the map follows the dataset's name: `srtm30m` and `srtm90m` are
+    credited to NASA SRTM, and any other dataset under its own name. When your server holds
+    other data, say whose it is with `with_credit`, which returns the provider owed the
+    credit you give. For EU-DEM, for example:
 
-   ```python
-   elevation = OpenTopoData(contact, "http://localhost:5000/v1", "eudem25m").with_credit(
-       Credit(
-           text="Elevation: EU-DEM, produced with funding by the European Union",
-           url="https://www.opentopodata.org/datasets/eudem/",
-           short="elevation: EU-DEM (Copernicus)",
-       )
-   )
-   ```
+    ```python
+    elevation = OpenTopoData(contact, "http://localhost:5000/v1", "eudem25m").with_credit(
+        Credit(
+            text="Elevation: EU-DEM, produced with funding by the European Union",
+            url="https://www.opentopodata.org/datasets/eudem/",
+            short="elevation: EU-DEM (Copernicus)",
+        )
+    )
+    ```
 
-   `text` is the full attribution, `url` is where the source or its licence is published,
-   and `short` is the line lettered on the map. Take the wording from your dataset's
-   licence: pyntpot does not check it.
+    `text` is the full attribution, `url` is where the source or its licence is published,
+    and `short` is the line lettered on the map. Take the wording from your dataset's
+    licence: pyntpot does not check it.
 
 2. Use the providers where the script used the public ones. `examples/route_map.py`'s `main`
-   takes them as arguments. In your own script they go to `fetch` and to `Cache.key`:
+    takes them as arguments. In your own script they go to `fetch` and to `Cache.key`:
 
-   ```python
-   track = Track.from_gpx(Path("route.gpx"))
-   cache = Cache(Path("cache"))
-   style = Style.default()
-   basemap = fetch(track, cache, features, elevation, style)
-   plates = paint(basemap, style, cache.plates_dir(basemap.key))
-   lettering = letter(plates, basemap, None, style)
-   route_map = compose(plates, lettering, basemap, style)
-   Path("out").mkdir(exist_ok=True)
-   route_map.save("out/self-hosted.png")
-   ```
+    ```python
+    track = Track.from_gpx(Path("route.gpx"))
+    cache = Cache(Path("cache"))
+    style = Style.default()
+    basemap = fetch(track, cache, features, elevation, style)
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
+    lettering = letter(plates, basemap, None, style)
+    route_map = compose(plates, lettering, basemap, style)
+    Path("out").mkdir(exist_ok=True)
+    route_map.save("out/self-hosted.png")
+    ```
 
-   The imports are `Cache`, `Credit` (if you give one), `OpenTopoData`, `OverpassFeatures`,
-   `Style`, `Track`, `compose`, `fetch`, `letter` and `paint` from `pyntpot.maps`, and `Path`
-   from `pathlib`.
+    The imports are `Cache`, `Credit` (if you give one), `OpenTopoData`, `OverpassFeatures`,
+    `Style`, `Track`, `compose`, `fetch`, `letter` and `paint` from `pyntpot.maps`, and `Path`
+    from `pathlib`.
 
 3. To send the requests through authentication, a proxy or your own certificate authority,
-   build an `httpx.Client` set up that way and pass it as `client=` to either provider.
-   Every request goes through it. You own the client and close it yourself.
+    build an `httpx.Client` set up that way and pass it as `client=` to either provider.
+    Every request goes through it. You own the client and close it yourself.
 
 4. Run the script. One map sends two queries to Overpass and 64 calls to OpenTopoData. The
-   elevation grid is 80 by 80 points, at 100 points a call.
+    elevation grid is 80 by 80 points, at 100 points a call.
 
 ## Result
 

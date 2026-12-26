@@ -11,39 +11,39 @@ each line. `pyntpot map` reads recorded tracks only, so this needs a script.
 ## Steps
 
 1. Read the points into a `Track`. It takes the latitudes and the longitudes as two lists
-   of the same length. For a GPX route, read the `rtept` elements with the standard
-   library:
+    of the same length. For a GPX route, read the `rtept` elements with the standard
+    library:
 
-   <!-- from examples/how_to_planned_route.py -->
-   ```python
-   def planned_route(path: Path) -> Track:
-       """Read a GPX file's route points, in file order, as a track."""
-       points = [el for el in ET.parse(path).iter() if el.tag.rsplit("}", 1)[-1] == "rtept"]
-       return Track(
-           lat=[float(point.attrib["lat"]) for point in points],
-           lng=[float(point.attrib["lon"]) for point in points],
-       )
-   ```
+    <!-- from examples/how_to_planned_route.py -->
+    ```python
+    def planned_route(path: Path) -> Track:
+        """Read a GPX file's route points, in file order, as a track."""
+        points = [el for el in ET.parse(path).iter() if el.tag.rsplit("}", 1)[-1] == "rtept"]
+        return Track(
+            lat=[float(point.attrib["lat"]) for point in points],
+            lng=[float(point.attrib["lon"]) for point in points],
+        )
+    ```
 
-   For a text file of `latitude,longitude` lines, split each line:
+    For a text file of `latitude,longitude` lines, split each line:
 
-   <!-- from examples/how_to_planned_route.py -->
-   ```python
-   def points_file(path: Path) -> Track:
-       """Read a text file of `latitude,longitude` lines, blank lines skipped, as a track."""
-       pairs = [line.split(",") for line in path.read_text().splitlines() if line.strip()]
-       return Track(lat=[float(lat) for lat, _ in pairs], lng=[float(lng) for _, lng in pairs])
-   ```
+    <!-- from examples/how_to_planned_route.py -->
+    ```python
+    def points_file(path: Path) -> Track:
+        """Read a text file of `latitude,longitude` lines, blank lines skipped, as a track."""
+        pairs = [line.split(",") for line in path.read_text().splitlines() if line.strip()]
+        return Track(lat=[float(lat) for lat, _ in pairs], lng=[float(lng) for _, lng in pairs])
+    ```
 
 2. Pass that track to the stages, where the script passed the one `Track.from_gpx` read:
 
-   <!-- from examples/how_to_planned_route.py -->
-   ```python
-       basemap = fetch(track, cache, features, elevation, style)
-       plates = paint(basemap, style, cache.plates_dir(basemap.key))
-       lettering = letter(plates, basemap, None, style)
-       route_map = compose(plates, lettering, basemap, style)
-   ```
+    <!-- from examples/how_to_planned_route.py -->
+    ```python
+        basemap = fetch(track, cache, features, elevation, style)
+        plates = paint(basemap, style, cache.plates_dir(basemap.key))
+        lettering = letter(plates, basemap, None, style)
+        route_map = compose(plates, lettering, basemap, style)
+    ```
 
 3. Run the script. The first run fetches for the route's box, as for any new track.
 

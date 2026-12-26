@@ -80,6 +80,10 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
+![A brown brush stroke waving across a green wash, with a narrow pale ring of bare paper all round it.](../../images/painting-with-python/opening-cased-strokes.webp)
+
+*Painted by `examples/opening_cased_strokes.py`.*
+
 The rest of this page works through `examples/cased_stroke.py`, which paints the same stroke with each of the effects.
 
 ## Case, light and shadow one stroke

@@ -11,45 +11,49 @@ Turn a GPX file of a walk, ride or run into a painted PNG map with one command,
 
 1. Run the command with your track, an output file, a cache directory and a contact:
 
-   ```bash
-   pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project
-   ```
+    ```bash
+    pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project
+    ```
 
-   `--contact` lets the operators of the public Overpass and OpenTopoData servers reach you
-   if your requests cause them trouble. Give a web address for your project, or an email
-   address. pyntpot sends it in each request's `User-Agent` and keeps it nowhere else. From
-   a checkout of the repository, write `uv run pyntpot` for `pyntpot`.
+    `--contact` lets the operators of the public Overpass and OpenTopoData servers reach you
+    if your requests cause them trouble. Give a web address for your project, or an email
+    address. pyntpot sends it in each request's `User-Agent` and keeps it nowhere else. From
+    a checkout of the repository, write `uv run pyntpot` for `pyntpot`.
 
 2. Wait for the first run. It asks Overpass for the map features and the land cover, asks
-   OpenTopoData for a grid of elevations, and paints the plates. That takes a minute or
-   two, mostly pauses that the public servers ask for. The log goes to standard error:
+    OpenTopoData for a grid of elevations, and paints the plates. That takes a minute or
+    two, mostly pauses that the public servers ask for. The log goes to standard error:
 
-   ```text
-   cached overpass-edf326cc49d5cc52.json, 2374957 bytes
-   cached landcover-edf326cc49d5cc52.json, 2572484 bytes
-   elevation 100/6400
-   elevation 200/6400
-   ...
-   cached elevation-edf326cc49d5cc52.json, 41901 bytes
-   wrote out/route.png
-   ```
+    ```text
+    cached overpass-edf326cc49d5cc52.json, 2374957 bytes
+    cached landcover-edf326cc49d5cc52.json, 2572484 bytes
+    elevation 100/6400
+    elevation 200/6400
+    ...
+    cached elevation-edf326cc49d5cc52.json, 41901 bytes
+    wrote out/route.png
+    ```
 
-   The 16 characters in the file names are the cache key for your route's box. The byte
-   counts differ for every route. These are the sizes of the Oxford track's payloads as
-   the repository stores them, trimmed to what pyntpot reads, so a fresh fetch of the same
-   route reports larger ones.
+    The 16 characters in the file names are the cache key for your route's box. The byte
+    counts differ for every route. These are the sizes of the Oxford track's payloads as
+    the repository stores them, trimmed to what pyntpot reads, so a fresh fetch of the same
+    route reports larger ones.
 
 3. Open `out/route.png`. It is the route map: washes for the land, pen lines for roads
-   and water, names lettered by hand, your route in pink and the data credit at the bottom
-   right.
+    and water, names lettered by hand, your route in pink and the data credit at the bottom
+    right.
+
+    ![The Oxford route map: a pink route over washes of green and stone, with the rivers, roads and names lettered by hand.](../images/how-to/command-line.webp)
+
+    *Painted by `examples/route_map.py`, which makes the same map as the command.*
 
 4. Run the same command again. The cache holds the payloads and the painted plates, so
-   nothing is fetched or repainted. The map is composed in a few seconds:
+    nothing is fetched or repainted. The map is composed in a few seconds:
 
-   ```text
-   plates in cache/plates/edf326cc49d5cc52 are current, nothing repainted
-   wrote out/route.png
-   ```
+    ```text
+    plates in cache/plates/edf326cc49d5cc52 are current, nothing repainted
+    wrote out/route.png
+    ```
 
 ## Options
 
@@ -70,12 +74,6 @@ describes each, and `pyntpot map --help` lists them with their defaults.
 - `--no-attribution` leaves the credit off the map. Read
   [Credit the map data](credit-the-map-data.md) first, because the duty to credit is then
   yours.
-
-## Result
-
-![The Oxford route map: a pink route over washes of green and stone, with the rivers, roads and names lettered by hand.](../images/how-to/command-line.webp)
-
-*Painted by `examples/route_map.py`, which makes the same map as the command.*
 
 ## When it goes wrong
 

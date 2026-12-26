@@ -11,55 +11,55 @@ one cache directory. Run it again later and nothing is fetched or painted twice.
 1. Give every track a GPX file with its own name. A map is named for its file.
 
 2. From the command line, run `pyntpot map` once for each file, with the same `--cache`.
-   A shell loop does it:
+    A shell loop does it:
 
-   ```bash
-   for f in tracks/*.gpx; do
-     pyntpot map "$f" -o "out/$(basename "$f" .gpx).png" --cache cache/ --contact you@example.org
-   done
-   ```
+    ```bash
+    for f in tracks/*.gpx; do
+      pyntpot map "$f" -o "out/$(basename "$f" .gpx).png" --cache cache/ --contact you@example.org
+    done
+    ```
 
-   Each track is saved in the cache under a key of its own, made from its box, the margin and
-   the two providers' ids, so the tracks do not disturb each other. For two tracks, the cache
-   holds this:
+    Each track is saved in the cache under a key of its own, made from its box, the margin and
+    the two providers' ids, so the tracks do not disturb each other. For two tracks, the cache
+    holds this:
 
-   ```text
-   cache/
-   ├── elevation-31d229011257f9fa.json
-   ├── elevation-f0a137ce97afcb43.json
-   ├── landcover-31d229011257f9fa.json
-   ├── landcover-f0a137ce97afcb43.json
-   ├── overpass-31d229011257f9fa.json
-   ├── overpass-f0a137ce97afcb43.json
-   └── plates/
-       ├── 31d229011257f9fa/
-       └── f0a137ce97afcb43/
-   ```
+    ```text
+    cache/
+    ├── elevation-31d229011257f9fa.json
+    ├── elevation-f0a137ce97afcb43.json
+    ├── landcover-31d229011257f9fa.json
+    ├── landcover-f0a137ce97afcb43.json
+    ├── overpass-31d229011257f9fa.json
+    ├── overpass-f0a137ce97afcb43.json
+    └── plates/
+        ├── 31d229011257f9fa/
+        └── f0a137ce97afcb43/
+    ```
 
 3. In a script, make one `Cache` and one pair of providers, and loop. The providers are made
-   once so that their pauses and their budgets hold across the whole run:
+    once so that their pauses and their budgets hold across the whole run:
 
-   <!-- from examples/how_to_many_tracks.py -->
-   ```python
-       cache = Cache(cache_dir)
-       style = style or Style.default()
-       out_dir.mkdir(parents=True, exist_ok=True)
-       written: list[Path] = []
-       for gpx in tracks:
-           route = Track.from_gpx(gpx)
-           basemap = fetch(route, cache, features, elevation, style)
-           log.info("%s is cached under %s", gpx.name, basemap.key)
-           plates = paint(basemap, style, cache.plates_dir(basemap.key))
-           card = compose(plates, letter(plates, basemap, None, style), basemap, style)
-           path = out_dir / f"{gpx.stem}.png"
-           card.save(path)
-           written.append(path)
-           log.info("wrote %s", path)
-       return written
-   ```
+    <!-- from examples/how_to_many_tracks.py -->
+    ```python
+        cache = Cache(cache_dir)
+        style = style or Style.default()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        written: list[Path] = []
+        for gpx in tracks:
+            route = Track.from_gpx(gpx)
+            basemap = fetch(route, cache, features, elevation, style)
+            log.info("%s is cached under %s", gpx.name, basemap.key)
+            plates = paint(basemap, style, cache.plates_dir(basemap.key))
+            card = compose(plates, letter(plates, basemap, None, style), basemap, style)
+            path = out_dir / f"{gpx.stem}.png"
+            card.save(path)
+            written.append(path)
+            log.info("wrote %s", path)
+        return written
+    ```
 
 4. Run it a second time. Every payload and every plate is in the cache, so nothing is
-   fetched and nothing is painted again. Each track's map is composed in a few seconds.
+    fetched and nothing is painted again. Each track's map is composed in a few seconds.
 
 ## Result
 

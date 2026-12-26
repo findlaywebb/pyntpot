@@ -19,6 +19,10 @@ The word is written in the hand on a piece of paper cut to fit it. Change it wit
 - `--font my-font.ttf` writes in a font of yours.
 - `--seed 3` writes the same word again, a little differently. Try a few and keep the best.
 
+![Rydal Water written four times on its own piece of paper: in dark ink with no options, in violet with --ink, in dark ink with slightly different letters with --seed 3, and smaller on a smaller paper with --type-size 60.](../images/how-to/command-line-words.webp)
+
+*Painted by `examples/lettering_comparisons.py` (figure words), with the function the command calls. All four are shown at one scale.*
+
 ## Paint a drawing
 
 ```bash
@@ -39,6 +43,14 @@ The pigment sheet names each pigment as a theme takes it, beside three washes of
 brush sheet a row is named by its first id and a column by its number: the brush in the row
 `TRK1-d` and the column `4` is `TRK4-d`. Use an id in `--brush` above, or in a theme
 ([Write a theme](write-a-theme.md)).
+
+![Ten pigments, a row each, from ultramarine to Payne's grey: the name at the left, three washes from light to deep, and the transparency and Colour Index code at the right.](../images/reference/pigment-gallery-painters.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="painters"`). These are the last ten rows of the pigment sheet. [Pigments](../reference/pigments.md) shows the fifteen above them.*
+
+![The brush sheet: fourteen rows named RIV1-a to TRK1-f and eight numbered columns, with one short wave stroked in each cell. The rows differ in ink, blue, orange, brown, grey, green or black. The columns differ in touch, from wet and full to dry and broken.](../images/how-to/brush-ids.webp)
+
+*Painted by `examples/brush_sheet.py` (figure sheet), which is the picture `pyntpot sheet brushes` writes.*
 
 ## When it goes wrong
 

@@ -11,7 +11,7 @@ from support.examples import run_example
 
 #: Each script's figures, in the order the essay builds them.
 FIGURES: dict[str, tuple[str, ...]] = {
-    "wash_stages": ("mask", "body", "rim", "grain", "overlap", "glaze"),
+    "wash_stages": ("mask", "body", "rim", "grain", "overlap", "glaze", "behaviours"),
     "nib_stages": (
         "centreline",
         "angles",
@@ -25,7 +25,12 @@ FIGURES: dict[str, tuple[str, ...]] = {
 
 #: The figures that are grids, not stages: each is its own picture, so none is compared with the one before.
 GRIDS: frozenset[tuple[str, str]] = frozenset(
-    {("wash_stages", "glaze"), ("nib_stages", "angles"), ("nib_stages", "hands")}
+    {
+        ("wash_stages", "glaze"),
+        ("wash_stages", "behaviours"),
+        ("nib_stages", "angles"),
+        ("nib_stages", "hands"),
+    }
 )
 
 #: The width the tests paint at, in pixels, so each paint stays fast.

@@ -70,6 +70,8 @@ class TestVectorLayers:
         route = next(root.iter(f"{SVG}polyline"))
         assert len((route.get("points") or "").split()) == 460
         assert root.get("viewBox") == "-900.0 -2532.2 5190.2 3432.2"
+        # The view box's own proportions, so nothing outside it is drawn.
+        assert (root.get("width"), root.get("height")) == ("1000", "661")
         flip = root.find(f"{SVG}g")
         assert flip is not None
         assert flip.get("transform") == "scale(1,-1)"

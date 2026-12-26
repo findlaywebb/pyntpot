@@ -9,8 +9,8 @@ nothing else. `relief_grid.py` holds the fourth grid, which needs the Ambleside 
   density at the edge, on a body of 0.4) and the sheet's seed down (11 and 29), on a slow mottle (`gran_px` 60).
   The pool is the pigment that gathers just inside the edge when a wash dries.
 - `granulation`: the same disc with `pool` 0.25, the sheet's `gran_px` swept across (3, 6, 12
-  and 24 pixels) and its `fibre` down (0, the smooth sheet, 0.35, cold press, which is
-  `PaperStyle.paper_fibre_mix`'s default, and 1, a tooth that is all fibre).
+  and 24 pixels) and the wash's `WashOptions.gran` down (0, which leaves the paper's tooth
+  alone, 0.26, its default, and 0.7).
 - `dryness`: a `MAJ2-c` stroke 12 pixels wide, an S across the cell, with the treatment's `dry`
   swept across (0.1, 0.4, 0.7 and 0.9) and its `load` down (0.5, 3 and 8: the load is the extra
   ink where the brush is set down, and it only shows as a blot at the start of the stroke). The settings are
@@ -23,7 +23,7 @@ one array pixel to one display pixel. The held values are literals of this scrip
 theme. `paint_cell(figure, row, col)` paints one cell and returns its float32 RGB `(h, w, 3)`
 before lettering and encoding.
 
-Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `BrushStyle`, `wash`,
+Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `BrushStyle`, `WashOptions`, `wash`,
 `pigment`, `rgb`, `composite`, `brush_from_id`, `stamp`, `ink_density` and `save_image`; from
 `pyntpot.letters`, `Setting` and `label_grid`; and `LABELS`, `GridSpec`, `grid_paper`, `on_paper`
 and `sweep_grid` from `labelled_grid.py`. It introduces none.
@@ -45,6 +45,7 @@ from pyntpot.ink import (
     BrushStyle,
     PaperStyle,
     Sheet,
+    WashOptions,
     brush_from_id,
     composite,
     ink_density,
@@ -63,11 +64,10 @@ FIGURES: tuple[str, ...] = ("pool", "granulation", "dryness")
 #: The pool across the first figure, as the extra density at the edge, and the seeds down it.
 POOLS: tuple[float, ...] = (0.0, 0.25, 0.6, 1.2)
 POOL_SEEDS: tuple[int, ...] = (11, 29)
-#: The granulation's cell across, in pixels, and the fibre down: smooth, cold press and the
-#: whole tooth laid as fibre (the fibre's weight runs from 0 to 1).
+#: The granulation's cell across, in pixels, and its strength down, as a share of the body:
+#: none, `WashOptions.gran`'s default and a strong one.
 GRAN_PXS: tuple[float, ...] = (3.0, 6.0, 12.0, 24.0)
-FIBRES: tuple[float, ...] = (0.0, 0.35, 1.0)
-FIBRE_NAMES: tuple[str, ...] = ("smooth", "cold press", "all fibre")
+GRANS: tuple[float, ...] = (0.0, 0.26, 0.7)
 #: The dryness across, and the load down. The sheet's rows keep load between 0.4 and 1.6, where
 #: it barely shows, so the sweep goes on to 8, where the set-down blot reads.
 DRYNESS: tuple[float, ...] = (0.1, 0.4, 0.7, 0.9)
@@ -84,9 +84,9 @@ BODY, SLOW_GRAN_PX, GRAN_POOL = 0.4, 60.0, 0.25
 #: The image width, the room left of the cells and above them, the gap and the margins, in pixels.
 WIDTH_PX, TOP, GAP, PAD_RIGHT, PAD_BOTTOM = 720, 44, 12, 14, 16
 #: The room left of each figure's cells, for its row names.
-LEFT = {"pool": 120, "granulation": 190, "dryness": 120}
+LEFT = {"pool": 120, "granulation": 130, "dryness": 120}
 #: Each figure's cell height in pixels.
-CELL_H = {"pool": 120, "granulation": 120, "dryness": 76}
+CELL_H = {"pool": 120, "granulation": 132, "dryness": 76}
 
 
 @dataclass(frozen=True)
@@ -115,8 +115,7 @@ def layout(figure: str) -> Layout:
         return Layout([f"{p:g}" for p in POOLS], [f"seed {s}" for s in POOL_SEEDS], "pool")
     if figure == "granulation":
         columns = [f"{g:g} px" for g in GRAN_PXS]
-        rows = [f"{f:g} {name}" for f, name in zip(FIBRES, FIBRE_NAMES, strict=True)]
-        return Layout(columns, rows, "grain")
+        return Layout(columns, [f"gran {g:g}" for g in GRANS], "grain")
     return Layout([f"{d:g}" for d in DRYNESS], [f"load {ld:g}" for ld in LOADS], "dry")
 
 
@@ -150,12 +149,14 @@ def _disc(w: int, h: int) -> np.ndarray:
     return (((xx - w / 2) ** 2 + (yy - h / 2) ** 2) <= radius**2).astype(np.float32)
 
 
-def _washed(under: np.ndarray, sheet: Sheet, pool: float) -> np.ndarray:
+def _washed(
+    under: np.ndarray, sheet: Sheet, pool: float, options: WashOptions | None = None
+) -> np.ndarray:
     """The ultramarine disc over `under`, washed on `sheet` with `pool` at its edge."""
     h, w = under.shape[:2]
     blue = pigment("ultramarine")
     transparency = PaperStyle().km_transparency if blue.transparency is None else blue.transparency
-    density = wash(_disc(w, h), sheet, body=BODY, pool=pool)
+    density = wash(_disc(w, h), sheet, body=BODY, pool=pool, options=options)
     return composite([(density, rgb(blue.colour), transparency)], under, PaperStyle())
 
 
@@ -198,8 +199,8 @@ def paint_cell(figure: str, row: int, col: int, *, at: tuple[int, int] = (0, 0))
         sheet = Sheet(w=w, h=h, gran_px=SLOW_GRAN_PX, seed=POOL_SEEDS[row])
         laid = _washed(white, sheet, POOLS[col])
     elif figure == "granulation":
-        sheet = Sheet(w=w, h=h, gran_px=GRAN_PXS[col], seed=SEED, fibre=FIBRES[row])
-        laid = _washed(white, sheet, GRAN_POOL)
+        sheet = Sheet(w=w, h=h, gran_px=GRAN_PXS[col], seed=SEED)
+        laid = _washed(white, sheet, GRAN_POOL, WashOptions(gran=GRANS[row]))
     else:
         laid = _stroke(white, DRYNESS[col], LOADS[row])
     return on_paper(laid, _paper(figure), at)

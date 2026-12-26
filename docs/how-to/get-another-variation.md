@@ -26,8 +26,10 @@ plates.
 | `cover.dither_seed` | 23 | The wood dabs and the dither: the wash plate only. |
 | `hand.label_seed` | 17 | How each name is written. The lettering only. |
 
-The seeds do not change what is on the map. The names, and where each one sits, are the same
-whichever seed you choose.
+The seeds do not change what the map holds: the route, the water, the roads and the woods are
+where they were, painted another way. A seed that repaints a plate can move a
+name, though, because the placer reads how dark the painting is under each seat it tries.
+`hand.label_seed` repaints no plate, and moves nothing.
 
 For a clearly different map move `paper.sheet_seed` and `hand.label_seed` together. To keep the
 painting and have new handwriting, move `hand.label_seed` alone: it is a seed that only the
@@ -38,37 +40,37 @@ only the lettering is written again.
 
 1. Write a theme file that sets the seeds. Save this as `seed-12.yaml`:
 
-   ```yaml
-   paper:
-     sheet_seed: 12
-   hand:
-     label_seed: 12
-   ```
+    ```yaml
+    paper:
+      sheet_seed: 12
+    hand:
+      label_seed: 12
+    ```
 
-   Any whole number of 0 or more is a seed.
+    Any whole number of 0 or more is a seed.
 
 2. Pass the file to `--style`:
 
-   ```bash
-   pyntpot map route.gpx -o out/seed-12.png --cache cache/ --contact you@example.org --style seed-12.yaml
-   ```
+    ```bash
+    pyntpot map route.gpx -o out/seed-12.png --cache cache/ --contact you@example.org --style seed-12.yaml
+    ```
 
-   Nothing is fetched again. The plates are painted for the new paper seed and written over
-   the old ones for that track.
+    Nothing is fetched again. The plates are painted for the new paper seed and written over
+    the old ones for that track.
 
 3. In a script, copy the style with the two groups changed and pass the copy to every stage:
 
-   <!-- from examples/how_to_seeds.py -->
-   ```python
-   def with_seeds(style: Style, seed: int) -> Style:
-       """Return the style with the paper's noise and the hand's writing drawn from `seed`."""
-       return style.model_copy(
-           update={
-               "paper": replace(style.paper, sheet_seed=seed),
-               "hand": replace(style.hand, label_seed=seed),
-           }
-       )
-   ```
+    <!-- from examples/how_to_seeds.py -->
+    ```python
+    def with_seeds(style: Style, seed: int) -> Style:
+        """Return the style with the paper's noise and the hand's writing drawn from `seed`."""
+        return style.model_copy(
+            update={
+                "paper": replace(style.paper, sheet_seed=seed),
+                "hand": replace(style.hand, label_seed=seed),
+            }
+        )
+    ```
 
 ## Result
 
@@ -80,8 +82,12 @@ uv run python examples/how_to_seeds.py route.gpx cache/ out/ you@example.org
 ```
 
 It paints the map with seeds 1, 2 and 3 and writes `out/seed-1.png`, `out/seed-2.png` and
-`out/seed-3.png`. Each is the same route with the same names in the same places on a
-differently grained sheet.
+`out/seed-3.png`. Each is the same route on a differently grained sheet, lettered again. A name
+can move from one to the next.
+
+![The same stretch of the Ambleside map three times, with Rydal Water, Rydal and Pelter Bridge. The ragged edge of the land runs differently each time, the letters are shaped a little differently, the leader from Pelter Bridge is straight or curved, and with seed 3 Rydal sits lower, beside the river.](../images/how-to/seeds.webp)
+
+*Painted by `examples/map_comparisons.py` (figure seeds), on a card 780 pixels wide. Look at the edge of the land, the washes and the leader, and at Rydal in the last.*
 
 ## When it goes wrong
 

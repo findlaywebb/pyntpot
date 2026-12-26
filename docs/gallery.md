@@ -96,11 +96,23 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/curves.py` (seed 5, figure spirograph).*
 
+![A five-petalled rose drawn in one even dark pen line on cream paper. The petals are bare outlines and all meet at the centre.](images/painting-with-python/opening-curves.webp)
+
+*Painted by `examples/opening_curves.py`.*
+
 ### [Symmetry: one motif, repeated by mirror and rotation](tutorials/painting-with-python/symmetry.md)
 
 ![A twelve-petalled blue rosette with green diamonds and tan discs, drawn in ink inside a ring, like stained glass in watercolour](images/curves/kaleidoscope.webp)
 
 *Painted by `examples/kaleidoscope.py` (seed 9).*
+
+![Six pale blue petals washed on cream paper, turned evenly round an empty centre like the points of a star.](images/painting-with-python/opening-symmetry.webp)
+
+*Painted by `examples/opening_symmetry.py`.*
+
+![One figure in three cells, each inside the same inked ring. First the motif alone, to the right of the centre: a blue petal, a pale green leaf, a green diamond, a tan disc and a spoke. Then the motif with its reflection above the spoke. Then the pair turned six times round, which makes the whole rosette.](images/curves/kaleidoscope-moves.webp)
+
+*Painted by `examples/kaleidoscope.py` (figure moves). The names are the motif, mirrored and turned six times.*
 
 ### [Fractals: a fern, a family of ferns and a tree](tutorials/painting-with-python/fractals.md)
 
@@ -120,11 +132,27 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/trees.py` (seed 4, figure family).*
 
+![A fern in one soft green wash on cream paper, curling to the right at the tip. Its lower leaflets thin out to bare paper and it has no stem.](images/painting-with-python/opening-fractals.webp)
+
+*Painted by `examples/opening_fractals.py`.*
+
+![A fern on cream paper with each part in a colour of its own, named beside it: a short brown stem at the foot, a blue left leaflet, a rose-pink right leaflet, and everything above them, the frond, in green.](images/painting-with-python/fern-maps.webp)
+
+*Painted by `examples/fern.py`, seed 7, `figure="maps"`. Each point takes the colour of the map that made it.*
+
 ### [Pictures: layered hill washes and a lettered Derwentwater](tutorials/painting-with-python/pictures.md)
 
 ![Five washes of hill in blue-grey, grey-brown and green recede above a streaked blue lake that mirrors them; a small wooded island sits on the water and "Derwentwater" is written below.](images/painting-with-python/derwentwater.webp)
 
 *Painted by `examples/derwentwater.py` (seed 21).*
+
+![Three bands of hill on cream paper, blue-grey, grey and brown, each lower and with more crests than the one behind it, with "Derwentwater" written beneath.](images/painting-with-python/opening-pictures.webp)
+
+*Painted by `examples/opening_pictures.py`.*
+
+![One view four times. First three fells under a pale sky, blue-grey behind and brown in front. Then a green bank at the left and a rust one at the right. Then a streaked blue lake below them. Then dark green trees along the shore, a wooded island and the name Derwentwater.](images/painting-with-python/derwentwater-stages.webp)
+
+*Painted by `examples/derwentwater.py`, seed 21, `figure="stages"`. The names are three fells, two banks, the lake, and trees and the name.*
 
 ### [Vector drawing: a small drawing, its filled shapes washed and its strokes inked](tutorials/painting-with-python/vector-drawing.md)
 
@@ -140,9 +168,13 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/svg_drawing.py` (seed 5, figure washes).*
 
-![The same drawing as pen lines alone on warm paper: a dark skyline along the top of the main fell, a wall of small stones, a broken orange-brown track, a blue beck, two short tree trunks and two birds. There are no washes.](images/painting-with-python/svg-ink.webp)
+![The same drawing as pen lines alone on warm paper: a dark skyline along the top of the main fell, a wall of small stones, a mottled orange-brown track, a blue beck, two short tree trunks and two birds. There are no washes.](images/painting-with-python/svg-ink.webp)
 
 *Painted by `examples/svg_drawing.py` (seed 5, figure ink).*
+
+![Two joined green peaks washed on cream paper, with one dark pen line running level below their foot.](images/painting-with-python/opening-vector-drawing.webp)
+
+*Painted by `examples/opening_vector_drawing.py`.*
 
 ### [Cased strokes: case, light and shadow one stroke, and a pen casing](tutorials/painting-with-python/cased-strokes.md)
 
@@ -153,6 +185,10 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![A thin ink line over a grey tint in two rows of five. The first column is the bare line; the others leave a strip of bare paper round the line, edged by two ink lines, the strip widening from left to right and the edge lines thicker in the bottom row.](images/painting-with-python/pen-casing-sweep.webp)
 
 *Painted by `examples/line_effect_grids.py` (figure pen-casing). The labels read 1, 2, 3 and 4 across, and 0.75 and 1.5 down.*
+
+![A brown brush stroke waving across a green wash, with a narrow pale ring of bare paper all round it.](images/painting-with-python/opening-cased-strokes.webp)
+
+*Painted by `examples/opening_cased_strokes.py`.*
 
 ## How-to guides
 
@@ -252,11 +288,21 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/route_map.py`, which makes the same map as the command.*
 
+### [Paint a word, a drawing or a sheet of colours from the command line](how-to/paint-from-the-command-line.md)
+
+![Rydal Water written four times on its own piece of paper: in dark ink with no options, in violet with --ink, in dark ink with slightly different letters with --seed 3, and smaller on a smaller paper with --type-size 60.](images/how-to/command-line-words.webp)
+
+*Painted by `examples/lettering_comparisons.py` (figure words), with the function the command calls. All four are shown at one scale.*
+
+![The brush sheet: fourteen rows named RIV1-a to TRK1-f and eight numbered columns, with one short wave stroked in each cell. The rows differ in ink, blue, orange, brown, grey, green or black. The columns differ in touch, from wet and full to dry and broken.](images/how-to/brush-ids.webp)
+
+*Painted by `examples/brush_sheet.py` (figure sheet), which is the picture `pyntpot sheet brushes` writes.*
+
 ### [Change the route ink](how-to/change-the-route-ink.md)
 
-![The Ambleside route map with the route drawn in deep violet, a little heavier than the default pink.](images/how-to/route-ink.webp)
+![The east of the Ambleside map twice. On the left the route and the word start are the default pink. On the right they are deep violet, and the route is a little heavier. Everything else is the same.](images/how-to/route-ink.webp)
 
-*Painted by `examples/how_to_route_ink.py`.*
+*Painted by `examples/how_to_route_ink.py` (figure pair). Both cells are composed over the same plates.*
 
 ![Six small copies of the Ambleside map, each cropped to the loop, in two rows of three. The columns are the route in maroon, in indigo and in burnt sienna and are lettered so; the rows are a wet pen line and a dry pen line that thins and breaks, lettered wet pen and dry pen.](images/how-to/route-ink-grid.webp)
 
@@ -298,11 +344,77 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_water.py` (figure bridges, theme `examples/themes/oxford.yaml`). The cells are named no bridges and bridges.*
 
+![Rydal Water twice. Above, one or two dark lines follow the shore, wide apart. Below, up to four finer lines follow it close together and evenly spaced.](images/how-to/water-lines-close.webp)
+
+*Painted by `examples/how_to_water.py` (figure close-lines, theme `examples/themes/ambleside.yaml`). Above is `water_lines: 4` alone. The lake is too narrow for four lines at that spacing, so it gets two.*
+
+### [Change the card's size or resolution](how-to/change-the-card-size.md)
+
+![The east of the Ambleside map three times at one width, painted at display_px 450, 900 and 1350. At 450 the route and rivers are thick and the names are large and crowd each other. At 900 and 1350 the lines are finer and the names smaller each time, with more of the woods to be seen between them.](images/how-to/card-sizes.webp)
+
+*Painted by `examples/map_comparisons.py` (figure card-sizes). Each card is brought to one width here, and `supersample` is 1 in all three. Names take new seats as the room round them grows.*
+
+### [Add relief or turn it off](how-to/add-or-remove-relief.md)
+
+![Loughrigg Fell four times without its route. At strength 0 the brown wash is flat and pale. At 1 it is very slightly darker. At 2 and at 4 it grows darker still, and at 4 the slopes stand apart from the paler ground between them.](images/how-to/relief-fell.webp)
+
+*Painted by `examples/map_comparisons.py` (figure relief). The default is 1, and it is faint: compare 0 with 4 to see what the shading does. The route and the names are left out.*
+
+![The country round the Ambleside loop as brown contour lines with the route in crimson, twice. On the left a few widely spaced lines. On the right many close lines, some of them heavier, that pack together on the steep ground.](images/how-to/contours.webp)
+
+*Painted by `examples/map_comparisons.py` (figure contours). The script draws these lines itself from `layers.contours`, with the `major` ones heavier. A painted map never shows them.*
+
+### [Use another font for the lettering](how-to/use-another-font.md)
+
+![The name Rydal Water traced two ways, large and then small. By centreline each letter is one written line. By outline each large letter is a hollow shape with a line round it, and the small ones close up into heavy black letters.](images/how-to/font-traces.webp)
+
+*Painted by `examples/lettering_comparisons.py` (figure traces). Both are Patrick Hand, the hand's own face, because the package carries no other. Your font is traced the same two ways.*
+
+### [Get another variation through the seeds](how-to/get-another-variation.md)
+
+![The same stretch of the Ambleside map three times, with Rydal Water, Rydal and Pelter Bridge. The ragged edge of the land runs differently each time, the letters are shaped a little differently, the leader from Pelter Bridge is straight or curved, and with seed 3 Rydal sits lower, beside the river.](images/how-to/seeds.webp)
+
+*Painted by `examples/map_comparisons.py` (figure seeds), on a card 780 pixels wide. Look at the edge of the land, the washes and the leader, and at Rydal in the last.*
+
 ### [Letter your own landmarks](how-to/letter-your-own-landmarks.md)
 
 ![The Y Fenni route map: a short maroon route winding through the town between a river and a castle, with landmarks lettered by hand on leader lines.](images/places/y-fenni.webp)
 
 *Painted by `examples/place_card.py` with `examples/themes/y-fenni.yaml` and the landmarks of `examples/places.toml`. The landmarks are Tŷ Melin, Castell y Fenni, Angel Bakery, Bean & Bread, Rate of Rise and Shepherd's Ice Cream.*
+
+### [Letter a settlement or choose the roads](how-to/letter-places-and-roads.md)
+
+![The south of the Ambleside map twice. Above, the map's own names: Ambleside, St Mary's, Loughrigg Fell and, at the upper right, the road A591. Below, Clappersgate and Waterhead are lettered as well, the A593 is lettered at the lower left and the A591 is gone.](images/how-to/names-places.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure places). The lower map has the guide's annotations and the upper one has none.*
+
+### [Choose names from the candidates](how-to/choose-names-from-the-candidates.md)
+
+![The Ambleside loop twice. Above, the map's own landmarks: Pelter Bridge, Loughrigg Fell and St Mary's. Below, the chosen summits: Todd Crag, Loughrigg Fell and Fox How.](images/how-to/names-chosen.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure chosen). The lower map has the script's choice and the upper one has no annotations. The settlements, the river and the road are the same on both.*
+
+### [Mark a stretch of the route](how-to/mark-a-stretch-of-the-route.md)
+
+![The same stretch of the route beside Rydal Water four times, with a thin line beside it and the name Rydal Water along the line. The line and the name are purple for note, green for good, red for warning and gold for celebration.](images/how-to/names-intents.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure intents). Only `intent` changes from map to map.*
+
+![Most of the Ambleside map. A thin purple line follows the crimson route up the fell, lettered Up Loughrigg Fell, and a thin green line follows it below the lake, lettered Rydal Water.](images/how-to/names-stretch.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure stretch), with the guide's two stretches. Loughrigg Fell in dark ink is one of the map's own landmarks.*
+
+### [Pin journal notes to the map](how-to/pin-journal-notes.md)
+
+![Most of the Ambleside map. Two notes are lettered beside the route, each joined to its point by a leader line: Lunch with a view at the western tip of the loop, and Feet in the Rothay by the river at the north, above the landmark Pelter Bridge.](images/how-to/names-notes.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure notes), with the guide's two notes. The landmarks and the settlements are the map's own.*
+
+### [Find out why a name sits where it does, and move it](how-to/move-a-name.md)
+
+![Part of the Y Fenni map twice. On the left, with a wrap_cost of 26, the name Rate of Rise is broken over two lines beside its point. On the right, with a wrap_cost of 60, it is on one line lower down, with a longer leader that crosses a road.](images/how-to/names-wrap.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure wrap), with the guide's price set over `examples/themes/y-fenni.yaml`. Rate of Rise is on one line now, and pays for it with a longer leader. A dearer break moves nothing on a map whose names already sit on one line.*
 
 ### [Paint your own shapes](how-to/paint-your-own-shapes.md)
 
@@ -310,7 +422,41 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_own_shapes.py` (seed 5).*
 
+![The same fell four times. At the top left a black line follows its skyline over an even blue-grey wash. At the top right the line turns from blue at the left to green at the right. At the bottom left the wash has three pale round blooms. At the bottom right it has both.](images/how-to/own-shapes-more.webp)
+
+*Painted by `examples/how_to_own_shapes.py` (figure more), with the guide's values.*
+
+### [Change a wash colour in your own painting](how-to/change-a-wash-colour.md)
+
+![Three round washes on paper with their names lettered under them: a green one, sap_green; a deep pink one, #b8215e; and an ochre orange one, raw_sienna, with a small flat square of redder brick orange beside it.](images/how-to/wash-colours.webp)
+
+*Painted by `examples/how_to_wash_colour.py` (figure named). The square is `#c4572a` itself. The nearest pigment is yellower: nearest is not the same.*
+
+### [Letter a title on your own picture](how-to/letter-a-title-on-your-picture.md)
+
+![Two small painted pictures of a fell over a lake, one pale and one dark, each with Rydal Water written on the lake in two inks. The default ink is plain on the pale lake and nearly lost on the dark one. The cream ink is weak on the pale lake and clear on the dark one.](images/how-to/title-inks.webp)
+
+*Painted by `examples/lettering_comparisons.py` (figure title-inks), with the title's size, place and inks as in this guide.*
+
 ## Reference
+
+### [Style fields](reference/style-fields.md)
+
+![The Ambleside map three times. The painted ground round the loop is a narrow band in the first, wider in the second and wider again in the third. The rivers, the roads and the route are the same in all three.](images/reference/style-ribbon.webp)
+
+*Painted by `examples/style_field_maps.py` (figure ribbon). The labels read 0.5, 1 and 1.5 across. The value is `ribbon_mult`.*
+
+![The Ambleside map twice. On the left the painted ground is green woods, buff fell and grey town. On the right it is one pale green wash.](images/reference/style-land-cover.webp)
+
+*Painted by `examples/style_field_maps.py` (figure land-cover). The cells are `land_cover` on and off.*
+
+![The east of the Ambleside map three times. The first two have only the main roads, in rust, and a few short brown lanes in the second. The third is thick with brown lanes and tracks round the town and over the fells.](images/reference/style-roads.webp)
+
+*Painted by `examples/style_field_maps.py` (figure roads). The names are the values of `roads`. The maps are painted 800 pixels wide: this one draws no lanes or tracks below about 780, because of `brush.minor_roads_mppd`.*
+
+![The Ambleside map three times. The first has a few long blue rivers. The second adds the streams the route touches. The third adds short lengths of stream all over the card.](images/reference/style-rivers.webp)
+
+*Painted by `examples/style_field_maps.py` (figure rivers). The names are the values of `rivers`.*
 
 ### [Pigments](reference/pigments.md)
 
@@ -386,9 +532,9 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/wash_stages.py` (seed 11, figure grain, size 480).*
 
-![A blue disc in a grid: its speckle is fine at the left and a broad cloud at the right, and the rows differ in how the paper's tooth streaks through the blue.](images/explanation/wash-granulation-sweep.webp)
+![A blue disc in a grid of four columns and three rows. The discs of the top row are smooth and alike. In the rows below, the blue breaks into a fine speckle at the left, blotches in the middle and a broad cloud at the right, faint in the second row and strong in the third.](images/explanation/wash-granulation-sweep.webp)
 
-*Painted by `examples/setting_grids.py` (figure granulation). The labels read 3, 6, 12 and 24 across, and 0, 0.35 and 1 down.*
+*Painted by `examples/setting_grids.py` (figure granulation). The labels read 3, 6, 12 and 24 across, and 0, 0.26 and 0.7 down. The grain is `gran_px` in pixels and the rows are `gran`; the pool is 0.25 throughout.*
 
 ![Two overlapping discs, blue on the left and yellow-green on the right, with a deep, dull green where they cross.](images/explanation/wash-overlap.webp)
 
@@ -398,15 +544,19 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/wash_stages.py` (seed 11, figure glaze, size 800). The labels read 0.04, 0.2, 0.5 and 0.9 across, and multiply and glazed down.*
 
+![Four rows of oval washes, each wash twice. A blue wash, then the same wash with a pale, ragged patch ringed in dark blue. A wash half blue and half ochre with a hard join, then the same with the two running together. A plain green wash, then a greyer one speckled with dark grey. A blue wash, then the same wash broken by dark slanting streaks.](images/explanation/wash-behaviours.webp)
+
+*Painted by `examples/wash_stages.py` (seed 11, `figure="behaviours"`). The columns are named without and with; the rows are backrun, bleed, separation and shallow water. The values are exaggerated so that each shows at this size: `separation_share` is 0.3 where a theme's default is 0.05, for example, and `fluid_amount` is 0.5 where the default is 0.051.*
+
 ### [The hand and the nib](explanation/the-hand-and-the-nib.md)
 
 ![The word Keswick written along a faint pencil guide line in an even, unmodulated pen line, every stroke the same width.](images/explanation/nib-centreline.webp)
 
 *Painted by `examples/nib_stages.py` (seed 7, figure centreline, size 360).*
 
-![The word Keswick written twelve times in three rows of four. The columns turn the nib through four angles and the rows thin the line along the nib by none, about half and most. In the top row every stroke is one width. In the bottom row the strokes along the nib fall away to hairlines, and which strokes those are depends on the angle.](images/explanation/nib-angles.webp)
+![The word Skye written twelve times in three rows of four. The columns turn the nib through four angles and the rows thin the line along the nib by none, about half and most. In the top row every stroke is one width. In the bottom row some strokes are hairlines: the rising arm of the k in the first column, the top of the S in the second, the two ends of the S in the third and the upright of the k in the last.](images/explanation/nib-angles.webp)
 
-*Painted by `examples/nib_stages.py` (seed 7, figure angles, size 840). The name is Keswick. The labels read -38, 0, 38 and 90 across, the nib's angle in degrees, and 0, 0.52 and 0.85 down, `label_pen_thin`.*
+*Painted by `examples/nib_stages.py` (seed 7, `figure="angles"`). The name is Skye. The labels read -38, 0, 38 and 90 across, the nib's angle in degrees, and 0, 0.52 and 0.85 down, `label_pen_thin`.*
 
 ![The word Keswick written in dark ink over an irregular patch of deep sap green, with a faint pencil line under the name. The ink is legible but low in contrast against the green.](images/explanation/nib-ground.webp)
 
@@ -416,17 +566,31 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/nib_stages.py` (seed 7, figure backing, size 360).*
 
-![One long pen stroke running in two arcs across paper, with a small dark blot where the nib first touched down on the left.](images/explanation/nib-set-down.webp)
+![The starts of two wide grey pen strokes, one above the other, running off to the right. The upper one is an even grey from its first touch. The lower one starts in a black blot that fades into the same grey within about the pen's own width.](images/explanation/nib-set-down.webp)
 
-*Painted by `examples/nib_stages.py` (seed 7, figure set-down, size 360).*
+*Painted by `examples/nib_stages.py` (seed 7, `figure="set-down"`). The pen is 26 pixels wide, and its darkness is 0.5 where the brush sheet's is 6.*
 
-![The same stroke, now thinning along each run and swelling back at each reload, so the line has a visible rhythm of fading and refilling.](images/explanation/nib-runs-dry.webp)
+![A long black pen stroke in two arcs across paper. It thins a little along each run and swells back at each reload.](images/explanation/nib-runs-dry.webp)
 
-*Painted by `examples/nib_stages.py` (seed 7, figure runs-dry, size 360).*
+*Painted by `examples/nib_stages.py` (seed 7, `figure="runs-dry"`). The reservoir is set to 22 nib widths, far shorter than the default, so the thinning shows in a small figure.*
 
 ![The word Keswick written nine times in three rows of three, in dark pen lettering. Every copy is the same word and no two are alike: the letters lean differently, sit at different heights and differ in size.](images/explanation/nib-hands.webp)
 
 *Painted by `examples/nib_stages.py` (seed 7, figure hands, size 840). The name is Keswick; the nine copies are nine hand seeds.*
+
+### [The painter's order](explanation/the-painters-order.md)
+
+![One route map of Ambleside at four stages. First bare cream paper. Then the washes with blue rivers and rust roads. Then the same with the crimson route. Then with the names, their leaders and the map credit.](images/explanation/map-stages.webp)
+
+*Painted by `examples/map_stages.py` (figure stages).*
+
+![The four plates of that map alone: cream paper; the washes, rivers and roads on white; the route as one dark line on a plain tint; and the names with their leaders on a plain tint.](images/explanation/map-plates.webp)
+
+*Painted by `examples/map_stages.py` (figure plates). The pen plate is white on nothing; it is shown here as dark ink.*
+
+![One small picture six times, two across and three down, with one more layer each time. Bare cream paper. Then a blue oval lake. Then a brown brush stroke under it. Then an ochre hill that turns olive where it crosses the lake. Then a black pen line along the top of the hill. Then the name Keswick, with the paint lifted to a paler patch behind the letters.](images/explanation/painting-stages.webp)
+
+*Painted by `examples/painting_stages.py` (seed 7). The cells are named for the layers: paper, wash, brush, pigments, pen and hand.*
 
 ### [Line effects: why they work on colours, not as glazes](explanation/line-effects.md)
 

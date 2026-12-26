@@ -40,8 +40,8 @@ log = logging.getLogger(__name__)
 
 #: The notes to pin, each a sentence and the point it is about.
 NOTES: tuple[JournalNote, ...] = (
-    JournalNote(text="Lunch on the terrace, Grasmere below", lat=54.442324, lng=-3.015681),
-    JournalNote(text="Pelter Bridge: boots off, feet in", lat=54.445164, lng=-2.978826),
+    JournalNote(text="Lunch with a view", lat=54.442324, lng=-3.015681),
+    JournalNote(text="Feet in the Rothay", lat=54.445164, lng=-2.978826),
 )
 
 

@@ -76,7 +76,7 @@ def svg_map(layers: VectorLayers, route: tuple[tuple[float, float], ...]) -> str
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{west:.1f} {-north:.1f} '
-        f'{east - west:.1f} {north - south:.1f}" width="1000">'
+        f'{east - west:.1f} {north - south:.1f}" width="1000" height="{(north - south) / unit:.0f}">'
         f'<g transform="scale(1,-1)">{"".join(parts)}</g></svg>'
     )
 

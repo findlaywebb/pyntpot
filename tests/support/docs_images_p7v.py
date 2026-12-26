@@ -99,10 +99,10 @@ IMAGES_P7V += (
             None,
             840,
             "page",
-            "webp-lossless",
+            encoding,
             "P7.V12b",
         )
-        for figure in ("angles", "hands")
+        for figure, encoding in (("angles", "webp-lossy"), ("hands", "webp-lossless"))
     ),
 )
 

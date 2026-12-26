@@ -73,6 +73,10 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
+![A five-petalled rose drawn in one even dark pen line on cream paper. The petals are bare outlines and all meet at the centre.](../../images/painting-with-python/opening-curves.webp)
+
+*Painted by `examples/opening_curves.py`.*
+
 The rest of this page works through `examples/curves.py`, which paints three curves, washes them and gives two of them a brush.
 
 ## The three formulas
@@ -160,10 +164,6 @@ def _cover(points: np.ndarray, size: int) -> np.ndarray:
 
 ## Paint the rose with a brush
 
-![A spirograph painted with a brush: a pale blue wash fills its nine loops, and one long line runs round them, deep blue and thick at the start, shading to green and thinner towards the end; the washes deepen where the loops cross](../../images/curves/spirograph.webp)
-
-*Painted by `examples/curves.py` (seed 5, `figure="spirograph"`).*
-
 A painter does not outline a flower with a pen of one width. Each petal is one stroke of
 a wet brush. It starts at the centre with nothing on the paper, swells as it goes out
 and thins as it comes back. The script cuts the rose where it crosses the centre into
@@ -220,6 +220,10 @@ def _paint_rose(
 ```
 
 ## Paint the spirograph with one long stroke
+
+![A spirograph painted with a brush: a pale blue wash fills its nine loops, and one long line runs round them, deep blue and thick at the start, shading to green and thinner towards the end; the washes deepen where the loops cross](../../images/curves/spirograph.webp)
+
+*Painted by `examples/curves.py` (seed 5, `figure="spirograph"`).*
 
 The spirograph is one stroke from start to end, and the brush runs drier as it goes.
 Under the stroke, the script lays a pale `cerulean` wash for each of the nine loops.

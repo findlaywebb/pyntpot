@@ -48,6 +48,36 @@ A ring is measured from the line's edge, a sub-pixel distance from the contour a
 
 A pen casing has no theme key. It is an `ink` primitive for a pen-and-ink picture painted in Python: a reserve of bare paper between two ink lines, with the wash beneath it lifted to the paper. Pigment separation keeps its own transparency and is not an effect.
 
+### Casing
+
+![One brown road crossing farmland and wood, cased in the paper's colour in the top row and in Payne's grey in the bottom row, the casing widening from nothing at the left to five pixels at the right.](../images/how-to/casing-sweep.webp)
+
+*Painted by `examples/line_effect_grids.py` (figure casing). The labels read 0, 1, 2, 3 and 5 across, and paper and paynes_grey down. The columns are `width_px` and the rows `colour`.*
+
+### Glow
+
+![One blue river over dark green wood in three rows of five. The first column has no glow; the others lift the wood toward the paper in a ring that widens from left to right and softens from the top row to the bottom.](../images/how-to/glow-sweep.webp)
+
+*Painted by `examples/line_effect_grids.py` (figure glow). The labels read none, 0, 2, 4 and 6 across, and 0, 3 and 6 down. The columns are `spread_px` and the rows `blur_px`.*
+
+### Shadow
+
+![One crimson line over pale farmland in two rows of five. The first column has no shadow; the others add a grey shadow to the south-east of the line that moves further away from left to right and is softer in the bottom row.](../images/how-to/shadow-sweep.webp)
+
+*Painted by `examples/line_effect_grids.py` (figure shadow). The labels read 0, 1.5, 3 and 5 across, and 1 and 3 down. The columns are `offset_px` and the rows `blur_px`.*
+
+### Reserve
+
+![One brown road crossing farmland and wood, with the paper laid back round it in a ring widening from nothing at the left to five pixels at the right, and a faint pool just outside the ring in the bottom row.](../images/how-to/reserve-sweep.webp)
+
+*Painted by `examples/line_effect_grids.py` (figure reserve). The labels read 0, 1, 2, 3 and 5 across, and pool 0 and pool 0.3 down. The columns are `width_px` and the rows `pool`.*
+
+### Pen casing
+
+![A thin ink line over a grey tint in two rows of five. The first column is the bare line; the others leave a strip of bare paper round the line, edged by two ink lines, the strip widening from left to right and the edge lines thicker in the bottom row.](../images/painting-with-python/pen-casing-sweep.webp)
+
+*Painted by `examples/line_effect_grids.py` (figure pen-casing). The labels read 1, 2, 3 and 4 across, and 0.75 and 1.5 down. The columns are `width_px` and the rows `edge_px`.*
+
 ## Preset expansions
 
 The package ships three effect presets. A line class takes one by name, and a theme preset of your own may not reuse these names.
@@ -60,9 +90,17 @@ The package ships three effect presets. A line class takes one by name, and a th
 
 A `cased` casing keeps the default colour, the paper's. A `lifted` shadow keeps Payne's grey.
 
+![One close window on the Ambleside loop four times, two across and two down, where the route crosses a river beside a road: the route plain, then with a ring of paper round it, then with a soft pale margin, then with a soft shadow to its south-east.](../images/how-to/line-effects-presets.webp)
+
+*Painted by `examples/how_to_line_effects.py` (figure presets, theme `examples/themes/ambleside.yaml`). The names are none, cased, halo and lifted, each on `route`.*
+
 ## Casing unions
 
 `casing_unions:` is a top-level theme key: a list of lists of basemap line classes. Each inner list is a union, whose rings are laid as one, so where two classes meet there is one band and no ring shows through a line. It is set in [Case, light or shadow a line](../how-to/case-light-or-shadow-a-line.md).
+
+![Two close windows on a lane meeting the main road by a river, both cased in pale paper. On the left the main road ends in a round orange knob on top of the lane. On the right the lane runs into the road with nothing between them.](../images/how-to/theme-unions.webp)
+
+*Painted by `examples/how_to_theme.py` (figure unions). The left-hand map has the same two casings and no `casing_unions`.*
 
 | Rule | What it means |
 | --- | --- |
@@ -95,6 +133,10 @@ A theme is refused, with a located error, for each of these:
 3. The route, at compose, above the whole base plate: the stack's effects in the stack's order, then the route.
 
 A casing union lays one ring round all its members' masks together, in the stack of its first member in class order that has a mask; the other members' ring steps are skipped. A union ring is never laid inside any member's footprint. Glows and shadows stay per class.
+
+![Three cells, each a river crossed by two roads that fork. On the left each road is cased and drawn in turn, and a pale seam cuts across the first road at the fork. In the middle both casings are laid first and the fork is one road, with a faint pale ring inside the first road. On the right the casings are laid as one union, with one outline round the fork and no ring inside either road.](../images/explanation/line-effects-draw-order.webp)
+
+*Painted by `examples/line_effect_reasons.py` (figure draw-order). The labels read each stroke cased, casings first and casings as a union. The painter's order is the second, and a casing union makes it the third.*
 
 Within a group every casing and every reserve lies under every line, so two roads that meet read as one road, and a road that crosses a river reads as a crossing. Within a stack the effects are laid in the stack's order, each on the result of the one before.
 

@@ -16,18 +16,21 @@ The figures, in the order the essay builds them:
 - `glaze`: a grid, not a stage. A blue stain under a warm pigment whose transparency steps
   from 0.04 to 0.9, laid by multiply in one row and glazed by Kubelka-Munk in the other, so a
   covering pigment hides the blue only where the glaze reads its transparency.
+- `behaviours`: a grid, not a stage. One wash without and with each of a backrun, a bleed into a
+  shared wet area, pigment separation and the shallow-water pass, at values well past the
+  defaults, so that each shows at this size.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
 `paper_plate`, `wash`, `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS`,
-`PAINTERS_TRANSPARENCY`, `PigmentLayer`, `rgb`, `composite` and `save_image`; for the grid's
+`PAINTERS_TRANSPARENCY`, `PigmentLayer`, `rgb`, `composite`, `save_image`, `WashOptions`, `Blooms`, `WashStyle`,
+`separated` and `fluid_modulate`; for the grids'
 labels, from `pyntpot.letters`, `LabelStyle` and `label_grid`; and `GridSpec` from the sibling
-`labelled_grid.py`, which lays out the cells. It introduces none. It does not reach the wash options that give backruns,
-a bleed into a shared wet area, a flow rim or a granulation that follows the paper's pits,
-because `pyntpot.ink` does not export them.
+`labelled_grid.py`, which lays out the cells. It introduces none. No figure shows a flow rim or a
+granulation that follows the paper's pits, the other two behaviours `WashOptions` can turn on.
 
 Run it with `uv run python examples/wash_stages.py out/ --figure rim`; it writes
-`out/wash-rim.png`. `--size` sets the image's width in pixels, 360 by default; the `glaze`
-grid is designed at 800 and scales with it.
+`out/wash-rim.png`. `--size` sets the image's width in pixels, 360 by default; the
+grids, `glaze` at 800 and `behaviours` at 720, scale with it.
 """
 
 import argparse
@@ -42,15 +45,20 @@ from pyntpot.ink import (
     PAINTERS_TRANSPARENCY,
     PIGMENTS,
     TRANSPARENCY,
+    Blooms,
     Canvas,
     Colour,
     PaperStyle,
     PigmentLayer,
     Sheet,
+    WashOptions,
+    WashStyle,
     composite,
+    fluid_modulate,
     paper_plate,
     rgb,
     save_image,
+    separated,
     wash,
 )
 from pyntpot.letters import LabelStyle, label_grid
@@ -58,7 +66,15 @@ from pyntpot.letters import LabelStyle, label_grid
 logger = logging.getLogger(__name__)
 
 #: The figures, in the order the essay builds them.
-FIGURES: tuple[str, ...] = ("mask", "body", "rim", "grain", "overlap", "glaze")
+FIGURES: tuple[str, ...] = (
+    "mask",
+    "body",
+    "rim",
+    "grain",
+    "overlap",
+    "glaze",
+    "behaviours",
+)
 #: The width the figures are designed at, in pixels; the height is two thirds of it.
 DESIGN_W = 360
 #: The grain's cell, in pixels at the design width: a slow mottle, then a fine grain.
@@ -70,6 +86,13 @@ BODY, POOL = 0.8, 0.55
 #: The glaze grid: its design width, the transparencies it steps through across, and its
 #: cell height as a share of the width.
 GRID_W, STEPS, CELL_H = 800, (0.04, 0.2, 0.5, 0.9), 0.17
+
+#: The behaviours grid: its design width, its cell's design height, and its rows.
+BEHAVIOURS_W, BEHAVIOUR_H = 720, 132
+BEHAVIOURS: tuple[str, ...] = ("backrun", "bleed", "separation", "shallow water")
+#: How strong each behaviour is in the grid, well past `WashStyle`'s defaults: the pigment a
+#: backrun lifts, the share that separates and how much the shallow-water pass changes.
+BACKRUN_LIFT, SEPARATED_SHARE, FLUID_AMOUNT = 0.8, 0.3, 0.5
 
 
 def _disc(w: int, h: int, centre_x: float) -> np.ndarray:
@@ -134,6 +157,65 @@ def _glaze_grid(size: int) -> np.ndarray:
     return label_grid(out, boxes, STEPS, ("multiply", "glazed"), style)
 
 
+def _behaviour(name: str, sheet: Sheet, *, on: bool) -> list[PigmentLayer]:
+    """One oval wash as large as `sheet`, with one of `BEHAVIOURS` on or off, as pigment layers."""
+    w, h = sheet.w, sheet.h
+    yy, xx = np.mgrid[0:h, 0:w]
+    reach = np.hypot((xx - w / 2) / (0.44 * w), (yy - h / 2) / (0.42 * h))
+    cover = (reach <= 1).astype(np.float32)
+    wet = np.clip((1.08 - reach) * 4, 0, 1).astype(np.float32)
+
+    def laid(
+        mask: np.ndarray, tube: str, options: WashOptions | None = None
+    ) -> tuple[np.ndarray, np.ndarray, float]:
+        """A wash of one tube over `mask`: its density, colour and transparency."""
+        density = wash(mask, sheet, body=0.55, pool=0.4, options=options if on else None)
+        return density, rgb(PAINTERS_PIGMENTS[tube]), PAINTERS_TRANSPARENCY[tube]
+
+    match name:
+        case "backrun":
+            front = Blooms(
+                seed=2, count=1, radius_frac=0.26, lift=BACKRUN_LIFT, warp=0.45, edge_clear=1.0
+            )
+            return [laid(cover, "ultramarine", WashOptions(blooms=front))]
+        case "bleed":
+            shared = WashOptions(wet=wet, bleed_px=0.05 * w, bleed_mix=0.9, rim_drop=1.0)
+            left = (cover * (xx < w / 2)).astype(np.float32)
+            return [
+                laid(left, "ultramarine", shared),
+                laid(cover - left, "yellow_ochre", shared),
+            ]
+        case "separation":
+            density, green, transparency = laid(cover, "sap_green")
+            style = WashStyle(pigment_separation=on, separation_share=SEPARATED_SHARE)
+            return separated(density, "wood", green, transparency, sheet, style)
+        case _:
+            layers: list[PigmentLayer] = [laid(cover, "ultramarine")]
+            # The pass's coarse cells shrink with the figure, so a small one still has a grid.
+            coarse = max(1, round(WashStyle().fluid_grid * h / BEHAVIOUR_H))
+            style = WashStyle(fluid_amount=FLUID_AMOUNT, fluid_grid=coarse)
+            return fluid_modulate(layers, wet, sheet, style) if on else layers
+
+
+def _behaviours_grid(size: int) -> np.ndarray:
+    """Paint each of `BEHAVIOURS` in a row: the wash without it, then the same wash with it."""
+    unit = size / BEHAVIOURS_W
+    spec = GridSpec(size, 2, len(BEHAVIOURS), BEHAVIOUR_H, 150, 40, gap=8, unit=unit)
+    boxes = spec.boxes()
+    grain = FINE_GRAN_PX * unit
+    sheet = Sheet(w=size, h=spec.height, gran_px=grain, seed=SEED)
+    out = paper_plate(sheet, Canvas.pixels(w=size, h=spec.height), PaperStyle(paper_foxing=0.0))
+    for name, row in zip(BEHAVIOURS, boxes, strict=True):
+        for on, (x, y, w, h) in zip((False, True), row, strict=True):
+            layers = _behaviour(name, Sheet(w=w, h=h, gran_px=grain, seed=SEED), on=on)
+            cell = out[y : y + h, x : x + w]
+            out[y : y + h, x : x + w] = composite(layers, cell, PaperStyle())
+    style = LabelStyle(
+        px=20.0 * unit, pen_px=1.4 * unit, col_dy=12 * unit, row_dx=8 * unit, row_dy=7 * unit
+    )
+    return label_grid(out, boxes, ("without", "with"), BEHAVIOURS, style)
+
+
 def main(out_dir: Path, figure: str = "rim", size: int = DESIGN_W) -> Path:
     """Paint one stage of the wash, write it into `out_dir` as `wash-<figure>.png` and return that path.
 
@@ -141,7 +223,7 @@ def main(out_dir: Path, figure: str = "rim", size: int = DESIGN_W) -> Path:
         out_dir: The directory the image is written into.
         figure: The stage, one of `FIGURES`.
         size: The image's width in pixels; its height is two thirds of that, except for
-            the `glaze` grid, whose height follows its rows.
+            the grids, `glaze` and `behaviours`, whose height follows their rows.
 
     Returns:
         The path of the image.
@@ -152,8 +234,9 @@ def main(out_dir: Path, figure: str = "rim", size: int = DESIGN_W) -> Path:
     if figure not in FIGURES:
         raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     path = out_dir / f"wash-{figure}.png"
-    if figure == "glaze":
-        save_image(_glaze_grid(size), path, seed=SEED)
+    if figure in {"glaze", "behaviours"}:
+        grid = _glaze_grid(size) if figure == "glaze" else _behaviours_grid(size)
+        save_image(grid, path, seed=SEED)
         logger.info("wrote %s", path)
         return path
     w, h = size, size * 2 // 3

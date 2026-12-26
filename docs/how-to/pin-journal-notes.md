@@ -12,35 +12,41 @@ tutorial. From the command line, put the notes in the file
 ## Steps
 
 1. Write each note as a `JournalNote`: the text, and the latitude and longitude of the
-   point it is about. This script pins two to the Ambleside loop:
+    point it is about. This script pins two to the Ambleside loop:
 
-   <!-- from examples/how_to_journal_notes.py -->
-   ```python
-   NOTES: tuple[JournalNote, ...] = (
-       JournalNote(text="Lunch on the terrace, Grasmere below", lat=54.442324, lng=-3.015681),
-       JournalNote(text="Pelter Bridge: boots off, feet in", lat=54.445164, lng=-2.978826),
-   )
-   ```
+    <!-- from examples/how_to_journal_notes.py -->
+    ```python
+    NOTES: tuple[JournalNote, ...] = (
+        JournalNote(text="Lunch with a view", lat=54.442324, lng=-3.015681),
+        JournalNote(text="Feet in the Rothay", lat=54.445164, lng=-2.978826),
+    )
+    ```
 
-   Keep each note to 60 characters and the map to 6 notes. Those limits are
-   `MAX_NOTE_CHARS` and `MAX_NOTES`, from `pyntpot.maps`. A note is lettered on one or two
-   lines.
+    Keep each note to 60 characters and the map to 6 notes. Those limits are
+    `MAX_NOTE_CHARS` and `MAX_NOTES`, from `pyntpot.maps`. A note is lettered on one or two
+    lines.
 
 2. Pass them to `letter` in an `Annotations` value, where the script passed `None`:
 
-   <!-- from examples/how_to_journal_notes.py -->
-   ```python
-       annotations = Annotations(notes=NOTES)
-       lettering = letter(plates, basemap, annotations, style)
-   ```
+    <!-- from examples/how_to_journal_notes.py -->
+    ```python
+        annotations = Annotations(notes=NOTES)
+        lettering = letter(plates, basemap, annotations, style)
+    ```
 
-   The notes are seated before any other name. They are never moved or dropped
-   afterwards, and they do not count against the theme's `label_max`.
+    The notes are seated before any other name. They are never moved or dropped
+    afterwards, and they do not count against the theme's `label_max`.
 
 3. Run the script. The plates are current in the cache, so nothing is repainted. Only the
-   lettering and the composition run.
+    lettering and the composition run.
 
 ## Result
+
+![Most of the Ambleside map. Two notes are lettered beside the route, each joined to its point by a leader line: Lunch with a view at the western tip of the loop, and Feet in the Rothay by the river at the north, above the landmark Pelter Bridge.](../images/how-to/names-notes.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure notes), with the two notes above. The landmarks and the settlements are the map's own.*
+
+A longer trip can carry a sentence for each day:
 
 ![A hand-painted map of the Isle of Skye: pale washes of land and sea, a dark route looping across the island, four journal notes lettered in the hand, one for each day of the trip, and the names Portree and The Cuillin](../images/places/skye.webp)
 
@@ -58,8 +64,8 @@ It logs each note the map letters and writes `out/notes.png`:
 
 ```text
 INFO:__main__:2 of 6 notes, each up to 60 characters
-INFO:__main__:pinned 'Lunch on the terrace, Grasmere below'
-INFO:__main__:pinned 'Pelter Bridge: boots off, feet in'
+INFO:__main__:pinned 'Lunch with a view'
+INFO:__main__:pinned 'Feet in the Rothay'
 INFO:__main__:wrote out/notes.png
 ```
 

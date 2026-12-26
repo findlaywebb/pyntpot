@@ -103,18 +103,27 @@ It has four stages:
 
 1. `Track.from_gpx` reads the track.
 2. `fetch` builds the basemap. It asks the cache first, and the providers only for what
-   the cache lacks: `OverpassFeatures` for the features and land cover, `OpenTopoData`
-   for the elevation.
+    the cache lacks: `OverpassFeatures` for the features and land cover, `OpenTopoData`
+    for the elevation.
 3. `paint` lays the paper, the washes and the pen plates in the `Style.default()` look.
-   `letter` places the names and writes them with the hand.
+    `letter` places the names and writes them with the hand.
 4. `compose` stacks the plates and the lettering into one map, with the credit the data's
-   licences ask for drawn at its foot.
+    licences ask for drawn at its foot.
+
+Here is the card as the last two stages build it up. `paint` lays what the first
+three cells show. `letter` writes the names, and `compose` puts it all on the paper with the
+credit:
+
+![One route map of Ambleside at four stages. First bare cream paper. Then the washes with blue rivers and rust roads. Then the same with the crimson route. Then with the names, their leaders and the map credit.](../images/explanation/map-stages.webp)
+
+*Painted by `examples/map_stages.py` (figure stages). It is painted smaller than the map above, so some names sit elsewhere.*
 
 ### What to notice
 
 - The land is washed, not filled. The greens and ochres are washes with the edge
-  darkening and the grain you met in the second rung. Rydal Water is soft blue at the
-  upper left.
+  darkening and the grain you met in the second rung. The two soft
+  blue lakes are Rydal Water, at the upper middle, and the east end of Grasmere to its left.
+  This map letters neither.
 - The rivers, the Rothay and the Brathay, are blue brush strokes. The roads are
   rust-coloured strokes. These are the brushes you pulled on the third rung.
 - The route is a pink line, laid over the washes and the roads.

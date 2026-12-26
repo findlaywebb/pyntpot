@@ -29,31 +29,31 @@ road Greenbank Road is too short on this card to letter
 ## From a script
 
 1. Find out what the map knows. A settlement can be lettered only if it is among the map's
-   candidates as a place of kind city, town, village, suburb or hamlet, and lies within
-   1.5 km of the route. The Ambleside loop's map holds seven: Ambleside, Rydal,
-   Clappersgate, Waterhead, Brathay, Town End and Elterwater. Left to itself it letters two
-   of them, Ambleside and Rydal.
+    candidates as a place of kind city, town, village, suburb or hamlet, and lies within
+    1.5 km of the route. The Ambleside loop's map holds seven: Ambleside, Rydal,
+    Clappersgate, Waterhead, Brathay, Town End and Elterwater. Left to itself it letters two
+    of them, Ambleside and Rydal.
 
 2. Name the ones you want. A place is lettered whatever its rank, and does not use up one of
-   the map's name slots. A road is named by its number or by the name OpenStreetMap gives
-   it, in either case. A road that has a number is lettered by the number, so naming
-   `Rothay Road` letters `A593`; one with no number, such as `Under Loughrigg Road`, is
-   lettered by its name. This script asks for two places and the A593:
+    the map's name slots. A road is named by its number or by the name OpenStreetMap gives
+    it, in either case. A road that has a number is lettered by the number, so naming
+    `Rothay Road` letters `A593`; one with no number, such as `Under Loughrigg Road`, is
+    lettered by its name. This script asks for two places and the A593:
 
-   <!-- from examples/how_to_places_and_roads.py -->
-   ```python
-   ANNOTATIONS = Annotations(places=("Clappersgate", "Waterhead"), roads=("A593",))
-   ```
+    <!-- from examples/how_to_places_and_roads.py -->
+    ```python
+    ANNOTATIONS = Annotations(places=("Clappersgate", "Waterhead"), roads=("A593",))
+    ```
 
 3. Pass them to `letter` in place of the `None` the first map's script passes:
 
-   <!-- from examples/how_to_places_and_roads.py -->
-   ```python
-       lettering = letter(plates, basemap, ANNOTATIONS, style)
-   ```
+    <!-- from examples/how_to_places_and_roads.py -->
+    ```python
+        lettering = letter(plates, basemap, ANNOTATIONS, style)
+    ```
 
 4. Run the script. The plates are current in the cache, so nothing is repainted. Only the
-   lettering and the composition run.
+    lettering and the composition run.
 
 A name in a landmarks file is another thing: it is lettered as a landmark, with a leader line,
 and it replaces the landmarks the map would have chosen
@@ -80,8 +80,12 @@ INFO:__main__:lettered road A593
 INFO:__main__:wrote out/places.png
 ```
 
+![The south of the Ambleside map twice. Above, the map's own names: Ambleside, St Mary's, Loughrigg Fell and, at the upper right, the road A591. Below, Clappersgate and Waterhead are lettered as well, the A593 is lettered at the lower left and the A591 is gone.](../images/how-to/names-places.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure places). The lower map has the annotations above and the upper one has none.*
+
 Without the annotations the same map letters Ambleside and Rydal, and the road A591 where
-this one letters the A593.
+this one letters the A593. Rydal is north of the part shown.
 
 ## When it goes wrong
 

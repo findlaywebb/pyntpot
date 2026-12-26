@@ -1,16 +1,19 @@
 """How-to: line the shores and carry the roads over the water, before and after.
 
-Two figures, picked by `figure`. Each is the same close window of one map twice, the theme as
-it stands above and the theme with one more option set below.
+Three figures, picked by `figure`. Each is the same close window of one map twice, the theme as
+it stands above and the theme with one more option set below, except `"close-lines"`, which sets
+its options in both.
 
 - `"lines"`, the default, sets `basemap.water_lines`: fading lines follow each shore out into
   the water. Paint it on the Ambleside fixture, whose window holds Grasmere and Rydal Water.
+- `"close-lines"` compares two settings of them: four lines at the default gap, then five closer
+  together and evenly spaced.
 - `"bridges"` sets `basemap.bridge_gap_px`: a road mapped as a bridge passes over the river.
   Paint it on the Oxford fixture, whose window holds the Castle Mill Stream and Folly Bridge.
 
 The options are read when the basemap is fetched and painted, so each cell runs `fetch`,
 `paint` and `compose` in its own style. The cells carry no place names, so the water shows. It
-writes `out_dir / "water-lines.png"` or `out_dir / "water-bridges.png"`.
+writes `out_dir / "water-<figure>.png"`.
 
 Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch` and `paint`; from `pyntpot.ink`,
@@ -52,16 +55,17 @@ THEMES_DIR = Path(__file__).resolve().parent / "themes"
 
 
 class Figure(NamedTuple):
-    """One figure: its theme, the option it sets, the names of its two cells and its window.
+    """One figure: its theme, the options it sets, the names of its two cells and its window.
 
     `window` is the left, top, right and bottom of the part of the map a cell shows, as shares
-    of the map's width and height.
+    of the map's width and height. `before` is what the upper cell sets, nothing in most figures.
     """
 
     theme: str
     option: dict[str, float]
     names: tuple[str, str]
     window: tuple[float, float, float, float]
+    before: dict[str, float] | None = None
 
 
 #: The pictures `main` paints.
@@ -71,6 +75,13 @@ FIGURES: dict[str, Figure] = {
         {"water_lines": 4},
         ("no water-lines", "four water-lines"),
         (0.06, 0.09, 0.56, 0.38),
+    ),
+    "close-lines": Figure(
+        "ambleside.yaml",
+        {"water_lines": 5, "water_line_gap_px": 3.5, "water_line_growth": 1.0},
+        ("four, 5 pixels out and widening", "five, 3.5 pixels apart"),
+        (0.31, 0.21, 0.56, 0.345),
+        {"water_lines": 4},
     ),
     "bridges": Figure(
         "oxford.yaml",
@@ -125,8 +136,7 @@ def main(
         figure: The picture, a key of `FIGURES`.
 
     Returns:
-        The path of the saved picture: `out_dir / "water-lines.png"`, or
-        `out_dir / "water-bridges.png"` for the bridges.
+        The path of the saved picture: `out_dir / "water-<figure>.png"`.
 
     Raises:
         ValueError: When `figure` is not a key of `FIGURES`.
@@ -136,7 +146,8 @@ def main(
     chosen = FIGURES[figure]
     gps_track, cache = Track.from_gpx(track), Cache(cache_dir)
     plain = Style.from_yaml(THEMES_DIR / chosen.theme)
-    styles = (plain, plain.with_fields(basemap=chosen.option))
+    before = plain.with_fields(basemap=chosen.before) if chosen.before is not None else plain
+    styles = (before, plain.with_fields(basemap=chosen.option))
     providers = (features, elevation)
     cells = [_cell(style, chosen, gps_track, cache, providers) for style in styles]
 

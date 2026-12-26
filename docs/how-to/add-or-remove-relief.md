@@ -28,53 +28,61 @@ hachures or bands on the painted card.
 ## Steps
 
 1. To turn the shading off on the painted map, set the strength to 0 in a theme. Save this
-   as `flat.yaml`:
+    as `flat.yaml`:
 
-   ```yaml
-   cover:
-     relief_strength: 0
-   ```
+    ```yaml
+    cover:
+      relief_strength: 0
+    ```
 
-   `relief: false` paints the same card, so use whichever reads better. To shade more
-   heavily, give a number above 1. [Write a theme](write-a-theme.md#strengthen-or-soften-the-relief)
-   shows four strengths side by side and where the shading stops growing darker.
+    `relief: false` paints the same card, so use whichever reads better. To shade more
+    heavily, give a number above 1. [Write a theme](write-a-theme.md#strengthen-or-soften-the-relief)
+    shows where the shading stops growing darker.
+
+    ![Loughrigg Fell four times without its route. At strength 0 the brown wash is flat and pale. At 1 it is very slightly darker. At 2 and at 4 it grows darker still, and at 4 the slopes stand apart from the paler ground between them.](../images/how-to/relief-fell.webp)
+
+    *Painted by `examples/map_comparisons.py` (figure relief). The default is 1, and it is faint: compare 0 with 4 to see what the shading does. The route and the names are left out.*
 
 2. Pass the file to `--style`:
 
-   ```bash
-   pyntpot map route.gpx -o out/flat.png --cache cache/ --contact you@example.org --style flat.yaml
-   ```
+    ```bash
+    pyntpot map route.gpx -o out/flat.png --cache cache/ --contact you@example.org --style flat.yaml
+    ```
 
-   The plates are painted again, and nothing is fetched again.
+    The plates are painted again, and nothing is fetched again.
 
 3. In a script, copy the style with a new `cover` group, as the card-size guide does for the
-   `card` group:
+    `card` group:
 
-   <!-- from examples/how_to_relief.py -->
-   ```python
-   def with_relief(style: Style, strength: float) -> Style:
-       """Return the style with the shaded relief under the washes at `strength`; 0 paints none."""
-       return style.model_copy(update={"cover": replace(style.cover, relief_strength=strength)})
-   ```
+    <!-- from examples/how_to_relief.py -->
+    ```python
+    def with_relief(style: Style, strength: float) -> Style:
+        """Return the style with the shaded relief under the washes at `strength`; 0 paints none."""
+        return style.model_copy(update={"cover": replace(style.cover, relief_strength=strength)})
+    ```
 
 4. To have contour lines to draw yourself, ask `vector_layers` for them. The mode makes the
-   layer, and the interval spaces it:
+    layer, and the interval spaces it:
 
-   <!-- from examples/how_to_relief.py -->
-   ```python
-   def contours(
-       route: Track, cache: Cache, key: str, style: Style, interval_m: float
-   ) -> VectorLayers | None:
-       """Return the track's vector layers with contour lines drawn every `interval_m` metres."""
-       basemap = replace(style.basemap, hillshade_mode="contours", contour_interval=interval_m)
-       return vector_layers(route, cache, key, style.model_copy(update={"basemap": basemap}))
-   ```
+    <!-- from examples/how_to_relief.py -->
+    ```python
+    def contours(
+        route: Track, cache: Cache, key: str, style: Style, interval_m: float
+    ) -> VectorLayers | None:
+        """Return the track's vector layers with contour lines drawn every `interval_m` metres."""
+        basemap = replace(style.basemap, hillshade_mode="contours", contour_interval=interval_m)
+        return vector_layers(route, cache, key, style.model_copy(update={"basemap": basemap}))
+    ```
 
-   `layers.contours` then holds one `VectorLine` for each line, with its `level_m`, and
-   `cls` says whether it is a `major` or a `minor` line. Each mode fills one layer and
-   leaves the others empty: `contours` fills `contours`, `hachures` fills `hachures`,
-   `bands` fills `hillshade_bands` and `raster` gives a `hillshade_image`. With `off` all
-   four are empty.
+    `layers.contours` then holds one `VectorLine` for each line, with its `level_m`, and
+    `cls` says whether it is a `major` or a `minor` line. Each mode fills one layer and
+    leaves the others empty: `contours` fills `contours`, `hachures` fills `hachures`,
+    `bands` fills `hillshade_bands` and `raster` gives a `hillshade_image`. With `off` all
+    four are empty.
+
+    ![The country round the Ambleside loop as brown contour lines with the route in crimson, twice. On the left a few widely spaced lines. On the right many close lines, some of them heavier, that pack together on the steep ground.](../images/how-to/contours.webp)
+
+    *Painted by `examples/map_comparisons.py` (figure contours). The script draws these lines itself from `layers.contours`, with the `major` ones heavier. A painted map never shows them.*
 
 ## Result
 

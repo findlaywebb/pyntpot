@@ -81,6 +81,11 @@ def _wash_grid() -> np.ndarray:
 ```
 
 `pool=0.5` is the pooled edge. Try changing it to `0.0`, and the dark band inside each edge fades.
+This picture does the same with a darker blue, from no pool to a heavy one:
+
+![A blue disc four times, from no darker band to a heavy dark ring just inside the edge, on two sheets with different seeds.](../../images/explanation/wash-pool-sweep.webp)
+
+*Painted by `examples/setting_grids.py` (figure pool). The labels read 0, 0.25, 0.6 and 1.2 across, and seed 11 and seed 29 down.*
 
 [The painter's order](../../explanation/the-painters-order.md#wash) explains why a wash is a density and not a colour, and
 [How the wash works](../../explanation/how-the-wash-works.md) explains the body, the pool

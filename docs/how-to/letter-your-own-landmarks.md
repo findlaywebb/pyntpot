@@ -13,60 +13,65 @@ ranking would have picked something else.
 ## Steps
 
 1. Write the landmarks down. A landmark is a name, lettered exactly as you write it, and the
-   latitude and longitude of the thing. Take the point from OpenStreetMap: a node's own
-   point, or the centre of a way. The example place maps keep theirs in
-   [`examples/places.toml`](https://github.com/findlaywebb/pyntpot/blob/main/examples/places.toml),
-   one table per place. This is Oxford's:
+    latitude and longitude of the thing. Take the point from OpenStreetMap: a node's own
+    point, or the centre of a way. The example place maps keep theirs in
+    [`examples/places.toml`](https://github.com/findlaywebb/pyntpot/blob/main/examples/places.toml),
+    one table per place. This is Oxford's:
 
-   ```toml
-   [oxford]
-   landmarks = [
-       { name = "Radcliffe Camera", lat = 51.753461, lng = -1.254001 },
-       { name = "Magdalen Bridge", lat = 51.750908, lng = -1.24568 },
-       { name = "Christ Church", lat = 51.75016, lng = -1.255386 },
-       { name = "The Bridge of Sighs", lat = 51.754478, lng = -1.253782 },
-   ]
-   ```
+    ```toml
+    [oxford]
+    landmarks = [
+        { name = "Radcliffe Camera", lat = 51.753461, lng = -1.254001 },
+        { name = "Magdalen Bridge", lat = 51.750908, lng = -1.24568 },
+        { name = "Christ Church", lat = 51.75016, lng = -1.255386 },
+        { name = "The Bridge of Sighs", lat = 51.754478, lng = -1.253782 },
+    ]
+    ```
 
-   Put the landmarks in priority order. The theme's `label_max` caps how many names the map
-   letters, so the first ones win. The default is 3. The placer can also drop a name that
-   has nowhere to sit without crossing the route.
+    ![A hand-painted map of central Oxford: washes for the city and the meadows, the rivers as blue strokes and a maroon route, with Radcliffe Camera, The Bridge of Sighs, Christ Church and Magdalen Bridge lettered and joined to their points by leader lines.](../images/places/oxford.webp)
+
+    *Painted by `examples/place_card.py` with `examples/themes/oxford.yaml`. All four names are lettered because that theme sets `label_max` to 4.*
+
+    Put the landmarks in priority order. The theme's `label_max` caps how many names the map
+    letters, so the first ones win. The default is 3, so in the default theme this list
+    letters at most three. The placer can also drop a name that has nowhere to sit without
+    crossing the route.
 
 2. From the command line, put the place's `landmarks` list in a file of its own, with no
-   `[oxford]` heading above it, and name the file with `--landmarks`:
+    `[oxford]` heading above it, and name the file with `--landmarks`:
 
-   ```toml
-   landmarks = [
-       { name = "Radcliffe Camera", lat = 51.753461, lng = -1.254001 },
-       { name = "Magdalen Bridge", lat = 51.750908, lng = -1.24568 },
-   ]
-   ```
+    ```toml
+    landmarks = [
+        { name = "Radcliffe Camera", lat = 51.753461, lng = -1.254001 },
+        { name = "Magdalen Bridge", lat = 51.750908, lng = -1.24568 },
+    ]
+    ```
 
-   ```bash
-   pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project --landmarks landmarks.toml
-   ```
+    ```bash
+    pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project --landmarks landmarks.toml
+    ```
 
-   The file may also hold `notes`, a list of journal notes, each a `text` of at most 60
-   characters with a `lat` and a `lng`. It holds nothing else. That is the last step from
-   the command line. The remaining steps are for a script.
+    The file may also hold `notes`, a list of journal notes, each a `text` of at most 60
+    characters with a `lat` and a `lng`. It holds nothing else. That is the last step from
+    the command line. The remaining steps are for a script.
 
 3. In a script, pass them to `letter` as an `Annotations` value, where the script passed
-   `None`:
+    `None`:
 
-   ```python
-   annotations = Annotations.model_validate({"landmarks": landmarks})
-   lettering = letter(plates, basemap, annotations, style)
-   ```
+    ```python
+    annotations = Annotations.model_validate({"landmarks": landmarks})
+    lettering = letter(plates, basemap, annotations, style)
+    ```
 
-   `landmarks` is the list of tables from the file, read with `tomllib`. `Annotations`
-   refuses a field it does not know, so a misspelt key stops the run at this line.
-   `examples/place_card.py` does this, reading its place's table from `examples/places.toml`
-   by the `place` option.
+    `landmarks` is the list of tables from the file, read with `tomllib`. `Annotations`
+    refuses a field it does not know, so a misspelt key stops the run at this line.
+    `examples/place_card.py` does this, reading its place's table from `examples/places.toml`
+    by the `place` option.
 
-   `Annotations` checks each table as a `Landmark`, from `pyntpot.maps`.
+    `Annotations` checks each table as a `Landmark`, from `pyntpot.maps`.
 
 4. Run the script. The plates are current in the cache, so nothing is repainted. Only the
-   lettering and the composition run.
+    lettering and the composition run.
 
 ## A name the map data does not hold
 
@@ -100,7 +105,7 @@ Run it with your track, a cache directory, an output directory and a contact. Na
 place and the theme:
 
 ```bash
-uv run python examples/place_card.py y-fenni/track.gpx y-fenni/ out/ you@example.org --theme examples/themes/y-fenni.yaml --place y-fenni
+uv run python examples/place_card.py y-fenni/track.gpx y-fenni/ out/ you@example.org --theme examples/themes/y-fenni.yaml --place y-fenni --size 720
 ```
 
 ## When it goes wrong

@@ -13,48 +13,48 @@ and its [guideline for maps and other produced works](https://osmfoundation.org/
 ## Steps
 
 1. Leave the credit on. `compose` and `pyntpot map` both write it unless you turn it off.
-   With the standard providers it reads:
+    With the standard providers it reads:
 
-   ```text
-   © OpenStreetMap contributors (openstreetmap.org/copyright) · elevation: NASA SRTM
-   ```
+    ```text
+    © OpenStreetMap contributors (openstreetmap.org/copyright) · elevation: NASA SRTM
+    ```
 
-   That is what OpenStreetMap asks for on a map. You can share the map under any licence
-   you like, as long as the credit goes with it.
+    That is what OpenStreetMap asks for on a map. You can share the map under any licence
+    you like, as long as the credit goes with it.
 
 2. Check you can read it at the size you publish. The credit is part of the picture, so a
-   thumbnail or a scaled-down image can make it too small to read. If it is, put the same
-   credit in text beside the image as well.
+    thumbnail or a scaled-down image can make it too small to read. If it is, put the same
+    credit in text beside the image as well.
 
 3. If you turn the credit off (`--no-attribution`, or `compose(..., attribution=False)`),
-   add it yourself beside the image: in a caption if you can, otherwise a footnote or an
-   acknowledgements page. Make it a link where you can. For example:
+    add it yourself beside the image: in a caption if you can, otherwise a footnote or an
+    acknowledgements page. Make it a link where you can. For example:
 
-   ```text
-   Map data © OpenStreetMap contributors, available under the Open Database Licence:
-   openstreetmap.org/copyright. Elevation: NASA SRTM via OpenTopoData.
-   ```
+    ```text
+    Map data © OpenStreetMap contributors, available under the Open Database Licence:
+    openstreetmap.org/copyright. Elevation: NASA SRTM via OpenTopoData.
+    ```
 
-   For a restyled map like a watercolour, OpenStreetMap also accepts a shorter credit such
-   as "Map data from OpenStreetMap".
+    For a restyled map like a watercolour, OpenStreetMap also accepts a shorter credit such
+    as "Map data from OpenStreetMap".
 
 4. To build the credit in code, read it from the basemap. Each credit has the full `text`,
-   a link in `url`, and the `short` line drawn on the map:
+    a link in `url`, and the `short` line drawn on the map:
 
-   ```python
-   for credit in basemap.credits:
-       print(f"{credit.text}: {credit.url}")
-   ```
+    ```python
+    for credit in basemap.credits:
+        print(f"{credit.text}: {credit.url}")
+    ```
 
-   ```text
-   © OpenStreetMap contributors: https://www.openstreetmap.org/copyright
-   Elevation: NASA SRTM via OpenTopoData: https://www.opentopodata.org/
-   ```
+    ```text
+    © OpenStreetMap contributors: https://www.openstreetmap.org/copyright
+    Elevation: NASA SRTM via OpenTopoData: https://www.opentopodata.org/
+    ```
 
 5. Sharing the data itself is different from sharing a picture. The cache directory,
-   `vector_layers` and `candidate_export` give you OpenStreetMap data in other forms. If you
-   publish a substantial part of that data, the Open Database Licence asks you to share it
-   under the same licence. A painted map on its own does not count.
+    `vector_layers` and `candidate_export` give you OpenStreetMap data in other forms. If you
+    publish a substantial part of that data, the Open Database Licence asks you to share it
+    under the same licence. A painted map on its own does not count.
 
 ## Result
 

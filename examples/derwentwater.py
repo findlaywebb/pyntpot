@@ -18,14 +18,19 @@ The hand then writes "Derwentwater" across the bottom with the nib, as the lette
 did, and `letter_over` lays the nib's marks over the painting. Every wash stops short of
 the edge, so the sheet keeps a margin of bare paper.
 
+`figure` chooses the picture. `view`, the default, is the finished view. `stages` is the
+view four times, each cell with more of its layers: the fells under the sky, the banks, the
+lake with their reflection, then the trees and the name.
+
 Public names: nothing new. From `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
 `paper_plate`, `wash`, `PIGMENTS`, `rgb`, `composite` and `save_image`;
-from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`, `Mark`,
-and `letter_over`.
+from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`, `Mark`, `label_grid`
+and `letter_over`; `LABELS` and `grid_paper` from the sibling `labelled_grid.py`.
 
-It writes one file into the directory it is given, the finished image
-`derwentwater.png`. Every seed is fixed, so one run writes the same file. `size` is the picture's width in pixels; its
-height is two thirds of that.
+It writes one file into the directory it is given, `derwentwater.png` or
+`derwentwater-stages.png`. Every seed is fixed, so one run writes the same file. `size` is the
+view's width in pixels, and its height is two thirds of that; the stages are painted at `size`
+and brought down to fit a picture `size` wide.
 
 Run it with:
 
@@ -38,6 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from labelled_grid import LABELS, grid_paper
 from PIL import Image
 
 from pyntpot.ink import (
@@ -58,6 +64,7 @@ from pyntpot.letters import (
     HandStyle,
     Mark,
     Setting,
+    label_grid,
     letter_over,
 )
 
@@ -84,6 +91,11 @@ BANKS: tuple[tuple[str, bool, float, float], ...] = (
 SHORE, LAKE_END = 0.60, 0.835
 #: The margin of bare paper, as a share of the width.
 MARGIN = 0.055
+#: The figures `figure=` selects, and the names of the four cells of `stages`.
+FIGURES = ("view", "stages")
+STAGES = ("three fells", "two banks", "the lake", "trees and the name")
+#: The room round each stage, and the room above each row of them for their names, in pixels.
+GAP, NAME_H = 12, 40
 
 
 def _ridge(rng: np.random.Generator, width: int, centre: float, swing: float) -> np.ndarray:
@@ -239,16 +251,44 @@ def _name(w: int, h: int) -> list[Mark]:
     return hand.write(setting, hand.generator(SEED))
 
 
-def main(out_dir: Path, size: int = 720) -> Path:
-    """Paint Derwentwater and write `derwentwater.png` into `out_dir`.
+def _stages(views: list[np.ndarray], width: int, gran_px: float) -> np.ndarray:
+    """Return the four views as a grid `width` pixels wide, two across, each named above."""
+    h, w = views[0].shape[:2]
+    cell_w = (width - 3 * GAP) // 2
+    cell_h = round(cell_w * h / w)
+    boxes = [
+        (GAP + i % 2 * (cell_w + GAP), NAME_H + i // 2 * (cell_h + NAME_H), cell_w, cell_h)
+        for i in range(len(views))
+    ]
+    height = boxes[-1][1] + cell_h + GAP
+    grid = grid_paper(Sheet(w=width, h=height, gran_px=gran_px, seed=SEED))
+    for (x, y, cw, ch), view in zip(boxes, views, strict=True):
+        cell = Image.fromarray(np.uint8(np.clip(view, 0, 1) * 255 + 0.5))
+        cell = cell.resize((cw, ch), Image.Resampling.LANCZOS)
+        grid[y : y + ch, x : x + cw] = np.asarray(cell, np.float32) / 255
+    names = [
+        Setting(name, LABELS.px, anchor=(x + cw / 2, y - 12), align="middle", backing_wash=False)
+        for name, (x, y, cw, _) in zip(STAGES, boxes, strict=True)
+    ]
+    return label_grid(grid, [boxes], ("",) * len(boxes), ("",), LABELS, extra=names)
+
+
+def main(out_dir: Path, size: int = 720, figure: str = "view") -> Path:
+    """Paint Derwentwater, or its four stages, and write the picture into `out_dir`.
 
     Args:
         out_dir: The directory the finished image is written into.
-        size: The picture's width in pixels; its height is two thirds of that.
+        size: The picture's width in pixels; the view's height is two thirds of that.
+        figure: `view` for the finished view, `stages` for the view built up in four cells.
 
     Returns:
-        The path of the finished image, `derwentwater.png`.
+        The path of the image, `derwentwater.png` or `derwentwater-stages.png`.
+
+    Raises:
+        ValueError: When `figure` is not `view` or `stages`.
     """
+    if figure not in FIGURES:
+        raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     w, h = size, size * 2 // 3
     gran_px = max(size / 120, 2.0)
@@ -262,17 +302,20 @@ def main(out_dir: Path, size: int = 720) -> Path:
 
     hills, far = _hills(scene, rng)
     trees = _trees(scene, rng)
-    layers: list[PigmentLayer] = [
-        *hills,
-        _sky(scene, far),
-        trees,
-        *_lake(scene, rng, [*hills, trees]),
-    ]
-    painted = composite(layers, paper, PaperStyle())
+    sky = _sky(scene, far)
+    lake = _lake(scene, rng, [*hills, trees])
 
-    out = letter_over(painted, _name(w, h), gran_px=gran_px)
+    def painted(*layers: PigmentLayer) -> np.ndarray:
+        return composite(list(layers), paper, PaperStyle())
 
-    path = out_dir / "derwentwater.png"
+    view = painted(*hills, sky, trees, *lake)
+    out = letter_over(view, _name(w, h), gran_px=gran_px)
+    if figure == "stages":
+        # The last of the lake's layers is the trees' reflection, which waits for the trees.
+        fells, banks = painted(*hills[: len(HILLS)], sky), painted(*hills, sky)
+        out = _stages([fells, banks, painted(*hills, sky, *lake[:-1]), out], size, gran_px)
+
+    path = out_dir / ("derwentwater.png" if figure == "view" else "derwentwater-stages.png")
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)
     return path
@@ -282,6 +325,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint a view of Derwentwater and write a PNG.")
     parser.add_argument("out_dir", type=Path, help="the directory to write the images into")
     parser.add_argument("--size", type=int, default=720, help="the picture's width in pixels")
+    parser.add_argument("--figure", choices=FIGURES, default="view", help="the view or its stages")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    main(args.out_dir, args.size)
+    main(args.out_dir, args.size, args.figure)

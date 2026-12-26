@@ -7,13 +7,13 @@ mark, and you can read how in the script.
 
 Each page uses only what the pages before it taught you, so take them in order:
 
-- [Stretch the paper](stretch-the-paper.md)
-- [Lay a wash](lay-a-wash.md)
-- [Pull a brush](pull-a-brush.md)
-- [Mix two pigments](mix-two-pigments.md)
-- [Take up the pen](take-up-the-pen.md)
-- [Letter a name](letter-a-name.md)
-- [Compose the painting](compose-the-painting.md)
+| [Stretch the paper](stretch-the-paper.md) | [Lay a wash](lay-a-wash.md) | [Pull a brush](pull-a-brush.md) |
+| --- | --- | --- |
+| [![A piece of cream paper with a narrow brown edge](../../images/gallery/paper.webp)](stretch-the-paper.md) | [![A soft blue disc on cream paper](../../images/gallery/wash.webp)](lay-a-wash.md) | [![A wet blue stroke above a drier olive one that breaks into flecks](../../images/gallery/brush-stroke.webp)](pull-a-brush.md) |
+| **[Mix two pigments](mix-two-pigments.md)** | **[Take up the pen](take-up-the-pen.md)** | **[Letter a name](letter-a-name.md)** |
+| [![Two panels, each with a blue disc overlapping a yellow-ochre one](../../images/gallery/pigments.webp)](mix-two-pigments.md) | [![A dark ink spiral of three turns](../../images/gallery/nib-line.webp)](take-up-the-pen.md) | [![The name Ambleside written by hand along a gentle wave](../../images/gallery/lettering.webp)](letter-a-name.md) |
+| **[Compose the painting](compose-the-painting.md)** | **[Then the first map](../first-map.md)** |  |
+| [![A blue disc with the name Keswick across it and a sienna stroke curving under it](../../images/gallery/composition.webp)](compose-the-painting.md) | [![A hand-painted map of Ambleside and Rydal Water with a maroon route](../../images/gallery/route-map.webp)](../first-map.md) |  |
 
 Every page follows the same pattern. First the picture. Then the command that paints
 it, the code, and what to notice in the result. Last, a grid: the same picture painted

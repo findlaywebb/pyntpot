@@ -94,10 +94,19 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
+![Three bands of hill on cream paper, blue-grey, grey and brown, each lower and with more crests than the one behind it, with "Derwentwater" written beneath.](../../images/painting-with-python/opening-pictures.webp)
+
+*Painted by `examples/opening_pictures.py`.*
+
 The rest of this page works through `examples/derwentwater.py`, which adds the lake, its reflection, the island and the trees.
 
 ## Paint far to near
 
+![One view four times. First three fells under a pale sky, blue-grey behind and brown in front. Then a green bank at the left and a rust one at the right. Then a streaked blue lake below them. Then dark green trees along the shore, a wooded island and the name Derwentwater.](../../images/painting-with-python/derwentwater-stages.webp)
+
+*Painted by `examples/derwentwater.py`, seed 21, `figure="stages"`. The names are three fells, two banks, the lake, and trees and the name.*
+
+The stages above follow the sections of this page, but for the pale sky, which is in all four.
 A ridge is a line, not a shape. The script draws each one from a few seeded sines for the
 broad fells, plus some fast, small ones for the crags. The mask is the ground below the
 line, down to the shore:
