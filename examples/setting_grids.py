@@ -25,7 +25,7 @@ before lettering and encoding.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `PaperStyle`, `BrushStyle`, `wash`,
 `pigment`, `rgb`, `composite`, `brush_from_id`, `stamp`, `ink_density` and `save_image`; from
-`pyntpot.letters`, `Setting`; and `LABELS`, `GridSpec`, `grid_paper`, `label_grid`, `on_paper`
+`pyntpot.letters`, `Setting` and `label_grid`; and `LABELS`, `GridSpec`, `grid_paper`, `on_paper`
 and `sweep_grid` from `labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/setting_grids.py out/ --figure pool`; it writes
@@ -39,7 +39,7 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import LABELS, Box, GridSpec, grid_paper, label_grid, on_paper, sweep_grid
+from labelled_grid import LABELS, Box, GridSpec, grid_paper, on_paper, sweep_grid
 
 from pyntpot.ink import (
     BrushStyle,
@@ -54,7 +54,7 @@ from pyntpot.ink import (
     stamp,
     wash,
 )
-from pyntpot.letters import Setting
+from pyntpot.letters import Setting, label_grid
 
 logger = logging.getLogger(__name__)
 

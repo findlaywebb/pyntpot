@@ -19,8 +19,8 @@ hand's sizes are set in display pixels and would swamp a cell 200 pixels wide.
 Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch`, `letter` and `paint`; from
 `pyntpot.ink`, `PAINTERS_PIGMENTS`, `BrushStyle`, `Canvas`, `PaperStyle`, `Sheet`, `paper_plate`
-and `save_image`; `GridSpec`, `LabelStyle` and `label_grid` from the sibling `labelled_grid.py`,
-which lays out the grid and letters its names; it introduces none beyond
+and `save_image`; from `pyntpot.letters`, `LabelStyle` and `label_grid`, which letters the grid's
+names; `GridSpec` from the sibling `labelled_grid.py`, which lays it out; it introduces none beyond
 `Style.with_route_ink`. It writes `out_dir / "route-ink.png"` (`out_dir / "route-ink-grid.png"` for the grid).
 
 Run it with a track, a cache directory, an output directory and a contact::
@@ -36,7 +36,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import GridSpec, LabelStyle, label_grid
+from labelled_grid import GridSpec
 from PIL import Image
 
 from pyntpot.ink import (
@@ -48,6 +48,7 @@ from pyntpot.ink import (
     paper_plate,
     save_image,
 )
+from pyntpot.letters import LabelStyle, label_grid
 from pyntpot.maps import (
     Cache,
     Lettering,

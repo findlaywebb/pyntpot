@@ -1,7 +1,8 @@
 # Map from the command line
 
 Turn a GPX file of a walk, ride or run into a painted PNG map with one command,
-`pyntpot map`. No Python needed.
+`pyntpot map`. No Python needed. The commands that paint without a track are in
+[Paint a word, a drawing or a sheet of colours](paint-from-the-command-line.md).
 
 **Before you start:** install pyntpot, and have a GPX file with at least two track points
 (`trkpt` elements). The first run needs a network connection; later runs do not.
@@ -62,6 +63,8 @@ describes each, and `pyntpot map --help` lists them with their defaults.
   ([Change the route ink](change-the-route-ink.md)).
 - `--landmarks landmarks.toml` letters the names you choose
   ([Letter your own landmarks](letter-your-own-landmarks.md)).
+- `--place Clappersgate` letters a settlement the map left out, and `--road A593` a road in
+  place of the ones it picks ([Letter a settlement or choose the roads](letter-places-and-roads.md)).
 - `--offline` sends no request, and fails if the cache lacks a payload
   ([Work offline and reuse the cache](work-offline-and-reuse-the-cache.md)).
 - `--no-attribution` leaves the credit off the map. Read
@@ -80,7 +83,7 @@ Find the line that matches your error. An error you can put right is one line th
 starts `pyntpot map: error: `, and the command exits with status 1 or 2.
 
 - `pyntpot map: error: the following arguments are required: track, -o/--output, --cache, --contact`: You left out a required argument. The track, `-o`, `--cache` and `--contact` are all needed. `pyntpot map --help` lists them, and [the command line reference](../reference/cli.md) describes each.
-- `pyntpot: error: the following arguments are required: command`: You ran `pyntpot` alone. Add a command: `map`, or `theme`.
+- `pyntpot: error: the following arguments are required: command`: You ran `pyntpot` alone. Add a command: `map`, for a map. `pyntpot --help` lists the others.
 - `pyntpot map: error: route.gpx: No such file or directory`: The track path is wrong for the directory you ran the command in. Paths are relative to where you run it.
 - `pyntpot map: error: route.gpx is not a GPX file: syntax error: line 1, column 0`: The file is not GPX, or not XML at all. Open it in a text editor. A GPX file starts with `<?xml` or `<gpx`.
 - `pyntpot map: error: route.gpx: a track needs at least two points`: The file has fewer than two `trkpt` elements. pyntpot reads track points only, so a planned route (`rte`) or waypoints (`wpt`) count as no track. Export the recorded track instead.
@@ -92,5 +95,6 @@ starts `pyntpot map: error: `, and the command exits with status 1 or 2.
 - `pyntpot map: nope: no theme named 'nope'; available: bold, default, pen-and-ink, sepia, winter`: `--style` was given a name that is not a packaged theme. A theme file must end in `.yaml`.
 - `pyntpot map: error: a provider could not answer: Overpass budget of 0 queries spent on this provider`: You passed `--offline` and the cache lacks a payload for this track. Run once without `--offline`, or copy the cache the track was fetched into ([Work offline and reuse the cache](work-offline-and-reuse-the-cache.md)).
 - `pyntpot map: error: route colour 'red' is not a # and six hexadecimal digits`: `--route-colour` takes `#rrggbb` only, in quotes.
+- `pyntpot map: error: no road the map draws is numbered or named 'A591'`: No road on the card has the number or name you gave `--road`. Look for it on the map you painted without the option.
 - `pyntpot map: error: landmarks.toml: landmarks.0.nme: Extra inputs are not permitted`: A table in your `--landmarks` file has a key that is not `name`, `lat` or `lng`. [Letter your own landmarks](letter-your-own-landmarks.md#when-it-goes-wrong) lists the file's messages.
 - The map has no credit at the bottom right: You passed `--no-attribution`, or the picture was scaled down until you cannot read the credit. [Credit the map data](credit-the-map-data.md) says where else to put it.

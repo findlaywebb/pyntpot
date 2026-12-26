@@ -1,21 +1,20 @@
 """The brush sheet: every brush id, stroked once, and the treatments by width, for the reference page.
 
-Two figures, selected by `figure=`. `sheet` strokes every id; `grid` strokes one ink's eight
-treatments at three widths, 3, 6 and 12 pixels, with the treatment numbers and their kinds
-lettered, because a stroke four pixels wide hides what a treatment does and a twelve-pixel one
-shows it.
+Two figures, selected by `figure=`. `sheet` strokes every id, and is the picture
+`pyntpot sheet brushes` paints; `grid` strokes one ink's eight treatments at three widths, 3, 6
+and 12 pixels, with the treatment numbers and their kinds lettered, because a stroke four
+pixels wide hides what a treatment does and a twelve-pixel one shows it.
 
 `brush_from_id` reads a brush id such as `MAJ2-a`: a three-letter prefix, a treatment
-row `1` to `8`, a hyphen and an ink colour column. `stamp` lays one stroke of each brush
-along a short line and `ink_density` turns the accumulator into ink density on the
-paper's tooth. The sheet has one row for each prefix and colour column and one column for
-each treatment row, so a row reads left to right from row 1 to row 8. Strokes of one ink
-are combined before the ink is composited over the paper.
+row `1` to `8`, a hyphen and an ink colour column. In the grid, `stamp` lays one stroke of each
+brush along a short line and `ink_density` turns the accumulator into ink density on the
+paper's tooth. Strokes of one ink are combined before the ink is composited over the paper.
 
-Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `paper_plate`,
-`brush_from_id`, `brush_ids`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`; for
-the grid's lettering, from `pyntpot.letters`, `Setting`; and `GridSpec`, `LabelStyle` and
-`label_grid` from the sibling `labelled_grid.py`, which lays out the cells and letters the names.
+Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `Colour`, `PaperStyle`,
+`paper_plate`, `brush_from_id`, `stamp`, `ink_density`, `rgb`, `composite` and `save_image`;
+from `pyntpot.letters`, `paint_brush_sheet`, which paints the `sheet` figure whole, and
+`Setting`, `LabelStyle` and `label_grid`, which letter the grid; and `GridSpec` from the sibling
+`labelled_grid.py`, which lays out its cells.
 
 Run it with `uv run python examples/brush_sheet.py out/ --figure grid`; it writes
 `out/brush-grid.png`. The `sheet` figure writes `out/brush-sheet.png`.
@@ -26,7 +25,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import GridSpec, LabelStyle, label_grid
+from labelled_grid import GridSpec
 
 from pyntpot.ink import (
     Canvas,
@@ -34,7 +33,6 @@ from pyntpot.ink import (
     PaperStyle,
     Sheet,
     brush_from_id,
-    brush_ids,
     composite,
     ink_density,
     paper_plate,
@@ -42,22 +40,20 @@ from pyntpot.ink import (
     save_image,
     stamp,
 )
-from pyntpot.letters import Setting
+from pyntpot.letters import LabelStyle, Setting, label_grid, paint_brush_sheet
 
 logger = logging.getLogger(__name__)
 
 # fmt: on
 
-#: The treatment rows on one sheet row, and so the cells across.
+#: The treatments, and so the cells across.
 COLUMNS = 8
-#: One cell's width and height, and the sheet's margin, in pixels.
-CELL_W, CELL_H, MARGIN = 96, 40, 16
+#: The margin right of the grid, in pixels.
+MARGIN = 16
 #: The size of the paper's granulation noise, in pixels.
 GRAN_PX = 8.0
 #: The seed of the paper's noise, the bristles and the dither the file is written with.
 SEED = 11
-#: The width every brush is stroked at, in pixels.
-STROKE_PX = 4.0
 
 #: The figures, the sheet of every id and the grid of one ink's treatments by width.
 FIGURES: tuple[str, ...] = ("sheet", "grid")
@@ -72,41 +68,10 @@ LABEL_PX = 20.0
 LABELS = LabelStyle(px=LABEL_PX, ink=Colour("#3a2c20"), pen_px=1.5, gran_px=GRAN_PX, seed=SEED)
 
 
-def _cell_line(row: int, column: int) -> np.ndarray:
-    """A gentle S-shaped line across one cell of the sheet."""
-    x0 = MARGIN + column * CELL_W + 8
-    y0 = MARGIN + row * CELL_H + CELL_H / 2
-    x = np.linspace(x0, x0 + CELL_W - 20, 60)
-    return np.column_stack([x, y0 + 5.0 * np.sin(2 * np.pi * (x - x0) / (CELL_W - 20))])
-
-
-def sheet_rows() -> list[list[str]]:
-    """Return every brush id, a row for each prefix and colour column, treatments 1 to 8 across."""
-    rows: dict[tuple[str, str], list[str]] = {}
-    for brush_id in brush_ids():
-        rows.setdefault((brush_id[:3], brush_id[-1]), []).append(brush_id)
-    return list(rows.values())
-
-
 def _sheet(out_dir: Path) -> Path:
-    """Stroke every brush id on the paper, write `brush-sheet.png` into `out_dir` and return its path."""
-    rows = sheet_rows()
-    w, h = 2 * MARGIN + COLUMNS * CELL_W, 2 * MARGIN + len(rows) * CELL_H
-    sheet = Sheet(w=w, h=h, gran_px=GRAN_PX, seed=SEED)
-    paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), PaperStyle(paper_foxing=0.0))
-
-    by_ink: dict[str, np.ndarray] = {}
-    for index, brush_id in enumerate(brush_id for row in rows for brush_id in row):
-        brush, ink_hex = brush_from_id(brush_id, STROKE_PX)
-        acc = np.zeros((h, w), np.float32)
-        line = _cell_line(*divmod(index, COLUMNS))
-        stamp(acc, line, brush, np.random.default_rng(SEED + index))
-        density = ink_density(acc, brush, sheet)
-        by_ink[ink_hex] = np.maximum(by_ink.get(ink_hex, 0.0), density)
-
-    out = composite([(density, rgb(ink)) for ink, density in by_ink.items()], paper, PaperStyle())
+    """Paint the library's brush sheet, write `brush-sheet.png` into `out_dir` and return its path."""
     path = out_dir / "brush-sheet.png"
-    save_image(out, path, seed=SEED)
+    save_image(paint_brush_sheet(), path, seed=SEED)
     logger.info("wrote %s", path)
     return path
 

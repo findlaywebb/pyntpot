@@ -20,8 +20,8 @@ other numbers writes the stack out in `line_effects:`. It writes `out_dir / "lin
 
 Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch`, `letter` and `paint`; from
-`pyntpot.ink`, `Sheet` and `save_image`; from `pyntpot.letters`, `Setting`; `LABELS`, `GridSpec`,
-`grid_paper` and `label_grid` from the sibling `labelled_grid.py`. It introduces none.
+`pyntpot.ink`, `Sheet` and `save_image`; from `pyntpot.letters`, `Setting` and `label_grid`; `LABELS`,
+`GridSpec` and `grid_paper` from the sibling `labelled_grid.py`. It introduces none.
 
 Run it with a track, a cache directory, an output directory and a contact::
 
@@ -34,11 +34,11 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import LABELS, GridSpec, grid_paper, label_grid
+from labelled_grid import LABELS, GridSpec, grid_paper
 from PIL import Image
 
 from pyntpot.ink import Sheet, save_image
-from pyntpot.letters import Setting
+from pyntpot.letters import Setting, label_grid
 from pyntpot.maps import (
     Cache,
     Lettering,

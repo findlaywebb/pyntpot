@@ -65,7 +65,7 @@ def test_an_unknown_tutorial_grid_is_refused(tmp_path):
     ("stem", "options", "width"),
     [
         ("brush_sheet", {"figure": "grid"}, 960),
-        ("brush_sheet", {"figure": "sheet"}, 800),
+        ("brush_sheet", {"figure": "sheet"}, 876),
         ("glyph_sheet", {}, 720),
     ],
     ids=["brush-grid", "brush-sheet", "glyph-sheet"],

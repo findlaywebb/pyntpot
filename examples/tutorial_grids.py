@@ -19,9 +19,9 @@ The grids, in the order of the rungs:
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`,
 `paper_plate`, `wash`, `PIGMENTS`, `PAINTERS_PIGMENTS`, `PAINTERS_TRANSPARENCY`, `rgb`,
 `composite`, `brush_from_id`, `stamp`, `ink_density`, `PigmentLayer` and `save_image`; from
-`pyntpot.letters`, `Setting` and `NibStyle`; and `GridSpec`, `LabelStyle`, `label_grid` and
-`write_over` from the sibling `labelled_grid.py`, which holds the layout, the label step and
-the lettering step the grids share. It introduces none.
+`pyntpot.letters`, `Setting`, `NibStyle`, `NibGroups`, `LabelStyle`, `label_grid` and
+`write_over`; and `GridSpec` from the sibling `labelled_grid.py`, which holds the layout the
+grids share. It introduces none.
 
 Run it with `uv run python examples/tutorial_grids.py out/ --figure nib`; it writes
 `out/grid-nib.png`.
@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Literal
 
 import numpy as np
-from labelled_grid import GridSpec, LabelStyle, label_grid, write_over
+from labelled_grid import GridSpec
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
@@ -54,7 +54,7 @@ from pyntpot.ink import (
     stamp,
     wash,
 )
-from pyntpot.letters import NibStyle, Setting
+from pyntpot.letters import LabelStyle, NibGroups, NibStyle, Setting, label_grid, write_over
 
 logger = logging.getLogger(__name__)
 
@@ -108,24 +108,24 @@ def _letter(
     settings: Sequence[Setting],
     nib: NibStyle,
     seed: int = SEED,
-    ground: np.ndarray | None = None,
+    dark: np.ndarray | None = None,
 ) -> np.ndarray:
     """Letter the settings over `img` with the nib and return the result.
 
-    `ground` is how dark the paint is under each pixel of `img`, as the nib's backing wash
+    `dark` is how dark the paint is under each pixel of `img`, as the nib's backing wash
     reads it; none means bare paper.
 
     Raises:
-        RuntimeError: When the hand wrote no marks, so there is nothing to lay.
+        ValueError: When the hand wrote no marks, so there is nothing to lay.
     """
-    return write_over(img, settings, nib, gran_px=GRAN_PX, seed=seed, ground=ground)
+    return write_over(img, settings, NibGroups(nib=nib), gran_px=GRAN_PX, seed=seed, dark=dark)
 
 
 def _labels(
     img: np.ndarray,
     boxes: list[list[Box]],
-    columns: Sequence[object],
-    rows: Sequence[object],
+    columns: Sequence[str | float],
+    rows: Sequence[str | float],
 ) -> np.ndarray:
     """Letter a name over each column and beside each row of a grid."""
     return label_grid(img, boxes, columns, rows, LABELS)

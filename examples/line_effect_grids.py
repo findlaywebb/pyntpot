@@ -40,8 +40,8 @@ numeric tuple, so a caption's labels match the code.
 
 Public names it uses: from `pyntpot.ink`, `Casing`, `Glow`, `Shadow`, `PenCasing`, `Reserve`,
 `casing`, `glow`, `shadow`, `pen_casing`, `reserve`, `pigment`, `Colour`, `Sheet`, `PaperStyle`,
-`composite` and `save_image`; from `pyntpot.letters`, `Setting`; `LABELS`, `SUPERSAMPLE`,
-`GridSpec`, `grid_paper`, `label_grid`, `on_paper`, `reduce`, `scaled_boxes` and `sweep_grid` from
+`composite` and `save_image`; from `pyntpot.letters`, `Setting` and `label_grid`; `LABELS`, `SUPERSAMPLE`,
+`GridSpec`, `grid_paper`, `on_paper`, `reduce`, `scaled_boxes` and `sweep_grid` from
 `labelled_grid.py`; and `Scene`, `scene`, `SEED` and `GRAN_PX` from `line_effect_scenes.py`. It
 introduces none.
 
@@ -63,7 +63,6 @@ from labelled_grid import (
     Box,
     GridSpec,
     grid_paper,
-    label_grid,
     on_paper,
     reduce,
     scaled_boxes,
@@ -89,7 +88,7 @@ from pyntpot.ink import (
     save_image,
     shadow,
 )
-from pyntpot.letters import Setting
+from pyntpot.letters import Setting, label_grid
 
 logger = logging.getLogger(__name__)
 

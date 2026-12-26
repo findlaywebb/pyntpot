@@ -24,7 +24,7 @@ preset.
 Public names it uses: from `pyntpot.ink`, `Casing`, `Glow`, `Reserve`, `Shadow`, `casing`, `glow`,
 `reserve`, `shadow`, `pigment`, `Colour`, `PigmentLayer`, `Sheet`, `PaperStyle`,
 `brush_from_id`, `stamp`, `ink_density`, `wash`, `composite`, `rgb` and `save_image`; from
-`pyntpot.letters`, `Setting`; and `LABELS`, `SUPERSAMPLE`, `GridSpec`, `grid_paper`, `label_grid`,
+`pyntpot.letters`, `Setting` and `label_grid`; and `LABELS`, `SUPERSAMPLE`, `GridSpec`, `grid_paper`,
 `reduce`, `scaled_boxes` and `sweep_grid` from `labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/cased_stroke.py out/`; it writes `out/cased-stroke.png`.
@@ -42,7 +42,6 @@ from labelled_grid import (
     Box,
     GridSpec,
     grid_paper,
-    label_grid,
     reduce,
     scaled_boxes,
     sweep_grid,
@@ -70,7 +69,7 @@ from pyntpot.ink import (
     stamp,
     wash,
 )
-from pyntpot.letters import Setting
+from pyntpot.letters import Setting, label_grid
 
 logger = logging.getLogger(__name__)
 

@@ -102,3 +102,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0098 | A name's path may be an array, and the brush ids are public (amends 0068: `Setting.path` takes any sequence of points or an `(n, 2)` array and keeps a tuple; `pyntpot.ink` gains `brush_ids`; no pixel moves) |
 | 0099 | A style copied with some fields changed (amends 0068: `Style` gains `with_fields`; no pixel moves) |
 | 0100 | Golden regeneration: the spirograph as one stroke, and two nib figures through `letter_over` (applies 0085; three docs images move) |
+| 0101 | Sheets, words and drawings from the command line (amends 0068, 0080 and 0087: `pyntpot sheet`, `letter` and `drawing`, and `pyntpot map --place` and `--road`; `pyntpot.ink` gains `paint_drawing`, `pyntpot.letters` gains `paint_word`, `paint_pigment_sheet`, `paint_brush_sheet`, `write_over`, `label_grid` and `LabelStyle`; no pinned image moves) |

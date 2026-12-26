@@ -31,8 +31,8 @@ paper; `layout(figure)` returns the cells' settings and the names.
 
 Public names it uses: from `pyntpot.ink`, `Casing`, `Glow`, `casing`, `glow`, `pigment`, `Colour`,
 `PigmentLayer`, `Sheet`, `PaperStyle`, `brush_from_id`, `stamp`, `ink_density`,
-`wash`, `composite`, `rgb` and `save_image`; and `LABELS`, `SUPERSAMPLE`, `GridSpec`,
-`grid_paper`, `label_grid`, `on_paper`, `reduce`, `scaled_boxes` and `sweep_grid` from
+`wash`, `composite`, `rgb` and `save_image`; from `pyntpot.letters`, `label_grid`; and `LABELS`, `SUPERSAMPLE`, `GridSpec`,
+`grid_paper`, `on_paper`, `reduce`, `scaled_boxes` and `sweep_grid` from
 `labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/line_effect_reasons.py out/ --figure draw-order`; it writes
@@ -51,7 +51,6 @@ from labelled_grid import (
     SUPERSAMPLE,
     GridSpec,
     grid_paper,
-    label_grid,
     on_paper,
     reduce,
     scaled_boxes,
@@ -76,6 +75,7 @@ from pyntpot.ink import (
     stamp,
     wash,
 )
+from pyntpot.letters import label_grid
 
 logger = logging.getLogger(__name__)
 

@@ -1,30 +1,32 @@
 """The `pyntpot map` command: a GPX track painted as a map PNG.
 
 Key names: `add_map_arguments`, which gives the `map` parser its arguments; `run_map`,
-which runs it; `CommandError`, a failure the user can put right, with its exit status.
+which runs it.
 
 `pyntpot map TRACK.gpx -o OUT.png --cache DIR --contact STR [--style THEME] [--size PX]
-[--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--margin-m M] [--offline]
-[--no-attribution] [--placement-report]` loads the theme, a packaged theme's name or a `.yaml` theme file, with
-`Style.from_theme`, sets the display width and the route ink the options give, reads the
-track, fills the cache directory for any payload it lacks from Overpass and OpenTopoData
-(identified by `--contact`), paints the plates into the cache's plates directory for the
-track's key, letters the map with the landmarks file's landmarks and journal notes, or
-with no annotations, and composes the PNG. With `--placement-report` it also writes why each
-name went where it did, beside the PNG. A cache that already holds the payloads sends
-no request, and with `--offline` a payload the cache lacks fails the run before a request
+[--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--place NAME] [--road NAME]
+[--margin-m M] [--offline] [--no-attribution] [--placement-report]` loads the theme, a
+packaged theme's name or a `.yaml` theme file, with `Style.from_theme`, sets the display
+width and the route ink the options give, reads the track, fills the cache directory for any
+payload it lacks from Overpass and OpenTopoData (identified by `--contact`), paints the
+plates into the cache's plates directory for the track's key, letters the map with the
+landmarks file's landmarks and journal notes and the settlements and roads `--place` and
+`--road` name, or with no annotations, and composes the PNG. With `--placement-report` it
+also writes why each name went where it did, beside the PNG. A cache that already holds the
+payloads sends no request, and with `--offline` a payload the cache lacks fails the run
+before a request
 is made.
 
 A landmarks file is TOML holding `landmarks` and, optionally, `notes`: one place's table
-of `examples/places.toml`, read into `Annotations`. It does not take places, roads, spans
-or provider options, and it reads nothing from the environment.
+of `examples/places.toml`, read into `Annotations`. The command does not take spans or
+provider options, and it reads nothing from the environment.
 
 Invariants: `run_map` returns 0 on success; 2 when the theme has a problem, after logging
-each, or an option's value is refused; 1 when the track or the landmarks file cannot be
-read, a fetch fails or a journal note of the landmarks file has no seat on the card. Each
+each, or an option's value is refused, a road the map does not draw among them; 1 when the
+track or the landmarks file cannot be read, a fetch fails or a journal note of the landmarks file has no seat on the card. Each
 such failure is one logged line starting `pyntpot map: error: `. Only the errors of
-reading the inputs, of the fetch and of lettering a landmarks file are caught: an error
-raised while painting or composing, or lettering without a landmarks file, is not.
+reading the inputs, of the fetch and of lettering a named road or a journal note are
+caught: an error raised while painting or composing, or in any other lettering, is not.
 """
 
 import argparse
@@ -40,8 +42,10 @@ from pyntpot.maps.annotations import Annotations
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.cache import LANDCOVER_MARGIN_M, MARGIN_M, Cache, FetchError, FetchMargins
 from pyntpot.maps.cli_placement import write_report
+from pyntpot.maps.cli_support import CommandError, pixels, reported
 from pyntpot.maps.cli_theme import themed
 from pyntpot.maps.lettering.explain import placement_report
+from pyntpot.maps.lettering.picks_roads import RoadNotDrawnError
 from pyntpot.maps.lettering.pipeline import Lettering, letter
 from pyntpot.maps.plates import Plates
 from pyntpot.maps.providers.opentopodata import OpenTopoData
@@ -57,21 +61,6 @@ MAP_HELP = "paint a GPX track as a map PNG"
 
 #: The keys a landmarks file may hold.
 LANDMARKS_KEYS = ("landmarks", "notes")
-
-
-class CommandError(Exception):
-    """A failure the user can put right: one message and the status the command exits with.
-
-    Attributes:
-        status: The exit status, 1 for a file or a fetch, 2 for a refused option value.
-        message: What went wrong, as the command logs it.
-    """
-
-    def __init__(self, status: int, message: str) -> None:
-        """Hold the status and the message."""
-        super().__init__(message)
-        self.status = status
-        self.message = message
 
 
 def add_map_arguments(route: argparse.ArgumentParser) -> None:
@@ -92,7 +81,7 @@ def add_map_arguments(route: argparse.ArgumentParser) -> None:
     )
     route.add_argument(
         "--size",
-        type=_display_px,
+        type=pixels,
         metavar="PX",
         help=(
             "the card's display width in pixels (default: the theme's, "
@@ -115,6 +104,23 @@ def add_map_arguments(route: argparse.ArgumentParser) -> None:
         type=Path,
         metavar="FILE",
         help="a TOML file of the landmarks and journal notes to letter",
+    )
+    route.add_argument(
+        "--place",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="letter this settlement whatever its rank; give it once a settlement",
+    )
+    route.add_argument(
+        "--road",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help=(
+            "letter this road, by number or name, in place of the roads the map picks; "
+            "give it once a road"
+        ),
     )
     route.add_argument(
         "--margin-m",
@@ -155,27 +161,15 @@ def run_map(args: argparse.Namespace) -> int:
     style = themed(args.style, "map")
     if style is None:
         return 2
-    failure = _failure(style, args)
-    if failure is None:
-        return 0
-    log.error("pyntpot map: error: %s", failure.message)
-    return failure.status
-
-
-def _failure(style: Style, args: argparse.Namespace) -> CommandError | None:
-    """Paint and save the map; return the failure the user can put right, or `None`."""
-    try:
-        _paint_map(style, args)
-    except CommandError as exc:
-        return exc
-    return None
+    return reported("map", lambda: _paint_map(style, args))
 
 
 def _paint_map(themed_style: Style, args: argparse.Namespace) -> None:
     """Run the four stages over the track and save the PNG."""
     style = _with_options(themed_style, args)
     track = _track(args.track)
-    annotations = None if args.landmarks is None else _annotations(args.landmarks)
+    in_file = None if args.landmarks is None else _annotations(args.landmarks)
+    annotations = _with_names(in_file, args)
     basemap, cache = _fetched(track, style, args)
     plates = pipeline.paint(basemap, style, cache.plates_dir(basemap.key))
     lettering = _lettered(plates, basemap, annotations, style, args.landmarks)
@@ -185,17 +179,6 @@ def _paint_map(themed_style: Style, args: argparse.Namespace) -> None:
     log.info("wrote %s", args.output)
     if args.placement_report:
         write_report(args.output, image, placement_report(plates, basemap, annotations, style))
-
-
-def _display_px(text: str) -> int:
-    """Read `--size`: a whole number of pixels, at least 1."""
-    try:
-        size = int(text)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number of pixels") from exc
-    if size < 1:
-        raise argparse.ArgumentTypeError(f"{size} is not at least 1 pixel")
-    return size
 
 
 def _with_options(style: Style, args: argparse.Namespace) -> Style:
@@ -259,16 +242,36 @@ def _refusals(exc: pydantic.ValidationError) -> str:
     return "; ".join(refusals)
 
 
+def _with_names(annotations: Annotations | None, args: argparse.Namespace) -> Annotations | None:
+    """The annotations with the places and roads the options name; `None` when nothing is asked."""
+    if not (args.place or args.road):
+        return annotations
+    named = {"places": tuple(args.place), "roads": tuple(args.road)}
+    return (annotations or Annotations()).model_copy(update=named)
+
+
 def _lettered(
     plates: Plates, basemap: Basemap, annotations: Annotations | None, style: Style, path: Path
 ) -> Lettering:
-    """Letter the map; a journal note `letter` cannot seat is the landmarks file's failure."""
+    """Letter the map; a road it does not draw and a note without a seat are the caller's to fix.
+
+    A place that is not lettered is no error to `letter`, so it is logged here.
+    """
     if annotations is None:
         return letter(plates, basemap, None, style)
     try:
-        return letter(plates, basemap, annotations, style)
+        lettering = letter(plates, basemap, annotations, style)
+    except RoadNotDrawnError as exc:
+        raise CommandError(2, str(exc)) from exc
     except ValueError as exc:
+        if not annotations.notes:
+            raise
         raise CommandError(1, f"{path}: {exc}") from exc
+    lettered = {label.name.casefold() for label in lettering.labels if label.kind == "settlement"}
+    for place in annotations.places:
+        if place.casefold() not in lettered:
+            log.info("place %r is not lettered: no settlement of that name near the route", place)
+    return lettering
 
 
 def _fetched(track: Track, style: Style, args: argparse.Namespace) -> tuple[Basemap, Cache]:

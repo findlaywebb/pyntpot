@@ -42,3 +42,19 @@
 ## Lettering over an image
 
 ::: pyntpot.letters.letter_over
+
+::: pyntpot.letters.write_over
+
+::: pyntpot.letters.label_grid
+
+::: pyntpot.letters.LabelStyle
+
+## Whole pictures
+
+`pyntpot letter` and `pyntpot sheet` write these to a file ([the command line](cli.md)).
+
+::: pyntpot.letters.paint_word
+
+::: pyntpot.letters.paint_pigment_sheet
+
+::: pyntpot.letters.paint_brush_sheet

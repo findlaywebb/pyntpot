@@ -28,8 +28,7 @@ The ink, a stroke at a time:
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `BrushStyle`,
 `paper_plate`, `wash`, `PAINTERS_PIGMENTS`, `rgb`, `composite`, `brush_from_id`, `stamp`,
 `ink_density` and `save_image`; from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`,
-`Setting`, `NibStyle`, `NibGroups` and `letter_over`; and `GridSpec` and
-`write_over` from the sibling `labelled_grid.py`. It introduces none.
+`Setting`, `NibStyle`, `NibGroups`, `letter_over` and `write_over`; and `GridSpec` from the sibling `labelled_grid.py`. It introduces none.
 
 Run it with `uv run python examples/nib_stages.py out/ --figure angles`; it writes
 `out/nib-angles.png`. `--size` sets the image's width in pixels, 360 by default; the two
@@ -41,7 +40,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import GridSpec, write_over
+from labelled_grid import GridSpec
 
 from pyntpot.ink import (
     PAINTERS_PIGMENTS,
@@ -67,6 +66,7 @@ from pyntpot.letters import (
     NibStyle,
     Setting,
     letter_over,
+    write_over,
 )
 
 logger = logging.getLogger(__name__)
@@ -176,10 +176,10 @@ def _letter(img: np.ndarray, settings: list[Setting], nib: NibStyle, seed: int) 
     """Letter the settings over `img`, a grid `GRID_W` wide by design, on its paper's grain.
 
     Raises:
-        RuntimeError: When the hand wrote no marks, so there is nothing to lay.
+        ValueError: When the hand wrote no marks, so there is nothing to lay.
     """
     gran_px = GRAN_PX * img.shape[1] / GRID_W
-    return write_over(img, settings, nib, gran_px=gran_px, seed=seed)
+    return write_over(img, settings, NibGroups(nib=nib), gran_px=gran_px, seed=seed)
 
 
 def _cells(

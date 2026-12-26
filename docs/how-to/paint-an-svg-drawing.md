@@ -4,70 +4,48 @@ Turn a drawing made in Inkscape, Illustrator or by hand into a painting: its fil
 laid as washes, its strokes inked with a brush. `read_svg` reads the file and hands you each
 shape as points, colours and a mask.
 
-**Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md).
-This guide does not teach `Sheet`, `wash` or `stamp` again. The command line cannot paint a
-drawing; you need a script.
+**Before you start:** have the drawing as an SVG file with flat colours. For the script, work
+through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first.
 
-## Steps
+## From the command line
+
+```bash
+pyntpot drawing tarn.svg -o out/tarn.png --brush beck=RIV1-a --brush track=TRK4-d
+```
+
+Each fill is laid as a wash in the nearest of the 25 pigments, round the shapes in front of
+it. Each stroke is inked with a brush: the one `--brush` names for its `class`, else a pen.
+Give a path `class="beck"` in the file and it takes the brush you name for `beck`.
+`pyntpot sheet brushes -o brushes.png` paints every brush id to choose from.
+
+The picture is 720 by 480 pixels, and the drawing is centred in it. Change that with `--width`
+and `--height`. [The command line reference](../reference/cli.md) lists every option.
+
+## From a script
 
 1. Read the drawing, fitted to your canvas. `margin` is the bare paper kept round it, in
-   pixels. The drawing keeps its proportions and is centred:
+   pixels:
 
    <!-- from examples/how_to_svg_drawing.py -->
    ```python
        shapes = read_svg(drawing, w=W, h=H, margin=MARGIN)
    ```
 
-   The shapes come in the file's order, which is back to front.
+   The shapes come in the file's order, which is back to front. Each has its `lines`, its
+   `fill` and `stroke`, its `classes` and its `name`, which is its `id`.
 
-2. Match the drawing's colours to pigments. `PIGMENT_REGISTRY.nearest` finds the closest of
-   the 25 shipped ones:
-
-   <!-- from examples/how_to_svg_drawing.py -->
-   ```python
-   def layer(density: np.ndarray, colour: str) -> PigmentLayer:
-       """Return a density in the pigment nearest to one of the drawing's colours."""
-       pigment = PIGMENT_REGISTRY.nearest(colour)
-       if pigment.transparency is None:
-           return density, pigment.colour.rgb
-       return density, pigment.colour.rgb, pigment.transparency
-   ```
-
-   To keep the drawing's own colour, lay `(density, colour.rgb)` instead.
-
-3. Lay a wash for each filled shape. A shape's `mask` is the coverage mask `wash` takes.
-   Washes are transparent, so this paints each shape round the ones in front of it, starting
-   from the front:
+2. Paint them. `brushes` is what `--brush` gives: a brush id for each `class`:
 
    <!-- from examples/how_to_svg_drawing.py -->
    ```python
-       for shape in reversed(shapes):
-           if shape.fill is None:
-               continue
-           mask = shape.mask(w=W, h=H)
-           density = wash(np.clip(mask - in_front, 0, 1), sheet, body=0.85, pool=0.35)
-           layers.append(layer(density, shape.fill))
-           in_front = np.maximum(in_front, mask)
+       out = paint_drawing(shapes, w=W, h=H, brushes=BRUSHES, seed=SEED)
    ```
 
-4. Ink each stroked shape. Its `lines` are the paths `stamp` takes, and its `stroke_width`
-   is in canvas pixels. A brush spreads past its nominal width, so the script gives it half:
+   `paint_drawing` returns an array, so you can letter over it with `letter_over` or save it
+   with `save_image`. It takes any list of shapes: leave some out, or use
+   `dataclasses.replace` to give one another colour, before you pass them.
 
-   <!-- from examples/how_to_svg_drawing.py -->
-   ```python
-           brush_id = next((BRUSHES[name] for name in shape.classes if name in BRUSHES), PEN)
-           brush, _ = brush_from_id(brush_id, shape.stroke_width / 2)
-           acc = np.zeros((H, W), np.float32)
-           for line in shape.lines:
-               stamp(acc, np.array(line), brush, rng)
-           layers.append(layer(ink_density(acc, brush, sheet), shape.stroke))
-   ```
-
-   The brush comes from the shape's `class`. Give a path `class="beck"` in the file and it
-   takes the brush `BRUSHES` names for `beck`. A shape's `name` is its `id`, if you would
-   rather choose by that.
-
-5. Run the whole script on your drawing:
+3. Run the whole script on your drawing:
 
    ```bash
    uv run python examples/how_to_svg_drawing.py out/ --drawing tarn.svg
@@ -76,13 +54,17 @@ drawing; you need a script.
    It writes `out/drawing.png`. Without `--drawing` it paints
    [`examples/drawings/fell.svg`](https://github.com/findlaywebb/pyntpot/blob/main/examples/drawings/fell.svg).
 
-[Vector drawing](../tutorials/painting-with-python/vector-drawing.md) shows that drawing
-flat, washed and inked, one step at a time.
+`paint_drawing` lays every wash at one strength. To choose the strength, the pooled edge or the
+brush shape by shape, lay the parts yourself: a shape's `mask` is the coverage mask `wash`
+takes, and its `lines` are the paths `stamp` takes.
+[Vector drawing](../tutorials/painting-with-python/vector-drawing.md) does that one step at a
+time.
 
 ## When it goes wrong
 
 `read_svg` stops at the first thing it cannot paint faithfully, with a `ValueError` that
-names the file, the line and the cause.
+names the file, the line and the cause. The command line prints the same words after
+`pyntpot drawing: error: `.
 
 - `<text> inside <svg> is not supported`, or `<use>`, or `<image>`: convert the text or the
   clone to a path in your editor (in Inkscape, **Path > Object to Path**, and
@@ -92,8 +74,8 @@ names the file, the line and the cause.
   Inkscape, save as **Plain SVG**.
 - `fill is not one colour (a gradient or a pattern)`: give the shape one flat colour. The
   wash brings its own variation.
-- `opacity below 1 is not supported`: set the opacity to full, and make the wash paler with
-  a lower `body`.
+- `opacity below 1 is not supported`: set the opacity to full, and give the shape a paler
+  colour.
 - `a document type with declarations of its own is not read`: delete the `<!DOCTYPE ...>`
   at the top of the file. If the file uses the names it declares, save it again as plain SVG.
 - `'210mm' is not a length in plain numbers or px`: the drawing has no `viewBox`. Set the

@@ -78,16 +78,25 @@ class TestPlacesAndRoads:
         """`a593` letters the road `A593`."""
         assert ("A593", "road") in lettered_names(painted, Annotations(roads=("a593",)))
 
-    @pytest.mark.parametrize("name", ["Lake Road", "Rydal Road"], ids=["lake", "rydal"])
     def test_a_road_too_short_to_letter_gives_back_the_picked_roads(
-        self, painted: tuple[Path, Style], name: str
+        self, painted: tuple[Path, Style], caplog: pytest.LogCaptureFixture
     ) -> None:
-        """Naming only a road that is drawn but short letters the roads the map would have picked."""
-        assert lettered_names(painted, Annotations(roads=(name,))) == lettered_names(painted, None)
+        """Naming only Greenbank Road, drawn but short, logs so and letters the roads the map picks."""
+        caplog.set_level(logging.INFO)
+        found = lettered_names(painted, Annotations(roads=("Greenbank Road",)))
+        assert "road Greenbank Road is too short on this card to letter" in caplog.text
+        assert found == lettered_names(painted, None)
 
-    def test_a_numbered_road_is_lettered_by_its_number(self, painted: tuple[Path, Style]) -> None:
-        """Naming Rothay Road letters the number it carries, A593."""
-        assert ("A593", "road") in lettered_names(painted, Annotations(roads=("Rothay Road",)))
+    @pytest.mark.parametrize(
+        ("name", "number"),
+        [("Rothay Road", "A593"), ("Lake Road", "A591"), ("Rydal Road", "A591")],
+        ids=["rothay", "lake", "rydal"],
+    )
+    def test_a_numbered_road_is_lettered_by_its_number(
+        self, painted: tuple[Path, Style], name: str, number: str
+    ) -> None:
+        """Naming a road by its name letters the number it carries."""
+        assert (number, "road") in lettered_names(painted, Annotations(roads=(name,)))
 
     def test_an_unnumbered_road_is_lettered_by_its_name(self, tmp_path: Path) -> None:
         """At the default card size, naming Under Loughrigg Road, which has no number, letters its name."""

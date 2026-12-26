@@ -7,8 +7,8 @@ over it.
 **Before you start:** work through [Letter a name](../tutorials/paint-a-watercolour/letter-a-name.md).
 This guide shows where a picture of your own goes in; it does not teach `Hand`, `Setting` or
 `letter_over` again. To letter along a line you choose, over a painting made with pyntpot,
-see [Paint your own shapes](paint-your-own-shapes.md). The command line cannot letter a
-picture.
+see [Paint your own shapes](paint-your-own-shapes.md). `pyntpot letter` writes
+a word on paper of its own, and not on a picture.
 
 ## Steps
 

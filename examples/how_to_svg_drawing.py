@@ -2,13 +2,11 @@
 
 `read_svg` reads the file and fits it to the canvas: each `Shape` it returns has its
 outline as points in canvas pixels, its fill and stroke colours and the names in its
-`class`. A filled shape's `mask` is laid as a wash in the nearest pigment, painted around
-the shapes in front of it so that a far one does not show through. A stroked shape's
-`lines` are stamped with the brush its `class` names in `BRUSHES`.
+`class`. `paint_drawing` lays each fill as a wash in the nearest pigment, painted around the
+shapes in front of it so that a far one does not show through, and inks each stroke with the
+brush its `class` names in `BRUSHES`. `pyntpot drawing` makes the same two calls.
 
-Public names it uses: from `pyntpot.ink`, `read_svg`, `Shape`, `PIGMENT_REGISTRY` and its
-`nearest`, `Sheet`, `Canvas`, `PaperStyle`, `PigmentLayer`, `brush_from_id`, `composite`,
-`ink_density`, `paper_plate`, `save_image`, `stamp` and `wash`.
+Public names it uses: from `pyntpot.ink`, `read_svg`, `paint_drawing` and `save_image`.
 
 It writes one file into the directory it is given, `drawing.png`. Every seed is fixed.
 
@@ -21,24 +19,7 @@ import argparse
 import logging
 from pathlib import Path
 
-import numpy as np
-
-from pyntpot.ink import (
-    PIGMENT_REGISTRY,
-    Canvas,
-    PaperStyle,
-    PigmentLayer,
-    Shape,
-    Sheet,
-    brush_from_id,
-    composite,
-    ink_density,
-    paper_plate,
-    read_svg,
-    save_image,
-    stamp,
-    wash,
-)
+from pyntpot.ink import paint_drawing, read_svg, save_image
 
 logger = logging.getLogger(__name__)
 
@@ -47,47 +28,8 @@ W, H, MARGIN = 720, 480, 40
 SEED = 5
 #: The drawing painted when none is named.
 DRAWING = Path(__file__).parent / "drawings" / "fell.svg"
-#: The brush each `class` in the drawing names, and the one for a stroke with no such class.
+#: The brush each `class` in the drawing stands for. Any other stroke takes the default pen.
 BRUSHES = {"track": "TRK4-d", "beck": "RIV1-a"}
-PEN = "MAJ6-e"
-
-
-def layer(density: np.ndarray, colour: str) -> PigmentLayer:
-    """Return a density in the pigment nearest to one of the drawing's colours."""
-    pigment = PIGMENT_REGISTRY.nearest(colour)
-    if pigment.transparency is None:
-        return density, pigment.colour.rgb
-    return density, pigment.colour.rgb, pigment.transparency
-
-
-def washes(shapes: list[Shape], sheet: Sheet) -> list[PigmentLayer]:
-    """Return a wash for each filled shape, painted around the shapes in front of it."""
-    layers: list[PigmentLayer] = []
-    in_front = np.zeros((H, W), np.float32)
-    for shape in reversed(shapes):
-        if shape.fill is None:
-            continue
-        mask = shape.mask(w=W, h=H)
-        density = wash(np.clip(mask - in_front, 0, 1), sheet, body=0.85, pool=0.35)
-        layers.append(layer(density, shape.fill))
-        in_front = np.maximum(in_front, mask)
-    return layers[::-1]
-
-
-def inks(shapes: list[Shape], sheet: Sheet) -> list[PigmentLayer]:
-    """Return an ink layer for each stroked shape, in the brush its class names."""
-    layers: list[PigmentLayer] = []
-    rng = np.random.default_rng(SEED)
-    for shape in shapes:
-        if shape.stroke is None:
-            continue
-        brush_id = next((BRUSHES[name] for name in shape.classes if name in BRUSHES), PEN)
-        brush, _ = brush_from_id(brush_id, shape.stroke_width / 2)
-        acc = np.zeros((H, W), np.float32)
-        for line in shape.lines:
-            stamp(acc, np.array(line), brush, rng)
-        layers.append(layer(ink_density(acc, brush, sheet), shape.stroke))
-    return layers
 
 
 def main(out_dir: Path, drawing: Path = DRAWING) -> Path:
@@ -103,10 +45,7 @@ def main(out_dir: Path, drawing: Path = DRAWING) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     shapes = read_svg(drawing, w=W, h=H, margin=MARGIN)
     logger.info("read %d shapes from %s", len(shapes), drawing)
-    sheet = Sheet(w=W, h=H, gran_px=6.0, seed=SEED)
-    style = PaperStyle(km_glazing=True)
-    paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
-    out = composite([*washes(shapes, sheet), *inks(shapes, sheet)], paper, style)
+    out = paint_drawing(shapes, w=W, h=H, brushes=BRUSHES, seed=SEED)
     path = out_dir / "drawing.png"
     save_image(out, path, seed=SEED)
     logger.info("wrote %s", path)

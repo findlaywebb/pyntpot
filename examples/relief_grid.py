@@ -10,7 +10,7 @@ the strengths are lettered over the cells, in the hand.
 
 Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch` and `paint`; from `pyntpot.ink`,
-`Sheet` and `save_image`; `LABELS`, `GridSpec`, `grid_paper` and `label_grid` from the sibling
+`Sheet` and `save_image`; from `pyntpot.letters`, `label_grid`; `LABELS`, `GridSpec` and `grid_paper` from the sibling
 `labelled_grid.py`. It introduces none. It writes
 `out_dir / "relief-strength.png"`.
 
@@ -24,10 +24,11 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import LABELS, GridSpec, grid_paper, label_grid
+from labelled_grid import LABELS, GridSpec, grid_paper
 from PIL import Image
 
 from pyntpot.ink import Sheet, save_image
+from pyntpot.letters import label_grid
 from pyntpot.maps import (
     Cache,
     Lettering,

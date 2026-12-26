@@ -57,7 +57,7 @@ The colour column is read from the id's prefix.
 
 ## Ids
 
-The `sheet` figure of `examples/brush_sheet.py` strokes every id once, a row for each line of this table and the treatments left to right.
+`pyntpot sheet brushes -o brushes.png` strokes every id once, a row for each line of this table and the treatments left to right.
 
 | Sheet row | Prefix | Column | Ink | Ids, treatments 1 to 8 |
 | --- | --- | --- | --- | --- |

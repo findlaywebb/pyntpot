@@ -1,19 +1,15 @@
-"""The labelled grid: one layout, one label step and one lettering step for the grid scripts.
+"""The labelled grid: one layout and one set of paint helpers for the grid scripts.
 
 The five grid scripts (`tutorial_grids.py`, `nib_stages.py`, `brush_sheet.py`,
 `wash_stages.py` and `how_to_route_ink.py`) each paint cells on paper and then letter the
-names of the columns and rows with the hand. This sibling holds the three parts they share,
-so each script keeps only what is its own: what goes in a cell, and the names.
+names of the columns and rows with the hand. This sibling holds the parts they share, so each
+script keeps only what is its own: what goes in a cell, and the names. The lettering is the
+library's: the scripts import `LabelStyle`, `label_grid` and `write_over` from `pyntpot.letters`.
 
 - `GridSpec`: a frozen description of a grid's cells. `.boxes()` returns the cells as a list
   of rows, each cell `(x, y, w, h)`; `.height` is the grid's height and `.cell_w` a cell's
   width. Every size is a design value scaled by `unit` and rounded, as the scripts did
   inline, so a grid designed at one width paints at another.
-- `LabelStyle`: a frozen record of how a grid's names are lettered: the font size, the label
-  nib's ink and pen width, the paper's grain, the hand's seed and the offsets from the cells.
-- `write_over`: the one lettering step. One hand writes the settings, and
-  `pyntpot.letters.letter_over` lays the marks over an image.
-- `label_grid`: letters the column names above and the row names beside a grid's boxes.
 - `sweep_grid`: lays one painted cell in each box of a grid over a copy of the paper, for a
   grid that sweeps one setting across and another down.
 - `grid_paper`: the `paper_plate` a grid is painted on, the whole sheet with no foxing.
@@ -27,33 +23,20 @@ so each script keeps only what is its own: what goes in a cell, and the names.
 - `LABELS`: the one `LabelStyle` the line effect, setting and gallery figures letter in.
 
 It does not paint cells, choose names or own any literal a caption or tutorial quotes: each
-script keeps its label tuples and lettered names. The names stay in the order the old scripts
-lettered them, columns first and then any `extra` settings and then rows, because the hand
-draws each setting from one random stream and a different order is a different hand.
+script keeps its label tuples and lettered names.
 
-Public names it uses: from `pyntpot.ink`, `Canvas`, `Colour`, `BrushStyle`, `PaperStyle`,
-`Sheet` and `paper_plate`;
-from `pyntpot.letters`, `FaceStyle`, `HandStyle`, `Hand`, `Setting`, `Mark`, `NibSurface`,
-`NibStyle`, `NibGroups` and `letter_over`. It introduces none.
+Public names it uses: from `pyntpot.ink`, `Canvas`, `PaperStyle`, `Sheet` and `paper_plate`;
+from `pyntpot.letters`, `LabelStyle`. It introduces none.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image
 
-from pyntpot.ink import Canvas, Colour, PaperStyle, Sheet, paper_plate
-from pyntpot.letters import (
-    FaceStyle,
-    Hand,
-    HandStyle,
-    Mark,
-    NibGroups,
-    NibStyle,
-    Setting,
-    letter_over,
-)
+from pyntpot.ink import Canvas, PaperStyle, Sheet, paper_plate
+from pyntpot.letters import LabelStyle
 
 #: How many times its display size a 2x figure is painted before `reduce` brings it down.
 SUPERSAMPLE = 2
@@ -116,102 +99,9 @@ class GridSpec:
         ]
 
 
-@dataclass(frozen=True)
-class LabelStyle:
-    """How a grid's names are lettered.
-
-    `px` is the font size and `ink` and `pen_px` the label nib's ink and pen width. `gran_px`
-    and `seed` are the paper's grain, in the image's pixels, and the hand's seed. `col_dy` is how far above the first
-    row a column's name sits, `row_dx` how far left of the first column a row's name ends, and
-    `row_dy` how far below a row's middle its baseline falls.
-    """
-
-    px: float
-    ink: Colour
-    pen_px: float
-    gran_px: float
-    seed: int
-    col_dy: float = 14
-    row_dx: float = 12
-    row_dy: float = 7
-
-
-#: How the line effect, setting and gallery figures letter their names: one hand, the literals
-#: of the tutorial grids, with the columns' names 12 pixels above the cells.
-LABELS = LabelStyle(px=21.0, ink=Colour("#4a3a2a"), pen_px=1.5, gran_px=6.0, seed=7, col_dy=12)
-
-
-def write_over(
-    img: np.ndarray,
-    settings: Sequence[Setting],
-    nib: NibStyle,
-    *,
-    gran_px: float,
-    seed: int,
-    ground: np.ndarray | None = None,
-) -> np.ndarray:
-    """Write the settings with one hand and letter them over `img` with the nib.
-
-    The hand writes every setting from one generator seeded with `seed`, and `letter_over`
-    lays the marks over `img`. `gran_px` is the grain of the paper `img` was painted on, in
-    its pixels. `ground` is how dark the paint is under each pixel of `img`, as the nib's
-    backing wash reads it; none means bare paper.
-
-    Raises:
-        RuntimeError: When the hand wrote no marks, so there is nothing to lay.
-    """
-    hand = Hand(FaceStyle(), HandStyle())
-    rng = hand.generator(seed)
-    marks: list[Mark] = [mark for s in settings for mark in hand.write(s, rng)]
-    if not marks:
-        raise RuntimeError("the hand wrote no marks")
-    dark = None if ground is None else ground.astype(np.float32)
-    return letter_over(img, marks, NibGroups(nib=nib), gran_px=gran_px, dark=dark)
-
-
-def _name(value: object) -> str:
-    """A grid label's text: a float without trailing zeros, anything else as it prints."""
-    return f"{value:g}" if isinstance(value, float) else str(value)
-
-
-def label_grid(
-    img: np.ndarray,
-    boxes: list[list[Box]],
-    columns: Sequence[object],
-    rows: Sequence[object],
-    style: LabelStyle,
-    *,
-    extra: Sequence[Setting] = (),
-) -> np.ndarray:
-    """Letter a name over each column and beside each row of a grid, and any `extra` settings.
-
-    `boxes` is a `GridSpec.boxes()` result or a script's own, a list for each row. The settings
-    are lettered in the order columns, `extra`, rows.
-    """
-    top, left = boxes[0][0][1], boxes[0][0][0]
-    settings = [
-        Setting(
-            _name(text),
-            style.px,
-            anchor=(x + w / 2, top - style.col_dy),
-            align="middle",
-            backing_wash=False,
-        )
-        for text, (x, _, w, _) in zip(columns, boxes[0], strict=True)
-    ]
-    settings += extra
-    settings += [
-        Setting(
-            _name(text),
-            style.px,
-            anchor=(left - style.row_dx, row[0][1] + row[0][3] / 2 + style.row_dy),
-            align="end",
-            backing_wash=False,
-        )
-        for text, row in zip(rows, boxes, strict=True)
-    ]
-    nib = NibStyle(label_ink=style.ink, label_pen_width_px=style.pen_px)
-    return write_over(img, settings, nib, gran_px=style.gran_px, seed=style.seed)
+#: How the line effect, setting and gallery figures letter their names: the library's own style,
+#: with the columns' names 12 pixels above the cells.
+LABELS = LabelStyle(col_dy=12)
 
 
 def sweep_grid(
