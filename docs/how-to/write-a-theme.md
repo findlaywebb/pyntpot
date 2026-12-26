@@ -6,12 +6,16 @@ Every field it leaves out keeps the base theme's value. This guide writes a them
 from the [tutorial](../tutorials/index.md). Every field a theme can set is on the
 [style fields](../reference/style-fields.md) page.
 
+![One route map of Ambleside six times, two across and three down: in the default theme, in near-black pen and ink, in sepia browns, in bold greens and oranges with a cased magenta route, in winter blues with a scarlet route, and in my-theme.yaml, which is the sepia map with a maroon route and greener woods.](../images/how-to/theme-themes.webp)
+
+*Painted by `examples/how_to_theme.py` (figure themes). The first five are the packaged themes; the last is the theme you write below.*
+
 ## Steps
 
 1. Write `my-theme.yaml` beside your track. This one starts from the packaged `sepia`
     theme, makes the route maroon and gives the wood a greener wash:
 
-    ```yaml
+    ```yaml title="my-theme.yaml"
     # yaml-language-server: $schema=https://findlaywebb.github.io/pyntpot/reference/theme.schema.json
     extends: sepia
     route_ink:
@@ -59,9 +63,15 @@ from the [tutorial](../tutorials/index.md). Every field a theme can set is on th
     style.cover.pigments["water"] == Style.named("sepia").cover.pigments["water"]  # True
     ```
 
+![Two maps of Ambleside side by side. The left is all sepia browns with a rust route. The right is the same map with a maroon route and green woods.](../images/how-to/theme-first.webp)
+
+*Painted by `examples/how_to_theme.py` (figure first). Two fields changed, and everything else is still sepia.*
+
 ## Choose a theme by name
 
-The package ships five themes. `Style.themes()` lists their names:
+The package ships five themes. They are the first five pictures at the
+top of this page, and [the last section](#four-packaged-themes) shows them larger. `Style.themes()`
+lists their names:
 
 ```python
 Style.themes()  # ('bold', 'default', 'pen-and-ink', 'sepia', 'winter')
@@ -113,6 +123,21 @@ pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.
   (`!!str`), `%` directives, duplicate keys and a second document (`---`) are refused.
   Use `extends`.
 
+This theme names a pigment and its transparency together. The wood lets the relief and the
+paper show through it:
+
+<!-- theme: transparency.yaml -->
+```yaml title="transparency.yaml"
+extends: default
+cover:
+  pigments:
+    wood: {pigment: "#556b2f", transparency: 0.03}
+```
+
+![Two close windows on the woods above Grasmere. On the left the green of the wood is mottled, lighter and darker over the slopes. On the right it is a flatter, more even green that covers what is under it.](../images/how-to/theme-transparency.webp)
+
+*Painted by `examples/how_to_theme.py` (figure transparency). The right-hand map gives the same green a transparency of 0.9: a higher number covers more.*
+
 Every key and value is checked when the theme loads, before anything is fetched: unknown
 keys at every level, each value's type, the choices of a field such as `drawn_as`, brush
 ids, colours (a `#rrggbb`, a pigment name or an alias) and the range of a number that has
@@ -127,7 +152,7 @@ alias that your theme or its palette defines. The names of the built-in pigments
 lower case, and hex is stored lower case whatever you write.
 
 <!-- theme: names.yaml -->
-```yaml
+```yaml title="names.yaml"
 extends: sepia
 colours:
   loch: cerulean
@@ -139,6 +164,10 @@ cover:
     water: loch
 ```
 
+![Two maps of Ambleside side by side. The left is sepia with a rust route and brown lakes. On the right the lakes are blue-green and the route is slate grey.](../images/how-to/theme-colours.webp)
+
+*Painted by `examples/how_to_theme.py` (figure colours). The lakes take `loch` and the route takes `slate`.*
+
 `colours:` is a table of alias to a pigment name or a hex. An alias stands for a pigment: an
 alias to a name is that pigment, and an alias to a hex is the anonymous pigment of that hex.
 A colour field takes the pigment's colour when the theme loads, so the two fields above are
@@ -147,11 +176,14 @@ built-in pigment name. When an alias needs to replace one that a base theme or a
 already defines, write it as a table with `override`:
 
 <!-- theme: override.yaml -->
-```yaml
+```yaml title="override.yaml"
 extends: names.yaml
 colours:
   loch: {colour: indigo, override: true}
 ```
+
+The map does not change yet: the water was set in `names.yaml`, where `loch` meant cerulean.
+[How names bind](#how-names-bind-down-extends) shows how to recolour it.
 
 An alias is lower case words joined by single underscores, such as `loch` or `moss_green`.
 
@@ -161,19 +193,23 @@ A palette is a named set of aliases. `palette: plain` gives a theme ten everyday
 words, such as `sky` and `navy`, each one a built-in pigment:
 
 <!-- theme: plain.yaml -->
-```yaml
+```yaml title="plain.yaml"
 extends: sepia
 palette: plain
 route_ink:
   colour: navy
 ```
 
+![Ten small maps of one bend in the Ambleside route, on pale paper, the route in a different colour in each: blue, sky, green, brown, orange, ochre, red, maroon, navy and grey.](../images/how-to/theme-palette.webp)
+
+*Painted by `examples/how_to_theme.py` (figure palette). Each route is painted in one word of `plain`, over `pen-and-ink`.*
+
 `Palette.names()` lists the packaged palettes. A palette of your own is a YAML file that holds
 only `colours:`, named by path like a theme (`palette: my-palette.yaml`, read from the
 directory of the file that names it):
 
 <!-- palette: my-palette.yaml -->
-```yaml
+```yaml title="my-palette.yaml"
 colours:
   moss: "#6b7a3a"
   sea: cerulean
@@ -207,7 +243,7 @@ unless the theme marks it `override`.
 `base`, changing only the fields you give:
 
 <!-- theme: pigments.yaml -->
-```yaml
+```yaml title="pigments.yaml"
 extends: sepia
 pigments:
   slate: {colour: "#4a5560", transparency: 0.3}
@@ -215,6 +251,10 @@ pigments:
 route_ink:
   colour: loch_blue
 ```
+
+![Three small maps of one bend in the Ambleside route on sepia paper. The route is a bright blue, then a slightly deeper blue, then slate grey.](../images/how-to/theme-pigments.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pigments). `loch_blue` is cerulean made a little deeper. The theme uses it for the route; the outer two show cerulean and `slate` in its place.*
 
 A pigment may not take a built-in name; `ultramarine: {colour: "#000000"}` is refused, and
 the message gives the derived form, `my_ultramarine: {base: ultramarine}`. To change what a
@@ -228,7 +268,7 @@ file that writes it. So a child that rebinds an alias does not recolour a field 
 set with that alias:
 
 <!-- theme: parent.yaml -->
-```yaml
+```yaml title="parent.yaml"
 extends: sepia
 colours:
   sky: cerulean
@@ -237,14 +277,27 @@ route_ink:
 ```
 
 <!-- theme: child.yaml -->
-```yaml
+```yaml title="child.yaml"
 extends: parent.yaml
 colours:
   sky: {colour: indigo, override: true}
 ```
 
 The child's route is still cerulean, because `sky` meant cerulean where the parent wrote
-it. To recolour the route, the child sets `route_ink.colour: sky` itself. A theme has one
+it. To recolour the route, a theme over the child sets the field again:
+
+<!-- theme: child-route.yaml -->
+```yaml title="child-route.yaml"
+extends: child.yaml
+route_ink:
+  colour: sky
+```
+
+![Three maps of Ambleside in sepia. The route is bright blue in the first two and dark indigo in the third.](../images/how-to/theme-extends.webp)
+
+*Painted by `examples/how_to_theme.py` (figure extends). The child changes what `sky` means, and only the third theme uses it again.*
+
+A theme has one
 palette in effect, the nearest `palette:` in its chain, so a child's `palette:` replaces its
 parent's.
 
@@ -255,14 +308,18 @@ soft lift toward the paper) or a shadow. A stack holds at most one of each. `lin
 gives a stack to a line class, and the route:
 
 <!-- theme: effects.yaml -->
-```yaml
-extends: sepia
+```yaml title="effects.yaml"
+extends: default
 effect_presets:
   soft: {glow: {spread_px: 1, blur_px: 3, strength: 0.5}}
 line_effects:
   route: halo
   lane: soft
 ```
+
+![Two close windows on the Ambleside route where it crosses a river and meets the main road. On the right a soft pale margin runs along the route, clearest where it crosses the dark river.](../images/how-to/theme-effects.webp)
+
+*Painted by `examples/how_to_theme.py` (figure effects). The route has the `halo` preset and the lanes the softer glow of `soft`.*
 
 The keys are `major`, `medium`, `minor`, `coast`, `road_major`, `lane`, `track` and
 `route`. A value is one of the three built-in presets, `cased`, `halo` and `lifted`; the
@@ -274,31 +331,45 @@ writes none of this paints as before. A preset of your own may not take a built-
 preset's name, and replacing an inherited one needs `override: true` in the preset. The
 [schema](../reference/theme.schema.json) lists every field.
 
+The three built-in presets, on the same route:
+
+![One close window on the Ambleside loop four times, two across and two down, where the route crosses a river beside a road: the route plain, then with a ring of paper round it, then with a soft pale margin, then with a soft shadow to its south-east.](../images/how-to/line-effects-presets.webp)
+
+*Painted by `examples/how_to_line_effects.py` (figure presets, theme `examples/themes/ambleside.yaml`). The names are none, cased, halo and lifted; each cell but the first reads a theme file that extends `ambleside.yaml` and sets `line_effects: {route: <name>}`.*
+
 A reserve lays the paper itself back round a line, where a casing lays a colour. It takes
 `width_px` from 0 to 16 and `pool` from 0 to 1, and a class takes a casing or a reserve, not both:
 
 <!-- theme: reserve.yaml -->
-```yaml
-extends: sepia
+```yaml title="reserve.yaml"
+extends: default
 line_effects:
   road_major:
     reserve: {width_px: 2, pool: 0.3}
 ```
+
+![Two close windows on the main road into Ambleside. On the right a thin line of bare paper runs down both sides of the road and parts it from the washes, the river and the route beside it.](../images/how-to/theme-reserve.webp)
+
+*Painted by `examples/how_to_theme.py` (figure reserve). The paper is laid back 2 pixels wide.*
 
 `casing_unions:` is a top-level list of lists of classes whose rings are laid as one, so a junction
 is one band. The members are of one group, share one colour and strength, and never include the
 route; `casing_unions: []` turns an inherited set off:
 
 <!-- theme: unions.yaml -->
-```yaml
-extends: sepia
+```yaml title="unions.yaml"
+extends: default
 line_effects:
   road_major:
-    casing: {width_px: 2, strength: 0.9}
+    casing: {width_px: 4, strength: 0.9}
   lane:
-    casing: {width_px: 2, strength: 0.9}
+    casing: {width_px: 4, strength: 0.9}
 casing_unions: [[road_major, lane]]
 ```
+
+![Two close windows on a lane meeting the main road by a river, both cased in pale paper. On the left the main road ends in a round orange knob on top of the lane. On the right the lane runs into the road with nothing between them.](../images/how-to/theme-unions.webp)
+
+*Painted by `examples/how_to_theme.py` (figure unions). The left-hand map has the same two casings and no `casing_unions`.*
 
 [Line effects](../reference/line-effects.md) lists every rule and the error each breaks.
 
@@ -309,7 +380,7 @@ the ceiling the density is held to. `1.0` is the default, `0` is no relief and a
 paints the slopes darker:
 
 <!-- theme: relief.yaml -->
-```yaml
+```yaml title="relief.yaml"
 extends: sepia
 cover:
   relief_strength: 2.0
@@ -332,11 +403,12 @@ cover classes from the bottom up, and a later class paints over an earlier one. 
 paints school, college and university land (`campus`) first, so a college's quads and gardens
 stay green on top of it, and paints the town (`built`) over the greens.
 
-This theme puts `campus` above `built` instead, so college land reads as solid town:
+This theme starts from `bold`, where the town is orange and the gardens are green, and puts
+`campus` above `built`, so college land reads as solid town:
 
 <!-- theme: cover-order.yaml -->
-```yaml
-extends: sepia
+```yaml title="cover-order.yaml"
+extends: bold
 cover:
   cover_order:
     - farmland
@@ -352,6 +424,10 @@ cover:
     - works
     - wood
 ```
+
+![Two maps of the middle of Oxford in bold colours. On the left the orange town is broken by many green patches, the college quads and gardens. On the right most of those patches are orange.](../images/how-to/theme-cover-order.webp)
+
+*Painted by `examples/how_to_theme.py` (figure cover-order). The quads and gardens in the middle of the city turn from green to orange. The names moved because the placer read a different map.*
 
 The list is taken whole, so name every class once. A theme that leaves one out does not load,
 and the message names the missing class. The order moves no outline and no colour: `campus` is
@@ -372,11 +448,15 @@ pin: by default a ring that opens towards the leader. `lettering.pin_icon` choos
 | `flag` | an upright flag | at the foot of the staff |
 | `none` | nothing | at the place itself |
 
+![One window of the Oxford map six times: the name Magdalen Tower, a thin line from it, and a different pin where the line ends on the route. The pins are a ring with a gap, a whole ring, a dot, a cross, a small flag and nothing at all.](../images/how-to/theme-pins.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pins). The leader runs from the name to the tower, and only the pin at its end changes. The pins are drawn at twice their usual size.*
+
 This theme draws a flag half as large again:
 
 <!-- theme: pins.yaml -->
-```yaml
-extends: sepia
+```yaml title="pins.yaml"
+extends: default
 lettering:
   pin_icon: flag
   pin_size_mult: 1.5
@@ -384,20 +464,25 @@ lettering:
 
 An icon turns to face its leader. To make every pin on the map face one way, turn that off and
 give an angle in degrees: 0 is right, 90 is down and -90 is up. This theme opens every ring
-upwards, with a gap wide enough to make it a cup:
+upwards, twice its usual size and with a gap wide enough to make it a cup:
 
 <!-- theme: pins-fixed.yaml -->
-```yaml
-extends: sepia
+```yaml title="pins-fixed.yaml"
+extends: default
 lettering:
   pin_turns: false
   pin_angle_deg: -90
   pin_gap_mult: 1.3
+  pin_size_mult: 2.0
 ```
+
+![The leader from Magdalen Tower four times. Top left, a large ring whose gap meets the leader. Top right, the same ring open at the top like a cup, with the leader stopping at its side. Bottom left, a flag flying to the right. Bottom right, the same flag flying to the left.](../images/how-to/theme-pin-angle.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pin-angle). Top left is `pins-fixed.yaml` with `pin_turns` left on. The last is `pins.yaml` with `pin_turns` off and `pin_angle_deg` at 0.*
 
 A leader that does not come through the gap of such a ring stops at the ring. A flag faces its
 leader with its staff and flies its cloth to the other side, so `pin_angle_deg: 180` flies
-every flag to the right.
+every flag to the right and `0` flies every flag to the left.
 
 One pin serves every name on the map. The label placer does not move names away from a larger
 pin, so look at the map after raising `pin_size_mult`.
@@ -426,7 +511,7 @@ editor works offline: point the directive line at that file's path instead.
 problem in the theme, not only the first. Take this broken copy of `my-theme.yaml`:
 
 <!-- theme: my-theme.yaml broken -->
-```yaml
+```yaml title="my-theme.yaml"
 # yaml-language-server: $schema=https://findlaywebb.github.io/pyntpot/reference/theme.schema.json
 extends: sepia
 wash:
@@ -457,7 +542,7 @@ Colour names and effect presets are checked the same way. This theme misspells a
 pigment, uses an alias nothing defines and names a preset that does not exist:
 
 <!-- theme: my-theme.yaml broken -->
-```yaml
+```yaml title="my-theme.yaml"
 extends: sepia
 colours:
   sky: ultramarin
@@ -545,27 +630,11 @@ match it.
 [`src/pyntpot/maps/themes/`](https://github.com/findlaywebb/pyntpot/tree/main/src/pyntpot/maps/themes/),
 each over the default.
 [`examples/map_styles.py`](https://github.com/findlaywebb/pyntpot/blob/main/examples/map_styles.py)
-paints the Ambleside route in one of them. Read the files beside the pictures to see what
+paints a route in one of them: Ambleside and Oxford here. Read the files beside the pictures to see what
 each changes, or pass the name to `--style`.
-[`examples/theme_preview.py`](https://github.com/findlaywebb/pyntpot/blob/main/examples/theme_preview.py)
-paints any theme on the preview fixture, a made-up route on the Exmoor coast at Lynmouth that holds every
-feature a theme can get wrong.
 
-The preview card is the quick way to see a theme whole. To preview your own theme, run:
-
-```bash
-uv run python examples/theme_preview.py --theme path/to/my-theme.yaml out/
-```
-
-A theme path is relative to the repository's top directory. The card is saved as
-`out/preview.png`. It paints the synthetic route in the
-preview fixture, `tests/fixtures/preview/`, offline, and gathers the coast, the river that splits,
-the lake, roads over water and the small patches of every cover class on one card, so you can see
-how they meet in your colours. The card below is in the default theme.
-
-![The synthetic Lynmouth preview card in the default theme: a pale wash of green and tan land, a coast with an island, a river splitting round a bar, a lake with an island, roads over the water and a magenta route lettered with a landmark and a journal note.](../images/preview/default.webp)
-
-*Painted by `examples/theme_preview.py` with `theme="default"`.*
+To see a theme of your own whole, paint your own route again with `--style my-theme.yaml` and the
+same `--cache`: nothing is fetched twice, so only the painting takes time.
 
 ### Pen and ink
 
@@ -573,9 +642,9 @@ how they meet in your colours. The card below is in the default theme.
 
 *Painted by `examples/map_styles.py` with `figure="pen-and-ink"`.*
 
-![The synthetic Lynmouth preview card in the pen-and-ink theme: near-black ink on pale paper, with grey land tints, a coast with an island, a split river, a lake and a black route.](../images/preview/pen-and-ink.webp)
+![A route map of Oxford in ink on pale paper: grey rivers and roads, faint grey land and a black route round the colleges and Christ Church Meadow.](../images/map-styles/oxford-pen-and-ink.webp)
 
-*Painted by `examples/theme_preview.py` with `theme="pen-and-ink"`.*
+*Painted by `examples/map_styles.py` with `figure="pen-and-ink"`.*
 
 The colour washes are off. `land_cover` is false in `cover`, so the land takes pale grey
 tints. `brush.brushes` picks other brushes for the roads and rivers, `brush.river_mult`
@@ -588,9 +657,9 @@ thins the rivers, and `route_ink` makes the route black. Its file is
 
 *Painted by `examples/map_styles.py` with `figure="sepia"`.*
 
-![The synthetic Lynmouth preview card in the sepia theme: faded browns on yellowed paper with a dark vignette, the coast, island, split river and lake in brown, and a rust-brown route.](../images/preview/sepia.webp)
+![A route map of Oxford in faded browns on yellowed paper, with brown rivers and a rust route round the colleges and Christ Church Meadow.](../images/map-styles/oxford-sepia.webp)
 
-*Painted by `examples/theme_preview.py` with `theme="sepia"`.*
+*Painted by `examples/map_styles.py` with `figure="sepia"`.*
 
 The `paper` group yellows the paper and raises the wear, the foxing and the vignette.
 Every pigment in `cover.pigments` is a faded brown or ochre. The brush ids in
@@ -603,9 +672,9 @@ file is `src/pyntpot/maps/themes/sepia.yaml`; paint with it by `--style sepia`.
 
 *Painted by `examples/map_styles.py` with `figure="bold"`.*
 
-![The synthetic Lynmouth preview card in the bold theme: saturated greens, oranges and blues, the coast, island, split river and lake, and a thick magenta route.](../images/preview/bold.webp)
+![A route map of Oxford with an orange town, bright green meadows, deep blue rivers and a thick magenta route cased in cream.](../images/map-styles/oxford-bold.webp)
 
-*Painted by `examples/theme_preview.py` with `theme="bold"`.*
+*Painted by `examples/map_styles.py` with `figure="bold"`.*
 
 The pigments in `cover.pigments` are saturated, and each carries a lower transparency, so
 they lay down denser. `brush.river_mult` widens the rivers. `nib` letters larger
@@ -621,9 +690,9 @@ shown at page width, and keeps the route apart from the rivers and roads it cros
 
 *Painted by `examples/map_styles.py` with `figure="winter"`.*
 
-![The synthetic Lynmouth preview card in the winter theme: cool greys and blues on pale blue-white paper, the coast, island, split river and lake, and a scarlet route.](../images/preview/winter.webp)
+![A route map of Oxford in cool greys and blues on pale blue-white paper, with a scarlet route.](../images/map-styles/oxford-winter.webp)
 
-*Painted by `examples/theme_preview.py` with `theme="winter"`.*
+*Painted by `examples/map_styles.py` with `figure="winter"`.*
 
 The paper is a pale blue-white without foxing, and the pigments are greys and blues. The
 roads are grey-brown. The route is the one warm colour on the map. Its file is

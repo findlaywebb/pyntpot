@@ -45,14 +45,16 @@ These are written to be read and copied. The page that walks through each is nam
 | `how_to_line_effects.py` | A cased road and a lifted route from a theme file | [Case, light or shadow a line](../docs/how-to/case-light-or-shadow-a-line.md) |
 | `how_to_water.py` | One map without and with water-lines, or bridges (`--figure bridges`) | [Draw water-lines and bridges](../docs/how-to/draw-water-lines-and-bridges.md) |
 | `cased_stroke.py` | A cased, lit and shadowed stroke from the `pyntpot.ink` primitives | [Cased strokes](../docs/tutorials/painting-with-python/cased-strokes.md) |
+| `how_to_theme.py` | What each theme on the page changes, side by side (`--figure pins`) | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `map_styles.py` | One route map in each of four packaged themes | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `place_card.py` | A place's route map at a size, in a theme, with its curated landmarks from `places.toml` | [Letter your own landmarks](../docs/how-to/letter-your-own-landmarks.md) |
 
-`themes/` holds the example theme files and `drawings/` the SVG that `svg_drawing.py` and `how_to_svg_drawing.py` read.
+`themes/` holds the example theme files, with the theme page's snippets in `themes/how-to/`, and `drawings/` the SVG that `svg_drawing.py` and `how_to_svg_drawing.py` read.
 
 ## Docs build scripts
 
-These paint the figures, reference sheets and site furniture of the docs. They are kept to
+These paint the figures, reference sheets and site furniture of the docs, and `theme_preview.py`
+a card the tests check every theme on. They are kept to
 the same rules as the teaching scripts, but they are built for one page each, and some lean
 on this repository: `theme_preview.py` reads the fixture in `tests/fixtures/preview/`, and
 `social_preview.py` imports `place_card.py` from beside itself.

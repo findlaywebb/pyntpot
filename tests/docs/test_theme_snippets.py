@@ -17,9 +17,11 @@ import pytest
 from pyntpot.ink import Reserve
 from pyntpot.maps import Palette, Style, ThemeError
 
+from support.examples import load_example
 from support.site_pages import DOCS, fenced_blocks
 
 EXAMPLE_THEMES = DOCS.parent / "examples" / "themes"
+FIGURE_THEMES = EXAMPLE_THEMES / "how-to"
 
 _THEME_PAGE = DOCS / "how-to" / "write-a-theme.md"
 _EFFECTS_PAGE = DOCS / "how-to" / "case-light-or-shadow-a-line.md"
@@ -56,6 +58,28 @@ def test_the_reserve_and_union_blocks_set_what_the_page_says(page: Path, tmp_pat
     assert (Reserve(width_px=2.0, pool=0.3),) in reserves
     unions = [set(union) for style in styles for union in style.basemap.casing_unions]
     assert {"road_major", "lane"} in unions
+
+
+def test_each_snippet_a_figure_paints_is_the_pages_own() -> None:
+    """Each file the theme figures paint loads, is in a figure and, unless a control, is the page's block."""
+    files = {path.name: path for path in FIGURE_THEMES.iterdir()}
+    blocks: dict[str, list[str]] = {}
+    for block in fenced_blocks(_THEME_PAGE.read_text()):
+        found = _MARKER.fullmatch(block.marker or "")
+        if block.lang == "yaml" and "extends:" in block.code and not (found and found["broken"]):
+            name = found["name"] if found else "my-theme.yaml"
+            blocks.setdefault(name, []).append(block.code.strip())
+    painted = {
+        cell.theme
+        for figure in load_example("how_to_theme", "example_how_to_theme")["FIGURES"].values()
+        for cell in figure.cells
+    }
+
+    assert set(files) == {theme for theme in painted if theme.endswith(".yaml")}
+    for name, path in files.items():
+        Style.from_theme(path)
+        if not name.startswith("compare-"):
+            assert blocks.get(name) == [path.read_text().strip()], name
 
 
 def _check_page(page: Path, directory: Path) -> list[Style | Palette | None]:

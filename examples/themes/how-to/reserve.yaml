@@ -1,0 +1,4 @@
+extends: default
+line_effects:
+  road_major:
+    reserve: {width_px: 2, pool: 0.3}

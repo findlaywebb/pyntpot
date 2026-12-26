@@ -1,0 +1,6 @@
+extends: sepia
+pigments:
+  slate: {colour: "#4a5560", transparency: 0.3}
+  loch_blue: {base: cerulean, colour: "#2a6f9e"}
+route_ink:
+  colour: loch_blue

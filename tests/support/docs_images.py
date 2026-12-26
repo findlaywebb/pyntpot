@@ -1,9 +1,9 @@
 """The registry of every image the README and `docs/` show, and the contract its scripts keep.
 
 Key types: `IMAGES`, the registry, in slice order: every `DocsImage` of the entry modules
-(`support.docs_images_p7`, `support.docs_images_p7v`, `support.docs_images_008a`,
-`support.docs_images_009a` and `support.docs_images_release`), put together here. `support.docs_image` describes one entry
-and `support.docs_budgets` holds the byte budgets the files keep to.
+(`support.docs_images_p7`, `support.docs_images_p7v`, `support.docs_images_009a`,
+`support.docs_images_release` and `support.docs_images_020`), put together here.
+`support.docs_image` describes one entry and `support.docs_budgets` holds the byte budgets the files keep to.
 
 The script contract. An image script lives in `examples/`, imports only public names
 (plus the third-party packages `tests/architecture/test_examples.py` allows), and has
@@ -43,8 +43,8 @@ Markdown that shows them.
 """
 
 from support.docs_image import DocsImage
-from support.docs_images_008a import IMAGES_008A
 from support.docs_images_009a import IMAGES_009A
+from support.docs_images_020 import IMAGES_020
 from support.docs_images_p7 import IMAGES_P7
 from support.docs_images_p7v import IMAGES_P7V
 from support.docs_images_release import IMAGES_RELEASE
@@ -53,7 +53,7 @@ from support.docs_images_release import IMAGES_RELEASE
 IMAGES: tuple[DocsImage, ...] = (
     *IMAGES_P7,
     *IMAGES_P7V,
-    *IMAGES_008A,
     *IMAGES_009A,
     *IMAGES_RELEASE,
+    *IMAGES_020,
 )

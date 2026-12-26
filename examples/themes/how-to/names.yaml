@@ -1,0 +1,9 @@
+extends: sepia
+colours:
+  loch: cerulean
+  slate: "#4a5560"
+route_ink:
+  colour: slate
+cover:
+  pigments:
+    water: loch
