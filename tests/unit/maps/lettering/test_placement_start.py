@@ -1,5 +1,7 @@
 """Seating the name of the place a route starts in once every other name has its seat."""
 
+import pytest
+
 from pyntpot.ink.polyline import Box
 from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import TIER_MARKER, TIER_SETTLEMENT, TIER_START_PLACE
@@ -96,3 +98,14 @@ class TestTheStartPlace:
         across = max(x0 - 200.0, 0.0, 200.0 - x1)
         down = max(y0 - 150.0, 0.0, 150.0 - y1)
         assert report.seat.costs["gap"] == 4.0 * (across**2 + down**2) ** 0.5
+
+    @pytest.mark.parametrize(
+        "px", [40.0, 120.0, 200.0, 330.0], ids=lambda px: f"church-at-{px:.0f}"
+    )
+    def test_a_reported_placement_seats_it_where_an_unreported_one_does(self, px: float) -> None:
+        """Dropping the seats that cannot win, which a report does not do, changes no seat."""
+        church = LabelDraft(name="Saint John", kind="church", px=px, py=140.0, size=14.0)
+        again = LabelDraft(name="Saint John", kind="church", px=px, py=140.0, size=14.0)
+        quick = _placed(church, _start(), _lynmouth())["Lynmouth"]
+        full = _placed(again, _start(), _lynmouth(), log=SeatLog())["Lynmouth"]
+        assert (quick.box, quick.leader, quick.lines) == (full.box, full.leader, full.lines)

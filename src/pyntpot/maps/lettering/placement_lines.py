@@ -60,15 +60,19 @@ class RoadLines:
 
 def roads_under(box: Box, roads: RoadLines) -> int:
     """How many of the lines a box sits on, each counted once however often it crosses."""
-    x0, y0, x1, y1 = box
-    lo_x, lo_y, hi_x, hi_y = roads.boxes.T
-    near = np.flatnonzero((lo_x <= x1) & (hi_x >= x0) & (lo_y <= y1) & (hi_y >= y0))
     crossed: set[int] = set()
-    for k in near.tolist():
+    for k in _near(box, roads):
         owner = roads.owners[k]
-        if owner not in crossed and seg_in_box(*roads.segments[k], x0, y0, x1, y1):
+        if owner not in crossed and seg_in_box(*roads.segments[k], *box):
             crossed.add(owner)
     return len(crossed)
+
+
+def _near(box: Box, roads: RoadLines) -> list[int]:
+    """The segments whose own box meets a box, the only ones that could cross it."""
+    x0, y0, x1, y1 = box
+    lo_x, lo_y, hi_x, hi_y = roads.boxes.T
+    return np.flatnonzero((lo_x <= x1) & (hi_x >= x0) & (lo_y <= y1) & (hi_y >= y0)).tolist()
 
 
 def roads_crossed(start: Point, end: Point, roads: RoadLines) -> int:
@@ -84,13 +88,15 @@ def road_cost(box: Box, roads: RoadLines, first: float, further: float = 0.0) ->
     five ways and is one fault, not five; counting them for every name made a crossing the
     most expensive thing on the map by an order of magnitude.
     """
+    if not further:
+        return first * on_road(box, roads)
     under = roads_under(box, roads)
     return first + (under - 1) * further if under else 0.0
 
 
 def on_road(box: Box, roads: RoadLines) -> float:
-    """Whether a box sits on tarmac at all: 1.0 or 0.0, for one letter's box of a curved name."""
-    return float(roads_under(box, roads) > 0)
+    """Whether a box sits on tarmac at all: 1.0 or 0.0. It stops at the first road it finds."""
+    return float(any(seg_in_box(*roads.segments[k], *box) for k in _near(box, roads)))
 
 
 def points_of(line: list[Point]) -> np.ndarray:

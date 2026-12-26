@@ -274,6 +274,8 @@ def seat_costs(
     dark = darkness(box, terms.card, terms.dark) * prices.dark_cost
     leader = lb.tier != TIER_SPAN and lb.kind not in NO_LEADER
     cuts = leader_crossings(anchor, foot, terms.boxes) * prices.leader_label_cost if leader else 0.0
+    if terms.own is not None:
+        gap, cuts = terms.own(box)
     floor += gap + through + crowd + dark + cuts
     if floor >= bar:
         return None

@@ -20,7 +20,7 @@ from pyntpot.ink.polyline import Box, Point
 from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import NO_LEADER
 from pyntpot.maps.lettering.label_sizing import MeasureTracked, kind_measure
-from pyntpot.maps.lettering.placement_costs import Backdrop, box_on_paper, terms_for
+from pyntpot.maps.lettering.placement_costs import Backdrop, terms_for
 from pyntpot.maps.lettering.placement_flat import best_flat
 from pyntpot.maps.lettering.placement_leaders import sit
 from pyntpot.maps.lettering.placement_repair import boxes_but
@@ -50,22 +50,27 @@ def seat_start_place(
     reach = (*near, *(rail for rail in prices.leader_rails_px if rail > max(near)))
     flat = [other for other in placed if other.flat]
     entry = None if ground.log is None else ground.log.open(lb)
-    tried = [] if entry is None else entry.tried
-    terms = replace(terms_for(lb, ground, boxes_but(lb, flat, fixed), tried), reach=reach)
-    best_flat(lb, terms, kind_measure(measure_tracked, lb.kind))
+    tried = None if entry is None else entry.tried
     leaders = [other.leader for other in flat if other.leader and other.kind not in NO_LEADER]
-    tried[:] = [_priced(seat, ground, leaders) for seat in tried]
-    sit(lb, min(tried, key=lambda seat: (not box_on_paper(seat.box, ground.card), seat.cost)))
+
+    def own(box: Box) -> tuple[float, float]:
+        return _gap_and_cuts(box, ground, leaders)
+
+    terms = replace(terms_for(lb, ground, boxes_but(lb, flat, fixed), tried), reach=reach, own=own)
+    cost = best_flat(lb, terms, kind_measure(measure_tracked, lb.kind))
+    assert lb.box is not None
+    sit(lb, SeatReport(box=lb.box, costs={"total": cost}, lines=tuple(lb.text_lines)))
     if entry is not None:
         entry.take("cheapest")
 
 
-def _priced(seat: SeatReport, ground: Backdrop, leaders: list[tuple[Point, Point]]) -> SeatReport:
-    """A seat with its gap measured from the route's first point, and the leaders through it paid for."""
+def _gap_and_cuts(
+    box: Box, ground: Backdrop, leaders: list[tuple[Point, Point]]
+) -> tuple[float, float]:
+    """What a seat pays for its gap from the route's first point, and for the leaders through it."""
     prices = ground.prices
-    x0, y0, x1, y1 = seat.box
+    x0, y0, x1, y1 = box
     x, y = ground.route_px[0]
     gap = math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
-    cut = sum(seg_in_box(*leader, *seat.box) for leader in leaders)
-    own = {"gap": gap * prices.near_cost_per_px, "leader_label": cut * prices.leader_label_cost}
-    return replace(seat, costs=seat.costs | own)
+    cut = sum(seg_in_box(*leader, *box) for leader in leaders)
+    return gap * prices.near_cost_per_px, cut * prices.leader_label_cost

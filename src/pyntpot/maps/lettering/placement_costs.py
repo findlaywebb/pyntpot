@@ -16,6 +16,7 @@ paper, which `box_on_paper` answers for the caller.
 """
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
@@ -131,6 +132,8 @@ class Terms:
         reach: The gaps a hard name is tried at, every one across with every one down, in
             place of its ordinary rails; empty for any other name.
         further_road: What each road under the name after the first costs.
+        own: What a seat's gap and the leaders through it cost, for a name priced on them
+            otherwise than by its rail and its own leader; None for any other name.
         tried: Where every seat priced is kept, when the placement is to be reported.
     """
 
@@ -144,6 +147,7 @@ class Terms:
     prices: PlacementStyle = field(default_factory=PlacementStyle)
     reach: tuple[float, ...] = ()
     further_road: float = 0.0
+    own: Callable[[Box], tuple[float, float]] | None = None
     tried: list[SeatReport] | None = None
 
     @cached_property
