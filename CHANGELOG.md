@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.1] - 2026-12-26
+
+The documentation shows what it describes. The package's code is the same as in 0.3.0, so nothing
+you have written needs to change.
+
+### Changed
+
+- The guide to [writing a theme](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/) shows
+  a picture for each snippet, the pins at the end of a leader among them, and paints central Oxford
+  in every packaged theme.
+- The other guides, tutorials and reference pages gain 34 pictures: a map taken apart stage by
+  stage, one map at each value of a style field, and the same map before and after a change.
+
+### Fixed
+
+- Numbered steps keep their numbers on the documentation site. In 22 guides every step was 1.
+- The guides say that a seed can move a name, that `hillshade_mode` and `sea_style` change only
+  the vector layers, and which part of a map each plate holds.
+
 ## [0.3.0] - 2026-12-26
 
 Themes become short YAML files with four looks in the package, lines take casings, glows and
@@ -266,6 +285,7 @@ A second pre-release candidate for the upstream consumer's migration: the candid
 A pre-release candidate for the upstream consumer's migration (P8 of the port plan). Not
 for general use; 0.1.0 is the first release.
 
+[0.3.1]: https://github.com/findlaywebb/pyntpot/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...v0.3.0
 [0.2.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...cb75c7b
 [0.1.0]: https://github.com/findlaywebb/pyntpot/compare/v0.0.2...v0.1.0
