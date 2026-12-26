@@ -75,5 +75,4 @@ and a quarter of the suite is 260 s, so the group does not set how long a run wi
 ## Consequences
 
 - A golden run of one of these modules alone still paints once, as before.
-- `CLAUDE.md` states the fixture rule with one exception, the module-scoped one. This is a second;
-  its wording is the maintainer's to change.
+- `CLAUDE.md` names `default_paint` as the second exception to its fixture rule.
