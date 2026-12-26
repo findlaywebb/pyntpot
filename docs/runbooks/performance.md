@@ -157,10 +157,10 @@ median `golden (ubuntu-latest)` job ran 6 min 55 s (25 runs) and the median
 
 The macOS golden run can be split across runners, and runs on one. The shard list in
 `.github/workflows/golden.yml` sets how many: `[1]` today. `--golden-shard=K/N` keeps shard K
-of the golden tests, and `tests/support/golden_shards.py` balances the shards by the CPU
+of the golden tests, and `tests/support/golden_shards.py` balances the shards by the
 seconds its `COSTS` table gives the dearest ones. On a Linux machine with 4 cores shared
-with other work, the suite's 166 tests took 1,486 CPU seconds, which the table splits 739
-to 747 between two. When one shard runs well past the other, measure again and correct the
+with other work, the suite's 167 tests took 1,045 s one at a time, which the table splits 527
+to 518 between two. When one shard runs well past the other, measure again and correct the
 table.
 
 Two runners were tried on 25 December 2026 (#91) and given up the same evening. A half took

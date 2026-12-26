@@ -13,7 +13,8 @@ pull requests, one of them twice, so the job went back to one runner.
 [The performance runbook](../runbooks/performance.md#the-macos-shards) has the timings. The code
 that splits the tests stays, and the shard list in `.github/workflows/golden.yml` turns it on.
 
-**What is left.** Try the split again when macOS runners are easier to get, or make the one job
-shorter: `tests-shared-lynmouth-paint.md` (#90) would paint the repeated default map once.
+**What is left.** Try the split again when macOS runners are easier to get. The one job is
+shorter since the default map is painted once for the whole run (ADR 0104), by how much on
+macOS has not been measured.
 
 **Why it is not a defect.** The job is correct and green; it is slow.

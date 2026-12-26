@@ -5,7 +5,7 @@ runner one. `parse_shard` reads the option, `keep_shard` splits the collected te
 `assign_shards` is the split itself.
 
 A unit is what must stay on one runner: a test, or all the tests of one `xdist_group`, which
-share a module's paint. Units go dearest first onto the shard with the lowest running cost,
+share a paint. Units go dearest first onto the shard with the lowest running cost,
 ties by name and then to the lowest shard.
 
 Invariants: only tests marked `golden` are split; every other test is kept in every shard.
@@ -23,32 +23,28 @@ from typing import NamedTuple
 
 import pytest
 
-#: The CPU seconds of the units that cost most, by group name, test ID or test module; the
+#: The seconds of the units that cost most, by group name, test ID or test module; the
 #: most specific name wins. Measured on one Linux machine; only their proportions matter.
 COSTS: dict[str, float] = {
-    "test_attribution": 25,
-    "test_notes": 50,
-    "test_parity": 49,
-    "test_pipeline_fetch_paint": 38,
-    "test_pipeline_letter_compose": 65,
-    "test_route_ink": 27,
-    "tests/examples/test_how_to_line_effects.py": 40,
+    "default_paint": 76,
+    "tests/examples/test_how_to_line_effects.py": 20,
+    "tests/examples/test_how_to_line_effects.py::TestFigures::test_a_figure_is_one_image_that_is_not_flat[presets]": 40,
     "tests/examples/test_how_to_own_provider.py": 20,
-    "tests/examples/test_route_map_example.py": 25,
-    "tests/examples/test_setting_grids.py": 14,
-    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[hero.webp]": 38,
-    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[how-to/line-effects-presets.webp]": 48,
-    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[places/skye.webp]": 42,
-    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[social-preview.jpg]": 54,
-    "tests/golden/test_map_styles.py": 22,
-    "tests/golden/test_places.py": 27,
-    "tests/golden/test_places.py::test_a_focus_place_paints_from_its_cache_alone[skye]": 86,
-    "tests/golden/test_theme_preview.py": 10,
-    "tests/unit/maps/test_cli.py": 23,
+    "tests/examples/test_setting_grids.py": 12,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[hero.webp]": 32,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[how-to/line-effects-presets.webp]": 37,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[how-to/line-effects.webp]": 29,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[places/skye.webp]": 38,
+    "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[social-preview.jpg]": 55,
+    "tests/golden/test_map_styles.py": 18,
+    "tests/golden/test_places.py": 18,
+    "tests/golden/test_places.py::test_a_focus_place_paints_from_its_cache_alone[skye]": 71,
+    "tests/golden/test_theme_preview.py": 8,
+    "tests/unit/maps/test_cli.py": 19,
 }
 
 #: The cost of a unit `COSTS` does not name: the mean of the other docs images.
-DEFAULT_COST = 4.6
+DEFAULT_COST = 3.6
 
 
 class Shard(NamedTuple):

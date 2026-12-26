@@ -23,7 +23,7 @@ ADRs, and every earlier spec but the one task line that names #82.
 ## Step 2, #90
 
 Touch: one session-scoped fixture of the default-style paint, the modules that read it, their
-`xdist_group`, `golden_shards.COSTS`, `CLAUDE.md`'s fixture rule, and an architecture test that keeps
+`xdist_group`, `golden_shards.COSTS`, `CONTRIBUTING.md`, and an architecture test that keeps
 the exception to one.
 
 Leave alone: tests that paint because painting is what they prove (the command line, the example
