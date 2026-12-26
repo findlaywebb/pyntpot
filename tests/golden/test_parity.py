@@ -7,27 +7,30 @@ from pathlib import Path
 import pytest
 
 from support import REPO_ROOT
+from support.default_paint import DefaultPaint
 from support.golden import (
     MAX_CHANNEL_DELTA,
     MAX_DIFFERING_FRACTION,
     OUTPUTS,
     differing_fraction,
-    paint_fixture,
+    finish_card,
 )
 from support.paths import GOLDEN_DIR
 
-#: The module fixture paints once, so its tests share one xdist worker.
-pytestmark = [pytest.mark.golden, pytest.mark.xdist_group("test_parity")]
+pytestmark = pytest.mark.golden
 
 
 @pytest.fixture(scope="module")
-def painted(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
-    """Paint and compose the fixture into a fresh copy, returning each output's path.
+def painted(
+    default_paint: DefaultPaint, tmp_path_factory: pytest.TempPathFactory
+) -> dict[str, Path]:
+    """Letter and compose a copy of the shared default paint, returning each output's path.
 
     The outputs are also copied into a `fresh` tree at the goldens' repository path, which
     CI's failure step diffs against the committed goldens (`diff_images.py`).
     """
-    paths, _placed = paint_fixture(tmp_path_factory.mktemp("test-place"))
+    work = tmp_path_factory.mktemp("test-place")
+    paths, _placed = finish_card(default_paint.painted_in(work), work)
     fresh = tmp_path_factory.mktemp("fresh") / GOLDEN_DIR.relative_to(REPO_ROOT)
     fresh.mkdir(parents=True)
     for name in OUTPUTS:

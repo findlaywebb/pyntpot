@@ -1,8 +1,9 @@
 """Paint the test place's fixture, and measure how far two images differ.
 
-The one place golden tooling reaches the painter: `test_parity.py` and
-`make_golden.py` both paint through `paint_fixture`, so they paint the same
-way. It is also the one measurement every golden comparison shares: `decode`
+The one place golden tooling reaches the painter: `paint_test_place` fetches and paints, and
+`finish_card` letters and composes. `make_golden.py` runs both through `paint_fixture`, and
+`test_parity.py` runs `finish_card` over the golden run's shared paint
+(`support.default_paint`), so they paint the same way. It is also the one measurement every golden comparison shares: `decode`
 reads an image as the gate does (RGB, or RGBA when it has alpha), `channel_delta`
 is each pixel's largest absolute channel difference, and `differing_fraction` is
 the share of pixels past a channel bound. The golden diff tooling
@@ -17,11 +18,12 @@ compare against goldens or decide pass and fail; callers apply the bounds.
 import io
 import shutil
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 from PIL import Image
 
-from pyntpot import Style, Track, compose, fetch, letter, paint
+from pyntpot import Basemap, Plates, Style, Track, compose, fetch, letter, paint
 from pyntpot.maps.cache import Cache
 
 from support.paths import FIXTURE_DIR
@@ -40,16 +42,29 @@ PLATES: tuple[str, ...] = ("paper.webp", "wash.webp", "pen.webp", "labels-centre
 OUTPUTS: tuple[str, ...] = (*PLATES, "map.png")
 
 
+class PaintedPlace(NamedTuple):
+    """The test place fetched and painted in the default style, before any name is lettered."""
+
+    basemap: Basemap
+    plates: Plates
+    style: Style
+    track: Track
+
+
 def paint_fixture(work: Path) -> tuple[dict[str, Path], list[str]]:
-    """Copy the fixture into `work`, fetch, paint, letter and compose it in the default style, and save `map.png`.
+    """Paint the fixture into `work` and finish its card there, as `finish_card` returns it.
+
+    Raises:
+        RuntimeError: When a plate was not freshly written in `work`.
+    """
+    return finish_card(paint_test_place(work), work)
+
+
+def paint_test_place(work: Path) -> PaintedPlace:
+    """Copy the fixture into `work`, then fetch and paint it there in the default style.
 
     The fetch runs over the copied payloads with the fixture providers, so no
-    provider is called. The card is lettered with no annotations and composed
-    without an attribution.
-
-    Returns:
-        Each name in `OUTPUTS`, plus `plates.json` (the manifest), mapped to its path;
-        and the names of the labels placed on the card, in placement order.
+    provider is called. The plates go to the cache's plates directory in `work`.
 
     Raises:
         RuntimeError: When a plate was not freshly written in `work`.
@@ -67,9 +82,21 @@ def paint_fixture(work: Path) -> tuple[dict[str, Path], list[str]]:
     basemap = fetch(track, cache, features, elevation, style)
     plates = paint(basemap, style, cache.plates_dir(basemap.key))
     _require_fresh([plates.directory / name for name in PLATES[:3]], copied_ns)
+    return PaintedPlace(basemap, plates, style, track)
 
+
+def finish_card(painted: PaintedPlace, work: Path) -> tuple[dict[str, Path], list[str]]:
+    """Letter the painted plates and compose them, and save the card as `map.png` in `work`.
+
+    The card is lettered with no annotations, its nib plate written beside the plates, and
+    composed without an attribution.
+
+    Returns:
+        Each name in `OUTPUTS`, plus `plates.json` (the manifest), mapped to its path;
+        and the names of the labels placed on the card, in placement order.
+    """
+    basemap, plates, style, _track = painted
     lettering = letter(plates, basemap, None, style)
-    _require_fresh([plates.directory / PLATES[3]], copied_ns)
     card = compose(plates, lettering, basemap, style, attribution=False)
     card.save(work / "map.png")
 

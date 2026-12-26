@@ -28,6 +28,7 @@ from pyntpot.maps.style import Style
 from pyntpot.maps.track import BoundingBox, Track
 
 from support.basemaps import tiny_basemap, tiny_style
+from support.default_paint import DefaultPaint
 from support.paths import FIXTURE_DIR, KEY
 from support.providers import OSM_CREDIT, SRTM_CREDIT, FixtureElevation, FixtureFeatures
 
@@ -133,9 +134,9 @@ def fetched(tmp_path_factory: pytest.TempPathFactory, track: Track, style: Style
 
 
 @pytest.fixture(scope="module")
-def painted(fetched: Fetched, style: Style) -> Plates:
-    """The fetched basemap painted once into the cache's plates directory for its key."""
-    return pipeline.paint(fetched.basemap, style, fetched.cache.plates_dir(KEY))
+def painted(default_paint: DefaultPaint, tmp_path_factory: pytest.TempPathFactory) -> Plates:
+    """The plates of the shared default paint, copied for this module."""
+    return default_paint.painted_in(tmp_path_factory.mktemp("test-place")).plates
 
 
 class TestFetch:
@@ -233,7 +234,6 @@ class TestFetch:
 
 
 @pytest.mark.golden
-@pytest.mark.xdist_group("test_pipeline_fetch_paint")
 class TestPaint:
     """`paint` writes the three plates once, with the route on the card beside them."""
 

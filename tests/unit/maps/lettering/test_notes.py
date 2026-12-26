@@ -1,47 +1,24 @@
 """Journal notes are seated first as flat blocks with leaders, and no later name moves them."""
 
-import shutil
-from typing import NamedTuple
-
 import pydantic
 import pytest
 
 from pyntpot.ink.polyline import Box
-from pyntpot.maps import pipeline
 from pyntpot.maps.annotations import Annotations, JournalNote
-from pyntpot.maps.basemap import Basemap
-from pyntpot.maps.cache import Cache
 from pyntpot.maps.lettering.pipeline import letter
-from pyntpot.maps.plates import Plates
-from pyntpot.maps.style import Style
 from pyntpot.maps.track import Track
 
-from support.paths import FIXTURE_DIR, KEY
-from support.providers import FixtureElevation, FixtureFeatures
+from support.default_paint import DefaultPaint
+from support.golden import PaintedPlace
 
 #: How far a leader may end from its point, in display pixels.
 LEADER_TOLERANCE_PX = 3.0
 
 
-class Painted(NamedTuple):
-    """The fixture fetched and painted once, with two points of the track to note."""
-
-    basemap: Basemap
-    plates: Plates
-    style: Style
-    track: Track
-
-
 @pytest.fixture(scope="module")
-def painted(tmp_path_factory: pytest.TempPathFactory) -> Painted:
-    """The test place fetched and painted once over a copy of the fixture directory."""
-    work = tmp_path_factory.mktemp("test-place-notes")
-    shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
-    style = Style.default()
-    track = Track.from_gpx(work / "track.gpx")
-    cache = Cache(work)
-    basemap = pipeline.fetch(track, cache, FixtureFeatures(), FixtureElevation(), style)
-    return Painted(basemap, pipeline.paint(basemap, style, cache.plates_dir(KEY)), style, track)
+def painted(default_paint: DefaultPaint, tmp_path_factory: pytest.TempPathFactory) -> PaintedPlace:
+    """The shared default paint, with a copy of its plates for this module to letter beside."""
+    return default_paint.painted_in(tmp_path_factory.mktemp("test-place"))
 
 
 def _two_notes(track: Track) -> tuple[JournalNote, JournalNote]:
@@ -89,11 +66,12 @@ class TestValidation:
 
 
 @pytest.mark.golden
-@pytest.mark.xdist_group("test_notes")
 class TestLettering:
     """`letter` seats notes before any other name and never moves them."""
 
-    def test_two_notes_are_lettered_with_leaders_to_their_points(self, painted: Painted) -> None:
+    def test_two_notes_are_lettered_with_leaders_to_their_points(
+        self, painted: PaintedPlace
+    ) -> None:
         """Each note is a label whose leader starts within 3 px of its point."""
         notes = _two_notes(painted.track)
         got = letter(painted.plates, painted.basemap, Annotations(notes=notes), painted.style)
@@ -107,7 +85,7 @@ class TestLettering:
             assert abs(ax - x) <= LEADER_TOLERANCE_PX
             assert abs(ay - y) <= LEADER_TOLERANCE_PX
 
-    def test_no_note_box_overlaps_another_label(self, painted: Painted) -> None:
+    def test_no_note_box_overlaps_another_label(self, painted: PaintedPlace) -> None:
         """No note's box overlaps any other label's box."""
         notes = _two_notes(painted.track)
         got = letter(painted.plates, painted.basemap, Annotations(notes=notes), painted.style)
@@ -118,20 +96,20 @@ class TestLettering:
                 if other is not lb and other.box is not None:
                     assert not _overlap(lb.box, other.box), (lb.name, other.name)
 
-    def test_a_note_off_the_card_raises(self, painted: Painted) -> None:
+    def test_a_note_off_the_card_raises(self, painted: PaintedPlace) -> None:
         """A note whose point is off the card raises `ValueError` naming it."""
         far = Annotations(notes=(JournalNote(text="Far away", lat=52.5, lng=-3.0),))
         with pytest.raises(ValueError, match="Far away"):
             letter(painted.plates, painted.basemap, far, painted.style)
 
-    def test_without_notes_the_lettering_is_unchanged(self, painted: Painted) -> None:
+    def test_without_notes_the_lettering_is_unchanged(self, painted: PaintedPlace) -> None:
         """Empty `Annotations` letters the same names as no annotations at all."""
         bare = letter(painted.plates, painted.basemap, None, painted.style)
         empty = letter(painted.plates, painted.basemap, Annotations(), painted.style)
         assert [lb.name for lb in empty.labels] == [lb.name for lb in bare.labels]
         assert [lb.box for lb in empty.labels] == [lb.box for lb in bare.labels]
 
-    def test_notes_do_not_count_against_the_label_cap(self, painted: Painted) -> None:
+    def test_notes_do_not_count_against_the_label_cap(self, painted: PaintedPlace) -> None:
         """The names lettered without notes are all still lettered beside the notes."""
         bare = letter(painted.plates, painted.basemap, None, painted.style)
         notes = _two_notes(painted.track)

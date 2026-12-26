@@ -1,6 +1,5 @@
 """The route map script paints the Ambleside fixture from a full cache, with providers that cannot reach a network."""
 
-import shutil
 from pathlib import Path
 
 import pytest
@@ -8,18 +7,23 @@ from PIL import Image
 
 from pyntpot.maps import Cache, OpenTopoData, OverpassFeatures, Track
 
+from support.default_paint import DefaultPaint
 from support.examples import run_example
-from support.paths import FIXTURE_DIR, KEY
+from support.paths import KEY
 
 #: How the providers name the caller; never sent, since no request is made.
 CONTACT = "pyntpot-tests@example.invalid"
 
 
 @pytest.mark.golden
-def test_the_route_map_paints_from_the_cache_alone(tmp_path: Path) -> None:
-    """From a cache holding the fixture's payloads, the script writes the map without a provider call."""
-    cache = tmp_path / "cache"
-    shutil.copytree(FIXTURE_DIR, cache)
+def test_the_route_map_is_made_from_the_cache_alone(
+    default_paint: DefaultPaint, tmp_path: Path
+) -> None:
+    """From a cache holding the payloads and the plates, the script writes the map without a provider call.
+
+    The docs image test of `tutorials/route-map.webp` runs the script where nothing is painted yet.
+    """
+    cache = default_paint.cache_in(tmp_path / "cache")
     features = OverpassFeatures(CONTACT, ("http://127.0.0.1:9/api/interpreter",), budget=0)
     elevation = OpenTopoData(CONTACT, "http://127.0.0.1:9", budget=0)
     track = cache / "track.gpx"

@@ -1,7 +1,6 @@
 """The attribution text is the credits' short lines, and `compose` writes it at the bottom right."""
 
 import dataclasses
-import shutil
 from typing import NamedTuple
 
 import pytest
@@ -16,16 +15,13 @@ from pyntpot.maps.attribution import (
     draw_attribution,
     plate_scale,
 )
-from pyntpot.maps.cache import Cache
 from pyntpot.maps.credit import Credit
 from pyntpot.maps.lettering.pipeline import letter
 from pyntpot.maps.providers.opentopodata import OpenTopoData
 from pyntpot.maps.providers.overpass import OverpassFeatures
 from pyntpot.maps.style import Style
-from pyntpot.maps.track import Track
 
-from support.paths import FIXTURE_DIR, KEY
-from support.providers import FixtureElevation, FixtureFeatures
+from support.default_paint import DefaultPaint
 
 PINNED_TEXT = "© OpenStreetMap contributors (openstreetmap.org/copyright) · elevation: NASA SRTM"
 
@@ -43,15 +39,10 @@ class Composed(NamedTuple):
 
 
 @pytest.fixture(scope="module")
-def composed(tmp_path_factory: pytest.TempPathFactory) -> Composed:
-    """The fixture fetched, painted, lettered and composed both ways, once."""
-    work = tmp_path_factory.mktemp("test-place")
-    shutil.copytree(FIXTURE_DIR, work, dirs_exist_ok=True)
-    style = Style.default()
-    track = Track.from_gpx(work / "track.gpx")
-    cache = Cache(work)
-    basemap = pipeline.fetch(track, cache, FixtureFeatures(), FixtureElevation(), style)
-    plates = pipeline.paint(basemap, style, cache.plates_dir(KEY))
+def composed(default_paint: DefaultPaint, tmp_path_factory: pytest.TempPathFactory) -> Composed:
+    """The shared default paint lettered once and composed both ways."""
+    painted = default_paint.painted_in(tmp_path_factory.mktemp("test-place"))
+    basemap, plates, style, _track = painted
     lettering = letter(plates, basemap, None, style)
     plain = pipeline.compose(plates, lettering, basemap, style, attribution=False)
     drawn = pipeline.compose(plates, lettering, basemap, style, attribution=True)
@@ -162,7 +153,6 @@ class TestReadable:
 
 
 @pytest.mark.golden
-@pytest.mark.xdist_group("test_attribution")
 class TestDrawn:
     """The attribution changes the bottom right of the card and nothing else."""
 
