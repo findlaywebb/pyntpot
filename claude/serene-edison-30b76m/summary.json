@@ -1,116 +1,494 @@
 {
-  "before": "origin/main",
-  "after": "working tree",
+  "before": "/tmp/claude-0/s/062999798365/scratchpad/qb",
+  "after": "/tmp/claude-0/s/062999798365/scratchpad/qa",
   "channel_delta": 2,
   "max_differing_fraction": 0.005,
   "files": [
     {
-      "path": "docs/images/curves/spirograph.webp",
+      "path": "docs/images/gallery/route-map.webp",
       "status": "changed",
-      "width": 640,
-      "height": 640,
-      "changed_fraction": 0.17575927734375,
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.15857476128472223,
       "over_bound": true,
-      "max_delta": 171,
+      "max_delta": 55,
       "box": [
         0,
-        72,
-        640,
+        8,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/gallery/route-map.webp.diff.png",
+      "crop_image": "docs/images/gallery/route-map.webp.crop.png"
+    },
+    {
+      "path": "docs/images/hero.webp",
+      "status": "changed",
+      "width": 1200,
+      "height": 854,
+      "changed_fraction": 0.1321935987509758,
+      "over_bound": true,
+      "max_delta": 67,
+      "box": [
+        0,
+        1,
+        1200,
+        854
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/hero.webp.diff.png",
+      "crop_image": "docs/images/hero.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/command-line.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 583,
+      "changed_fraction": 0.07869496855345912,
+      "over_bound": true,
+      "max_delta": 183,
+      "box": [
+        0,
+        128,
+        720,
+        583
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/command-line.webp.diff.png",
+      "crop_image": "docs/images/how-to/command-line.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/line-effects-presets.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 500,
+      "changed_fraction": 0.11937222222222223,
+      "over_bound": true,
+      "max_delta": 14,
+      "box": [
+        0,
+        45,
+        720,
+        500
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/line-effects-presets.webp.diff.png",
+      "crop_image": "docs/images/how-to/line-effects-presets.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/line-effects.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.16835394965277778,
+      "over_bound": true,
+      "max_delta": 82,
+      "box": [
+        0,
+        4,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/line-effects.webp.diff.png",
+      "crop_image": "docs/images/how-to/line-effects.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/relief-strength.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 174,
+      "changed_fraction": 0.022022669220945083,
+      "over_bound": true,
+      "max_delta": 13,
+      "box": [
+        48,
+        65,
+        720,
+        174
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/relief-strength.webp.diff.png",
+      "crop_image": "docs/images/how-to/relief-strength.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/route-ink-grid.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 306,
+      "changed_fraction": 0.20566902687000727,
+      "over_bound": true,
+      "max_delta": 35,
+      "box": [
+        0,
+        44,
+        720,
+        306
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/route-ink-grid.webp.diff.png",
+      "crop_image": "docs/images/how-to/route-ink-grid.webp.crop.png"
+    },
+    {
+      "path": "docs/images/how-to/route-ink.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.07254231770833333,
+      "over_bound": true,
+      "max_delta": 54,
+      "box": [
+        15,
+        8,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/how-to/route-ink.webp.diff.png",
+      "crop_image": "docs/images/how-to/route-ink.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/bold.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.10239800347222222,
+      "over_bound": true,
+      "max_delta": 67,
+      "box": [
+        20,
+        111,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/bold.webp.diff.png",
+      "crop_image": "docs/images/map-styles/bold.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/pen-and-ink.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.041783311631944445,
+      "over_bound": true,
+      "max_delta": 13,
+      "box": [
+        24,
+        129,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/pen-and-ink.webp.diff.png",
+      "crop_image": "docs/images/map-styles/pen-and-ink.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/sepia.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.08678114149305556,
+      "over_bound": true,
+      "max_delta": 53,
+      "box": [
+        0,
+        116,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/sepia.webp.diff.png",
+      "crop_image": "docs/images/map-styles/sepia.webp.crop.png"
+    },
+    {
+      "path": "docs/images/map-styles/winter.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.07102593315972222,
+      "over_bound": true,
+      "max_delta": 48,
+      "box": [
+        16,
+        112,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/map-styles/winter.webp.diff.png",
+      "crop_image": "docs/images/map-styles/winter.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/ambleside.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 512,
+      "changed_fraction": 0.15857476128472223,
+      "over_bound": true,
+      "max_delta": 55,
+      "box": [
+        0,
+        8,
+        720,
+        512
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/ambleside.webp.diff.png",
+      "crop_image": "docs/images/places/ambleside.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/oxford.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 643,
+      "changed_fraction": 0.19655909797822707,
+      "over_bound": true,
+      "max_delta": 200,
+      "box": [
+        0,
+        16,
+        720,
+        643
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/oxford.webp.diff.png",
+      "crop_image": "docs/images/places/oxford.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/skye.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 643,
+      "changed_fraction": 0.1920338690167617,
+      "over_bound": true,
+      "max_delta": 70,
+      "box": [
+        0,
+        64,
+        720,
+        643
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/skye.webp.diff.png",
+      "crop_image": "docs/images/places/skye.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/y-fenni.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 643,
+      "changed_fraction": 0.12363271124935199,
+      "over_bound": true,
+      "max_delta": 41,
+      "box": [
+        0,
+        0,
+        720,
+        643
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/y-fenni.webp.diff.png",
+      "crop_image": "docs/images/places/y-fenni.webp.crop.png"
+    },
+    {
+      "path": "docs/images/places/yr-wyddfa.webp",
+      "status": "changed",
+      "width": 720,
+      "height": 582,
+      "changed_fraction": 0.07858676975945017,
+      "over_bound": true,
+      "max_delta": 88,
+      "box": [
+        12,
+        56,
+        720,
+        582
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/places/yr-wyddfa.webp.diff.png",
+      "crop_image": "docs/images/places/yr-wyddfa.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/bold.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.07147699004975125,
+      "over_bound": true,
+      "max_delta": 61,
+      "box": [
+        0,
+        111,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/bold.webp.diff.png",
+      "crop_image": "docs/images/preview/bold.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/default.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.048504353233830844,
+      "over_bound": true,
+      "max_delta": 55,
+      "box": [
+        62,
+        112,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/default.webp.diff.png",
+      "crop_image": "docs/images/preview/default.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/pen-and-ink.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.040174129353233834,
+      "over_bound": true,
+      "max_delta": 14,
+      "box": [
+        4,
+        96,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/pen-and-ink.webp.diff.png",
+      "crop_image": "docs/images/preview/pen-and-ink.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/sepia.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.05994402985074627,
+      "over_bound": true,
+      "max_delta": 54,
+      "box": [
+        0,
+        114,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/sepia.webp.diff.png",
+      "crop_image": "docs/images/preview/sepia.webp.crop.png"
+    },
+    {
+      "path": "docs/images/preview/winter.webp",
+      "status": "changed",
+      "width": 600,
+      "height": 536,
+      "changed_fraction": 0.066943407960199,
+      "over_bound": true,
+      "max_delta": 54,
+      "box": [
+        0,
+        120,
+        600,
+        536
+      ],
+      "extent": "widespread",
+      "diff_image": "docs/images/preview/winter.webp.diff.png",
+      "crop_image": "docs/images/preview/winter.webp.crop.png"
+    },
+    {
+      "path": "docs/images/social-preview.jpg",
+      "status": "changed",
+      "width": 1280,
+      "height": 640,
+      "changed_fraction": 0.022371826171875,
+      "over_bound": true,
+      "max_delta": 53,
+      "box": [
+        32,
+        49,
+        1216,
         640
       ],
       "extent": "widespread",
-      "diff_image": "docs/images/curves/spirograph.webp.diff.png",
-      "crop_image": "docs/images/curves/spirograph.webp.crop.png"
+      "diff_image": "docs/images/social-preview.jpg.diff.png",
+      "crop_image": "docs/images/social-preview.jpg.crop.png"
     },
     {
-      "path": "docs/images/explanation/nib-backing.webp",
+      "path": "docs/images/tutorials/route-map.webp",
       "status": "changed",
-      "width": 360,
-      "height": 200,
-      "changed_fraction": 0.00031944444444444446,
-      "over_bound": false,
-      "max_delta": 5,
-      "box": [
-        37,
-        57,
-        61,
-        102
-      ],
-      "extent": "local",
-      "diff_image": "docs/images/explanation/nib-backing.webp.diff.png",
-      "crop_image": "docs/images/explanation/nib-backing.webp.crop.png"
-    },
-    {
-      "path": "docs/images/explanation/nib-ground.webp",
-      "status": "changed",
-      "width": 360,
-      "height": 200,
-      "changed_fraction": 0.0,
-      "over_bound": false,
-      "max_delta": 2,
-      "box": [
-        43,
-        59,
-        244,
-        109
-      ],
-      "extent": "local",
-      "diff_image": "docs/images/explanation/nib-ground.webp.diff.png",
-      "crop_image": "docs/images/explanation/nib-ground.webp.crop.png"
-    },
-    {
-      "path": "tests/golden/docs/curves/spirograph.png",
-      "status": "changed",
-      "width": 240,
-      "height": 240,
-      "changed_fraction": 0.11600694444444444,
+      "width": 900,
+      "height": 640,
+      "changed_fraction": 0.06513020833333333,
       "over_bound": true,
-      "max_delta": 160,
+      "max_delta": 55,
       "box": [
-        32,
-        28,
-        213,
-        213
+        0,
+        23,
+        900,
+        640
       ],
       "extent": "widespread",
-      "diff_image": "tests/golden/docs/curves/spirograph.png.diff.png",
-      "crop_image": "tests/golden/docs/curves/spirograph.png.crop.png"
+      "diff_image": "docs/images/tutorials/route-map.webp.diff.png",
+      "crop_image": "docs/images/tutorials/route-map.webp.crop.png"
     },
     {
-      "path": "tests/golden/docs/explanation/nib-backing.png",
+      "path": "tests/golden/lynmouth/labels-centreline.webp",
       "status": "changed",
-      "width": 240,
-      "height": 133,
-      "changed_fraction": 6.265664160401002e-05,
-      "over_bound": false,
-      "max_delta": 3,
+      "width": 1800,
+      "height": 1457,
+      "changed_fraction": 0.026621291847784643,
+      "over_bound": true,
+      "max_delta": 255,
       "box": [
-        28,
-        42,
-        37,
-        51
+        672,
+        320,
+        1800,
+        573
       ],
       "extent": "local",
-      "diff_image": "tests/golden/docs/explanation/nib-backing.png.diff.png",
-      "crop_image": "tests/golden/docs/explanation/nib-backing.png.crop.png"
+      "diff_image": "tests/golden/lynmouth/labels-centreline.webp.diff.png",
+      "crop_image": "tests/golden/lynmouth/labels-centreline.webp.crop.png"
     },
     {
-      "path": "tests/golden/docs/explanation/nib-ground.png",
+      "path": "tests/golden/lynmouth/map.png",
       "status": "changed",
-      "width": 240,
-      "height": 133,
+      "width": 1800,
+      "height": 1457,
+      "changed_fraction": 0.008014565698162128,
+      "over_bound": true,
+      "max_delta": 181,
+      "box": [
+        679,
+        341,
+        966,
+        516
+      ],
+      "extent": "local",
+      "diff_image": "tests/golden/lynmouth/map.png.diff.png",
+      "crop_image": "tests/golden/lynmouth/map.png.crop.png"
+    },
+    {
+      "path": "tests/golden/lynmouth/wash.webp",
+      "status": "changed",
+      "width": 1800,
+      "height": 1457,
       "changed_fraction": 0.0,
       "over_bound": false,
       "max_delta": 2,
       "box": [
-        28,
-        40,
-        163,
-        73
+        893,
+        456,
+        925,
+        486
       ],
       "extent": "local",
-      "diff_image": "tests/golden/docs/explanation/nib-ground.png.diff.png",
-      "crop_image": "tests/golden/docs/explanation/nib-ground.png.crop.png"
+      "diff_image": "tests/golden/lynmouth/wash.webp.diff.png",
+      "crop_image": "tests/golden/lynmouth/wash.webp.crop.png"
     }
   ]
 }
