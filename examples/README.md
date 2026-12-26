@@ -35,17 +35,21 @@ These are written to be read and copied. The page that walks through each is nam
 | `paper.py`, `wash.py`, `brush_stroke.py`, `pigments.py`, `nib_line.py`, `lettering.py`, `composition.py` | The seven rungs: paper, a wash, brush strokes, two pigments, a pen line, a lettered name, and all of them on one sheet | [Paint a watercolour](../docs/tutorials/paint-a-watercolour/index.md) |
 | `route_map.py` | A route map from a GPX track | [Your first map](../docs/tutorials/first-map.md) |
 | `curves.py` | A rose, a spirograph and a Lissajous figure | [Curves](../docs/tutorials/painting-with-python/curves.md) |
-| `kaleidoscope.py` | One motif repeated by mirror and rotation | [Symmetry](../docs/tutorials/painting-with-python/symmetry.md) |
-| `fern.py`, `trees.py` | A Barnsley fern and a recursive tree, each alone or as a family of nine (`--figure family`) | [Fractals](../docs/tutorials/painting-with-python/fractals.md) |
+| `kaleidoscope.py` | One motif repeated by mirror and rotation, or each move alone (`--figure moves`) | [Symmetry](../docs/tutorials/painting-with-python/symmetry.md) |
+| `fern.py`, `trees.py` | A Barnsley fern and a recursive tree, each alone or as a family of nine (`--figure family`); the fern also with each part in its own colour (`--figure maps`) | [Fractals](../docs/tutorials/painting-with-python/fractals.md) |
 | `svg_drawing.py` | An SVG drawing, flat, washed, inked and painted | [Vector drawing](../docs/tutorials/painting-with-python/vector-drawing.md) |
-| `derwentwater.py` | A lake view built from hill washes, with a lettered name | [Pictures](../docs/tutorials/painting-with-python/pictures.md) |
+| `derwentwater.py` | A lake view built from hill washes, with a lettered name, whole or in four stages (`--figure stages`) | [Pictures](../docs/tutorials/painting-with-python/pictures.md) |
 | `how_to_own_shapes.py` | A wash, a line and a name from your own points | [Paint your own shapes](../docs/how-to/paint-your-own-shapes.md) |
 | `how_to_svg_drawing.py` | Any SVG drawing, its fills washed and its strokes inked | [Paint an SVG drawing](../docs/how-to/paint-an-svg-drawing.md) |
 | `how_to_route_ink.py` | The route in another colour, width and pen | [Change the route ink](../docs/how-to/change-the-route-ink.md) |
 | `how_to_line_effects.py` | A cased road and a lifted route from a theme file | [Case, light or shadow a line](../docs/how-to/case-light-or-shadow-a-line.md) |
-| `how_to_water.py` | One map without and with water-lines, or bridges (`--figure bridges`) | [Draw water-lines and bridges](../docs/how-to/draw-water-lines-and-bridges.md) |
+| `how_to_water.py` | One map without and with water-lines, two spacings of them (`--figure close-lines`), or bridges (`--figure bridges`) | [Draw water-lines and bridges](../docs/how-to/draw-water-lines-and-bridges.md) |
 | `cased_stroke.py` | A cased, lit and shadowed stroke from the `pyntpot.ink` primitives | [Cased strokes](../docs/tutorials/painting-with-python/cased-strokes.md) |
+| `opening_curves.py`, `opening_symmetry.py`, `opening_fractals.py`, `opening_pictures.py`, `opening_vector_drawing.py`, `opening_cased_strokes.py` | The short program each painting tutorial opens with | [Painting with Python](../docs/tutorials/painting-with-python/index.md) |
 | `how_to_theme.py` | What each theme on the page changes, side by side (`--figure pins`) | [Write a theme](../docs/how-to/write-a-theme.md) |
+| `how_to_names_on_the_map.py` | One map lettered several ways: stretches, chosen names, notes (`--figure intents`) | [Mark a stretch of the route](../docs/how-to/mark-a-stretch-of-the-route.md) |
+| `map_comparisons.py` | One part of a map with one setting changed: seeds, relief, card size, contour interval (`--figure relief`) | [Get another variation](../docs/how-to/get-another-variation.md) |
+| `lettering_comparisons.py` | One name written several ways: traced two ways, with each command option, in two title inks (`--figure words`) | [Use another font](../docs/how-to/use-another-font.md) |
 | `map_styles.py` | One route map in each of four packaged themes | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `place_card.py` | A place's route map at a size, in a theme, with its curated landmarks from `places.toml` | [Letter your own landmarks](../docs/how-to/letter-your-own-landmarks.md) |
 
@@ -63,6 +67,8 @@ on this repository: `theme_preview.py` reads the fixture in `tests/fixtures/prev
 | --- | --- |
 | `tutorial_grids.py` | The watercolour tutorial's variation grids |
 | `wash_stages.py`, `nib_stages.py` | The explanation pages' stage-by-stage figures |
+| `map_stages.py`, `painting_stages.py` | A route map taken apart, by stage or by plate, and a small painting built up a layer at a time |
+| `style_field_maps.py` | One map at several values of one style field |
 | `setting_grids.py`, `relief_grid.py` | One picture across a range of one setting |
 | `line_effect_grids.py`, `line_effect_reasons.py` | The line effect sweeps and the essay's two figures |
 | `brush_sheet.py`, `brush_gallery.py`, `pigment_gallery.py`, `glyph_sheet.py` | The reference sheets: every brush id, pigment and glyph |

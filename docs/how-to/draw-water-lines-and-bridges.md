@@ -32,6 +32,10 @@ basemap:
   water_line_growth: 1.0
 ```
 
+![Rydal Water twice. Above, one or two dark lines follow the shore, wide apart. Below, up to four finer lines follow it close together and evenly spaced.](../images/how-to/water-lines-close.webp)
+
+*Painted by `examples/how_to_water.py` (figure close-lines, theme `examples/themes/ambleside.yaml`). Above is `water_lines: 4` alone. The lake is too narrow for four lines at that spacing, so it gets two.*
+
 `water_line_width_px` is the width of the first line, and `water_line_brush` the brush it is
 drawn with, whose ink colour the lines take. [Brushes](../reference/brushes.md) lists the ids.
 

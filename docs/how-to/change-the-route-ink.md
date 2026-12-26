@@ -27,50 +27,52 @@ after `pyntpot map: error: `.
 ## Steps in a script
 
 1. Build the style as before, then ask it for a copy with your ink. The colour is `#`
-   and six hexadecimal digits. The width is in display pixels:
+    and six hexadecimal digits. The width is in display pixels:
 
-   ```python
-   style = Style.default().with_route_ink(colour="#6a2c91", width_px=6.5)
-   ```
+    ```python
+    style = Style.default().with_route_ink(colour="#6a2c91", width_px=6.5)
+    ```
 
-   Leave out either argument to keep the theme's value. The default theme's route is
-   pink, `#c22050`, 5.4 pixels wide.
+    Leave out either argument to keep the theme's value. The default theme's route is
+    pink, `#c22050`, 5.4 pixels wide.
 
-   A fed colour is the colour of the route's "start" and "finish" markers too. It
-   overrides a theme's marker shade, such as the one `bold` or `sepia` sets in
-   `nib.label_route_ink`. A fed width changes only the route.
+    A fed colour is the colour of the route's "start" and "finish" markers too. It
+    overrides a theme's marker shade, such as the one `bold` or `sepia` sets in
+    `nib.label_route_ink`. A fed width changes only the route.
 
 2. Pass that `style` to every stage, where the script passed `Style.default()`:
 
-   ```python
-   basemap = fetch(gps_track, cache, features, elevation, style)
-   plates = paint(basemap, style, cache.plates_dir(basemap.key))
-   lettering = letter(plates, basemap, None, style)
-   route_map = compose(plates, lettering, basemap, style)
-   ```
+    ```python
+    basemap = fetch(gps_track, cache, features, elevation, style)
+    plates = paint(basemap, style, cache.plates_dir(basemap.key))
+    lettering = letter(plates, basemap, None, style)
+    route_map = compose(plates, lettering, basemap, style)
+    ```
 
-   `Style` is frozen, so `with_route_ink` does not change the style you call it on. The
-   stages need the new one it returns.
+    `Style` is frozen, so `with_route_ink` does not change the style you call it on. The
+    stages need the new one it returns.
 
 3. Run the script. If you had already painted the map in the old ink, the plates in the
-   cache are still current. `paint` logs that it repainted nothing, and the run takes
-   seconds. The first `letter` after a new colour strokes the nib plate again, which takes
-   about 4.5 seconds, because the markers' ink changed. A new width alone does not:
+    cache are still current. `paint` logs that it repainted nothing, and the run takes
+    seconds. The first `letter` after a new colour strokes the nib plate again, which takes
+    about 4.5 seconds, because the markers' ink changed. A new width alone does not:
 
-   ```text
-   INFO:pyntpot.maps.pipeline:plates in cache/plates/f0a137ce97afcb43 are current, nothing repainted
-   INFO:__main__:wrote out/route-ink.png
-   ```
+    ```text
+    INFO:pyntpot.maps.pipeline:plates in cache/plates/f0a137ce97afcb43 are current, nothing repainted
+    INFO:__main__:wrote out/route-ink.png
+    ```
 
-   No base plate is painted from the route ink. `paint` reads the width only to decide how
-   near two passes of a retraced route have to come to be drawn as one stroke, and `compose` draws the route over the plates.
+    No base plate is painted from the route ink. `paint` reads the width only to decide how
+    near two passes of a retraced route have to come to be drawn as one stroke, and `compose` draws the route over the plates.
 
 ## Result
 
-![The Ambleside route map with the route drawn in deep violet, a little heavier than the default pink.](../images/how-to/route-ink.webp)
+![The east of the Ambleside map twice. On the left the route and the word start are the default pink. On the right they are deep violet, and the route is a little heavier. Everything else is the same.](../images/how-to/route-ink.webp)
 
-Painted by `examples/how_to_route_ink.py`, which is `examples/route_map.py` with only the
-route's ink changed. Run it with your track, a cache directory, an output directory and a
+*Painted by `examples/how_to_route_ink.py` (figure pair). Both cells are composed over the same plates.*
+
+Without `--figure`, the script paints the whole map in the violet ink. It is `examples/route_map.py`
+with only the route's ink changed. Run it with your track, a cache directory, an output directory and a
 contact:
 
 ```bash

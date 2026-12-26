@@ -27,14 +27,19 @@ cell. Each fern is painted in its own cell at the cell's size, with its points a
 proportion to the cell's area, never at the grid's size and downsized, and the paper is
 laid once under all nine.
 
-It does not choose between ferns, vary the pigments or draw anything but ferns.
+`maps` is the single fern again with each point coloured by the map that made it, and the
+four maps named beside their parts: it shows what each map draws, and has no veins and no dabs.
 
-Public names it uses, all from `pyntpot.ink`: `Sheet`, `Canvas`, `PaperStyle`, `paper_plate`,
-`wash`, `PIGMENTS`, `TRANSPARENCY`, `rgb`, `PigmentLayer`, `composite`, `brush_from_id`,
-`stamp`, `ink_density` and `save_image`.
+It does not choose between ferns or draw anything but ferns.
 
-Run it with `uv run python examples/fern.py out/`; it writes `out/fern.png`, and with
-`--figure family` it writes `out/fern-family.png`. It takes `size`, the image's width in
+Public names it uses, from `pyntpot.ink`: `Sheet`, `Canvas`, `PaperStyle`, `paper_plate`,
+`wash`, `PAINTERS_PIGMENTS`, `PIGMENTS`, `TRANSPARENCY`, `rgb`, `PigmentLayer`, `composite`, `brush_from_id`,
+`stamp`, `ink_density` and `save_image`; from `pyntpot.letters`: `FaceStyle`, `Hand`,
+`HandStyle`, `Setting` and `letter_over`.
+
+Run it with `uv run python examples/fern.py out/`; it writes `out/fern.png`, with
+`--figure family` it writes `out/fern-family.png`, and with `--figure maps` it writes
+`out/fern-maps.png`. It takes `size`, the image's width in
 pixels (its height is four thirds of that), and `seed`.
 """
 
@@ -48,6 +53,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from pyntpot.ink import (
+    PAINTERS_PIGMENTS,
     PIGMENTS,
     TRANSPARENCY,
     Canvas,
@@ -63,6 +69,7 @@ from pyntpot.ink import (
     stamp,
     wash,
 )
+from pyntpot.letters import FaceStyle, Hand, HandStyle, Setting, letter_over
 
 logger = logging.getLogger(__name__)
 
@@ -101,10 +108,20 @@ GRAN_PX = 8.0
 #: the frond's wash, the veins and the dabs.
 LAYER_PIGMENTS = ("scrub", "wood", "wood", "wood")
 #: The figures `figure=` selects.
-FIGURES = ("fern", "family")
+FIGURES = ("fern", "family", "maps")
 #: The default seed, and each figure's default width in pixels.
 SEED = 7
-SIZES = {"fern": 600, "family": 900}
+SIZES = {"fern": 600, "family": 900, "maps": 600}
+#: The `maps` figure's four parts, in the order of `MAPS`: each map's name, its painter's
+#: pigment, and where the name is written, as shares of the canvas's width and height.
+PARTS: tuple[tuple[str, str, tuple[float, float]], ...] = (
+    ("stem", "burnt_sienna", (0.36, 0.955)),
+    ("frond", "sap_green", (0.19, 0.36)),
+    ("left leaflet", "ultramarine", (0.17, 0.87)),
+    ("right leaflet", "quinacridone_rose", (0.8, 0.95)),
+)
+#: The size of those names, in pixels, at the single fern's width.
+PART_PX = 30.0
 
 
 def perturbed(maps: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -224,20 +241,52 @@ PAINTERS: dict[str, Callable[[Sheet, int], list[np.ndarray]]] = {
 }
 
 
+def _parts(sheet: Sheet, paper: np.ndarray, style: PaperStyle, seed: int) -> np.ndarray:
+    """Paint the single fern with each map's points in a pigment of their own, and name each part."""
+    w, h = sheet.w, sheet.h
+    fine_w, fine_h = 2 * w, 2 * h
+    pixels = _place(fern_points(MAPS, MAX_POINTS, np.random.default_rng(seed)), fine_w, fine_h)
+    layers: list[PigmentLayer] = []
+    for k, (_, key, _) in enumerate(PARTS):
+        cover = _saturated(_count(pixels[pixels[:, 2] == k], fine_w, fine_h), 1.0)
+        # Counted at twice the size and brought down, so a dot has a soft edge. The stem is a
+        # line one dot wide, so it is grown further than the rest.
+        grown = Image.fromarray(_thicken(cover, 5 if k == 0 else 2), mode="F")
+        soft = np.asarray(grown.resize((w, h), Image.Resampling.BOX), dtype=np.float32)
+        layers.append((soft * (0.65 + 0.5 * sheet.gran), rgb(PAINTERS_PIGMENTS[key])))
+    hand, scale = Hand(FaceStyle(), HandStyle()), w / REFERENCE_W
+    generator = hand.generator(seed)
+    marks = [
+        mark
+        for name, key, (x, y) in PARTS
+        for mark in hand.write(
+            Setting(
+                name,
+                PART_PX * scale,
+                anchor=(x * w, y * h),
+                align="middle",
+                ink=PAINTERS_PIGMENTS[key],
+            ),
+            generator,
+        )
+    ]
+    return letter_over(composite(layers, paper, style), marks, gran_px=sheet.gran_px)
+
+
 def main(out_dir: Path, figure: str = "fern", size: int | None = None, seed: int = SEED) -> Path:
-    """Paint a fern or a family of nine and write `fern.png` or `fern-family.png` into `out_dir`.
+    """Paint a fern, a family of nine or the fern's four parts, and write the image into `out_dir`.
 
     Args:
         out_dir: The directory the image is written into; created when missing.
-        figure: `fern` for one fern, `family` for nine in a grid.
+        figure: `fern` for one fern, `family` for nine in a grid, `maps` for one coloured by map.
         size: The image's width in pixels; its height is four thirds of that. A default for each figure.
         seed: The seed of the paper, the points and the dabs.
 
     Returns:
-        The path of the image.
+        The path of the image: `fern.png`, `fern-family.png` or `fern-maps.png`.
 
     Raises:
-        ValueError: When `figure` is not `fern` or `family`.
+        ValueError: When `figure` is not in `FIGURES`.
     """
     if figure not in FIGURES:
         raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
@@ -247,6 +296,11 @@ def main(out_dir: Path, figure: str = "fern", size: int | None = None, seed: int
     style = PaperStyle(km_glazing=True, paper_foxing=0.03)
     page = Sheet(w=w, h=h, gran_px=GRAN_PX * w / REFERENCE_W, seed=seed)
     paper = paper_plate(page, Canvas.pixels(w=w, h=h), style)
+    if figure == "maps":
+        path = out_dir / "fern-maps.png"
+        save_image(_parts(page, paper, style, seed), path, seed=seed)
+        logger.info("wrote %s", path)
+        return path
     across, down = (1, 1) if figure == "fern" else (ACROSS, DOWN)
     pad = 0 if figure == "fern" else round(MARGIN * w)
     cw, ch = (w - 2 * pad) // across, (h - 2 * pad) // down
@@ -274,7 +328,9 @@ def main(out_dir: Path, figure: str = "fern", size: int | None = None, seed: int
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Paint a Barnsley fern or a family of nine.")
     parser.add_argument("out_dir", type=Path, help="the directory the PNG is written into")
-    parser.add_argument("--figure", choices=FIGURES, default="fern", help="one fern or nine")
+    parser.add_argument(
+        "--figure", choices=FIGURES, default="fern", help="one fern, nine or its parts"
+    )
     parser.add_argument("--size", type=int, default=None, help="the image's width in pixels")
     parser.add_argument(
         "--seed", type=int, default=SEED, help="the seed of the paper, the points and the dabs"

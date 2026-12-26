@@ -3,7 +3,8 @@
 Every random choice in a map comes from a seed in the style, so one style paints one map every
 time. `with_seeds` changes the two that matter most: `paper.sheet_seed`, which draws the paper's
 grain and with it how every wash settles on it, and `hand.label_seed`, which draws how each name
-is written. Nothing else changes: the route, the names and where they sit are the same. `main`
+is written. The route is the same. A name can move, because placement reads how dark the painting
+is under each seat, and a new paper seed repaints it. `main`
 paints the Ambleside loop of `tests/fixtures/ambleside` once for each seed in `SEEDS`.
 
 Run it with a track, a cache directory, an output directory and a contact::
@@ -11,8 +12,7 @@ Run it with a track, a cache directory, an output directory and a contact::
     uv run python examples/how_to_seeds.py route.gpx cache/ out/ you@example.org
 
 It writes `out/seed-<n>.png` for each seed. The plates in the cache are painted for one style, so
-each new seed paints them again over the last, and nothing is fetched again. A seed does not
-change what is lettered or where: the placement does not read it.
+each new seed paints them again over the last, and nothing is fetched again.
 """
 
 import argparse

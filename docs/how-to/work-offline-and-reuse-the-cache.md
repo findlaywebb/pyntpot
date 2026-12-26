@@ -11,39 +11,39 @@ pyntpot painted from it, and later runs read from that.
 
 1. Look at what the first run left in the cache directory. For the Ambleside track:
 
-   ```text
-   cache/
-   ├── overpass-f0a137ce97afcb43.json
-   ├── landcover-f0a137ce97afcb43.json
-   ├── elevation-f0a137ce97afcb43.json
-   └── plates/f0a137ce97afcb43/
-       ├── paper.webp
-       ├── wash.webp
-       ├── pen.webp
-       ├── labels-centreline.webp
-       ├── labels-centreline.json
-       └── plates.json
-   ```
+    ```text
+    cache/
+    ├── overpass-f0a137ce97afcb43.json
+    ├── landcover-f0a137ce97afcb43.json
+    ├── elevation-f0a137ce97afcb43.json
+    └── plates/f0a137ce97afcb43/
+        ├── paper.webp
+        ├── wash.webp
+        ├── pen.webp
+        ├── labels-centreline.webp
+        ├── labels-centreline.json
+        └── plates.json
+    ```
 
-   The three JSON files are the providers' payloads: the map features, the land cover and
-   the elevation grid. The `plates` directory holds the painted plates and their manifest.
-   [Cache layout](../reference/cache-layout.md) describes every file.
+    The three JSON files are the providers' payloads: the map features, the land cover and
+    the elevation grid. The `plates` directory holds the painted plates and their manifest.
+    [Cache layout](../reference/cache-layout.md) describes every file.
 
 2. Copy the whole directory, and your GPX file, to where you work offline. The key in the
-   file names comes from your track's bounding box, the margin around it and the two
-   providers' ids. The same track and providers give the same key on any machine. Your
-   contact, your style and the servers' addresses are not part of it.
+    file names comes from your track's bounding box, the margin around it and the two
+    providers' ids. The same track and providers give the same key on any machine. Your
+    contact, your style and the servers' addresses are not part of it.
 
 3. Run the same command. With all three payloads present, no provider is called and no
-   request is sent, so it works with the network off:
+    request is sent, so it works with the network off:
 
-   ```bash
-   pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project
-   ```
+    ```bash
+    pyntpot map route.gpx -o out/route.png --cache cache/ --contact https://example.org/your-project
+    ```
 
 4. Change the theme or the route ink and run it again. A style change repaints only what
-   it touches. A route ink change repaints nothing
-   ([Change the route ink](change-the-route-ink.md)).
+    it touches. A route ink change repaints nothing
+    ([Change the route ink](change-the-route-ink.md)).
 
 To guarantee that nothing reaches the network, add `--offline`. A payload the cache lacks
 then stops the run instead of starting a download:

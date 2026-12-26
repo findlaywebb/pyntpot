@@ -7,10 +7,6 @@ shadow that falls from a route. Each is a line effect, set in a theme per line c
 
 *Painted by `examples/how_to_line_effects.py` (figure map, theme `examples/themes/ambleside-cased.yaml`). The main road is cased and the route is lifted, both by name.*
 
-![One brown road crossing farmland and wood, cased in the paper's colour and in Payne's grey at five widths.](../images/how-to/casing-sweep.webp)
-
-*Painted by `examples/line_effect_grids.py` (figure casing). The labels read 0, 1, 2, 3 and 5 across, and paper and paynes_grey down. Each width is in pixels at scale 1.*
-
 **Before you start:** you need a theme file. [Write a theme](write-a-theme.md) shows how to
 make one and describes the `line_effects:` key in its "Line effects" section. A width, spread,
 blur or offset in a theme is in display pixels, from 0 to 16, so the sweeps below, painted at
@@ -20,7 +16,11 @@ scale 1, show what the same number does in a theme at scale 1.
 
 A casing is a ring of one colour round a line. A casing in the paper's colour cuts a road out of
 a busy wash; one in a dark pigment outlines it. Casing width 0 draws nothing, and 2 or 3 pixels
-reads as a ring without becoming a border. The sweep above shows both colours.
+reads as a ring without becoming a border.
+
+![One brown road crossing farmland and wood, cased in the paper's colour and in Payne's grey at five widths.](../images/how-to/casing-sweep.webp)
+
+*Painted by `examples/line_effect_grids.py` (figure casing). The labels read 0, 1, 2, 3 and 5 across, and paper and paynes_grey down. Each width is in pixels at scale 1.*
 
 ## Lift a line with a glow
 
@@ -77,6 +77,10 @@ line_effects:
 
 casing_unions: [[road_major, lane]]
 ```
+
+![Two close windows on a lane meeting the main road by a river, both cased in pale paper. On the left the main road ends in a round orange knob on top of the lane. On the right the lane runs into the road with nothing between them.](../images/how-to/theme-unions.webp)
+
+*Painted by `examples/how_to_theme.py` (figure unions). Both maps are the default theme with casings 4 pixels wide, twice those above, so that the join shows. Only the right-hand one has `casing_unions`.*
 
 The members of a union are of one group, water or road, never the route, and they share one colour and strength: a union of casings that differ is refused when the theme loads, as is one that mixes casings and reserves. Give `casing_unions: []` to turn an inherited set off. Every field is in [Line effects](../reference/line-effects.md).
 

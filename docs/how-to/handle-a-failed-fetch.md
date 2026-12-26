@@ -12,46 +12,46 @@ same errors as `pyntpot map` prints them, see
 ## Steps
 
 1. Wrap the call to `fetch` in a `try` and catch `FetchError`, from `pyntpot.maps`.
-   `fetch` raises it whenever a provider could not answer.
+    `fetch` raises it whenever a provider could not answer.
 
 2. Read the error's cause to see which kind of failure it was. A
-   `ProviderBudgetExceededError` means the provider refused the call because it would pass
-   its usage budget, before any request was sent. Any other cause means the servers failed
-   or sent a reply that could not be used:
+    `ProviderBudgetExceededError` means the provider refused the call because it would pass
+    its usage budget, before any request was sent. Any other cause means the servers failed
+    or sent a reply that could not be used:
 
-   <!-- from examples/how_to_fetch_failures.py -->
-   ```python
-   def fetch_or_explain(
-       track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style
-   ) -> Basemap | None:
-       """Fetch a track's basemap, or log why the fetch failed and return `None`."""
-       try:
-           return fetch(track, cache, features, elevation, style)
-       except FetchError as error:
-           if isinstance(error.__cause__, ProviderBudgetExceededError):
-               log.warning("out of budget, nothing was sent: %s", error.__cause__)
-               log.warning("run again with a new provider, or tomorrow")
-           else:
-               log.warning("the fetch failed: %s", error)
-               log.warning("run again later; what was fetched is kept in %s", cache.directory)
-           return None
-   ```
+    <!-- from examples/how_to_fetch_failures.py -->
+    ```python
+    def fetch_or_explain(
+        track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style
+    ) -> Basemap | None:
+        """Fetch a track's basemap, or log why the fetch failed and return `None`."""
+        try:
+            return fetch(track, cache, features, elevation, style)
+        except FetchError as error:
+            if isinstance(error.__cause__, ProviderBudgetExceededError):
+                log.warning("out of budget, nothing was sent: %s", error.__cause__)
+                log.warning("run again with a new provider, or tomorrow")
+            else:
+                log.warning("the fetch failed: %s", error)
+                log.warning("run again later; what was fetched is kept in %s", cache.directory)
+            return None
+    ```
 
 3. Stop when there is no basemap, and paint when there is one:
 
-   <!-- from examples/how_to_fetch_failures.py -->
-   ```python
-       basemap = fetch_or_explain(gps_track, cache, features, elevation, style)
-       if basemap is None:
-           return None
-       plates = paint(basemap, style, cache.plates_dir(basemap.key))
-   ```
+    <!-- from examples/how_to_fetch_failures.py -->
+    ```python
+        basemap = fetch_or_explain(gps_track, cache, features, elevation, style)
+        if basemap is None:
+            return None
+        plates = paint(basemap, style, cache.plates_dir(basemap.key))
+    ```
 
 4. Give the script an exit status another program can read. The example exits with 1
-   when `main` returned no path.
+    when `main` returned no path.
 
 5. Run it again after a failure, with the same cache directory. Each payload is written
-   to the cache as soon as it arrives, so the rerun asks only for what is missing.
+    to the cache as soon as it arrives, so the rerun asks only for what is missing.
 
 ## Result
 

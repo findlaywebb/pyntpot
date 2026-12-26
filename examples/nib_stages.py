@@ -1,7 +1,8 @@
 """Explanation figures: how the hand writes a name and how the nib lays ink, a stage at a time.
 
 `docs/explanation/the-hand-and-the-nib.md` follows one name, "Keswick", along one line,
-then follows one pen stroke. Each call paints one figure, selected by `figure=`, from the
+then follows one pen stroke. The `angles` grid writes a shorter name, "Skye", so that its
+letters are large enough to show which strokes thin. Each call paints one figure, selected by `figure=`, from the
 same paper seed, so what changes from one figure to the next is the stage and nothing
 else.
 
@@ -10,7 +11,7 @@ The name, in the order the essay builds it:
 - `centreline`: the hand's marks, stroked by a nib that is one width the whole way round
   (`NibStyle.label_pen_thin` of 0), over a faint pencil guide of the line the name is set
   along. The guide is under the name in `ground` and `backing` too.
-- `angles`: a grid, not a stage: the same name written with the nib held at four angles
+- `angles`: a grid, not a stage: a short name written with the nib held at four angles
   (`label_pen_angle_deg`) across and thinned by three amounts (`label_pen_thin`) down, so a
   mark thickens across the nib and thins along it, and the thick and thin strokes change places
   as the nib turns. The first row is one width the whole way round.
@@ -21,8 +22,10 @@ The name, in the order the essay builds it:
 
 The ink, a stroke at a time:
 
-- `set-down`: one long pen stroke, with the blot the nib leaves where it is set down.
-- `runs-dry`: the same stroke with the nib's reservoir on (`BrushStyle.pen_starve`): it
+- `set-down`: the start of two strokes of one wide pen in thinned ink, the first with no
+  set-down ink (`pool` and `load` of 0) and the second with the brush sheet's own, which
+  leaves a blot where the nib is set down.
+- `runs-dry`: one long pen stroke with the nib's reservoir on (`BrushStyle.pen_starve`): it
   thins and lightens as it runs down and comes back at the reload.
 
 Public names it uses: from `pyntpot.ink`, `Sheet`, `Canvas`, `PaperStyle`, `BrushStyle`,
@@ -93,6 +96,11 @@ GRAN_PX = 3.0
 SEED = 7
 #: The name the hand writes, and its type size in display pixels at the design width.
 NAME, TYPE_PX = "Keswick", 84.0
+#: The name in the `angles` grid: short, so that its letters are large in a small cell.
+ANGLES_NAME = "Skye"
+#: The `set-down` pen: its width in pixels at the design width, and the darkness its ink is
+#: thinned to. The sheet's own ink is so dark that a blot hides in it.
+BLOT_PEN_PX, BLOT_DARKNESS = 26.0, 0.5
 #: How much of the pencil guide shows, as a share of the pen's ink.
 GUIDE_SHARE = 0.3
 #: The nib's default slant, in degrees from the page's horizontal, y down.
@@ -165,6 +173,18 @@ def _stroke(
     return composite([(ink_density(acc, brush, sheet), rgb(ink_hex))], paper, PaperStyle())
 
 
+def _set_down(paper: np.ndarray, sheet: Sheet, canvas: Canvas) -> np.ndarray:
+    """Pull two strokes in from the left and off the right: one with no set-down ink, then the pen's own."""
+    w, h = DESIGN_W, DESIGN_W * canvas.h / canvas.w
+    x = np.linspace(0.16 * w, 1.2 * w, 200)
+    out = paper
+    for centre, set_down in ((0.3, {"pool": 0.0, "load": 0.0}), (0.73, {})):
+        y = centre * h + 0.04 * h * np.sin((x - x[0]) / (0.17 * w))
+        style = BrushStyle(brush_overrides={"maj": {"darkness": BLOT_DARKNESS, **set_down}})
+        out = _stroke(out, sheet, canvas, [np.column_stack([x, y])], style, BLOT_PEN_PX)
+    return out
+
+
 def _pen_line(w: float, h: float) -> np.ndarray:
     """A long wavy line for the pen stroke, in display pixels at the design width."""
     x = np.linspace(0.08 * w, 0.92 * w, 400)
@@ -203,9 +223,9 @@ def _cells(
 
 
 def _angles_grid(size: int) -> np.ndarray:
-    """Letter the name with the nib at four angles across and three `label_pen_thin`s down, on one sheet."""
+    """Letter `ANGLES_NAME` with the nib at four angles across and three `label_pen_thin`s down, on one sheet."""
     unit = size / GRID_W
-    boxes, h = _cells(size, len(ANGLES), len(THINS), 108, 110, 54)
+    boxes, h = _cells(size, len(ANGLES), len(THINS), 128, 116, 54)
     sheet = Sheet(w=size, h=h, gran_px=GRAN_PX * unit, seed=SEED)
     out = paper_plate(sheet, Canvas.pixels(w=size, h=h), PaperStyle(paper_foxing=0.0))
     px = 22.0 * unit
@@ -215,11 +235,15 @@ def _angles_grid(size: int) -> np.ndarray:
         nib = NibStyle(
             label_pen_angle_deg=angle,
             label_pen_thin=thin,
-            label_pen_width_px=3.4 * unit,
+            label_pen_width_px=2.1 * unit,
             label_ink=Colour("#241c14"),
         )
         setting = Setting(
-            NAME, 52.0 * unit, anchor=(w / 2, 0.7 * ch), align="middle", backing_wash=False
+            ANGLES_NAME,
+            88.0 * unit,
+            anchor=(w / 2, 0.7 * ch),
+            align="middle",
+            backing_wash=False,
         )
         out[y : y + ch, x : x + w] = _letter(out[y : y + ch, x : x + w], [setting], nib, SEED)
     labels = [
@@ -228,7 +252,7 @@ def _angles_grid(size: int) -> np.ndarray:
     ]
     labels += [
         Setting(
-            f"{t:g}", px, anchor=(96 * unit, y + ch / 2 + 7 * unit), align="end", backing_wash=False
+            f"{t:g}", px, anchor=(88 * unit, y + ch / 2 + 7 * unit), align="end", backing_wash=False
         )
         for t, (_, y, _, ch) in zip(THINS, boxes[:: len(ANGLES)], strict=True)
     ]
@@ -279,10 +303,10 @@ def main(out_dir: Path, figure: str = "angles", size: int = DESIGN_W) -> Path:
     sheet = Sheet(w=w, h=h, gran_px=GRAN_PX * unit, seed=SEED)
     canvas = Canvas.pixels(w=w, h=h)
     paper = paper_plate(sheet, canvas, PaperStyle(paper_foxing=0.0))
-    if figure in {"set-down", "runs-dry"}:
-        style = BrushStyle(
-            pen_starve=figure == "runs-dry", pen_reservoir=22.0, pen_thin=1.0, ink_dip_mult=1.4
-        )
+    if figure == "set-down":
+        out = _set_down(paper, sheet, canvas)
+    elif figure == "runs-dry":
+        style = BrushStyle(pen_starve=True, pen_reservoir=22.0, pen_thin=1.0, ink_dip_mult=1.4)
         out = _stroke(paper, sheet, canvas, [_pen_line(w / unit, h / unit)], style, 5.0)
     else:
         out = _name(figure, canvas, sheet, paper, unit)

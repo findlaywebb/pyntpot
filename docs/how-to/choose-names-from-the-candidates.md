@@ -12,56 +12,56 @@ tutorial. To letter a place the map data does not hold, see
 ## Steps
 
 1. Call `candidate_export` after `fetch`. It reads the payloads `fetch` cached under the
-   basemap's key and sends no request:
+    basemap's key and sends no request:
 
-   <!-- from examples/how_to_choose_names.py -->
-   ```python
-       basemap = fetch(gps_track, cache, features, elevation, style)
-       export = candidate_export(gps_track, cache, basemap.key)
-   ```
+    <!-- from examples/how_to_choose_names.py -->
+    ```python
+        basemap = fetch(gps_track, cache, features, elevation, style)
+        export = candidate_export(gps_track, cache, basemap.key)
+    ```
 
 2. Look at `export["candidates"]`. Each is a dictionary with a `name`, a `class` such as
-   `summit`, `bridge` or `worship`, its `distance_m` from the route and its `lat` and
-   `lng`. The script logs them. For the Ambleside loop the list starts:
+    `summit`, `bridge` or `worship`, its `distance_m` from the route and its `lat` and
+    `lng`. The script logs them. For the Ambleside loop the list starts:
 
-   ```text
-   INFO:__main__:Pelter Bridge (bridge), 4 m from the route
-   INFO:__main__:Loughrigg Fell (summit), 193 m from the route
-   INFO:__main__:St Mary's (worship), 36 m from the route
-   INFO:__main__:Miller Bridge (bridge), 14 m from the route
-   ```
+    ```text
+    INFO:__main__:Pelter Bridge (bridge), 4 m from the route
+    INFO:__main__:Loughrigg Fell (summit), 193 m from the route
+    INFO:__main__:St Mary's (worship), 36 m from the route
+    INFO:__main__:Miller Bridge (bridge), 14 m from the route
+    ```
 
 3. Choose. Any rule of your own will do, or pick by hand from the log. This one takes the
-   candidates of one class within a distance of the route, nearest first, and makes each a
-   `Landmark` at the candidate's own point:
+    candidates of one class within a distance of the route, nearest first, and makes each a
+    `Landmark` at the candidate's own point:
 
-   <!-- from examples/how_to_choose_names.py -->
-   ```python
-   def nearest(export: dict[str, Any], wanted: str, within_m: float) -> tuple[Landmark, ...]:
-       """Choose the export's candidates of one class within a distance of the route, nearest first."""
-       chosen = [
-           candidate
-           for candidate in export["candidates"]
-           if candidate["class"] == wanted and candidate["distance_m"] <= within_m
-       ]
-       chosen.sort(key=lambda candidate: candidate["distance_m"])
-       return tuple(
-           Landmark(name=candidate["name"], lat=candidate["lat"], lng=candidate["lng"])
-           for candidate in chosen
-       )
-   ```
+    <!-- from examples/how_to_choose_names.py -->
+    ```python
+    def nearest(export: dict[str, Any], wanted: str, within_m: float) -> tuple[Landmark, ...]:
+        """Choose the export's candidates of one class within a distance of the route, nearest first."""
+        chosen = [
+            candidate
+            for candidate in export["candidates"]
+            if candidate["class"] == wanted and candidate["distance_m"] <= within_m
+        ]
+        chosen.sort(key=lambda candidate: candidate["distance_m"])
+        return tuple(
+            Landmark(name=candidate["name"], lat=candidate["lat"], lng=candidate["lng"])
+            for candidate in chosen
+        )
+    ```
 
-   Put the names you most want first. The order of `landmarks` is your order of
-   preference.
+    Put the names you most want first. The order of `landmarks` is your order of
+    preference.
 
 4. Pass the choice to `letter` in an `Annotations` value, where the script passed `None`:
 
-   <!-- from examples/how_to_choose_names.py -->
-   ```python
-       annotations = Annotations(landmarks=nearest(export, CLASS, WITHIN_M))
-       plates = paint(basemap, style, cache.plates_dir(basemap.key))
-       lettering = letter(plates, basemap, annotations, style)
-   ```
+    <!-- from examples/how_to_choose_names.py -->
+    ```python
+        annotations = Annotations(landmarks=nearest(export, CLASS, WITHIN_M))
+        plates = paint(basemap, style, cache.plates_dir(basemap.key))
+        lettering = letter(plates, basemap, annotations, style)
+    ```
 
 ## Result
 
@@ -76,6 +76,10 @@ It writes `out/chosen.png`. With the script's rule, summits within 600 metres, t
 Ambleside loop's choice is Todd Crag, Loughrigg Fell, Fox How and Lanty Scar, in that
 order. The default theme letters at most three landmarks, so the first three are tried
 and Lanty Scar is left out.
+
+![The Ambleside loop twice. Above, the map's own landmarks: Pelter Bridge, Loughrigg Fell and St Mary's. Below, the chosen summits: Todd Crag, Loughrigg Fell and Fox How.](../images/how-to/names-chosen.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure chosen). The lower map has the script's choice and the upper one has no annotations. The settlements, the river and the road are the same on both.*
 
 The map letters the settlement the route starts in without being asked, when one is mapped
 within a kilometre of its first point.

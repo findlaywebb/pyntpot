@@ -11,35 +11,39 @@ data, and a theme file of your own, as in [Write a theme](write-a-theme.md).
 
 1. Paint the map with its placement report:
 
-   ```bash
-   uv run pyntpot map route.gpx -o before.png --cache cache/ --contact you@example.org --style mine.yaml --offline --placement-report
-   ```
+    ```bash
+    uv run pyntpot map route.gpx -o before.png --cache cache/ --contact you@example.org --style mine.yaml --offline --placement-report
+    ```
 
-   It writes two files beside the map. `before.placement.png` draws the seat each name took in
-   blue and the next best three in orange, with what each cost. `before.placement.json` gives
-   the cost term by term.
+    It writes two files beside the map. `before.placement.png` draws the seat each name took in
+    blue and the next best three in orange, with what each cost. `before.placement.json` gives
+    the cost term by term.
 
 2. Find the name in the JSON file and read its `seat` and its `runners_up`. The largest numbers
-   in `costs` are what decided it: a `road` of 90 says a road runs under the name, a `route`
-   that the route passes close, a `wrap` that the name is broken over two lines.
+    in `costs` are what decided it: a `road` of 90 says a road runs under the name, a `route`
+    that the route passes close, a `wrap` that the name is broken over two lines.
 
 3. Change the price behind that term in your theme. For fewer names broken over two lines, make
-   a break dearer:
+    a break dearer:
 
-   ```yaml
-   extends: default
-   lettering:
-     placement:
-       wrap_cost: 60.0
-   ```
+    ```yaml
+    extends: default
+    lettering:
+      placement:
+        wrap_cost: 60.0
+    ```
 
-   [Style fields](../reference/style-fields.md) lists every price and its default.
+    [Style fields](../reference/style-fields.md) lists every price and its default.
 
 4. Paint it again as `after.png`, and compare the two:
 
-   ```bash
-   uv run pyntpot placement compare before.png after.png -o moved.png
-   ```
+    ```bash
+    uv run pyntpot placement compare before.png after.png -o moved.png
+    ```
+
+![Part of the Y Fenni map twice. On the left, with a wrap_cost of 26, the name Rate of Rise is broken over two lines beside its point. On the right, with a wrap_cost of 60, it is on one line lower down, with a longer leader that crosses a road.](../images/how-to/names-wrap.webp)
+
+*Painted by `examples/how_to_names_on_the_map.py` (figure wrap), with the price above set over `examples/themes/y-fenni.yaml`. Rate of Rise is on one line now, and pays for it with a longer leader. A dearer break moves nothing on a map whose names already sit on one line.*
 
 ## Try a second pass
 

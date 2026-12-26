@@ -96,19 +96,18 @@ the wash multiplies its body by a noise field of that cell.
 
 *Painted by `examples/wash_stages.py` (seed 11, `figure="grain"`; a 6 pixel grain against the 60 pixel mottle of the stage before).*
 
-The grid below paints that one disc with grain cells of 3, 6, 12 and 24 pixels across, and with
-the paper's `fibre` at 0, 0.35 and 1 down. The fibre is how much of the paper's tooth is a
-laid fibre rather than an even noise; it runs from 0 to 1, and 0.35 is `PaperStyle`'s
-`paper_fibre_mix` default, the cold press of the other figures.
+The grid below paints an ultramarine disc with grain cells of 3, 6, 12 and 24 pixels across, and
+with the grain at three strengths down. The strength is `WashOptions`'s `gran`, a share of the
+body's density. At 0 the pigment does not granulate at all, 0.26 is the default the other
+figures use, and 0.7 is a heavy, coarse pigment.
 
-![A blue disc in a grid: its speckle is fine at the left and a broad cloud at the right, and the rows differ in how the paper's tooth streaks through the blue.](../images/explanation/wash-granulation-sweep.webp)
+![A blue disc in a grid of four columns and three rows. The discs of the top row are smooth and alike. In the rows below, the blue breaks into a fine speckle at the left, blotches in the middle and a broad cloud at the right, faint in the second row and strong in the third.](../images/explanation/wash-granulation-sweep.webp)
 
-*Painted by `examples/setting_grids.py` (figure granulation). The labels read 3, 6, 12 and 24 across, and 0, 0.35 and 1 down. The grain is `gran_px` in pixels and the rows are the sheet's `fibre`; the pool is 0.25 throughout.*
+*Painted by `examples/setting_grids.py` (figure granulation). The labels read 3, 6, 12 and 24 across, and 0, 0.26 and 0.7 down. The grain is `gran_px` in pixels and the rows are `gran`; the pool is 0.25 throughout.*
 
 A small `gran_px` is a fine speckle, and a large one stops being a grain at all and becomes
-the slow cloud of tone the wash already has. The fibre barely moves the speckle. It changes
-the tooth the wash is lightened by, so the rows differ in the streaks and the way the edge
-breaks, and the bottom row, all fibre, shows the paper's laid lines.
+the slow cloud of tone the wash already has. With no strength the size does nothing, so the
+top row is one disc four times.
 
 Here the grain is its own noise field, drawn from the sheet's seed. In a real wash the
 grain follows the paper: pigment settles in the hollows the dry brush skips over. The wash
@@ -154,7 +153,7 @@ rows; only the compositing has.
 
 Source: `kubelka-munk` and `multiply-compositing` in [references](references.md).
 
-## What the figures leave out
+## Four more behaviours
 
 Four more behaviours are in the wash code, and a theme's wash group turns each on.
 Backruns and bleed are fields of the `WashOptions` that `wash` takes besides a body and a
@@ -162,8 +161,13 @@ pool, which the map painter builds from the theme. Pigment separation and the sh
 pass are not: they act on what washes produce, one wash's density and then the whole stack
 of layers, and the map painter runs them after its washes. They are `separated` and
 `fluid_modulate`, from `pyntpot.ink`, and both read their settings from `WashStyle`, the
-theme's wash group, because those settings belong to a plate rather than to one wash. This
-page shows none of them as a figure.
+theme's wash group, because those settings belong to a plate rather than to one wash.
+
+![Four rows of oval washes, each wash twice. A blue wash, then the same wash with a pale, ragged patch ringed in dark blue. A wash half blue and half ochre with a hard join, then the same with the two running together. A plain green wash, then a greyer one speckled with dark grey. A blue wash, then the same wash broken by dark slanting streaks.](../images/explanation/wash-behaviours.webp)
+
+*Painted by `examples/wash_stages.py` (seed 11, `figure="behaviours"`). The columns are named without and with; the rows are backrun, bleed, separation and shallow water. The values are exaggerated so that each shows at this size: `separation_share` is 0.3 where a theme's default is 0.05, for example, and `fluid_amount` is 0.5 where the default is 0.051.*
+
+On a map at the defaults each is much quieter than this.
 
 - Backruns. A second front of water pushes deposited pigment out ahead of it: the centre
   goes pale and the front dries as a dark, crenellated ridge. Source: `backruns`.

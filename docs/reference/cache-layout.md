@@ -54,9 +54,13 @@ The key never comes from a caller's own id. Two tracks over the same ground with
 | File | Holds |
 | --- | --- |
 | `paper.webp` | The paper plate. |
-| `wash.webp` | The wash plate: every pigment laid over the paper. |
+| `wash.webp` | The wash plate: every wash, river and road, on white. It holds no paper; `compose` multiplies it into the paper plate. |
 | `pen.webp` | The route's alpha plate, tinted at compose time. Written only when the style's `route_pen` is on. |
 | `plates.json` | The manifest. See [The manifest](manifest.md). |
+
+![The four plates of one map of Ambleside alone: cream paper; the washes, rivers and roads on white; the route as one dark line on a plain tint; and the names with their leaders on a plain tint.](../images/explanation/map-plates.webp)
+
+*Painted by `examples/map_stages.py` (figure plates). The pen and nib plates are transparent, so each is shown on a flat tint. The pen plate is white, and is shown here as dark ink.*
 
 ## The nib plate
 

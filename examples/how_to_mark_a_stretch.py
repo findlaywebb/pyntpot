@@ -38,7 +38,7 @@ log = logging.getLogger(__name__)
 
 #: The stretches to mark, best first, in kilometres along the Ambleside loop.
 STRETCHES: tuple[SpanRequest, ...] = (
-    SpanRequest(name="Loughrigg Fell", kind="climb", from_km=2.2, to_km=4.2),
+    SpanRequest(name="Up Loughrigg Fell", kind="climb", from_km=2.2, to_km=4.2),
     SpanRequest(name="Rydal Water", kind="shore", intent="good", from_km=5.4, to_km=6.9),
 )
 

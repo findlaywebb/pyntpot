@@ -7,6 +7,14 @@ shape as points, colours and a mask.
 **Before you start:** have the drawing as an SVG file with flat colours. For the script, work
 through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first.
 
+![The drawing in flat colour on white: a pale ochre sun, a blue-grey fell behind a green fell, a pale blue tarn, two green banks, a wall of small stones, a brown track, a blue beck, two round trees and two birds, all with hard clean edges.](../images/painting-with-python/svg-flat.webp)
+
+*Painted by `examples/svg_drawing.py` (figure flat). This is `examples/drawings/fell.svg` as a browser shows it.*
+
+![The same drawing painted: soft washes on warm paper, a pen line on the fell's skyline, a pen-ruled wall, and a track and a beck in brush strokes.](../images/painting-with-python/svg-drawing.webp)
+
+*Painted by `examples/svg_drawing.py`, which lays each part itself. `paint_drawing` and the command below make the same kind of picture in one call.*
+
 ## From the command line
 
 ```bash
@@ -24,35 +32,35 @@ and `--height`. [The command line reference](../reference/cli.md) lists every op
 ## From a script
 
 1. Read the drawing, fitted to your canvas. `margin` is the bare paper kept round it, in
-   pixels:
+    pixels:
 
-   <!-- from examples/how_to_svg_drawing.py -->
-   ```python
-       shapes = read_svg(drawing, w=W, h=H, margin=MARGIN)
-   ```
+    <!-- from examples/how_to_svg_drawing.py -->
+    ```python
+        shapes = read_svg(drawing, w=W, h=H, margin=MARGIN)
+    ```
 
-   The shapes come in the file's order, which is back to front. Each has its `lines`, its
-   `fill` and `stroke`, its `classes` and its `name`, which is its `id`.
+    The shapes come in the file's order, which is back to front. Each has its `lines`, its
+    `fill` and `stroke`, its `classes` and its `name`, which is its `id`.
 
 2. Paint them. `brushes` is what `--brush` gives: a brush id for each `class`:
 
-   <!-- from examples/how_to_svg_drawing.py -->
-   ```python
-       out = paint_drawing(shapes, w=W, h=H, brushes=BRUSHES, seed=SEED)
-   ```
+    <!-- from examples/how_to_svg_drawing.py -->
+    ```python
+        out = paint_drawing(shapes, w=W, h=H, brushes=BRUSHES, seed=SEED)
+    ```
 
-   `paint_drawing` returns an array, so you can letter over it with `letter_over` or save it
-   with `save_image`. It takes any list of shapes: leave some out, or use
-   `dataclasses.replace` to give one another colour, before you pass them.
+    `paint_drawing` returns an array, so you can letter over it with `letter_over` or save it
+    with `save_image`. It takes any list of shapes: leave some out, or use
+    `dataclasses.replace` to give one another colour, before you pass them.
 
 3. Run the whole script on your drawing:
 
-   ```bash
-   uv run python examples/how_to_svg_drawing.py out/ --drawing tarn.svg
-   ```
+    ```bash
+    uv run python examples/how_to_svg_drawing.py out/ --drawing tarn.svg
+    ```
 
-   It writes `out/drawing.png`. Without `--drawing` it paints
-   [`examples/drawings/fell.svg`](https://github.com/findlaywebb/pyntpot/blob/main/examples/drawings/fell.svg).
+    It writes `out/drawing.png`. Without `--drawing` it paints
+    [`examples/drawings/fell.svg`](https://github.com/findlaywebb/pyntpot/blob/main/examples/drawings/fell.svg).
 
 `paint_drawing` lays every wash at one strength. To choose the strength, the pooled edge or the
 brush shape by shape, lay the parts yourself: a shape's `mask` is the coverage mask `wash`

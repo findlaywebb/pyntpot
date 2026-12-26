@@ -79,6 +79,10 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
+![A fern in one soft green wash on cream paper, curling to the right at the tip. Its lower leaflets thin out to bare paper and it has no stem.](../../images/painting-with-python/opening-fractals.webp)
+
+*Painted by `examples/opening_fractals.py`.*
+
 The rest of this page works through `examples/fern.py` and `examples/trees.py`, which paint the fern in two greens with a stem, then a family of ferns, then trees.
 
 ## The fern
@@ -113,6 +117,13 @@ different jobs:
 | Frond | 85 per cent | Carries the point up the frond: a copy of the whole fern, a little smaller and tilted. |
 | Left leaflet | 7 per cent | Throws the point onto the largest leaflet on the left. |
 | Right leaflet | 7 per cent | Throws the point onto the largest leaflet on the right. |
+
+![A fern on cream paper with each part in a colour of its own, named beside it: a short brown stem at the foot, a blue left leaflet, a rose-pink right leaflet, and everything above them, the frond, in green.](../../images/painting-with-python/fern-maps.webp)
+
+*Painted by `examples/fern.py`, seed 7, `figure="maps"`. Each point takes the colour of the map that made it.*
+
+The two leaflet maps draw only the lowest leaflet on each side. Every leaflet above them is
+green, because the frond map made it: it copied the leaflet below, a little smaller.
 
 Each row of `MAPS` below is `a, b, c, d, e, f` for one of them, and `PROBABILITIES` holds
 the odds in the same order.
@@ -514,13 +525,17 @@ It pastes the cell's layers into the grid's. The paper is laid once, under all n
 
 ## Try changing
 
-- In `fern.py`, change the `1.60` in the second map's row. The frond's rise changes, and
-  the fern leans or straightens.
+- In `fern.py`, change the `1.60` in the second map's row. It is how far each copy of the
+  frond rises, so it sets the fern's size. At `1.20` the fern is three quarters as tall. Above
+  about `1.66` its tip runs off the sheet.
+- In `fern.py`, change the `0.04` and the `-0.04` in the same row to `0.00`. They turn each
+  copy a little, so without them the fern stands straight. It is then a touch too tall for the
+  sheet.
 - In `fern.py`, widen the range in `perturbed`'s `rng.uniform(-1.0, 6.0)`. The ferns of
   the family vary more in how far they curl.
-- In `trees.py`, change `spread` in `Shape` from `31.0` to `45.0`. The crown opens out
+- In `tree_limbs.py`, change `spread` in `Shape` from `31.0` to `45.0`. The crown opens out
   into a wide fan.
-- In `trees.py`, change `LAST_BRUSHED` from `3` to `5`. The brush draws more of the limbs
+- In `tree_limbs.py`, change `LAST_BRUSHED` from `3` to `5`. The brush draws more of the limbs
   and the pen only the finest twigs.
 
 ## Where next

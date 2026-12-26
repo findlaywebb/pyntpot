@@ -49,6 +49,10 @@ A change to a group moves the digests it feeds, and only those plates are painte
 | `paper_fibre_cell_px` | number | `4.2` | Size of the fibre's own cell, in render pixels. |
 | `gran_gamma` | number | `1.7` | How sharply granulation follows the paper's pits. Above 1, pigment has to reach a real hollow before it settles. |
 
+![Six pieces of paper in two rows of three. The top row has a grey shadow round its edge and the bottom row a narrow warm brown edge. The grain grows stronger from the left column to the right.](../images/tutorials/grid-paper.webp)
+
+*Painted by `examples/tutorial_grids.py` (figure paper). The labels read 0.04, 0.085 and 0.16 across, and classic and warm down. The columns are `paper_tooth` and the rows `paper_edge`.*
+
 ## `wash`
 
 `WashStyle`, from `pyntpot.ink`, read as `Style.default().wash`. How a laid wash wets, bleeds, rims, blooms, separates and flows.
@@ -99,6 +103,12 @@ A change to a group moves the digests it feeds, and only those plates are painte
 | `fluid_amount` | number | `0.051429` | How far the deposit moves a density, either way. |
 | `fluid_gran` | number | `0.6` | How much settling follows the paper's own height. |
 | `fluid_seed` | integer | `41` | Seed of the pass. |
+
+What a backrun (`blooms`), the bleed (`wet_bleed`), `pigment_separation` and `fluid_pass` each add to one wash:
+
+![Four rows of oval washes, each wash twice: plain, then with a pale patch ringed in dark blue; blue beside ochre with a hard join, then running together; plain green, then speckled with dark grey; plain blue, then broken by dark slanting streaks.](../images/explanation/wash-behaviours.webp)
+
+*Painted by `examples/wash_stages.py` (seed 11, `figure="behaviours"`). The values are far past these defaults, so that each shows at this size; on a map they are much quieter.*
 
 ### `wash.separation_pigments`
 
@@ -160,6 +170,8 @@ A theme may give any pigment key of `cover.pigments`. A class it does not name s
 | `bristle_bandlimit_px` | number | `0.9` | Smoothing of the tip's weights across the tip, as a sigma in render pixels. 0 leaves the tip unsmoothed. |
 | `bristle_contrast` | number | `1.0` | Multiplier on the variation of the bristle weights about their mean. |
 | `bristle_drift_coherence` | number | `0.25` | How much of its sideways drift a bristle shares with its neighbours, as a share of the tip's width. 0 draws each independently. |
+
+[Brushes](brushes.md) shows every brush id painted.
 
 ### `brush.river_curve`
 
@@ -241,6 +253,16 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `label_water_ink` | string | `"#4a7691"` | Ink of a name written beside water. A `#rrggbb`, a pigment name or a colour alias. |
 | `label_in_water_ink` | string | `"#f8f4e9"` | Ink of a name written on the water, reversed out in the paper's cream. A `#rrggbb`, a pigment name or a colour alias. |
 
+The same name with `label_backing_wash` off, and then on:
+
+![The word Keswick written in dark ink over an irregular patch of deep sap green, with a faint pencil line under the name. The ink is legible but low in contrast against the green.](../images/explanation/nib-ground.webp)
+
+*Painted by `examples/nib_stages.py` (seed 7, `figure="ground"`).*
+
+![The same word and pencil line on the same green, with the green lifted towards the paper's colour close round the letters and fading out from them.](../images/explanation/nib-backing.webp)
+
+*Painted by `examples/nib_stages.py` (seed 7, `figure="backing"`).*
+
 ## `hand`
 
 `HandStyle`, from `pyntpot.letters`, read as `Style.default().hand`. The seed the hand draws every label's randomness from.
@@ -282,6 +304,10 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `coast_hard_mask` | boolean | `true` | Treat the coast as a hard edge that nothing the ribbon carries crosses. |
 | `sea_to_edge` | boolean | `true` | Paint the sea to the edge of the card without trimming it. |
 
+![The Ambleside map three times. The painted ground round the loop is a narrow band in the first, wider in the second and wider again in the third. The rivers, the roads and the route are the same in all three.](../images/reference/style-ribbon.webp)
+
+*Painted by `examples/style_field_maps.py` (figure ribbon). The labels read 0.5, 1 and 1.5 across. The value is `ribbon_mult`.*
+
 ## `cover`
 
 `CoverStyle`, from `pyntpot.maps`, read as `Style.default().cover`. Land cover and the wood: the classes, their pigments, and the wood's texture and dabs.
@@ -304,6 +330,18 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `wood_tex_strengths` | list | `[0.3, 0.4, 0.48]` | The strength of each printed scale. |
 | `dab_spacings` | list | `[1.7, 1.0, 0.6]` | The three printed spacings of the wood's dabs. |
 | `dab_strengths` | list | `[0.34, 0.36, 0.38]` | The strength of each printed spacing. |
+
+![The Ambleside map twice. On the left the painted ground is green woods, buff fell and grey town. On the right it is one pale green wash.](../images/reference/style-land-cover.webp)
+
+*Painted by `examples/style_field_maps.py` (figure land-cover). The cells are `land_cover` on and off.*
+
+![Four close windows of the Ambleside card on the slope of Loughrigg Fell, the hillside shaded more heavily from left to right as the relief strength rises.](../images/how-to/relief-strength.webp)
+
+*Painted by `examples/relief_grid.py` (the Ambleside fixture, the default style). The labels read 0, 2, 4 and 8 across. The value is `relief_strength`.*
+
+![Two maps of the middle of Oxford in bold colours. On the left the orange town is broken by many green patches, the college quads and gardens. On the right most of those patches are orange.](../images/how-to/theme-cover-order.webp)
+
+*Painted by `examples/how_to_theme.py` (figure cover-order). The quads and gardens in the middle of the city turn from green to orange. The names moved because the placer read a different map.*
 
 ### `cover.cover_cfg`
 
@@ -370,6 +408,10 @@ A theme may give only these keys.
 
 With `effects` off, the compose step draws no casing, glow or shadow round the route.
 
+![Six small copies of the Ambleside map, each cropped to the loop, in two rows of three. The columns are the route in maroon, in indigo and in burnt sienna and are lettered so; the rows are a wet pen line and a dry pen line that thins and breaks, lettered wet pen and dry pen.](../images/how-to/route-ink-grid.webp)
+
+*Painted by `examples/how_to_route_ink.py` (figure grid, theme `examples/themes/ambleside.yaml`). The rows are a wet pen (brush `MAJ1-e`) and a dry pen (brush `MAJ3-e`). The columns are the maroon `#7b2335`, indigo and burnt sienna, the last two from `PAINTERS_PIGMENTS`. The route is drawn in the normal blend, so it keeps its colour over water.*
+
 ## `lettering`
 
 `LetteringStyle`, from `pyntpot.maps`, read as `Style.default().lettering`. Which names a map letters, how many, and the pin at the end of a leader.
@@ -388,6 +430,10 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `pin_gap_mult` | number | `1.0` | Multiplies the open ring's gap, which fits the pens that draw the ring and its leader. 0 closes the ring; at most half of it opens. |
 | `placement` | table | `table` | What the placer charges a name for where it sits. |
 | `placement_repair` | boolean | `false` | Once every name is placed, seat the flat ones again, the worst placed first, keeping a move that leaves the card better as a whole. Slower. |
+
+![One window of the Oxford map six times: the name Magdalen Tower, a thin line from it, and a different pin where the line ends on the route. The pins are a ring with a gap, a whole ring, a dot, a cross, a small flag and nothing at all.](../images/how-to/theme-pins.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pins). The leader runs from the name to the tower, and only the pin at its end changes. The pins are drawn at twice their usual size. The pins are the six values of `pin_icon`.*
 
 ### `lettering.placement`
 
@@ -437,13 +483,13 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 
 | Field | Type | Default | Sets |
 | --- | --- | --- | --- |
-| `hillshade_mode` | one of `bands`, `raster`, `contours`, `hachures`, `off` | `"off"` | How relief is drawn: `bands`, `raster`, `contours`, `hachures` or `off`. |
+| `hillshade_mode` | one of `bands`, `raster`, `contours`, `hachures`, `off` | `"off"` | Which relief `vector_layers` carries: `bands`, `raster`, `contours`, `hachures` or `off`. It does not change the painted map. |
 | `hillshade_levels` | integer | `5` | Number of bands in `bands` mode. |
 | `hillshade_opacity` | number | `0.5` | Has no reader; kept for the upstream consumer. |
 | `hachure_spacing_m` | number | `75.0` | Seed spacing of hachures, in metres, stated for a 4 km box and scaled up. |
 | `hachure_min_slope` | number | `0.035` | Gradient below which no hachure is drawn. |
 | `hachure_max_length_m` | number | `90.0` | Longest hachure stroke, in metres, stated for a 4 km box. |
-| `sea_style` | one of `fill`, `waves` | `"fill"` | How the sea is drawn: `fill` or `waves`. |
+| `sea_style` | one of `fill`, `waves` | `"fill"` | Whether `vector_layers` carries wave strokes for the sea: `fill` is none, `waves` adds them. It does not change the painted map. |
 | `contour_interval` | number | `50.0` | Contour interval in metres, used when the mode is `contours`. |
 | `roads` | one of `all`, `key`, `major` | `"key"` | Which roads are drawn: `all`, `key` (major plus interacted) or `major`. |
 | `minor_road_classes` | list | `["tertiary", "unclassified", "residential", "track", "service"]` | The minor highway classes `roads = "all"` keeps; a way of another class is dropped. The fetch asks for all of them whatever this says. |
@@ -474,6 +520,28 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `water_line_width_px` | number | `1.1` | Width of the first water-line, in display pixels; the others thin from it. |
 | `water_line_brush` | string | `"RIV5-a"` | Brush id the water-lines are drawn with; its ink colour is the lines'. |
 | `bridge_gap_px` | number | `0.0` | Display pixels of bare paper left each side of a road where it is mapped as a bridge and crosses painted water. 0 draws no bridge. Read when the basemap is fetched too. |
+
+The roads and the rivers a map draws:
+
+![The east of the Ambleside map three times. The first two have only the main roads, in rust, and a few short brown lanes in the second. The third is thick with brown lanes and tracks round the town and over the fells.](../images/reference/style-roads.webp)
+
+*Painted by `examples/style_field_maps.py` (figure roads). The names are the values of `roads`. The maps are painted 800 pixels wide: this one draws no lanes or tracks below about 780, because of `brush.minor_roads_mppd`.*
+
+![The Ambleside map three times. The first has a few long blue rivers. The second adds the streams the route touches. The third adds short lengths of stream all over the card.](../images/reference/style-rivers.webp)
+
+*Painted by `examples/style_field_maps.py` (figure rivers). The names are the values of `rivers`.*
+
+`water_lines` and `bridge_gap_px`, each at 0 and then set:
+
+![The same stretch of Grasmere and Rydal Water twice. Above, the lakes are plain blue washes. Below, dark lines follow each shore and the island a little way out into the water.](../images/how-to/water-lines.webp)
+
+*Painted by `examples/how_to_water.py` (figure lines, theme `examples/themes/ambleside.yaml`). The cells are named no water-lines and four water-lines.*
+
+![The west side of Oxford twice. Above, the river runs over the roads that cross it. Below, the water stops short of each bridge and a short pen line marks each of its edges.](../images/how-to/water-bridges.webp)
+
+*Painted by `examples/how_to_water.py` (figure bridges, theme `examples/themes/oxford.yaml`). The cells are named no bridges and bridges.*
+
+The relief and wave fields (`hillshade_mode`, `hillshade_levels`, the `hachure_` fields, `sea_style` and `contour_interval`) set what `vector_layers` returns and change nothing on a painted map. The painted relief is `cover.relief`; see [Add relief or turn it off](../how-to/add-or-remove-relief.md).
 
 ### `basemap.line_effects`
 

@@ -16,6 +16,9 @@ box, and it reaches further past the box of a bigger track. When the card reache
 than the margin does, the features and the elevation stop before the card's edge, with
 nothing fetched for the last stretch.
 
+On a coast, more than the edge can go wrong. The land is what the coastline encloses, so when
+part of the coastline lies outside the margin, land inside the card can be painted as sea.
+
 `overhang_m` measures it: how far the card reaches past the track's own box on its widest
 side.
 
@@ -35,33 +38,33 @@ of 283 km, it is 16 871 m, which is why that one was recorded at 18 000 m.
 ## Steps
 
 1. Choose a margin in metres a little above the overhang, since a theme with a wider ribbon
-   or a larger card makes it larger. Each margin is from 0 to 20 000 m.
+    or a larger card makes it larger. Each margin is from 0 to 20 000 m.
 
 2. From the command line, add `--margin-m`:
 
-   ```bash
-   pyntpot map route.gpx -o out/route.png --cache cache/ --contact you@example.org --margin-m 3000
-   ```
+    ```bash
+    pyntpot map route.gpx -o out/route.png --cache cache/ --contact you@example.org --margin-m 3000
+    ```
 
-   The land cover is fetched over the larger of 2600 m and your margin, so a margin above
-   2600 m widens it too.
+    The land cover is fetched over the larger of 2600 m and your margin, so a margin above
+    2600 m widens it too.
 
 3. In a script, give the `Cache` the margins. The land cover's margin may not be less than
-   the features' margin:
+    the features' margin:
 
-   <!-- from examples/how_to_wider_area.py -->
-   ```python
-   def wider(cache_dir: Path, margin_m: float) -> Cache:
-       """Return a cache in `cache_dir` that fetches `margin_m` metres round the track.
+    <!-- from examples/how_to_wider_area.py -->
+    ```python
+    def wider(cache_dir: Path, margin_m: float) -> Cache:
+        """Return a cache in `cache_dir` that fetches `margin_m` metres round the track.
 
-       The land cover is fetched at the larger of `margin_m` and its own 2600 m.
-       """
-       return Cache(cache_dir, FetchMargins(margin_m, max(margin_m, 2600.0)))
-   ```
+        The land cover is fetched at the larger of `margin_m` and its own 2600 m.
+        """
+        return Cache(cache_dir, FetchMargins(margin_m, max(margin_m, 2600.0)))
+    ```
 
 4. Wait for the fetch. The margin is part of the cache key, so a margin that differs from the
-   one your cache was filled with fetches everything again, and the new payloads sit beside
-   the old ones. The plates are painted again for the new key.
+    one your cache was filled with fetches everything again, and the new payloads sit beside
+    the old ones. The plates are painted again for the new key.
 
 ## Result
 

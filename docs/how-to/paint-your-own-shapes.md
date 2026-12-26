@@ -10,97 +10,106 @@ or `Hand` again.
 ## Steps
 
 1. Put your outline in a mask. A mask is a `float32` array shaped `(height, width)`, the
-   size of your canvas. It is 1.0 where the wash goes and 0.0 where it does not. Pillow
-   rasterises a polygon of your own points. Coordinates are pixels, with y down:
+    size of your canvas. It is 1.0 where the wash goes and 0.0 where it does not. Pillow
+    rasterises a polygon of your own points. Coordinates are pixels, with y down:
 
-   ```python
-   image = Image.new("L", (W, H), 0)
-   ImageDraw.Draw(image).polygon(corners, fill=255)
-   mask = np.asarray(image, np.float32) / 255
-   ```
+    ```python
+    image = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(image).polygon(corners, fill=255)
+    mask = np.asarray(image, np.float32) / 255
+    ```
 
-   For a picture's own silhouette, take its alpha channel and size it to the canvas:
-   `np.asarray(Image.open("fell.png").convert("RGBA").resize((W, H)))[..., 3] / 255`.
-   Any way of making such an array works: a drawing, a threshold of a photograph, a
-   function of `numpy.mgrid`.
+    For a picture's own silhouette, take its alpha channel and size it to the canvas:
+    `np.asarray(Image.open("fell.png").convert("RGBA").resize((W, H)))[..., 3] / 255`.
+    Any way of making such an array works: a drawing, a threshold of a photograph, a
+    function of `numpy.mgrid`.
 
 2. Lay the wash and ink the edge. `wash` turns the mask into pigment density on the
-   paper's noise. A pen brush `stamp`s your own points as a line:
+    paper's noise. A pen brush `stamp`s your own points as a line:
 
-   ```python
-   density = wash(mask, sheet, body=0.6, pool=0.3)
+    ```python
+    density = wash(mask, sheet, body=0.6, pool=0.3)
 
-   brush, ink_hex = brush_from_id("MAJ6-e", 3.0)
-   acc = np.zeros((H, W), np.float32)
-   stamp(acc, line, brush, np.random.default_rng(SEED))
-   line_density = ink_density(acc, brush, sheet)
-   painted = composite(
-       [(density, rgb(PIGMENTS["water"])), (line_density, rgb(ink_hex))], paper, PaperStyle()
-   )
-   ```
+    brush, ink_hex = brush_from_id("MAJ6-e", 3.0)
+    acc = np.zeros((H, W), np.float32)
+    swell = 0.65 + 0.35 * np.sin(np.linspace(0.0, 4.5 * np.pi, 24) + 0.5)
+    stamp(acc, line, brush, np.random.default_rng(SEED), wprof=swell)
+    line_density = ink_density(acc, brush, sheet)
+    painted = composite(
+        [(density, rgb(PIGMENTS["water"])), (line_density, rgb(ink_hex))], paper, PaperStyle()
+    )
+    ```
 
-   `line` is an `(n, 2)` array of x, y points in canvas pixels. It need not follow the
-   outline's edge. Any path is inked the same way. Before you stamp a polygon, cut its
-   corners to round them, as the script does three times. Otherwise the line shows every
-   vertex.
+    `wprof` multiplies the brush's width along the line, so this one swells and thins. Leave it
+    out for an even line.
 
-   To let the line run paler or change colour as it goes, stamp it with `stamp_along`. An
-   `Along` holds what changes, each profile sampled evenly from the line's start to its end.
-   This one falls to half its ink, and blends from ultramarine to sap green:
+    `line` is an `(n, 2)` array of x, y points in canvas pixels. It need not follow the
+    outline's edge. Any path is inked the same way. Before you stamp a polygon, cut its
+    corners to round them, as the script does three times. Otherwise the line shows every
+    vertex.
 
-   ```python
-   keys = ("ultramarine", "sap_green")
-   aux = ink_aux((H, W), brush, pigments=2)
-   along = Along(density=np.array([1.0, 0.5]), mix=np.array([[1.0, 0.0], [0.0, 1.0]]))
-   stamp_along(acc, line, brush, np.random.default_rng(SEED), along, aux)
-   line_density = ink_density(acc, brush, sheet, aux)
-   layers = [
-       (part, rgb(PAINTERS_PIGMENTS[key]))
-       for part, key in zip(pigment_densities(line_density, aux, brush), keys, strict=True)
-   ]
-   ```
+    To let the line run paler or change colour as it goes, stamp it with `stamp_along`. An
+    `Along` holds what changes, each profile sampled evenly from the line's start to its end.
+    This one keeps the swell, falls to half its ink, and blends from ultramarine to sap green:
 
-   Hand `composite` those layers in place of the one the plain line made.
+    ```python
+    keys = ("ultramarine", "sap_green")
+    acc = np.zeros((H, W), np.float32)
+    aux = ink_aux((H, W), brush, pigments=2)
+    along = Along(width=swell, density=np.array([1.0, 0.5]), mix=np.array([[1.0, 0.0], [0.0, 1.0]]))
+    stamp_along(acc, line, brush, np.random.default_rng(SEED), along, aux)
+    line_density = ink_density(acc, brush, sheet, aux)
+    layers = [
+        (part, rgb(PAINTERS_PIGMENTS[key]))
+        for part, key in zip(pigment_densities(line_density, aux, brush), keys, strict=True)
+    ]
+    ```
 
-   A smoothed stroke starts a little after its first point and stops a little before its last. To
-   make it reach both, as a closed curve needs, pass `style=BrushStyle(stroke_hold_ends=True)`
-   to `brush_from_id`.
+    Hand `composite` those layers in place of the one the plain line made.
 
-   A wash can also bloom, where water runs back into it as it dries. A bloom may sit on the
-   mask's edge and be cut by it. `edge_clear` keeps each one that many bloom radii inside, and
-   at 1.6 none is cut:
+    A smoothed stroke starts a little after its first point and stops a little before its last. To
+    make it reach both, as a closed curve needs, pass `style=BrushStyle(stroke_hold_ends=True)`
+    to `brush_from_id`.
 
-   ```python
-   blooms = Blooms(seed=SEED, count=3, radius_frac=0.12, lift=0.5, warp=0.35, edge_clear=1.6)
-   density = wash(mask, sheet, body=0.6, pool=0.3, options=WashOptions(blooms=blooms))
-   ```
+    A wash can also bloom, where water runs back into it as it dries. A bloom may sit on the
+    mask's edge and be cut by it. `edge_clear` keeps each one that many bloom radii inside, and
+    at 1.6 none is cut:
+
+    ```python
+    blooms = Blooms(seed=1, count=3, radius_frac=0.12, lift=0.5, warp=0.35, edge_clear=1.6)
+    density = wash(mask, sheet, body=0.6, pool=0.3, options=WashOptions(blooms=blooms))
+    ```
+
+    ![The same fell four times. At the top left a black line follows its skyline over an even blue-grey wash. At the top right the line turns from blue at the left to green at the right. At the bottom left the wash has three pale round blooms. At the bottom right it has both.](../images/how-to/own-shapes-more.webp)
+
+    *Painted by `examples/how_to_own_shapes.py` (figure more), with the guide's values.*
 
 3. Set a name along a path of your own. Give a `Setting` a `path` of at least two `(x, y)`
-   points. The hand writes the name along it from the first point to the last, each letter
-   on the line's tangent:
+    points. The hand writes the name along it from the first point to the last, each letter
+    on the line's tangent:
 
-   ```python
-   marks = hand.write(Setting(NAME, 38.0, path=path), hand.generator(SEED))
-   ```
+    ```python
+    marks = hand.write(Setting(NAME, 38.0, path=path), hand.generator(SEED))
+    ```
 
-   Then lay the marks over the painting with `letter_over`, as the tutorial's lettering
-   step does:
+    Then lay the marks over the painting with `letter_over`, as the tutorial's lettering
+    step does:
 
-   ```python
-   out = letter_over(painted, marks, gran_px=GRAN_PX)
-   ```
+    ```python
+    out = letter_over(painted, marks, gran_px=GRAN_PX)
+    ```
 
-   The letters sit on the path, so
-   leave room for it below or above the shapes. Run it left to right to read left to right.
+    The letters sit on the path, so
+    leave room for it below or above the shapes. Run it left to right to read left to right.
 
 4. Run the whole script. It holds these steps with the polygon, the line and the path
-   filled in:
+    filled in:
 
-   ```bash
-   uv run python examples/how_to_own_shapes.py out/
-   ```
+    ```bash
+    uv run python examples/how_to_own_shapes.py out/
+    ```
 
-   It writes `out/own-shapes.png`.
+    It writes `out/own-shapes.png`.
 
 ## Result
 

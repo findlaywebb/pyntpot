@@ -152,7 +152,7 @@ IMAGES_P7 += (
     DocsImage(
         "how-to/route-ink.webp",
         "how_to_route_ink",
-        (),
+        (("figure", "pair"),),
         "ambleside",
         720,
         "page",

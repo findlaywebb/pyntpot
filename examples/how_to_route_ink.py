@@ -8,7 +8,8 @@ run painted: `paint` finds them current in the cache and repaints nothing, and `
 the route in the new ink.
 
 `figure` picks the picture. `"violet"`, the default, is the map with the route in a deep violet
-`#6a2c91` at 6.5 display pixels. `"grid"` is six small cards painted by a `for` loop: two pens down
+`#6a2c91` at 6.5 display pixels. `"pair"` is two windows on the east of the loop side by side, the
+default theme's own route and the violet one, over one set of plates. `"grid"` is six small cards painted by a `for` loop: two pens down
 (a wet pen, brush `MAJ1-e`; a dry pen, brush `MAJ3-e`) by three colours across (maroon, indigo and
 burnt sienna). Each map is cropped to the loop, the route is drawn in the normal blend so that it
 keeps its colour over water, and the rows and the columns are named in the hand. The pen's brush is
@@ -20,8 +21,9 @@ Public names it uses: from `pyntpot.maps`, `Cache`, `Lettering`, `OpenTopoData`,
 `OverpassFeatures`, `Style`, `Track`, `compose`, `fetch`, `letter` and `paint`; from
 `pyntpot.ink`, `PAINTERS_PIGMENTS`, `BrushStyle`, `Canvas`, `PaperStyle`, `Sheet`, `paper_plate`
 and `save_image`; from `pyntpot.letters`, `LabelStyle` and `label_grid`, which letters the grid's
-names; `GridSpec` from the sibling `labelled_grid.py`, which lays it out; it introduces none beyond
-`Style.with_route_ink`. It writes `out_dir / "route-ink.png"` (`out_dir / "route-ink-grid.png"` for the grid).
+names; `GridSpec` and `grid_paper` from the sibling `labelled_grid.py`, which lay it out; it introduces none beyond
+`Style.with_route_ink`. It writes `out_dir / "route-ink.png"` (`out_dir / "route-ink-pair.png"` for the pair and
+`out_dir / "route-ink-grid.png"` for the grid).
 
 Run it with a track, a cache directory, an output directory and a contact::
 
@@ -36,7 +38,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from labelled_grid import GridSpec
+from labelled_grid import GridSpec, grid_paper
 from PIL import Image
 
 from pyntpot.ink import (
@@ -65,11 +67,15 @@ from pyntpot.maps import (
 logger = logging.getLogger(__name__)
 
 #: The pictures `main` paints.
-FIGURES: tuple[str, ...] = ("violet", "grid")
+FIGURES: tuple[str, ...] = ("violet", "pair", "grid")
 #: The route's colour, a `#` and six hexadecimal digits.
 ROUTE_COLOUR = "#6a2c91"
 #: The route's width, in display pixels.
 ROUTE_WIDTH_PX = 6.5
+#: What the pair shows of the map, the left, top, right and bottom as shares of its width and
+#: height, and the names over its two cells.
+PAIR_WINDOW = (0.49, 0.13, 0.95, 0.84)
+PAIR_NAMES = ("the default", "#6a2c91, 6.5 pixels")
 #: The grid's width in pixels, the room left of the cells for the rows' names, above them for the
 #: columns' names, round them, and between them.
 GRID_W, LEFT, TOP, PAD, GAP = 720, 104, 44, 12, 10
@@ -125,6 +131,49 @@ def _violet(
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "route-ink.png"
     route_map.save(path)
+    return path
+
+
+def _pair(
+    out_dir: Path,
+    track: Track,
+    cache: Cache,
+    providers: tuple[OverpassFeatures, OpenTopoData],
+    theme: str | Path | None,
+    size: int | None,
+) -> Path:
+    """Paint one window of the map in the theme's own route ink and in the violet, side by side."""
+    base = _base(theme)
+    if size is not None:
+        base = base.with_fields(card={"display_px": size})
+    basemap = fetch(track, cache, *providers, base)
+    cells: list[Image.Image] = []
+    for style in (base, base.with_route_ink(colour=ROUTE_COLOUR, width_px=ROUTE_WIDTH_PX)):
+        plates = paint(basemap, style, cache.plates_dir(basemap.key))
+        lettering = letter(plates, basemap, None, style)
+        route_map = compose(plates, lettering, basemap, style, attribution=False)
+        width, height = route_map.size
+        left, top, right, bottom = PAIR_WINDOW
+        cells.append(
+            route_map.crop(
+                (
+                    round(left * width),
+                    round(top * height),
+                    round(right * width),
+                    round(bottom * height),
+                )
+            )
+        )
+    cell_w = (GRID_W - 3 * PAD) // 2
+    cell_h = round(cells[0].height * cell_w / cells[0].width)
+    spec = GridSpec(GRID_W, 2, 1, cell_h, PAD, TOP, PAD, PAD, PAD)
+    grid = grid_paper(Sheet(w=GRID_W, h=spec.height, gran_px=6.0, seed=SEED))
+    for (x, y, w, h), cell in zip(spec.boxes()[0], cells, strict=True):
+        resized = cell.resize((w, h), Image.Resampling.LANCZOS)
+        grid[y : y + h, x : x + w] = np.asarray(resized, np.float32) / 255
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "route-ink-pair.png"
+    save_image(label_grid(grid, spec.boxes(), PAIR_NAMES, ("",), LABELS), path, seed=SEED)
     return path
 
 
@@ -199,7 +248,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
     theme: str | Path | None = None,
     size: int | None = None,
 ) -> Path:
-    """Paint the violet map or the grid of route inks and save it.
+    """Paint the violet map, the pair or the grid of route inks and save it.
 
     Args:
         out_dir: Where the picture is written; created when missing.
@@ -210,12 +259,12 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
         figure: The picture, one of `FIGURES`.
         theme: A theme name or a .yaml file, read from the working directory with
             `Style.from_theme`; `Style()` when absent.
-        size: The violet card's display width in pixels, the theme's own when absent; the
+        size: The violet card's or the pair's display width in pixels, the theme's own when absent; the
             grid is always `GRID_W` wide.
 
     Returns:
-        The path of the saved picture: `out_dir / "route-ink.png"`, or
-        `out_dir / "route-ink-grid.png"` for the grid.
+        The path of the saved picture: `out_dir / "route-ink.png"`,
+        `out_dir / "route-ink-pair.png"` or `out_dir / "route-ink-grid.png"`.
 
     Raises:
         ValueError: When `figure` is not one of `FIGURES`.
@@ -224,7 +273,7 @@ def main(  # noqa: PLR0913 (the script contract fixes these keywords)
         raise ValueError(f"no such figure {figure!r}; the figures are {', '.join(FIGURES)}")
     gps_track = Track.from_gpx(track)
     cache = Cache(cache_dir)
-    paint_figure = _violet if figure == "violet" else _grid
+    paint_figure = {"violet": _violet, "pair": _pair, "grid": _grid}[figure]
     path = paint_figure(out_dir, gps_track, cache, (features, elevation), theme, size)
     logger.info("wrote %s", path)
     return path

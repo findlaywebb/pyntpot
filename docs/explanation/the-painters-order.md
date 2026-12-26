@@ -11,6 +11,12 @@ This page goes through the layers in that order and says, for each, what a paint
 the bench and how the engine models it. The [Paint a watercolour](../tutorials/paint-a-watercolour/index.md)
 tutorial paints each of them, one page for each section here.
 
+Here is one small picture as each layer goes down:
+
+![One small picture six times, two across and three down, with one more layer each time. Bare cream paper. Then a blue oval lake. Then a brown brush stroke under it. Then an ochre hill that turns olive where it crosses the lake. Then a black pen line along the top of the hill. Then the name Keswick, with the paint lifted to a paler patch behind the letters.](../images/explanation/painting-stages.webp)
+
+*Painted by `examples/painting_stages.py` (seed 7). The cells are named for the layers: paper, wash, brush, pigments, pen and hand.*
+
 ## Paper
 
 A painter starts with paper, stretched flat so that it dries tight. Its tooth holds the
@@ -23,6 +29,10 @@ sheet can serve every wash and every stroke of a painting, and each of them meet
 tooth in the same place. `paper_plate` paints the cream paper from the two, with its narrow
 edge and its foxing, as a `PaperStyle` asks. The paper is plain on purpose: every later
 layer is painted onto it, and its grain shows through the paint.
+
+![Six pieces of paper in two rows of three. The top row has a grey shadow round its edge and the bottom row a narrow warm brown edge. The grain grows stronger from the left column to the right.](../images/tutorials/grid-paper.webp)
+
+*Painted by `examples/tutorial_grids.py` (figure paper). The labels read 0.04, 0.085 and 0.16 across, and classic and warm down. The values are `PaperStyle`'s `paper_tooth` and `paper_edge`.*
 
 ## Wash
 
@@ -37,6 +47,11 @@ lets several washes be stacked before any of them becomes a colour. `composite` 
 last step, laying each density over the paper in its pigment's colour. The darker band
 just inside a wash's edge, which painters call edge darkening, and the mottle of its body
 both come from the density, so a flat fill has neither.
+
+![A soft blue disc on cream paper, its edge a little darker than its middle and its body lightly mottled](../images/tutorials/wash.webp)
+
+*Painted by `examples/wash.py` (seed 11).*
+
 [How the wash works](how-the-wash-works.md) builds a wash one behaviour at a time.
 
 ## Brush
@@ -51,6 +66,11 @@ is not part of the brush, which is why one brush can be pulled at any width and 
 up in its own way. `stamp` lays the bristles down along a path into an accumulator, and
 `ink_density` turns what has gathered there into density on the paper's tooth. From there a
 stroke is a density like a wash, and goes over the paper the same way.
+
+![Two strokes on cream paper: a steady, wet blue stroke above a drier olive stroke that breaks into flecks towards its end](../images/tutorials/brush-stroke.webp)
+
+*Painted by `examples/brush_stroke.py` (seed 11).*
+
 [Brushes](../reference/brushes.md) lists every brush on the sheet.
 
 ## Pigments
@@ -65,6 +85,10 @@ near 1 covers what lies beneath it. Multiplying two layers ignores that number, 
 them by Kubelka-Munk reads it, which is why the same two discs overlap in a duller green
 one way and a clearer green the other. Nothing recolours the overlap. It is what happens
 when the two pigments meet.
+
+![Two panels, each with a blue disc overlapping a yellow-ochre one. The overlap is a dull grey-green in the left panel and a clearer green in the right.](../images/tutorials/pigments.webp)
+
+*Painted by `examples/pigments.py` (seed 11). Multiplied on the left, glazed on the right.*
 
 The engine keeps two sets of pigments. The map's own, `PIGMENTS` and `TRANSPARENCY`, are
 pale on purpose, so that a map's washes sit quietly under its lettering. A painter's tubes,
@@ -85,6 +109,10 @@ spiral turns through every direction, so the nib's angle makes little visible di
 it. A name has strokes in known directions, so turning the nib changes which of them thin:
 the rising ones, the level ones or the upright ones.
 
+![The word Skye written twelve times in three rows of four. In the top row every stroke is one width. In the bottom row some strokes are hairlines: the rising arm of the k in the first column, the top of the S in the second and the upright of the k in the last.](../images/explanation/nib-angles.webp)
+
+*Painted by `examples/nib_stages.py` (seed 7, `figure="angles"`). The name is Skye. The labels read -38, 0, 38 and 90 across, the nib's angle in degrees, and 0, 0.52 and 0.85 down, how much a stroke along the nib thins.*
+
 ## Hand
 
 A letterer does not stamp letters. They write them, and no two come out the same. The slant
@@ -96,8 +124,13 @@ will run along. The nib decides what the pen leaves behind, and strokes those ma
 plate. Every wobble follows from one generator, so one seed writes a name one way
 and another seed writes it afresh. The plate carries its own transparency and is laid over
 the paper by its alpha, not multiplied into it, so the letters are plain dark ink sitting
-on the paper. [The hand and the nib](the-hand-and-the-nib.md) follows one name through both
-jobs.
+on the paper.
+
+![The name Keswick written nine times in three rows of three. Every copy is the same word and no two are quite alike: the letters differ slightly in lean, height and size.](../images/tutorials/grid-lettering.webp)
+
+*Painted by `examples/tutorial_grids.py` (figure lettering). The name is Keswick; the nine copies are nine hand seeds, 1 to 9.*
+
+[The hand and the nib](the-hand-and-the-nib.md) follows one name through both jobs.
 
 ## Composition
 
@@ -111,6 +144,18 @@ wash: a soft, paper-coloured patch the nib lifts under a name where the ground i
 enough to need it. The nib reads how dark the ground is from the `ground` it is given, so a
 nib given no ground never lifts a patch.
 
-A route map is this composition at a larger size. Its plates are the paper, the washes and
-the pen lines, and its lettering is laid over them last.
+The last cell of the picture at the top of this page has one, behind Keswick.
+
+A route map is this composition at a larger size. Its rivers and roads are brushed on with the
+washes, the pen draws only the route, and the lettering is laid over them last.
 [First map](../tutorials/first-map.md) paints one.
+
+![One route map of Ambleside at four stages. First bare cream paper. Then the washes with blue rivers and rust roads. Then the same with the crimson route. Then with the names, their leaders and the map credit.](../images/explanation/map-stages.webp)
+
+*Painted by `examples/map_stages.py` (figure stages).*
+
+Each of those is kept as a plate, a file of its own:
+
+![The four plates of that map alone: cream paper; the washes, rivers and roads on white; the route as one dark line on a plain tint; and the names with their leaders on a plain tint.](../images/explanation/map-plates.webp)
+
+*Painted by `examples/map_stages.py` (figure plates). The pen plate is white on nothing; it is shown here as dark ink.*

@@ -8,7 +8,8 @@ writes a `Setting` as a list of `Mark`s, and `nib_plate` strokes the marks onto 
 through the same ink engine that lays a brush's line.
 
 This page follows one name, "Keswick", from the line it is set along to the ink on the paper,
-then follows one pen stroke on its own. The stage-by-stage figures are painted from the same
+then follows one pen stroke on its own. The grid of nib angles writes a shorter name, Skye, so
+that its letters are large enough to compare. The stage-by-stage figures are painted from the same
 paper seed (7), and the hand's seed is fixed, so they differ only in the stage. The two grids
 change one thing at a time with a `for` loop, so you can see what each number does.
 
@@ -76,15 +77,16 @@ legs: a V whose point lies along the nib keeps its legs' width at the point rath
 pinching to a hairline. A closed stroke, an `o`, has no ends, and its width runs on round
 it.
 
-![The word Keswick written twelve times in three rows of four. The columns turn the nib through four angles and the rows thin the line along the nib by none, about half and most. In the top row every stroke is one width. In the bottom row the strokes along the nib fall away to hairlines, and which strokes those are depends on the angle.](../images/explanation/nib-angles.webp)
+![The word Skye written twelve times in three rows of four. The columns turn the nib through four angles and the rows thin the line along the nib by none, about half and most. In the top row every stroke is one width. In the bottom row some strokes are hairlines: the rising arm of the k in the first column, the top of the S in the second, the two ends of the S in the third and the upright of the k in the last.](../images/explanation/nib-angles.webp)
 
-*Painted by `examples/nib_stages.py` (seed 7, `figure="angles"`). The name is Keswick. The labels read -38, 0, 38 and 90 across, the nib's angle in degrees, and 0, 0.52 and 0.85 down, `label_pen_thin`.*
+*Painted by `examples/nib_stages.py` (seed 7, `figure="angles"`). The name is Skye. The labels read -38, 0, 38 and 90 across, the nib's angle in degrees, and 0, 0.52 and 0.85 down, `label_pen_thin`.*
 
 The top row is the centreline's even stroke again: with `label_pen_thin` at 0 the nib's angle
 has nothing to act on, so the four cells match. Down the rows the thinning grows, and across
-them the nib turns, so the thick and thin strokes change places: at -38 the strokes that
-rise to the right are the thin ones, at 38 the ones that fall to the right, and at 90 the
-upright ones. The figure exaggerates the thinning at its last row so that it shows at this
+them the nib turns, so the thick and thin strokes change places. At -38 the strokes that rise to
+the right are the thin ones, such as the upper arm of the k. At 0 the level ones thin, such as
+the bar of the e. At 38 it is the ones that fall to the right, such as the two ends of the S, and at 90 the
+upright ones, such as the stem of the k. The figure exaggerates the thinning at its last row so that it shows at this
 size.
 
 By default the nib's angle is fixed to the page and not to the line. For a name set along a
@@ -129,12 +131,13 @@ edge bleeds out a little, because paper wicks.
 
 Where a pen touches down it leaves more than where it travels: a blot, and a little extra
 ink that runs out over the first few widths. Lettering turns both right down, because a blot
-on the crossbar of a t is a blob and not character; the figure uses the pen as the brush sheet
-makes it.
+on the crossbar of a t is a blob and not character. The figure sets a wide pen down twice, first
+with no blot and then with the brush sheet's own. The ink is thinned to a grey, because at its full
+strength the line is as black as the blot and hides it.
 
-![One long pen stroke running in two arcs across paper, with a small dark blot where the nib first touched down on the left.](../images/explanation/nib-set-down.webp)
+![The starts of two wide grey pen strokes, one above the other, running off to the right. The upper one is an even grey from its first touch. The lower one starts in a black blot that fades into the same grey within about the pen's own width.](../images/explanation/nib-set-down.webp)
 
-*Painted by `examples/nib_stages.py` (seed 7, `figure="set-down"`).*
+*Painted by `examples/nib_stages.py` (seed 7, `figure="set-down"`). The pen is 26 pixels wide, and its darkness is 0.5 where the brush sheet's is 6.*
 
 Source: `bristle-brush` in [references](references.md).
 
@@ -145,7 +148,7 @@ comes back full at the reload. `BrushStyle.pen_starve` turns that on, with the r
 length (`pen_reservoir`, in nib widths), how much the line loses (`pen_thin`) and how often
 it is dipped (`ink_dip_mult`).
 
-![The same stroke, now thinning along each run and swelling back at each reload, so the line has a visible rhythm of fading and refilling.](../images/explanation/nib-runs-dry.webp)
+![A long black pen stroke in two arcs across paper. It thins a little along each run and swells back at each reload.](../images/explanation/nib-runs-dry.webp)
 
 *Painted by `examples/nib_stages.py` (seed 7, `figure="runs-dry"`). The reservoir is set to 22 nib widths, far shorter than the default, so the thinning shows in a small figure.*
 

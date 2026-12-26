@@ -10,6 +10,12 @@ and not the whole of it. Choose the route that fits what you want to do.
 
 ## Choose a route
 
+| [Learn by painting](tutorials/index.md) | [Get a job done](how-to/index.md) |
+| --- | --- |
+| [![A blue disc with the name Keswick across it and a sienna stroke curving under it](images/gallery/composition.webp)](tutorials/index.md) | [![A map of Ambleside in saturated greens, oranges and blues with a thick magenta route](images/map-styles/bold.webp)](how-to/index.md) |
+| **[Look something up](reference/index.md)** | **[Understand why](explanation/index.md)** |
+| [![Eight brushes, each a brown wave at three widths, named wet, soft, gritty, dry, nib, pen, driest and light nib](images/reference/brush-sheet.webp)](reference/index.md) | [![One map at four stages: bare paper, washes, the route, and the names](images/explanation/map-stages.webp)](explanation/index.md) |
+
 - **Learn by painting.** The [tutorials](tutorials/index.md) take you from a piece of
   paper to a route map in order, and then to pictures that are not maps.
 - **Get a job done.** The [how-to guides](how-to/index.md) each solve one task: write a

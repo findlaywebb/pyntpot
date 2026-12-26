@@ -11,6 +11,10 @@ of the cache's payloads (`overpass-f0a137ce97afcb43.json` has the key `f0a137ce9
 
 ## What is on disk
 
+![The four plates of one map alone: cream paper; the washes, rivers and roads on white; the route as one dark line on a plain tint; and the names with their leaders on a plain tint.](../images/explanation/map-plates.webp)
+
+*Painted by `examples/map_stages.py` (figure plates). The pen plate is white on nothing; it is shown here as dark ink. The names' plate is transparent too, and both are laid on a tint so that you can see them.*
+
 ```text
 cache/plates/f0a137ce97afcb43/
 ├── paper.webp
@@ -38,60 +42,60 @@ describes every file.
 ## Steps
 
 1. Copy the plates out and make them PNG, which every tool opens. This function does it
-   with Pillow and `json` alone, and also writes the stack of the first two plates:
+    with Pillow and `json` alone, and also writes the stack of the first two plates:
 
-   <!-- from examples/how_to_plates_elsewhere.py -->
-   ```python
-   def export_layers(plates_dir: Path, out_dir: Path) -> list[Path]:
-       """Write each plate of `plates_dir` as a PNG in `out_dir`, with the card they make, and return the paths.
+    <!-- from examples/how_to_plates_elsewhere.py -->
+    ```python
+    def export_layers(plates_dir: Path, out_dir: Path) -> list[Path]:
+        """Write each plate of `plates_dir` as a PNG in `out_dir`, with the card they make, and return the paths.
 
-       Args:
-           plates_dir: A plates directory, `plates.json` and the plates it names.
-           out_dir: Where the PNGs are written; created when missing.
+        Args:
+            plates_dir: A plates directory, `plates.json` and the plates it names.
+            out_dir: Where the PNGs are written; created when missing.
 
-       Returns:
-           The paths written: `paper.png`, `wash.png`, `pen.png` when the map has a route pen,
-           `labels.png` when it has names, and `card.png`.
-       """
-       manifest = json.loads((plates_dir / "plates.json").read_text())
-       log.info("%d by %d pixels, %.1f m a pixel", *manifest["display"], manifest["mpp_display"])
-       out_dir.mkdir(parents=True, exist_ok=True)
-       plates = {name: plates_dir / file for name, file in manifest["files"].items()}
-       nib = sorted(plates_dir.glob("labels-*.webp"))
-       if nib:
-           plates["labels"] = nib[0]
-       written = []
-       for name, source in plates.items():
-           path = out_dir / f"{name}.png"
-           with Image.open(source) as plate:
-               plate.save(path)
-           written.append(path)
-       with Image.open(plates["paper"]) as paper, Image.open(plates["wash"]) as wash:
-           card = out_dir / "card.png"
-           wash_rgb = wash.convert("RGB")
-           if wash_rgb.size != paper.size:
-               wash_rgb = wash_rgb.resize(paper.size, Image.Resampling.LANCZOS)
-           ImageChops.multiply(paper.convert("RGB"), wash_rgb).save(card)
-       written.append(card)
-       return written
-   ```
+        Returns:
+            The paths written: `paper.png`, `wash.png`, `pen.png` when the map has a route pen,
+            `labels.png` when it has names, and `card.png`.
+        """
+        manifest = json.loads((plates_dir / "plates.json").read_text())
+        log.info("%d by %d pixels, %.1f m a pixel", *manifest["display"], manifest["mpp_display"])
+        out_dir.mkdir(parents=True, exist_ok=True)
+        plates = {name: plates_dir / file for name, file in manifest["files"].items()}
+        nib = sorted(plates_dir.glob("labels-*.webp"))
+        if nib:
+            plates["labels"] = nib[0]
+        written = []
+        for name, source in plates.items():
+            path = out_dir / f"{name}.png"
+            with Image.open(source) as plate:
+                plate.save(path)
+            written.append(path)
+        with Image.open(plates["paper"]) as paper, Image.open(plates["wash"]) as wash:
+            card = out_dir / "card.png"
+            wash_rgb = wash.convert("RGB")
+            if wash_rgb.size != paper.size:
+                wash_rgb = wash_rgb.resize(paper.size, Image.Resampling.LANCZOS)
+            ImageChops.multiply(paper.convert("RGB"), wash_rgb).save(card)
+        written.append(card)
+        return written
+    ```
 
 2. Stack them in your tool in this order, bottom first:
 
-   1. `paper.png`, normally.
-   2. `wash.png`, with the blend mode Multiply. That gives the map as it was before the route
-      and the names, the same as `card.png`.
-   3. `pen.png`, tinted to your route's colour and drawn Normal. Fill a layer with the colour
-      and use the plate as its mask, because the plate's own colour is white. This is the
-      route as the pen drew it, a little rougher than the solid line the default map draws.
-   4. `labels.png`, Normal. It already carries its colour.
+    1. `paper.png`, normally.
+    2. `wash.png`, with the blend mode Multiply. That gives the map as it was before the route
+       and the names, the same as `card.png`.
+    3. `pen.png`, tinted to your route's colour and drawn Normal. Fill a layer with the colour
+       and use the plate as its mask, because the plate's own colour is white. This is the
+       route as the pen drew it, a little rougher than the solid line the default map draws.
+    4. `labels.png`, Normal. It already carries its colour.
 
-   The plates hold the paper's grain and the washes' texture, so keep each at its own pixels
-   and do not resample one without the others.
+    The plates hold the paper's grain and the washes' texture, so keep each at its own pixels
+    and do not resample one without the others.
 
 3. Where you need the geography, read it from `plates.json`: `mpp_display` is the metres one
-   display pixel covers and `card` is the card's box in card metres, as west, south, east,
-   north. The route's points are not in the manifest.
+    display pixel covers and `card` is the card's box in card metres, as west, south, east,
+    north. The route's points are not in the manifest.
 
 ## Result
 

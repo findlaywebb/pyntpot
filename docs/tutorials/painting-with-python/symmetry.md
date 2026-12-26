@@ -77,6 +77,10 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
 ```
 
+![Six pale blue petals washed on cream paper, turned evenly round an empty centre like the points of a star.](../../images/painting-with-python/opening-symmetry.webp)
+
+*Painted by `examples/opening_symmetry.py`.*
+
 The rest of this page works through `examples/kaleidoscope.py`, whose motif has more shapes and is inked as well as washed.
 
 ## The motif
@@ -105,13 +109,24 @@ LINES: list[list[Polar]] = [
 
 ## The two moves
 
+![One figure in three cells, each inside the same inked ring. First the motif alone, to the right of the centre: a blue petal, a pale green leaf, a green diamond, a tan disc and a spoke. Then the motif with its reflection above the spoke. Then the pair turned six times round, which makes the whole rosette.](../../images/curves/kaleidoscope-moves.webp)
+
+*Painted by `examples/kaleidoscope.py` (figure moves). The names are the motif, mirrored and turned six times.*
+
 - **Mirror.** Turn the angle `a` into `-a`. The motif meets its own reflection along the
   horizontal line through the centre.
 - **Rotation.** Add 60 degrees to every angle, six times round. The pair repeats with
   six-fold symmetry.
 
-Together they make twelve copies of every shape. The code picks mirror or not, and a
-turn from 0 to 5, then turns each polar point into a pixel.
+Together they make twelve copies of every shape. The code writes one copy as a pair,
+mirrored or not and a turn from 0 to 5, and `EVERY` lists all twelve. `_to_xy` then turns
+each polar point into a pixel. The picture above passes one pair, then two, then `EVERY`.
+
+<!-- from examples/kaleidoscope.py -->
+```python
+#: The twelve copies: the mirror pair, turned six times round.
+EVERY: tuple[Move, ...] = tuple((mirror, turn) for mirror in (False, True) for turn in range(FOLD))
+```
 
 <!-- from examples/kaleidoscope.py -->
 ```python
@@ -122,11 +137,9 @@ def _to_xy(shape: list[Polar], turn: int, size: int, *, mirror: bool) -> np.ndar
     return np.column_stack([size / 2 + radii * np.cos(angles), size / 2 + radii * np.sin(angles)])
 
 
-def _copies(shape: list[Polar], size: int) -> list[np.ndarray]:
-    """Return the twelve copies of a shape: the mirror pair, turned six times round."""
-    return [
-        _to_xy(shape, turn, size, mirror=mirror) for mirror in (False, True) for turn in range(FOLD)
-    ]
+def _copies(shape: list[Polar], size: int, moves: tuple[Move, ...]) -> list[np.ndarray]:
+    """Return one copy of a shape for each of `moves`."""
+    return [_to_xy(shape, turn, size, mirror=mirror) for mirror, turn in moves]
 ```
 
 ## Wash the shapes
@@ -137,12 +150,12 @@ simply 1, and the wash stays even.
 
 <!-- from examples/kaleidoscope.py -->
 ```python
-def _cover(shapes: list[list[Polar]], size: int) -> np.ndarray:
+def _cover(shapes: list[list[Polar]], size: int, moves: tuple[Move, ...]) -> np.ndarray:
     """Return a 0 to 1 mask of every copy of every shape in `shapes`."""
     mask = Image.new("L", (size, size), 0)
     draw = ImageDraw.Draw(mask)
     for shape in shapes:
-        for points in _copies(shape, size):
+        for points in _copies(shape, size, moves):
             draw.polygon([(float(x), float(y)) for x, y in points], fill=255)
     return np.asarray(mask, np.float32) / 255
 ```
@@ -157,7 +170,7 @@ paper round it.
 <!-- from examples/kaleidoscope.py -->
 ```python
     ring = _to_xy([(1.0, a) for a in np.linspace(0.0, 360.0, 361)], 0, size, mirror=False)
-    for points in [ring, *(copy for line in LINES for copy in _copies(line, size))]:
+    for points in [ring, *(copy for line in LINES for copy in _copies(line, size, moves))]:
         stamp(acc, points, brush, rng)
 ```
 

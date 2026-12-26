@@ -72,10 +72,12 @@ class TestEverySettingShows:
 
     @pytest.mark.parametrize("figure", FIGURES, ids=FIGURES)
     def test_neighbouring_columns_differ_visibly(self, figure):
-        """Each cell differs from the one beside it by more than a painter could miss."""
-        paint_cell = _grids()["paint_cell"]
+        """Each cell differs from the one beside it by more than a painter could miss, but in the row with no grain to size."""
+        grids = _grids()
+        paint_cell = grids["paint_cell"]
         cols, rows = SHAPES[figure]
-        for row in range(rows):
+        swept = [r for r in range(rows) if figure != "granulation" or grids["GRANS"][r] > 0]
+        for row in swept:
             for col in range(cols - 1):
                 left, right = paint_cell(figure, row, col), paint_cell(figure, row, col + 1)
                 assert np.abs(left - right).mean() > VISIBLE, (figure, row, col)
