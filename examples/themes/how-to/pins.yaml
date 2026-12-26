@@ -1,0 +1,4 @@
+extends: default
+lettering:
+  pin_icon: flag
+  pin_size_mult: 1.5

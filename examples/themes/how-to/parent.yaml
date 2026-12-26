@@ -1,0 +1,5 @@
+extends: sepia
+colours:
+  sky: cerulean
+route_ink:
+  colour: sky

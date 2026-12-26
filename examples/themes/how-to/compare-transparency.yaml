@@ -1,0 +1,4 @@
+extends: default
+cover:
+  pigments:
+    wood: {pigment: "#556b2f", transparency: 0.9}

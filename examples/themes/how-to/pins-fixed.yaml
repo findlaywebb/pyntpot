@@ -1,0 +1,6 @@
+extends: default
+lettering:
+  pin_turns: false
+  pin_angle_deg: -90
+  pin_gap_mult: 1.3
+  pin_size_mult: 2.0

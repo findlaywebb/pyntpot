@@ -1,0 +1,15 @@
+extends: bold
+cover:
+  cover_order:
+    - farmland
+    - meadow
+    - orchard
+    - scrub
+    - heath
+    - sand
+    - rock
+    - wetland
+    - built
+    - campus
+    - works
+    - wood

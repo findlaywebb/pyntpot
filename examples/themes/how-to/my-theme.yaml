@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://findlaywebb.github.io/pyntpot/reference/theme.schema.json
+extends: sepia
+route_ink:
+  colour: "#7b2335"
+cover:
+  pigments:
+    wood: "#8f9f6a"

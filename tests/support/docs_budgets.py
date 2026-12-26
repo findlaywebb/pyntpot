@@ -13,8 +13,8 @@ It holds no entry and measures no file: `support.docs_images` holds the registry
 `tests/docs/test_docs_images.py` weighs the committed files against these budgets.
 """
 
-from support.docs_images_008a import SHARES_008A
 from support.docs_images_009a import SHARES_009A
+from support.docs_images_020 import SHARES_020
 from support.docs_images_release import SHARES_RELEASE
 
 #: The most one file may weigh, by kind. The social preview stays under GitHub's 1 MB limit.
@@ -45,9 +45,9 @@ SLICE_SHARE_BYTES: dict[str, int] = {
     "P7.V12a": 300_000,
     "P7.V14": 100_000,
     "glyph-sheet": 250_000,
-    **SHARES_008A,
     **SHARES_009A,
     **SHARES_RELEASE,
+    **SHARES_020,
 }
 
 #: The most all of `docs/images/` may weigh.

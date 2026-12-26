@@ -1,0 +1,6 @@
+extends: default
+effect_presets:
+  soft: {glow: {spread_px: 1, blur_px: 3, strength: 0.5}}
+line_effects:
+  route: halo
+  lane: soft

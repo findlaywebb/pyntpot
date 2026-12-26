@@ -1,0 +1,3 @@
+extends: child.yaml
+route_ink:
+  colour: sky

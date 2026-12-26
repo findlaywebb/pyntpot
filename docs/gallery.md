@@ -158,7 +158,63 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ### [Write a theme](how-to/write-a-theme.md)
 
+![One route map of Ambleside six times, two across and three down: in the default theme, in near-black pen and ink, in sepia browns, in bold greens and oranges with a cased magenta route, in winter blues with a scarlet route, and in my-theme.yaml, which is the sepia map with a maroon route and greener woods.](images/how-to/theme-themes.webp)
+
+*Painted by `examples/how_to_theme.py` (figure themes). The first five are the packaged themes; the last is the theme you write below.*
+
+![Two maps of Ambleside side by side. The left is all sepia browns with a rust route. The right is the same map with a maroon route and green woods.](images/how-to/theme-first.webp)
+
+*Painted by `examples/how_to_theme.py` (figure first). Two fields changed, and everything else is still sepia.*
+
+![Two close windows on the woods above Grasmere. On the left the green of the wood is mottled, lighter and darker over the slopes. On the right it is a flatter, more even green that covers what is under it.](images/how-to/theme-transparency.webp)
+
+*Painted by `examples/how_to_theme.py` (figure transparency). The right-hand map gives the same green a transparency of 0.9: a higher number covers more.*
+
+![Two maps of Ambleside side by side. The left is sepia with a rust route and brown lakes. On the right the lakes are blue-green and the route is slate grey.](images/how-to/theme-colours.webp)
+
+*Painted by `examples/how_to_theme.py` (figure colours). The lakes take `loch` and the route takes `slate`.*
+
+![Ten small maps of one bend in the Ambleside route, on pale paper, the route in a different colour in each: blue, sky, green, brown, orange, ochre, red, maroon, navy and grey.](images/how-to/theme-palette.webp)
+
+*Painted by `examples/how_to_theme.py` (figure palette). Each route is painted in one word of `plain`, over `pen-and-ink`.*
+
+![Three small maps of one bend in the Ambleside route on sepia paper. The route is a bright blue, then a slightly deeper blue, then slate grey.](images/how-to/theme-pigments.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pigments). `loch_blue` is cerulean made a little deeper. The theme uses it for the route; the outer two show cerulean and `slate` in its place.*
+
+![Three maps of Ambleside in sepia. The route is bright blue in the first two and dark indigo in the third.](images/how-to/theme-extends.webp)
+
+*Painted by `examples/how_to_theme.py` (figure extends). The child changes what `sky` means, and only the third theme uses it again.*
+
+![Two close windows on the Ambleside route where it crosses a river and meets the main road. On the right a soft pale margin runs along the route, clearest where it crosses the dark river.](images/how-to/theme-effects.webp)
+
+*Painted by `examples/how_to_theme.py` (figure effects). The route has the `halo` preset and the lanes the softer glow of `soft`.*
+
+![Two close windows on the main road into Ambleside. On the right a thin line of bare paper runs down both sides of the road and parts it from the washes, the river and the route beside it.](images/how-to/theme-reserve.webp)
+
+*Painted by `examples/how_to_theme.py` (figure reserve). The paper is laid back 2 pixels wide.*
+
+![Two close windows on a lane meeting the main road by a river, both cased in pale paper. On the left the main road ends in a round orange knob on top of the lane. On the right the lane runs into the road with nothing between them.](images/how-to/theme-unions.webp)
+
+*Painted by `examples/how_to_theme.py` (figure unions). The left-hand map has the same two casings and no `casing_unions`.*
+
+![Two maps of the middle of Oxford in bold colours. On the left the orange town is broken by many green patches, the college quads and gardens. On the right most of those patches are orange.](images/how-to/theme-cover-order.webp)
+
+*Painted by `examples/how_to_theme.py` (figure cover-order). The quads and gardens in the middle of the city turn from green to orange. The names moved because the placer read a different map.*
+
+![One window of the Oxford map six times: the name Magdalen Tower, a thin line from it, and a different pin where the line ends on the route. The pins are a ring with a gap, a whole ring, a dot, a cross, a small flag and nothing at all.](images/how-to/theme-pins.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pins). The leader runs from the name to the tower, and only the pin at its end changes. The pins are drawn at twice their usual size.*
+
+![The leader from Magdalen Tower four times. Top left, a large ring whose gap meets the leader. Top right, the same ring open at the top like a cup, with the leader stopping at its side. Bottom left, a flag flying to the right. Bottom right, the same flag flying to the left.](images/how-to/theme-pin-angle.webp)
+
+*Painted by `examples/how_to_theme.py` (figure pin-angle). Top left is `pins-fixed.yaml` with `pin_turns` left on. The last is `pins.yaml` with `pin_turns` off and `pin_angle_deg` at 0.*
+
 ![A route map of Ambleside in near-black ink on pale paper, with grey roads and rivers, no colour washes and a black route.](images/map-styles/pen-and-ink.webp)
+
+*Painted by `examples/map_styles.py` (figure pen-and-ink).*
+
+![A route map of Oxford in ink on pale paper: grey rivers and roads, faint grey land and a black route round the colleges and Christ Church Meadow.](images/map-styles/oxford-pen-and-ink.webp)
 
 *Painted by `examples/map_styles.py` (figure pen-and-ink).*
 
@@ -166,7 +222,15 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/map_styles.py` (figure sepia).*
 
+![A route map of Oxford in faded browns on yellowed paper, with brown rivers and a rust route round the colleges and Christ Church Meadow.](images/map-styles/oxford-sepia.webp)
+
+*Painted by `examples/map_styles.py` (figure sepia).*
+
 ![A route map of Ambleside in saturated greens, oranges and blues, with a thick magenta route.](images/map-styles/bold.webp)
+
+*Painted by `examples/map_styles.py` (figure bold).*
+
+![A route map of Oxford with an orange town, bright green meadows, deep blue rivers and a thick magenta route cased in cream.](images/map-styles/oxford-bold.webp)
 
 *Painted by `examples/map_styles.py` (figure bold).*
 
@@ -174,25 +238,9 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/map_styles.py` (figure winter).*
 
-![The synthetic Lynmouth preview card in the default theme: a pale wash of green and tan land, a coast with an island, a river splitting round a bar, a lake, roads over the water and a magenta route lettered with a landmark and a journal note.](images/preview/default.webp)
+![A route map of Oxford in cool greys and blues on pale blue-white paper, with a scarlet route.](images/map-styles/oxford-winter.webp)
 
-*Painted by `examples/theme_preview.py` with `theme="default"`.*
-
-![The synthetic Lynmouth preview card in the pen-and-ink theme: near-black ink on pale paper, with grey land tints, a coast with an island, a split river, a lake and a black route.](images/preview/pen-and-ink.webp)
-
-*Painted by `examples/theme_preview.py` with `theme="pen-and-ink"`.*
-
-![The synthetic Lynmouth preview card in the sepia theme: faded browns on yellowed paper with a dark vignette, the coast, island, split river and lake in brown, and a rust-brown route.](images/preview/sepia.webp)
-
-*Painted by `examples/theme_preview.py` with `theme="sepia"`.*
-
-![The synthetic Lynmouth preview card in the bold theme: saturated greens, oranges and blues, the coast, island, split river and lake, and a thick magenta route.](images/preview/bold.webp)
-
-*Painted by `examples/theme_preview.py` with `theme="bold"`.*
-
-![The synthetic Lynmouth preview card in the winter theme: cool greys and blues on pale blue-white paper, the coast, island, split river and lake, and a scarlet route.](images/preview/winter.webp)
-
-*Painted by `examples/theme_preview.py` with `theme="winter"`.*
+*Painted by `examples/map_styles.py` (figure winter).*
 
 ![Four close windows of the Ambleside card on the slope of Loughrigg Fell, the hillside shaded more heavily from left to right as the relief strength rises.](images/how-to/relief-strength.webp)
 

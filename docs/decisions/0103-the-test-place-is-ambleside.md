@@ -26,7 +26,9 @@ now asked for it to go ahead without waiting for one.
   five docs images and its theme test paint a sea, a coast and an island, Skye's docs image and
   card test paint sea lochs and rivers that reach them, and the vector layer tests read the
   preview's coast. No default-style sea is pinned at full size any more: the docs images are
-  compared at the width of their masters.
+  compared at the width of their masters. (Amended 2026-12-26: the preview's docs images are
+  gone, spec 020. Its theme test still pins each card's size, mean colour and names, and Skye's
+  docs image pins a coast.)
 - **Settlements are read off Skye.** Ambleside's route passes two. The tests that rank settlements
   and ground climbs read 40 km of the Skye track, which passes eighteen.
 - **The preview fixture stays where it is.** It is made up, and stands on the Exmoor coast under
