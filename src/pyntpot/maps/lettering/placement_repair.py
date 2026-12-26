@@ -48,7 +48,7 @@ def repair_seats(
             and the names set along their lines.
         measure_tracked: How wide and tall a name is, tracking included.
     """
-    names = _movable(placed)
+    names = movable(placed)
     for _round in range(REPAIR_PASSES):
         dearest = sorted(names, key=lambda lb: -_cost(lb, names, ground, fixed))
         moved = [_moved(lb, names, ground, fixed, measure_tracked) for lb in dearest]
@@ -66,7 +66,7 @@ def _moved(
     """Seat one name afresh among the others, and put it back unless the card is better for it."""
     was = _state(lb)
     before, crossed = card_cost(names, ground, fixed), _crossed(names)
-    terms = terms_for(lb, ground, _others(lb, names, fixed))
+    terms = terms_for(lb, ground, boxes_but(lb, names, fixed))
     best_flat(lb, terms, kind_measure(measure_tracked, lb.kind))
     if card_cost(names, ground, fixed) > before - REPAIR_GAIN or _crossed(names) > crossed:
         lb.box, lb.tx, lb.ty, lb.anchor, lb.leader, lb.lines = was
@@ -81,24 +81,24 @@ def _state(lb: LabelDraft) -> tuple[Any, ...]:
     return (lb.box, lb.tx, lb.ty, lb.anchor, lb.leader, lb.lines)
 
 
-def _others(lb: LabelDraft, names: list[LabelDraft], fixed: list[Box]) -> list[Box]:
+def boxes_but(lb: LabelDraft, names: list[LabelDraft], fixed: list[Box]) -> list[Box]:
     """Every box on the card but the name's own."""
     return fixed + [other.box for other in names if other is not lb and other.box is not None]
 
 
 def _cost(lb: LabelDraft, names: list[LabelDraft], ground: Backdrop, fixed: list[Box]) -> float:
     """What one name costs where it sits, against every other name on the card."""
-    return seat_held(lb, terms_for(lb, ground, _others(lb, names, fixed))).cost
+    return seat_held(lb, terms_for(lb, ground, boxes_but(lb, names, fixed))).cost
 
 
-def _movable(placed: list[LabelDraft]) -> list[LabelDraft]:
+def movable(placed: list[LabelDraft]) -> list[LabelDraft]:
     """The names set flat beside a pin or a mark, which are the ones that may move."""
     return [lb for lb in placed if lb.flat and lb.leader is not None]
 
 
 def card_cost(placed: list[LabelDraft], ground: Backdrop, fixed: list[Box]) -> float:
     """What the flat names cost together, each against everything else on the finished card."""
-    names = _movable(placed)
+    names = movable(placed)
     return sum(_cost(lb, names, ground, fixed) for lb in names)
 
 

@@ -34,8 +34,10 @@ Three separate commits, in this order. The first two move no pixel at the defaul
 
 ### #247 Lake blooms (`maps/painter/water.py`)
 
-- The lakes' `Blooms` get an `edge_clear`, as the sea's do. The value is chosen by looking: at
-  the sea's 1.6 a long lake may hold no seat at all.
+- The lakes' `Blooms` get the sea's `edge_clear`, and a radius held to what the widest water on
+  the card can seat. Changed while implementing: the plan was a clearance alone, chosen by
+  looking. Measured on seven cards, the sea's 1.6 leaves no lake a seat, and 0.8 still lets the
+  shore cut the bloom.
 
 ## Files to touch
 

@@ -94,12 +94,16 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0087 | An SVG reader in `ink` (amends 0068: `read_svg`, `Shape` and `PigmentRegistry.nearest`; written on the standard library and fontTools, no new dependency; what it cannot paint faithfully is refused, and a file is untrusted input) |
 | 0088 | Golden regeneration: a generator per glyph, and sea blooms clear of the shore (applies 0083 and 0084; 64 docs images and Lynmouth's wash, lettering and map move once) |
 | 0089 | Placement prices are a theme's, a report says why, and a repair pass is a switch (`PlacementStyle` under `lettering.placement`; no digest and no pixel moves) |
+| 0090 | No backing wash under pins and leaders (amends 0008; a leader no longer lays a pale band over a lake; every map with a pinned name moves once, along its leaders) |
+| 0091 | The place a route starts in is always lettered, and a crowded name is seated further out (amends the settlement rules of 0063's window and the one price for a road; the nearest settlement within 1000 m of the first point is added last and takes no slot; a name across six roads or more moves to a seat across fewer than half as many, if its leader is no worse; Lynmouth's card and Oxford's move once) |
 | 0092 | A theme sets the order land cover paints in (amends 0005: `cover_order` leaves `CONSUMER_ONLY` and joins `CoverStyle`; quads stay on top by default; no pixel moves) |
 | 0093 | A theme chooses the pin at the end of a leader (amends 0067: the open ring facing its leader is the default; `LetteringStyle` gains `pin_icon`, `pin_turns`, `pin_angle_deg`, `pin_size_mult` and `pin_gap_mult`; no pixel moves) |
 | 0094 | Water-lines are contours of the distance from the shore (`BasemapStyle` gains `water_lines`, 0 by default, and its gap, growth, width and brush; no pixel moves) |
 | 0095 | A bridge breaks the painted water under its road (amends 0068: `pyntpot.maps` gains `Bridge`, `Layers` gains `bridges` and `BasemapStyle` `bridge_gap_px`, 0 by default; no base hash and no pixel moves) |
+| 0096 | A lake's blooms fit inside it (amends 0084: the lakes' backruns take the sea's clearance and are sized to the widest water; cards with a lake move) |
 | 0097 | The nib may follow the writing line (`NibStyle` gains `label_pen_follows_line`, off by default, and `Mark` gains `line_angle`; no pixel moves) |
 | 0098 | A name's path may be an array, and the brush ids are public (amends 0068: `Setting.path` takes any sequence of points or an `(n, 2)` array and keeps a tuple; `pyntpot.ink` gains `brush_ids`; no pixel moves) |
 | 0099 | A style copied with some fields changed (amends 0068: `Style` gains `with_fields`; no pixel moves) |
 | 0100 | Golden regeneration: the spirograph as one stroke, and two nib figures through `letter_over` (applies 0085; three docs images move) |
 | 0101 | Sheets, words and drawings from the command line (amends 0068, 0080 and 0087: `pyntpot sheet`, `letter` and `drawing`, and `pyntpot map --place` and `--road`; `pyntpot.ink` gains `paint_drawing`, `pyntpot.letters` gains `paint_word`, `paint_pigment_sheet`, `paint_brush_sheet`, `write_over`, `label_grid` and `LabelStyle`; no pinned image moves) |
+| 0102 | Golden regeneration: label seats, bare pins and leaders, and lake blooms (applies 0090, 0091 and 0096; 24 docs images and Lynmouth's wash, lettering and map move) |

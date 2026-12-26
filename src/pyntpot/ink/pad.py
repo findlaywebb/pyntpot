@@ -31,6 +31,13 @@ _MIN_BLEED_PX = 0.4
 _KEY_GRID_PX = 1.0
 
 
+#: How far round its ink a part of a plane is cut before it is reduced, in output pixels.
+#: Lanczos weighs samples up to 3 output pixels from a pixel's centre, so ink reaches 4
+#: pixels out. Those pixels need their own 4 as well: the filter scales its weights to what
+#: is inside the image, so a window cut short weighs its samples differently.
+_REDUCE_REACH_PX = 8
+
+
 def ink_density(
     acc: np.ndarray,
     b: Brush,
@@ -129,19 +136,41 @@ def _bleed(dens: np.ndarray, b: Brush) -> np.ndarray:
 
 
 def _reduce(a: np.ndarray, h: int, w: int) -> np.ndarray:
-    """One plane Lanczos-reduced to the plate's own grid.
+    """One plane Lanczos-reduced to the plate's own grid, a whole number of times coarser.
 
     Lanczos rather than an area mean because the mark's edge is what is being
     saved: an area mean is a box filter and leaves the stair it was asked to
     remove. It overshoots a hard edge slightly, which is why the result is
     clipped back into range.
 
+    A plate is mostly bare and a bare stretch reduces to 0, so only the parts with
+    ink in reach are filtered. Each part is cut on the plate's grid with enough bare
+    paper round its ink (`_REDUCE_REACH_PX`) that the result is the whole plane's, to
+    the bit. The filter runs across and then down in calls of their own, because in one
+    call Pillow takes the two in an order that depends on the part's shape, which would
+    change the last bit.
+
     Source: `lanczos` in docs/explanation/references.md.
     """
-    if a.shape == (h, w):
-        return np.asarray(a, F32)
-    img = Image.fromarray(np.asarray(a, F32), "F").resize((w, h), Image.Resampling.LANCZOS)
-    return np.clip(np.asarray(img, F32), 0.0, 1.0)
+    k = a.shape[0] // h
+    out = np.zeros((h, w), F32)
+    rows = a.any(axis=1).reshape(h, k).any(axis=1)
+    for top, foot in _runs(rows):
+        band = a[top * k : foot * k]
+        for left, right in _runs(band.any(axis=0).reshape(w, k).any(axis=1)):
+            part = Image.fromarray(np.ascontiguousarray(band[:, left * k : right * k], F32), "F")
+            across = part.resize((right - left, part.height), Image.Resampling.LANCZOS)
+            small = across.resize((right - left, foot - top), Image.Resampling.LANCZOS)
+            out[top:foot, left:right] = np.clip(np.asarray(small, F32), 0.0, 1.0)
+    return out
+
+
+def _runs(inked: np.ndarray) -> list[tuple[int, int]]:
+    """The stretches of a row or column within `_REDUCE_REACH_PX` of ink, as start and stop."""
+    reach = _REDUCE_REACH_PX
+    near = np.convolve(inked, np.ones(2 * reach + 1))[reach : reach + len(inked)] > 0
+    ends = np.flatnonzero(np.diff(near, prepend=False, append=False))
+    return [(int(start), int(stop)) for start, stop in ends.reshape(-1, 2)]
 
 
 class InkPad:

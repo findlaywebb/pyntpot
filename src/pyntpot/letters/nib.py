@@ -260,40 +260,62 @@ def nib_rgba(
     for ink, items in found.items():
         base = items[0][0]
         pad = InkPad((rh, rw), base, pad_style)
-        pad.lay(
-            [(b, line) for b, line, _p, _w in items],
-            seed,
-            profiles=[prof for _b, _l, prof, _w in items],
-        )
-        dens = pad.read(base, sheet)
         # Only the marks that asked for one are under the backing wash. A name
         # written on its own water is not: the wash exists to make a name
-        # readable on ground it was not meant to be on.
-        if any(w for _b, _l, _p, w in items):
-            if all(w for _b, _l, _p, w in items):
+        # readable on ground it was not meant to be on. They are laid first, so
+        # the pad is read for the wash before the rest go down on it, and no mark
+        # is stroked twice.
+        washed = [item for item in items if item[3]]
+        bare = [item for item in items if not item[3]]
+        dens = None
+        for part in (washed, bare):
+            if not part:
+                continue
+            pad.lay(
+                [(b, line) for b, line, _p, _w in part],
+                seed,
+                profiles=[prof for _b, _l, prof, _w in part],
+            )
+            if part is washed:
+                dens = pad.read(base, sheet)
                 cover = np.maximum(cover, dens)
-            else:
-                keep = InkPad((rh, rw), base, pad_style)
-                keep.lay(
-                    [(b, line) for b, line, _p, w in items if w],
-                    seed,
-                    profiles=[prof for _b, _l, prof, w in items if w],
-                )
-                cover = np.maximum(cover, keep.read(base, sheet))
-        colour = rgb(_ink_colour(ink, nib))[None, None, :] * tint
-        layers.append((np.clip(colour, 0.0, 1.0), np.clip(dens, 0.0, 1.0)))
+        if bare or dens is None:
+            dens = pad.read(base, sheet)
+        layers.append((rgb(_ink_colour(ink, nib)), np.clip(dens, 0.0, 1.0)))
 
-    out_rgb = np.zeros((rh, rw, 3), F32)
-    out_a = np.zeros((rh, rw), F32)
+    kind = np.result_type(F32, tint)
+    out_rgb = np.zeros((rh, rw, 3), kind)
+    out_a = np.zeros((rh, rw), kind)
     if nib.label_backing_wash:
-        layers.insert(0, backing_wash(cover, surface, sheet, groups))
-    for src_rgb, src_a in layers:
-        a = np.clip(src_a, 0.0, 1.0)[..., None]
-        keep = out_a[..., None] * (1.0 - a)
-        total = np.maximum(a + keep, 1e-6)
-        out_rgb = (src_rgb * a + out_rgb * keep) / total
-        out_a = np.clip(a[..., 0] + out_a * (1.0 - a[..., 0]), 0.0, 1.0)
+        wash_rgb, wash_a = backing_wash(cover, surface, sheet, groups)
+        at = wash_a > 0.0
+        _over(out_rgb, out_a, at, wash_rgb[at], wash_a[at])
+    for colour, src_a in layers:
+        at = (src_a > 0.0) | (out_a > 0.0)
+        _over(out_rgb, out_a, at, np.clip(colour * tint[at], 0.0, 1.0), src_a[at])
     return out_rgb, out_a
+
+
+def _over(
+    out_rgb: np.ndarray, out_a: np.ndarray, at: np.ndarray, src_rgb: np.ndarray, src_a: np.ndarray
+) -> None:
+    """Composite one layer over the plate, in place, at the pixels that hold any ink.
+
+    A plate is mostly bare, and a pixel with nothing on it and nothing arriving stays at 0,
+    so only the others are worked out.
+
+    Args:
+        out_rgb: The plate's colour so far, `(h, w, 3)`.
+        out_a: The plate's coverage so far, `(h, w)`.
+        at: Where the plate or the layer has any coverage, `(h, w)`.
+        src_rgb: The layer's colour at those pixels, `(n, 3)`.
+        src_a: The layer's coverage at those pixels, `(n,)`, in 0 to 1.
+    """
+    a, under = src_a[:, None], out_a[at]
+    keep = under[:, None] * (1.0 - a)
+    total = np.maximum(a + keep, 1e-6)
+    out_rgb[at] = (src_rgb * a + out_rgb[at] * keep) / total
+    out_a[at] = np.clip(src_a + under * (1.0 - src_a), 0.0, 1.0)
 
 
 def nib_plate(

@@ -279,7 +279,7 @@ SOURCED: dict[type, str] = {
     RibbonStyle: "6c8fdf4184013394",
     CoverStyle: "70fa81512f3e553c",
     RouteStyle: "e7af799eb721f445",
-    LetteringStyle: "e309eab1b91eecc2",
+    LetteringStyle: "83df85684d44ab57",
     RouteInkStyle: "6a536a78d3ad069a",
 }
 

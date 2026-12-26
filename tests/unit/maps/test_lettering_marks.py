@@ -47,6 +47,17 @@ class TestFurniture:
         assert roles.count("pin") == 1
         assert roles.count("glyph") > 0
 
+    def test_a_pin_and_a_leader_take_no_backing_wash_and_their_name_does(self, hand: Hand) -> None:
+        """A long leader over a lake lays no pale band across it; the name still lifts its ground."""
+        marks = lettering_marks.label_marks(
+            hand, _flat(leader=((120.0, 90.0), (150.0, 72.0))), NibStyle()
+        )
+        assert {m.role: m.backing_wash for m in marks} == {
+            "glyph": True,
+            "pin": False,
+            "leader": False,
+        }
+
     @pytest.mark.parametrize("kind", ["river", "settlement", "road", "marker"], ids=str)
     def test_a_kind_that_is_its_own_place_takes_no_leader(self, hand: Hand, kind: str) -> None:
         """A river, settlement, road or marker never takes a pin or a leader."""

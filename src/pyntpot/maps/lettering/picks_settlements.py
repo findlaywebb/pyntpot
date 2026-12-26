@@ -5,7 +5,8 @@ labels the map carries and `settlement_budget`, how many a card this wide holds.
 
 It does not pick rivers, roads or landmarks, and it does not place a name.
 
-Invariants: a settlement is never chosen by raw distance; a forced name spends no slot.
+Invariants: a settlement is never chosen by raw distance, but for the one the route starts in,
+which is always named; neither that one nor a forced name spends a slot.
 """
 
 import math
@@ -16,7 +17,7 @@ from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.card import Card
 from pyntpot.maps.lettering.drafts import LabelDraft
-from pyntpot.maps.lettering.label import TIER_SETTLEMENT
+from pyntpot.maps.lettering.label import TIER_SETTLEMENT, TIER_START_PLACE
 from pyntpot.maps.lettering.placement_names import name_stem
 
 #: What a settlement is worth before the route is taken into account.
@@ -38,6 +39,10 @@ SETTLEMENT_SEPARATION_PX = 120.0
 #: country the one settlement for miles is nearest to both ends and has earned
 #: nothing by it.
 SETTLEMENT_ENDPOINT_FRAC = 0.05
+#: How near the route's first point a settlement has to be to be where the route starts, in
+#: metres: about how far a village or a small town reaches from the point it is mapped at.
+#: A route that sets off further from any settlement starts in open country.
+START_PLACE_M = 1000.0
 
 
 def settlements(basemap: Basemap) -> list[dict[str, Any]]:
@@ -103,6 +108,9 @@ def pick_settlements(
     town's wall plaques. Settlements draw from their own pool and their own
     budget and never compete with the landmarks for a slot.
 
+    The settlement the route starts in, when these rules leave it out, is added in the last
+    tier: it spends no slot, keeps nothing away and is seated once every other name is.
+
     Args:
         basemap: The basemap, for its candidates.
         card: The card, for the projection and its size.
@@ -113,7 +121,8 @@ def pick_settlements(
         budget: How many to letter; from the card's width when not given.
 
     Returns:
-        One `LabelDraft` a settlement, highest score first, anchored in display pixels.
+        One `LabelDraft` a settlement, highest score first, then the start place when
+        it was added, anchored in display pixels.
     """
     always_set = {str(n).casefold() for n in (always or [])}
     wanted_set = {str(n).casefold() for n in (wanted or [])}
@@ -146,21 +155,45 @@ def pick_settlements(
         apart = SETTLEMENT_SEPARATION_PX * card.w / 900.0
         if any(math.dist((x, y), (lb.px, lb.py)) < apart for lb in out):
             continue
-        town = entry["kind"] in ("city", "town")
-        out.append(
-            LabelDraft(
-                name=entry["name"],
-                kind="settlement",
-                why=f"{entry['kind']}, {entry['off_route_m']:.0f} m off the route",
-                px=x,
-                py=y,
-                tier=TIER_SETTLEMENT,
-                size=DEFAULT_LINE_PX * (1.15 if town else 0.85),
-            )
-        )
+        out.append(_label(entry, (x, y)))
         if not forced:
             spent += 1
+    start = _start_place(found, card, ends)
+    if start is not None and all(lb.name != start["name"] for lb in out):
+        out.append(_label(start, card.xy(start["x"], start["y"]), TIER_START_PLACE))
     return out
+
+
+def _label(entry: dict[str, Any], at: Point, tier: int = TIER_SETTLEMENT) -> LabelDraft:
+    """One settlement's name, larger for a town than for a village."""
+    town = entry["kind"] in ("city", "town")
+    return LabelDraft(
+        name=entry["name"],
+        kind="settlement",
+        why=f"{entry['kind']}, {entry['off_route_m']:.0f} m off the route",
+        px=at[0],
+        py=at[1],
+        tier=tier,
+        size=DEFAULT_LINE_PX * (1.15 if town else 0.85),
+    )
+
+
+def _start_place(
+    found: list[dict[str, Any]], card: Card, ends: list[Point]
+) -> dict[str, Any] | None:
+    """The settlement the route starts in: the nearest to its first point within `START_PLACE_M`.
+
+    None for a route that sets off in open country, or whose start place is off the card.
+    """
+    here = [
+        (math.dist(at, ends[0]) / card.scale, entry)
+        for entry in found
+        if ends
+        for at in (card.xy(entry["x"], entry["y"]),)
+        if 0 < at[0] < card.w and 0 < at[1] < card.h
+    ]
+    metres, entry = min(here, key=lambda pair: pair[0], default=(math.inf, None))
+    return entry if metres <= START_PLACE_M else None
 
 
 def _nearest_to_ends(

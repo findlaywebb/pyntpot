@@ -249,6 +249,9 @@ def _furniture(
     The leader is drawn first, so the pin can face where the wandered leader
     reaches it. `nib` gives the pens the two are drawn with, and `lettering`
     the icon.
+
+    Neither asks for the backing wash: under a long leader it is a pale band
+    across whatever the leader crosses.
     """
     ends = lb.leader
     if not ends or lb.kind in NO_LEADER or lb.tier == TIER_SPAN:
@@ -257,7 +260,9 @@ def _furniture(
         icon=mark_width_px(nib, "pin", lb.size), leader=mark_width_px(nib, "leader", lb.size)
     )
     icon, line = pinned(hand, lb, leader(hand, ends, rng), pens, lettering, rng)
-    out = [Mark(pts=stroke, role="pin", ink=ink, size=lb.size) for stroke in icon]
+    out = [
+        Mark(pts=stroke, role="pin", ink=ink, size=lb.size, backing_wash=False) for stroke in icon
+    ]
     if line:
-        out.append(Mark(pts=line, role="leader", ink=ink, size=lb.size))
+        out.append(Mark(pts=line, role="leader", ink=ink, size=lb.size, backing_wash=False))
     return out

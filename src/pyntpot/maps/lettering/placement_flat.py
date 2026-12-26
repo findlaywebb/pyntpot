@@ -41,8 +41,8 @@ from pyntpot.maps.lettering.placement_costs import (
 from pyntpot.maps.lettering.placement_lines import (
     near_route,
     off_own_feature,
-    on_road,
     points_of,
+    road_cost,
 )
 from pyntpot.maps.lettering.placement_marks import mark_gap, mark_through
 from pyntpot.maps.lettering.placement_report import SeatReport, total
@@ -121,6 +121,28 @@ def _seat_block(
     lb.leader = ((ax, ay), (cx - ox * tw / 2 if ox else cx, cy))
 
 
+#: The sides and corners of its anchor a flat name is tried at, as steps across and down.
+_SIDES = ((1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, -1), (0, 1))
+
+#: One place to try a name at: the side, and the gaps left across and down.
+type _Step = tuple[int, int, float, float]
+
+
+def _steps(rails: tuple[float, ...], reach: tuple[float, ...]) -> list[_Step]:
+    """Every side at every rail, a corner's gap the same across and down.
+
+    With a `reach`, every side at every gap of that instead, and a corner at every two of them.
+    """
+    if not reach:
+        return [(ox, oy, rail, rail) for ox, oy in _SIDES for rail in rails]
+    return [
+        (ox, oy, across, down)
+        for ox, oy in _SIDES
+        for across in reach
+        for down in (reach if ox and oy else (across,))
+    ]
+
+
 def _place_flat(
     lb: LabelDraft,
     tw: float,
@@ -130,51 +152,67 @@ def _place_flat(
 ) -> float:
     """One horizontal name beside its anchor, on the cheapest rail that fits.
 
+    A hard name is tried at the gaps of `Terms.reach` instead.
+
     Fills the label in and returns what that answer cost, so the caller can
     hold it against setting the same name along its own line.
     """
-    offs = [(1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, -1), (0, 1)]
     near_mark = lb.tier == TIER_SPAN or lb.kind in NO_LEADER
     prices = terms.prices
     rails = prices.near_rails_px if near_mark else prices.leader_rails_px
+    chosen = _cheapest(lb, (tw, th), terms, _steps(rails, terms.reach))
+    assert chosen is not None
+    _seat_block(lb, chosen, tw, th, nlines)
+    return float(chosen[0])
+
+
+def _cheapest(
+    lb: LabelDraft, size: tuple[float, float], terms: Terms, steps: list[_Step]
+) -> tuple[Any, ...]:
+    """The cheapest seat some steps from the name's anchors, one on the paper if there is any.
+
+    Returns:
+        The cost, the middle, the box's corner, the side and the anchor.
+    """
+    tw, th = size
+    best = None
+    on_paper = None
+    prices = terms.prices
+    near_mark = lb.tier == TIER_SPAN or lb.kind in NO_LEADER
     per_px = prices.near_cost_per_px if near_mark else prices.leader_cost_per_px
     gap_px = prices.span_gap_cost_per_px if lb.tier == TIER_SPAN else per_px
     feature = points_of(lb.baseline)
-    best = None
-    on_paper = None
     for ax, ay in lb.anchors or course_anchors(lb, terms.card):
         pull = 0.0 if lb.anchors else math.dist((ax, ay), (lb.px, lb.py)) * prices.slide_cost_per_px
-        for ox, oy in offs:
-            for dist in rails:
-                cx = ax + ox * (dist + tw / 2 if ox else 0)
-                cy = ay + oy * (dist + th / 2 if oy else 0)
-                if not ox:
-                    cx = ax
-                x0, y0 = cx - tw / 2, cy - th / 2
-                box = (x0, y0, x0 + tw, y0 + th)
-                inside = box_on_paper(box, terms.card)
-                # The bar a seat has to get under to change the answer: the cheapest
-                # seat so far, and the cheapest on the paper while this one is on it.
-                # A placement being reported prices every seat to the end.
-                bar = _bar(best, on_paper, inside=inside) if terms.tried is None else math.inf
-                foot = (cx - ox * tw / 2 if ox else cx, cy)
-                seat = (pull, inside, dist, gap_px, (ax, ay), foot)
-                costs = seat_costs(lb, box, terms, seat, feature, bar)
-                if costs is None:
-                    continue
-                cost = total(costs)
-                if terms.tried is not None:
-                    leader = None if near_mark else ((ax, ay), foot)
-                    terms.tried.append(SeatReport(box=box, costs=costs, leader=leader))
-                here = (cost, cx, cy, x0, y0, ox, ax, ay)
-                if best is None or cost < best[0]:
-                    best = here
-                if inside and (on_paper is None or cost < on_paper[0]):
-                    on_paper = here
+        for ox, oy, across, down in steps:
+            cx = ax + ox * (across + tw / 2) if ox else ax
+            cy = ay + oy * (down + th / 2) if oy else ay
+            x0, y0 = cx - tw / 2, cy - th / 2
+            box = (x0, y0, x0 + tw, y0 + th)
+            inside = box_on_paper(box, terms.card)
+            # The bar a seat has to get under to change the answer: the cheapest
+            # seat so far, and the cheapest on the paper while this one is on it.
+            # A placement being reported prices every seat to the end.
+            bar = _bar(best, on_paper, inside=inside) if terms.tried is None else math.inf
+            foot = (cx - ox * tw / 2 if ox else cx, cy)
+            # A corner of `reach` is uneven, so its gap is measured from end to end.
+            rail = math.dist((ax, ay), foot) if terms.reach else max(across, down)
+            seat = (pull, inside, rail, gap_px, (ax, ay), foot)
+            costs = seat_costs(lb, box, terms, seat, feature, bar)
+            if costs is None:
+                continue
+            cost = total(costs)
+            if terms.tried is not None:
+                leader = None if near_mark else ((ax, ay), foot)
+                terms.tried.append(SeatReport(box=box, costs=costs, leader=leader))
+            here = (cost, cx, cy, x0, y0, ox, ax, ay)
+            if best is None or cost < best[0]:
+                best = here
+            if inside and (on_paper is None or cost < on_paper[0]):
+                on_paper = here
     chosen = on_paper or best
     assert chosen is not None
-    _seat_block(lb, chosen, tw, th, nlines)
-    return chosen[0]
+    return chosen
 
 
 #: How far under the bar a seat's floor may come and still be priced, far below any price:
@@ -236,6 +274,8 @@ def seat_costs(
     dark = darkness(box, terms.card, terms.dark) * prices.dark_cost
     leader = lb.tier != TIER_SPAN and lb.kind not in NO_LEADER
     cuts = leader_crossings(anchor, foot, terms.boxes) * prices.leader_label_cost if leader else 0.0
+    if terms.own is not None:
+        gap, cuts = terms.own(box)
     floor += gap + through + crowd + dark + cuts
     if floor >= bar:
         return None
@@ -244,7 +284,7 @@ def seat_costs(
     floor += route + apart
     if floor >= bar:
         return None
-    road = on_road(box, terms.road_lines) * prices.road_cost
+    road = road_cost(box, terms.road_lines, prices.road_cost, terms.further_road)
     over = (
         leader_route_crossings(anchor, foot, terms.segments) * prices.leader_route_cost
         if leader

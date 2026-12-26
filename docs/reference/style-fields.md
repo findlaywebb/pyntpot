@@ -396,6 +396,7 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | Key | Default | Sets |
 | --- | --- | --- |
 | `road_cost` | `90.0` | A road or a watercourse's line under a name set flat, once however many. |
+| `further_road_cost` | `20.0` | Each further road under a crowded name, one that lies across many roads and is tried further out. Any other name is charged once. |
 | `route_cost` | `260.0` | The route running through a name; less in proportion beside it. |
 | `route_reach_px` | `9.0` | How near the route still costs a name, in display pixels, at the least; a name larger than this is charged from its own size away. |
 | `span_route_share` | `0.25` | What a span's own stretch of the route counts for, against the rest. |
@@ -408,6 +409,7 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `water_under_share` | `0.1` | The share of the letters on water that costs all of `water_under_cost`. |
 | `leader_cost_per_px` | `0.4` | Each display pixel of gap a leader spans. |
 | `leader_rails_px` | `[16.0, 30.0, 46.0, 64.0]` | The gaps tried between a pin and its name, in display pixels. |
+| `leader_far_rail_px` | `90.0` | One gap more, tried only for a crowded name. |
 | `leader_label_cost` | `90.0` | A leader drawn through a placed name, for each name. |
 | `leader_route_cost` | `90.0` | A leader drawn across the route, for each time past its own pin. |
 | `near_cost_per_px` | `4.0` | Each display pixel between a name with no leader and its mark. |
@@ -529,6 +531,7 @@ A number in one of these fields must lie in its range. A value outside it is an 
 | `lettering.pin_size_mult` | more than 0 |
 | `lettering.pin_gap_mult` | 0 or more |
 | `lettering.placement.road_cost` | 0 or more |
+| `lettering.placement.further_road_cost` | 0 or more |
 | `lettering.placement.route_cost` | 0 or more |
 | `lettering.placement.route_reach_px` | 0 or more |
 | `lettering.placement.span_route_share` | 0 or more |
@@ -540,6 +543,7 @@ A number in one of these fields must lie in its range. A value outside it is an 
 | `lettering.placement.water_under_cost` | 0 or more |
 | `lettering.placement.leader_cost_per_px` | 0 or more |
 | `lettering.placement.leader_rails_px` | 0 or more |
+| `lettering.placement.leader_far_rail_px` | 0 or more |
 | `lettering.placement.leader_label_cost` | 0 or more |
 | `lettering.placement.leader_route_cost` | 0 or more |
 | `lettering.placement.near_cost_per_px` | 0 or more |

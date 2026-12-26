@@ -1,5 +1,6 @@
 """Setting a name flat beside its anchor, broken over lines when that pays."""
 
+import math
 from functools import partial
 
 import pytest
@@ -84,6 +85,20 @@ def test_a_leader_is_not_run_across_the_route_beside_its_pin():
     assert mark.box is not None
     assert leader_route_crossings(*mark.leader, terms.segments) == 0.0
     assert mark.box[2] < track[0][0], "the name was not kept to its pin's side of the track"
+
+
+def test_a_name_with_a_reach_is_tried_at_every_corner_of_it() -> None:
+    """Each corner gets every gap across with every gap down, and pays for its leader end to end."""
+    name = LabelDraft(name="Magdalen Bridge", kind="bridge", px=200.0, py=150.0, size=14.0)
+    terms = Terms(map_card(), flat_dark(), [], [], [], reach=(10.0, 30.0), tried=[])
+    _place_flat(name, 60.0, 20.0, terms)
+    assert terms.tried is not None
+    gaps = {(seat.box[0] - 200.0, seat.box[1] - 150.0): seat for seat in terms.tried}
+    corners = {(10.0, 10.0), (10.0, 30.0), (30.0, 10.0), (30.0, 30.0)}
+    assert {gap for gap in gaps if min(gap) > 0.0} == corners
+    assert len(terms.tried) == 4 * 4 + 4 * 2
+    uneven = gaps[30.0, 10.0]
+    assert uneven.costs["gap"] == pytest.approx(math.hypot(30.0, 20.0) * 0.4)
 
 
 def _set_flat(name: LabelDraft, card: Card, taken: list[Box]) -> tuple[list[LabelDraft], Hand]:

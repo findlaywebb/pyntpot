@@ -23,7 +23,7 @@ import pydantic
 from pyntpot.ink.polyline import Box, Point
 
 #: How a name's seat was settled, as `NameReport.chosen_by` gives it.
-type ChosenBy = Literal["cheapest", "own water", "on paper", "swap", "repair", "fixed"]
+type ChosenBy = Literal["cheapest", "own water", "on paper", "swap", "repair", "spread", "fixed"]
 
 
 def total(costs: dict[str, float]) -> float:
@@ -72,8 +72,9 @@ class NameReport:
         chosen_by: How the seat was settled. `cheapest`: it cost least. `own water`: a river
             takes the best window on its water whatever a flat seat costs. `on paper`: its line
             had a window and no flat seat was on the paper. `swap`: it changed places with a
-            name whose leader crossed its own. `repair`: the repair pass moved it. `fixed`: it
-            is seated by rule and was never priced.
+            name whose leader crossed its own. `repair`: the repair pass moved it. `spread`: it
+            lay across many roads and was moved off most of them. `fixed`: it is seated by rule
+            and was never priced.
         runners_up: The next best seats, cheapest first, each clear of the ones before it.
         seats_tried: How many seats were priced.
     """
@@ -82,7 +83,9 @@ class NameReport:
     kind: str
     anchor: Point
     seat: SeatReport | None
-    chosen_by: Literal["cheapest", "own water", "on paper", "swap", "repair", "fixed"] = "cheapest"
+    chosen_by: Literal["cheapest", "own water", "on paper", "swap", "repair", "spread", "fixed"] = (
+        "cheapest"
+    )
     runners_up: tuple[SeatReport, ...] = ()
     seats_tried: int = 0
 

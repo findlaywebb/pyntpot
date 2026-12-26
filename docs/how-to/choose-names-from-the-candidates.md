@@ -77,6 +77,9 @@ Ambleside loop's choice is Todd Crag, Loughrigg Fell, Fox How and Lanty Scar, in
 order. The default theme letters at most three landmarks, so the first three are tried
 and Lanty Scar is left out.
 
+The map letters the settlement the route starts in without being asked, when one is mapped
+within a kilometre of its first point.
+
 The export holds more than landmarks. `export["route"]["settlements"]` lists the
 settlements the route passes, and `export["climbs"]` the climbs of a track that carries
 elevations, each with its `start_km` and `end_km`, ready for

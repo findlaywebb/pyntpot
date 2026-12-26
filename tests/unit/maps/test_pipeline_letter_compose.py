@@ -36,6 +36,7 @@ PINNED_LABELS = (
     "Lynton and Exmoor Museum",
     "Wind Hill",
     "start",
+    "Lynmouth",
 )
 
 #: Ten seconds a point over the fixture track's 400 points.
