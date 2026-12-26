@@ -55,6 +55,9 @@ The whole suite one at a time shows no gain, because the machine slowed between 
 tests that this change does not touch took 835 s in one and 930 s in the other. The tests that it
 does touch fell from 193 s to 115 s, so the saving is about 80 s of 17 minutes. In parallel that is
 20 s of work for each of four workers, and the rest of the difference in the last row is noise.
+One later pair in random order went the other way, 6 min 13 s before this change and 6 min 44 s after,
+while other work held the cores: the tests that this change does not touch ran up to twice as slowly in
+the second, which still used less processor time, 16 min 18 s against 21 min 33 s.
 
 The shared group is 76 s of work in one piece. The longest single test, the Skye card, is 71 s,
 and a quarter of the suite is 260 s, so the group does not set how long a run with four workers takes.
