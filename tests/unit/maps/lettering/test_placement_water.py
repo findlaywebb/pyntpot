@@ -1,6 +1,7 @@
 """Keeping a name and its backing wash off the water: the lakes and the watercourses' strokes."""
 
 import math
+import random
 
 import pytest
 
@@ -17,6 +18,8 @@ from pyntpot.maps.lettering.placement_water import (
     on_water,
     water_cost,
 )
+from pyntpot.maps.rings import point_in_ring
+from pyntpot.maps.style_placement import PlacementStyle
 
 from support.lettering import flat_dark, map_card
 from support.measure import flat_measure
@@ -188,7 +191,7 @@ def test_the_water_share_is_the_one_pinned(
     water = Water([LAKE, ISLAND, MERE], [(STREAM, 3.0), (BECK, 2.5)])
     assert on_water(box, water, 14.0) == washed
     assert on_water(box, water, 0.0) == bare
-    assert water_cost(box, water, 14.0) == cost
+    assert water_cost(box, water, 14.0, PlacementStyle()) == cost
 
 
 class TestInkOnWater:
@@ -204,6 +207,22 @@ class TestInkOnWater:
         """A point in the lake is on water; one on its island is not."""
         water = Water([LAKE, ISLAND])
         assert ink_on_water([(220.0, 110.0), (260.0, 150.0)], water) == 0.5
+
+    def test_scattered_points_agree_with_each_read_on_its_own(self) -> None:
+        """Points read together, on many rows or a few, are wet exactly where one by one they are."""
+        shore = [
+            (
+                200.0 + (90.0 + 40.0 * math.sin(k)) * math.cos(k / 7.0),
+                150.0 + 90.0 * math.sin(k / 7.0),
+            )
+            for k in range(44)
+        ]
+        rng = random.Random(115)
+        points = [(rng.uniform(40.0, 360.0), rng.uniform(40.0, 260.0)) for _ in range(150)]
+        points += [(rng.uniform(40.0, 360.0), float(y)) for y in (90, 150, 210) for _ in range(30)]
+        wet = [point_in_ring(x, y, shore) != point_in_ring(x, y, ISLAND) for x, y in points]
+        assert ink_on_water(points, Water([shore, ISLAND])) == sum(wet) / len(wet)
+        assert 0 < sum(wet) < len(wet), "the points do not try both answers"
 
     def test_no_points_and_no_water_price_nothing(self) -> None:
         """An empty band, or a card with no water, is dry."""

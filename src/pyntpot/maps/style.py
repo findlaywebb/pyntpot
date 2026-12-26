@@ -81,8 +81,8 @@ _DIGEST_HEX = 16
 #: the basemap's `bridge_gap_px`, `water_line*`, `name_tags`, `minor_road_classes`,
 #: `line_effects` and `casing_unions`; the cover's `relief_strength`, `min_patch_px` and
 #: `cover_order`; the route ink's `effects`; the brush's `stroke_hold_ends`; the nib's
-#: `label_pen_follows_line`; and the lettering's five `pin_*` fields (each name is unique
-#: across the groups, because the rule matches by name).
+#: `label_pen_follows_line`; and the lettering's five `pin_*` fields, `placement` and
+#: `placement_repair` (each name is unique across the groups, because the rule matches by name).
 DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "name_tags",
     "minor_road_classes",
@@ -105,6 +105,8 @@ DIGEST_OMITS_AT_DEFAULT: tuple[str, ...] = (
     "water_line_width_px",
     "water_line_brush",
     "bridge_gap_px",
+    "placement",
+    "placement_repair",
 )
 
 
@@ -123,7 +125,7 @@ class Style(pydantic.BaseModel, frozen=True, extra="forbid"):
         cover: Land cover and the wood.
         route: The route's own painted plate.
         route_ink: The route's ink, read only when the route is placed and drawn.
-        lettering: Which names a map letters, and how many.
+        lettering: Which names a map letters, how many and what each seat costs.
         basemap: What the basemap draws, and how much of it.
     """
 

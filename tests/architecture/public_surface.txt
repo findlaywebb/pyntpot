@@ -663,7 +663,7 @@ pyntpot.maps.Lettering.labels: tuple[Label, ...]
 pyntpot.maps.Lettering.plate_path: Path | None
 pyntpot.maps.Lettering.spans: tuple[Span, ...]
 pyntpot.maps.LetteringStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True, pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring', pin_turns: bool = True, pin_angle_deg: float = 0.0, pin_size_mult: float = 1.0, pin_gap_mult: float = 1.0) -> None
+pyntpot.maps.LetteringStyle.__init__(self, *, label_max: int = 3, labels: bool = True, label_ground: bool = True, label_geom_tol_px: float = 8.0, home_glyph: bool = True, pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring', pin_turns: bool = True, pin_angle_deg: float = 0.0, pin_size_mult: float = 1.0, pin_gap_mult: float = 1.0, placement: PlacementStyle = PlacementStyle(), placement_repair: bool = False) -> None
 pyntpot.maps.LetteringStyle.home_glyph: bool = True
 pyntpot.maps.LetteringStyle.label_geom_tol_px: float = 8.0
 pyntpot.maps.LetteringStyle.label_ground: bool = True
@@ -674,6 +674,8 @@ pyntpot.maps.LetteringStyle.pin_gap_mult: float = 1.0
 pyntpot.maps.LetteringStyle.pin_icon: Literal['open_ring', 'closed_ring', 'dot', 'cross', 'flag', 'none'] = 'open_ring'
 pyntpot.maps.LetteringStyle.pin_size_mult: float = 1.0
 pyntpot.maps.LetteringStyle.pin_turns: bool = True
+pyntpot.maps.LetteringStyle.placement: PlacementStyle = field(default_factory=PlacementStyle)
+pyntpot.maps.LetteringStyle.placement_repair: bool = False
 pyntpot.maps.Line = tuple[Point, ...]
 pyntpot.maps.MAX_NOTES
 pyntpot.maps.MAX_NOTE_CHARS
@@ -694,6 +696,23 @@ pyntpot.maps.Manifest.to_json(self) -> str
 pyntpot.maps.Manifest.water_px: int
 pyntpot.maps.Manifest.wet_px: Mapping[str, float]
 pyntpot.maps.Manifest.wood_px: int
+pyntpot.maps.NameMove: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.NameMove.__init__(self, *, name: str, anchor: Point, before: SeatReport | None, after: SeatReport | None) -> None
+pyntpot.maps.NameMove.after: SeatReport | None
+pyntpot.maps.NameMove.anchor: Point
+pyntpot.maps.NameMove.before: SeatReport | None
+pyntpot.maps.NameMove.name: str
+pyntpot.maps.NameMove.shift_px: float | None @property
+pyntpot.maps.NameMove.words(self) -> str
+pyntpot.maps.NameReport: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.NameReport.__init__(self, *, name: str, kind: str, anchor: Point, seat: SeatReport | None, chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'fixed'] = 'cheapest', runners_up: tuple[SeatReport, ...] = (), seats_tried: int = 0) -> None
+pyntpot.maps.NameReport.anchor: Point
+pyntpot.maps.NameReport.chosen_by: Literal['cheapest', 'own water', 'on paper', 'swap', 'repair', 'fixed'] = 'cheapest'
+pyntpot.maps.NameReport.kind: str
+pyntpot.maps.NameReport.name: str
+pyntpot.maps.NameReport.runners_up: tuple[SeatReport, ...] = ()
+pyntpot.maps.NameReport.seat: SeatReport | None
+pyntpot.maps.NameReport.seats_tried: int = 0
 pyntpot.maps.OpenTopoData: class()
 pyntpot.maps.OpenTopoData.__init__(self, contact: str, endpoint: str = PUBLIC, dataset: str = 'srtm30m', *, budget: int = 1000, client: httpx.Client | None = None, sleep: Callable[[float], None] = time.sleep) -> None
 pyntpot.maps.OpenTopoData.credit: Credit = dataset_credit(dataset)
@@ -717,6 +736,62 @@ pyntpot.maps.Palette.names() -> tuple[str, ...] @staticmethod
 pyntpot.maps.Palette.pigments: Mapping[str, Pigment]
 pyntpot.maps.Palette.registry_gpl(registry: PigmentRegistry = PIGMENT_REGISTRY) -> str @staticmethod
 pyntpot.maps.Palette.to_gpl(self) -> str
+pyntpot.maps.PlacementMetrics: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.PlacementMetrics.__init__(self, *, names: int, dropped: int, wrapped: int, on_lakes: int, leaders: int, crossed_leaders: int, leaders_over_route: int, leader_water_px: float, mean_leader_px: float, longest_leader_px: float, cost: float) -> None
+pyntpot.maps.PlacementMetrics.cost: float
+pyntpot.maps.PlacementMetrics.crossed_leaders: int
+pyntpot.maps.PlacementMetrics.dropped: int
+pyntpot.maps.PlacementMetrics.leader_water_px: float
+pyntpot.maps.PlacementMetrics.leaders: int
+pyntpot.maps.PlacementMetrics.leaders_over_route: int
+pyntpot.maps.PlacementMetrics.longest_leader_px: float
+pyntpot.maps.PlacementMetrics.mean_leader_px: float
+pyntpot.maps.PlacementMetrics.names: int
+pyntpot.maps.PlacementMetrics.on_lakes: int
+pyntpot.maps.PlacementMetrics.wrapped: int
+pyntpot.maps.PlacementReport: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.PlacementReport.__init__(self, *, width: int, height: int, names: tuple[NameReport, ...], metrics: PlacementMetrics) -> None
+pyntpot.maps.PlacementReport.from_json(cls, text: str) -> PlacementReport @classmethod
+pyntpot.maps.PlacementReport.height: int
+pyntpot.maps.PlacementReport.metrics: PlacementMetrics
+pyntpot.maps.PlacementReport.names: tuple[NameReport, ...]
+pyntpot.maps.PlacementReport.to_json(self) -> str
+pyntpot.maps.PlacementReport.width: int
+pyntpot.maps.PlacementStyle: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.PlacementStyle.__init__(self, *, road_cost: float = 90.0, route_cost: float = 260.0, route_reach_px: float = 9.0, span_route_share: float = 0.25, overlap_cost: float = 6.0, overlap_cost_per_px2: float = 0.5, dark_cost: float = 150.0, off_paper_cost: float = 400.0, water_cost: float = 480.0, water_under_cost: float = 160.0, water_under_share: float = 0.1, leader_cost_per_px: float = 0.4, leader_rails_px: tuple[float, float, float, float] = (16.0, 30.0, 46.0, 64.0), leader_label_cost: float = 90.0, leader_route_cost: float = 90.0, near_cost_per_px: float = 4.0, near_rails_px: tuple[float, float, float, float] = (7.0, 12.0, 20.0, 30.0), separation_reward_per_px: float = 0.55, separation_cap_px: float = 90.0, slide_cost_per_px: float = 0.22, wrap_cost: float = 26.0, own_feature_cost_per_px: float = 3.0, own_feature_slack_px: float = 6.0, span_gap_cost_per_px: float = 14.0, span_gap_slack: float = 1.5, span_through_cost: float = 110.0, span_inboard_cost: float = 150.0, along_reward: float = 70.0, river_ground_share: float = 0.35, in_water_road_cost: float = 320.0, turn_cost_per_deg: float = 1.5, tilt_cost_per_deg: float = 0.8, bow_cost: float = 400.0) -> None
+pyntpot.maps.PlacementStyle.along_reward: float = 70.0
+pyntpot.maps.PlacementStyle.bow_cost: float = 400.0
+pyntpot.maps.PlacementStyle.dark_cost: float = 150.0
+pyntpot.maps.PlacementStyle.in_water_road_cost: float = 320.0
+pyntpot.maps.PlacementStyle.leader_cost_per_px: float = 0.4
+pyntpot.maps.PlacementStyle.leader_label_cost: float = 90.0
+pyntpot.maps.PlacementStyle.leader_rails_px: tuple[float, float, float, float] = (16.0, 30.0, 46.0, 64.0)
+pyntpot.maps.PlacementStyle.leader_route_cost: float = 90.0
+pyntpot.maps.PlacementStyle.near_cost_per_px: float = 4.0
+pyntpot.maps.PlacementStyle.near_rails_px: tuple[float, float, float, float] = (7.0, 12.0, 20.0, 30.0)
+pyntpot.maps.PlacementStyle.off_paper_cost: float = 400.0
+pyntpot.maps.PlacementStyle.overlap_cost: float = 6.0
+pyntpot.maps.PlacementStyle.overlap_cost_per_px2: float = 0.5
+pyntpot.maps.PlacementStyle.own_feature_cost_per_px: float = 3.0
+pyntpot.maps.PlacementStyle.own_feature_slack_px: float = 6.0
+pyntpot.maps.PlacementStyle.river_ground_share: float = 0.35
+pyntpot.maps.PlacementStyle.road_cost: float = 90.0
+pyntpot.maps.PlacementStyle.route_cost: float = 260.0
+pyntpot.maps.PlacementStyle.route_reach_px: float = 9.0
+pyntpot.maps.PlacementStyle.separation_cap_px: float = 90.0
+pyntpot.maps.PlacementStyle.separation_reward_per_px: float = 0.55
+pyntpot.maps.PlacementStyle.slide_cost_per_px: float = 0.22
+pyntpot.maps.PlacementStyle.span_gap_cost_per_px: float = 14.0
+pyntpot.maps.PlacementStyle.span_gap_slack: float = 1.5
+pyntpot.maps.PlacementStyle.span_inboard_cost: float = 150.0
+pyntpot.maps.PlacementStyle.span_route_share: float = 0.25
+pyntpot.maps.PlacementStyle.span_through_cost: float = 110.0
+pyntpot.maps.PlacementStyle.tilt_cost_per_deg: float = 0.8
+pyntpot.maps.PlacementStyle.turn_cost_per_deg: float = 1.5
+pyntpot.maps.PlacementStyle.water_cost: float = 480.0
+pyntpot.maps.PlacementStyle.water_under_cost: float = 160.0
+pyntpot.maps.PlacementStyle.water_under_share: float = 0.1
+pyntpot.maps.PlacementStyle.wrap_cost: float = 26.0
 pyntpot.maps.Plates: class() @dataclass(frozen=True)
 pyntpot.maps.Plates.__init__(self, directory: Path, manifest: Manifest, route_px: tuple[Point, ...] = (), strands: tuple[Point, ...] = ()) -> None
 pyntpot.maps.Plates.card: Card @property
@@ -786,6 +861,15 @@ pyntpot.maps.RouteStyle.__init__(self, *, route_pen: bool = True, route_pen_brus
 pyntpot.maps.RouteStyle.route_pen: bool = True
 pyntpot.maps.RouteStyle.route_pen_brush: str = 'MAJ6-e'
 pyntpot.maps.RouteStyle.route_pen_width_px: float = 3.0
+pyntpot.maps.SeatReport: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.maps.SeatReport.__init__(self, *, box: Box, costs: dict[str, float], lines: tuple[str, ...] = (), leader: tuple[Point, Point] | None = None, along: bool = False, bend: float = 0.0) -> None
+pyntpot.maps.SeatReport.along: bool = False
+pyntpot.maps.SeatReport.bend: float = 0.0
+pyntpot.maps.SeatReport.box: Box
+pyntpot.maps.SeatReport.cost: float @property
+pyntpot.maps.SeatReport.costs: dict[str, float]
+pyntpot.maps.SeatReport.leader: tuple[Point, Point] | None = None
+pyntpot.maps.SeatReport.lines: tuple[str, ...] = ()
 pyntpot.maps.Span: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.maps.Span.__init__(self, *, name: str, kind: str = 'climb', why: str = '', intent: str = 'note', i0: int = 0, i1: int = 0, line: tuple[Point, ...] = (), ticks: tuple[tuple[Point, ...], ...] = (), label: Label | None = None) -> None
 pyntpot.maps.Span.ground: bool @property
@@ -886,10 +970,14 @@ pyntpot.maps.VectorLine.name: str = ''
 pyntpot.maps.VectorLine.path: str
 pyntpot.maps.VectorLine.weight: float = 1.0
 pyntpot.maps.candidate_export(track: Track, cache: Cache, key: str) -> dict[str, Any]
+pyntpot.maps.compare_placements(before: PlacementReport, after: PlacementReport) -> tuple[NameMove, ...]
 pyntpot.maps.compose(plates: Plates, lettering: Lettering, basemap: Basemap, style: Style, *, attribution: bool = True) -> Image.Image
+pyntpot.maps.draw_comparison(before: Image.Image, after: Image.Image, moves: Sequence[NameMove], width: int) -> Image.Image
+pyntpot.maps.draw_placement(image: Image.Image, report: PlacementReport) -> Image.Image
 pyntpot.maps.fetch(track: Track, cache: Cache, features: Features, elevation: Elevation, style: Style, points_of_interest: Sequence[Mapping[str, Any]] = ()) -> Basemap
 pyntpot.maps.letter(plates: Plates, basemap: Basemap, annotations: Annotations | None, style: Style) -> Lettering
 pyntpot.maps.paint(basemap: Basemap, style: Style, out_dir: Path) -> Plates
+pyntpot.maps.placement_report(plates: Plates, basemap: Basemap, annotations: Annotations | None, style: Style) -> PlacementReport
 pyntpot.maps.vector_layers(track: Track, cache: Cache, key: str, style: Style, points_of_interest: Sequence[Mapping[str, Any]] = (), *, origin: tuple[float, float] | None = None) -> VectorLayers | None
 pyntpot.paint: pyntpot.maps.paint
 pyntpot.stamp: pyntpot.ink.stamp

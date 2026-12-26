@@ -386,6 +386,48 @@ With `effects` off, the compose step draws no casing, glow or shadow round the r
 | `pin_angle_deg` | number | `0.0` | Which way an icon that does not turn faces, in degrees, y down: 0 is right, 90 down and -90 up. An open ring faces with its gap, a cross with the space between two arms and a flag with its staff, which stays upright while the cloth flies to the other side. A dot and a closed ring look the same whichever way they face. |
 | `pin_size_mult` | number | `1.0` | Multiplies the icon's size, which follows the size of the name. The label placer leaves no more room for a larger one. |
 | `pin_gap_mult` | number | `1.0` | Multiplies the open ring's gap, which fits the pens that draw the ring and its leader. 0 closes the ring; at most half of it opens. |
+| `placement` | table | `table` | What the placer charges a name for where it sits. |
+| `placement_repair` | boolean | `false` | Once every name is placed, seat the flat ones again, the worst placed first, keeping a move that leaves the card better as a whole. Slower. |
+
+### `lettering.placement`
+
+`PlacementStyle`, from `pyntpot.maps`, read as `Style.default().lettering.placement`. What the placer charges a name for where it sits. It tries a name in many seats and takes the cheapest, so what matters is how two of these compare. Changing one letters the map again and repaints nothing.
+
+| Key | Default | Sets |
+| --- | --- | --- |
+| `road_cost` | `90.0` | A road or a watercourse's line under a name set flat, once however many. |
+| `route_cost` | `260.0` | The route running through a name; less in proportion beside it. |
+| `route_reach_px` | `9.0` | How near the route still costs a name, in display pixels, at the least; a name larger than this is charged from its own size away. |
+| `span_route_share` | `0.25` | What a span's own stretch of the route counts for, against the rest. |
+| `overlap_cost` | `6.0` | Sharing any ground with another name, for each name. |
+| `overlap_cost_per_px2` | `0.5` | Each square display pixel shared with another name. |
+| `dark_cost` | `150.0` | Ground as dark as the dark grid goes; paler ground costs in proportion. |
+| `off_paper_cost` | `400.0` | A seat off the paper, which is taken only when there is no other. |
+| `water_cost` | `480.0` | A name and its backing wash wholly on water; less in proportion. |
+| `water_under_cost` | `160.0` | Water under the letters themselves, on top of `water_cost`. |
+| `water_under_share` | `0.1` | The share of the letters on water that costs all of `water_under_cost`. |
+| `leader_cost_per_px` | `0.4` | Each display pixel of gap a leader spans. |
+| `leader_rails_px` | `[16.0, 30.0, 46.0, 64.0]` | The gaps tried between a pin and its name, in display pixels. |
+| `leader_label_cost` | `90.0` | A leader drawn through a placed name, for each name. |
+| `leader_route_cost` | `90.0` | A leader drawn across the route, for each time past its own pin. |
+| `near_cost_per_px` | `4.0` | Each display pixel between a name with no leader and its mark. |
+| `near_rails_px` | `[7.0, 12.0, 20.0, 30.0]` | The gaps tried between a mark and a name with no leader, in display pixels. |
+| `separation_reward_per_px` | `0.55` | What each display pixel of clear space round a name earns. |
+| `separation_cap_px` | `90.0` | The clear space past which more earns nothing, in display pixels. |
+| `slide_cost_per_px` | `0.22` | Each display pixel a name slides along its feature from its anchor. |
+| `wrap_cost` | `26.0` | Each line a name is broken over after the first. |
+| `own_feature_cost_per_px` | `3.0` | Each display pixel a flat road or river name sits too far from its own line. |
+| `own_feature_slack_px` | `6.0` | How far from its own line that is, in display pixels past the name's size. |
+| `span_gap_cost_per_px` | `14.0` | Each display pixel a span's name sits too far from its bracket. |
+| `span_gap_slack` | `1.5` | How far from its bracket that is, as a multiple of the name's size. |
+| `span_through_cost` | `110.0` | A span's name written across its own bracket. |
+| `span_inboard_cost` | `150.0` | A span's name on the route's side of its own bracket. |
+| `along_reward` | `70.0` | What setting a name along its own line is worth against setting it flat. |
+| `river_ground_share` | `0.35` | What the dark grid and the roads count for under a river's name set along its water, against any other name. |
+| `in_water_road_cost` | `320.0` | A road through a river's name written on its water. |
+| `turn_cost_per_deg` | `1.5` | Each degree a window of a line turns, between windows of one line. |
+| `tilt_cost_per_deg` | `0.8` | Each degree a window leans off the horizontal, likewise. |
+| `bow_cost` | `400.0` | A window that bows as far as it is long; less in proportion, likewise. |
 
 ## `basemap`
 
@@ -486,6 +528,39 @@ A number in one of these fields must lie in its range. A value outside it is an 
 | `lettering.pin_angle_deg` | from -360 to 360 |
 | `lettering.pin_size_mult` | more than 0 |
 | `lettering.pin_gap_mult` | 0 or more |
+| `lettering.placement.road_cost` | 0 or more |
+| `lettering.placement.route_cost` | 0 or more |
+| `lettering.placement.route_reach_px` | 0 or more |
+| `lettering.placement.span_route_share` | 0 or more |
+| `lettering.placement.overlap_cost` | 0 or more |
+| `lettering.placement.overlap_cost_per_px2` | 0 or more |
+| `lettering.placement.dark_cost` | 0 or more |
+| `lettering.placement.off_paper_cost` | 0 or more |
+| `lettering.placement.water_cost` | 0 or more |
+| `lettering.placement.water_under_cost` | 0 or more |
+| `lettering.placement.leader_cost_per_px` | 0 or more |
+| `lettering.placement.leader_rails_px` | 0 or more |
+| `lettering.placement.leader_label_cost` | 0 or more |
+| `lettering.placement.leader_route_cost` | 0 or more |
+| `lettering.placement.near_cost_per_px` | 0 or more |
+| `lettering.placement.near_rails_px` | 0 or more |
+| `lettering.placement.separation_reward_per_px` | 0 or more |
+| `lettering.placement.separation_cap_px` | 0 or more |
+| `lettering.placement.slide_cost_per_px` | 0 or more |
+| `lettering.placement.wrap_cost` | 0 or more |
+| `lettering.placement.own_feature_cost_per_px` | 0 or more |
+| `lettering.placement.own_feature_slack_px` | 0 or more |
+| `lettering.placement.span_gap_cost_per_px` | 0 or more |
+| `lettering.placement.span_gap_slack` | 0 or more |
+| `lettering.placement.span_through_cost` | 0 or more |
+| `lettering.placement.span_inboard_cost` | 0 or more |
+| `lettering.placement.along_reward` | 0 or more |
+| `lettering.placement.river_ground_share` | 0 or more |
+| `lettering.placement.in_water_road_cost` | 0 or more |
+| `lettering.placement.turn_cost_per_deg` | 0 or more |
+| `lettering.placement.tilt_cost_per_deg` | 0 or more |
+| `lettering.placement.bow_cost` | 0 or more |
+| `lettering.placement.water_under_share` | more than 0 |
 | `basemap.hachure_spacing_m` | more than 0 |
 | `basemap.cell_m` | more than 0 |
 | `basemap.contour_interval` | 0 or more |

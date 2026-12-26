@@ -259,6 +259,8 @@ PINNED: dict[type, tuple[str, ...]] = {
         "pin_angle_deg",
         "pin_size_mult",
         "pin_gap_mult",
+        "placement",
+        "placement_repair",
     ),
     RouteInkStyle: ("drawn_as", "px", "colour", "blend", "opacity", "effects"),
 }
@@ -277,7 +279,7 @@ SOURCED: dict[type, str] = {
     RibbonStyle: "6c8fdf4184013394",
     CoverStyle: "70fa81512f3e553c",
     RouteStyle: "e7af799eb721f445",
-    LetteringStyle: "9db69b768fa53e0c",
+    LetteringStyle: "e309eab1b91eecc2",
     RouteInkStyle: "6a536a78d3ad069a",
 }
 

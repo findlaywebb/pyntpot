@@ -1,19 +1,21 @@
 # The command line
 
-The `pyntpot` command paints a GPX track as a map PNG and works with themes. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
+The `pyntpot` command paints a GPX track as a map PNG, works with themes and compares where two maps put their names. It is the entry point `pyntpot.maps.cli.main`. This page lists each command and every option the parser holds.
 
 ## Synopsis
 
 ```text
-pyntpot [-h] {map,theme} ...
-pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--size PX] [--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--margin-m MARGIN_M] [--offline] [--no-attribution] track
+pyntpot [-h] {map,theme,placement} ...
+pyntpot map [-h] -o OUTPUT --cache CACHE --contact CONTACT [--style THEME] [--size PX] [--route-colour COLOUR] [--route-width PX] [--landmarks FILE] [--margin-m MARGIN_M] [--offline] [--no-attribution] [--placement-report] track
 pyntpot theme [-h] {list,check,new} ...
 pyntpot theme list [-h]
 pyntpot theme check [-h] theme
 pyntpot theme new [-h] [--extends THEME] file
+pyntpot placement [-h] {compare} ...
+pyntpot placement compare [-h] -o OUTPUT before after
 ```
 
-`{map,theme}` is the command. The parser names it `command`, and it is required. `{list,check,new}` is the command under `theme`. The parser names it `theme_command`, and it is required too.
+`{map,theme,placement}` is the command. The parser names it `command`, and it is required. `{list,check,new}` is the command under `theme`. The parser names it `theme_command`, and it is required too. `{compare}` is the command under `placement`, named `placement_command` and required.
 
 ## Commands
 
@@ -41,6 +43,16 @@ pyntpot theme new [-h] [--extends THEME] file
 
 - Help text: start a theme file that extends another theme
 - Description: writes a theme file of two lines: the directive that names the theme schema for an editor, and an `extends` line. The new theme is the theme it extends until you add a key. The file's missing parent directories are created.
+
+### `placement`
+
+- Help text: compare where two maps put their names
+- Description: holds one command, `compare`. It fetches, paints and letters nothing.
+
+### `placement compare`
+
+- Help text: show the names that moved between two maps
+- Description: compares two maps of one track, each painted with `--placement-report`. It writes a line for each name that moved, came or went, then each of the card's metrics before and after, and saves a sheet of crops round the moved names, the earlier map on the left. When no name moved it says so and saves nothing.
 
 ## Options of `pyntpot`
 
@@ -138,6 +150,13 @@ pyntpot theme new [-h] [--extends THEME] file
 - Help text: leave the data attribution off the map
 - Description: composes the map without the credit line. The duty to credit the data then moves to the caller.
 
+### `--placement-report`
+
+- Argument: none
+- Required: no
+- Help text: also write why each name went where it did, as JSON and drawn over the map
+- Description: for `-o map.png`, writes `map.placement.json`, the `PlacementReport` of the map, and `map.placement.png`, the map with each name's seat in blue and its runners-up in orange, each with its cost. The map itself is the same with the option and without it.
+
 ## Arguments of `pyntpot theme check`
 
 ### `theme`
@@ -165,19 +184,44 @@ pyntpot theme new [-h] [--extends THEME] file
 - Help text: the theme name or .yaml theme file the new theme extends (default: default)
 - Description: the theme the new file stands on. It is loaded first, so a theme with a problem prints each problem, after `pyntpot theme new: `, and nothing is written. A `.yaml` path is written relative to the new file's directory, which is where a theme's `extends` is read from.
 
+## Arguments and options of `pyntpot placement compare`
+
+### `before`
+
+- Form: positional
+- Argument: a path to a map PNG
+- Required: yes
+- Help text: the earlier map PNG, its report beside it
+- Description: a map painted with `--placement-report`. For `map.png` the command reads `map.placement.json`.
+
+### `after`
+
+- Form: positional
+- Argument: a path to a map PNG
+- Required: yes
+- Help text: the later map PNG, its report beside it
+- Description: the same track's map at the same size, painted with other prices, another theme or another version.
+
+### `-o`, `--output` of `placement compare`
+
+- Argument: `OUTPUT`, a path
+- Required: yes
+- Help text: the PNG of side by side crops to write
+- Description: where the sheet is saved. Missing parent directories are created.
+
 ## Exit status
 
 | Status | Meaning |
 | --- | --- |
-| 0 | The command did its work: the PNG or the theme file was written, the names were listed, or the theme loads. |
-| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a provider could not answer or `--offline` refused a fetch, or the file `theme new` would write exists. One line says why, after `pyntpot map: error: ` or `pyntpot theme new: error: `. |
+| 0 | The command did its work: the PNG or the theme file was written, the names were listed, the theme loads, or the two maps were compared. |
+| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a provider could not answer or `--offline` refused a fetch, the file `theme new` would write exists, or a map or its report for `placement compare` is missing, unreadable or of another size. One line says why, after `pyntpot map: error: `, `pyntpot theme new: error: ` or `pyntpot placement compare: error: `. |
 | 2 | A required argument is missing or an argument is not understood, as `argparse` exits; an option's value is refused; or a theme does not load, and each of its problems is printed on its own line, after `pyntpot map: `, `pyntpot theme check: ` or `pyntpot theme new: `. |
 
 An error raised while painting or composing is a defect, not one of these. It ends in a Python traceback and status 1.
 
 ## Standard output and standard error
 
-`pyntpot theme list` writes the names to standard output. Everything else, progress and problems alike, is logged to standard error.
+`pyntpot theme list` writes the names to standard output, and `pyntpot placement compare` the moves and the metrics. Everything else, progress and problems alike, is logged to standard error.
 
 ## What the command does not take
 

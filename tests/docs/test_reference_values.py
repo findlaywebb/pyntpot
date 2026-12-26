@@ -28,6 +28,7 @@ from pyntpot.ink.brush_sheet import BRUSH_COLOURS, BRUSH_TREATMENTS, PEN_ROWS
 from pyntpot.maps.cli import build_parser
 from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.style import Style
+from pyntpot.maps.theme_vocab import LOADER_FIELDS
 
 from support.site_pages import DOCS, fenced_blocks
 
@@ -196,24 +197,33 @@ class TestStyleFieldTables:
         assert not wrong, "\n".join(wrong)
 
     def test_every_table_field_lists_its_keys(self) -> None:
-        """Each table field has one key sub-table: a row per key of its default, with that key's value, and no other row."""
+        """Each table field has one key sub-table: a row per key of its default, with that key's value, and no other row; a nested style's keys are its fields, each with what it sets."""
         style = Style.default()
         text = (REFERENCE / "style-fields.md").read_text()
+        nested = {
+            f"{group}.{spec.name}": dataclasses.asdict(getattr(getattr(style, group), spec.name))
+            for group in Style.model_fields
+            for spec in dataclasses.fields(getattr(style, group))
+            if dataclasses.is_dataclass(getattr(getattr(style, group), spec.name))
+            and (group, spec.name) not in LOADER_FIELDS
+        }
         found: dict[str, list[list[str]]] = {}
         for heading in _KEYS_HEADING.finditer(text):
             rest = text[heading.end() :]
             following = re.search(r"^##", rest, re.MULTILINE)
             key = f"{heading['group']}.{heading['field']}"
             assert key not in found, f"two key sub-tables for {key}"
-            found[key] = _table(
-                rest[: following.start() if following else None], ["Key", "Default"]
-            )
+            section = rest[: following.start() if following else None]
+            if key in nested:
+                found[key] = [row[:2] for row in _table(section, ["Key", "Default", "Sets"])]
+            else:
+                found[key] = _table(section, ["Key", "Default"])
         expected = {
             f"{group}.{spec.name}": getattr(getattr(style, group), spec.name)
             for group in Style.model_fields
             for spec in dataclasses.fields(getattr(style, group))
             if isinstance(getattr(getattr(style, group), spec.name), Mapping)
-        }
+        } | nested
         assert sorted(found) == sorted(expected)
         for key, rows in found.items():
             cells = [(_code(name), _code(value)) for name, value in rows]

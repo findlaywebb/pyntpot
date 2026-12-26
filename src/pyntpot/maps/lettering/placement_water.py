@@ -5,8 +5,7 @@ the box each covers; `water_from`, which builds it from a basemap; `on_water`, t
 of a name's box, grown by the reach of its backing wash, that lies on water;
 `water_cost`, what that share and the water under the letters cost; `ink_on_water` and
 `along_water_cost`, the share of points along a curved name's ink that lie on water, and
-what it costs; `WATER_COST`,
-`WATER_UNDER_COST` and `UNDER_FULL_SHARE`, the prices; `WASH_REACH_EM`, how far round a name its
+what it costs; `WASH_REACH_EM`, how far round a name its
 backing wash reaches.
 
 It does not choose a position and does not move a box. It prices water for a name set
@@ -26,6 +25,7 @@ from PIL import Image, ImageDraw
 
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.maps.basemap import Basemap
+from pyntpot.maps.style_placement import PlacementStyle
 
 #: How far round a name its backing wash reaches, in ems of the name's size. The
 #: wash lifts the paper's colour over whatever it lands on, so a name whose wash
@@ -33,21 +33,6 @@ from pyntpot.maps.basemap import Basemap
 #: as much a fault as a lake under the letters. The nib's default
 #: `label_backing_wash_spread`.
 WASH_REACH_EM = 0.75
-
-#: What a box wholly on water costs, against `ROAD_CROSS_COST` (90) for a road
-#: under a name and 400 for a seat off the paper. A letter on a lake is hidden
-#: by it and the lake is washed out by the name's backing, so a fifth of a box on
-#: water is already dearer than a road under it.
-WATER_COST = 480.0
-
-#: What any water under the letters themselves costs on top of `WATER_COST`'s
-#: share, so a name moves a rail further out rather than lose a letter to a lake.
-WATER_UNDER_COST = 160.0
-
-#: The share of a name's ink on water that costs the whole of `WATER_UNDER_COST`:
-#: a tenth of the letters is a letter lost. Less costs in proportion, so a pond
-#: grazing one serif does not outweigh a seat a long leader away.
-UNDER_FULL_SHARE = 0.1
 
 #: How much wider than its ink a name's box is, in ems: `box_size`'s padding.
 BOX_PAD_EM = 0.5
@@ -224,12 +209,12 @@ def water_from(basemap: Basemap) -> Water:
     )
 
 
-def water_cost(box: Box, water: Water, size: float) -> float:
+def water_cost(box: Box, water: Water, size: float, prices: PlacementStyle) -> float:
     """What the water under a name and its backing wash costs it.
 
-    `WATER_COST` for each share of the grown box on water, and up to
-    `WATER_UNDER_COST` more for water under the letters themselves, in full once
-    `UNDER_FULL_SHARE` of the ink lies on it: a sliver of wash on a stream's edge
+    `prices.water_cost` for the share of the grown box on water, and up to
+    `prices.water_under_cost` more for water under the letters themselves, in full once
+    `prices.water_under_share` of the ink lies on it: a sliver of wash on a stream's edge
     is a small fault, a letter on the water is a hidden letter.
     """
     share = on_water(box, water, size)
@@ -239,7 +224,7 @@ def water_cost(box: Box, water: Water, size: float) -> float:
     inset = min(size * BOX_PAD_EM / 2, (box[2] - box[0]) / 2)
     ink = (box[0] + inset, box[1], box[2] - inset, box[3])
     under = on_water(ink, water, 0.0)
-    return share * WATER_COST + WATER_UNDER_COST * min(under / UNDER_FULL_SHARE, 1.0)
+    return share * prices.water_cost + _under_cost(under, prices)
 
 
 def ink_on_water(points: list[Point], water: Water) -> float:
@@ -265,17 +250,21 @@ def ink_on_water(points: list[Point], water: Water) -> float:
     return float(np.count_nonzero(wet)) / xs.size
 
 
-def along_water_cost(points: list[Point], water: Water) -> float:
+def along_water_cost(points: list[Point], water: Water, prices: PlacementStyle) -> float:
     """What water under the letters of a name set along a line costs it.
 
-    `WATER_UNDER_COST`, in full once `UNDER_FULL_SHARE` of the ink lies on
-    water, as for a flat name's letters. Its own stroke counts too: the name is
+    `prices.water_under_cost`, in full once `prices.water_under_share` of the ink
+    lies on water, as for a flat name's letters. Its own stroke counts too: the name is
     lifted clear of it, so where the ink still meets it the line bends under
     the letters, and that is the first letter painted over. No wash term: a
     name set beside its own water always has its backing wash reach over it.
     """
-    under = ink_on_water(points, water)
-    return WATER_UNDER_COST * min(under / UNDER_FULL_SHARE, 1.0)
+    return _under_cost(ink_on_water(points, water), prices)
+
+
+def _under_cost(under: float, prices: PlacementStyle) -> float:
+    """What a share of a name's letters on water costs, in full once it is a letter lost."""
+    return prices.water_under_cost * min(under / prices.water_under_share, 1.0)
 
 
 def on_water(box: Box, water: Water, size: float) -> float:
@@ -330,17 +319,26 @@ def _samples(box: Box) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _in_lake(xs: np.ndarray, ys: np.ndarray, edges: np.ndarray, rings: np.ndarray) -> np.ndarray:
-    """Which points are on a lake: inside an odd number of the rings marked, by their edges."""
+    """Which points are on a lake: inside an odd number of the rings marked, by their edges.
+
+    Where a row of points meets an edge is one sum for the whole row, so points that share
+    a `y`, as a box's samples do, share it; an edge that spans none of the rows is left out.
+    """
     if not rings.any():
         return np.zeros(xs.shape, bool)
-    mine = edges[rings[edges[:, 4].astype(int)]]
+    rows, row = np.unique(ys, return_inverse=True)
+    low, high = np.minimum(edges[:, 1], edges[:, 3]), np.maximum(edges[:, 1], edges[:, 3])
+    mine = edges[rings[edges[:, 4].astype(int)] & (low <= rows[-1]) & (high > rows[0])]
     ax, ay, bx, by = (mine[:, k][None, :] for k in range(4))
-    x, y = xs[:, None], ys[:, None]
-    spans = (ay > y) != (by > y)
-    rise = np.broadcast_to(by - ay, spans.shape)
-    cut = np.divide((y - ay) * (bx - ax), rise, out=np.zeros(spans.shape), where=spans)
-    crossings = spans & (x < ax + cut)
-    return np.count_nonzero(crossings, axis=1) % 2 == 1
+    y = rows[:, None]
+    at, edge = np.nonzero((ay > y) != (by > y))
+    ax, ay, bx, by = ax[0, edge], ay[0, edge], bx[0, edge], by[0, edge]
+    cut = ax + (rows[at] - ay) * (bx - ax) / (by - ay)
+    # Each row's cuts side by side, the short rows filled out with cuts no point is left of.
+    counts = np.bincount(at, minlength=rows.size)
+    cuts = np.full((rows.size, int(counts.max(initial=0))), -np.inf)
+    cuts[at, np.arange(at.size) - (np.cumsum(counts) - counts)[at]] = cut
+    return np.count_nonzero(xs[:, None] < cuts[row], axis=1) % 2 == 1
 
 
 def _on_stroke(

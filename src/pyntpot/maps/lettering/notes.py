@@ -20,7 +20,7 @@ from pyntpot.maps.basemap import Basemap
 from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import Measure
 from pyntpot.maps.lettering.label_sizing import block_size, wrap_forms
-from pyntpot.maps.lettering.placement_costs import Backdrop, Terms, box_on_paper
+from pyntpot.maps.lettering.placement_costs import Backdrop, box_on_paper, terms_for
 from pyntpot.maps.lettering.placement_flat import best_flat
 
 #: The kind a journal note's label carries. Not a no-leader kind, so a note takes a leader,
@@ -76,18 +76,13 @@ def seat_notes(
     """
     boxes = list(taken)
     for lb in notes:
-        terms = Terms(
-            ground.card,
-            ground.dark,
-            boxes,
-            ground.roads,
-            [(ground.thin, 1.0)],
-            ground.water,
-            ground.segments,
-        )
+        entry = None if ground.log is None else ground.log.open(lb)
+        terms = terms_for(lb, ground, boxes, None if entry is None else entry.tried)
         best_flat(lb, terms, measure_fn, [_form(lb, ground.card.w, measure_fn)])
         if lb.box is None or not box_on_paper(lb.box, ground.card):
             raise ValueError(f"journal note {lb.name!r} has no seat on the paper")
+        if entry is not None:
+            entry.take("cheapest")
         boxes.append(lb.box)
     return notes, boxes
 

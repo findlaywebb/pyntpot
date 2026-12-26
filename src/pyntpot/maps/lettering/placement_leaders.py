@@ -18,23 +18,22 @@ from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import NO_LEADER, TIER_SPAN
 from pyntpot.maps.lettering.label_sizing import WRAP_LEADING
 from pyntpot.maps.lettering.placement_costs import (
-    ROUTE_REACH_PX,
     Backdrop,
     box_on_paper,
     darkness,
     leader_crossings,
     leader_route_crossings,
+    overlap,
+    terms_for,
+)
+from pyntpot.maps.lettering.placement_flat import seat_held
+from pyntpot.maps.lettering.placement_lines import (
+    RoadLines,
     near_route,
     off_own_feature,
     on_road,
-    overlap,
+    points_of,
     route_for,
-)
-from pyntpot.maps.lettering.placement_flat import (
-    LEADER_COST_PX,
-    LEADER_CROSS_LABEL_COST,
-    LEADER_CROSS_ROUTE_COST,
-    ROAD_CROSS_COST,
 )
 from pyntpot.maps.lettering.placement_water import water_cost
 
@@ -98,24 +97,25 @@ def _seat_cost(lb: LabelDraft, ground: Backdrop, others: list[Box]) -> float:
     by the numbers that would have refused it at placement time, water
     included. The leader's
     length is left out because a swap is a trade between two of them and is
-    priced over the pair; a leader drawn through a placed label is in, at
-    `LEADER_CROSS_LABEL_COST` a label, and one drawn across the route, at
-    `LEADER_CROSS_ROUTE_COST` a crossing.
+    priced over the pair; a leader drawn through a placed label is in, and one
+    drawn across the route, each at its price.
     """
     box = lb.box
     assert box is not None
-    cost = 0.0 if box_on_paper(box, ground.card) else 400.0
-    route = route_for(lb, ground.route_px, ground.thin)
-    cost += near_route(box, route, max(ROUTE_REACH_PX, lb.size))
-    cost += overlap(box, others)
-    cost += darkness(box, ground.card, ground.dark) * 150
-    cost += on_road(box, ground.roads) * ROAD_CROSS_COST
-    cost += off_own_feature(box, lb)
+    prices = ground.prices
+    cost = 0.0 if box_on_paper(box, ground.card) else prices.off_paper_cost
+    parts = route_for(lb, ground.route_px, ground.thin, prices)
+    route = [(points_of(part), weight) for part, weight in parts]
+    cost += near_route(box, route, lb.size, prices)
+    cost += overlap(box, others, prices)
+    cost += darkness(box, ground.card, ground.dark) * prices.dark_cost
+    cost += on_road(box, RoadLines.of(ground.roads)) * prices.road_cost
+    cost += off_own_feature(box, lb, points_of(lb.baseline), prices)
     if not lb.in_water:
-        cost += water_cost(box, ground.water, lb.size)
+        cost += water_cost(box, ground.water, lb.size, prices)
     if lb.leader is not None and lb.tier != TIER_SPAN and lb.kind not in NO_LEADER:
-        cost += leader_crossings(*lb.leader, others) * LEADER_CROSS_LABEL_COST
-        cost += leader_route_crossings(*lb.leader, ground.segments) * LEADER_CROSS_ROUTE_COST
+        cost += leader_crossings(*lb.leader, others) * prices.leader_label_cost
+        cost += leader_route_crossings(*lb.leader, ground.segments) * prices.leader_route_cost
     return cost
 
 
@@ -130,7 +130,7 @@ def _pair_cost(a: LabelDraft, b: LabelDraft, ground: Backdrop, others: list[Box]
     return (
         _seat_cost(a, ground, others)
         + _seat_cost(b, ground, [*others, a.box])
-        + (_leader_px(a) + _leader_px(b)) * LEADER_COST_PX
+        + (_leader_px(a) + _leader_px(b)) * ground.prices.leader_cost_per_px
     )
 
 
@@ -152,6 +152,11 @@ def _swap_seats(a: LabelDraft, b: LabelDraft, placed: list[LabelDraft], ground: 
     crossed = meet(a.leader[0], a.leader[1], b.leader[0], b.leader[1]) is not None
     after = _pair_cost(a, b, ground, others)
     if not crossed and after < before:
+        if ground.log is not None:
+            for lb, other in ((a, b), (b, a)):
+                assert other.box is not None
+                terms = terms_for(lb, ground, [*others, other.box])
+                ground.log.of(lb).moved(seat_held(lb, terms), "swap")
         return True
     _unseat(a, was[0])
     _unseat(b, was[1])

@@ -1,6 +1,7 @@
 """The focus-place fixtures each paint a card from their cache alone, with the names expected."""
 
 import json
+import logging
 import shutil
 import tomllib
 from dataclasses import dataclass
@@ -23,6 +24,7 @@ from pyntpot.maps import (
     fetch,
     letter,
     paint,
+    placement_report,
 )
 from pyntpot.maps.cache import LANDCOVER_MARGIN_M, MARGIN_M
 from pyntpot.maps.lettering.label import NO_LEADER, Label
@@ -41,6 +43,8 @@ from support.paths import (
 )
 
 pytestmark = pytest.mark.golden
+
+logger = logging.getLogger(__name__)
 
 #: The curated landmarks and journal notes of the showcase places, one table per fixture directory.
 PLACES_TOML = REPO_ROOT / "examples" / "places.toml"
@@ -231,6 +235,11 @@ def test_a_focus_place_paints_from_its_cache_alone(place: Place, tmp_path: Path)
         and leader_route_crossings(*lb.leader, RouteSegments.of(list(plates.strands)))
     }
     assert crossing == HEMMED_LEADERS.get(place.directory, set()), "a leader crosses the route"
+    metrics = placement_report(plates, basemap, curated(place.directory), style).metrics
+    logger.info("%s: %s", place.directory, metrics)
+    # What the cards already meet is held; the lengths, the wraps and the cost are reported.
+    assert (metrics.crossed_leaders, metrics.on_lakes, metrics.dropped) == (0, 0, 0)
+    assert metrics.leaders_over_route == len(crossing)
     if place.directory == "skye":
         _assert_skye_sea(basemap, cache_dir / f"overpass-{place.key}.json")
     if place.directory == "y-fenni":

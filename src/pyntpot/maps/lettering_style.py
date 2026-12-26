@@ -1,4 +1,4 @@
-"""The lettering style group: which names a map letters, and the pin a leader ends in.
+"""The lettering style group: which names a map letters, where, and the pin a leader ends in.
 
 Key type: `LetteringStyle`, the group a theme sets under `lettering`.
 
@@ -10,13 +10,15 @@ Invariants: the defaults are the default look, and its pin is the open ring that
 leader.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
+
+from pyntpot.maps.style_placement import PlacementStyle
 
 
 @dataclass(frozen=True, kw_only=True)
 class LetteringStyle:
-    """Which names a map letters, how many, and the pin at the end of a leader.
+    """Which names a map letters, how many and where, and the pin at the end of a leader.
 
     Attributes:
         label_max: The landmark cap. The ground carries its own names and the landmarks
@@ -41,6 +43,9 @@ class LetteringStyle:
             placer does not leave more room for a larger one.
         pin_gap_mult: Multiplies the open ring's gap, which fits the pens that draw it and
             its leader. At 0 the ring is closed; at most half of the ring opens.
+        placement: What the placer charges a name for where it sits.
+        placement_repair: Once every name is placed, seat the flat ones again, the worst
+            placed first, keeping a move that leaves the card better as a whole. Slower.
     """
 
     label_max: int = 3
@@ -53,3 +58,5 @@ class LetteringStyle:
     pin_angle_deg: float = 0.0
     pin_size_mult: float = 1.0
     pin_gap_mult: float = 1.0
+    placement: PlacementStyle = field(default_factory=PlacementStyle)
+    placement_repair: bool = False

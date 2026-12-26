@@ -2471,7 +2471,7 @@
     },
     "lettering": {
       "type": "object",
-      "description": "Which names a map letters, how many, and the pin at the end of a leader.",
+      "description": "Which names a map letters, how many and where, and the pin at the end of a leader.",
       "additionalProperties": false,
       "properties": {
         "label_max": {
@@ -2535,6 +2535,309 @@
           "minimum": 0,
           "default": 1.0,
           "description": "Multiplies the open ring's gap, which fits the pens that draw it and its leader. At 0 the ring is closed; at most half of the ring opens."
+        },
+        "placement": {
+          "type": "object",
+          "description": "What the placer charges a name for where it sits.",
+          "additionalProperties": false,
+          "properties": {
+            "road_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 90.0,
+              "description": "A road or a watercourse's line under a name set flat, once however many."
+            },
+            "route_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 260.0,
+              "description": "The route running through a name; less in proportion beside it."
+            },
+            "route_reach_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 9.0,
+              "description": "How near the route still costs a name, in display pixels, at the least; a name larger than this is charged from its own size away."
+            },
+            "span_route_share": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.25,
+              "description": "What a span's own stretch of the route counts for, against the rest."
+            },
+            "overlap_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 6.0,
+              "description": "Sharing any ground with another name, for each name."
+            },
+            "overlap_cost_per_px2": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.5,
+              "description": "Each square display pixel shared with another name."
+            },
+            "dark_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 150.0,
+              "description": "Ground as dark as the dark grid goes; paler ground costs in proportion."
+            },
+            "off_paper_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 400.0,
+              "description": "A seat off the paper, which is taken only when there is no other."
+            },
+            "water_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 480.0,
+              "description": "A name and its backing wash wholly on water; less in proportion."
+            },
+            "water_under_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 160.0,
+              "description": "Water under the letters themselves, on top of `water_cost`."
+            },
+            "water_under_share": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 0.1,
+              "description": "The share of the letters on water that costs all of `water_under_cost`."
+            },
+            "leader_cost_per_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.4,
+              "description": "Each display pixel of gap a leader spans."
+            },
+            "leader_rails_px": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4,
+              "default": [
+                16.0,
+                30.0,
+                46.0,
+                64.0
+              ],
+              "description": "The gaps tried between a pin and its name, in display pixels."
+            },
+            "leader_label_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 90.0,
+              "description": "A leader drawn through a placed name, for each name."
+            },
+            "leader_route_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 90.0,
+              "description": "A leader drawn across the route, for each time past its own pin."
+            },
+            "near_cost_per_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 4.0,
+              "description": "Each display pixel between a name with no leader and its mark."
+            },
+            "near_rails_px": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4,
+              "default": [
+                7.0,
+                12.0,
+                20.0,
+                30.0
+              ],
+              "description": "The gaps tried between a mark and a name with no leader, in display pixels."
+            },
+            "separation_reward_per_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.55,
+              "description": "What each display pixel of clear space round a name earns."
+            },
+            "separation_cap_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 90.0,
+              "description": "The clear space past which more earns nothing, in display pixels."
+            },
+            "slide_cost_per_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.22,
+              "description": "Each display pixel a name slides along its feature from its anchor."
+            },
+            "wrap_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 26.0,
+              "description": "Each line a name is broken over after the first."
+            },
+            "own_feature_cost_per_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 3.0,
+              "description": "Each display pixel a flat road or river name sits too far from its own line."
+            },
+            "own_feature_slack_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 6.0,
+              "description": "How far from its own line that is, in display pixels past the name's size."
+            },
+            "span_gap_cost_per_px": {
+              "type": "number",
+              "minimum": 0,
+              "default": 14.0,
+              "description": "Each display pixel a span's name sits too far from its bracket."
+            },
+            "span_gap_slack": {
+              "type": "number",
+              "minimum": 0,
+              "default": 1.5,
+              "description": "How far from its bracket that is, as a multiple of the name's size."
+            },
+            "span_through_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 110.0,
+              "description": "A span's name written across its own bracket."
+            },
+            "span_inboard_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 150.0,
+              "description": "A span's name on the route's side of its own bracket."
+            },
+            "along_reward": {
+              "type": "number",
+              "minimum": 0,
+              "default": 70.0,
+              "description": "What setting a name along its own line is worth against setting it flat."
+            },
+            "river_ground_share": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.35,
+              "description": "What the dark grid and the roads count for under a river's name set along its water, against any other name."
+            },
+            "in_water_road_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 320.0,
+              "description": "A road through a river's name written on its water."
+            },
+            "turn_cost_per_deg": {
+              "type": "number",
+              "minimum": 0,
+              "default": 1.5,
+              "description": "Each degree a window of a line turns, between windows of one line."
+            },
+            "tilt_cost_per_deg": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.8,
+              "description": "Each degree a window leans off the horizontal, likewise."
+            },
+            "bow_cost": {
+              "type": "number",
+              "minimum": 0,
+              "default": 400.0,
+              "description": "A window that bows as far as it is long; less in proportion, likewise."
+            }
+          },
+          "default": {
+            "road_cost": 90.0,
+            "route_cost": 260.0,
+            "route_reach_px": 9.0,
+            "span_route_share": 0.25,
+            "overlap_cost": 6.0,
+            "overlap_cost_per_px2": 0.5,
+            "dark_cost": 150.0,
+            "off_paper_cost": 400.0,
+            "water_cost": 480.0,
+            "water_under_cost": 160.0,
+            "water_under_share": 0.1,
+            "leader_cost_per_px": 0.4,
+            "leader_rails_px": [
+              16.0,
+              30.0,
+              46.0,
+              64.0
+            ],
+            "leader_label_cost": 90.0,
+            "leader_route_cost": 90.0,
+            "near_cost_per_px": 4.0,
+            "near_rails_px": [
+              7.0,
+              12.0,
+              20.0,
+              30.0
+            ],
+            "separation_reward_per_px": 0.55,
+            "separation_cap_px": 90.0,
+            "slide_cost_per_px": 0.22,
+            "wrap_cost": 26.0,
+            "own_feature_cost_per_px": 3.0,
+            "own_feature_slack_px": 6.0,
+            "span_gap_cost_per_px": 14.0,
+            "span_gap_slack": 1.5,
+            "span_through_cost": 110.0,
+            "span_inboard_cost": 150.0,
+            "along_reward": 70.0,
+            "river_ground_share": 0.35,
+            "in_water_road_cost": 320.0,
+            "turn_cost_per_deg": 1.5,
+            "tilt_cost_per_deg": 0.8,
+            "bow_cost": 400.0
+          }
+        },
+        "placement_repair": {
+          "type": "boolean",
+          "default": false,
+          "description": "Once every name is placed, seat the flat ones again, the worst placed first, keeping a move that leaves the card better as a whole. Slower."
         }
       }
     },

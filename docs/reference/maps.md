@@ -71,6 +71,8 @@
 
 ::: pyntpot.maps.RouteInkStyle
 
+::: pyntpot.maps.PlacementStyle
+
 ::: pyntpot.maps.CoverPigment
 
 ::: pyntpot.maps.EffectStack
@@ -148,3 +150,23 @@
 ::: pyntpot.maps.HillshadeBand
 
 ::: pyntpot.maps.HillshadeImage
+
+## Placement reports
+
+::: pyntpot.maps.placement_report
+
+::: pyntpot.maps.PlacementReport
+
+::: pyntpot.maps.NameReport
+
+::: pyntpot.maps.SeatReport
+
+::: pyntpot.maps.PlacementMetrics
+
+::: pyntpot.maps.draw_placement
+
+::: pyntpot.maps.compare_placements
+
+::: pyntpot.maps.NameMove
+
+::: pyntpot.maps.draw_comparison

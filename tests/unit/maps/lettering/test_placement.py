@@ -9,9 +9,7 @@ from pyntpot.maps.lettering.drafts import LabelDraft
 from pyntpot.maps.lettering.label import TIER_LANDMARK, TIER_RIVER, TIER_ROAD, TIER_SPAN
 from pyntpot.maps.lettering.label_sizing import KIND_TRACKING
 from pyntpot.maps.lettering.placement import place
-from pyntpot.maps.lettering.placement_along import IN_WATER_ROAD_COST
-from pyntpot.maps.lettering.placement_costs import Backdrop, _crossings, on_road
-from pyntpot.maps.lettering.placement_flat import LEADER_COST_PX, LEADER_RAILS, ROAD_CROSS_COST
+from pyntpot.maps.lettering.placement_costs import Backdrop
 from pyntpot.maps.lettering.placement_lift import (
     MAX_TILT_DEG,
     TILT_EXEMPT_KINDS,
@@ -20,8 +18,10 @@ from pyntpot.maps.lettering.placement_lift import (
     line_tilt,
     offset_line,
 )
+from pyntpot.maps.lettering.placement_lines import RoadLines, on_road
 from pyntpot.maps.lettering.placement_marks import mark_through
 from pyntpot.maps.lettering_marks import box_size
+from pyntpot.maps.style_placement import PlacementStyle
 
 from support.basemaps import river_label, wide_card
 from support.lettering import flat_dark, map_card, open_hand
@@ -84,7 +84,8 @@ def test_a_road_crossing_costs_and_a_longer_leader_is_the_cheaper_answer():
     # against the leader so the two are directly comparable. That ordering is the
     # rule: a crossing has to cost more than the placer could ever spend on
     # leader, or the cheap answer stays the one on the tarmac.
-    assert max(LEADER_RAILS) * LEADER_COST_PX < ROAD_CROSS_COST
+    prices = PlacementStyle()
+    assert max(prices.leader_rails_px) * prices.leader_cost_per_px < prices.road_cost
 
     card = map_card()
     route = [(0.0, 290.0), (400.0, 290.0)]
@@ -101,7 +102,7 @@ def test_a_road_crossing_costs_and_a_longer_leader_is_the_cheaper_answer():
     assert free.box is not None
     x0, _y0, x1, _y1 = free.box
     road = [[((x0 + x1) / 2, 0.0), ((x0 + x1) / 2, 300.0)]]
-    assert _crossings(free.box, road) > 0
+    assert on_road(free.box, RoadLines.of(road)) == 1.0
 
     moved = LabelDraft(name="Castle", kind="monument", px=200.0, py=150.0, size=14.0)
     place(
@@ -113,7 +114,7 @@ def test_a_road_crossing_costs_and_a_longer_leader_is_the_cheaper_answer():
         measure_tracked=lambda name, size, tracking: flat_measure(name, size),
     )
     assert moved.box is not None
-    assert _crossings(moved.box, road) == 0, "the road was not avoided"
+    assert on_road(moved.box, RoadLines.of(road)) == 0.0, "the road was not avoided"
     assert moved.box != free.box
 
 
@@ -199,7 +200,7 @@ def test_a_span_name_lands_beside_the_bracket_it_belongs_to():
     near = min(min(math.dist(((x0 + x1) / 2, y), q) for q in bracket) for y in (y0, y1))
     assert near < 3.0 * span.size, f"the name landed {near:.0f} px off its bracket"
     assert (y0 + y1) / 2 < 170.0, "the name sat between the bracket and the road"
-    assert mark_through(span.box, span) == 0.0
+    assert mark_through(span.box, span, PlacementStyle()) == 0.0
 
 
 def test_a_rivers_two_names_are_kept_apart_along_the_water_not_across_the_map():
@@ -233,7 +234,7 @@ def test_a_rivers_two_names_are_kept_apart_along_the_water_not_across_the_map():
 
 def test_a_name_on_the_water_is_moved_off_a_bridge():
     """A bridge drawn through the letters is not ordinary cartography."""
-    assert IN_WATER_ROAD_COST > ROAD_CROSS_COST
+    assert PlacementStyle().in_water_road_cost > PlacementStyle().road_cost
     hand = open_hand()
     name = river_label(40.0)
     bridge = [(450.0, 300.0), (450.0, 500.0)]
@@ -248,7 +249,7 @@ def test_a_name_on_the_water_is_moved_off_a_bridge():
     )
     cells = curved_boxes(name.window, name, name.size)
     assert cells
-    assert sum(on_road(c, [bridge]) for c in cells) == 0
+    assert sum(on_road(c, RoadLines.of([bridge])) for c in cells) == 0
 
 
 def _placed_east_lyn() -> tuple[LabelDraft, Hand]:

@@ -4,7 +4,8 @@ Key names: `letter`, which picks what a map names, anchors it on the card,
 seats the caller's journal notes first (`lettering.notes`), resolves the caller's span requests onto the route, places every name and span
 measured by the hand, and strokes them into a nib plate beside the plates;
 `Lettering`, what it hands back: the placed labels and the placed spans, as frozen
-records, and the nib plate's path.
+records, and the nib plate's path; `seat_names`, the picking and seating alone, which
+`letter` and the placement report share.
 
 Everything route-shaped that `letter` reads is `Plates.strands`, the route as
 it is drawn: the ground names, the road numbers and the route markers are
@@ -38,6 +39,7 @@ from pathlib import Path
 from pyntpot.ink.polyline import Point, cumulative_length
 from pyntpot.ink.sheet import Canvas
 from pyntpot.letters import nib
+from pyntpot.letters.hand import Hand
 from pyntpot.letters.style import NibGroups
 from pyntpot.maps import lettering_marks
 from pyntpot.maps.annotations import Annotations
@@ -57,6 +59,7 @@ from pyntpot.maps.lettering.picks_lines import NamedLines, named_lines, road_lin
 from pyntpot.maps.lettering.picks_roads import named_roads, pick_roads
 from pyntpot.maps.lettering.placement import place
 from pyntpot.maps.lettering.placement_costs import Backdrop
+from pyntpot.maps.lettering.placement_log import SeatLog
 from pyntpot.maps.lettering.placement_water import water_from
 from pyntpot.maps.lettering.spans import resolve_spans
 from pyntpot.maps.plates import Plates, dark_array
@@ -109,6 +112,52 @@ def letter(
     if hand is None:
         log.info("no hand to letter %s with, nothing is lettered", plates.directory)
         return Lettering((), (), None)
+    seated = seat_names(plates, basemap, annotations, style, hand)
+    labels, marked = finished(seated.labels, seated.spans)
+    plate = draw_plate(plates, labels, marked, list(plates.strands), style)
+    return Lettering(labels, marked, plate)
+
+
+@dataclass(frozen=True)
+class SeatedNames:
+    """Every name and span seated, still as the placer's drafts, and what they were priced against.
+
+    Attributes:
+        labels: The names, in placement order; one dropped for want of a seat is not there.
+        spans: The spans, each with its line.
+        ground: What the names were priced against.
+    """
+
+    labels: list[LabelDraft]
+    spans: list[SpanDraft]
+    ground: Backdrop
+
+
+def seat_names(
+    plates: Plates,
+    basemap: Basemap,
+    annotations: Annotations | None,
+    style: Style,
+    hand: Hand,
+    *,
+    log: SeatLog | None = None,
+) -> SeatedNames:
+    """Pick a map's names and spans and seat them, drawing nothing.
+
+    Args:
+        plates: The painted plates.
+        basemap: The basemap they were painted from.
+        annotations: What the caller asked for, or `None`.
+        style: The style the map is lettered in.
+        hand: The hand every name is measured with.
+        log: Where to keep every seat tried, or `None` not to.
+
+    Returns:
+        The seated names and spans.
+
+    Raises:
+        ValueError: As `letter`.
+    """
     measure = partial(lettering_marks.box_size, hand)
     card = basemap.card
     strands = list(plates.strands)
@@ -124,6 +173,9 @@ def letter(
         {"w": dark.w, "h": dark.h, "v": dark.values},
         road_lines(lines, card),
         water_from(basemap),
+        style.lettering.placement,
+        style.lettering.placement_repair,
+        log,
     )
     # Notes are seated before any other name; `place` is told their boxes and never sees them.
     notes, taken = seat_notes(
@@ -141,9 +193,7 @@ def letter(
             measure_tracked=partial(lettering_marks.box_size, hand),
         )
     )
-    labels, marked = finished(placed, spans)
-    plate = draw_plate(plates, labels, marked, strands, style)
-    return Lettering(labels, marked, plate)
+    return SeatedNames(placed, spans, backdrop)
 
 
 def _ground(

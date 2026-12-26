@@ -1,7 +1,8 @@
 """Placing every name on the card: the order, the leaders, and the swaps that uncross them.
 
 Key names: `place`, which places every label and every span request in tier order and
-then swaps leaders that cross (`placement_leaders.uncross_leaders`); `_place`, one name's
+then swaps leaders that cross (`placement_leaders.uncross_leaders`) and, when the style asks,
+seats the flat names again (`placement_repair`); `_place`, one name's
 cheapest seat; `_places_to_avoid`, the settlements a span keeps off.
 
 It does not pick what is named (a caller hands in the labels), does not measure a name
@@ -15,32 +16,26 @@ the name, its kind's tracking included; two flat names whose leaders cross are s
 over when the swap uncrosses them and makes the pair cheaper.
 """
 
-from pyntpot.ink.polyline import Box
+import math
+
+from pyntpot.ink.polyline import Box, Point
 from pyntpot.letters.setting import DEFAULT_LINE_PX
 from pyntpot.maps.lettering.drafts import LabelDraft, SpanDraft
 from pyntpot.maps.lettering.label import OFF_PAPER_DROPPED_KINDS, Measure
 from pyntpot.maps.lettering.label_sizing import MeasureTracked, kind_measure
-from pyntpot.maps.lettering.placement_along import place_along
+from pyntpot.maps.lettering.placement_along import box_round, place_along
 from pyntpot.maps.lettering.placement_costs import (
     Backdrop,
-    Terms,
     box_on_paper,
-    off_own,
-    route_for,
+    terms_for,
 )
 from pyntpot.maps.lettering.placement_flat import best_flat
 from pyntpot.maps.lettering.placement_leaders import uncross_leaders
 from pyntpot.maps.lettering.placement_lift import TILT_EXEMPT_KINDS
 from pyntpot.maps.lettering.placement_names import dedupe_names
+from pyntpot.maps.lettering.placement_repair import card_cost, repair_seats
+from pyntpot.maps.lettering.placement_report import ChosenBy
 from pyntpot.maps.lettering.spans import SpanSurroundings, place_spans
-
-#: What setting a name on the thing it names is worth, against setting it in
-#: clear paper beside it. A river written along its water and a span written
-#: along its bracket both say something a horizontal name cannot, so the curve
-#: wins ties and wins near-ties; it does not win when the only window left puts
-#: the name on top of two others.
-ALONG_BONUS = 70.0
-
 
 #: Under this many characters a curve is noise rather than a baseline. Three,
 #: because "Eden" is a river name and the whole reason a river has a baseline is
@@ -148,22 +143,14 @@ def _place(
     with no seat on the paper: half a name in the torn margin is worse than none.
     """
     placed: list[LabelDraft] = []
-    route_px, thin = ground.route_px, ground.thin
+    fixed = list(boxes)
     # Where each name has already been set along its own line, so the major
     # river's second name lands somewhere else on the water rather than beside
     # its first.
     repeats: dict[str, list[float]] = {}
     for lb in labels:
-        mine = route_for(lb, route_px, thin)
-        terms = Terms(
-            ground.card,
-            ground.dark,
-            boxes,
-            off_own(ground.roads, lb),
-            mine,
-            ground.water,
-            ground.segments,
-        )
+        entry = None if ground.log is None else ground.log.open(lb)
+        terms = terms_for(lb, ground, boxes, None if entry is None else entry.tried)
         # Flat or curved, the hand writes a name with its kind's tracking.
         measure_kind = kind_measure(measure_tracked, lb.kind)
         along = None
@@ -180,7 +167,7 @@ def _place(
         if along is None and not on_paper and lb.kind in OFF_PAPER_DROPPED_KINDS:
             continue
         # Two real candidates, one scale. Setting a name on its own feature is
-        # worth something in itself, and `ALONG_BONUS` is that something; past
+        # worth something in itself, and `along_reward` is that something; past
         # it, a name jammed against three others on its river is worse than the
         # same name in clear paper beside it, and the placer should be able to
         # say so rather than always preferring the curve.
@@ -190,23 +177,43 @@ def _place(
         # the flat answer costs. So does any name whose flat answer is off the paper.
         if along is not None and (lb.kind in TILT_EXEMPT_KINDS or not on_paper):
             flat = float("inf")
-        if along is not None and along[0] - ALONG_BONUS < flat:
-            cells, window = along[1], along[2]
-            lb.window = window
-            lb.lift = along[4]
-            lb.flat = False
-            # A name on a curve is one line by construction.
-            lb.lines = []
-            xs = [v for box in cells for v in (box[0], box[2])]
-            ys = [v for box in cells for v in (box[1], box[3])]
-            lb.box = (min(xs), min(ys), max(xs), max(ys))
-            lb.tx, lb.ty = window[len(window) // 2]
-            lb.anchor = "middle"
-            lb.leader = None
+        if along is not None and along[0] - ground.prices.along_reward < flat:
+            cells = _set_along(lb, along)
             boxes.extend(cells)
+            fixed.extend(cells)
             repeats.setdefault(lb.name, []).append(along[3])
         else:
             boxes.append(lb.box)
+        if entry is not None:
+            entry.take(_settled(flat, lb, on_paper=on_paper))
         placed.append(lb)
     uncross_leaders(placed, ground)
+    if ground.repair:
+        repair_seats(placed, ground, fixed, measure_tracked=measure_tracked)
+    if ground.log is not None:
+        ground.log.card_cost = card_cost(placed, ground, fixed)
     return placed
+
+
+def _set_along(
+    lb: LabelDraft, along: tuple[float, list[Box], list[Point], float, float]
+) -> list[Box]:
+    """Set a name on the window `place_along` chose, and return the boxes it takes there."""
+    _cost, cells, window, _at, lift = along
+    lb.window = window
+    lb.lift = lift
+    lb.flat = False
+    # A name on a curve is one line by construction.
+    lb.lines = []
+    lb.box = box_round(cells)
+    lb.tx, lb.ty = window[len(window) // 2]
+    lb.anchor = "middle"
+    lb.leader = None
+    return cells
+
+
+def _settled(flat: float, lb: LabelDraft, *, on_paper: bool) -> ChosenBy:
+    """How a name's seat was settled: by cost, or by one of the two rules that set cost aside."""
+    if lb.flat or math.isfinite(flat):
+        return "cheapest"
+    return "own water" if on_paper else "on paper"

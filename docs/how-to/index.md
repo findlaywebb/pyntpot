@@ -16,6 +16,7 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Choose names from the candidates](choose-names-from-the-candidates.md)
 - [Mark a stretch of the route](mark-a-stretch-of-the-route.md)
 - [Pin journal notes to the map](pin-journal-notes.md)
+- [Find out why a name sits where it does, and move it](move-a-name.md)
 - [Map a planned route](map-a-planned-route.md)
 - [Fetch a wider area](fetch-a-wider-area.md)
 - [Map many tracks with one cache](map-many-tracks-with-one-cache.md)
