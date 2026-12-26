@@ -30,17 +30,24 @@ then creates the GitHub release with the changelog section as notes and the dist
    `uvx git-cliff@2.14.2 --unreleased --tag vX.Y.Z`. Paste it into `CHANGELOG.md` as
    `## [X.Y.Z] - DATE`, edit the entries into plain sentences a user reads, keep breaking
    changes first, and add the compare link at the foot.
-4. Repoint the README's image URLs from the previous tag (or `main`) to `vX.Y.Z`. That is
-   the only README edit; PyPI shows the images at the tag, so the page keeps its pictures.
-5. Gate: `uv run prek run --all-files`, `uv run pytest -m "not golden"`,
+4. Repoint the README's image URLs from the previous tag (or `main`) to `vX.Y.Z`, and its
+   "What's new" link to the new page; PyPI shows the images at the tag, so the page keeps
+   its pictures.
+5. For a minor release, write `docs/releases/X.Y.0.md`: the new features with pictures and
+   commands, and how to upgrade. Add it to `docs/releases/index.md`, newest first, to the nav in
+   `mkdocs.yml` and to the link on `docs/index.md`.
+6. Gate: `uv run prek run --all-files`, `uv run pytest -m "not golden"`,
    `uv build && uv run twine check --strict dist/*` (do not commit `dist/`), and the dash
    gate in `CONTRIBUTING.md`.
-6. Merge the release PR, then **push the tag immediately**, because the README names images
+7. Merge the release PR, then **push the tag immediately**, because the README names images
    at the tag: `git tag vX.Y.Z <merge commit> && git push origin vX.Y.Z`.
-7. Watch the `Publish` run. Check the PyPI page shows the images and the GitHub release
+8. Watch the `Publish` run. Check the PyPI page shows the images and the GitHub release
    exists with its notes and two dists.
 
 ## If a publish run fails
+
+A version whose tag was never pushed is on neither PyPI nor GitHub, as 0.2.0 is not: leave its
+changelog section, say so in it, and release the next version.
 
 Fix the cause and move on with a new version. Never re-run the failed `v0.0.1` and
 `v0.0.2` publish jobs: once the publisher exists a re-run would upload those two

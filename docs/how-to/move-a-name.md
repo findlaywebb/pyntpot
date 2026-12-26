@@ -41,6 +41,37 @@ data, and a theme file of your own, as in [Write a theme](write-a-theme.md).
    uv run pyntpot placement compare before.png after.png -o moved.png
    ```
 
+## Try a second pass
+
+Names are seated one at a time, so an early name can hold a seat a later one needed. Turn on the
+repair pass to seat the flat names again once all of them are placed, the worst first. It keeps a
+move only when the map as a whole is the better for it, and it makes the lettering slower:
+
+```yaml
+extends: default
+lettering:
+  placement_repair: true
+```
+
+## From a script
+
+`placement_report` takes what `letter` takes and returns the same report, and `draw_placement`
+draws it over the composed map. `compare_placements` pairs two reports of one map and returns the
+names that moved:
+
+```python
+from pyntpot.maps import PlacementStyle, compare_placements, draw_placement, placement_report
+
+before = placement_report(plates, basemap, None, style)
+draw_placement(route_map, before).save("before.placement.png")
+
+dearer = style.with_fields(lettering={"placement": PlacementStyle(wrap_cost=60.0)})
+after = placement_report(plates, basemap, None, dearer)
+moves = compare_placements(before, after)
+```
+
+`plates`, `basemap` and `route_map` are what `paint`, `fetch` and `compose` returned.
+
 ## Result
 
 The command lists each name that moved and the map's metrics before and after, and `moved.png`

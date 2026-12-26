@@ -15,6 +15,7 @@ It holds no entry and measures no file: `support.docs_images` holds the registry
 
 from support.docs_images_008a import SHARES_008A
 from support.docs_images_009a import SHARES_009A
+from support.docs_images_release import SHARES_RELEASE
 
 #: The most one file may weigh, by kind. The social preview stays under GitHub's 1 MB limit.
 KIND_BUDGET_BYTES: dict[str, int] = {
@@ -46,6 +47,7 @@ SLICE_SHARE_BYTES: dict[str, int] = {
     "glyph-sheet": 250_000,
     **SHARES_008A,
     **SHARES_009A,
+    **SHARES_RELEASE,
 }
 
 #: The most all of `docs/images/` may weigh.

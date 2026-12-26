@@ -3,7 +3,114 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-26
+
+Themes become short YAML files with four looks in the package, lines take casings, glows and
+shadows, water takes shore lines and bridges, and the command line paints words, SVG drawings
+and colour sheets. 0.2.0 was never uploaded to PyPI, so this is the first release there since
+0.1.0 and holds the changes under 0.2.0 too. Pictures, examples and an upgrade table:
+[What's new in 0.3.0](https://github.com/findlaywebb/pyntpot/blob/main/docs/releases/0.3.0.md).
+
+### Breaking changes
+
+Themes:
+
+- A theme is a YAML file that names a base with `extends` and gives only what it changes. A
+  TOML theme is refused with a pointer to the conversion guide. `Style.from_toml` is replaced
+  by `Style.from_yaml` and `Style.from_theme`.
+- `route_ink.style` is `drawn_as`. `face.label_route` is `label_trace`, and `nib.label_wash`
+  and its three siblings are `label_backing_wash`. A theme with an old key is told the new one.
+- A cover class binds a pigment that carries its own transparency, and
+  `paper.pigment_transparency` is gone.
+- A theme with an unknown key, a wrong type or a number out of range fails when it loads.
+
+Python:
+
+- `Sheet` takes every argument by keyword, width first: `Sheet(w=, h=, gran_px=, seed=)`.
+- `wash` takes `body`, `pool` and `options` by keyword, and `body` is the new name of `base`.
+- `brush_from_id` takes `scale`, `style` and `override` by keyword; `scale` defaults to 1 and
+  `style` to the default look.
+- Every style group is keyword-only. `PaperStyle()`, `WashStyle()` and `BrushStyle()` with no
+  arguments now paint the default look.
+- `Setting.wash` and `Mark.wash` are `backing_wash`, and `Hand`'s `route` is `trace`.
+- `fetch` and `vector_layers` take `points_of_interest`, not `places`, and `Basemap` and
+  `VectorLayers` carry it under that name.
+- A `Basemap` carries its cache key as `Basemap.key`; one built by hand passes `key=`.
+- `letter` returns frozen `Label` and `Span` records, without the fields only the search used.
+- A `Features` provider returns a `FeaturePayload` of records, not Overpass JSON text.
+- `Annotations.roads` replaces the roads the map picks, takes a road of any class, and raises
+  `ValueError` for a name no drawn road carries.
+
+Pictures:
+
+- Each letter of a name draws from a random generator of its own, so lettering leans a little
+  differently from 0.2.0, and some names and blooms sit elsewhere.
+
+### Added
+
+Themes:
+
+- Four packaged themes, `pen-and-ink`, `sepia`, `bold` and `winter`, chosen with `Style.named`
+  or `--style`.
+- A wrong theme lists every problem with its file, line and key, and the nearest right name. A
+  JSON Schema gives completion and checking in an editor.
+- A colour may be a pigment's name or an alias. A theme may add pigments and take a palette,
+  read from YAML or a GIMP `.gpl` file.
+- Line effects: a casing, glow, shadow or reserve for each class of line and for the route, with
+  the presets `cased`, `halo` and `lifted`, and `casing_unions` to case several classes as one.
+- `basemap.water_lines` draws fading lines that follow the shore, and `basemap.bridge_gap_px`
+  carries a road mapped as a bridge over the water.
+- `cover.cover_order` sets which land cover paints over which, `lettering.pin_icon` chooses the
+  pin at the end of a leader, and `nib.label_pen_follows_line` turns the nib with the line.
+- `lettering.placement` holds every price the label placement uses, and
+  `lettering.placement_repair` turns on a second pass.
+
+Command line:
+
+- `pyntpot map` takes `--size`, `--route-colour`, `--route-width`, `--landmarks`,
+  `--place`, `--road`, `--offline` and `--placement-report`, and `--style` takes a packaged
+  theme's name as well as a file.
+- `pyntpot theme list`, `check` and `new`; `pyntpot letter`, `drawing`, `sheet pigments` and
+  `sheet brushes`; and `pyntpot placement compare`.
+
+Python:
+
+- `read_svg` and `paint_drawing` read and paint an SVG drawing, and `PigmentRegistry.nearest`
+  finds the pigment closest to a colour.
+- `stamp_along` changes a stroke's width, density and pigments along its length.
+- `casing`, `glow`, `shadow`, `reserve` and `pen_casing`, the line effects for any picture.
+- `letter_over` letters over an image in one call, `nib_rgba` returns the nib plate in memory,
+  and `paint_word`, `paint_pigment_sheet`, `paint_brush_sheet` and `label_grid` paint what the
+  commands do.
+- `PIGMENT_REGISTRY`, `pigment` and `Colour`: one registry of the 25 pigments, and one type for
+  every colour.
+- `Canvas.pixels`, `Style.with_fields` and `brush_ids`; a `Setting`'s path may be an array;
+  `BrushStyle.stroke_hold_ends` and `Blooms.edge_clear`.
+- `placement_report`, `draw_placement`, `compare_placements` and `draw_comparison` say why each
+  name sits where it does.
+- Every type a public signature names is exported, the `Features` and `Elevation` protocols
+  among them.
+
+### Changed
+
+- The place a route starts in is always lettered.
+- A name lying across six or more roads moves to clearer ground when there is some in reach.
+- Pins and leaders take no backing wash.
+- The bold theme cases its route.
+- Lettering a map takes about a third less time.
+
+### Fixed
+
+- The elevation credit names the dataset the elevations came from.
+- The blooms of the sea and of a lake are no longer cut by the shore.
+- A route colour given by the caller also inks the start and finish markers.
+- The attribution stays sharp in a style whose plates are lossy.
+- A key missing from a theme takes the base theme's value.
+- A missing or bad input file prints one error line, not a traceback.
+
 ## [0.2.0] - 2026-11-03
+
+Prepared but never tagged or uploaded to PyPI; 0.3.0 is the first release with these changes.
 
 Mostly fixes from the round of map critiques after 0.1.0: names keep off the water and the
 route, rivers and coasts run cleanly to the card edge, retraced legs and small cover
@@ -159,7 +266,8 @@ A second pre-release candidate for the upstream consumer's migration: the candid
 A pre-release candidate for the upstream consumer's migration (P8 of the port plan). Not
 for general use; 0.1.0 is the first release.
 
-[0.2.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...v0.2.0
+[0.3.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...v0.3.0
+[0.2.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...cb75c7b
 [0.1.0]: https://github.com/findlaywebb/pyntpot/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/findlaywebb/pyntpot/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/findlaywebb/pyntpot/releases/tag/v0.0.1

@@ -20,6 +20,7 @@ for users are:
 - `how-to/`: one task per guide.
 - `reference/`: the command line, style fields, cache, manifest, pigments, brushes, glossary.
 - `explanation/`: how the wash works, the hand and the nib, the painter's order, the data policy, references.
+- `releases/`: what each version brings, with examples and how to upgrade.
 
 Subfolders:
 

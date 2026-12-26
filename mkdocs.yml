@@ -167,3 +167,6 @@ nav:
       - explanation/line-effects.md
       - explanation/data-policy.md
       - explanation/references.md
+  - Releases:
+      - releases/index.md
+      - releases/0.3.0.md

@@ -1,14 +1,14 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/word.webp" alt="pyntpot, lettered by hand in dark ink on a washed blue disc with a green wash overlapping it" width="360">
+  <img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/word.webp" alt="pyntpot, lettered by hand in dark ink on a washed blue disc with a green wash overlapping it" width="360">
 </h1>
 
 Watercolour and ink painting in Python, from a single wash to a hand-painted route map.
 
-![A hand-painted map of Ambleside and Rydal Water: tawny fell and green wood washes, two blue lakes, the river Rothay in dark blue, and a maroon route looping from Ambleside out to Loughrigg Terrace and back, with the names written by hand](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/hero.webp)
+![A hand-painted map of Ambleside and Rydal Water: tawny fell and green wood washes, two blue lakes, the river Rothay in dark blue, and a maroon route looping from Ambleside out to Loughrigg Terrace and back, with the names written by hand](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/hero.webp)
 
 *A fell walk from Ambleside round Loughrigg, painted by `examples/place_card.py`.*
 
-![Five washes of hill in blue-grey, grey-brown and green recede above a streaked blue lake that mirrors them; a small wooded island sits on the water and "Derwentwater" is written below](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/painting-with-python/derwentwater.webp)
+![Five washes of hill in blue-grey, grey-brown and green recede above a streaked blue lake that mirrors them; a small wooded island sits on the water and "Derwentwater" is written below](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/painting-with-python/derwentwater.webp)
 
 *No map this time: Derwentwater, from the same paper, washes and nib. Painted by `examples/derwentwater.py`.*
 
@@ -41,8 +41,8 @@ The first seven pictures are the rungs of the watercolour tutorial and the eight
 
 | | | | |
 | --- | --- | --- | --- |
-| [![A piece of cream paper with a soft grain, a narrow brown edge that wanders a little, and a few small rust specks of foxing](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/paper.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/stretch-the-paper.md)<br>`examples/paper.py` | [![A soft blue disc on cream paper, its edge a little darker than its middle](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/wash.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/lay-a-wash.md)<br>`examples/wash.py` | [![Two strokes on cream paper: a wet blue one above a drier olive one that breaks into flecks](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/brush-stroke.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/pull-a-brush.md)<br>`examples/brush_stroke.py` | [![Two panels, each with a blue disc overlapping a yellow-ochre one, the overlap a different green in each](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/pigments.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/mix-two-pigments.md)<br>`examples/pigments.py` |
-| [![A dark ink spiral of three turns drawn with a pen nib](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/nib-line.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/take-up-the-pen.md)<br>`examples/nib_line.py` | [![The name Ambleside written by hand in dark ink along a gentle wave](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/lettering.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/letter-a-name.md)<br>`examples/lettering.py` | [![A blue wash disc with the name Keswick written by hand across it and a wet sienna brush stroke curving under it](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/composition.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/compose-the-painting.md)<br>`examples/composition.py` | [![A hand-painted map of Ambleside and Rydal Water with a maroon route looping out to Loughrigg Terrace](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/gallery/route-map.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/first-map.md)<br>`examples/place_card.py` |
+| [![A piece of cream paper with a soft grain, a narrow brown edge that wanders a little, and a few small rust specks of foxing](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/paper.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/stretch-the-paper.md)<br>`examples/paper.py` | [![A soft blue disc on cream paper, its edge a little darker than its middle](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/wash.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/lay-a-wash.md)<br>`examples/wash.py` | [![Two strokes on cream paper: a wet blue one above a drier olive one that breaks into flecks](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/brush-stroke.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/pull-a-brush.md)<br>`examples/brush_stroke.py` | [![Two panels, each with a blue disc overlapping a yellow-ochre one, the overlap a different green in each](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/pigments.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/mix-two-pigments.md)<br>`examples/pigments.py` |
+| [![A dark ink spiral of three turns drawn with a pen nib](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/nib-line.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/take-up-the-pen.md)<br>`examples/nib_line.py` | [![The name Ambleside written by hand in dark ink along a gentle wave](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/lettering.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/letter-a-name.md)<br>`examples/lettering.py` | [![A blue wash disc with the name Keswick written by hand across it and a wet sienna brush stroke curving under it](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/composition.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/compose-the-painting.md)<br>`examples/composition.py` | [![A hand-painted map of Ambleside and Rydal Water with a maroon route looping out to Loughrigg Terrace](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/gallery/route-map.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/first-map.md)<br>`examples/place_card.py` |
 
 More pictures, each with its script, are in the [gallery](https://github.com/findlaywebb/pyntpot/blob/main/docs/gallery.md).
 
@@ -72,6 +72,16 @@ pyntpot map route.gpx -o map.png \
 
 `--contact` is how the operators of the public servers can reach you. The
 [command line how-to](https://github.com/findlaywebb/pyntpot/blob/main/docs/how-to/map-from-the-command-line.md) shows the output.
+
+Add `--style bold`, or `pen-and-ink`, `sepia` or `winter`, for another look, or
+[write a theme](https://github.com/findlaywebb/pyntpot/blob/main/docs/how-to/write-a-theme.md) of your own.
+
+The command line also writes a word and paints an SVG drawing, with no network and no track:
+
+```bash
+pyntpot letter "Rydal Water" -o rydal.png
+pyntpot drawing tarn.svg -o tarn.png
+```
 
 Or paint in Python, no network needed. This is `examples/wash.py`, which lays one wash
 over the paper; the [tutorial](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/lay-a-wash.md) walks through it line by line:
@@ -128,7 +138,7 @@ Then call it. It writes `out/wash.png`:
 main(Path("out"))
 ```
 
-![A soft blue disc on cream paper, its edge a little darker than its middle and its body lightly granular](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.2.0/docs/images/tutorials/wash.webp)
+![A soft blue disc on cream paper, its edge a little darker than its middle and its body lightly granular](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.3.0/docs/images/tutorials/wash.webp)
 
 *Painted by `examples/wash.py`, seed 11.*
 
@@ -148,6 +158,7 @@ card for you, and a map you publish needs it. Turning it off moves the duty to y
 - [Reference](https://github.com/findlaywebb/pyntpot/blob/main/docs/reference/index.md): the command line, every style field, the pigment and brush sheets.
 - [Explanation](https://github.com/findlaywebb/pyntpot/blob/main/docs/explanation/index.md): how the wash works, the hand and the nib, the data policy.
 - [Gallery](https://github.com/findlaywebb/pyntpot/blob/main/docs/gallery.md): every picture, with its script.
+- [What's new in 0.3.0](https://github.com/findlaywebb/pyntpot/blob/main/docs/releases/0.3.0.md): the new features, with pictures, and how to upgrade.
 - [Changelog](https://github.com/findlaywebb/pyntpot/blob/main/CHANGELOG.md) and [contributing](https://github.com/findlaywebb/pyntpot/blob/main/CONTRIBUTING.md).
 
 ## Status
