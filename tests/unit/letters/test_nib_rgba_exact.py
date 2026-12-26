@@ -30,9 +30,9 @@ PINNED = [
 ]
 
 
-def _scene() -> tuple[np.ndarray, np.ndarray]:
+def _scene(kind: type[np.floating] = np.float32) -> tuple[np.ndarray, np.ndarray]:
     """Four strokes over ground that darkens left to right: washed, unwashed, white, route."""
-    dark = np.tile(np.linspace(0.1, 0.95, 64, dtype=np.float32), (48, 1))
+    dark = np.tile(np.linspace(0.1, 0.95, 64, dtype=kind), (48, 1))
     surface = NibSurface(Canvas.pixels(w=64, h=48), 1.0, dark, 6.0)
 
     def line(y: float, x0: float = 6.0, x1: float = 58.0) -> list[tuple[float, float]]:
@@ -67,3 +67,7 @@ class TestPinnedScene:
         rgb, alpha = _scene()
         assert rgb.dtype == np.float32
         assert alpha.dtype == np.float32
+
+    def test_a_float64_darkness_gives_float64_colour(self) -> None:
+        """A darkness given in float64 is not narrowed on its way into the colour."""
+        assert _scene(np.float64)[0].dtype == np.float64

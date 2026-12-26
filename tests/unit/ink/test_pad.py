@@ -4,11 +4,14 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+from PIL import Image
 
 from pyntpot.ink.brush import brush_from_id
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.chains import chain_lines
-from pyntpot.ink.pad import InkPad, ink_density
+from pyntpot.ink.pad import InkPad, _reduce, _runs, ink_density
 from pyntpot.ink.sheet import Sheet
 
 from support.flags_off import flags_off
@@ -265,3 +268,43 @@ class TestDensityOnlyWhereLaid:
         assert np.array_equal(
             got.view(np.uint32), self._full_grid(self._laid(), pap, 1.2, thr).view(np.uint32)
         )
+
+
+class TestReducedInParts:
+    """`_reduce` filters only the inked parts of a plane, and gets what the whole plane gives."""
+
+    @staticmethod
+    def _whole(plane: np.ndarray, h: int, w: int) -> np.ndarray:
+        """The plane reduced in one piece, across and then down."""
+        lanczos = Image.Resampling.LANCZOS
+        across = Image.fromarray(plane, "F").resize((w, plane.shape[0]), lanczos)
+        return np.clip(np.asarray(across.resize((w, h), lanczos), np.float32), 0.0, 1.0)
+
+    @given(
+        k=st.integers(2, 4),
+        size=st.tuples(st.integers(1, 70), st.integers(1, 70)),
+        marks=st.lists(st.tuples(st.floats(0, 1), st.floats(0, 1), st.integers(1, 9)), max_size=4),
+        seed=st.integers(0, 2**16),
+    )
+    def test_the_parts_are_the_whole_plane_to_the_bit(
+        self,
+        k: int,
+        size: tuple[int, int],
+        marks: list[tuple[float, float, int]],
+        seed: int,
+    ) -> None:
+        """Any marks on a plane of any shape reduce to the same bits in parts as in one piece."""
+        h, w = size
+        plane = np.zeros((h * k, w * k), np.float32)
+        rng = np.random.default_rng(seed)
+        for down, along, reach in marks:
+            y, x = int(down * (h * k - 1)), int(along * (w * k - 1))
+            spot = plane[y : y + reach, x : x + 2 * reach]
+            spot[...] = rng.random(spot.shape)
+        assert _reduce(plane, h, w).tobytes() == self._whole(plane, h, w).tobytes()
+
+    def test_marks_far_apart_are_parts_of_their_own(self) -> None:
+        """A row's inked stretches come back apart, each widened by the filter's reach."""
+        inked = np.zeros(60, bool)
+        inked[[2, 30, 34, 59]] = True
+        assert _runs(inked) == [(0, 11), (22, 43), (51, 60)]
