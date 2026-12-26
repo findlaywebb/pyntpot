@@ -18,8 +18,8 @@ shapes that do not touch, one `wash` call a set.
       gets denser than what was dropped before the paper's grain, reaches further with a larger
       `reach_px`, and its front is uneven unless `feather` is 0.
 - [ ] `wash_cells` paints every cell of a label raster as a wash with an edge of its own, in one
-      or more pigments, in at most as many `wash` calls as cell classes times pigments. Two cells
-      that touch both keep a pooled edge along the line they share.
+      or more pigments, in one pass over the plate. Two cells that touch both keep a pooled edge
+      along the line they share, and no cell's edge depends on a cell it does not touch.
 - [ ] A wrong shape, a negative or a non-finite value raises `ValueError` that names the argument.
 - [ ] No golden, docs image or pinned hash moves.
 

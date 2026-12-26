@@ -7,19 +7,24 @@ scripts are written fresh against the public API once 022 to 025 are in. Every l
 of `size` (the picture's width), so a small `size` is a quick proof of the same picture.
 
 **Data**, in `examples/data/`, small and derived, with a `README.md` of sources and licences and
-`make_data.py`, which rebuilds each file from its public source:
-- `sky.json`: stars to magnitude 6 north of -38 degrees (right ascension, declination, magnitude,
-  colour index), constellation lines and the Milky Way's outlines, from d3-celestial (BSD 3-Clause).
-- `prelude.json`: BWV 846 prelude's notes, bar by bar, from the music21 corpus's MusicXML.
-- `yr-wyddfa.npz`: SRTM heights inside the Yr Wyddfa fixture's box; `cuillin.json`: the skyline from
-  Elgol by distance band, computed from SRTM. Both from the public Terrain Tiles.
+`make_data.py`, which rebuilds each file from a downloaded copy of its public source. Coordinates go in `.npz`, not in text:
+the coordinate rule reads every text file under `examples/`, and star places are not places.
+- `sky.npz`: stars to magnitude 6 north of -38 degrees (right ascension, declination, magnitude,
+  colour index), constellation lines and the Milky Way's outlines, from d3-celestial 0.7.35, whose
+  BSD 3-Clause notice is committed beside it as `LICENSE-d3-celestial`.
+- `prelude.json`: the prelude in C, BWV 846, 35 bars of MIDI pitches, from the Mutopia
+  Project's edition, which is in the public domain. Whole numbers, so JSON.
+- `yr-wyddfa.npz`: heights inside the Yr Wyddfa fixture's box. `cuillin.npz`: the skyline by
+  distance band, computed from heights inside the Skye fixture's box. Both from NASA's SRTM at one
+  arc second (SRTMGL1), public domain, as the European Space Agency's archive serves it.
 - Sun and Moon are computed in `sky_positions.py`, a sibling helper, from the Astronomical
   Almanac's low-precision formulas.
 
 **Docs**: one page, `docs/showpieces.md`, in the nav after the gallery: each picture, what it shows,
-how it was painted and which functions it leans on. `gallery.md` lists them. Registry entries in
-a new `tests/support/docs_images_026.py`, share 1,000,000 bytes, each at most 900 px wide and lossy;
-the 7,000,000 total is not raised.
+how it was painted and which functions it leans on. `gallery.md` shows each picture under a heading for the page, as it does for every
+page. Registry entries in a new `tests/support/docs_images_026.py`: 600 to 720 px wide, lossy,
+a quality for each so that it is near 100 kB, the ten under a share of 1,000,000 bytes. The 7,000,000 total is not raised
+(5,971,756 are used).
 
 ## Files to touch
 
@@ -28,17 +33,18 @@ the 7,000,000 total is not raised.
 - `tests/support/docs_images_026.py`, `docs_images.py`, `docs_budgets.py`; masters in `tests/golden/docs/`
 - `tests/architecture/test_examples.py`: `sky_positions` joins the sibling modules
 - `docs/showpieces.md`, `docs/gallery.md`, `mkdocs.yml`, `docs/images/showpieces/`
-- `docs/features/*.md`: the gaps found
+- `docs/features/*.md`: the gaps found, each with its GitHub issue
 
 ## Files to leave alone
 
 - `src/`: a gap found here is a note, or goes back to the spec that owns it.
-- Existing examples and images.
+- Existing examples and images. The coordinate rule and the image budgets.
 
 ## Test plan
 
-One parametrised test paints each script small and checks a file of the right shape comes back,
-twice alike. The sky's positions against pinned almanac values. The existing docs, architecture
+One parametrised test paints each script small and checks a picture of the right shape comes back,
+twice alike. The sky's positions against pinned published sunset, sunrise and full moon times. The
+data files: 35 bars of five voices, heights in range, magnitudes under 6. The existing docs, architecture
 and golden tests cover the registry, captions, links and imports.
 
 ## Delegation
@@ -50,4 +56,5 @@ A fresh-context review of the whole diff at the end.
 
 - Painted at full size and brought down for the docs, because the engine's edges and grain are
   in pixels: a picture painted small is another picture.
-- The coordinates of the two places stay inside their fixtures' boxes.
+- The two places' heights stay inside their fixtures' boxes. The viewpoint of the poster is chosen inside the Skye box, near the shore.
+- One branch for all five specs, one commit series each: the branch is given, and 026 needs the other four.

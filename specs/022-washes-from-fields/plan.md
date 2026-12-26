@@ -2,43 +2,56 @@
 
 ## Approach
 
-`ink` only. ADR 0106 records the public names.
+`ink` only. ADR 0106 records the public names. Module names differ from every function they hold,
+so no name in `ink` is both a module and a function.
 
 **`wash`** (`washing.py`): `body: float | np.ndarray`, `pool: float | np.ndarray`. A new private
-`_field(value, shape, name) -> float | np.ndarray` returns a number untouched and an array as
-`float32` after checking shape, finiteness and sign. The line `dens = a * body + rim * pool`
-keeps its form, so a float's bits do not move. The three lines that vary the density by the
-paper (uneven, granulation, tooth) move, in the same order and in place, into
-`settle(dens, sheet, options)` in `washing.py`, module-level and not exported from `ink`.
+`_amount(value, shape, name) -> float | np.ndarray` checks first, before the early return for an
+empty cover: a number must be finite and not negative; an array must be `(h, w)`, finite and not
+negative, and comes back `float32`. A number comes back as it was. `dens = a * body + rim * pool`
+keeps its form, so a number's bits do not move. The three lines that vary the density by the paper
+(uneven, granulation, tooth) move, in the same order and in place, into `settle(dens, sheet,
+options)`, and the closing wet-in-wet softening into `soften(dens, sheet)`. Both are module-level
+in `washing.py` and not exported from `ink`.
 
 **`charge(drops, sheet, *, reach_px, wet=None, seed=0, feather=1.0) -> np.ndarray`** in a new
-`charging.py`. The porous medium equation, `dc/dt = div(k c grad c)`, whose front is sharp and
-moves at a finite speed, on a grid `q = max(int(reach_px / 14), 1)` pixels coarse. `k` is the
-permeability: two scales of `fbm` from `np.random.default_rng(seed)`, their contrast scaled by
-`feather` (0 gives `k = 0.35` everywhere), times the wet area. Explicit steps, x then y, the
-coefficient at most 0.24, so a step cannot overshoot; `ceil(2.6 * (reach_px / q) ** 2)` steps,
-the drops held at their own density for the first 35% (the brush still touching). Brought back
-bilinearly, multiplied by `wet` at full size, then `settle`d with `WashOptions()`. A `reach_px`
-under 1 returns the drops, settled.
+`charging.py`. The porous medium equation, `dc/dt = div(k c grad c)`: its front is sharp and moves
+at a finite speed.
+- The drops are copied, checked (finite, not negative, `(h, w)`), and divided by their maximum, so
+  how far they reach does not depend on how strong they are. No drops gives a bare density.
+- The grid is `q = max(ceil(reach_px / 14), 1)` pixels coarse, reduced by box average.
+- `k` is the permeability, times the wet area on that grid (1 everywhere when `wet` is None): two scales of `fbm`
+  (cells of 9 and 3.2 grid pixels, weighed 0.6 and 0.4) from `np.random.default_rng(seed)`, put
+  through `clip((n - 0.5) * 3.2 * feather + 0.5, 0.03, 1) ** 1.5`. A `feather` of 0 is an even front.
+- `ceil(2.6 * (reach_px / q) ** 2)` steps, x then y, the flux between two neighbours
+  `0.24 * min(1.2 * mid, 1) * sqrt(k0 * k1) * (c1 - c0)`, so no step overshoots. For the first 35% the
+  drops are held at their own density, the brush still touching.
+- Back up bilinearly, times the maximum, times `wet` at full size, then `settle`d with
+  `WashOptions()` and clipped to 0 to 1. A `reach_px` under 1 skips the spreading.
 
-**`wash_cells(labels, sheet, *, body, pool, gap_px=0.0, options=None) -> list[np.ndarray]`** in a
-new `wash_cells.py`. `labels` is an integer `(h, w)` raster, 0 bare paper, 1 to n the cells.
-`body` is `(n,)` or `(n, pigments)`: row `k` is label `k + 1`'s. One density a pigment comes back.
-Cells are split into classes by greedy colouring, most neighbours first (Welsh and Powell), where
-two cells are neighbours when any pixel of one is within 6 px of the other along a row, a column
-or a diagonal. Each class is one `wash` call a pigment, whose body is each cell's own number carried
-6 px past its edge so the soft edge keeps the cell's density; the pool is `pool` times that. The
-classes are combined with `maximum`. `gap_px` leaves a line of dry paper between cells: each is
-drawn in by half of it.
+**`wash_cells(labels, sheet, *, body, pool_share, gap_px=0.0, options=None) -> list[np.ndarray]`** in a new
+`cell_washing.py`. One pass over the plate however many cells there are, so no cell's edge depends
+on which other cells are painted.
+- `labels`: an integer `(h, w)` raster, none negative; 0 is bare paper; row `k` of `body` is label `k + 1`'s.
+  `body` is `(n,)` or `(n, pigments)`. `labels.max() <= n`. One density a pigment comes back.
+- A pixel is on a border when the pixel left, right, above or below has another label. `d` is `chamfer_distance` to
+  the nearest one, less half of `gap_px`.
+- The alpha is `clip((d + 0.5 + shift) / 1.9 + 0.5, 0, 1)` on painted cells and 0 on bare paper,
+  `shift = 0.36 * (wobble * (coarse - 0.5) + dry * (fine - 0.5))`: the noise `wash` puts on its edge, in pixels.
+- The rim is `exp(-max(d, 0) / (0.38 * rim_px)) * alpha * (0.6 + 0.8 * coarse)`, the term `flow_edge` uses.
+- Per pigment: `table[labels] * (alpha + rim * pool_share)`, a blur of 1 pixel so a border is not
+  stepped, then `settle` and `soften`. `pool_share` is a share of the cell's own body, so a pale cell
+  has a pale edge.
+- `options` with `wet`, `flow` or `blooms` set raises `ValueError`: those three act on one wash.
 
 ## Files to touch
 
-- `src/pyntpot/ink/washing.py`; new `src/pyntpot/ink/charging.py`, `src/pyntpot/ink/wash_cells.py`
-- `src/pyntpot/ink/__init__.py`: export `charge`, `wash_cells`; docstring
-- `tests/unit/ink/test_wash_fields.py`, `test_charging.py`, `test_wash_cells.py`;
-  `tests/property/test_wash_fields.py`
-- `docs/decisions/0106-washes-from-fields.md`, `docs/explanation/references.md` (entries
-  `porous-medium`, `graph-colouring`), `GLOSSARY.md` (charge, cell), generated glossary,
+- `src/pyntpot/ink/washing.py`; new `src/pyntpot/ink/charging.py`, `src/pyntpot/ink/cell_washing.py`
+- `src/pyntpot/ink/__init__.py`: export `charge`, `wash_cells`; name both in the docstring after `Blooms`;
+  `docs/reference/ink.md`: one directive each, in that order
+- `tests/unit/ink/test_wash_fields.py`, `test_charging.py`, `test_cell_washing.py`
+- `docs/decisions/0106-washes-from-fields.md`, `docs/explanation/references.md` (`porous-medium`),
+  `GLOSSARY.md` (charge, wash cell, both tooltip `no`), generated glossary,
   `tests/architecture/public_surface.txt`
 
 ## Files to leave alone
@@ -48,23 +61,27 @@ drawn in by half of it.
 
 ## Test plan
 
-Float body and pool against a pinned `sha256` of the density taken on `main`; a constant array
-equals the number; a ramp is paler at its pale end, rim included; each refusal. `charge`: zero
-outside `wet`; bounded by the drops' maximum times the largest settle factor; area over 0.05
-grows with `reach_px`; `feather=0` spreads a disc round (front radius varies under 8%) and
-`feather=1` does not; the same seed repeats, another differs. `wash_cells`: a 4 by 4 checkerboard needs few
-classes and every cell's edge is denser than its middle on all four sides; two pigments split by
-the body table; a cell of body 0 is bare; the gap is bare paper.
+- `wash`: a number's density against a `sha256` pinned from `main`; a constant array equals the number;
+  a ramp is paler at its pale end, rim included; each refusal, on an empty cover too.
+- `charge`: zero outside `wet`; never over the drops' maximum times the largest settle factor;
+  area over a tenth of the peak grows with `reach_px`, on both sides of 14 and 28; the same area for drops of 0.3
+  and 0.9; `feather=0` spreads a disc round (front radius varies under 8%) and `feather=1` does not;
+  the caller's `drops` unchanged; the seed repeats, another differs; a row of refusals.
+- `wash_cells`: on a 4 by 4 checkerboard every cell is denser at its edge than its middle on all
+  four sides; two pigments split by the table, with bodies all different so a row off by one
+  fails; a cell of body 0 is bare; the gap is bare paper; adding a far sliver changes no pixel of
+  another cell; refusals (float labels, a negative, too few rows, each option).
 
 ## Delegation
 
-None but the gates: the three changes share `washing.py`, and are small. Plan reviewer before,
-one fresh-context diff review after.
+None but the gates: the three share `washing.py` and are small. Plan reviewer before, one
+fresh-context diff review after.
 
 ## Decisions
 
-- `pool` is a field too, not scaled by `body` in secret: `wash` does what it is told, and
-  `wash_cells`, which knows the body of each cell, does the scaling.
+- `pool` is a field too, not scaled by `body` in secret: `wash` does what it is told. `wash_cells`
+  knows each cell's body and does scale, so its argument has another name.
 - `charge` returns a density, not a wash and a density: the caller lays the wet wash itself, in
   whatever pigment, and `wet` may be any mask.
-- `wash_cells` returns densities and not layers, as `wash` does, so a caller may shade them.
+- Splitting the cells into classes that do not touch, one `wash` a class, was tried first and
+  dropped: every class is scaled by its own darkest rim, so a cell's edge moved with its classmates.
