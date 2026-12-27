@@ -79,3 +79,15 @@ each barb carries its piece of it a little out of step with the next, which is w
 colour of the owl's feather stops half way, barb by barb, and the rest is `Pen.pencil`.
 
 **Data.** Drawn from the look of each kind, and not from a specimen. The feathers are not to one scale.
+
+## The years of an oak, 1652 to 1970
+
+![A slice of oak with its bark on, fine brown rings, a crack to the heart, and a pencilled line from the pith to the bark with eleven years noted beside it, from 1652 to 1969](natural-history/oak-slice.webp)
+
+*Painted by `examples/pictures/oak_slice.py`.*
+
+The rings are a real tree's. Its 319 measured widths are laid out from the heart along the pencilled line, at 2.95 pixels to a millimetre. A trunk is never round, so away from the line the same rings are
+drawn closer and wander, and where they crowd every other one is left out, as an engraver would. Pores, rays and grain are laid over them, and the wood is a few loose `wash`es. The sanded strip and its
+dots, one for ten years, two for fifty and three for a hundred, are how timber is dated.
+
+**Data.** Core Q2564, European oak, Lockwood, measured by Michael Baillie: [`brit008.rwl`](https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/europe/brit008.rwl), International Tree-Ring Data Bank, NOAA, a public data set. The rings along the line are data; those round the rest of the trunk, the bark and the crack are drawn.
