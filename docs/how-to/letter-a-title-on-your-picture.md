@@ -7,7 +7,8 @@ over it.
 **Before you start:** work through [Letter a name](../tutorials/paint-a-watercolour/letter-a-name.md).
 This guide shows where a picture of your own goes in; it does not teach `Hand`, `Setting` or
 `letter_over` again. To letter along a line you choose, over a painting made with pyntpot,
-see [Paint your own shapes](paint-your-own-shapes.md). `pyntpot letter` writes
+see [Paint your own shapes](paint-your-own-shapes.md). For an engraver's letters or a
+naturalist's hand, see [Letter in a period face](letter-in-a-period-face.md). `pyntpot letter` writes
 a word on paper of its own, and not on a picture.
 
 ## Steps
@@ -94,5 +95,5 @@ own are as they were.
 - `ValueError: image must be (h, w, 3), got shape (320, 480, 4)`: the picture has four
   channels, or is `(height, width)` alone. Convert it with `convert("RGB")`, as step 1
   does.
-- A letter is missing from the title: the face has no glyph for it
+- A letter is missing from the title, and a warning in the log names it: the face has no glyph for it
   ([Use another font](use-another-font.md)).

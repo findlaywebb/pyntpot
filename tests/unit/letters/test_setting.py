@@ -85,14 +85,10 @@ class TestSetting:
             ({"path": ((1.0, 2.0),)}, "a path to write along needs at least two points"),
             (
                 {"path": LINE, "lines": ("Tw", "eed")},
-                "a setting along a path writes one line from the path's start",
-            ),
-            (
-                {"path": LINE, "align": "middle"},
-                "a setting along a path writes one line from the path's start",
+                "a setting along a path writes one line",
             ),
         ],
-        ids=["neither", "both", "one-point-path", "path-with-lines", "path-with-align"],
+        ids=["neither", "both", "one-point-path", "path-with-lines"],
     )
     def test_an_unclear_setting_is_refused(self, kwargs: dict[str, Any], message: str) -> None:
         """A setting that is not plainly flat or plainly along one line is refused, saying which rule it breaks."""

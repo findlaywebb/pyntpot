@@ -1,5 +1,17 @@
 <!-- Generated from GLOSSARY.md by tests/support/glossary.py. Edit GLOSSARY.md, then run: PYTHONPATH=tests uv run python -m support.glossary -->
 
+*[toned paper]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
+
+*[toned papers]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
+
+*[pastel]: Powder rubbed off a stick by the paper's tooth, in grains with dust between them, and smeared with a finger; chalk is the same mark.
+
+*[body colour]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
+
+*[body colours]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
+
+*[full-size pixels]: The pixels of the picture at the size it is designed for, which is a scale of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels.
+
 *[tooth]: The paper's height, high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's paper field.
 
 *[Tooth]: The paper's height, high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's paper field.
@@ -26,6 +38,14 @@
 
 *[Backruns]: A second front of water pushing deposited pigment ahead of it, leaving a pale centre and a dark, crenellated ridge where it dries.
 
+*[resist]: Marks laid on the paper before a wash to keep it off: masking fluid at a full grip, a wax candle at about half.
+
+*[Resist]: Marks laid on the paper before a wash to keep it off: masking fluid at a full grip, a wax candle at about half.
+
+*[spatter]: Drops of paint flicked from a brush, most of them small, as a coverage mask.
+
+*[Spatter]: Drops of paint flicked from a brush, most of them small, as a coverage mask.
+
 *[glaze]: Laying one pigment layer over another so the light passes through both and the colours mix as transparent films, by the Kubelka-Munk model, rather than multiplying; PaperStyle.km_glazing turns it on.
 
 *[glazes]: Laying one pigment layer over another so the light passes through both and the colours mix as transparent films, by the Kubelka-Munk model, rather than multiplying; PaperStyle.km_glazing turns it on.
@@ -50,6 +70,20 @@
 
 *[pigment layers]: One layer of the pigment stack composite lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers.
 
+*[soft brush]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[soft brushes]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[ink tones]: The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced.
+
+*[printing block]: A plank with a mark left standing in it, which prints one colour of a woodblock print: a coverage mask as a knife leaves it, in facets, crisp on both sides.
+
+*[printing blocks]: A plank with a mark left standing in it, which prints one colour of a woodblock print: a coverage mask as a knife leaves it, in facets, crisp on both sides.
+
+*[baren]: The flat round pad a printer rubs the back of the paper with, which leaves faint arcs in a wide flat colour.
+
+*[bokashi]: A colour graded on the printing block by hand, brushed on full at one side and wiped away towards the other.
+
 *[brush sheet]: The catalogue of brush cells: stroke treatments by row "1" to "8", the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id <PREFIX><row>-<column> such as MAJ2-a is an opaque cell name; ink never reads the prefix as a feature class.
 
 *[treatment]: One row of the brush sheet, 1 to 8: how a brush behaves, how dark, how many bristles, how dry, whatever its width and ink.
@@ -59,6 +93,16 @@
 *[dab]: One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs.
 
 *[dabs]: One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs.
+
+*[hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
+
+*[Hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
+
+*[stipple]: Tone made of dots, more of them where it is darker.
+
+*[Stipple]: Tone made of dots, more of them where it is darker.
+
+*[misfit]: How far hand colouring lies off the outline it was meant to fill: over it here, short of it there.
 
 *[accumulator]: The float array a stroke's bristles deposit ink into, before ink_density turns it into a density.
 
@@ -110,19 +154,25 @@
 
 *[Backing wash]: A pale patch of the paper's own colour lifted under a name, not under its pin or leader, so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
 
+*[small capitals]: Capitals at 0.78 of the type size, set for the small letters of a text.
+
 *[nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
 *[nib plates]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
 *[Nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
-*[leader]: The thin line from a name set beside its anchor to that anchor, ending at its pin.
+*[leader]: The thin line from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names.
 
-*[leaders]: The thin line from a name set beside its anchor to that anchor, ending at its pin.
+*[leaders]: The thin line from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names.
+
+*[flow band]: A way across a panel, as wide as the amount that goes along it.
+
+*[flow bands]: A way across a panel, as wide as the amount that goes along it.
 
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 
-*[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it.
+*[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it. A sheet's w and h count them.
 
 *[basemap]: The fetched and projected layers for a bounding box; it carries the cache key it was built under.
 
@@ -138,9 +188,9 @@
 
 *[cover patches]: One four-connected piece of a single cover class on the painter's label raster; a theme's min_patch_px folds the small ones into their largest neighbour.
 
-*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many. Not a watercourse, which is a river or a stream.
+*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
 
-*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many. Not a watercourse, which is a river or a stream.
+*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
 
 *[dark grid]: The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground.
 

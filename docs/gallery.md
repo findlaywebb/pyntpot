@@ -1,6 +1,6 @@
-# Gallery
+# The pictures in these docs
 
-Every picture in these docs is painted by pyntpot from a script in `examples/`, and each is pinned to that script, so a picture here is the one the script paints. Each picture is shown under the page it illustrates; the caption names its script.
+Every picture in these docs is painted by pyntpot from a script in `examples/`, and each is pinned to that script, so a picture here is the one the script paints. Each picture is shown under the page it illustrates; the caption names its script. The finished pictures are in the [gallery](pictures/index.md).
 
 ## Tutorials
 
@@ -426,6 +426,26 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_own_shapes.py` (figure more), with the guide's values.*
 
+### [Paint light on dark paper](how-to/paint-light-on-dark-paper.md)
+
+![Six squares of paper, each with a small chalk Moon over six strokes of pastel and six washes of gouache. The papers are buff, brown and grey blue above, and dark blue, black and bright blue below. The white is faint on the buff paper and strong on the dark ones.](images/how-to/dark-paper-papers.webp)
+
+*Painted by `examples/how_to_dark_paper.py` (figure papers). The name of each paper is lettered under it.*
+
+![A half Moon in white chalk on dark blue paper, lit from the right. Its right edge is clean and nearly white, and its left side comes apart into grains with the paper showing between them. A thin blue haze is smeared beside it, and a few white stars are scattered round.](images/how-to/dark-paper-moon.webp)
+
+*Painted by `examples/how_to_dark_paper.py` (figure moon), seed 9.*
+
+### [Work a wash while it is wet](how-to/work-a-wash-while-it-is-wet.md)
+
+![Six squares of paper with a wash in each. The first is flat and grainy. The second is green with blue and rose spreading softly into it. The third is dark red with a pale middle inside a crinkled dark line. The fourth is pale at its head and dark at its foot, where it breaks out below its edge. The fifth is blue with a pale streak lifted out. The sixth is a brown band that breaks into specks at its right.](images/how-to/wet-wash-handled.webp)
+
+*Painted by `examples/how_to_wet_wash.py` (figure handled). What was done to each wash is lettered under it.*
+
+![Strokes of black ink on pale paper, all with soft feathered edges. At the upper left are two dark strokes, one above the other, with a fine paler line between them. At the upper right is a broad grey stroke with darker ink spread into it in lobes. Below are seven short upright strokes, each paler and narrower in its fringe than the one before.](images/how-to/wet-wash-ink.webp)
+
+*Painted by `examples/how_to_wet_wash.py` (figure ink), in `pine_soot` on `xuan`.*
+
 ### [Change a wash colour in your own painting](how-to/change-a-wash-colour.md)
 
 ![Three round washes on paper with their names lettered under them: a green one, sap_green; a deep pink one, #b8215e; and an ochre orange one, raw_sienna, with a small flat square of redder brick orange beside it.](images/how-to/wash-colours.webp)
@@ -437,6 +457,56 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![Two small painted pictures of a fell over a lake, one pale and one dark, each with Rydal Water written on the lake in two inks. The default ink is plain on the pale lake and nearly lost on the dark one. The cream ink is weak on the pale lake and clear on the dark one.](images/how-to/title-inks.webp)
 
 *Painted by `examples/lettering_comparisons.py` (figure title-inks), with the title's size, place and inks as in this guide.*
+
+### [Letter a plate or a notebook page in a period face](how-to/letter-in-a-period-face.md)
+
+![A small engraved plate headed Heights of the Fells about Ambleside in metres, in roman, spaced small capitals and italic. Westmorland is lettered along an arc at the left, a note in italic is wrapped at the right, and along the foot runs a scale from 0 to 1000 with the names of five fells rising from it on a slant.](images/how-to/period-plate.webp)
+
+*Painted by `examples/period_lettering.py` (figure plate).*
+
+![A page of a notebook. Rosa canina, L. is written large in a sloping pen hand, with a note on the dog rose below it in a plain brown hand whose ink pales and darkens again. Under that are two remarks in grey pencil.](images/how-to/period-notebook.webp)
+
+*Painted by `examples/period_lettering.py` (figure notebook).*
+
+![A small chart headed The deepest lakes, in feet, in capitals grained like lithographic crayon. Four flat bars, black, red, yellow and green, stand for Wastwater, Windermere, Ullswater and Coniston, each named and numbered in heavy dark capitals.](images/how-to/period-poster.webp)
+
+*Painted by `examples/period_lettering.py` (figure poster). The depths are H. R. Mill's, sounded in 1893 and 1894.*
+
+### [Redraw and paint a drawing](how-to/redraw-and-paint-a-drawing.md)
+
+![A small tortoiseshell with its wings spread, in pen and watercolour on cream paper. The orange of the upper wings runs from ochre to red, with black, yellow and white patches along the front edge, small blue moons in a dark border and pale hairs near the body. The colour misses its ink outline here and there. The lower left wing is only drawn, in pencil.](images/how-to/drawing-recipe-tortoiseshell.webp)
+
+*Painted by `examples/how_to_drawing_recipe.py` (seed 3, figure tortoiseshell), from a drawing whose left side is its right side turned over.*
+
+![A dog rose in pen and watercolour on cream paper: one open flower of five notched pink petals, paler toward a ring of yellow stamens, a bud in green sepals, a thorned stem and two leaves of toothed leaflets, each a slightly different green. Two of the leaflets are only drawn, in pencil.](images/how-to/drawing-recipe-dog-rose.webp)
+
+*Painted by `examples/how_to_drawing_recipe.py` (seed 3, figure dog-rose).*
+
+### [Draw a chart by hand](how-to/draw-a-chart-by-hand.md)
+
+![The empty chart: a heavy border with a fine line inside it, a grid, years along the foot and figures from 0 to 2000 down the right side.](images/how-to/chart-from-a-table-ruled.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, step 1): the first step.*
+
+![The same chart with an ochre line and a red one, each with a broad stripe of colour on its upper side and its name along it. The grid stops round the names.](images/how-to/chart-from-a-table-curves.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, step 2): the second.*
+
+![The same chart with a rose tint between the two lines and the grid ruled over it.](images/how-to/chart-from-a-table-coloured.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, step 3): the third.*
+
+![A chart in the manner of 1786, on cream paper in a heavy black border. An ochre line for imports rises, dips in 1755 and climbs steeply; a red line for exports stays low until 1733, almost meets it in 1755, then rises above 1,400 and falls away. The space between them is tinted rose and lettered as the balance against England. A fine grid, years along the foot, thousands of pounds down the right side, and a title in spaced capitals and a running hand.](images/how-to/chart-from-a-table-finished.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786): England's trade with the East Indies, 1700 to 1780, after William Playfair.*
+
+![The same chart as if painted on a drawing board: opaque rose between the lines, streaked by the brush, square-cornered capitals, and a title between ruled pencil lines on a grey-cream board.](images/how-to/chart-from-a-table-gouache.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, manner gouache): the same chart as if on a drawing board.*
+
+![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. A broad stripe of colour runs beside each, red-brown for the day and blue for the dark. Between them the paper is ochre in summer and grey-blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](images/how-to/hand-drawn-chart.webp)
+
+*Painted by `examples/how_to_hand_drawn_chart.py` (seed 4): the hours of day and of dark at Ambleside through a year.*
 
 ## Reference
 
@@ -469,6 +539,14 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![The ten tube pigments, one row each: ultramarine, cerulean, burnt sienna, raw sienna, yellow ochre, sap green, indigo, perylene maroon, quinacridone rose and Payne's grey. Each row holds three washes, light to deep from left to right, with the transparency and the Colour Index code lettered at the right where there is one.](images/reference/pigment-gallery-painters.webp)
 
 *Painted by `examples/pigment_gallery.py` (`figure="painters"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down.
+
+![The six body colours, one row each: Chinese white, lead white, titanium white, Naples yellow, blue verditer and potter's pink. Each row holds four washes on a dark indigo ground, thin to thick from left to right: a veil, a half tone, a pale tone and nearly the paint's own colour, with the transparency and the Colour Index code lettered at the right.](images/reference/pigment-gallery-body.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="body"`), seed 7.* The labels read 0.05, 0.15, 0.4 and 0.9 across, and the pigment's key down. Each wash lies on full-strength indigo.
+
+![The five pigments of ink painting, one row each: pine soot, oil soot, cinnabar, azurite and malachite. Each row holds three washes, light to deep from left to right.](images/reference/pigment-gallery-inks.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="inks"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down.
 
 ![Eighteen pairs of overlapping watercolour discs in three rows of six. Each column is one pair, named on two lines above it: cerulean with yellow ochre, cerulean with burnt sienna, ultramarine with yellow ochre, yellow ochre with indigo, yellow ochre with perylene maroon, and cerulean with quinacridone rose. The top row multiplies the two; the middle row glazes the first over the second and the bottom row the second over the first, and the overlap is plainly a different colour in each row: the pigment laid on top shows more of itself.](images/reference/pigment-gallery-glazes.webp)
 

@@ -69,7 +69,7 @@ def script_options(entry: DocsImage, work: Path) -> dict[str, object]:
     return options
 
 
-def _encode(img: Image.Image, encoding: str, quality: int | None = None) -> bytes:
+def encode(img: Image.Image, encoding: str, quality: int | None = None) -> bytes:
     """Return the image's bytes in the named encoding; `quality` of `None` is its default."""
     buffer = io.BytesIO()
     match encoding:
@@ -84,7 +84,7 @@ def _encode(img: Image.Image, encoding: str, quality: int | None = None) -> byte
     return buffer.getvalue()
 
 
-def _downsized(img: Image.Image, width: int) -> Image.Image:
+def downsized(img: Image.Image, width: int) -> Image.Image:
     """Return `img` no wider than `width`, downsized with LANCZOS and never enlarged."""
     if img.width <= width:
         return img
@@ -95,7 +95,7 @@ def _downsized(img: Image.Image, width: int) -> Image.Image:
 def _master(img: Image.Image, entry: DocsImage) -> bytes:
     """Return the entry's lossless PNG reference master bytes."""
     buffer = io.BytesIO()
-    _downsized(img, min(entry.width, MASTER_WIDTH)).save(
+    downsized(img, min(entry.width, MASTER_WIDTH)).save(
         buffer, "PNG", optimize=False, compress_level=9
     )
     return buffer.getvalue()
@@ -115,7 +115,7 @@ def paint_entry(entry: DocsImage, work: Path) -> tuple[bytes, bytes]:
     written = run_example(entry.stem, work / "out", **script_options(entry, work))
     with Image.open(written) as opened:
         img = opened.convert("RGB")
-    return _encode(_downsized(img, entry.width), entry.encoding, entry.quality), _master(img, entry)
+    return encode(downsized(img, entry.width), entry.encoding, entry.quality), _master(img, entry)
 
 
 def _write(out: Path, entries: list[DocsImage]) -> None:

@@ -25,7 +25,23 @@ class TestUnsupported:
         ("body", "found"),
         [
             ("<text>Tarn</text>", "<text> inside <svg> is not supported"),
-            ("<g><use href='#a'/></g>", "<use> inside <g> is not supported"),
+            ("<g><use href='#a'/></g>", "<use> refers to '#a', which is not in the file"),
+            (
+                "<use xlink:href='b.svg#a' xmlns:xlink='http://www.w3.org/1999/xlink'/>",
+                "<use> refers to 'b.svg#a', which is not in the file",
+            ),
+            (
+                "<filter id='a'/><use href='#a'/>",
+                "<use> of a <filter> is not supported",
+            ),
+            (
+                "<symbol id='a' viewBox='0 0 1 1' preserveAspectRatio='none'/><use href='#a'/>",
+                "preserveAspectRatio on a <symbol> is not supported",
+            ),
+            (
+                "<symbol id='a' viewBox='0 0 1 1'/><use href='#a' width='-1'/>",
+                "a <symbol> is used -1 by 100",
+            ),
             ("<image href='a.png'/>", "<image> inside <svg> is not supported"),
             ("<svg/>", "<svg> inside <svg> is not supported"),
             (f"<path {LINE}><animate/></path>", "<animate> inside <path> is not supported"),
@@ -34,8 +50,6 @@ class TestUnsupported:
             ("<g transform-origin='5 5'/>", "transform-origin is not supported: '5 5'"),
             ("<g clip-path='url(#a)'/>", "clip-path is not supported: 'url(#a)'"),
             ("<g style='mask:url(#a)'/>", "mask is not supported: 'url(#a)'"),
-            ("<g opacity='.5'/>", "opacity below 1 is not supported: '.5'"),
-            ("<g opacity='50%'/>", "opacity below 1 is not supported: '50%'"),
             ("<g opacity='half'/>", "'half' is not a number"),
             ("<g opacity='1 1'/>", "opacity is not a number: '1 1'"),
             (
@@ -44,25 +58,38 @@ class TestUnsupported:
             ),
             (
                 f"<path {LINE} style='fill:url(http://127.0.0.1:9/a)'/>",
-                "fill is not one colour (a gradient or a pattern): 'url(http://127.0.0.1:9/a)'",
+                "fill is not a colour or a gradient in the file: 'url(http://127.0.0.1:9/a)'",
             ),
             ("<g style='fill'/>", "'fill' is not a style declaration"),
             ("<g style='/*fill:red*/'/>", "a style with a comment or an escape is not read"),
             ("<g style='f\\69ll:red'/>", "a style with a comment or an escape is not read"),
+            (f"<path {LINE} fill='url(#a)'/>", "fill refers to #a, which is not in the file"),
             (
-                f"<path {LINE} fill='url(#a)'/>",
-                "fill is not one colour (a gradient or a pattern): 'url(#a)'",
+                f"<pattern id='a'/><path {LINE} fill='url(#a)'/>",
+                "a fill of <pattern> is not supported",
             ),
+            (
+                f"<path {LINE} stroke='url(#a)'/>",
+                "a gradient on a stroke is not supported: 'url(#a)'",
+            ),
+            ("<g style='fill:red!important'/>", "!important is not read: 'fill:red!important'"),
             (f"<path {LINE} fill='bluish'/>", "fill is not a colour this reads: 'bluish'"),
-            (f"<path {LINE} stroke='#ff000080'/>", "stroke is not an opaque colour: '#ff000080'"),
-            (f"<path {LINE} fill-opacity='0.4'/>", "fill-opacity below 1 is not supported: '0.4'"),
+            (f"<path {LINE} fill-opacity='x'/>", "'x' is not a number"),
             (
-                f"<path {LINE} stroke='red' stroke-opacity='0'/>",
-                "stroke-opacity below 1 is not supported: '0'",
+                f"<path {LINE} stroke='red' stroke-dasharray='4 -1'/>",
+                "stroke-dasharray holds a negative length: '4 -1'",
             ),
             (
-                f"<path {LINE} stroke='red' stroke-dasharray='4'/>",
-                "stroke-dasharray is not supported: a brush lays a whole line",
+                f"<path {LINE} stroke='red' stroke-dasharray='4%'/>",
+                "'4%' is not a length in plain numbers or px",
+            ),
+            (
+                f"<path {LINE} stroke='red' stroke-linecap='flat'/>",
+                "stroke-linecap is not a value SVG has: 'flat'",
+            ),
+            (
+                f"<path {LINE} stroke='red' stroke-dasharray='4' pathLength='9'/>",
+                "pathLength on a dashed line is not supported",
             ),
             (f"<path {LINE} stroke-width='-1'/>", "stroke-width is negative: -1"),
             (f"<path {LINE} stroke-width='1mm'/>", "'1mm' is not a length in plain numbers or px"),
@@ -78,17 +105,10 @@ class TestUnsupported:
         """Each unsupported or malformed part is refused with its own message."""
         assert refusal(tmp_path, drawing(body)) == f"line 1: {found}"
 
-    @pytest.mark.parametrize("where", ["{}", "<defs>{}</defs>", "<g display='none'>{}</g>"])
-    def test_a_style_element_is_refused_wherever_it_is(self, tmp_path, where):
-        """A stylesheet reaches the whole drawing, so none is passed over."""
-        body = where.format("<style>path{fill:red}</style>")
-        found = "a <style> element is not read; give each shape its own attributes"
-        assert refusal(tmp_path, drawing(body)) == f"line 1: {found}"
-
     def test_a_linked_stylesheet_is_refused(self, tmp_path):
         """A stylesheet named before the drawing would change its colours."""
         text = drawing("", before='<?xml-stylesheet href="a.css"?>')
-        found = "a stylesheet is not read; give each shape its own attributes"
+        found = "a stylesheet outside the file is not read; put it in a <style>"
         assert refusal(tmp_path, text) == f"line 1: {found}"
 
     def test_another_instruction_is_ignored(self, tmp_path):
@@ -113,7 +133,7 @@ class TestUnsupported:
                 "the drawing's box is -9 by 9, which holds nothing",
             ),
             (f'{ROOT} transform="scale(2)"', "a transform on the <svg> element is not supported"),
-            (f'{ROOT} opacity="0.5"', "opacity below 1 is not supported: '0.5'"),
+            (f'{ROOT} filter="url(#a)"', "filter is not supported: 'url(#a)'"),
         ],
     )
     def test_the_root(self, tmp_path, root, found):
@@ -182,9 +202,14 @@ class TestUntrusted:
         text = drawing(body, before=before).encode(encoding)
         assert read_text(tmp_path, text)[0].name == "AB"
 
-    def test_an_ampersand_in_a_comment_is_only_text(self, tmp_path):
-        """Without a document type expat itself finds undefined entities, so a comment is not searched."""
-        assert len(read_body(tmp_path, f"<!-- wall &gate; --><path {LINE}/>")) == 1
+    @pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+    @pytest.mark.parametrize("before", [PUBLIC, ""], ids=["document type", "none"])
+    def test_an_ampersand_in_a_comment_is_only_text(self, tmp_path, before, encoding):
+        """However many there are, and one that is not in a comment is refused beside them."""
+        body = f"<!-- wall &gate; R&D & --><!-- &amp; &b --><path {LINE}/>"
+        assert len(read_text(tmp_path, drawing(body, before=before).encode(encoding))) == 1
+        text = drawing(body + '<path d="M 0 0 h 1&x;0"/>', before=before).encode(encoding)
+        assert "entity" in refusal(tmp_path, text)
 
     @pytest.mark.parametrize(
         "data",

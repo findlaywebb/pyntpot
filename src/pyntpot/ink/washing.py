@@ -1,8 +1,9 @@
 """One wash: the density a coverage mask becomes, and how it is split and modulated.
 
-Key functions: `wash`, one pigment's density from a coverage mask, with an edge pooled
-by a rim or a flow term, bleeding into a shared wet area and optionally bloomed
-(`ink.bloom`); `flow_edge`, the rim as an outward flow decaying inward;
+Key functions: `wash`, one pigment's density from a coverage mask, as strong as a number or
+a field says, with an edge pooled by a rim or a flow term, bleeding into a shared wet area
+and optionally bloomed (`ink.bloom`); `settle` and `soften`, what the paper does to a density
+as it dries; `flow_edge`, the rim as an outward flow decaying inward;
 `separated`, one wash as one pigment or the two it is mixed from; `fluid_modulate`, a
 stack of washes modulated by one coarse shallow-water pass (`ink.shallow_water`).
 
@@ -19,6 +20,7 @@ import numpy as np
 from PIL import Image
 
 from pyntpot.ink.bloom import Blooms, bloom
+from pyntpot.ink.checks import checked
 from pyntpot.ink.compositing import PigmentLayer
 from pyntpot.ink.noise import F32, blur, chamfer_distance
 from pyntpot.ink.shallow_water import shallow_water
@@ -37,6 +39,8 @@ _BLEED_FLOOR = 0.4
 _NO_PIGMENT = 1e-9
 #: A coarse cell wetter than this is wet.
 _WET_FLOOR = 0.05
+#: The fewest coarse cells a side of the fluid pass has, on a plate with as many pixels.
+_FEWEST_CELLS = 8
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -70,7 +74,7 @@ def flow_edge(
     Args:
         a: The wash's own alpha, in 0 to 1.
         sheet: The paper's noise fields.
-        rim_px: The rim's width at the reference area.
+        rim_px: The rim's width at the reference area, in full-size pixels.
         exp: How fast the width grows with area.
         ref_frac: The reference area, as a share of the canvas.
         frac: The decay length as a share of `rim_px`.
@@ -83,7 +87,7 @@ def flow_edge(
     if area < _MIN_AREA:
         return np.zeros_like(a)
     ref = max(a.size * ref_frac, 1.0)
-    width = max(rim_px * frac * (area / ref) ** exp, 0.8)
+    width = max(rim_px * frac * (area / ref) ** exp, 0.8) * sheet.scale
     d = chamfer_distance(~inside)
     rim = np.exp(-d / F32(width)) * a * (0.6 + 0.8 * sheet.coarse)
     return np.clip(rim, 0.0, 1.0)
@@ -98,14 +102,14 @@ class WashOptions:
     Attributes:
         wobble: Coarse noise on the edge, in mask units.
         dry: Fine noise on the edge, in mask units.
-        rim_px: Width of the pooled edge, in render pixels.
+        rim_px: Width of the pooled edge, in full-size pixels.
         gran: Granulation, as a share of the body density.
         uneven: Slow variation across the wash.
         tooth: How much the paper's tooth lightens it.
         wet: The shared wet-area field, when there is one. Inside it this wash bleeds into whatever
             is beside it and gives up most of its rim, because a class boundary under water is not
             an edge.
-        bleed_px: How far the bleed carries, in render pixels.
+        bleed_px: How far the bleed carries, in full-size pixels.
         bleed_mix: How much of the bleed is taken at the centre of a wet area.
         rim_drop: How much of the rim the wet area removes.
         gran_gamma: Above 0, granulation follows the paper's own pits at this gamma rather than the
@@ -133,17 +137,22 @@ def wash(
     cover: np.ndarray,
     sheet: Sheet,
     *,
-    body: float,
-    pool: float,
+    body: float | np.ndarray,
+    pool: float | np.ndarray,
     options: WashOptions | None = None,
 ) -> np.ndarray:
     """One pigment's density from a coverage mask.
+
+    A number lays one strength over the whole wash. An array lays its own at
+    each pixel, so a wash may be graded or may carry data; its pool is not faded
+    with its body, so a wash that fades to nothing is given a pool that does too.
 
     The edge is the blurred mask thresholded against two noise scales, which is
     cheaper than a signed distance field and, at this resolution, the same
     picture. Pooling is the mask minus its own blur, or `flow_edge` when
     `WashOptions.flow` is given, so pigment sits just inside the edge instead
-    of fading out of it.
+    of fading out of it. Being blurred, a line of one or two pixels gets no paint and one of four about
+    half: it is for areas.
 
     Everything from `WashOptions.wet` on is inert when it is not given.
 
@@ -154,45 +163,82 @@ def wash(
     Args:
         cover: Coverage in 0 to 1.
         sheet: The paper's noise fields.
-        body: Density of the flat body of the wash.
-        pool: Extra density where the pigment pools at the edge.
+        body: Density of the flat body of the wash: a number, or an `(h, w)`
+            array of one a pixel.
+        pool: Extra density where the pigment pools at the edge: a number, or
+            an `(h, w)` array.
         options: The wash's edge, body, wet area and extras; the defaults when
             it is not given.
 
     Returns:
         Density in 0 to 1.
+
+    Raises:
+        ValueError: When `body` or `pool` has another shape than the sheet, or a
+            value that is not finite or is under 0.
     """
     o = options or WashOptions()
+    body = checked("body", body, (sheet.h, sheet.w))
+    pool = checked("pool", pool, (sheet.h, sheet.w))
     if not cover.any():
         return np.zeros_like(cover)
-    soft = blur(cover, 2.4)
+    k = sheet.scale
+    soft = blur(cover, 2.4 * k)
     edge = (o.wobble * (sheet.coarse - 0.5) + o.dry * (sheet.fine - 0.5)) * 0.06
     a = np.clip((soft - 0.5 + edge) * 3.2 + 0.5, 0.0, 1.0)
     if o.flow is not None:
         rim = flow_edge(a, sheet, o.rim_px, o.flow.exp, o.flow.ref_frac, o.flow.frac)
     else:
-        rim = np.clip(a - blur(a, o.rim_px), 0.0, 1.0)
+        rim = np.clip(a - blur(a, o.rim_px * k), 0.0, 1.0)
     peak = float(rim.max())
     if peak > _RIM_PEAK:
         rim = rim / peak
     if o.wet is not None:
         rim = rim * (1.0 - o.wet * o.rim_drop)
     dens = a * body + rim * pool
-    dens *= 1.0 + o.uneven * (sheet.wet - 0.5) * 2.0
-    if o.gran_gamma > 0:
-        pits = sheet.pits(o.gran_gamma)
-        dens *= 1.0 + o.gran * (pits - float(pits.mean())) * 2.4
-    else:
-        dens *= 1.0 + o.gran * np.clip((sheet.gran - 0.5) * 2.4, -0.7, 1.0)
-    dens *= 1.0 - o.tooth * (sheet.paper - 0.5)
-    if o.wet is not None and o.bleed_px > _BLEED_FLOOR:
+    settle(dens, sheet, o)
+    if o.wet is not None and o.bleed_px * k > _BLEED_FLOOR:
         m_wet = o.wet * o.bleed_mix
-        dens = dens * (1.0 - m_wet) + blur(dens, o.bleed_px) * m_wet
+        dens = dens * (1.0 - m_wet) + blur(dens, o.bleed_px * k) * m_wet
     if o.blooms is not None:
         bloom(dens, a, sheet, o.blooms)
-    b1 = blur(dens, 1.6)
-    b2 = blur(dens, 4.4)
-    m = sheet.wet
+    return soften(dens, sheet)
+
+
+def settle(dens: np.ndarray, sheet: Sheet, options: WashOptions) -> None:
+    """Vary a density by the paper it dries on: slowly across it, by its grain and by its tooth.
+
+    Source: `granulation` in docs/explanation/references.md.
+
+    Args:
+        dens: The density. It is changed in place, and may pass 1.
+        sheet: The paper's noise fields.
+        options: How much of each: `uneven`, `gran` with `gran_gamma`, and `tooth`.
+    """
+    dens *= 1.0 + options.uneven * (sheet.wet - 0.5) * 2.0
+    if options.gran_gamma > 0:
+        pits = sheet.pits(options.gran_gamma)
+        dens *= 1.0 + options.gran * (pits - float(pits.mean())) * 2.4
+    else:
+        dens *= 1.0 + options.gran * np.clip((sheet.gran - 0.5) * 2.4, -0.7, 1.0)
+    dens *= 1.0 - options.tooth * (sheet.paper - 0.5)
+
+
+def soften(dens: np.ndarray, sheet: Sheet) -> np.ndarray:
+    """Let a density run a little where the sheet is wet: more, the wetter it is.
+
+    Args:
+        dens: The density.
+        sheet: The paper: its `wet` field times its `damp`. At a `damp` of 0 nothing runs.
+
+    Returns:
+        The softened density, held to 0 to 1.
+    """
+    if sheet.damp == 0:
+        return np.clip(dens, 0.0, 1.0)
+    b1 = blur(dens, 1.6 * sheet.scale)
+    b2 = blur(dens, 4.4 * sheet.scale)
+    m = sheet.wet * sheet.damp
     lo = np.clip(m * 2.0, 0, 1)
     hi = np.clip(m * 2.0 - 1.0, 0, 1)
     return np.clip(dens * (1 - lo) + b1 * (lo - hi) + b2 * hi, 0.0, 1.0)
@@ -259,9 +305,10 @@ def fluid_modulate(
 
     The rule this holds to is that the pass modulates the painter and never
     becomes it: the water is run on a grid `fluid_grid` times coarser than the
-    plate each way, against the densities the painter has already laid, and
-    what comes back multiplies them. A pass that produced nothing leaves the
-    plate it was given.
+    plate each way, or finer where a small plate would have under eight cells a
+    side, against the densities the painter has already laid, and what comes
+    back multiplies them. A pass that produced nothing leaves the plate it was
+    given.
 
     The densities are modulated in place, so a plate carrying fourteen layers
     needs no second copy of every one.
@@ -275,9 +322,10 @@ def fluid_modulate(
     Returns:
         The same layers, for a caller that would rather read it that way.
     """
-    q = max(int(style.fluid_grid), 1)
     h, w = wet.shape
-    qh, qw = max(h // q, 8), max(w // q, 8)
+    # A small plate takes finer cells, so that it has the fewest the pass is run on.
+    q = max(min(int(style.fluid_grid), min(h, w) // _FEWEST_CELLS), 1)
+    qh, qw = h // q, w // q
 
     def down(a: np.ndarray) -> np.ndarray:
         """Average `a` over `q` by `q` cells onto the coarse grid."""

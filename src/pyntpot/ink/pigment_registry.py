@@ -1,7 +1,7 @@
 """The pigment registry and the one lookup, `pigment`.
 
 Key types: `PigmentRegistry`, a read-only set of pigments keyed by canonical name; `PIGMENT_REGISTRY`,
-the shared registry of the 25 shipped pigments; `pigment`, which turns a `Pigment`, a name or a
+the shared registry of the shipped pigments; `pigment`, which turns a `Pigment`, a name or a
 `#rrggbb` into a `Pigment`.
 
 It holds no aliases and reads no theme: adding pigments returns a new registry and never changes
@@ -15,7 +15,13 @@ from functools import cached_property
 
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.naming import did_you_mean
-from pyntpot.ink.pigment_table import ROLE_PIGMENTS, TUBE_PIGMENTS, Pigment
+from pyntpot.ink.pigment_table import (
+    BODY_PIGMENTS,
+    INK_PIGMENTS,
+    ROLE_PIGMENTS,
+    TUBE_PIGMENTS,
+    Pigment,
+)
 
 
 @dataclass(frozen=True)
@@ -68,8 +74,10 @@ class PigmentRegistry:
     def nearest(self, colour: str) -> Pigment:
         """The pigment whose colour is closest to `colour`: a choice for a drawing's own colour.
 
-        Close is the smallest sum of the differences in red, green and blue. It compares the
-        colour a full-strength wash transmits, and takes no account of transparency.
+        Close is the smallest sum of the differences in red, green and blue, in the colour a
+        full-strength wash transmits. A pigment that covers is passed over, whoever added
+        it: a drawing's pale fill is a thin wash with the paper showing, and body colour would
+        hide the paper. It is chosen only from a registry where every pigment covers.
 
         Args:
             colour: A `#rrggbb` string, in either case.
@@ -82,8 +90,9 @@ class PigmentRegistry:
                 is empty.
         """
         want = Colour.parse(colour).rgb8
+        washes = tuple(p for p in self.pigments if not p.covers)
         return min(
-            self.pigments,
+            washes or self.pigments,
             key=lambda p: sum(abs(a - b) for a, b in zip(p.colour.rgb8, want, strict=True)),
         )
 
@@ -113,8 +122,9 @@ class PigmentRegistry:
         return PigmentRegistry((*self.pigments, *added))
 
 
-PIGMENT_REGISTRY = PigmentRegistry((*ROLE_PIGMENTS, *TUBE_PIGMENTS))
-"""The 25 shipped pigments: the fifteen a map names by role, then the ten a painter names by tube."""
+PIGMENT_REGISTRY = PigmentRegistry((*ROLE_PIGMENTS, *TUBE_PIGMENTS, *BODY_PIGMENTS, *INK_PIGMENTS))
+"""The shipped pigments: the fifteen a map names by role, the ten a painter names by tube, the six
+body colours, then the five of Chinese and Japanese ink painting. The last eleven cover."""
 
 
 def pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment:

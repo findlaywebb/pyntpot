@@ -1,8 +1,9 @@
 # Use another font for the lettering
 
 Letter the names on your map in a typeface of your own. The hand reads one `.ttf` file, and
-the style's `face.label_face` says which. Left empty, it opens Patrick Hand, which the
-package carries.
+the style's `face.label_face` says which. Left empty, it opens Patrick Hand. The package carries
+five more, which you name without a path: `label_face: engraver-italic`.
+[Period lettering](../reference/letters.md#period-lettering) lists them.
 
 **Before you start:** you need a `.ttf` file you may use, and a track you can already map
 with [`pyntpot map`](map-from-the-command-line.md) or a script that calls `fetch`, `paint`,
@@ -53,7 +54,7 @@ with [`pyntpot map`](map-from-the-command-line.md) or a script that calls `fetch
 
     ![The name Rydal Water traced two ways, large and then small. By centreline each letter is one written line. By outline each large letter is a hollow shape with a line round it, and the small ones close up into heavy black letters.](../images/how-to/font-traces.webp)
 
-    *Painted by `examples/lettering_comparisons.py` (figure traces). Both are Patrick Hand, the hand's own face, because the package carries no other. Your font is traced the same two ways.*
+    *Painted by `examples/lettering_comparisons.py` (figure traces). Both are Patrick Hand, the hand's own face. Your font is traced the same two ways.*
 
 ## Result
 
@@ -82,8 +83,9 @@ extension as `face`.
   A relative path is read from where you ran the command.
 - `fontTools.ttLib.TTLibError: Not a TrueType or OpenType font`: the file is not a font. The
   run stops.
-- A letter is missing from a name: the font has no glyph for it. The hand leaves it out
-  without a message, so check that your font covers the accents your names use, such as the
-  circumflex of Tŷ Melin in Y Fenni.
+- A letter is missing from a name, and the log says `the face ... has no 'ŷ' (U+0177), so there
+  is a gap for it in 'Tŷ Melin'`: the font has no glyph for it. Choose a font that covers the
+  accents your names use, such as the circumflex of Tŷ Melin in Y Fenni. A prime or a minus the
+  font lacks is no gap: it is set as a straight quote or a dash.
 - The names look cramped or loose: the face's own widths are used, and a face that is half
   as wide again sets every name half as wide again.

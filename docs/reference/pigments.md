@@ -41,7 +41,32 @@ The Colour Index column is the pigment's Colour Index generic code, such as `PB2
 
 ## What the table does not hold
 
-An unnamed pigment takes `PaperStyle.km_transparency`. The inks are not pigments: a mark's colour comes from its brush id. See [Brushes](brushes.md).
+An unnamed pigment takes `PaperStyle.km_transparency`. A brush's inks are not pigments: its mark's colour comes from its brush id. See [Brushes](brushes.md).
+
+## Body colours
+
+Six pale paints are for light over dark, as in gouache or in white heightening on a toned paper. They cover: `Pigment.covers` is true of them, of the five inks and minerals below, and of no other shipped pigment. They are in `PIGMENT_REGISTRY` and in none of the tables, so `pigment("chinese_white")` finds one. The [pigment gallery](pigment-gallery.md) paints them on a dark ground.
+
+| Name | Colour | Transparency | Colour Index |
+| --- | --- | --- | --- |
+| `chinese_white` | `#f4f5f2` | 0.80 | `PW4` |
+| `lead_white` | `#f3ecdd` | 0.90 | `PW1` |
+| `titanium_white` | `#fbfaf6` | 0.95 | `PW6` |
+| `naples_yellow` | `#ecd08c` | 0.92 | `PY41` |
+| `blue_verditer` | `#a6cbd9` | 0.92 | `PB30` |
+| `potters_pink` | `#dcaea6` | 0.92 | `PR233` |
+
+## Ink and mineral pigments
+
+The two soots an ink stick is made of, and three ground minerals: cinnabar for the paste of a seal, azurite and malachite to lay over ink. They cover, so they too are in `PIGMENT_REGISTRY` and in none of the tables. `INK_TONES` names five densities for a soot. The [pigment gallery](pigment-gallery.md) paints them.
+
+| Name | Colour | Transparency | Colour Index |
+| --- | --- | --- | --- |
+| `pine_soot` | `#23262b` | 0.50 | `PBk6` |
+| `oil_soot` | `#231d19` | 0.50 | `PBk6` |
+| `cinnabar` | `#b5321f` | 0.70 | none |
+| `azurite` | `#2f5c94` | 0.60 | none |
+| `malachite` | `#4a8f72` | 0.65 | none |
 
 ## Painter's pigments
 
