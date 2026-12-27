@@ -36,9 +36,11 @@ class TestGraded:
         down = graded(WHOLE, (0.2, 0.8), math.radians(90))
         np.testing.assert_allclose(down[2:7, 9], np.linspace(0.2, 0.8, 5), atol=1e-6)
 
-    def test_a_part_thinner_than_a_pixel_is_as_strong_as_it_starts(self) -> None:
-        """With no pixel of its own there is nothing to run across."""
-        np.testing.assert_allclose(graded(0.3 * WHOLE, (0.2, 0.8), 0.0), np.float32(0.2))
+    def test_a_part_that_covers_no_pixel_by_half_runs_across_what_it_touches(self) -> None:
+        """A stem on a proof is graded as it is on the print; and a part that touches nothing is as it starts."""
+        thin = graded(0.3 * WHOLE, (0.2, 0.8), 0.0)
+        np.testing.assert_array_equal(thin, graded(WHOLE, (0.2, 0.8), 0.0))
+        np.testing.assert_allclose(graded(0 * WHOLE, (0.2, 0.8), 0.0), np.float32(0.2))
 
 
 class TestVaried:

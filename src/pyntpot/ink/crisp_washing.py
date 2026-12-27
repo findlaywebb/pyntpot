@@ -1,7 +1,7 @@
 """A wash that dried as it was laid: a crisp edge, a darker rim just inside it, and colour that drifts.
 
 Key names: `lay_crisp`, a density for each pigment of a wash; `Drift`, what a sheet of paper does to every
-wash on it, worked out once for them all.
+wash on it, worked out once for them all; `narrow`, where a shape is too thin to have an inside.
 
 Wet paint on dry paper stops where the brush did. Its edge is sharp, wanders a pixel or two with the
 hand and the tooth, and is where the pigment is carried as it dries. `wash` has the softer edge of
@@ -35,6 +35,8 @@ _ROOM_PX = 4.0
 _ROOMY = 0.38
 #: A pixel is inside where the cover is more than this.
 _COVERED = 0.5
+#: How many pixels from a pixel that lies well inside a shape the shape is not narrow.
+_NEAR = 3
 #: How wide the edge is from paint to none, in render pixels.
 _EDGE_PX = 0.8
 #: How fast the rim falls away inward, in full-size pixels: the dried line, and the pigment drawn to it.
@@ -94,10 +96,13 @@ def lay_crisp(
     sheet: Sheet,
     drift: Drift,
     *,
-    pool: float,
-    grain: float,
+    more: tuple[float, float] = (0.0, 0.0),
+    thin: np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
     """A wash of one pigment or several.
+
+    Where the shape is too thin to have an inside, it has no edge to wander or dry darker either: the
+    wash is laid by how much of each pixel is covered, so a stem on a proof is as heavy wherever it falls.
 
     Source: `edge-darkening` in docs/explanation/references.md.
 
@@ -106,18 +111,44 @@ def lay_crisp(
         strengths: How strong each pigment is laid at each pixel, 0 to 1.
         sheet: The paper, the size of the cover. At a `damp` of 0 the edge stays crisp.
         drift: What the paper does to it, the size of the cover.
-        pool: How much more pigment there is at the rim, as a share of the strength there.
-        grain: How much more in the paper's hollows, on the same measure.
+        more: How much more pigment there is at the rim, as a share of the strength there, and how much
+            more in the paper's hollows, on the same measure.
+        thin: Where the shape is too thin, as `narrow` has it, for a cover that is only what shows of one. None is
+            what `narrow` says of the cover.
 
     Returns:
         A density for each pigment, `(h, w)` in 0 to 1.
     """
+    pool, grain = more
     inside = _inside(cover, sheet.scale, drift.wander)
     laid = np.clip(inside * F32(sheet.scale / _EDGE_PX) + F32(0.5), 0.0, 1.0)
+    if thin is None:
+        thin = narrow(cover)
+    if thin.any():
+        laid = np.where(thin, np.maximum(laid, cover), laid)
     depth = np.maximum(inside, 0.0)
     rim = np.exp(-depth / F32(_LINE_PX)) + F32(_DRAWN) * np.exp(-depth / F32(_DRAWN_PX))
     laid = laid * (drift.flow + F32(pool) * rim * drift.rim) * (1 + F32(grain) * drift.pits)
     return {name: soften(laid * strength, sheet) for name, strength in strengths.items()}
+
+
+def narrow(cover: np.ndarray) -> np.ndarray:
+    """Where a shape is too thin to have a pixel well inside it, and is not a wider one's edge or point.
+
+    Args:
+        cover: The shape, `(h, w)` in 0 to 1.
+
+    Returns:
+        `(h, w)` booleans, all of them false for a shape three pixels wide everywhere.
+    """
+    on = np.pad(cover > _COVERED, 1, mode="edge")
+    deep = on[1:-1, 1:-1] & on[:-2, 1:-1] & on[2:, 1:-1] & on[1:-1, :-2] & on[1:-1, 2:]
+    for _ in range(_NEAR):
+        for plane in (deep, deep.T):
+            before = plane.copy()
+            plane[1:] |= before[:-1]
+            plane[:-1] |= before[1:]
+    return (cover > 0) & ~deep
 
 
 def _inside(cover: np.ndarray, scale: float, wander: np.ndarray) -> np.ndarray:

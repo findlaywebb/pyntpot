@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from pyntpot.ink import Shape, Sheet
-from pyntpot.ink.crisp_washing import Drift, lay_crisp
+from pyntpot.ink.crisp_washing import Drift, lay_crisp, narrow
 
 W, H = 320, 240
 BLOCK = np.zeros((H, W), np.float32)
@@ -23,7 +23,7 @@ def laid(
     """One pigment laid at half strength."""
     paper = Sheet(w=W, h=H, gran_px=4.0, seed=seed, fibre=0.25, damp=damp)
     body = {"indigo": np.full((H, W), 0.5, np.float32)}
-    return lay_crisp(cover, body, paper, Drift.of(paper), pool=pool, grain=grain)["indigo"]
+    return lay_crisp(cover, body, paper, Drift.of(paper), more=(pool, grain))["indigo"]
 
 
 def edges(density: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -67,6 +67,28 @@ class TestEdge:
         assert not laid(np.zeros((H, W), np.float32), pool=0.4).any()
 
 
+class TestNarrow:
+    """Where a shape is too thin to have an inside."""
+
+    def test_a_block_is_nowhere_narrow_and_a_hair_is_everywhere(self) -> None:
+        """Not at the block's soft edge nor its corners; and a line two pixels wide has no inside."""
+        soft = Shape.from_points([[[60.5, 40.5], [90.5, 44.5], [84.5, 90.5]]], closed=True)
+        assert not narrow(BLOCK).any()
+        assert not narrow(soft.mask(w=W, h=H))[50:80, 60:84].any()
+        hair = np.zeros((H, W), np.float32)
+        hair[40:200, 60:62] = 0.4
+        assert np.array_equal(narrow(hair), hair > 0)
+
+    def test_the_part_of_a_blade_past_its_body_is(self) -> None:
+        """A tail a pixel wide is narrow from three pixels past it, and one cut by the plate's edge is not made so."""
+        tailed = BLOCK.copy()
+        tailed[120, 260:300] = 1
+        assert np.flatnonzero(narrow(tailed)[120]).tolist() == list(range(263, 300))
+        cut = np.zeros((H, W), np.float32)
+        cut[:2] = 1
+        assert not narrow(cut).any()
+
+
 class TestStrength:
     """How much paint there is inside."""
 
@@ -100,9 +122,9 @@ class TestStrength:
         body = {"indigo": np.full((H, W), 0.5, np.float32)}
         dry = Sheet(w=W, h=H, gran_px=4.0, seed=5, fibre=0.25, damp=0.0)
         drift = Drift.of(dry)
-        whole = lay_crisp(BLOCK, body, dry, drift, pool=0.4, grain=0.3)["indigo"]
+        whole = lay_crisp(BLOCK, body, dry, drift, more=(0.4, 0.3))["indigo"]
         small = {"indigo": body["indigo"][window]}
         part = lay_crisp(
-            BLOCK[window], small, dry._window(*window), drift.window(window), pool=0.4, grain=0.3
+            BLOCK[window], small, dry._window(*window), drift.window(window), more=(0.4, 0.3)
         )
         assert np.abs(part["indigo"] - whole[window]).max() < 1e-4
