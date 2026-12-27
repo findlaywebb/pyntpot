@@ -8,11 +8,13 @@ is the paper's own cream.
 
 It paints nothing: it is the surface painting is done on.
 
-Invariants: a sheet's five fields are a pure function of its size, grain, seed and fibre
-settings; fibre changes the paper field alone, because the fibre field is drawn last; a
+Invariants: a sheet's five fields are a pure function of its size, grain, seed, fibre and scale;
+fibre changes the paper field alone, because the fibre field is drawn last; `damp` changes none
+of them; a sheet of another scale holds the full-size sheet's fields, seen at its own size; a
 canvas projects with north up.
 """
 
+import math
 from dataclasses import dataclass, field
 from typing import Self
 
@@ -22,6 +24,7 @@ from PIL import Image
 
 from pyntpot.ink.colour import channels
 from pyntpot.ink.noise import F32, fbm, fbm_aniso
+from pyntpot.ink.proof_noise import proof_fbm, proof_fbm_aniso
 
 #: The paper's own cream, before anything is laid on it.
 PAPER = "#f3ead6"
@@ -116,24 +119,39 @@ class Sheet:
     Every constructor argument is passed by keyword, width first, as `Canvas` and Pillow order
     them; the five computed fields are `(h, w)` arrays.
 
+    A picture is designed at the size it will be printed, at a `scale` of 1, and proofed smaller
+    at a scale under 1. Handed a sheet, positions and arrays are render pixels, lengths are
+    full-size, and the function multiplies them by `sheet.scale`. With no sheet, work at full
+    size, then multiply the points by the scale.
+
     Attributes:
         w: The sheet's width, in render pixels.
         h: The sheet's height, in render pixels.
-        gran_px: The cell of the granulation field, in render pixels.
+        gran_px: The cell of the granulation field, in full-size pixels.
         seed: The seed the five fields are drawn from.
         fibre: Cold press. Above 0 a second noise field, stretched along one sheet-wide axis, is
             mixed into the tooth at this weight, so the paper reads as a laid fibre rather than as
             concrete. 0 is the isotropic sheet.
         fibre_stretch: How much longer than it is wide a fibre is.
         fibre_angle: The angle of the fibre's axis, in radians.
-        fibre_cell: The fibre's own cell, in render pixels.
+        fibre_cell: The fibre's own cell, in full-size pixels.
+        damp: How wet the sheet is: at 0 a wash dries as crisp as it was laid, everywhere; at 1 its
+            edge runs where `wet` is high; at 3 it runs nearly everywhere. The strength of a
+            wash does not change with it.
+        scale: Render pixels to one full-size pixel: 1 for the picture itself, 0.2 for a proof a
+            fifth as wide. `w / scale` and `h / scale` are the full size and should be whole:
+            they are rounded, and a proof that rounds to another size is on another sheet. Over 1
+            everything is magnified, the paper's grain too.
         paper: The paper's height, its tooth, in 0 to 1: fine and broad noise mixed, with the fibre
             laid in when there is one.
         coarse: Coarse noise, which breaks up a wash's edge and its rim.
         fine: Fine noise on a wash's edge.
-        wet: Broad, slow noise: how wet each part of the sheet is, which softens a wash and varies
-            its density.
+        wet: Broad, slow noise: how wet each part of the sheet is, which softens a wash, times
+            `damp`, and varies its density.
         gran: Granulation noise at `gran_px`.
+
+    Raises:
+        ValueError: When `damp` is not finite or is under 0, or `scale` is not finite or not over 0.
     """
 
     w: int
@@ -144,6 +162,8 @@ class Sheet:
     fibre_stretch: float = 3.0
     fibre_angle: float = 0.42
     fibre_cell: float = 4.2
+    damp: float = 1.0
+    scale: float = 1.0
     paper: np.ndarray = field(init=False)
     coarse: np.ndarray = field(init=False)
     fine: np.ndarray = field(init=False)
@@ -152,24 +172,43 @@ class Sheet:
 
     def __post_init__(self) -> None:
         """Build the five fields from one seeded generator."""
+        if not 0 <= self.damp < math.inf:
+            raise ValueError(f"damp is 0 or more, got {self.damp}")
+        if not 0 < self.scale < math.inf:
+            raise ValueError(f"scale is over 0, got {self.scale}")
         rng = np.random.default_rng(self.seed)
-        self.paper = np.clip(
-            0.5 * fbm(self.h, self.w, 3.6, 3, rng) + 0.5 * fbm(self.h, self.w, 92.0, 3, rng), 0, 1
-        )
-        self.coarse = fbm(self.h, self.w, 74.0, 3, rng)
-        self.fine = fbm(self.h, self.w, 5.0, 2, rng)
-        self.wet = fbm(self.h, self.w, 130.0, 2, rng)
-        self.gran = fbm(self.h, self.w, self.gran_px, 2, rng)
+        self.paper = np.clip(0.5 * self._drawn(3.6, 3, rng) + 0.5 * self._drawn(92.0, 3, rng), 0, 1)
+        self.coarse = self._drawn(74.0, 3, rng)
+        self.fine = self._drawn(5.0, 2, rng)
+        self.wet = self._drawn(130.0, 2, rng)
+        self.gran = self._drawn(self.gran_px, 2, rng)
         if self.fibre > 0:
             # Drawn last, so fibre changes the paper field and none of the
             # others: the five fields above have already taken their draws.
-            grain = fbm_aniso(
-                (self.h, self.w), self.fibre_cell, 3, rng, self.fibre_stretch, self.fibre_angle
-            )
+            grain = self._fibres(rng)
             self.paper = np.clip((1.0 - self.fibre) * self.paper + self.fibre * grain, 0, 1)
         self._rng = rng
         #: The paper each grid's carried-up copy was made from, and the copies.
         self._grown: tuple[np.ndarray, dict[tuple[int, int], np.ndarray]] = (self.paper, {})
+
+    @property
+    def _full(self) -> tuple[int, int]:
+        """The rows and columns of the picture at full size."""
+        return max(round(self.h / self.scale), 1), max(round(self.w / self.scale), 1)
+
+    def _drawn(self, cell: float, octaves: int, rng: np.random.Generator) -> np.ndarray:
+        """A noise field the size of the sheet, from any generator, its cell in full-size pixels."""
+        if self.scale == 1:
+            return fbm(self.h, self.w, cell, octaves, rng)
+        return proof_fbm((self.h, self.w), self._full, cell, octaves, rng)
+
+    def _fibres(self, rng: np.random.Generator) -> np.ndarray:
+        """The fibre field."""
+        shape = (self.h, self.w)
+        if self.scale == 1:
+            return fbm_aniso(shape, self.fibre_cell, 3, rng, self.fibre_stretch, self.fibre_angle)
+        fibre = (self.fibre_cell, self.fibre_stretch, self.fibre_angle)
+        return proof_fbm_aniso(shape, self._full, fibre, 3, rng)
 
     def _paper_on(self, h: int, w: int) -> np.ndarray:
         """The paper field carried up to a finer `(h, w)` grid, bilinear, made once per grid.
@@ -217,7 +256,7 @@ class Sheet:
         a field depends on how many calls came before it.
 
         Args:
-            cell: The coarsest feature size, in pixels.
+            cell: The coarsest feature size, in full-size pixels.
             octaves: How many halvings of `cell` are summed.
         """
-        return fbm(self.h, self.w, cell, octaves, self._rng)
+        return self._drawn(cell, octaves, self._rng)

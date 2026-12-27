@@ -220,8 +220,9 @@ pyntpot.ink.Shape.name: str = ''
 pyntpot.ink.Shape.stroke: Colour | None = None
 pyntpot.ink.Shape.stroke_width: float = 0.0
 pyntpot.ink.Sheet: class() @dataclass(kw_only=True)
-pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2) -> None
+pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2, damp: float = 1.0, scale: float = 1.0) -> None
 pyntpot.ink.Sheet.coarse: np.ndarray = field(init=False)
+pyntpot.ink.Sheet.damp: float = 1.0
 pyntpot.ink.Sheet.fibre: float = 0.0
 pyntpot.ink.Sheet.fibre_angle: float = 0.42
 pyntpot.ink.Sheet.fibre_cell: float = 4.2
@@ -233,6 +234,7 @@ pyntpot.ink.Sheet.h: int
 pyntpot.ink.Sheet.noise(self, cell: float, octaves: int = 2) -> np.ndarray
 pyntpot.ink.Sheet.paper: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.pits(self, gamma: float) -> np.ndarray
+pyntpot.ink.Sheet.scale: float = 1.0
 pyntpot.ink.Sheet.seed: int = 11
 pyntpot.ink.Sheet.w: int
 pyntpot.ink.Sheet.wet: np.ndarray = field(init=False)
