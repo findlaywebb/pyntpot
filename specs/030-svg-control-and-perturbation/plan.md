@@ -155,7 +155,7 @@ def paint_by_recipe(shapes, recipe: Recipe, *, w: int, h: int, seed: int = 0,
                     scale: float = 1.0) -> np.ndarray
 ```
 
-Private: `displacement.py` (the field), `shared_edges.py`, `contouring.py` (mask to rings),
+Private: `displacement.py` (the field), `shared_edges.py`, `mask_tracing.py` (mask to rings),
 `part_laying.py` (one part's densities), `svg_tree.py`, `svg_style_sheet.py`, `svg_gradient.py`.
 
 ## Prescribed decisions
@@ -284,7 +284,7 @@ file and the key, with `did_you_mean`.
   (`_window`), `__init__.py`; `src/pyntpot/maps/cli_drawing.py` (`--recipe FILE`, refused beside
   `--brush`).
 - Tests, one file a module: `tests/unit/ink/test_displacement.py`, `test_line_redrawing.py`,
-  `test_shape_redrawing.py`, `test_shared_edges.py`, `test_placing.py`, `test_contouring.py`,
+  `test_shape_redrawing.py`, `test_shared_edges.py`, `test_placing.py`, `test_mask_tracing.py`,
   `test_svg_writing.py`, `test_handling.py`, `test_recipe_file.py`, `test_recipe_painting.py`,
   `test_svg_use.py`, `test_svg_style_sheet.py`, `test_svg_gradient.py`;
   `tests/property/test_redrawing.py`, `test_svg_round_trip.py`. Cases in `test_svg_refusals.py`,

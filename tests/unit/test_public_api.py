@@ -110,6 +110,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "pigment_densities",
     "placed",
     "ramp",
+    "read_recipe",
     "read_svg",
     "redraw",
     "redraw_line",
@@ -133,6 +134,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "warp",
     "wash",
     "wash_cells",
+    "write_svg",
 )
 
 LETTERS_PUBLIC: tuple[str, ...] = (
