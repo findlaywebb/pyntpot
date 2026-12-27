@@ -82,8 +82,8 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         _ruled(charts.Grid(plate, across=tens, up=()), LIGHT),
         _ruled(charts.Grid(plate, across=hours[1:], up=posts), FIRM),
         _ruled(charts.Grid(plate, across=twelve, up=chief), FIRM),
-        charts.MapLines(plate, slow, names=names_of, name_at=0.62, pen=TRAIN, gives_way=False),
-        charts.MapLines(plate, _runs(held, fast=True), pen=SWIFT, colour=RED, gives_way=False),
+        charts.Lines(plate, slow, names=names_of, name_at=0.62, pen=TRAIN, gives_way=False),
+        charts.Lines(plate, _runs(held, fast=True), pen=SWIFT, colour=RED, gives_way=False),
         *(
             charts.Axis(
                 plate, side, at=hours, large=twelve, texts=[_hour(m) for m in hours], ruled=False
