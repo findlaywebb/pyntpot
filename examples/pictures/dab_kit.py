@@ -13,10 +13,9 @@ from collections.abc import Sequence
 
 import numpy as np
 from abstract_kit import Ground, clouds, grain, tiled
-from painting_kit import blurred, ramp
 from PIL import Image, ImageDraw
 
-from pyntpot.ink import Pen, ink_lines
+from pyntpot.ink import Pen, blurred, ink_lines, ramp
 
 #: How many times its size a shape is filled at before it is brought down.
 _SMOOTH = 2

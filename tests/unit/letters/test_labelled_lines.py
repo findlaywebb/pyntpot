@@ -7,7 +7,14 @@ import numpy as np
 import pytest
 
 from pyntpot.letters.glyph_run import measure_setting
-from pyntpot.letters.labelled_lines import LabelledLines, TickStyle, axis, leader, scale_bar
+from pyntpot.letters.labelled_lines import (
+    LabelledLines,
+    TickStyle,
+    Turned,
+    axis,
+    leader,
+    scale_bar,
+)
 from pyntpot.letters.setting import Setting
 
 LEVEL = [(100.0, 50.0), (300.0, 50.0)]
@@ -147,6 +154,15 @@ class TestPlaces:
         assert word.path is not None
         assert math.dist(word.path[0], word.path[-1]) > 6 * 1.5 * 20
 
+    @pytest.mark.parametrize("turned", ["along", "across"])
+    def test_a_label_of_words_held_apart_has_room_for_them(self, turned: Turned) -> None:
+        """With three times the type's size put at each space, its path is longer than the label is."""
+        pattern = Setting("", 20, anchor=(0, 0), word_space=3.0)
+        style = TickStyle(turned=turned)
+        (word,) = axis([(100, "W W W W")], LEVEL, pattern, style=style).words
+        assert word.path is not None
+        assert math.dist(word.path[0], word.path[-1]) > measure_setting(word)[0]
+
     def test_an_axis_that_leans_a_little_is_read_as_an_upright_one(self) -> None:
         """Both run down the page, and the words on both read up it."""
         style = TickStyle(turned="along")
@@ -239,7 +255,7 @@ class TestPattern:
     def test_everything_but_the_text_and_place_is_carried(self) -> None:
         """Every other field of the pattern is on every label, and the pattern is not changed."""
         pattern = Setting(
-            "x", 18.0, anchor=(1, 2), align="end", slant=0.2, tracking=0.1, ink="#224466",
+            "x", 18.0, anchor=(1, 2), align="end", slant=0.2, tracking=0.1, word_space=0.3, ink="#224466",
             lines=("x", "y"), backing_wash=False,
         )  # fmt: skip
         placed = {"text", "anchor", "path", "align", "lines"}

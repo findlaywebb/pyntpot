@@ -37,7 +37,11 @@ so a cursive comes apart at its joins.
   inking's lengths are full-size. Every noise is a function of the seed and a full-size place, so a proof lays the print's ink, within 15%.
 - **A pen is dipped at the start of a word.** Each word is inked in a window of its own, which also keeps a line's cost to its letters.
 - **A character a face lacks is refused**, after its likeness and a letter built from the face's own accent are tried. `Hand` sets the likeness too, and otherwise leaves a gap and logs a warning with the character and the text: a map's names come from outside, so one character must not stop a map (#288).
-- **`Hand` refuses a setting with a face, small capitals or a rise**, and names `inscribe`. To ignore them would letter in the wrong face without a word.
+- **`Hand` refuses a setting with a face, small capitals, a rise or a word space**, and names `inscribe`. To ignore them would letter in the wrong face without a word.
+- **`Setting.word_space` is the painter's, and 0 unless it is given.** Three pictures were lettered with every space typed twice to keep `notebook-cursive`'s
+  words apart. Its space is 0.35 em beside letters of 0.61, no narrower a share than the roman's, and it kerns no pair with a space; but a
+  word's last stroke runs on into the space, and leaves 0.19 em of paper between two words on average and 0.03 at the least, where the roman leaves 0.35 and 0.33. A wider space
+  in the face would move every finished picture lettered in it. A `word_space` of 0.35 is a space typed twice; 0.15 to 0.2 is enough.
 - **`paragraph` and `mixed_line` take settings and give settings back.** There is no type for a run or a line: a row can still be varied with
   `replace`, and an axis hands its face to every label without knowing of it. No space is stretched and no word broken.
 - **A heavy title is a light face with a `weight`**, a share of the type size put on each side of every stroke by its distance from the outline.

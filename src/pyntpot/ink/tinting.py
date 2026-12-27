@@ -51,6 +51,11 @@ _SCRAPED = 8.0
 _DOTS, _DOTS_GROW = (0.5, 2.3), 2.0
 #: The dots in a square of the pitch at a tone of 1.
 _CROWDED = 0.68
+#: How far about a dot its size is read from, in pitches: about as far as the widest dot spreads. Under
+#: the least, in pixels, a pixel is that large itself, and is read alone.
+_READ_ABOUT, _LEAST_ABOUT = 0.6, 0.7
+#: The least share of what is about a dot that is taken to be inside the tone: a square corner's.
+_CORNER = 0.25
 #: A rule's width in its spacing at a tone of 1, and the least tone it is drawn for.
 _RULE, _PALEST = 0.95, 0.02
 #: How far a rule takes to thin away at each end, in spacings, and the share of its width it ends at.
@@ -75,6 +80,10 @@ def tint(
     A crayon's grain is of two sizes, dots of about a pixel in soft clouds, and it thins as the hand
     tires, along `angle` from one side of the tone to the other: tint one shape a call, and
     each has its own.
+
+    A stipple's dots lie as thick as the tone is dark at each pixel, and each is as large as the tone is
+    dark about it, over the size of the widest dot, not counting where the tone is 0. So one dark pixel makes
+    no large dot, and a dot by an edge is no smaller than one in the middle.
 
     Args:
         tone: How dark each pixel is, `(h, w)` in 0 to 1: a coverage mask times a strength.
@@ -176,20 +185,35 @@ def _mezzotint(tone: np.ndarray, size: float, scale: float, rng: np.random.Gener
 def _stippled(
     tone: np.ndarray, corner: tuple[int, int], pitch: float, sheet: Sheet, seed: int
 ) -> np.ndarray:
-    """An engraver's stipple: more dots where it is darker, and larger ones."""
+    """An engraver's stipple: more dots where it is darker, and larger ones.
+
+    Where a dot lies is asked of the tone at that pixel, and how large it is of the tone about it: read at
+    one pixel, a dark speck under a dot would make it several times the size of those beside it.
+    """
+    about = _tone_about(tone, _READ_ABOUT * pitch * sheet.scale)
     # Dots that grow as they gather would darken too slowly at first and then too fast. Ask for the
     # tone whose dots cover what this one should, allowing for those that lie over each other.
     asked = np.linspace(0, 1, 65)
     covers = 1 - np.exp(-_CROWDED * asked * math.pi / 4 * _dot_width(asked) ** 2)
-    tone = np.interp(tone, covers / covers[-1], asked).astype(F32)
+    tone, about = (np.interp(t, covers / covers[-1], asked).astype(F32) for t in (tone, about))
     dots = stipple(tone, spacing_px=(pitch * sheet.scale, 6 * pitch * sheet.scale), seed=seed)
     if not dots:
         return np.zeros((sheet.h, sheet.w), F32)
     places = np.concatenate(dots).astype(np.intp)
-    wide = _dot_width(tone[places[:, 1], places[:, 0]])
+    wide = _dot_width(about[places[:, 1], places[:, 0]])
     pen = Pen(width_px=pitch, vary=0.3, ink=0.95, ragged_px=0.4)
     widths = [np.array([w, w]) for w in wide]
     return pen_density([dot + corner for dot in dots], pen, sheet, seed=seed, widths=widths)
+
+
+def _tone_about(tone: np.ndarray, reach: float) -> np.ndarray:
+    """The tone averaged over a reach in pixels, not counting the bare paper past its edge."""
+    if reach < _LEAST_ABOUT:
+        return tone
+    margin = math.ceil(3 * reach) + 1
+    padded = np.pad(tone, margin)
+    share = np.maximum(blur((padded > 0).astype(F32), reach), _CORNER)
+    return (blur(padded, reach) / share)[margin:-margin, margin:-margin]
 
 
 def _dot_width(tone: np.ndarray) -> np.ndarray:

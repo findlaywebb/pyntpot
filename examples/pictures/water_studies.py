@@ -18,11 +18,11 @@ from pathlib import Path
 
 import numpy as np
 from ink_page_kit import InkPage, seal
-from painting_kit import blurred, paint_from_command
+from painting_kit import paint_from_command
 from water_lines_kit import hook, pulled
 from water_waves_kit import Wave, claws
 
-from pyntpot.ink import BrushStroke, Dip, Tuft
+from pyntpot.ink import BrushStroke, Dip, Tuft, blurred
 
 #: The picture's width, its full size, and one leaf's, in pixels.
 SIZE = 3240
