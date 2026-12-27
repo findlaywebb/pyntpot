@@ -31,7 +31,7 @@ _BREAK, _EDGE = 4.5, 1.1
 #: What of the height an edge follows where it runs free, and where it catches.
 _FREE, _CAUGHT = 0.06, 0.9
 #: How far a seam is looked for, in full-size pixels.
-_SEAM_PX = 24
+SEAM_PX = 24
 #: The share of a pixel over which it is touched, and how wet a place is under which paint on it has
 #: dried enough to keep an edge laid across it, water and damp together, and the damp that counts.
 _HALF, _DRIED, _DAMP = 0.5, 0.3, 0.35
@@ -43,20 +43,23 @@ class Touched:
     """Where a wash has touched a sheet, at full size.
 
     Attributes:
+        free: How much of each pixel is not under masking fluid, 0 to 1, or `None` for all of it.
         share: How much of each pixel has been touched, 0 to 1.
-        seam: How far each pixel lies from an edge laid across dry paint.
+        seam: How far each pixel lies from an edge laid across dry paint: over 0 on the side that was
+            laid, under 0 on the other, and `SEAM_PX` where there is none near.
     """
 
     def __init__(self, height: np.ndarray, kind: PaperKind, seed: int) -> None:
         """A sheet nothing has touched, its height evenly spread."""
         self._height, self._kind = height, kind
+        self.free: np.ndarray | None = None
         self._catch, self._hand = _hand_fields(height.shape, kind.tooth_px, seed)
         self.clear()
 
     def clear(self) -> None:
         """Forget every touch."""
         self.share = np.zeros(self._height.shape, F32)
-        self.seam = np.full(self._height.shape, F32(_SEAM_PX))
+        self.seam = np.full(self._height.shape, F32(SEAM_PX))
 
     def under(self, cover: np.ndarray, dryness: float | np.ndarray) -> np.ndarray:
         """What a wide brush pressed over an area touches of the paper.
@@ -69,7 +72,7 @@ class Touched:
             dryness: 0 for a loaded brush to 1 for one dragged nearly dry.
         """
         tooth = self._kind.tooth_px
-        near, far = blur(cover, 1.0), blur(cover, tooth * 0.45)
+        near, far = blur(cover, 1.4), blur(cover, tooth * 0.45)
         edge = (near + (far - near) * self._catch - F32(0.5)) * F32(2)
         edge += self._hand * np.minimum(near, 1 - near) * 2
         bite = F32(_FREE) + F32(_CAUGHT - _FREE) * self._catch
@@ -78,6 +81,10 @@ class Touched:
         touch *= cover > 0
         press = _LOADED + (_DRAGGED - _LOADED) * dryness
         return touch * np.clip((self._height - (1 - F32(1) * press)) * F32(_BREAK) + F32(0.5), 0, 1)
+
+    def freed(self, field: np.ndarray, at: tuple[slice, slice]) -> np.ndarray:
+        """A field over a part of the sheet, with nothing where the paper is masked."""
+        return field if self.free is None else field * self.free[at]
 
     def mark(self, at: tuple[slice, slice], touch: np.ndarray, film: Film) -> None:
         """Add a touch to the record, and the edge it leaves across paint that had dried.
@@ -97,13 +104,16 @@ class Touched:
             wet = np.repeat(np.repeat(wet, cell, 0), cell, 1)[: had.shape[0], : had.shape[1]]
             across = (had > _HALF) & (touch < _HALF) & (wet < _DRIED)
             if across.any():
-                near = np.where(touch > _HALF, chamfer_distance(across), F32(_SEAM_PX))
-                self.seam[at] = np.minimum(self.seam[at], near)
+                laid = touch > _HALF
+                near = np.where(laid, chamfer_distance(across), -chamfer_distance(laid))
+                seam = self.seam[at]
+                np.copyto(seam, near, where=np.abs(near) < np.abs(seam))
         np.maximum(had, touch, out=had)
 
     def edges(self, wet: np.ndarray) -> np.ndarray:
-        """How far each wet pixel lies from an edge, in pixels, up to `_SEAM_PX`."""
-        return np.minimum(self.seam, chamfer_distance(wet < _HALF))
+        """How far each wet pixel lies from an edge, in pixels, up to `SEAM_PX`."""
+        seam = np.where(self.seam > 0, self.seam, F32(SEAM_PX))
+        return np.minimum(seam, chamfer_distance(wet < _HALF))
 
 
 def _hand_fields(shape: tuple[int, ...], tooth: float, seed: int) -> tuple[np.ndarray, np.ndarray]:

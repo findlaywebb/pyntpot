@@ -53,6 +53,16 @@
 
 ::: pyntpot.ink.spatter
 
+## Washes worked wet
+
+::: pyntpot.ink.WetWash
+
+::: pyntpot.ink.BEHAVIOURS
+
+::: pyntpot.ink.Behaviour
+
+::: pyntpot.ink.fill_paths
+
 ## Masks and fields
 
 ::: pyntpot.ink.filled

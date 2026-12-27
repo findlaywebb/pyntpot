@@ -14,7 +14,8 @@ their levels times how freely a film that deep runs. Four things make the marks 
 
 It lays nothing and dries nothing back to the plate.
 
-Source: `thin-film`, `edge-pinning` and `pigment-behaviour` in docs/explanation/references.md.
+Source: `thin-film` in docs/explanation/references.md.
+Source: `edge-pinning` in docs/explanation/references.md.
 
 Invariants: no pigment is made or lost; no field goes under 0; two wet places with dry paper between
 them do not feel each other.

@@ -19,8 +19,8 @@ from PIL import Image
 
 from pyntpot.ink.checks import checked
 from pyntpot.ink.compositing import PigmentLayer
-from pyntpot.ink.noise import F32, ranked
-from pyntpot.ink.paper_kinds import paper_kind, relief
+from pyntpot.ink.noise import F32
+from pyntpot.ink.paper_kinds import paper_kind
 from pyntpot.ink.pigment_behaviour import behaviour
 from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.pigment_table import Pigment
@@ -39,7 +39,6 @@ _THIRSTY = 0.25
 #: How far a drop's own water is drawn out with its colour, as a pigment's diffusion.
 _WATER_RUNS = 0.4
 
-Pigments = Mapping[str | Pigment, float | np.ndarray]
 Amounts = list[tuple[Pigment, float | np.ndarray]]
 
 
@@ -53,7 +52,12 @@ class WetWash:
     """
 
     def __init__(
-        self, sheet: Sheet, *, tilt: tuple[float, float] = (0.0, 0.0), seed: int = 0
+        self,
+        sheet: Sheet,
+        *,
+        tilt: tuple[float, float] = (0.0, 0.0),
+        masked: np.ndarray | None = None,
+        seed: int = 0,
     ) -> None:
         """A dry sheet, ready to be laid on.
 
@@ -61,31 +65,38 @@ class WetWash:
             sheet: The paper. It has a `kind`, which says how it takes water.
             tilt: How steeply the board falls to the right and down the sheet: 0.15 grades a wash,
                 0.4 draws a heavy bead to its foot, 0.9 makes it run.
+            masked: Where masking fluid keeps the paper white, `(h, w)`, 0 to 1. Water does not
+                cross it, though some seeps through a line under 5 full-size pixels wide, or 9 on
+                rough paper, and paint dries darker against it as at any edge.
             seed: What the paper's unevenness is drawn from, with the sheet's own seed.
 
         Raises:
-            ValueError: When the sheet has no `kind`, or the tilt is not finite.
+            ValueError: When the sheet has no `kind`, the tilt is not finite, or `masked` is not the
+                sheet's shape, is not finite or goes under 0.
         """
-        if sheet.kind is None:
+        if sheet.kind is None or sheet._bed is None:
             raise ValueError("a wet wash needs a sheet with a kind, such as Sheet(kind='cold')")
         self.sheet = sheet
         self._full = sheet._full
         kind = paper_kind(sheet.kind)
-        laid = relief(sheet.kind, self._full, sheet.seed)
-        whole = self._full == (sheet.h, sheet.w)
-        height = sheet.height if whole else ranked(laid).astype(F32)
-        self._face = PaperFace.of(laid, height, kind.tooth_px)
+        relief, height = sheet._bed
+        self._face = PaperFace.of(relief, height, kind.tooth_px)
         mixed = sheet.seed * 1009 + seed
         self._film = Film(Ground(height, kind, mixed))
         self._touched = Touched(height, kind, mixed)
         self._owed = 0.0
+        if masked is not None:
+            hidden = np.minimum(_field("masked", masked, (sheet.h, sheet.w)), 1)
+            hidden = _resized(hidden, self._full)
+            self._film.ground.close(hidden)
+            self._touched.free = 1 - hidden
         self.tilt(*tilt)
 
     def lay(
         self,
         *,
         water: np.ndarray,
-        pigments: Pigments,
+        pigments: Mapping[str | Pigment, float | np.ndarray],
         box: tuple[int, int, int, int] | None = None,
     ) -> None:
         """Lay what a brush leaves: water, and pigment in it.
@@ -127,7 +138,7 @@ class WetWash:
     def fill(
         self,
         cover: np.ndarray,
-        pigments: Pigments,
+        pigments: Mapping[str | Pigment, float | np.ndarray],
         *,
         water: float = 1.0,
         dryness: float | np.ndarray = 0.0,
@@ -221,19 +232,34 @@ class WetWash:
             left bare and the paper dry: what is laid next is a new wash, whose layers go after
             these.
         """
-        film = self._film
-        flow(film, _LONGEST * STEPS, self._tilt)
         layers: list[PigmentLayer] = []
-        size = (self.sheet.h, self.sheet.w)
-        densities = dried(film, self._face, self._touched) if film.loads else []
-        for load, density in zip(film.loads.values(), densities, strict=True):
-            paint = load.pigment
-            layer = _resized(density, size), rgb(paint.colour)
+        for paint, density in self._taken_off():
+            layer = density, rgb(paint.colour)
             layers.append(layer if paint.transparency is None else (*layer, paint.transparency))
+        return layers
+
+    def dry_by_pigment(self) -> dict[str, np.ndarray]:
+        """Let it dry, and take it off as `dry` does, but as a density by pigment name.
+
+        Returns:
+            Each pigment's name and its density, `(h, w)`, 0 to 1, in the order they were first
+            laid: what `dry` puts in its layers.
+        """
+        return {paint.name: density for paint, density in self._taken_off()}
+
+    def _taken_off(self) -> list[tuple[Pigment, np.ndarray]]:
+        """Each pigment and what it dried to, on the sheet's own grid; the sheet is left bare."""
+        film, size = self._film, (self.sheet.h, self.sheet.w)
+        flow(film, _LONGEST * STEPS, self._tilt)
+        densities = dried(film, self._face, self._touched) if film.loads else []
+        taken = [
+            (load.pigment, _resized(density, size))
+            for load, density in zip(film.loads.values(), densities, strict=True)
+        ]
         self._film = Film(film.ground)
         self._touched.clear()
         self._owed = 0.0
-        return layers
+        return taken
 
     def _put(
         self,
@@ -250,7 +276,7 @@ class WetWash:
             _whole_cells(corner[0] + rows[0], corner[0] + rows[-1] + 1, cell, self._full[0]),
             _whole_cells(corner[1] + columns[0], corner[1] + columns[-1] + 1, cell, self._full[1]),
         )
-        deep = _set_in(water, corner, part)
+        deep = self._touched.freed(_set_in(water, corner, part), part)
         touch = np.clip(deep * F32(FULL_TOUCH), 0, 1)
         self._touched.mark(part, touch, film)
         room, inner = _with_room(part, cell, film.ground.shape)
@@ -264,8 +290,10 @@ class WetWash:
 
         for paint, amount in amounts:
             nature = behaviour(paint.name)
-            field = isinstance(amount, np.ndarray)
-            laid = _set_in(amount, corner, part) if field else touch * F32(amount)
+            if isinstance(amount, np.ndarray):
+                laid = self._touched.freed(_set_in(amount, corner, part), part)
+            else:
+                laid = touch * F32(amount)
             film.load(paint, nature).afloat[room] += on_cells(laid, nature.diffusion)
         touched = np.zeros(wet.shape, F32)
         touched[inner] = cell_means(touch, cell)
@@ -279,7 +307,9 @@ def _field(name: str, value: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
     return checked(name, np.asarray(value), shape)
 
 
-def _amounts(pigments: Pigments, shape: tuple[int, int]) -> Amounts:
+def _amounts(
+    pigments: Mapping[str | Pigment, float | np.ndarray], shape: tuple[int, int]
+) -> Amounts:
     """Each pigment looked up, with its amount checked."""
     named = [(pigment(ref), amount) for ref, amount in pigments.items()]
     return [(paint, checked(paint.name, amount, shape)) for paint, amount in named]
@@ -299,8 +329,9 @@ def _carried(value: float | np.ndarray, shape: tuple[int, int]) -> float | np.nd
 
 
 def _whole_cells(start: int, stop: int, cell: int, most: int) -> slice:
-    """The pixels of every cell a stretch reaches into."""
-    return slice(int(start) // cell * cell, min(math.ceil(stop / cell) * cell, most))
+    """The pixels of every cell a stretch reaches into, and of two cells more at either end."""
+    first, last = int(start) // cell - 2, math.ceil(stop / cell) + 2
+    return slice(max(first, 0) * cell, min(last * cell, most))
 
 
 def _with_room(

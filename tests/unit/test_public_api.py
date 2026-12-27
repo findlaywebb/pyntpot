@@ -28,6 +28,7 @@ PUBLIC: tuple[str, ...] = (
 )
 
 INK_PUBLIC: tuple[str, ...] = (
+    "BEHAVIOURS",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
     "PAPERS",
@@ -35,6 +36,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "PIGMENT_REGISTRY",
     "TRANSPARENCY",
     "Along",
+    "Behaviour",
     "Blooms",
     "Box",
     "Brush",
@@ -70,6 +72,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "Variation",
     "WashOptions",
     "WashStyle",
+    "WetWash",
     "arrow",
     "blurred",
     "box_lines",
@@ -83,6 +86,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "drawing_layers",
     "edge_distance",
     "engraved_border",
+    "fill_paths",
     "filled",
     "fluid_modulate",
     "glow",

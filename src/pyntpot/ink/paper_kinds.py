@@ -123,7 +123,7 @@ def bumps(shape: tuple[int, int], across: float, rng: np.random.Generator) -> np
 def relief(name: str, shape: tuple[int, int], seed: int) -> np.ndarray:
     """The height of a sheet of a kind, about a mean of 0 with a spread of 1.
 
-    Source: `paper-relief` in docs/explanation/references.md.
+    The sizes and depths are chosen by eye beside scans of painted sheets, and measure no paper.
 
     Args:
         name: The kind.
@@ -168,7 +168,7 @@ def _fibres(shape: tuple[int, int], length: float, rng: np.random.Generator) -> 
     pen = ImageDraw.Draw(image)
     for line, value in zip(points, thickness, strict=True):
         pen.line([tuple(p) for p in line], fill=int(value), width=1)
-    return _unit(blur(np.asarray(image, F32), 0.8))
+    return _unit(blur(np.asarray(image, F32), 1.4))
 
 
 def _weave(shape: tuple[int, int], rng: np.random.Generator) -> np.ndarray:
@@ -179,6 +179,6 @@ def _weave(shape: tuple[int, int], rng: np.random.Generator) -> np.ndarray:
         wander = bumps(shape, 34.0, rng) * F32(_WANDER_PX * 0.5)
         place = np.arange(w, dtype=F32)[None, :] if along == 0 else np.arange(h, dtype=F32)[:, None]
         field += np.sin((place + wander) * F32(2 * math.pi / apart))
-        thick = blur(rng.standard_normal((1, w if along == 0 else h), dtype=F32), 1.0)
+        thick = blur(rng.standard_normal((1, w if along == 0 else h), dtype=F32), 1.4)
         field += (thick if along == 0 else thick.T) * F32(0.7)
     return _unit(field)

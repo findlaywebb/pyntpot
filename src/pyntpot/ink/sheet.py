@@ -201,6 +201,8 @@ class Sheet:
             self.paper = np.clip((1.0 - self.fibre) * self.paper + self.fibre * grain, 0, 1)
         self._rng = rng
         self._height: np.ndarray | None = None
+        #: The relief and the height at full size, which is where water meets them.
+        self._bed: tuple[np.ndarray, np.ndarray] | None = None
         if self.kind is not None:
             self._press(self.kind)
         #: The paper and the seed that `grain.tooth` last worked from, and what came of it.
@@ -212,11 +214,13 @@ class Sheet:
         """Give the sheet a kind's relief, from a generator of its own: no other field moves."""
         paper_kind(name)
         laid = relief(name, self._full, self.seed)
+        self._height = ranked(laid).astype(F32)
+        self._bed = laid, self._height
         if self._full != (self.h, self.w):
             down = Image.Resampling.BOX if self.scale < 1 else Image.Resampling.BICUBIC
             laid = np.asarray(Image.fromarray(laid).resize((self.w, self.h), down), F32)
-        # Evened after it is brought down: a mean of many heights is nearer the middle than they are.
-        self._height = ranked(laid).astype(F32)
+            # Evened again: a mean of many heights is nearer the middle than they are.
+            self._height = ranked(laid).astype(F32)
         self.paper = np.clip(F32(0.5) + F32(_TOOTH_SPREAD) * laid, 0, 1)
 
     @property
@@ -284,7 +288,13 @@ class Sheet:
         for name in ("paper", "coarse", "fine", "wet", "gran"):
             setattr(part, name, getattr(self, name)[rows, columns])
         part.h, part.w = part.paper.shape
-        part._height = None if self._height is None else self._height[rows, columns]
+        if self._height is not None and self._bed is not None:
+            part._height = self._height[rows, columns]
+            down, across = (
+                slice(first := min(round(at.start / self.scale), most - size), first + size)
+                for at, size, most in zip((rows, columns), part._full, self._full, strict=True)
+            )
+            part._bed = self._bed[0][down, across], self._bed[1][down, across]
         part.seed = int(keyed_rng(self.seed, rows.start, columns.start).integers(1 << 31))
         part._rng = np.random.default_rng(part.seed)
         part._grown = (part.paper, {})

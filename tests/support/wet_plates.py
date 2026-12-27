@@ -1,7 +1,7 @@
 """Small sheets, masks and measurements for the tests of a wet wash.
 
 Key functions: `sheet`, a small sheet of a kind; `block` and `spot`, a square and a disc to lay;
-`dried_one`, a wash of one pigment let dry; `inside` and `middle`, how far each pixel lies inside a
+`dried_one`, a wash of one pigment let dry; `densities` and `density`, what a wash dries to; `inside` and `middle`, how far each pixel lies inside a
 mask, and what lies well inside it.
 
 Invariants: every plate is 300 pixels a side unless a test says otherwise, which one wash paints in
@@ -42,10 +42,14 @@ def dried_one(name: str, kind: str = "cold", *, amount: float = 0.35) -> np.ndar
     return density(wash)
 
 
+def densities(wash: WetWash) -> list[np.ndarray]:
+    """The density of each pigment of a wash, let dry, in the order they were first laid."""
+    return [np.asarray(layer[0], F32) for layer in wash.dry()]
+
+
 def density(wash: WetWash) -> np.ndarray:
     """The density of the only pigment of a wash, let dry."""
-    ((plate, *_),) = wash.dry()
-    assert plate is not None
+    (plate,) = densities(wash)
     return plate
 
 

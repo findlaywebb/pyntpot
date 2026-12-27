@@ -9,11 +9,11 @@ takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backru
 `Blooms`; `charge` lets drops of a second pigment run through a wet wash, and `wash_cells`
 paints shapes that touch, each with its own edge; `separated` turns one wash into the one or two pigments it is mixed from, and
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
+To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
+drops, as a mask for `wash`).
 To work a wash while it is wet: a `Sheet` of a `kind` and a `WetWash` on it, which is laid, left,
 dropped into, tilted, lifted and let dry into layers for `composite`; `BEHAVIOURS` says how each
 pigment behaves in it, a `Behaviour` each, and `fill_paths` gives the strokes that fill an area.
-To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
-drops, as a mask for `wash`).
 To make the masks and fields these take: `filled` (a mask from outlines), `blurred`, `ramp` and
 `resized` (one field from another), `edge_distance` (how far inside a mask), `line_distances`
 (how far along a line and to which side, as `LineDistances`) and `rise_angle` (which way a field

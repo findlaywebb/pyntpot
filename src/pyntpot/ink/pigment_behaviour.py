@@ -8,6 +8,8 @@ name, and a pigment with no row still paints: it takes a middling row.
 
 It holds no colour and moves no water.
 
+Source: `pigment-behaviour` in docs/explanation/references.md.
+
 Invariants: every rating is from 0 to 1; the table cannot be changed; each row says whether it was
 rated, taken by analogy or judged.
 """
@@ -56,8 +58,6 @@ UNRATED = _row((0.6, 2.4, 2.4, 1.6), "no rating: a middling pigment")
 
 _GROUND = "not rated: a coarse ground copper colour, by judgement"
 
-#: How each pigment behaves in water, by name; read-only. The ratings are the mean over the paints
-#: of one name. Source: `pigment-behaviour` in docs/explanation/references.md.
 BEHAVIOURS: Mapping[str, Behaviour] = MappingProxyType(
     {
         "ultramarine": _row((1.8, 2.3, 2.4, 1.4), "rated, PB29, 16 paints"),
@@ -83,6 +83,8 @@ BEHAVIOURS: Mapping[str, Behaviour] = MappingProxyType(
         "malachite": _row((3.0, 1.0, 2.0, 1.0), _GROUND),
     }
 )
+"""How each pigment behaves in water, by name; read-only. A rating is the mean over the paints of one
+name that were rated, and `Behaviour.source` says so, or says that there were none."""
 
 
 def behaviour(name: str) -> Behaviour:

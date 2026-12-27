@@ -1,5 +1,7 @@
 """Tests for the kinds of paper, and a sheet of one."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -93,6 +95,7 @@ def test_a_window_keeps_its_part_of_the_height():
     sheet = _sheet("cold")
     part = sheet._window(slice(20, 80), slice(30, 130))
     assert np.array_equal(part.height, sheet.height[20:80, 30:130])
+    assert np.array_equal(part.paper, sheet.paper[20:80, 30:130])
 
 
 def test_the_plate_is_lit_from_one_side():
@@ -100,12 +103,8 @@ def test_the_plate_is_lit_from_one_side():
     style = PaperStyle(paper_worn=0, paper_vignette=0, paper_foxing=0)
     sheet = _sheet("rough")
     plate = paper_plate(sheet, Canvas.pixels(w=450, h=300), style)[..., 1]
-    flat = paper_plate(
-        sheet, Canvas.pixels(w=450, h=300), PaperStyle(**{**_BARE, "paper_tooth": 0.0})
-    )[..., 1]
+    smooth = replace(style, paper_tooth=0.0)
+    flat = paper_plate(sheet, Canvas.pixels(w=450, h=300), smooth)[..., 1]
     assert plate.mean() == pytest.approx(flat.mean(), abs=1 / 255)
     down, across = np.gradient(sheet.paper)
     assert np.corrcoef((down + across).ravel(), plate.ravel())[0, 1] > 0.6
-
-
-_BARE = {"paper_worn": 0.0, "paper_vignette": 0.0, "paper_foxing": 0.0}

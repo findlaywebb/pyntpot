@@ -40,8 +40,9 @@ _FINGER, _FINGER_MOST = 1.3, 2.6
 _EDDIES = ((19.0, 0.8), (9.0, 0.5))
 #: How strongly the fibres of raw paper lead the water.
 _LED = 0.4
-#: How far, in cells, water laid on is rounded into a dome.
-_DOME = (6.0, 2.5)
+#: How far, in cells, water laid on is rounded into a dome, and how much of it on a paper that
+#: holds the edge.
+_DOME, _DOMED = (6.0, 2.5), 0.6
 #: The room a dome's blur reaches into, in cells.
 REACH = 18
 
@@ -101,6 +102,16 @@ class Ground:
         eddies = [(across, speed * across / 4.4) for across, speed in _EDDIES]
         self.stir = self._bumps("stir", *eddies)
 
+    def close(self, masked: np.ndarray) -> None:
+        """Shut the ground to water where it is masked.
+
+        Args:
+            masked: How much of each full-size pixel is under masking fluid, 0 to 1.
+        """
+        free = 1 - cell_means(masked, self.cell)
+        self.ease_down *= np.minimum(free[1:], free[:-1])
+        self.ease_across *= np.minimum(free[:, 1:], free[:, :-1])
+
     def _bumps(self, name: str, *sizes: tuple[float, float]) -> np.ndarray:
         """One of the ground's slow fields: bumps so many cells apart, each size at its share."""
         field = np.zeros(self.shape, F32)
@@ -142,6 +153,7 @@ class Film:
         water: How deep it stands: 1 is a full wash.
         damp: How wet the paper under it is, 0 to 1.
         wetted: The deepest it has stood.
+        laid: How much has been let down on it, in all.
         loads: The pigments laid so far, by name, in the order first laid.
     """
 
@@ -151,6 +163,7 @@ class Film:
         self.water = np.zeros(ground.shape, F32)
         self.damp = np.zeros(ground.shape, F32)
         self.wetted = np.zeros(ground.shape, F32)
+        self.laid = np.zeros(ground.shape, F32)
         self.loads: dict[str, Load] = {}
 
     def load(self, pigment: Pigment, behaviour: Behaviour) -> Load:
@@ -163,17 +176,19 @@ class Film:
         return found
 
     def pour(self, at: tuple[slice, slice], water: np.ndarray, touched: np.ndarray) -> None:
-        """Water let down on some of the cells, drawn up into a dome by its own skin.
+        """Water let down on some of the cells, drawn up into a dome where its edge is held.
 
         Args:
             at: The cells.
             water: The depth laid on each, with `REACH` cells of room about it.
             touched: The share of each that the brush touched.
         """
+        domed = F32(_DOMED * min(self.ground.kind.rim, 1.0))
         for sigma in _DOME:
             dome = blur(water, sigma) * touched
             rounded = dome * F32(float(water.sum()) / max(float(dome.sum()), 1e-6))
-            water = F32(0.4) * water + F32(0.6) * rounded
+            water = (1 - domed) * water + domed * rounded
         self.water[at] += water
+        self.laid[at] += water
         damp = self.damp[at]
         np.maximum(damp, np.minimum(touched * F32(1.5), 1), out=damp)

@@ -9,7 +9,8 @@ cell, so a cell keeps what it holds.
 
 It moves no water.
 
-Source: `granulation` and `edge-pinning` in docs/explanation/references.md.
+Source: `granulation` in docs/explanation/references.md.
+Source: `edge-pinning` in docs/explanation/references.md.
 
 Invariants: a density is in 0 to 1; what the grid holds of a pigment and what the plate shows agree
 over any area many cells wide, but where a density reaches 1.
@@ -21,7 +22,7 @@ import numpy as np
 
 from pyntpot.ink.noise import F32, blur
 from pyntpot.ink.wet_film import Film, Load, cell_means
-from pyntpot.ink.wet_touch import Touched
+from pyntpot.ink.wet_touch import SEAM_PX, Touched
 
 #: How many rows of cells are worked at a time.
 _STRIP = 24
@@ -33,17 +34,31 @@ _STAIN, _STAIN_LEAST = 0.25, 0.05
 _CLUMPS = (0.5, 1.8)
 #: How deep a hollow counts, in spreads of the relief.
 _DEEPEST = 2.6
+#: The least that `blur` spreads a field, whatever it is asked for.
+_NEAR = 1.4
 #: How strongly ink follows the fibres of raw paper.
 _FIBRED = 0.4
 #: What of a cell's neighbourhood it may strand before the rest counts as carried to an edge, the
 #: most an edge keeps beside that neighbourhood, and how far the rest is spread, in cells.
 _EVEN, _EDGE_MOST, _BACK = 1.15, 1.1, 3.0
+#: The most a cell shows evenly before the rest goes to the cells round it, as a density.
+_FULL = 0.85
 #: The line along a dried edge: its width, and its shoulder's width and weight, in teeth.
 _LINE, _SHOULDER, _SHOULDER_SHARE = 0.13, 0.5, 0.35
 #: How far the relief pushes aside what is read from the grid, in teeth.
 _FRAY, _FRAY_RAW = 0.22, 0.10
+#: How far from an edge laid over dry paint a pixel reads the grid, in cells: on the side that was
+#: laid, and on the other, where a trace of it would show.
+_LAID_SIDE, _OLD_SIDE = 0.9, 2.0
 #: The least mean weight a cell is divided by, and that under which it takes its neighbours' share.
 _LEAST, _HALF_BARE = 0.03, 0.15
+#: The water beyond what was laid in a cell that only crept there and leaves the edge where the
+#: brush put it, and how quickly more than that counts as having run.
+_CREPT, _RAN = 0.18, 7.0
+#: How much further out a front lies on a paper that does not hold it.
+_LOOSE = 0.25
+#: The share of a cell a brush touches for all of it to count as wet.
+_COVERED = 0.98
 #: How raw a paper is on which ink shows where water ran, and not where it stood.
 _SOAKS = 0.8
 
@@ -66,7 +81,7 @@ class PaperFace:
     def of(cls, relief: np.ndarray, height: np.ndarray, tooth_px: float) -> "PaperFace":
         """The face of a relief with a mean of 0 and a spread of 1."""
         hollows = F32(1.3) * blur(relief, 5.0) - relief
-        hollows += F32(0.5) * blur(hollows, 1.2)
+        hollows += F32(0.5) * blur(hollows, _NEAR)
         hollows /= F32(max(float(hollows.std()), 1e-6))
         np.clip(hollows, -_DEEPEST, _DEEPEST, out=hollows)
         return cls(height=height, hollows=hollows, fray=blur(relief, tooth_px * 0.16))
@@ -83,7 +98,7 @@ def dried(film: Film, face: PaperFace, touched: Touched) -> list[np.ndarray]:
     Returns:
         A density a pigment, in the order they were first laid.
     """
-    back = _Back(film, face)
+    back = _Back(film, face, touched.seam)
     wet = back.wetted(touched)
     near = touched.edges(wet)
     return [back.density(load, wet, near) for load in film.loads.values()]
@@ -92,7 +107,7 @@ def dried(film: Film, face: PaperFace, touched: Touched) -> list[np.ndarray]:
 class _Back:
     """The way back from the grid to the plate."""
 
-    def __init__(self, film: Film, face: PaperFace) -> None:
+    def __init__(self, film: Film, face: PaperFace, seam: np.ndarray) -> None:
         """Where each pixel reads the grid."""
         self._film, self._face = film, face
         self._ground = film.ground
@@ -102,6 +117,7 @@ class _Back:
         fray = _FRAY + (_FRAY_RAW - _FRAY) * min(self._raw * 1.5, 1)
         self._clumps = np.clip(film.ground.cluster, *_CLUMPS) * F32(0.7) + F32(0.3)
         self._push = F32(fray * self._tooth / self._cell)
+        self._seam = seam if (seam < SEAM_PX).any() else None
 
     def _strips(self) -> list[slice]:
         """The plate's rows, a few rows of cells at a time."""
@@ -114,26 +130,35 @@ class _Back:
         w = fray.shape[1]
         down = (np.arange(rows.start, rows.stop, dtype=F32)[:, None] + F32(0.5)) / cell - F32(0.5)
         across = (np.arange(w, dtype=F32)[None, :] + F32(0.5)) / cell - F32(0.5)
-        aside = fray[::-1][rows]
-        return _Places.at(
-            down + self._push * fray[rows], across + self._push * aside, self._ground.shape
-        )
+        down = down + self._push * fray[rows]
+        across = across + self._push * fray[::-1][rows]
+        if self._seam is not None:
+            clear = _clear_of(self._seam, rows, cell)
+            down += clear[0] / cell
+            across += clear[1] / cell
+        return _Places.at(down, across, self._ground.shape)
 
     def wetted(self, touched: Touched) -> np.ndarray:
         """How much of each pixel was wet: where a brush touched, or the water ran."""
         film, height = self._film, self._face.height
         if self._raw > _SOAKS:
             ran = sum((load.settled + load.stranded for load in film.loads.values()), start=0.0)
-            past, hold = blur(np.clip(np.asarray(ran, F32) / F32(0.02), 0, 1), 0.8), (0.35, 0.45, 5)
+            past, hold = (
+                blur(np.clip(np.asarray(ran, F32) / F32(0.02), 0, 1), _NEAR),
+                (0.35, 0.45, 5),
+            )
         else:
-            past, hold = blur(np.clip(film.wetted * 7, 0, 1), 0.6), (0.42, 0.22, 5)
+            loose = 1 - min(self._ground.kind.rim, 1.0)
+            ran = np.clip((film.wetted - film.laid - F32(_CREPT * (1 - loose))) * F32(_RAN), 0, 1)
+            ran[cell_means(touched.share, self._cell) > _COVERED] = 1
+            past, hold = _softened(ran), (0.42 - _LOOSE * loose, 0.22, 5 - 2 * loose)
         out = np.empty_like(height)
         for rows in self._strips():
             here = self._places(rows).read(past)
             ran_to = np.clip((here - hold[0] - hold[1] * (1 - height[rows])) * hold[2], 0, 1)
             ran_to *= np.clip(here * 2.5, 0, 1)
             out[rows] = np.maximum(touched.share[rows], ran_to)
-        return out
+        return touched.freed(out, np.s_[:, :])
 
     def density(self, load: Load, wet: np.ndarray, near: np.ndarray) -> np.ndarray:
         """One pigment's density."""
@@ -160,13 +185,19 @@ class _Back:
         cover = np.maximum(cover, F32(0.08))
         stranded = load.stranded + load.afloat
         round_it = blur(stranded, 5.0) / np.maximum(blur(cover, 5.0), F32(0.05)) * cover
-        piled = np.maximum(stranded - F32(_EVEN) * round_it, 0) * F32(1 - self._raw)
+        rim = min(self._ground.kind.rim, 1.0)
+        most_even = F32(1 + (_EVEN - 1) * rim)
+        piled = np.maximum(stranded - most_even * round_it, 0) * F32(1 - self._raw)
         stranded = stranded - piled
-        held = np.minimum(piled, F32(_EDGE_MOST) * (round_it + load.settled))
+        held = np.minimum(piled, F32(_EDGE_MOST * rim) * (round_it + load.settled))
         over = piled - held
-        if over.any():
-            stranded += blur(over, _BACK) / np.maximum(blur(cover, _BACK), F32(0.05)) * cover
-        return load.settled, stranded, held
+        # A bead can hold more than the paper can show: what is over goes to the cells round it.
+        for far in (_BACK, 2 * _BACK, 4 * _BACK):
+            if over.any():
+                stranded += blur(over, far) / np.maximum(blur(cover, far), F32(0.05)) * cover
+            over = np.clip(stranded + held + load.settled - F32(_FULL) * cover, 0, stranded)
+            stranded -= over
+        return load.settled, stranded + over, held
 
     def _settled_weight(self, load: Load, rows: slice, near: np.ndarray) -> np.ndarray:
         """Where a settled pigment lies: in the hollows, or along the fibres of raw paper."""
@@ -193,11 +224,38 @@ class _Back:
         return line + F32(_SHOULDER_SHARE) * np.exp(far * F32(-1 / _SHOULDER)) + F32(0.05)
 
 
+def _clear_of(seam: np.ndarray, rows: slice, cell: int) -> tuple[np.ndarray, np.ndarray]:
+    """How far down and across to move some rows of pixels so that each is well clear of a seam.
+
+    The grid is coarser than the paper, and holds in one cell what lies on both sides of an edge
+    laid over dry paint. A pixel beside such an edge reads the cells of its own side.
+    """
+    top = max(rows.start - 1, 0)
+    part = seam[top : rows.stop + 1]
+    kept = slice(rows.start - top, rows.stop - top)
+    down, across = (way[kept] for way in np.gradient(part))
+    here = part[kept]
+    short = np.where(
+        here > 0,
+        np.maximum(F32(_LAID_SIDE * cell) - here, 0),
+        np.minimum(F32(-_OLD_SIDE * cell) - here, 0),
+    )
+    short /= np.maximum(np.hypot(down, across), F32(0.5))
+    return down * short, across * short
+
+
 def _shared(mass: np.ndarray, means: np.ndarray) -> np.ndarray:
     """What a cell holds over its mean weight; a cell with no weight takes its neighbours'."""
-    mass, means = blur(mass, 0.5), blur(means, 0.5)
-    round_it = blur(mass, 1.2) / np.maximum(blur(means, 1.2), F32(_LEAST))
+    mass, means = _softened(mass), _softened(means)
+    round_it = blur(mass, _NEAR) / np.maximum(blur(means, _NEAR), F32(_LEAST))
     return np.where(means > _HALF_BARE, mass / np.maximum(means, F32(_LEAST)), round_it).astype(F32)
+
+
+def _softened(field: np.ndarray) -> np.ndarray:
+    """A field with a quarter of each cell shared with the cells beside it, down and across."""
+    wide = np.pad(field, 1, mode="edge")
+    wide = wide[:-2] + 2 * wide[1:-1] + wide[2:]
+    return (wide[:, :-2] + 2 * wide[:, 1:-1] + wide[:, 2:]) * F32(1 / 16)
 
 
 @dataclass(frozen=True)
