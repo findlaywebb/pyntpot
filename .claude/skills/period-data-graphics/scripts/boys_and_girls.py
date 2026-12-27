@@ -3,7 +3,7 @@
 The one idea: there were more boys in every one of the 82 years. So it is two lines, and the space between them coloured.
 The notch at 1704 is in the table and not in London: both its figures are those of 1674. It is drawn as it stands, with a note.
 
-The figures are John Arbuthnot's, of 1710, in `examples/pictures/data/history/arbuthnot.json`. It writes
+The figures are John Arbuthnot's, of 1710, as the R package HistData has them, in `christenings.json` beside this. It writes
 `boys-and-girls.png`, a third of the size of a print, and logs how far the painted lines are from the table.
 """
 
@@ -19,7 +19,7 @@ from pyntpot.ink import rgb, save_image
 
 logger = logging.getLogger(__name__)
 
-DATA = Path(__file__).parents[4] / "examples/pictures/data/history/arbuthnot.json"
+DATA = Path(__file__).with_name("christenings.json")
 SIZE, SEED = (2400, 1600), 1710
 BOYS, GIRLS, MORE = "#4f86a0", "#b3243c", "#e0a838"
 #: The steepest line that is read back, how like a stripe's colour its paint is, the palest that is ink,

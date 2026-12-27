@@ -53,7 +53,6 @@ Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a 
 
 ## Gotchas
 
-- **In a small proof the streaks of a wide, steady curve filled in.** Judge flying white at full size.
 - **No two joints alike.** Ticks from one profile read as a machine part at once.
 - **A figure in a seal of 28 px vanished.** 44 px on a sheet 460 wide, and a figure that fills it.
 - **Dry-brush speckle all of one size gave us away.** On the old sheets a dry brush breaks in soft-edged patches 4 to 8 px across, and ends in tines.

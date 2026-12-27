@@ -42,7 +42,7 @@ It sums, bins and sorts nothing: give it columns that are ready. Give `Bars` and
 | Playfair, 1786 | A line, and the space between two lines | A stripe of colour laid beside a hairline by another movement; the title in the emptiest part of the grid, roman capitals and italic by turns |
 | Nightingale, 1858 | Area as deaths, wedge by wedge | No outline on the blue; months set round the arc; a note in italic with a hanging indent. Before any chart of areas: [reference/areas.md](reference/areas.md) |
 | Minard, 1869 | Width as number, along a journey | One flesh tint, one black; figures written across the band |
-| Snow, 1854 | A mark for each death, where it happened | Bars piled back from the street; street names letterspaced; almost no colour |
+| Snow, 1855 | A mark for each death, where it happened | Bars piled back from the street; street names letterspaced; almost no colour |
 | Marey, 1885 | A train is a line, and its slope is its speed | Hours along, stations down at their true distances, two weights of grid |
 | Du Bois, 1900 | A shape that answers a plain question | Crimson, gold, green and black; figures lettered on the colour |
 | Humboldt, 1807 to 1817 | A section or a map with scales down each side | Names written on the slope at their heights; tints that fade away from their line. By hand |
@@ -87,6 +87,7 @@ It takes `Coloured` shapes, `Striped` lines, `Inked` lines, `words` as `pyntpot.
 `scripts/boys_and_girls.py OUT`, a third of a print, 800 pixels wide in about five seconds of processor time: two curves, the space between them, and the values read back. Of 164 values 82 lie where a curve is level enough to read; half of the boys' are within 18 christenings, half of the girls' within 35, and the worst is 137 off, where a pixel is 24. Weak points: the lines are ragged, so Playfair's calm is not in it, and at this size the credit can hardly be read. In the gallery:
 - `examples/pictures/house_and_wages.py`: Playfair's wheat with houses for it, bars in two colours by `np.where`, and the credit of an open licence.
 - `examples/pictures/deaths_by_month.py`: 24 months once round a dial, two causes end to end, a line for the usual.
+- `examples/pictures/wealth_by_race.py`: one share as two fields of body colour, lettered by the kit for Du Bois, and a note of what a share does not say.
 - `examples/pictures/paris_lyon_trains.py`: 308 trains, and a grid in pens of its own.
 - `examples/pictures/other_suns.py`: a round scheme almost all of its own parts, on a `Log`.
 
