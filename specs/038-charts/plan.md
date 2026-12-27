@@ -40,7 +40,8 @@ def paint_chart(chart, *, scale=1.0, seed=0) -> np.ndarray
 def chart_layers(chart, *, scale=1.0, seed=0) -> ChartLayers      # sheet, paper, colour, ink, words; .composited()
 ```
 
-The second set of parts, and what each number is:
+The second set of parts, and what each number is. This is as it was planned; `tests/architecture/public_surface.txt` has the signatures as
+they were built, with the names that changed: `Line` to `Curve` and `Band` to `FlowBand`:
 
 ```python
 Between(one: Line, other: Line | float, colour=None, other_colour=None)      # compared in pixels, so two panels may share a box

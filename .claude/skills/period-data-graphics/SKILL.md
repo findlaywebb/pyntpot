@@ -24,7 +24,18 @@ How whole a thin line is depends on how the plate was printed. **An engraved lin
 | Du Bois, 1900 | A shape that answers a plain question | Opaque gouache in crimson, gold, green and black, streaked; pencil rules still showing; capitals by hand |
 | Humboldt, 1807 to 1817 | A section or a map with scales down each side | Names written on the slope at their heights; tints that fade away from their line; two rows of small local hills before the giants, for the scale |
 
-## In what order
+## Start with pyntpot.charts
+
+A chart of parts is most of the way there: `from pyntpot import charts`, a `Panel` with its measures, the parts on it, a manner, `paint_chart`. `docs/how-to/draw-a-chart-by-hand.md` has the five steps and which parts make which old chart. It already rules the grid round the words, keeps colour off colour, misses the lines by a colourist's few pixels and shades bars closer to the right. Paint a proof at `scale=0.3`, then look at 1:1. Go under it with `Drawn`, a part of your own shapes, lines and words, before you write a line of what follows.
+
+- **Tone is read as number.** Two equal wedges in one tint came out dark and pale when the crayon tired across both. Lay each by itself, at one strength.
+- **Where two tints meet, the darker's edge is what the eye reads.** Let the paler run under it, by 5 px or a third of the rim.
+- **Few shading lines run over what they stand on**: about a third stop 1 px over, a quarter 2 px short, the rest 9 to 17 px short, and under a tenth cross it.
+- **A crayon's grain goes with the lettering**, a fourteenth of a figure's size and never under 1.3 px. 2.2 px is right on a plate 3,200 wide and is noise on one of 960.
+- **Gouache is two strengths of its own colour**, the pigment to the power 0.60 where it is thin and 1.25 where it is thick. Black mixed in for the dark streaks turns gold to olive.
+- **Small capitals need air**: at least 0.3 of their height between two, or they run together.
+
+## In what order, by hand
 
 1. Colour, each shape its own call and its own seed: `pyntpot.ink.tint` for a printed tone, `pyntpot.ink.hand_colour` for a brushed one, both on a `pyntpot.ink.misfit` of the mask.
 2. The grid, ruled: `pyntpot.ink.grid_lines` through `pyntpot.ink.ruled`, in a `pyntpot.ink.Pen` made by `Pen.ruling`.
@@ -36,7 +47,7 @@ Widths, strays and grains, measured off the plates: [reference/lines-and-tints.m
 
 ## Worked examples
 
-`examples/how_to_hand_drawn_chart.py` is the one to start from: a Playfair plate 960 pixels wide, explained step by step in `docs/how-to/draw-a-chart-by-hand.md`. Then, for one technique:
+`examples/how_to_hand_drawn_chart.py` is the one to start from: a Playfair plate 960 pixels wide, ruled line by line, explained in the second half of `docs/how-to/draw-a-chart-by-hand.md`. Then, for one technique:
 - `examples/pictures/wheat_and_wages.py`: bars whose tone is ruled line by line, closer toward its right side; a grid stopped short at uneven places round the title; the plate mark and the fold.
 - `examples/pictures/march_on_moscow.py`: flat bands that miss their line, a narrow one by less, with crayon rubbed along them. Its places are in `examples/pictures/minard_plate.py`.
 - `examples/pictures/causes_of_mortality.py`: wedges printed from several stones, a little out of register; a title cut twice for weight.

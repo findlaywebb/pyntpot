@@ -1,0 +1,20 @@
+# 038: tasks
+
+- [x] Spec and plan; the interface looked at before anything was built on it
+- [x] Measures, `Panel` and `Dial`; tests
+- [x] `Drawn`, the manner, the painter; colour, then ink, then words; a grid that gives way; tests
+- [x] `Grid`, `Axis`, `Frame`, `Curve`, `Between`, `Bars`, `Spans`, `Note`, `Title`; tests
+- [x] `Wedges`, `FlowBand`, `Tallies`, `Coil`, `Key`; tests
+- [x] `Lines`, `Shapes`, `ScaleBar`, `Paragraph`, a credit; tests
+- [x] `COPPER_ENGRAVING`, `LITHOGRAPH`, `GOUACHE`, each looked at 1:1 beside the gallery's plates
+- [x] Seven painters used it while it was built; what stopped them is mended
+- [x] Names looked at as a stranger would
+- [x] ADR 0117, boundaries, architecture, reference, glossary, surface snapshot
+- [x] The wheat plate from its table, `examples/wheat_from_a_table.py`. At 1:1 the gallery's own is better (flourishes, folds, a title of mixed
+      lines), so it stays
+- [x] The how-to, with a picture at each step
+- [ ] `Dabs`, and an observer's notebook as a manner
+- [ ] A measure for a dial's radius, so that it can go by a `Log`; `Grid` and `Axis` on a dial
+- [ ] `Wedges` stacked, and a strength for each cause; a stepped line round a dial
+- [ ] A crayon that follows a band; a coast that gives way to shapes and not to words
+- [ ] A measure for the time of day
