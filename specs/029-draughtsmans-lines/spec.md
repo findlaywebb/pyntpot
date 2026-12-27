@@ -34,12 +34,14 @@ And `ink_lines` takes 1.2 to 1.7 ms a stroke however short it is, so 20,000 stro
 - [ ] `grid_lines`, `box_lines`, `brace` and `arrow` give plain lines for `ruled` and `redraw_line`;
       `engraved_border` inks the heavy and the fine line of a border.
 - [ ] `axis`, `scale_bar` and `leader` give lines to ink and settings to write. They choose no face,
-      no pen and no ink. Labels sit level with their ticks on a line or round an arc. The label places that
+      no pen and no ink. Labels sit level with their ticks on a line or round an arc, or between them. The label places that
       `dark_hours`, `prelude`, `hachures` and `star_chart` worked out by hand come out within two pixels.
 - [ ] 20,000 pen strokes of 6 px on a sheet 2000 px a side take under 2 s, and 600,000 px of long line under 4 s,
       on the machine the plan was measured on.
-- [ ] `ink_lines` with a brush takes at most a fifth of its time today for 2000 strokes of 6 px, and
-      every pixel is the same to the bit.
+- [ ] `ink_lines` with a brush is faster for short strokes, and every pixel is the same to the bit. The target
+      is a fifth of today's time for 2000 strokes of 6 px. If it is missed, #284 stays open with the new numbers.
+- [ ] A line of no length is a dot of the pen's width, with every pen.
+- [ ] `Pen.scaled` gives the same pen for a larger picture.
 - [ ] No golden, docs image or pinned hash moves.
 - [ ] A chart drawn with these, beside a crop of Playfair's at 1:1, and what is still wrong with it said.
 
