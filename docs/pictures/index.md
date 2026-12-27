@@ -9,33 +9,45 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Jupiter's four moons, 1610](astronomy/thumbnails/four-moons.webp "Jupiter's four moons, 1610")](astronomy.md#jupiters-four-moons-1610)
 [![Spots upon the Sun](astronomy/thumbnails/butterflies.webp "Spots upon the Sun")](astronomy.md#spots-upon-the-sun)
 [![The gaps in the belt of asteroids](astronomy/thumbnails/asteroid-gaps.webp "The gaps in the belt of asteroids")](astronomy.md#the-gaps-in-the-belt-of-asteroids)
+[![The dark lines in the light of the Sun](astronomy/thumbnails/solar-spectrum.webp "The dark lines in the light of the Sun")](astronomy.md#the-dark-lines-in-the-light-of-the-sun)
+[![Stars known to have planets](astronomy/thumbnails/planet-hosts.webp "Stars known to have planets")](astronomy.md#stars-known-to-have-planets)
+[![The total eclipse of 1878](astronomy/thumbnails/eclipse-1878.webp "The total eclipse of 1878")](astronomy.md#the-total-eclipse-of-1878)
+[![The Milky Way unrolled](astronomy/thumbnails/milky-way.webp "The Milky Way unrolled")](astronomy.md#the-milky-way-unrolled)
+[![Saturn for thirty years](astronomy/thumbnails/saturn-years.webp "Saturn for thirty years")](astronomy.md#saturn-for-thirty-years)
+[![The Moon at first quarter](astronomy/thumbnails/moon-quarter.webp "The Moon at first quarter")](astronomy.md#the-moon-at-first-quarter)
 
-[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids).
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The dark lines in the light of the Sun](astronomy.md#the-dark-lines-in-the-light-of-the-sun), [Stars known to have planets](astronomy.md#stars-known-to-have-planets), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled), [Saturn for thirty years](astronomy.md#saturn-for-thirty-years), [The Moon at first quarter](astronomy.md#the-moon-at-first-quarter).
 
 ## [Data by hand](data-by-hand.md)
 
 [![The march on Moscow](data-by-hand/thumbnails/march-on-moscow.webp "The march on Moscow")](data-by-hand.md#the-march-on-moscow)
 [![The causes of mortality](data-by-hand/thumbnails/causes-of-mortality.webp "The causes of mortality")](data-by-hand.md#the-causes-of-mortality)
 [![The price of wheat, and wages, 1565 to 1821](data-by-hand/thumbnails/wheat-and-wages.webp "The price of wheat, and wages, 1565 to 1821")](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821)
+[![The storm of the Royal Charter, 26 October 1859](data-by-hand/thumbnails/royal-charter-storm.webp "The storm of the Royal Charter, 26 October 1859")](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859)
+[![The heights of mountains and the lengths of rivers](data-by-hand/thumbnails/heights-and-lengths.webp "The heights of mountains and the lengths of rivers")](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers)
 
-[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821).
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers).
 
 ## [Natural history](natural-history.md)
 
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
 [![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
 [![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
+[![Radiolaria, in the manner of Haeckel](natural-history/thumbnails/radiolaria.webp "Radiolaria, in the manner of Haeckel")](natural-history.md#radiolaria-in-the-manner-of-haeckel)
 [![A drawer of British butterflies](natural-history/thumbnails/butterfly-drawer.webp "A drawer of British butterflies")](natural-history.md#a-drawer-of-british-butterflies)
+[![Three feathers, one of them half done](natural-history/thumbnails/feathers.webp "Three feathers, one of them half done")](natural-history.md#three-feathers-one-of-them-half-done)
+[![The years of an oak, 1652 to 1970](natural-history/thumbnails/oak-slice.webp "The years of an oak, 1652 to 1970")](natural-history.md#the-years-of-an-oak-1652-to-1970)
 [![The dog rose](natural-history/thumbnails/dog-rose.webp "The dog rose")](natural-history.md#the-dog-rose)
 [![A field notebook](natural-history/thumbnails/field-notebook.webp "A field notebook")](natural-history.md#a-field-notebook)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [The dog rose](natural-history.md#the-dog-rose), [A field notebook](natural-history.md#a-field-notebook).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [Three feathers, one of them half done](natural-history.md#three-feathers-one-of-them-half-done), [The years of an oak, 1652 to 1970](natural-history.md#the-years-of-an-oak-1652-to-1970), [The dog rose](natural-history.md#the-dog-rose), [A field notebook](natural-history.md#a-field-notebook).
 
 ## [East Asian ink](east-asian-ink.md)
 
 [![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
+[![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
 
-[Studies of water](east-asian-ink.md#studies-of-water).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku).
 
 ## [Abstracts](abstracts.md)
 

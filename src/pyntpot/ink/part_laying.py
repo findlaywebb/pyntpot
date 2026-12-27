@@ -1,10 +1,11 @@
 """One part of a drawing as densities: a fill washed, hatched, tinted or laid by a caller's function.
 
 Key names: `Ground`, what a fill is laid on: its cover, its whole shape and the paper under it;
-`lay_fill`, the density of each pigment a fill takes; `graded`, a strength at each pixel of a part;
+`lay_fill`, the density of each pigment a fill takes; `strengths_of`, how strong each is to be;
+`graded`, a strength at each pixel of a part;
 `point_of`, the brush or the pen a part is drawn with.
 
-It composites nothing, and decides neither what lies in front nor where a part is.
+It composites nothing, lays no wet fill, which is not laid alone, and decides neither what lies in front nor where a part is.
 
 Invariants: every density is the size of the ground it is laid on; hatching starts and runs only
 where the part shows.
@@ -42,6 +43,8 @@ _HATCH_SWELL = np.array([0.6, 1.1, 0.95, 0.45])
 _HATCH_WAVER = Looseness(sway_px=0.35, sway_cell_px=14.0)
 #: The tints made of grain, which `spacing_px` says nothing of.
 _GRAINED = ("crayon", "mezzotint")
+#: No part is stronger or weaker than the rest by more than this many times what they vary by.
+_FURTHEST = 2.2
 #: A pixel is a part's own where the part covers more than this of it.
 _COVERED = 0.5
 
@@ -81,13 +84,7 @@ def lay_fill(
     Returns:
         A density for each pigment, leaving out one of no strength at all.
     """
-    toward = math.radians(how.toward_deg)
-    body = graded(ground.whole, how.body, toward)
-    strengths = {
-        name: body * graded(ground.whole, strength, toward) for name, strength in mix.items()
-    }
-    # One of no strength is bare paper.
-    strengths = {name: strength for name, strength in strengths.items() if strength.any()}
+    strengths = strengths_of(how, mix, ground.whole, seed=seed)
     cover, sheet = ground.cover, ground.sheet
     if not isinstance(how.fill, str):
         return dict(how.fill(cover, strengths, sheet, seed))
@@ -99,6 +96,29 @@ def lay_fill(
         name: lay(how, strength, ground, seed=seed + number)
         for number, (name, strength) in enumerate(strengths.items())
     }
+
+
+def strengths_of(
+    how: Settled, mix: Mapping[str, Grade | np.ndarray], whole: np.ndarray, *, seed: int
+) -> dict[str, np.ndarray]:
+    """How strong each pigment of a fill is to be at each pixel.
+
+    Args:
+        how: How it is laid.
+        mix: The pigments, each with its strength or with an array of them.
+        whole: The part's whole shape, `(h, w)`.
+        seed: The part's own seed.
+
+    Returns:
+        A strength for each pigment, leaving out one of no strength at all, which is bare paper.
+    """
+    toward = math.radians(how.toward_deg)
+    body = graded(whole, how.body, toward)
+    strengths = {
+        name: _varied(body * graded(whole, strength, toward), how.body_varies, name, seed)
+        for name, strength in mix.items()
+    }
+    return {name: strength for name, strength in strengths.items() if strength.any()}
 
 
 def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np.ndarray:
@@ -126,6 +146,15 @@ def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np
     first, last = float(inside.min()), float(inside.max())
     share = np.clip((along - F32(first)) / F32(max(last - first, 1.0)), 0.0, 1.0)
     return F32(strength[0]) + F32(strength[1] - strength[0]) * share
+
+
+def _varied(strength: np.ndarray, by: float, name: str, seed: int) -> np.ndarray:
+    """One part's strength in one pigment, some way off what every such part is told, 1 at most."""
+    if by == 0:
+        return strength
+    off = float(keyed_rng(seed, "body", name).normal())
+    more = math.exp(by * min(max(off, -_FURTHEST), _FURTHEST))
+    return np.minimum(strength * F32(more), F32(1))
 
 
 def part_seed(shape: Shape, sheet: Sheet, seed: int) -> int:

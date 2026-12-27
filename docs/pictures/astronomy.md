@@ -26,7 +26,7 @@ Each dab is all the spots of one turn of the Sun in one band of latitude. There 
 
 The record does not number the cycles. They are divided at the years of least area, and where two meet, the spots far from the equator are given to the new one. The title says whose diagram this is: Annie and Walter Maunder drew the first in 1904.
 
-**Data.** Areas of sunspots from [D. H. Hathaway's continuation of the Royal Greenwich Observatory's record](https://solarcyclescience.com/AR_Database/bflydata.txt), with the USAF's and NOAA's observations. The observations are those of the Royal Observatory and of United States government agencies.
+**Data.** Areas of sunspots from [D. H. Hathaway's continuation of the Royal Greenwich Observatory's record](https://solarcyclescience.com/AR_Database/bflydata.txt), with the USAF's and NOAA's observations. The site states no licence. The observations are those of the Royal Observatory and of United States government agencies.
 
 ## The gaps in the belt of asteroids
 
@@ -39,3 +39,73 @@ Each dot is one asteroid at its mean distance from the Sun. The angle is the ord
 Daniel Kirkwood saw the gaps in 1866. An asteroid there would go round in a simple share of Jupiter's year and be pulled the same way each time. The red arcs are struck where Kepler's third law puts those distances, and not where the dots are thin.
 
 **Data.** Orbits from [NASA and JPL's Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html), the first 30,000 numbered of its two classes between 2 and 4.6 times the Earth's distance. Public domain.
+
+## The dark lines in the light of the Sun
+
+![A wide plate: a band of the Sun's spectrum tinted by hand from deep red through orange, yellow, green and blue to violet, ruled with dark lines, a curve of brightness over it, the letters C, D, E, b, F, G, H and K under it, rows of red ticks for five elements, and seven narrower spectra of stars from hot to cool](astronomy/solar-spectrum.webp)
+
+*Painted by `examples/pictures/solar_spectrum.py`.*
+
+Ten washes make the band, each a colour laid over the edge of the last while the sheet is damp. The lines are ruled over them at each dip of the measured light, broader where the dip is deeper, by one call of `ink_lines` with a width for every line.
+
+Fraunhofer lettered these lines in 1814. A letter is here only where the measured light has a dip to put it on. His A and B are the oxygen of our own air, and this light was gathered above it, so they are left out. The Sun's light is sampled every 10 ångströms, and every 20 in the red, so a line can stand 9 from the figure under it.
+
+**Data.** Spectra of the Sun and of seven kinds of star (A. J. Pickles, 1998) from [the Space Telescope Science Institute's reference atlases](https://doi.org/10.17909/t9-khb7-4049), CC BY 4.0, brought here to one scale and one step. Laboratory lines from [NIST's Atomic Spectra Database](https://physics.nist.gov/asd), a work of the United States government.
+
+## Stars known to have planets
+
+![A tall sheet of buff paper with 4,549 stars set out by heat and brightness: orange and brick dabs rising to the giants at the upper right, a crowd of cream and yellow dabs about the Sun, and a tail of red crayon touches running down to the dwarfs, with a few blue dabs at the left and ten trial dabs of colour along the top](astronomy/planet-hosts.webp)
+
+*Painted by `examples/pictures/planet_hosts.py`.*
+
+**These are only the stars about which somebody has found a planet, and they are not typical of the sky.** Planets have been looked for most about stars like the Sun and about near red dwarfs, and that is where the crowds are.
+
+A star larger than about the Sun is a dab of body colour with its own ragged edge and a darker rim, and a dwarf is a touch of crayon. The whites are Chinese white, which covers the buff paper, with a thin brown edge so that they are not lost on it. The pencil lines join stars of one size, by the law of Stefan and Boltzmann.
+
+**Data.** Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), whose acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Of its 4,877 stars, 4,560 have both a heat and a brightness.
+
+## The total eclipse of 1878
+
+![A chalk drawing on blue-black paper of a total eclipse: two long pale green wings of light reach from a black disc to the edges of the sheet, short rays stand at its poles and rosy flames on its right limb; below on the left, the same sky as the naked eye had it, with Mercury, Mars and Venus over the horizon](astronomy/eclipse-1878.webp)
+
+*Painted by `examples/pictures/eclipse_1878.py`.*
+
+This is after Trouvelot's own account of what he saw. `pastel` lays a pale green three times, rubbed each time along another part of the corona, and the shape of the light is in its `pressure` and never in its cover, so that it comes apart into grains and not into a gradient. Over that are 520 strokes of the stick, white by the limb, and 54 long strokes that go out alone. The Moon is the bare paper. The flames are `ink_lines` in thick gouache. The two discs, the lean of the Sun and every planet and star are where they were from Creston in Wyoming at 22h 26m 08s by Greenwich, a few seconds before the Sun came back. The corona and the flames are not measured: they are drawn by eye from his words.
+
+**Data.** Places of the Sun, the Moon and the planets from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which are free to use; stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause. Trouvelot's account is in the manual he wrote for his astronomical drawings (1882), which is out of copyright.
+
+## The Milky Way unrolled
+
+![A long sheet of black paper with the Milky Way across it from end to end in blue-grey, white and cream chalk, thickest in the middle, with dark lanes and holes that are the bare paper; the two Magellanic Clouds are smudges under it, bright stars are dots of white, a few named in a pale hand, and galactic longitude is ticked along the foot](astronomy/milky-way.webp)
+
+*Painted by `examples/pictures/milky_way.py`.*
+
+Three coats of `pastel`: blue-grey rubbed along the band, white from 3,800 short strokes that follow the edges of the light, and cream where it is brightest. How hard each is pressed is the brightness of the sky, by equal ratios. The dark lanes are brought out against the light beside them, as an eye does it, and they are bare paper. A finger's rub longer than about 40 pixels wiped them out.
+
+Cornelis Easton drew the Milky Way this way in 1893, by eye. This is drawn from a survey, and it copies no drawing of his. The 80 single stars are all those to magnitude 2.6 within the sheet's latitudes, and they are wider the brighter they are.
+
+**Data.** Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause.
+
+## Saturn for thirty years
+
+![A sheet of blue-grey paper with thirty small studies of Saturn in six rows, each on its own patch of dark wash with a pencilled date from 1996 to 2025 under it: an ochre globe with brown belts, its white rings closed to a line at the start, wide open in 2002, closed again in 2009, wide open the other way in 2017 and a line once more at the end](astronomy/saturn-years.webp)
+
+*Painted by `examples/pictures/saturn_years.py`.*
+
+Each is one night, the one in its year when the globe looked broadest. The tilt of the rings, the size of the globe and the lean are computed for it, and all thirty are to one scale. They are painted together, a coat at a time as a miniaturist would: two washes of night, the far half of the rings, the globes, the belts, then the near half over them. The body colour thins and thickens by a noise, and lies thicker along its edge. Two of the patches end in a dry brush.
+
+The belts are laid in by eye and are not that night's weather. One thing on a globe is: the white train on that of April 2011 is the great storm that broke out the December before, at 35 degrees north. The globe throws no shadow on the rings, because on these nights the Sun was behind the observer.
+
+**Data.** Tilt, size and lean computed from places by [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and Saturn's pole in [NAIF's planetary constants](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). United States government work.
+
+## The Moon at first quarter
+
+![A large half-lit Moon in brown ink wash on cream paper: the right half is bare paper with pale grey seas, the line down the middle breaks up into brown washes, black shadows and craters, with specks of white beyond it, and the left half sinks into a dark wash brushed loosely round the whole disc](astronomy/moon-quarter.webp)
+
+*Painted by `examples/pictures/moon_quarter.py`.*
+
+Galileo's means at the end of 1609: brown ink, water and the paper. The light on the relief is worked out first, with every cast shadow, for the evening of 4 December 1609 over Padua. It is not painted as a tone. Each `wash` is laid where the light is under one level, on a smaller and a darker patch than the one before, so the shading is a few hard edges and no gradient. The paper is hardly damp, a `damp` of 0.12: at 1 the shadows ran into soft spots.
+
+The slopes take the light as if they were nearly twice as steep, or the hills would hardly show; the shadows are cast by the true ones. The sky is two coats of short strokes taken round the disc. The peaks past the line are touches of `gouache`.
+
+**Data.** Relief and albedo from NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (LOLA and LROC): NASA's Scientific Visualization Studio. The Moon's place that evening from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). United States government work.

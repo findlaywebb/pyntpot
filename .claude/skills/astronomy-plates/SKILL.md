@@ -9,7 +9,7 @@ Load `paint-a-picture` first. A diagram with axes also wants `period-data-graphi
 
 ## The one principle
 
-**On dark paper you paint the light, and every pale speck is a claim.** The paper is the darkest thing there. A flake of dust, a fleck of spatter or a grain of paper that would be charm on cream is, here, a star that does not exist.
+**On dark paper you paint the light, and every pale speck is a claim.** A fleck of spatter that would be charm on cream is, here, a star that does not exist.
 
 ## The three kinds
 
@@ -21,32 +21,32 @@ Load `paint-a-picture` first. A diagram with axes also wants `period-data-graphi
 
 ## Light on dark
 
-- The paper is one of `pyntpot.ink.PAPERS`: `night`, `black`, `blue_grey`, `brown`, `buff` or `cyanotype`. A `paper_hex` alone is a flat fill, and looks like a screen.
-- `pyntpot.ink.PigmentLayer` has a transparency as its third number, and body colour needs it: without one, white paint on dark paper vanishes. Take it from `pyntpot.ink.pigment`, as `pigment("chinese_white").transparency`.
-- Strengths of white, and which white: [reference/body-colour.md](reference/body-colour.md).
-- A nebula or a moon is pressure, not wash density: more of the paper's high places covered, not a whiter film. Use a dry mark (`Pen.crayon` or `Pen.pencil` of `pyntpot.ink.Pen`, or `pyntpot.ink.tint` in crayon) and build it up. A pastel stick is coming: `paint-a-picture/reference/still-to-come.md`.
+- The paper is one of `pyntpot.ink.PAPERS`: `night`, `black`, `blue_grey`, `brown`, `buff` or `cyanotype`. A `paper_hex` alone looks like a screen.
+- The steps are in `docs/how-to/paint-light-on-dark-paper.md`, but spatter no stars. How strong, how hard pressed and which white: [reference/body-colour.md](reference/body-colour.md).
+- Give each `pyntpot.ink.PigmentLayer` its pigment's `transparency`, or white on dark paper vanishes.
+- A nebula or a moon is chalk, `pyntpot.ink.pastel`, and its light is drawn in `pressure`: more of the paper's tooth covered, not a whiter film. Rubbed colour goes first, unrubbed over it; one `rub_angle` a mark, one `seed` a colour. Dark lanes are bare paper.
 - White lettering is `pyntpot.letters.inscribe` with a `pyntpot.letters.InkingStyle` in a pale `ink`, some `grain`, and a `wander` of about 0.6.
 
 ## Stars
 
-- Size goes with light, on a scale you state; the brightest are wide enough to show they were touched on, not plotted. No two are quite round.
-- Colour from the colour index, held back: at the eyepiece most stars are white.
-- Real glow is small. A veil from `pyntpot.ink.blurred` at about half strength is enough, and only round the brightest.
+- Size goes with light, on a scale you state; the brightest show that they were touched on, not plotted. Colour is from the colour index, held back.
+- Real glow is small: a rub of chalk at a `pressure` of about 0.3, and only round the brightest.
 
 ## True to the sky
 
-- Say which way is up. A naked-eye chart has north up and east to the **left**; most telescopes of the time turned it over. The caption says which.
-- Say the limit of what is shown: "to the 6th magnitude".
+- Say the limit of what is shown, and which way is up. A naked-eye chart has north up and east to the **left**; most telescopes of the time turned it over.
 - Dates and times are UT, and the calendar is named where it matters: Galileo's nights are Gregorian.
-- Positions come from an ephemeris or a catalogue file, never from memory. The script reads a file; it fetches nothing.
-- An ephemeris is what the sky did; an observer's sketch is what they saw. If both are on the sheet, they are drawn differently.
+- Positions come from an ephemeris or a catalogue file, never from memory. A row is not always a star, and where a query stops is no gap in the sky: JPL's main belt ends at 3.200 au by definition.
+- An ephemeris is what the sky did; an observer's sketch is what they saw. Draw the two differently.
 
-## Worked example
+## Worked examples
 
-`scripts/pleiades.py OUT` draws the eleven stars of the cluster down to the 6th magnitude, 640 pixels wide in about five seconds, from the star file the gallery already has. Its weak points: the glow round each star is hardly there, and the names are brighter than some of the stars.
+`scripts/pleiades.py OUT`: eleven stars down to the 6th magnitude, white and chalk on night paper, 640 pixels wide in about three seconds. Weak points: the chalk is thickest where two stars are close, and the names outshine the faint ones. In the gallery:
+- `examples/pictures/butterflies.py`: 27,885 dabs that are the data, in two calls of `ink_lines`, and a Sun in `pyntpot.ink.stipple`. `examples/pictures/asteroid_gaps.py`: 30,000 dots inked patch by patch, so that the ink runs low by patches.
+- `examples/pictures/four_moons.py`: a thread whose width is how near the moon was, and beside it what Galileo noted each night.
 
 ## Gotchas
 
-- **Spatter for texture put 26 false stars on the Pleiades.** It looked better and it was untrue. Texture on dark paper goes darker, or stays out of the field.
-- **A name set to the right of one star covered the next.** Labels in a cluster are placed by hand, each on its own side, and checked at 1:1.
-- **Catalogues under CC BY-NC cannot be used here**, and some of the convenient ones are. Check before you gather.
+- **Spatter for texture put 26 false stars on the Pleiades.** Texture on dark paper goes darker, or stays out of the field.
+- **A name set to the right of one star covered the next.** Place the labels of a cluster by hand.
+- **A Moon whose night side was as bright as paper, ruled in dashes, was a map and not a ball.** Lit side bare, night sunk in a dark wash, crisp black shadows only at the terminator, a single touch of white for each peak beyond it.
