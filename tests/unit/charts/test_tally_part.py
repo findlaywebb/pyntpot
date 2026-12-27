@@ -46,6 +46,17 @@ def test_a_pile_may_stand_off_its_place_and_to_one_side() -> None:
     assert piles[0][0][0, 1] == pytest.approx(477)
 
 
+def test_no_bar_leans_so_far_that_it_reads_as_another_mark() -> None:
+    """Of three thousand level bars none is more than 2 degrees off level, either way, and some come near it."""
+    part = Tallies(PANEL, [(50, 50)], [3000], row=60, long_px=20)
+    bars = np.array(part.drawn(COPPER_ENGRAVING).lines[0].lines)
+    way = bars[:, 1] - bars[:, 0]
+    leans = np.degrees(np.arctan(way[:, 1] / way[:, 0]))
+    assert leans.min() > -2
+    assert leans.max() < 2
+    assert np.ptp(leans) > 3
+
+
 def test_a_hand_lays_the_bars_unevenly_and_loses_none() -> None:
     """There are as many as were counted, none is just where a ruler has it, and none is further off than 3 pixels."""
     tallies = Tallies(PANEL, [(50, 90)], [43], row=5, away=90)

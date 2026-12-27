@@ -58,6 +58,13 @@ class TestBetween:
         assert (over[0][:, 0].min(), over[0][:, 0].max()) == (0, 50)
         assert (under[0][:, 0].min(), under[0][:, 0].max()) == (50, 100)
 
+    def test_the_colours_meet_at_the_level_they_cross_at(self) -> None:
+        """One falls from 15 to 5 as the other climbs from 5 to 15, so each colour has a corner at 10, halfway."""
+        years = [0, 2, 8, 10]
+        falls, climbs = Curve(PANEL, years, [15, 15, 5, 5]), Curve(PANEL, years, [5, 5, 15, 15])
+        for (shape,) in Between(falls, climbs).spaces():
+            assert [50, 100] in shape.tolist()
+
     def test_a_value_is_a_level_line(self) -> None:
         """The space down to 5 stops there."""
         over, under = Between(Curve(PANEL, [0, 10], [10, 10]), 5).spaces()

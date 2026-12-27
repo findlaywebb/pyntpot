@@ -23,6 +23,15 @@ def test_a_band_is_as_wide_as_its_amount() -> None:
     assert [_across(edges) for edges in band.edges()] == pytest.approx([40, 25, 10])
 
 
+def test_an_amount_under_one_is_drawn() -> None:
+    """Amounts may be shares of a whole; only nought leaves the way bare."""
+    way = [(10, 10), (50, 10), (90, 10)]
+    share = FlowBand(PANEL, way[:2], [0.5], 40).drawn(LITHOGRAPH)
+    none = FlowBand(PANEL, way, [0.5, 0], 40, outlined=True).drawn(LITHOGRAPH)
+    assert len(share.colours) == 1
+    assert [edge[-1, 0] for each in none.lines for edge in each.lines] == [500, 500]
+
+
 def test_two_stretches_meet_without_a_gap() -> None:
     """At a bend with one amount the second begins where the first ends, on both sides."""
     first, second = FlowBand(PANEL, [(10, 10), (50, 10), (80, 40)], [3000, 3000], 0.01).edges()
