@@ -72,3 +72,14 @@ After the manner of ink bamboo that Wen Tong began in the 1000s and Zheng Xie ca
 A stem is a stroke to each joint, and the brush is filled again only at every second or third, so the tone falls and comes back. A leaf is one stroke, pressed and lifted: it leaves its twig the way the twig grows, and then the wind takes it.
 Near leaves are black and far ones grey, in the same ink. One stem is broken off by the edge of the paper.
 The paper is `xuan`, raw and absorbent. Where a stroke was full its edge was given to `WetWash` and feathered into the sheet, the grey strokes first and the black ones apart from them; the dry ones brought no water and stayed sharp. The seal is a leaf, and no one's.
+
+## Orchid, plum and chrysanthemum, three album leaves
+
+![Three cream album leaves side by side in black and grey ink: an orchid with long crossing leaves and pale flowers, a pale plum bough with black moss and small outlined flowers, and two chrysanthemums with outlined petals over soft dark leaves](east-asian-ink/flower-album.webp)
+
+*Painted by `examples/pictures/flower_album.py`.*
+
+Two ways to paint a flower, side by side: boneless, where one wet stroke is the whole petal or leaf, and in outline, where a line goes round it and the paper is the petal.
+The orchid is boneless throughout, in the general manner of scholars' orchids, and has no ground drawn under it.
+The plum is after Wang Shishen's *Plum Blossoms*, probably of 1739 (1985.366): a pale wet bough, black moss along its upper edge, flowers in line. The chrysanthemum is after the petals in Chen Hongshou's *Paintings after Ancient Masters*, of the first half of the 1600s (1979.27.2.17), set over boneless leaves. Both are in the Cleveland Museum of Art. The arrangements are ours.
+The orchid and the leaves of the chrysanthemum were soaked into raw `xuan` paper with `WetWash`. Their petals and lobes stand a few pixels apart, so the ink creeps into the gap from both sides and leaves a pale line. The seals are a leaf and a mountain, and no one's.
