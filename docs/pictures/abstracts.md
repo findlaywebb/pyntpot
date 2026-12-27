@@ -54,7 +54,7 @@ Nothing here is drawn. There is a floor, which is a field of heights, and there 
 
 ## Gold thread and iron wire
 
-![A pale green dish of six petals seen from above, its rim brown, filling a square cream sheet; wide black cracks cut it into some thirty pieces, fine brown cracks divide most of those again, and into one piece at the lower left the black has run while it was wet](abstracts/crackled-glaze.webp)
+![A pale green dish of six petals seen from above, its rim brown, a little to the left on a square cream sheet; wide black cracks cut it into some thirty pieces, fine brown cracks divide most of those again, and into one piece at the lower left the black has run while it was wet](abstracts/crackled-glaze.webp)
 
 *Painted by `examples/pictures/crackled_glaze.py`.*
 

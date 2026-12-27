@@ -120,6 +120,10 @@ class TestLog:
         """Over two powers of ten each has three ticks."""
         assert Log(1, 100).ticks() == (1, 2, 5, 10, 20, 50, 100)
 
+    def test_three_powers_still_have_twos_and_fives(self) -> None:
+        """Four powers of ten are the most, at about eight ticks, that are not ruled alone."""
+        assert Log(1, 1000).ticks() == (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)
+
     def test_many_powers_have_a_tick_each(self) -> None:
         """Over six powers, only the powers are ruled."""
         assert Log(1, 1e6).ticks() == (1, 10, 100, 1e3, 1e4, 1e5, 1e6)

@@ -48,8 +48,8 @@ E. Command, example, docs
 - [x] A drawing's own colours matched as thin washes (`colour_thinning.py`); `Handling.body_varies`.
 - [x] The how-to page and its two figures; the older page's list of refusals; the `paint-from-svg` skill.
 - [x] `wet_filling.py`: `Handling.fill` of `"wet"` and `Handling.wait`. Commit.
-- [x] Mutation-test the changed functions, before `wet_filling.py` was written: 5,091 mutants in 22 modules, each run against the unit tests
-      of this spec alone, and 652 survived. The survivors fall in five kinds:
+- [ ] Mutation-test the changed functions. Not finished: `wet_filling.py` was written later and is not in the count, and the survivors are not all
+      settled. Before it, 5,091 mutants in 22 modules were each run against the unit tests of this spec alone, and 652 survived. They fall in five kinds:
   - What nothing tested, and now is: paint at another `Sheet.scale` (hatching, rules, gaps, the crisp edge, a caller's stroke), a graded
     fill that is translucent, a part off the plate, a gap under a pixel, a line that runs off the plate, the seed of a recipe's warp, the
     long way across a slanted thing, strokes of two kinds in one ink.
@@ -60,4 +60,4 @@ E. Command, example, docs
   - **Open, and worth a test:** how a second pull of a line is set aside and how far a line goes over itself again (`_set_aside`, `_pulls`,
     `_second_pass` in `line_redrawing.py`), the drift of a crisp wash (`Drift.of`), meetings of three edges (`shared_edges.py`), and the
     options of a written gradient (`svg_writing.py`).
-- [x] Gates green, but for two tests of the picture gallery that wait for other specs' pictures.
+- [x] Gates green. The two tests of the picture gallery that waited for other specs' pictures pass since those were merged.

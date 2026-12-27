@@ -100,6 +100,26 @@ def test_the_title_is_over_the_chart_and_the_note_under_it() -> None:
     assert 240 < feet[1] < 300
 
 
+def test_a_title_keeps_off_the_page_s_edge_and_off_the_chart() -> None:
+    """Its capitals are under a margin of 13.5 pixels, a share of the page's height, and over the grid at 40."""
+    (title,) = Chart((400, 300), [Grid(PANEL)], title="Trade", manner=PLAIN).drawn()[-1].words
+    assert title.anchor is not None
+    foot = title.anchor[1]
+    assert foot - measure_setting(title)[1] - 13.5 > 3
+    assert 40 - foot > 3
+
+
+def test_a_note_of_many_rows_is_made_to_fit_under_the_chart() -> None:
+    """Three rows in the 46 pixels from the grid to the margin are set smaller, tails and all."""
+    text = "In tons.\nBy sea.\nBy land."
+    rows = Chart((400, 300), [Grid(PANEL)], note=text, manner=PLAIN).drawn()[-1].words
+    first, last = rows[0], rows[-1]
+    assert first.anchor is not None
+    assert last.anchor is not None
+    assert first.anchor[1] - 0.72 * first.size > 240
+    assert last.anchor[1] + 0.22 * last.size < 300 - 13.5
+
+
 def test_layers_take_ink_of_the_caller_s_own() -> None:
     """What is added to the ink is over the colour and under the letters."""
     shape = Drawn(colours=[Coloured([_box(20, 20, 180, 180)], "#e0a838")])

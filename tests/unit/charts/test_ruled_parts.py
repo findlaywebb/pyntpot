@@ -145,6 +145,22 @@ def test_a_frame_stands_round_its_panel() -> None:
     assert Frame(PANEL).drawn(COPPER_ENGRAVING).borders == ((92, 92, 1108, 608),)
 
 
+@pytest.mark.parametrize(
+    ("side", "edge", "away"), [("left", 100, -1), ("right", 1100, 1)], ids=["left", "right"]
+)
+def test_the_name_of_an_upright_axis_is_off_its_own_side(side, edge, away) -> None:
+    """The name is outside the panel and above its top, over the column of figures and not over the side."""
+    panel = Panel((100, 200, 1100, 600), across=PANEL.across, up=PANEL.up)
+    (name,) = [
+        word
+        for word in Axis(panel, side, name="Tons").drawn(COPPER_ENGRAVING).words
+        if word.text == "Tons"
+    ]
+    x, y = _place(name)
+    assert 20 < away * (x - edge) < 80
+    assert 150 < y < 200
+
+
 class TestSpans:
     """Boxes with names."""
 
@@ -165,6 +181,22 @@ class TestSpans:
         wide = measure_setting(outside)[0]
         assert _place(outside)[0] - wide / 2 > 620
         assert outside.size < inside.size
+
+    def test_a_name_with_no_room_beside_it_is_close_under_its_box(self) -> None:
+        """Between two boxes with names of their own, the short one's is within its own height of the foot."""
+        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
+        part = Spans(strip, ["Pitt", "Rockingham", "Fox"], [0, 49, 51], [49, 51, 100], levels=1)
+        name = part.drawn(COPPER_ENGRAVING).words[1]
+        top = _place(name)[1] - measure_setting(name)[1]
+        assert _place(name)[0] == 500
+        assert 170 < top < 170 + name.size
+
+    def test_a_name_is_no_larger_in_a_longer_box(self) -> None:
+        """Room to spare is left as room, so that a row of names is all of one size."""
+        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
+        part = Spans(strip, ["Rockingham", "Rockingham"], [0, 35], [30, 100])
+        shorter, longer = part.drawn(COPPER_ENGRAVING).words
+        assert shorter.size == longer.size
 
     def test_a_span_is_cut_at_the_panel_and_left_open(self) -> None:
         """One that began before it has no line down its left, and one that goes on after it none down its right."""
@@ -316,6 +348,17 @@ def test_an_upright_axis_is_named_over_its_figures() -> None:
         _place(figure)[0] + measure_setting(figure)[0] / 2, abs=1
     )
     assert _place(name)[1] < _place(figure)[1] - figure.size
+
+
+def test_a_foot_is_named_under_its_figures() -> None:
+    """The name is in the middle of the side, a row of letters clear of the figures over it."""
+    *figures, name = (
+        Axis(PANEL, "foot", at=[1800, 1900], name="Years").drawn(COPPER_ENGRAVING).words
+    )
+    assert name.text == "Years"
+    x, y = _place(name)
+    assert x == 600
+    assert y - name.size > max(_place(figure)[1] for figure in figures)
 
 
 def test_a_title_s_rows_may_be_of_different_sizes() -> None:

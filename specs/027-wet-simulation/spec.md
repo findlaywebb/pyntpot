@@ -32,9 +32,10 @@ scans of ink painting. What they show at full size, and ours did not:
 
 ## Acceptance criteria
 
-The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn on.
+The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn on. That was the aim, and it is not wholly so: the
+lobes of a drop, the line of a backrun and where the grain lies inside a cell are drawn, from what the water did (ADR 0110).
 
-- [ ] 1. **Paper.** A sheet of a kind has a height that is spread evenly over 0 to 1, so a brush of pressure `p`
+- [x] 1. **Paper.** A sheet of a kind has a height that is spread evenly over 0 to 1, so a brush of pressure `p`
       touches a share `p` of it, on a proof too. With no kind a sheet is today's, to the bit. On hot, cold and rough paper half the relief's variance lies in features
       wider than 1.1 to 1.8 teeth. A dry stroke catches the peaks. `paper_plate` lights the relief from
       one side and leaves the mean colour within 1 in 255.
@@ -43,10 +44,14 @@ The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn
 - [x] 3. **Soft and hard.** The same edge laid on wet paper is at least five times as wide as on dry.
 - [x] 4. **Backruns.** Water dropped into a half-dry wash leaves a centre under half the wash's density
       inside a ring at least a quarter over it, and the later the drop, the steeper the ring.
-- [x] 5. **Granulation.** The density of an ultramarine wash follows the hollows (correlation with the
-      height under -0.5); that of a quinacridone one hardly does (over -0.3).
+- [ ] 5. **Granulation.** The density of an ultramarine wash follows the hollows (correlation with the
+      height under -0.5); that of a quinacridone one hardly does (over -0.3). Ultramarine is at -0.78. Quinacridone misses: over three
+      sheets it is at -0.38 to -0.46, though its grain is a fifth as strong as ultramarine's. The test asks for that difference in
+      strength, and works out quinacridone's correlation without asking anything of it.
 - [ ] 6. **Tilt.** At a slope of 0.4 a wash is at least twice as dense at its foot as at its head, and a
-      bead forms there. Nothing leaves the paper.
+      bead forms there. Nothing leaves the paper. The bead forms and the pigment stays on the paper, but the foot falls short: 1.95 times
+      the head as its author measured it, and 1.84 to 1.88 over three sheets measured again in the rows the test reads, 20 to 70
+      pixels in from each edge. Over the outer 50 pixels, where the bead lies, it is 2.2 to 2.4. The test asks for 1.8.
 - [x] 7. **Lifting.** A thirsty brush leaves more of a pigment that stains heavily (perylene maroon) than of one that
       stains less (ultramarine), by a fifth or more.
 - [x] 8. **Absorbent paper.** On xuan the water of a full stroke runs 9 pixels or more past where the brush
@@ -61,11 +66,13 @@ The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn
       (mean difference under 0.03 in density).
 - [ ] 12. A plate of 3,000 by 2,200 under a wash in four pigments takes under 40 seconds of processor time and under
       2 GB. 200 brush marks laid in groups on a 2,400 by 3,600 xuan sheet take under 60. A mark laid as a
-      box costs its box, not the sheet, and dries as it would in whole-sheet arrays.
+      box costs its box, not the sheet, and dries as it would in whole-sheet arrays. The memory is met, at 1.4 GB, and a mark laid by its box
+      is the same to the bit. The time is not: the plate took 85 seconds of processor time, with ten marks in five pigments on a busy
+      machine. The 200 marks on xuan have never been timed.
 - [x] 13. A wrong shape, a negative, a value that is not finite, an unknown kind or pigment, or a pigment
       laid where there is no water raises `ValueError` that names the argument.
-- [ ] 14. No golden, docs image or pinned hash moves.
-- [ ] 15. Crops at full size beside the scans, looked at, with what is still wrong said in the ADR.
+- [x] 14. No golden, docs image or pinned hash moves.
+- [x] 15. Crops at full size beside the scans, looked at, with what is still wrong said in the ADR.
 
 ## Out of scope
 

@@ -24,7 +24,7 @@ SIZE = 2400
 PAPER = Paper(full=SIZE, tall=1.0, kind="cold", tint="#efe6d2")
 SEED = 1279
 #: The dish's middle, the reach of its petals and of its well, and how deep the notch between two petals goes.
-MIDDLE, REACH, WELL, NOTCH = (0.485, 0.505), 0.452, 0.300, 0.030
+MIDDLE, REACH, WELL, NOTCH = (0.468, 0.518), 0.440, 0.292, 0.030
 #: How many cracks were wide enough to stain dark, and how many came after them.
 DARK, LATE = 30, 330
 #: How many of the first cracks always cross the largest piece, and how often a later one does.
@@ -38,7 +38,7 @@ FAINTEST, HALF = 0.08, 0.5
 #: How far past the edge of the dish the cracks are drawn, so that they reach it.
 PAST = 0.02
 #: A place in the piece that was still wet when the dark went on.
-STILL_WET = (0.335, 0.630)
+STILL_WET = (0.322, 0.640)
 
 
 @dataclasses.dataclass(frozen=True)
