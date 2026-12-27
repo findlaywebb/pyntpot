@@ -104,6 +104,16 @@ After the comparative plates that atlases carried from the 1820s to the 1850s. E
 
 **Data.** The heights and lengths are Wikidata's (CC0), as they stood on 27 December 2026. The length of a river depends on who measures it, and on which stream is called its source: here the Nile has 6,650 km and the Amazon 6,400, the CIA World Factbook gives the Amazon 6,436, and some surveys make it the longer of the two. Each river is the named river alone, so the Mississippi is without the Missouri. The shapes of the mountains, their snow and the bends of the rivers are made up, and a length is measured straight down the plate.
 
+## The heights of 934 children against their parents', after Francis Galton, 1886
+
+![A ruled lithograph plate: small sloping figures count the children at each height across and their parents' height up, crowding to 50 in the middle and thinning to ones at the edges. A pale blue ellipse leans over the crowded part. A red line through its middle, where the children stand, is steeper than a dashed one that shows them as tall as their parents](data-by-hand/hereditary-stature.webp)
+
+*Painted by `examples/pictures/hereditary_stature.py`.*
+
+After two plates of one paper: the tallies and the ellipse are Plate X's, and the two lines are Plate IX's, "Rate of Regression in Hereditary Stature". Galton smoothed his counts before he drew through the equal ones; these are the counts as they fall, each to the nearest inch. The middle, the slope of the red line and the ellipse with half the children in it are worked out by the script from the heights. It is made with `pyntpot.charts` in its `LITHOGRAPH` manner, with the counts as `Setting`s, each moved a little to stand clear of the ellipse and the lines; where one cannot, the line stops for it.
+
+**Data.** The heights are from Galton's notebook of families, transcribed by Beverley Shipley in 2001 and taken here from the R package [HistData](https://cran.r-project.org/package=HistData): the 934 children whose height is given as a number, of 205 families. He measured in inches, which are kept beside the centimetres. As he did, a daughter's height and a mother's are multiplied by 1.08, and the parents' is the mean of the two. For each centimetre that parents stand from the middle height their children stand 0.71 of one. Taking other families from the same book at random it comes to between 0.61 and 0.82, so the two thirds that Galton gave agrees with it. Galton also founded eugenics, which this figure does not support.
+
 ## A colour for every year
 
 ![A sheet of watercolour paper with sixteen rows of small painted dabs, twenty-five to a row, one for each year from 1659 to 2025. Cold years are blue, middling ones grey-green and ochre, warm ones red. The colours are mixed up together for three centuries, with most blue in the 1680s and 1690s, and the last two full rows turn red. Pencil notes ring 1740, the coldest, and 2025, the warmest. A key of ten dabs runs along the foot.](data-by-hand/colour-for-every-year.webp)
