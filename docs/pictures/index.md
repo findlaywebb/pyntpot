@@ -51,8 +51,11 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Antarctica in white on blue paper](atlas/thumbnails/antarctica-ice.webp "Antarctica in white on blue paper")](atlas.md#antarctica-in-white-on-blue-paper)
 [![The godwits' year](atlas/thumbnails/godwits-year.webp "The godwits' year")](atlas.md#the-godwits-year)
 [![Fifty years of earthquakes](atlas/thumbnails/earthquakes.webp "Fifty years of earthquakes")](atlas.md#fifty-years-of-earthquakes)
+[![Carbon in electricity](atlas/thumbnails/carbon-in-electricity.webp "Carbon in electricity")](atlas.md#carbon-in-electricity)
+[![Where refugees live](atlas/thumbnails/where-refugees-live.webp "Where refugees live")](atlas.md#where-refugees-live)
+[![The people of the world](atlas/thumbnails/people-in-circles.webp "The people of the world")](atlas.md#the-people-of-the-world)
 
-[The Earth from above the Sahara](atlas.md#the-earth-from-above-the-sahara), [Iceland, wet in wet](atlas.md#iceland-wet-in-wet), [Antarctica in white on blue paper](atlas.md#antarctica-in-white-on-blue-paper), [The godwits' year](atlas.md#the-godwits-year), [Fifty years of earthquakes](atlas.md#fifty-years-of-earthquakes).
+[The Earth from above the Sahara](atlas.md#the-earth-from-above-the-sahara), [Iceland, wet in wet](atlas.md#iceland-wet-in-wet), [Antarctica in white on blue paper](atlas.md#antarctica-in-white-on-blue-paper), [The godwits' year](atlas.md#the-godwits-year), [Fifty years of earthquakes](atlas.md#fifty-years-of-earthquakes), [Carbon in electricity](atlas.md#carbon-in-electricity), [Where refugees live](atlas.md#where-refugees-live), [The people of the world](atlas.md#the-people-of-the-world).
 
 ## [Natural history](natural-history.md)
 

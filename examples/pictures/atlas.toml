@@ -65,3 +65,37 @@ Those of magnitude 7 and over are drops of thin paint, a `wash` with little body
 data = "The [catalogue](https://earthquake.usgs.gov/earthquakes/search/) of the U.S. Geological Survey, magnitude 5.5 and more, 1976 to 2025, public domain in the United States. Two rows that it lists as earthquakes are left out, because they are nuclear tests in Nevada: Hermosa on 2 April 1985 and Darwin on 25 June 1986. The Department of Energy's [list of its tests](https://www.osti.gov/servlets/purl/1351809) has both within a hundredth of a second of the catalogue's times and at the same places. Six test grounds of other countries were looked at too, and no test was found among the rows there, which is not a full search. More than a third of the depths are given as exactly 10 or 33 km, which is often a set figure and not a measured one."
 reads = ["atlas/earthquakes.npz"]
 width = 1400
+
+[[picture]]
+script = "carbon_in_electricity"
+title = "Carbon in electricity"
+alt = "A printed map of the world, with Europe three times as large in a box below it. Each country is in one of six reds, from pale to dark, by the grams of carbon dioxide given off for a kilowatt-hour of electricity made there in 2024. France, at 40, is among the palest; India, at 703, is among the darkest; Brazil is at 102, the United States at 384 and China at 559. Ukraine is ruled with slanting lines and lettered: no figure since 2022. The sea is blue, with fine lines that follow every coast"
+how = """
+After the lithographs of Francis Walker's Statistical Atlas of the United States, 1874. `atlas.Shaded` sorts the countries into steps, and the script prints each step itself: a flat tint, with rules over it one way for the middle steps and both ways for the dark ones, so that they differ in pattern as well as in tone. The tints are scraped away round the lettering, as from a stone.
+
+Read back off the finished sheet, all 100 countries large enough to sample are nearest to their own step in the key.
+"""
+data = "Ember, [Yearly Electricity Data](https://ember-energy.org/data/yearly-electricity-data/), 2026, CC BY 4.0. The figures are for the electricity a country makes and not for what it uses, and count the whole life of a power station. Ember estimates the latest year where a country has not reported it. Ukraine's figures end in 2022. Ember has one figure for Somalia and none for Somaliland, and two of its three sources there, IRENA and Global Energy Monitor, place power stations in Somaliland in Somalia, so the map counts the one in the other. Borders after [Natural Earth](https://www.naturalearthdata.com/), public domain."
+reads = ["world/electricity.npz"]
+
+[[picture]]
+script = "where_refugees_live"
+title = "Where refugees live"
+alt = "A map from the Americas to Malaysia, with bands of colour from the countries that people fled to those where they lived at the end of 2025, each as wide as the people are many. The widest are green, from Venezuela to Colombia, Peru and Chile, and yellow, from Ukraine to Germany and Poland. Others leave Syria in pink, Afghanistan in blue, Sudan in brown and South Sudan in lilac, and the rest are dark grey. Figures in thousands are lettered along them. Under the title: Nearly two in every three had fled one of six countries"
+how = """
+After Charles Joseph Minard's map of the world's emigrants, 1862. The bands from one country leave it as one trunk and part on the way. `branching_bands_kit.py` lays them side by side, so that a trunk is as wide as all that go by it, and `refugee_ways.py` says by hand which places each goes past, since Minard chose his for the sake of the reader too. The land is `atlas.Land` made plainer, without its fjords and small islands.
+
+Read back off the finished sheet near its end, each of the 50 bands is as wide as its number to within 22,000 people.
+"""
+data = "UNHCR [Refugee Population Statistics Database](https://www.unhcr.org/refugee-statistics), CC BY 4.0: refugees, asylum seekers and others who need protection abroad, at the end of 2025. The bands are people living somewhere, and neither the journeys of one year nor the roads they took. The 50 groups of over 150,000 are drawn, 30 million of 45 million people. Not counted: those who fled within their own country, and Palestinian refugees in the care of UNRWA. Counted in the 45 million but not drawn: 1.4 million asylum seekers in the United States whose country is not given. Borders after [Natural Earth](https://www.naturalearthdata.com/), public domain."
+reads = ["world/refugees.npz"]
+
+[[picture]]
+script = "people_in_circles"
+title = "The people of the world"
+alt = "174 circles, one for each country, near their places on a map that is not drawn, each as large as its people in 2025, with a darker circle in it as large as its people in 1950. They are green for the Americas, blue for Europe, yellow for Africa, red for Asia and violet for Oceania. India and China are by far the largest. In Europe the dark circles nearly fill the pale ones, and in Africa they are small. Beside them: Where one person lived in 1950, more than three live now, and in Africa nearly seven"
+how = """
+After the circles of William Playfair's Statistical Breviary, 1801. `atlas.Discs` with `apart=True` moves the circles until none touches another, and keeps each as near its place as it can. A name stands in its circle where it fits, else beside it or on bare paper with a fine line to it. The other 62, most of them in the thick of the crowd, are left without one.
+"""
+data = "United Nations, [World Population Prospects 2024](https://population.un.org/wpp/), CC BY 3.0 IGO. The people of 2025 are a forecast from 2023. The borders are today's for both years. A country of under half a million people has no circle."
+reads = ["world/people-by-country.npz"]
