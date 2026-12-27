@@ -1,7 +1,7 @@
 """The hand: it writes a setting in a real face, a little differently each time.
 
 Key types: `Hand`, which opens the face a `FaceStyle` names and writes a
-`Setting` as `Mark`s, and measures text in that face; the `Setting` and `Mark`
+`Setting` as `Mark`s or fills it as a coverage mask, and measures text in that face; the `Setting` and `Mark`
 it trades in live in `letters.setting`.
 
 The face gives the proportions, which is the whole reason for taking one: a
@@ -22,6 +22,10 @@ generator of its own, keyed by that seed, the glyph's row, its place in the row
 written differently itself and leaves every other glyph of the name, and
 whatever the caller draws after the name, as they were.
 
+`cover` sets the same letters as shapes to be washed, not strokes to be inked. It takes the
+draws `write` takes, so a title may be filled and then inked over, and it varies a glyph whole:
+all of its contours take one glyph's draws, so a counter stays where it is in its letter.
+
 It does not choose where a name sits, which way along a line it reads, how far
 it is lifted off a feature or which ink a class of feature takes: those arrive
 in the setting. It draws no furniture and it never reverses or lifts a path.
@@ -37,15 +41,19 @@ angle as `Mark.line_angle` and a flat one carries 0; `measure` is the face's own
 """
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 import numpy as np
 
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.polyline import Point, cumulative_length, deform_line
+from pyntpot.ink.raster import fill_cov
+from pyntpot.ink.sheet import Canvas
+from pyntpot.letters.font import OutlineFont
 from pyntpot.letters.font import load as load_font
 from pyntpot.letters.setting import Mark, Setting
 from pyntpot.letters.style import FaceStyle, HandStyle
+from pyntpot.letters.trace import OUTLINE
 
 #: The mask a seed is cut to, so it is a non-negative 31-bit number.
 _SEED_MASK = 0x7FFFFFFF
@@ -131,13 +139,8 @@ class Hand:
         Returns:
             The glyph marks, in the order the pen lays them down.
         """
-        pen = float(rng.normal(0.0, 0.09))
-        if setting.path is not None:
-            strokes = self._along(setting, setting.path, rng)
-        elif setting.anchor is not None:
-            strokes = self._flat(setting, setting.anchor, rng)
-        else:  # unreachable: a setting is built with one of the two
-            strokes = []
+        pen = _pen_tilt(rng)
+        strokes = self._set(setting, rng, whole=False)
         return [
             Mark(
                 pts=pts,
@@ -151,8 +154,51 @@ class Hand:
             for pts, line_angle in strokes
         ]
 
+    def cover(self, setting: Setting, rng: np.random.Generator, *, w: int, h: int) -> np.ndarray:
+        """A setting's letters filled, as a coverage mask for `wash`.
+
+        The letters are the face's own outlines whichever trace the hand writes
+        with, each leaned, turned and nudged as `write` does it, and their
+        counters are open. From a generator in the same state `write` puts the
+        same letters in the same places.
+
+        Args:
+            setting: What to fill and how it is set, in the mask's own pixels.
+                Its `ink` and `backing_wash` are the pen's and are not read.
+            rng: The generator the name's own draws come from. It is left where
+                `write` leaves it.
+            w: The mask's width, in render pixels.
+            h: The mask's height, in render pixels.
+
+        Returns:
+            Coverage in 0 to 1, `(h, w)`. What runs off the mask is cut.
+        """
+        _pen_tilt(rng)
+        # The canvas has y up, as a map has, and a setting has y down, as a page has.
+        rings = [[(x, h - y) for x, y in pts] for pts, _ in self._set(setting, rng, whole=True)]
+        return fill_cov(rings, Canvas.pixels(w=w, h=h))
+
+    def _set(
+        self, setting: Setting, rng: np.random.Generator, *, whole: bool
+    ) -> list[tuple[list[Point], float]]:
+        """A setting's paths with the angle of the line each is on: pen strokes, or whole outlines."""
+        if setting.path is not None:
+            return self._along(setting, setting.path, rng, whole=whole)
+        if setting.anchor is not None:
+            return self._flat(setting, setting.anchor, rng, whole=whole)
+        return []  # unreachable: a setting is built with one of the two
+
+    def _face(self, *, whole: bool) -> OutlineFont:
+        """The face as this hand traces it, or as whole outlines: opened once, and then kept."""
+        return load_font(str(self.font.path), OUTLINE) if whole else self.font
+
     def _along(
-        self, setting: Setting, walk: Sequence[Point] | np.ndarray, rng: np.random.Generator
+        self,
+        setting: Setting,
+        walk: Sequence[Point] | np.ndarray,
+        rng: np.random.Generator,
+        *,
+        whole: bool,
     ) -> list[tuple[list[Point], float]]:
         """The text set along a line, each glyph on its own tangent.
 
@@ -163,24 +209,26 @@ class Hand:
         cum = cumulative_length(line)
         seed = _glyph_seed(rng)
         out: list[tuple[list[Point], float]] = []
-        run = self.font.run(setting.text, setting.size, setting.tracking)
-        for place, (ch, pen_x, adv, paths) in enumerate(run):
+        size, track = setting.size, setting.tracking
+        spare = max(cum[-1] - self.font.measure(setting.text, size, track)[0], 0.0)
+        start = _held_back(setting.align, spare)
+        font = self._face(whole=whole)
+        for place, (ch, pen_x, adv, paths) in enumerate(font.run(setting.text, size, track)):
             if not paths:
                 continue
-            (ox, oy), theta = _on_line(line, cum, pen_x + adv * 0.5)
+            (ox, oy), theta = _on_line(line, cum, start + pen_x + adv * 0.5)
             cos_t, sin_t = math.cos(theta), math.sin(theta)
-            own = keyed_rng(seed, 0, place, ch)
-            drift = float(own.normal(0.0, setting.size * 0.02))
-            for path in paths:
+            words = (seed, 0, place, ch)
+            for glyph, own in self._glyph(paths, setting, words, size * 0.02, whole=whole):
                 pts = []
-                for gx, gy in self._vary(path, setting, own):
-                    x, y = gx - adv * 0.5, gy + drift
+                for gx, y in glyph:
+                    x = gx - adv * 0.5
                     pts.append((ox + x * cos_t + y * sin_t, oy + x * sin_t - y * cos_t))
-                out.append((self.stroke(pts, own, 0.14), theta))
+                out.append((pts if whole else self.stroke(pts, own, 0.14), theta))
         return out
 
     def _flat(
-        self, setting: Setting, anchor: Point, rng: np.random.Generator
+        self, setting: Setting, anchor: Point, rng: np.random.Generator, *, whole: bool
     ) -> list[tuple[list[Point], float]]:
         """The text set horizontally from its anchor, one row at a time.
 
@@ -197,23 +245,44 @@ class Hand:
         tilt = float(rng.normal(0.0, 0.012))
         cos_t, sin_t = math.cos(tilt), math.sin(tilt)
         seed = _glyph_seed(rng)
+        font = self._face(whole=whole)
         out: list[tuple[list[Point], float]] = []
         for index, text in enumerate(rows):
             run = self.font.measure(text, size, track)[0]
             x0 = ax - _held_back(setting.align, width) + _row_pad(setting.align, width, run)
             baseline = ay + index * size * _ROW_LEADING
-            for place, (ch, pen_x, _adv, paths) in enumerate(self.font.run(text, size, track)):
-                if not paths:
-                    continue
-                own = keyed_rng(seed, index, place, ch)
-                drift = float(own.normal(0.0, size * 0.022))
-                for path in paths:
+            for place, (ch, pen_x, _adv, paths) in enumerate(font.run(text, size, track)):
+                words = (seed, index, place, ch)
+                for glyph, own in self._glyph(paths, setting, words, size * 0.022, whole=whole):
                     pts = []
-                    for gx, gy in self._vary(path, setting, own):
-                        x, y = pen_x + gx, gy + drift
+                    for gx, y in glyph:
+                        x = pen_x + gx
                         pts.append((x0 + x * cos_t + y * sin_t, baseline + x * sin_t - y * cos_t))
-                    out.append((self.stroke(pts, own, 0.14), 0.0))
+                    out.append((pts if whole else self.stroke(pts, own, 0.14), 0.0))
         return out
+
+    def _glyph(
+        self,
+        paths: list[list[Point]],
+        setting: Setting,
+        words: tuple[int, int, int, str],
+        sway: float,
+        *,
+        whole: bool,
+    ) -> Iterator[tuple[list[Point], np.random.Generator]]:
+        """A glyph's paths, this time, each with the generator its next draws come from.
+
+        A pen stroke takes draws of its own, one after another. The contours of a
+        whole glyph all take the first one's, from a generator started afresh, so
+        they move as one shape.
+        """
+        own = keyed_rng(*words)
+        drift = float(own.normal(0.0, sway))
+        for nth, path in enumerate(paths):
+            if whole and nth:
+                own = keyed_rng(*words)
+                own.normal(0.0, sway)
+            yield [(x, y + drift) for x, y in self._vary(path, setting, own)], own
 
     def _vary(self, path: list[Point], setting: Setting, rng: np.random.Generator) -> list[Point]:
         """One stroke of a glyph, this time: leaned, scaled, turned and nudged a little."""
@@ -231,13 +300,18 @@ class Hand:
         return out
 
 
+def _pen_tilt(rng: np.random.Generator) -> float:
+    """The first draw a name takes: how far off its usual angle the pen is held."""
+    return float(rng.normal(0.0, 0.09))
+
+
 def _glyph_seed(rng: np.random.Generator) -> int:
     """The one draw a name gives its glyphs: the seed their own generators are keyed by."""
     return int(rng.integers(0, _GLYPH_SEEDS))
 
 
 def _held_back(align: str, width: float) -> float:
-    """How far left of its anchor a block of this width starts."""
+    """The share of a width that lies before the part a text is aligned on."""
     if align == "end":
         return width
     return width / 2 if align == "middle" else 0.0

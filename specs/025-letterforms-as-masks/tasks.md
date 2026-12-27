@@ -1,6 +1,6 @@
 # 025 — tasks
 
-- [ ] `align` along a path; tests
-- [ ] `Hand.cover`; tests
-- [ ] Surface snapshot, ADR 0109, glossary
+- [x] `align` along a path; tests
+- [x] `Hand.cover`; tests
+- [x] Surface snapshot, ADR 0109, glossary
 - [ ] Mutation-test the changed functions

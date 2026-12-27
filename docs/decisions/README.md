@@ -113,3 +113,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0106 | Washes from fields (amends 0068: `wash` takes arrays for `body` and `pool`; `pyntpot.ink` gains `charge` and `wash_cells`; no pixel moves) |
 | 0107 | Pen shading (amends 0068: `pyntpot.ink` gains `hatch` and `ink_lines`; no pixel moves) |
 | 0108 | Salt, resist and spatter (amends 0068: `pyntpot.ink` gains `salt`, `resist` and `spatter`; no pixel moves) |
+| 0109 | Letterforms as masks, and a name set about the middle of its path (amends 0068 and 0098: `Hand` gains `cover`, and a `Setting` along a path takes any `align`; no pixel moves) |

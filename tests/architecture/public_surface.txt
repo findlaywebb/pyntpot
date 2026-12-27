@@ -335,6 +335,7 @@ pyntpot.letters.FaceStyle.label_face: str = ''
 pyntpot.letters.FaceStyle.label_trace: Literal['centreline', 'outline'] = 'centreline'
 pyntpot.letters.Hand: class()
 pyntpot.letters.Hand.__init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None
+pyntpot.letters.Hand.cover(self, setting: Setting, rng: np.random.Generator, *, w: int, h: int) -> np.ndarray
 pyntpot.letters.Hand.font = load_font(face.label_face or None, self.trace)
 pyntpot.letters.Hand.generator(self, seed: int) -> np.random.Generator
 pyntpot.letters.Hand.measure(self, text: str, size: float, tracking: float = 0.0) -> tuple[float, float]

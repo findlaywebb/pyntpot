@@ -1,8 +1,9 @@
 """Hand lettering: the face, the trace, the hand and the nib.
 
 Public names: `Hand`, which sets a text along a line or beside an anchor in the
-face its style names (the vendored one by default); `Setting`, one setting of text,
-and `Align`, which end of the line its anchor point is; `Mark`, the marks the hand
+face its style names (the vendored one by default), as strokes for a nib or filled, as a
+coverage mask for `ink.wash`; `Setting`, one setting of text, and `Align`, which part of the text
+sits on its anchor or at that part of its path; `Mark`, the marks the hand
 writes; `FaceStyle`, `HandStyle` and `NibStyle`, its style groups, with
 `NibGroups`, the groups the nib reads; `NibSurface`, `nib_rgba` and `nib_plate`, which
 stroke marks onto one RGBA plate and return it as arrays or write it; and `letter_over`,

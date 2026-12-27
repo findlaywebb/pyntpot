@@ -14,8 +14,8 @@ draws that make one instance differ from the next are not part of a setting;
 they come from the generator the writer is handed alongside it.
 
 Invariants: a setting is frozen and hashable, and exactly one of `anchor` and
-`path` is given; a path may be given as an array, and is kept as a tuple of float pairs; a setting along a path writes one line, starting at the path's
-first point, so it carries no `lines` and no `align` but `start`. The module
+`path` is given; a path may be given as an array, and is kept as a tuple of float pairs; a setting
+along a path writes one line, so it carries no `lines`. The module
 imports nothing from `pyntpot` but `ink`.
 """
 
@@ -32,7 +32,8 @@ from pyntpot.ink.polyline import Point
 DEFAULT_LINE_PX = 20.0
 
 Align = Literal["start", "middle", "end"]
-"""Which end of a line of text its anchor point is: `"start"`, `"middle"` or `"end"`."""
+"""Which part of a line of text sits on its anchor, or at that part of its path: `"start"`, `"middle"`
+or `"end"`."""
 
 #: The fewest points a path can be written along: a line needs two ends.
 _PATH_ENDS = 2
@@ -45,7 +46,7 @@ class Setting:
     """One text for the hand to write, and how it is set.
 
     A setting with a `path` is written along it, each glyph on its own tangent,
-    from the path's first point; the path is the line the letters sit on, so a
+    from the path's first point, about its middle or up to its last by `align`; the path is the line the letters sit on, so a
     caller that wants the name lifted off a feature or read the other way passes
     the lifted, reoriented line. A setting with an `anchor` is written flat
     from it, one row per entry of `lines` (or the `text` alone), each row
@@ -58,7 +59,8 @@ class Setting:
         path: The line a name is written along, at least two points: `(x, y)` pairs or an
             `(n, 2)` array. It is copied, and is always a tuple of float pairs once the
             setting is built.
-        align: Which edge of a flat block sits on `anchor`.
+        align: Which edge of a flat block sits on `anchor`, or which part of a path the text is
+            set at. A text longer than its path starts at the path's start whichever it is.
         slant: How far the letters lean, as a shear of x by y.
         tracking: Extra letter spacing, in em units.
         ink: The ink token or colour the marks are written in.
@@ -68,7 +70,7 @@ class Setting:
     Raises:
         ValueError: When both or neither of `anchor` and `path` is given, when a
             path has fewer than two points or is not `(x, y)` pairs, or when a setting along a path
-            carries `lines` or an `align` other than `start`.
+            carries `lines`.
     """
 
     text: str
@@ -92,8 +94,8 @@ class Setting:
         if len(self.path) < _PATH_ENDS:
             msg = "a path to write along needs at least two points"
             raise ValueError(msg)
-        if self.lines or self.align != "start":
-            msg = "a setting along a path writes one line from the path's start"
+        if self.lines:
+            msg = "a setting along a path writes one line"
             raise ValueError(msg)
         object.__setattr__(self, "path", _pairs(self.path))
 
