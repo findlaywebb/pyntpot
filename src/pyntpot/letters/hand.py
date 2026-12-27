@@ -26,6 +26,10 @@ whatever the caller draws after the name, as they were.
 draws `write` takes, so a title may be filled and then inked over, and it varies a glyph whole:
 all of its contours take one glyph's draws, so a counter stays where it is in its letter.
 
+A sign the face lacks is set as a plain likeness where the face has one (a prime as a straight
+quote). Any other character it lacks is left as a gap, and a warning is logged that names the
+character and the text. Nothing is raised, because a map's names come from outside.
+
 It does not choose where a name sits, which way along a line it reads, how far
 it is lifted off a feature or which ink a class of feature takes: those arrive
 in the setting. It draws no furniture and it never reverses or lifts a path.
@@ -40,6 +44,7 @@ no other glyph's strokes; a stroke written along a line carries its glyph's tang
 angle as `Mark.line_angle` and a flat one carries 0; `measure` is the face's own width, with no padding.
 """
 
+import logging
 import math
 from collections.abc import Iterator, Sequence
 
@@ -55,6 +60,8 @@ from pyntpot.letters.font import load as load_font
 from pyntpot.letters.setting import Mark, Setting
 from pyntpot.letters.style import FaceStyle, HandStyle
 from pyntpot.letters.trace import OUTLINE
+
+log = logging.getLogger(__name__)
 
 #: The mask a seed is cut to, so it is a non-negative 31-bit number.
 _SEED_MASK = 0x7FFFFFFF
@@ -190,11 +197,20 @@ class Hand:
         if setting.face or setting.small_caps or setting.rise:
             msg = "a hand writes in its own face: lay a setting with a face, small_caps or rise with inscribe"
             raise ValueError(msg)
+        self._tell_of_gaps(setting.lines or (setting.text,))
         if setting.path is not None:
             return self._along(setting, setting.path, rng, whole=whole)
         if setting.anchor is not None:
             return self._flat(setting, setting.anchor, rng, whole=whole)
         return []  # unreachable: a setting is built with one of the two
+
+    def _tell_of_gaps(self, rows: Sequence[str]) -> None:
+        """Log a warning for each character of a row that the face can only leave as a gap."""
+        for row in rows:
+            for ch in dict.fromkeys(row):
+                if self.font.likeness(ch) is None and not ch.isspace():
+                    msg = "the face %s has no %r (U+%04X), so there is a gap for it in %r"
+                    log.warning(msg, self.font.name, ch, ord(ch), row)
 
     def _face(self, *, whole: bool) -> OutlineFont:
         """The face as this hand traces it, or as whole outlines: opened once, and then kept."""

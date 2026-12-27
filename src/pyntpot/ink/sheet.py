@@ -211,6 +211,8 @@ class Sheet:
             self._press(self.kind)
         #: The paper and the seed that `grain.tooth` last worked from, and what came of it.
         self._tooth: tuple[np.ndarray, int, np.ndarray | None] = (self.paper, self.seed, None)
+        #: The same of the fibres that `woodblock` last printed over.
+        self._proud: tuple[np.ndarray, int, np.ndarray | None] = (self.paper, self.seed, None)
         #: The paper each grid's carried-up copy was made from, and the copies.
         self._grown: tuple[np.ndarray, dict[tuple[int, int], np.ndarray]] = (self.paper, {})
         #: The paper the ranked tooth was made from, and the tooth.
@@ -323,6 +325,7 @@ class Sheet:
         part._rng = np.random.default_rng(part.seed)
         part._grown = (part.paper, {})
         part._tooth = (part.paper, part.seed, None)
+        part._proud = (part.paper, part.seed, None)
         part._toothed = (part.paper, None)
         return part
 

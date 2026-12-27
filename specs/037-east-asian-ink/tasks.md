@@ -22,5 +22,6 @@ Stage 3, the pictures:
 
 - [ ] `east_asian_kit.py`: papers, mounts, columns of text checked against the font, our own seals
 - [ ] Font subsets and licences
-- [ ] At least ten pictures, each looked at whole and at 1:1 beside its original
-- [ ] The skill: how to paint in ink
+- [ ] At least ten pictures, each looked at whole and at 1:1 beside its original. In the gallery so far: `water_studies`,
+  `clear_morning`, `sudden_shower`. The last two are from memory and were not set beside a scan
+- [x] The skill: how to paint in ink, and how to print from a block
