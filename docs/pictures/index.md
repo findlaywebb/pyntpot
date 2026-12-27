@@ -9,8 +9,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Jupiter's four moons, 1610](astronomy/thumbnails/four-moons.webp "Jupiter's four moons, 1610")](astronomy.md#jupiters-four-moons-1610)
 [![Spots upon the Sun](astronomy/thumbnails/butterflies.webp "Spots upon the Sun")](astronomy.md#spots-upon-the-sun)
 [![The gaps in the belt of asteroids](astronomy/thumbnails/asteroid-gaps.webp "The gaps in the belt of asteroids")](astronomy.md#the-gaps-in-the-belt-of-asteroids)
+[![The total eclipse of 1878](astronomy/thumbnails/eclipse-1878.webp "The total eclipse of 1878")](astronomy.md#the-total-eclipse-of-1878)
+[![The Milky Way unrolled](astronomy/thumbnails/milky-way.webp "The Milky Way unrolled")](astronomy.md#the-milky-way-unrolled)
 
-[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids).
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled).
 
 ## [Data by hand](data-by-hand.md)
 
@@ -27,6 +29,12 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
 
 [Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each).
+
+## [East Asian ink](east-asian-ink.md)
+
+[![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
+
+[Studies of water](east-asian-ink.md#studies-of-water).
 
 ## [Abstracts](abstracts.md)
 
@@ -64,7 +72,7 @@ uv run python examples/pictures/four_moons.py out/
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
 
-The scripts share `painting_kit.py`, which holds the page and a few ways to make an array to paint with. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
+The scripts share `painting_kit.py`, which holds the page and the command line. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
 
 - [Paint your own shapes](../how-to/paint-your-own-shapes.md) starts from an outline of your own.
 - [`pyntpot.ink`](../reference/ink.md) and [`pyntpot.letters`](../reference/letters.md) describe every function the pages name.

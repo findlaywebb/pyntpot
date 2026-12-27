@@ -22,9 +22,9 @@ import json
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, blurred, layer, paint_from_command
+from painting_kit import Page, layer, paint_from_command
 
-from pyntpot.ink import WashOptions, brush_from_id, ink_lines, wash
+from pyntpot.ink import WashOptions, blurred, brush_from_id, ink_lines, wash
 from pyntpot.letters import Setting
 
 #: The picture's width in pixels, and its height as a share of it.
@@ -92,7 +92,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     k = size / SIZE
     notes = np.array(json.loads(DATA.read_text(encoding="utf-8")))
     voices = _voices(notes)
-    page = Page.blank(size, round(HIGH * size), seed=SEED, damp=0.35)
+    page = Page.blank(size, round(HIGH * size), seed=SEED, wet_share=0.35)
     sheet = page.sheet
     x, y = page.grid()
     start, bar_px = LEFT * size, (RIGHT - LEFT) * size / BARS

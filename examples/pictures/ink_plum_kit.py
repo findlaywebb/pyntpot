@@ -47,7 +47,7 @@ def plum_flower(
     """A flower `size_px` across whose stalk ends at a place and which opens toward another.
 
     `tone` is that of the outline: the dots of the stamens and the calyx are darker. A bud is a
-    third as wide as the open flower.
+    third as wide as the open flower. It draws no stalk: bring a twig up to `at`, and stop there.
     """
     rng = hand_for("plum_flower", seed, [at])
     root = np.asarray(at, float)
@@ -62,7 +62,7 @@ def plum_flower(
     for order, petal in enumerate(petals):
         strokes += _outline(brush, root, petal, petals[order + 1 :])
     if view != "back":
-        strokes += _stamens(brush, root, axes, petals, (0.62 if view == "side" else 0.5) * size_px)
+        strokes += _stamens(brush, root, axes, petals, (0.5 if view == "side" else 0.38) * size_px)
     return strokes + _calyx(brush, root, ahead, size_px, view)
 
 
@@ -190,7 +190,7 @@ def _stamens(
         spread = rng.uniform(0.35, 0.95)
         out = math.cos(around) * axes[0] + math.sin(around) * axes[1]
         way = math.cos(spread) * axes[2] + math.sin(spread) * out
-        thread = np.linspace(0.16, 1.0, 12)[:, None] * way * length * rng.uniform(0.62, 0.98)
+        thread = np.linspace(0.16, 1.0, 12)[:, None] * way * length * rng.uniform(0.45, 1.05)
         nearer = [petal for petal in petals if petal[:, 2].mean() > thread[:, 2].mean()]
         shown = thread[~_covered(thread, nearer), :2]
         if len(shown) < _THREAD:

@@ -40,6 +40,7 @@ These are written to be read and copied. The page that walks through each is nam
 | `svg_drawing.py` | An SVG drawing, flat, washed, inked and painted | [Vector drawing](../docs/tutorials/painting-with-python/vector-drawing.md) |
 | `derwentwater.py` | A lake view built from hill washes, with a lettered name, whole or in four stages (`--figure stages`) | [Pictures](../docs/tutorials/painting-with-python/pictures.md) |
 | `how_to_own_shapes.py` | A wash, a line and a name from your own points | [Paint your own shapes](../docs/how-to/paint-your-own-shapes.md) |
+| `how_to_dark_paper.py` | A Moon in chalk on dark paper, or the six toned papers (`--figure papers`) | [Paint light on dark paper](../docs/how-to/paint-light-on-dark-paper.md) |
 | `how_to_svg_drawing.py` | Any SVG drawing, its fills washed and its strokes inked | [Paint an SVG drawing](../docs/how-to/paint-an-svg-drawing.md) |
 | `how_to_drawing_recipe.py` | A drawing redrawn by hand and painted by a recipe in a TOML file | [Redraw and paint a drawing](../docs/how-to/redraw-and-paint-a-drawing.md) |
 | `how_to_hand_drawn_chart.py` | A chart ruled, coloured by hand, framed and lettered as in 1786 | [Draw a chart by hand](../docs/how-to/draw-a-chart-by-hand.md) |
