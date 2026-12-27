@@ -147,7 +147,7 @@ def test_a_thirsty_brush_leaves_more_of_a_stain():
         left[name] = plate[spot(22) > 0].mean() / plate[rest].mean()
     assert BEHAVIOURS["perylene_maroon"].staining > BEHAVIOURS["ultramarine"].staining
     assert left["ultramarine"] < 0.75
-    assert left["perylene_maroon"] > 1.15 * left["ultramarine"]
+    assert left["perylene_maroon"] > 1.2 * left["ultramarine"]
 
 
 def _crossing(kind: str, after: float) -> float:
