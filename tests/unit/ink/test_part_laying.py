@@ -6,8 +6,9 @@ import math
 import numpy as np
 import pytest
 
+from pyntpot.ink.crisp_washing import Drift
 from pyntpot.ink.handling import Settled
-from pyntpot.ink.part_laying import graded, part_seed, strengths_of
+from pyntpot.ink.part_laying import Ground, graded, lay_fill, part_seed, strengths_of
 from pyntpot.ink.shapes import line_arrays, with_lines
 from pyntpot.ink.sheet import Sheet
 
@@ -56,6 +57,22 @@ class TestVaried:
         most = [strengths_of(far, mix, WHOLE, seed=seed)["indigo"].max() for seed in range(20)]
         assert max(most) == 1.0
         assert min(most) < 0.5
+
+
+def test_a_sliver_left_of_a_broad_part_is_no_thin_part() -> None:
+    """What another part leaves showing of it is laid as the edge of a wash, not by how much it covers."""
+    sheet = Sheet(w=80, h=80, gran_px=4.0, seed=5)
+    whole, sliver = np.zeros((2, 80, 80), np.float32)
+    whole[10:70, 10:70] = 1
+    sliver[10:70, 40] = 0.4
+    laid = [
+        lay_fill(Settled(), {"indigo": 0.5}, ground, seed=1)["indigo"].sum()
+        for ground in (
+            Ground(sliver, shape, sheet, (slice(0, 80), slice(0, 80)), Drift.of(sheet))
+            for shape in (whole, sliver)
+        )
+    ]
+    assert laid[0] < 0.2 * laid[1]
 
 
 def test_a_part_has_one_seed_at_every_scale() -> None:

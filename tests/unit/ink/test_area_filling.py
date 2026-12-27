@@ -98,6 +98,15 @@ def test_a_disc_smaller_than_the_brush_is_dabbed_alone_or_beside_another(seed):
         assert _far(small, dabs) < 6
 
 
+def test_a_dot_beside_a_block_is_touched_itself():
+    """A piece within a brush's width of a stroke, but not under one, has a stroke of its own."""
+    for y in range(60, 84):
+        area = np.zeros((200, 300))
+        area[40:160, 20:120] = area[y : y + 3, 124:127] = 1
+        middles = [path.mean(axis=0) for path in fill_paths(area, width_px=24)]
+        assert min(np.hypot(*(middle - [125.5, y + 1.5])) for middle in middles) < 3
+
+
 def test_a_bar_between_two_rows_is_stroked():
     """One narrower than the rows are apart, on the side of a block, is painted at whatever height it stands."""
     for top in range(60, 95):

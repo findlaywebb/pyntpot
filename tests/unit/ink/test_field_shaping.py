@@ -114,6 +114,8 @@ class TestRamp:
             got = ramp(field, low, high)
             assert np.array_equal(got, ramp(field.astype(np.float64), low, high))
         assert ramp(field, 100, 200) == pytest.approx([0, 0, 0, 0.5, 1])
+        heights = np.arange(0, 8849, 37)
+        assert np.array_equal(ramp(heights, 10, 8000), ramp(heights.astype(float), 10, 8000))
 
     def test_a_step_is_refused(self):
         """Two values that are the same make no ramp."""

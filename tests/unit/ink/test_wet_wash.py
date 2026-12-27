@@ -57,6 +57,7 @@ def test_no_water_does_nothing():
     wash.lay(water=np.zeros((0, 9), np.float32), pigments={"indigo": 0.5}, box=(4, 4, 13, 4))
     wash.lay(water=FULL * 0, pigments={"indigo": 0.5})
     wash.fill(FULL * 0, {"indigo": 0.5})
+    wash.fill(FULL, {"indigo": 0.0}, water=0)
     assert not any(plate.any() for plate in densities(wash))
 
 

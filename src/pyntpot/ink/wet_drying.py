@@ -280,12 +280,14 @@ def _clear_of(seam: np.ndarray, rows: slice, cell: int) -> tuple[np.ndarray, np.
 
 
 def _spread(over: np.ndarray, cover: np.ndarray, far: float) -> np.ndarray:
-    """What is over, gone to the wet cells round it: no more of it than there was.
+    """What is over, gone to the wet cells round it: from the grid's edge, no more of it than there was.
 
-    `blur` repeats the row at the grid's edge, so a bead that lies along it is counted again for
-    every row it is repeated.
+    `blur` repeats the row at the edge, so a bead that lies along it is counted again for every row
+    it is repeated.
     """
     went = blur(over, far) / np.maximum(blur(cover, far), F32(0.05)) * cover
+    if not any(end.any() for end in (over[0], over[-1], over[:, 0], over[:, -1])):
+        return went
     most, total = float(over.sum(dtype=float)), float(went.sum(dtype=float))
     return went * F32(most / total) if total > most else went
 
