@@ -44,6 +44,10 @@ def ink_lines(
     saturated once, over all of them. A `Pen` that is `dry` is a pencil or a crayon, and
     goes darker where it goes over itself.
 
+    On a proof, a sheet with a `scale` under 1, ink is as dark as on the print. A pencil's or a
+    crayon's line may be up to a quarter darker or paler, because what it leaves is not in
+    proportion to its width.
+
     A line of no length is a dot as wide as the pen. A brush lays nothing for a line
     under 2.5 render pixels long.
 

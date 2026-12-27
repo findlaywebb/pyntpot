@@ -46,10 +46,15 @@ _MIDDLE, _SHAPE = 0.45, 1.3
 _ROCKED, _CUT_PX = (0.35, 1.25, 2.1, 2.8), 11
 #: A mezzotint's palest tones are scraped clean: this many times the tone is its share of the ground.
 _SCRAPED = 8.0
-#: A stipple's dot in its pitch, at the palest and at the darkest.
-_DOTS = (0.5, 1.45)
+#: A stipple's dot in its pitch, at the palest and at the darkest, where dots merge, and the power
+#: that keeps them small until the tone is dark.
+_DOTS, _DOTS_GROW = (0.5, 2.3), 2.0
+#: The dots in a square of the pitch at a tone of 1.
+_CROWDED = 0.68
 #: A rule's width in its spacing at a tone of 1, and the least tone it is drawn for.
 _RULE, _PALEST = 0.95, 0.02
+#: How far a rule takes to thin away at each end, in spacings, and the share of its width it ends at.
+_TAPER, _POINT = 2.5, 0.08
 #: How far apart a tone is read along a rule, in pixels.
 _READ_PX = 3.0
 #: A tone has rows and columns.
@@ -172,20 +177,25 @@ def _stippled(
     tone: np.ndarray, corner: tuple[int, int], pitch: float, sheet: Sheet, seed: int
 ) -> np.ndarray:
     """An engraver's stipple: more dots where it is darker, and larger ones."""
-    least, most = _DOTS
-    # Dots that grow as they gather would darken too slowly at first and then too fast. What they
-    # cover is their number times their width squared: ask for the tone at which that is right.
+    # Dots that grow as they gather would darken too slowly at first and then too fast. Ask for the
+    # tone whose dots cover what this one should, allowing for those that lie over each other.
     asked = np.linspace(0, 1, 65)
-    covers = asked * (least + (most - least) * asked) ** 2
+    covers = 1 - np.exp(-_CROWDED * asked * math.pi / 4 * _dot_width(asked) ** 2)
     tone = np.interp(tone, covers / covers[-1], asked).astype(F32)
     dots = stipple(tone, spacing_px=(pitch * sheet.scale, 6 * pitch * sheet.scale), seed=seed)
     if not dots:
         return np.zeros((sheet.h, sheet.w), F32)
     places = np.concatenate(dots).astype(np.intp)
-    wide = least + (most - least) * tone[places[:, 1], places[:, 0]]
+    wide = _dot_width(tone[places[:, 1], places[:, 0]])
     pen = Pen(width_px=pitch, vary=0.3, ink=0.95, ragged_px=0.4)
     widths = [np.array([w, w]) for w in wide]
     return pen_density([dot + corner for dot in dots], pen, sheet, seed=seed, widths=widths)
+
+
+def _dot_width(tone: np.ndarray) -> np.ndarray:
+    """How wide a stipple's dots are at each tone, in pitches."""
+    least, most = _DOTS
+    return least + (most - least) * tone**_DOTS_GROW
 
 
 def _ruled(
@@ -206,9 +216,12 @@ def _ruled(
         for start, stop in ends.reshape(-1, 2):
             if stop - start > 1:
                 lines.append(points[[start, stop - 1]])
-                widths.append(_RULE * dark[start:stop])
+                # A burin goes in and comes out: a line thins away at both ends.
+                from_end = np.minimum(np.arange(stop - start), np.arange(stop - start)[::-1])
+                taper = np.clip(_READ_PX * from_end / (_TAPER * spacing), _POINT, 1) ** 0.7
+                widths.append(_RULE * dark[start:stop] * taper)
     # An engraver's plate is inked once: his lines do not run dry.
-    pen = replace(Pen.ruling(spacing), blob=0.1, lift_to=0.85, speed=0.0, dip_px=0.0, ink=0.96)
+    pen = replace(Pen.ruling(spacing), blob=0.0, lift_to=1.0, speed=0.0, dip_px=0.0, ink=0.96)
     strokes = [run * sheet.scale for run in ruled(lines, over_px=1.0, slack_px=0.1)]
     return pen_density(strokes, pen, sheet, widths=widths)
 

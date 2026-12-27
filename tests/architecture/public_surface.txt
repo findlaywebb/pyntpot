@@ -368,7 +368,7 @@ pyntpot.ink.charge(drops: np.ndarray, sheet: Sheet, *, reach_px: float, wet: np.
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
 pyntpot.ink.dashes(lines: Sequence[np.ndarray | Sequence[Point]], *, pattern_px: Sequence[float] = (0.0, 6.0), start_px: float = 0.0, vary: float = 0.1, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.edge_distance(mask: np.ndarray) -> np.ndarray
-pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 6.0, seed: int = 0) -> np.ndarray
+pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 4.5, seed: int = 0) -> np.ndarray
 pyntpot.ink.filled(shapes: Sequence[np.ndarray], *, w: int, h: int, holes: Sequence[np.ndarray] = ()) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
