@@ -35,7 +35,8 @@ def write_svg(
     `read_svg` at the same `w` and `h` gives them back: their points to within 0.05 pixels, and their
     names, classes, groups, colours, gradients, opacities, dashes and caps. A name used again is written
     with a number after it, since an `id` is one element's. A shape with neither fill nor stroke is
-    written, for an editor to show, and is not read back.
+    written, for an editor to show, and is not read back; nor is a line of no length, unless it has a
+    round or square cap and no dashes, which make it a dot.
 
     Args:
         shapes: The shapes, back to front, in canvas pixels.

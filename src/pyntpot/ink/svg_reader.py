@@ -247,7 +247,7 @@ class SvgReader:
         stroke, width = look.stroke()
         pen = LinePen(to_canvas, self._fit.tolerance, self._tally.points)
         OUTLINES[element.name](given, pen)
-        lines = pen.lines()
+        lines = pen.lines(dots=bool(stroke.opacity) and look.dashing().shows_dots)
         self._tally.points += pen.count
         if not lines:
             return

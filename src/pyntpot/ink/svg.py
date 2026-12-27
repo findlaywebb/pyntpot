@@ -16,7 +16,8 @@ What it reads:
 - `opacity`, `fill-opacity` and `stroke-opacity`. A group's opacity is given to each shape in it, so
   that where two of them overlap the far one shows through the near;
 - linear and radial gradients as fills;
-- `stroke-dasharray`, `stroke-dashoffset` and `stroke-linecap`;
+- `stroke-dasharray`, `stroke-dashoffset` and `stroke-linecap`. A line of no length with a round or
+  square cap and no dashes is a dot: one point, twice over;
 - in a `style` element, rules for a tag, `*`, a `.class`, an `#id` or these run together;
 - lengths in plain numbers or `px`.
 
@@ -93,7 +94,8 @@ def read_svg(
 
     Returns:
         The shapes in the file's order, which is back to front. A shape that paints nothing
-        is left out: one with no fill and no stroke, no length, or hidden.
+        is left out: one with no fill and no stroke, no length and no cap to make a dot of it, or
+        hidden.
 
     Raises:
         ValueError: When the file is not an SVG drawing this reads, the message naming the
