@@ -62,3 +62,19 @@ builds it, and needs h5py: `uv run --with h5py python examples/data/history/make
 The ensemble mean is a smoothed estimate from surface pressure observations: its strongest wind
 in the box is 17 m/s, far short of the hurricane force reported at the time. Draw it as the shape
 of the storm, not its strength.
+
+## Mountains and rivers
+
+Source: [Wikidata](https://query.wikidata.org/), CC0, asked on 27 December 2026 for the
+best-ranked height (`P2044`) or length (`P2043`) of each thing, normalised to metres, with its
+English and Welsh labels and summit (`P625`), by English label or English Wikipedia title.
+`make_heights.py` builds it from the saved JSON answers and lists what it keeps.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `heights.json` | `british mountains` (30), `world mountains` (19): `name`, `wikidata`, `height_m`, `lat`, `lon`. `british rivers` (18), `world rivers` (19): `name`, `wikidata`, `length_km`. Each greatest first. | The CIA World Factbook's lists (public domain) give Everest 8,849 m, K2 8,611, Aconcagua 6,960, Kilimanjaro 5,895, the Nile 6,650 km, the Amazon 6,436 and the Yangtze 6,300: each within 1% here. SRTM's highest cell at Ben Nevis is 1,338 m against 1,345. |
+
+A river here is the named river alone: the Factbook measures the Mississippi with the Missouri,
+the Ob with the Irtysh and the Amur with the Argun, and is much longer for those three, and for
+the Yenisei with the Angara. The British heights and lengths have no second published list behind
+them but the one Ben Nevis check.

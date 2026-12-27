@@ -1,0 +1,538 @@
+{
+"british mountains": [
+{
+"name": "Ben Nevis",
+"wikidata": "Q104674",
+"height_m": 1345,
+"lat": 56.797,
+"lon": -5.004
+},
+{
+"name": "Ben Macdui",
+"wikidata": "Q816560",
+"height_m": 1309,
+"lat": 57.07,
+"lon": -3.669
+},
+{
+"name": "Braeriach",
+"wikidata": "Q897186",
+"height_m": 1296,
+"lat": 57.078,
+"lon": -3.728
+},
+{
+"name": "Cairn Toul",
+"wikidata": "Q1025930",
+"height_m": 1291,
+"lat": 57.054,
+"lon": -3.711
+},
+{
+"name": "Ben Lawers",
+"wikidata": "Q603956",
+"height_m": 1214,
+"lat": 56.545,
+"lon": -4.221
+},
+{
+"name": "Ben More",
+"wikidata": "Q3395632",
+"height_m": 1174,
+"lat": 56.386,
+"lon": -4.54
+},
+{
+"name": "Yr Wyddfa",
+"wikidata": "Q217142",
+"height_m": 1085,
+"lat": 53.069,
+"lon": -4.076
+},
+{
+"name": "Schiehallion",
+"wikidata": "Q948061",
+"height_m": 1083,
+"lat": 56.667,
+"lon": -4.1
+},
+{
+"name": "Liathach",
+"wikidata": "Q3064120",
+"height_m": 1055,
+"lat": 57.564,
+"lon": -5.462
+},
+{
+"name": "Glyder Fawr",
+"wikidata": "Q3109361",
+"height_m": 1001,
+"lat": 53.101,
+"lon": -4.029
+},
+{
+"name": "Sgùrr Alasdair",
+"wikidata": "Q1786941",
+"height_m": 992,
+"lat": 57.207,
+"lon": -6.224
+},
+{
+"name": "Scafell Pike",
+"wikidata": "Q1146222",
+"height_m": 978,
+"lat": 54.454,
+"lon": -3.212
+},
+{
+"name": "Ben Lomond",
+"wikidata": "Q816556",
+"height_m": 974,
+"lat": 56.19,
+"lon": -4.633
+},
+{
+"name": "An Teallach",
+"wikidata": "Q3396261",
+"height_m": 967,
+"lat": 57.807,
+"lon": -5.252
+},
+{
+"name": "Helvellyn",
+"wikidata": "Q427283",
+"height_m": 950,
+"lat": 54.527,
+"lon": -3.016
+},
+{
+"name": "Skiddaw",
+"wikidata": "Q2292191",
+"height_m": 931,
+"lat": 54.651,
+"lon": -3.148
+},
+{
+"name": "Tryfan",
+"wikidata": "Q3405438",
+"height_m": 917,
+"lat": 53.115,
+"lon": -3.998
+},
+{
+"name": "Aran Fawddwy",
+"wikidata": "Q3402219",
+"height_m": 905,
+"lat": 52.787,
+"lon": -3.688
+},
+{
+"name": "Great Gable",
+"wikidata": "Q1502223",
+"height_m": 899,
+"lat": 54.482,
+"lon": -3.219
+},
+{
+"name": "Cadair Idris",
+"wikidata": "Q774479",
+"height_m": 893,
+"lat": 52.7,
+"lon": -3.909
+},
+{
+"name": "Cross Fell",
+"wikidata": "Q1141169",
+"height_m": 893,
+"lat": 54.703,
+"lon": -2.487
+},
+{
+"name": "Pen y Fan",
+"wikidata": "Q1325530",
+"height_m": 886,
+"lat": 51.884,
+"lon": -3.437
+},
+{
+"name": "Goat Fell",
+"wikidata": "Q1533452",
+"height_m": 874,
+"lat": 55.626,
+"lon": -5.191
+},
+{
+"name": "Slieve Donard",
+"wikidata": "Q550163",
+"height_m": 849,
+"lat": 54.18,
+"lon": -5.921
+},
+{
+"name": "Merrick",
+"wikidata": "Q3086209",
+"height_m": 843,
+"lat": 55.139,
+"lon": -4.468
+},
+{
+"name": "The Cheviot",
+"wikidata": "Q8519896",
+"height_m": 815,
+"lat": 55.478,
+"lon": -2.146
+},
+{
+"name": "Whernside",
+"wikidata": "Q1579697",
+"height_m": 736,
+"lat": 54.228,
+"lon": -2.403
+},
+{
+"name": "Ingleborough",
+"wikidata": "Q1164985",
+"height_m": 723,
+"lat": 54.166,
+"lon": -2.397
+},
+{
+"name": "Pen-y-ghent",
+"wikidata": "Q1241723",
+"height_m": 694,
+"lat": 54.155,
+"lon": -2.25
+},
+{
+"name": "Kinder Scout",
+"wikidata": "Q1741750",
+"height_m": 636,
+"lat": 53.385,
+"lon": -1.874
+}
+],
+"world mountains": [
+{
+"name": "Mount Everest",
+"wikidata": "Q513",
+"height_m": 8849,
+"lat": 27.988,
+"lon": 86.925
+},
+{
+"name": "K2",
+"wikidata": "Q43512",
+"height_m": 8611,
+"lat": 35.881,
+"lon": 76.513
+},
+{
+"name": "Aconcagua",
+"wikidata": "Q39739",
+"height_m": 6962,
+"lat": -32.653,
+"lon": -70.012
+},
+{
+"name": "Chimborazo",
+"wikidata": "Q14081",
+"height_m": 6263,
+"lat": -1.469,
+"lon": -78.817
+},
+{
+"name": "Denali",
+"wikidata": "Q130018",
+"height_m": 6190,
+"lat": 63.069,
+"lon": -151.006
+},
+{
+"name": "Cotopaxi",
+"wikidata": "Q181476",
+"height_m": 5897,
+"lat": -0.681,
+"lon": -78.438
+},
+{
+"name": "Mount Kilimanjaro",
+"wikidata": "Q7296",
+"height_m": 5895,
+"lat": -3.067,
+"lon": 37.359
+},
+{
+"name": "Mount Elbrus",
+"wikidata": "Q43105",
+"height_m": 5642,
+"lat": 43.353,
+"lon": 42.438
+},
+{
+"name": "Popocatépetl",
+"wikidata": "Q181157",
+"height_m": 5393,
+"lat": 19.023,
+"lon": -98.623
+},
+{
+"name": "Mount Ararat",
+"wikidata": "Q72303",
+"height_m": 5137,
+"lat": 39.702,
+"lon": 44.298
+},
+{
+"name": "Mont Blanc",
+"wikidata": "Q583",
+"height_m": 4806,
+"lat": 45.833,
+"lon": 6.865
+},
+{
+"name": "Matterhorn",
+"wikidata": "Q1374",
+"height_m": 4478,
+"lat": 45.976,
+"lon": 7.659
+},
+{
+"name": "Jungfrau",
+"wikidata": "Q15312",
+"height_m": 4158,
+"lat": 46.537,
+"lon": 7.963
+},
+{
+"name": "Mount Fuji",
+"wikidata": "Q39231",
+"height_m": 3777,
+"lat": 35.361,
+"lon": 138.727
+},
+{
+"name": "Aoraki / Mount Cook",
+"wikidata": "Q5059",
+"height_m": 3724,
+"lat": -43.595,
+"lon": 170.142
+},
+{
+"name": "Teide",
+"wikidata": "Q38954",
+"height_m": 3715,
+"lat": 28.273,
+"lon": -16.644
+},
+{
+"name": "Mount Etna",
+"wikidata": "Q16990",
+"height_m": 3403,
+"lat": 37.751,
+"lon": 14.993
+},
+{
+"name": "Mount Olympus",
+"wikidata": "Q80344",
+"height_m": 2918,
+"lat": 40.083,
+"lon": 22.35
+},
+{
+"name": "Mount Vesuvius",
+"wikidata": "Q524",
+"height_m": 1281,
+"lat": 40.823,
+"lon": 14.429
+}
+],
+"british rivers": [
+{
+"name": "Severn",
+"wikidata": "Q19682",
+"length_km": 354
+},
+{
+"name": "Thames",
+"wikidata": "Q19686",
+"length_km": 334
+},
+{
+"name": "Trent",
+"wikidata": "Q19714",
+"length_km": 298
+},
+{
+"name": "Great Ouse",
+"wikidata": "Q19716",
+"length_km": 240
+},
+{
+"name": "Wye",
+"wikidata": "Q19695",
+"length_km": 215
+},
+{
+"name": "Tay",
+"wikidata": "Q19719",
+"length_km": 193
+},
+{
+"name": "Clyde",
+"wikidata": "Q19721",
+"length_km": 176
+},
+{
+"name": "Spey",
+"wikidata": "Q19720",
+"length_km": 172
+},
+{
+"name": "Tweed",
+"wikidata": "Q503262",
+"length_km": 156
+},
+{
+"name": "Dee",
+"wikidata": "Q964949",
+"length_km": 154
+},
+{
+"name": "Nene",
+"wikidata": "Q19722",
+"length_km": 146
+},
+{
+"name": "Eden",
+"wikidata": "Q195364",
+"length_km": 145
+},
+{
+"name": "Afon Teifi",
+"wikidata": "Q1523834",
+"length_km": 122
+},
+{
+"name": "Afon Tywi",
+"wikidata": "Q2454720",
+"length_km": 121
+},
+{
+"name": "Aire",
+"wikidata": "Q408636",
+"length_km": 114
+},
+{
+"name": "Afon Wysg",
+"wikidata": "Q19699",
+"length_km": 112
+},
+{
+"name": "Mersey",
+"wikidata": "Q19724",
+"length_km": 112
+},
+{
+"name": "Tyne",
+"wikidata": "Q216373",
+"length_km": 100
+}
+],
+"world rivers": [
+{
+"name": "Nile",
+"wikidata": "Q3392",
+"length_km": 6650
+},
+{
+"name": "Amazon River",
+"wikidata": "Q3783",
+"length_km": 6400
+},
+{
+"name": "Yangtze",
+"wikidata": "Q5413",
+"length_km": 6300
+},
+{
+"name": "Yellow River",
+"wikidata": "Q7355",
+"length_km": 5464
+},
+{
+"name": "Congo River",
+"wikidata": "Q3503",
+"length_km": 4700
+},
+{
+"name": "Mekong",
+"wikidata": "Q41179",
+"length_km": 4500
+},
+{
+"name": "Lena River",
+"wikidata": "Q46841",
+"length_km": 4294
+},
+{
+"name": "Mississippi River",
+"wikidata": "Q1497",
+"length_km": 3766
+},
+{
+"name": "Ob",
+"wikidata": "Q973",
+"length_km": 3650
+},
+{
+"name": "Volga",
+"wikidata": "Q626",
+"length_km": 3530
+},
+{
+"name": "Yenisei",
+"wikidata": "Q78707",
+"length_km": 3487
+},
+{
+"name": "Indus River",
+"wikidata": "Q7348",
+"length_km": 3180
+},
+{
+"name": "Danube",
+"wikidata": "Q1653",
+"length_km": 2850
+},
+{
+"name": "Amur",
+"wikidata": "Q6862",
+"length_km": 2824
+},
+{
+"name": "Ganges",
+"wikidata": "Q5089",
+"length_km": 2525
+},
+{
+"name": "Murray River",
+"wikidata": "Q183078",
+"length_km": 2508
+},
+{
+"name": "Orinoco",
+"wikidata": "Q131792",
+"length_km": 2140
+},
+{
+"name": "Mackenzie River",
+"wikidata": "Q3411",
+"length_km": 1738
+},
+{
+"name": "Rhine",
+"wikidata": "Q584",
+"length_km": 1233
+}
+]
+}
