@@ -75,6 +75,25 @@ def test_bars_stand_on_a_line() -> None:
     assert last[2:, 1].tolist() == [200, 200]
 
 
+def test_a_line_s_last_value_holds_to_the_side_of_its_bar() -> None:
+    """Values that stand at the middle of the bars are a foot for the whole of the first and the last."""
+    line = Line(PANEL, [1, 3], [4, 8])
+    first, last = Bars(PANEL, [0, 2], [15, 15], wide=2, foot=line).shapes()
+    assert first[-1, 1] == pytest.approx(160)
+    assert last[2, 1] == pytest.approx(120)
+
+
+def test_few_shading_lines_run_over_a_line_they_stand_on() -> None:
+    """Of the lines on forty bars under one in ten ends more than 2 pixels past its foot, and none 9 past it."""
+    panel = Panel((0, 0, 1600, 400), across=Linear(0, 40), up=Linear(0, 20))
+    foot = Line(panel, [0, 40], [5, 5])
+    bars = Bars(panel, range(40), [15 + n % 5 for n in range(40)], wide=1, foot=foot)
+    over = np.array([line[-1, 1] for line in bars.drawn(COPPER_ENGRAVING).lines[-1].lines]) - 300
+    assert len(over) > 300
+    assert (over > 0.5).mean() < 0.10
+    assert over.max() < 9
+
+
 def test_each_bar_may_have_a_colour() -> None:
     """Bars of one colour are filled together, in the order the colours come."""
     drawn = Bars(PANEL, [0, 1, 2], [5, 6, 7], wide=1, colour=["#112233", "#445566", "#112233"])

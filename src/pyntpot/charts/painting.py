@@ -19,9 +19,10 @@ from pyntpot.charts.colour_laying import lay_colour, lay_stripe
 from pyntpot.charts.drawn import ChartPart, Drawn, Inked
 from pyntpot.charts.giving_way import giving_way
 from pyntpot.charts.manner import Manner
-from pyntpot.charts.page_words import note_rows, set_over
+from pyntpot.charts.page_words import credit_rows, note_rows, set_over
 from pyntpot.charts.plate_mark import marked
 from pyntpot.charts.ready_manners import COPPER_ENGRAVING
+from pyntpot.charts.ruled_letters import ruled_words
 from pyntpot.ink import (
     Canvas,
     Colour,
@@ -42,6 +43,10 @@ from pyntpot.letters import Setting, lettering_density
 
 #: A figure's size as a share of the picture's width, when the manner names none, and the least it is.
 _FIGURE_SHARE, _LEAST_TYPE_PX = 1 / 106, 17.0
+#: A crayon's grain as a share of the figures' size, and the finest there is, in full-size pixels.
+_GRAIN_SHARE, _LEAST_GRAIN_PX = 1 / 14, 1.3
+#: The size from which a word is lettered broad where the capitals are ruled, in figures' sizes.
+_HEAVY_FROM = 1.7
 #: How far a ruled line runs over its end, about, in full-size pixels.
 _OVER_PX = 1.5
 
@@ -57,6 +62,7 @@ class Chart:
             everything else, and smaller where that is small. Put a `Title` among the parts for one that stands
             elsewhere.
         note: What is written in the space under everything else, wrapped to the picture.
+        credit: Whose the figures are, small at the foot of the page, as an open licence asks. The note stands over it.
         manner: How it is made.
     """
 
@@ -64,6 +70,7 @@ class Chart:
     parts: Sequence[ChartPart]
     title: str = ""
     note: str = ""
+    credit: str = ""
     manner: Manner = COPPER_ENGRAVING
 
     def drawn(self) -> tuple[Drawn, ...]:
@@ -82,8 +89,11 @@ class Chart:
             out.append(drawn)
         if self.title:
             out.append(Drawn(words=set_over(self.title, out, self.size, manner)))
+        credit = credit_rows(self.credit, self.size, manner) if self.credit else ()
         if self.note:
-            out.append(Drawn(words=note_rows(self.note, out, self.size, manner)))
+            out.append(Drawn(words=note_rows(self.note, out, self.size, manner, credit)))
+        if credit:
+            out.append(Drawn(words=credit))
         return tuple(out)
 
 
@@ -169,10 +179,13 @@ def chart_layers(chart: Chart, *, scale: float = 1.0, seed: int = 0) -> ChartLay
 
 
 def fitted(manner: Manner, size: tuple[int, int]) -> Manner:
-    """A manner with a type size for a picture, when it names none."""
-    if manner.type_px is not None:
-        return manner
-    return dataclasses.replace(manner, type_px=max(_FIGURE_SHARE * size[0], _LEAST_TYPE_PX))
+    """A manner with a type size and a crayon's grain for a picture, where it names none."""
+    type_px = manner.type_px or max(_FIGURE_SHARE * size[0], _LEAST_TYPE_PX)
+    how = manner.colouring
+    grain_px = how.grain_px or max(_GRAIN_SHARE * type_px, _LEAST_GRAIN_PX)
+    return dataclasses.replace(
+        manner, type_px=type_px, colouring=dataclasses.replace(how, grain_px=grain_px)
+    )
 
 
 def _colours(drawn: Sequence[Drawn], sheet: Sheet, manner: Manner, seed: int) -> list[PigmentLayer]:
@@ -247,23 +260,35 @@ def _letters(
     drawn: Sequence[Drawn], sheet: Sheet, manner: Manner, seed: int
 ) -> list[tuple[np.ndarray, np.ndarray]]:
     """Every word, one layer for each colour of ink."""
-    by_colour: dict[Colour, list[Setting]] = {}
-    for word in (word for part in drawn for word in part.words):
-        colour = manner.black if word.ink == "label" else Colour(word.ink)
-        by_colour.setdefault(colour, []).append(_placed(word, sheet.scale, manner))
-    return [
-        (lettering_density(words, sheet, manner.inking, seed=seed), rgb(colour))
-        for colour, words in by_colour.items()
+    words = [_told(word, manner) for part in drawn for word in part.words]
+    laid: list[tuple[np.ndarray, np.ndarray]] = []
+    if manner.ruled_capitals:
+        heavy = manner.type_size(_HEAVY_FROM)
+        laid, words = ruled_words(words, sheet, heavy_from=heavy, seed=seed)
+    by_colour: dict[str, list[Setting]] = {}
+    for word in words:
+        by_colour.setdefault(word.ink, []).append(_placed(word, sheet.scale))
+    return laid + [
+        (lettering_density(group, sheet, manner.inking, seed=seed), rgb(Colour(ink)))
+        for ink, group in by_colour.items()
     ]
 
 
-def _placed(word: Setting, scale: float, manner: Manner) -> Setting:
-    """A setting in full-size pixels as render pixels, with a printer's apostrophe and dash."""
+def _told(word: Setting, manner: Manner) -> Setting:
+    """A setting with its colour and its face, and with a printer's apostrophe and dash."""
     return dataclasses.replace(
         word,
         text=_printed(word.text),
         lines=tuple(_printed(row) for row in word.lines),
         face=word.face or manner.faces.words,
+        ink=str(manner.black) if word.ink == "label" else word.ink,
+    )
+
+
+def _placed(word: Setting, scale: float) -> Setting:
+    """A setting in full-size pixels as render pixels."""
+    return dataclasses.replace(
+        word,
         size=word.size * scale,
         anchor=None if word.anchor is None else (word.anchor[0] * scale, word.anchor[1] * scale),
         path=None if word.path is None else np.asarray(word.path) * scale,

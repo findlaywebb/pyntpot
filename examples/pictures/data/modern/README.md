@@ -129,3 +129,43 @@ office gives it for 2020 and 2021; for 2022 the office itself changed to a mean 
 The figures are numbers and not rates. A wedge drawn with its area as the deaths in a day (the
 month's deaths over `days`) keeps February from looking slight. Nightingale's wedges all start at
 the middle and lie one over another; a reader must be told whether these do.
+
+## Homes by ethnic group, England and Wales, 2021, after Du Bois
+
+Source: the Office for National Statistics' Census 2021, table
+[RM134, tenure by ethnic group, household reference persons](https://www.nomisweb.co.uk/datasets/c2021rm134),
+for England and Wales as a whole, from Nomis and saved as
+[`rm134.csv`](https://www.nomisweb.co.uk/api/v01/dataset/NM_2234_1.data.csv?geography=2092957703&measures=20100).
+
+Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics,
+Census 2021, licensed under the Open Government Licence v3.0." `make_homes.py` builds it and needs
+nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `homes.json` | Nine rows, the total first: `group`, `households`, and of those `owned_outright`, `owned_with_mortgage` (shared ownership with them), `social_rented` and `private_rented` (the few who live rent free with them). | The office's [bulletin on housing](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/housingenglandandwales/census2021) says 62.5 per cent of households, 15.5 million, owned their home: here 15,499,216 of 24,783,198. |
+
+`group` is in the census's own words, and a picture uses them as they stand. White is given whole
+and then in three parts, so the five main groups are the rows with no colon, and the rows are not
+to be added up. A household is put under the ethnic group of one person in it, the household
+reference person. The groups differ in age and in where they live, and both bear on who owns a
+home; the table does not allow for either.
+
+## Wealth by race, the United States, 1989 to 2026, after Du Bois
+
+Source: the Board of Governors of the Federal Reserve System's
+[Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html),
+[`dfa.zip`](https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip), the table
+`dfa-race-levels.csv`.
+
+Licence: public domain, with a request to cite the Board. **Credit**: "Source: Board of Governors
+of the Federal Reserve System, Distributional Financial Accounts." `make_wealth.py` builds it and
+needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `wealth-by-race.json` | `quarter`, 149, from 1989 Q3 to 2026 Q3. For each of `net_worth`, `real_estate`, `shares` (corporate equities and mutual funds), `business`, `consumer_durables`, `mortgages` and `consumer_credit`: the part held by `White`, `Black`, `Hispanic` and `Other` households, per cent, and `total_billions`, the whole in billions of dollars of the day. | The Board's own table of shares, printed to one place, agrees with these in every quarter for the net worth and the consumer credit of Black households. This checks the table against its own source only. |
+
+The names of the groups are the Board's own. The file does not say how many households are in each,
+so a picture can show how the whole is shared but not what a household has. The last quarters are
+revised from time to time.

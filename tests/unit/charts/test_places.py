@@ -87,3 +87,10 @@ def test_no_amount_is_under_nought() -> None:
     """A dial refuses what no area can be."""
     with pytest.raises(ValueError, match="an amount here is -1"):
         DIAL.radius_of([3, -1])
+
+
+def test_a_panel_to_scale_is_as_large_as_fits() -> None:
+    """Twenty across and ten up in a square box is as wide as the box and half as tall, in its middle."""
+    panel = Panel.to_scale((0, 0, 400, 400), across=(300, 320), up=(490, 500))
+    assert panel.box == (0, 100, 400, 300)
+    assert panel.at(310, 495).tolist() == [[200, 200]]

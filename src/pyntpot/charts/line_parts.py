@@ -1,8 +1,7 @@
 """Lines and the space between them: the parts of a chart that follow a quantity along its panel.
 
 Key types: `Line`, a quantity as a line, with a stripe of colour along it; `Between`, the space between two lines,
-coloured for which of them is on top; `Paths`, lines that are only lines, such as a coast or a river; `Areas`,
-shapes in the panel's own measures, such as a lake.
+coloured for which of them is on top. Lines that are only lines, such as a coast, are in `map_parts`.
 
 They work in full-size pixels and draw nothing.
 
@@ -17,7 +16,6 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
-from pyntpot.charts.clipping import lines_within, shape_within
 from pyntpot.charts.drawn import Coloured, Drawn, Inked, PenName, Striped
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
@@ -25,8 +23,8 @@ from pyntpot.charts.table_checks import as_long_as, numbers, on_the_side
 from pyntpot.ink import Pen
 from pyntpot.letters import Setting, TickStyle, axis
 
-#: The fewest points of a line and of a shape.
-_LINE, _SHAPE = 2, 3
+#: The fewest points of a line.
+_LINE = 2
 #: How far the stripe lies over its line, as a share of its own width.
 _STRIPE_OVER = 0.55
 #: The gap between a line and its name, in type sizes.
@@ -193,74 +191,3 @@ class Between:
         on = self.one.on
         on_the_side("Between", "other", self.other, on.up)
         return x, one, np.full(len(x), on.at(on.across.value(0.0), self.other)[0, 1])
-
-
-@dataclass(frozen=True, eq=False)
-class Paths:
-    """Lines in a panel's measures that are only lines: a coast, a river, a road.
-
-    What runs past the panel is cut off at its edge.
-
-    Attributes:
-        on: The panel.
-        lines: The lines, `(n, 2)` values each, across and up: longitude first on a map.
-        pen: What they are drawn with.
-        colour: A `#rrggbb`, or empty for the manner's black.
-        dash_px: The lengths of a dash and of the gap after it; empty for whole lines.
-    """
-
-    on: Panel
-    lines: Sequence[npt.ArrayLike]
-    pen: PenName | Pen = "fine"
-    colour: str = ""
-    dash_px: tuple[float, ...] = ()
-
-    def drawn(self, manner: Manner) -> Drawn:
-        """The lines, as loosely as the hand draws them."""
-        placed = [self.on.at(*np.asarray(line, np.float64).T) for line in self.lines]
-        inside = lines_within(placed, self.on.box)
-        return Drawn(
-            lines=(Inked(inside, self.pen, "free", dash_px=self.dash_px, colour=self.colour),)
-        )
-
-
-@dataclass(frozen=True, eq=False)
-class Areas:
-    """Shapes in a panel's measures: a lake, a county, a year marked off.
-
-    What runs past the panel is cut off at its edge, and no line is drawn along the cut.
-
-    Attributes:
-        on: The panel.
-        shapes: Each shape's outline, `(n, 2)` values, across and up: longitude first on a map.
-        colour: A `#rrggbb`, a pigment's name, None for the manner's next pot, or empty for no colour.
-        holes: Shapes left bare, an island in a lake.
-        pen: What the outlines are drawn with; None draws none.
-        strength: How strong the colour is beside the manner's own.
-    """
-
-    on: Panel
-    shapes: Sequence[npt.ArrayLike]
-    colour: str | None = None
-    holes: Sequence[npt.ArrayLike] = ()
-    pen: PenName | Pen | None = "fine"
-    strength: float = 1.0
-
-    def drawn(self, manner: Manner) -> Drawn:
-        """The shapes filled and their outlines."""
-        colour = manner.pots[0] if self.colour is None else self.colour
-        shapes, holes = (
-            [self.on.at(*np.asarray(ring, np.float64).T) for ring in rings]
-            for rings in (self.shapes, self.holes)
-        )
-        kept, bare = (
-            [ring for ring in (shape_within(r, self.on.box) for r in rings) if len(ring) >= _SHAPE]
-            for rings in (shapes, holes)
-        )
-        colours = [Coloured(kept, colour, holes=bare, strength=self.strength)]
-        rings = [np.concatenate([ring, ring[:1]]) for ring in shapes + holes]
-        edges = lines_within(rings, self.on.box)
-        return Drawn(
-            colours=colours if colour and kept else [],
-            lines=[Inked(edges, self.pen, "free")] if self.pen is not None else [],
-        )

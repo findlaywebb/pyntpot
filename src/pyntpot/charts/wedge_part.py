@@ -6,7 +6,7 @@ It works in full-size pixels and draws nothing.
 
 Invariants: by area, a wedge measured from the centre has the share of the dial's circle that its amount has of `most`; by
 angle, its turn is its share of the whole. Where causes share a wedge each shows only past the next smaller one, so no
-two colours lie on one another.
+two colours lie on one another. Wedges of one cause are of one tone, whatever their size.
 """
 
 from collections.abc import Sequence
@@ -28,10 +28,10 @@ _NAME, _AWAY = 1.2, 0.42
 _RING = 0.30
 #: How full of its wedge's arc a name may be, and the least share of its size it is shrunk to.
 _FULL, _LEAST = 0.92, 0.6
+#: The size of a name set outwards beside the others', and how far its feet are from its middle, in type sizes.
+_OUTWARDS, _FEET = 0.85, 0.33
 #: How far apart two amounts' radii are before there is a line between them, in pixels.
 _APART_PX = 1.0
-#: The strengths of a wedge and of the next, so that the seam between two shows.
-_BY_TURNS = (0.96, 1.05)
 
 
 @dataclass(frozen=True, eq=False)
@@ -117,27 +117,25 @@ class Wedges:
         table = np.nan_to_num(self._table())
         out = []
         for cause, row in enumerate(table):
-            for odd in (0, 1):
-                shown, hidden = [], []
-                for place in range(odd, table.shape[1], 2):
-                    rank = table[:, place]
-                    if row[place] == 0 or (rank[cause + 1 :] == row[place]).any():
-                        continue
-                    shown.append(self.wedge(cause, place))
-                    smaller = rank[(rank < row[place]) & (rank > 0)]
-                    if len(smaller):
-                        inner = int(np.flatnonzero(rank == smaller.max())[0])
-                        hidden.append(self.wedge(inner, place))
-                if shown:
-                    pot = pots[cause % len(pots)]
-                    out.append(Coloured(shown, pot, hidden, strength=_BY_TURNS[odd]))
+            for place in range(table.shape[1]):
+                rank = table[:, place]
+                if row[place] == 0 or (rank[cause + 1 :] == row[place]).any():
+                    continue
+                smaller = rank[(rank < row[place]) & (rank > 0)]
+                inner = np.flatnonzero(rank == smaller.max())[:1].tolist() if len(smaller) else []
+                hidden = [self.wedge(n, place) for n in inner]
+                # Each by itself, so that a stone that tires tires within a wedge: from one to the next it would be
+                # read as a number.
+                shown = [self.wedge(cause, place)]
+                pot = pots[cause % len(pots)]
+                out.append(Coloured(shown, pot, hidden, brushed=self.on.centre))
         return out
 
     def _by_angle(self, pots: Sequence[str]) -> list[Coloured]:
         """Each wedge in its own colour."""
         amounts = np.nan_to_num(self._table()[0])
         return [
-            Coloured([self.wedge(0, place)], pots[place % len(pots)])
+            Coloured([self.wedge(0, place)], pots[place % len(pots)], brushed=self.on.centre)
             for place in np.flatnonzero(amounts).tolist()
         ]
 
@@ -168,7 +166,11 @@ class Wedges:
         ]
         if self.on.sweep_deg < 360 and far[-1] > inner:  # noqa: PLR2004 - a fan has a last side
             spokes.append(self.on.at(1.0, [inner, far[-1]]))
-        lines = [Inked(spokes, "hair"), Inked(steps, "fine"), Inked(arcs, "fine", "exact")]
+        lines = [
+            Inked(spokes, "fine" if self.by == "angle" else "hair"),
+            Inked(steps, "fine"),
+            Inked(arcs, "fine", "exact"),
+        ]
         if inner:
             lines.append(Inked([self.on.arc(0, 1, inner)], "fine", "exact"))
         return lines
@@ -200,6 +202,8 @@ class Wedges:
         room = _FULL * np.radians((last - first) * self.on.sweep_deg) * away
         share = float(np.clip(room / wide, _LEAST, 1.0))
         angle = np.radians(self.on.start_deg + middle * self.on.sweep_deg)
+        if room < _LEAST * wide:
+            return self._outwards(word, away, wide, float(angle))
         below = np.sin(angle) > 0.02  # noqa: PLR2004 - level with the centre still reads as over it
         # Under the dial the words run the other way round, so that none is upside down.
         foot = away + (share * tall if below else 0.0)
@@ -207,3 +211,14 @@ class Wedges:
         round_it = angle + np.linspace(half, -half, 41) * (1 if below else -1)
         path = np.stack([np.cos(round_it), np.sin(round_it)], axis=1) * foot + self.on.centre
         return replace(word, size=share * size, path=path)
+
+    def _outwards(self, word: Setting, away: float, wide: float, angle: float) -> Setting:
+        """A name too long for its wedge's arc: on the line out from the centre, reading from left to right."""
+        size = _OUTWARDS * word.size
+        way = np.array([np.cos(angle), np.sin(angle)])
+        reads = way if way[0] >= 0 else -way
+        foot = _FEET * size * np.array([-reads[1], reads[0]])
+        ends = np.array([[0.0], [2.0 * wide]]) * way + self.on.centre + away * way + foot
+        if way[0] >= 0:
+            return replace(word, size=size, path=ends, align="start")
+        return replace(word, size=size, path=ends[::-1], align="end")
