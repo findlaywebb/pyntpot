@@ -11,6 +11,9 @@ paints shapes that touch, each with its own edge; `separated` turns one wash int
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
 drops, as a mask for `wash`).
+To work a wash while it is wet: a `Sheet` of a `kind` and a `WetWash` on it, which is laid, left,
+dropped into, tilted, lifted and let dry into layers for `composite`; `BEHAVIOURS` says how each
+pigment behaves in it, a `Behaviour` each, and `fill_paths` gives the strokes that fill an area.
 To draw in chalk on a toned paper: `pastel` (powder caught by the tooth, and rubbed with a finger).
 To make the masks and fields these take: `filled` (a mask from outlines), `blurred`, `ramp` and
 `resized` (one field from another), `edge_distance` (how far inside a mask), `line_distances`
@@ -60,6 +63,7 @@ caller's; `read_recipe` has one from a TOML file; `paint_by_recipe` paints the p
 It does not letter, read geographic data or touch the network.
 """
 
+from pyntpot.ink.area_filling import fill_paths
 from pyntpot.ink.bloom import Blooms
 from pyntpot.ink.brush import Brush, brush_from_id, brush_ids, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
@@ -90,6 +94,7 @@ from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pastel_marks import pastel
 from pyntpot.ink.pen import Pen
+from pyntpot.ink.pigment_behaviour import BEHAVIOURS, Behaviour
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
 from pyntpot.ink.pigment_table import (
     PAINTERS_PIGMENTS,
@@ -119,10 +124,12 @@ from pyntpot.ink.toned_papers import PAPERS
 from pyntpot.ink.tuft import BrushMark, BrushStroke, Dip, Tuft
 from pyntpot.ink.tuft_marking import brush_mark, lay_strokes
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
+from pyntpot.ink.wet_wash import WetWash
 from pyntpot.ink.wood_fields import bokashi, wood_grain
 from pyntpot.ink.woodblock import Impression, cut_block, emboss, print_block
 
 __all__: list[str] = [
+    "BEHAVIOURS",
     "INK_TONES",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
@@ -131,6 +138,7 @@ __all__: list[str] = [
     "PIGMENT_REGISTRY",
     "TRANSPARENCY",
     "Along",
+    "Behaviour",
     "Blooms",
     "Box",
     "Brush",
@@ -171,6 +179,7 @@ __all__: list[str] = [
     "Variation",
     "WashOptions",
     "WashStyle",
+    "WetWash",
     "arrow",
     "blurred",
     "bokashi",
@@ -188,6 +197,7 @@ __all__: list[str] = [
     "edge_distance",
     "emboss",
     "engraved_border",
+    "fill_paths",
     "filled",
     "fluid_modulate",
     "glow",
