@@ -253,6 +253,37 @@ class TestScaleBar:
         assert len(made.rules) == 2 + 4
         assert made.rules[1].tolist() == [[10, 96], [130, 96]]
 
+    def test_a_cell_is_filled_evenly_from_edge_to_edge(self) -> None:
+        """Seven strokes three quarters of a pixel apart, as far from either edge of a bar 6 deep."""
+        made = scale_bar([(0, "0"), (40, "1")], (10, 90), 20)
+        assert [line[0, 1] for line in made.fill] == pytest.approx(
+            [90.75 + 0.75 * k for k in range(7)]
+        )
+        assert scale_bar([(0, "0"), (40, "1")], (10, 90), 20, height_px=0.5).fill == []
+
+    def test_a_bar_may_start_away_from_nought(self) -> None:
+        """Its rails, its uprights and its ticks are where the cells end, wherever the label is."""
+        made = scale_bar([(60, "2 km")], (10, 90), 20, ticks_at=[20, 60, 100])
+        assert [line.tolist() for line in made.rules] == [
+            [[30, 90], [110, 90]],
+            [[30, 96], [110, 96]],
+            *([[x, 90], [x, 96]] for x in (30, 70, 110)),
+        ]
+        assert [tick[0, 0] for tick in made.ticks] == [30, 70, 110]
+
+    @pytest.mark.parametrize(
+        ("labels", "at"),
+        [([(100, "km")], [110]), ([(0, "0")], [10]), ([], [])],
+        ids=["past-the-last-tick", "at-the-first-alone", "none"],
+    )
+    def test_labels_may_be_anywhere_along_it(
+        self, labels: list[tuple[float, str]], at: list[float]
+    ) -> None:
+        """A label past the last cell is lettered, and the bar has all its ticks with one label or none."""
+        made = scale_bar(labels, (10, 90), 20, ticks_at=[0, 40, 80])
+        assert [word.anchor and word.anchor[0] for word in made.words] == at
+        assert len(made.ticks) == 3
+
     def test_its_labels_stand_over_it(self) -> None:
         """By default, on short ticks, and the bar is on the other side of its line from them."""
         made = scale_bar([(50, "1 km")], (10, 90), 20, ticks_at=[0, 100])
