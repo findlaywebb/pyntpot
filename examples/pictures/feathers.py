@@ -260,7 +260,7 @@ def notes() -> list[Setting]:
         ("barbules that hook them together", 2470, 1350, 36),
     )
     return [
-        Setting(text.replace(" ", "  "), size, anchor=(x, y), face="notebook-cursive")
+        Setting(text, size, anchor=(x, y), face="notebook-cursive", word_space=0.18)
         for text, x, y, size in said
     ]
 

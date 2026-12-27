@@ -193,7 +193,7 @@ def outline(one: Sitter) -> np.ndarray:
 def engrave(one: Sitter) -> None:
     """The plate itself: stipple, the lines of growth, and the outline."""
     tone, sheet = shaded(one), one.patch.sheet
-    # A single dark pixel at the rim would call for one fat dot, so the stipple is asked for by what lies round it.
+    # A dark pixel or two at the lit rim would still call for a dot there, so the stipple is asked for by what lies round it.
     held = np.maximum(blurred(one.view.cover, 2.2 * one.scale), 0.05)
     asked = np.clip(np.minimum(tone, blurred(tone, 2.2 * one.scale) / held) * 0.80 - 0.03, 0, 1)
     dots = tint(asked, sheet, kind="stipple", grain_px=2.6, seed=one.seed)
