@@ -27,6 +27,7 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Self-host the providers](self-host-providers.md)
 - [Write a provider of your own](write-a-provider.md)
 - [Paint your own shapes](paint-your-own-shapes.md)
+- [Paint light on dark paper](paint-light-on-dark-paper.md)
 - [Change a wash colour in your own painting](change-a-wash-colour.md)
 - [Letter a title on your own picture](letter-a-title-on-your-picture.md)
 - [Letter a plate or a notebook page in a period face](letter-in-a-period-face.md)

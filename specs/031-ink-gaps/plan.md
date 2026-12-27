@@ -204,8 +204,8 @@ force on random seeds. 0.12 s at 600 square, 0.3 at 1200, 1.6 at 3000. No seeds 
   multiplies `sheet.wet` as `damp` did. The ten scripts change `damp=` to `wet_share=`, and import the four
   from `pyntpot.ink`; `filled` and `resized` take `w=` and `h=`. No other line of them changes.
 - `pigment_gallery.py` gains a figure `body`: the six over `night` at 0.05, 0.15, 0.4 and 0.9.
-- New `examples/toned_papers.py`: the six papers, each with a moon in pastel and the six body colours as
-  gouache and as stick.
+- New `examples/how_to_dark_paper.py`, the guide's script: a Moon in pastel on `night`, and the six papers, each with a
+  moon in pastel and the six body colours as gouache and as stick.
 
 ## Files to touch
 
