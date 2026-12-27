@@ -19,6 +19,10 @@ from pyntpot.ink.keyed import keyed_rng
 _FIRST, _LAST = 0.10, 0.985
 #: How much closer the lines are at the dark side.
 _CLOSER = 1.6
+#: How far a slipped line runs over the foot, as a stop short of it, and the share of a careless bar's lines that do.
+_OVER, _SLIPS = -6.0, 0.4
+#: How far a ruled line is drawn past the end it is given, in pixels.
+_PEN_RUNS_PX = 1.5
 #: A bar shorter than this has no room for a line, in pixels.
 _SHORT_PX = 3.0
 #: Over this a run of bars was done with a full brush.
@@ -28,8 +32,8 @@ _FULL = 0.8
 def shading_lines(ring: np.ndarray, spacing_px: float, *, level: bool) -> list[np.ndarray]:
     """The lines ruled down one bar, no bar's like another's.
 
-    Some bars are ruled closer than others by a third, and a line stops short of the foot here and runs over
-    it there.
+    Some bars are ruled closer than others by a third. On most the lines stop at the foot or a pixel or two short
+    of it, on some well short, and on about one in eight a few of them run over.
 
     Args:
         ring: The bar: the two corners of its end, then its foot from the far side back, as points along the
@@ -42,7 +46,11 @@ def shading_lines(ring: np.ndarray, spacing_px: float, *, level: bool) -> list[n
     down = 1.0 if feet[:, 1].mean() > top else -1.0
     rng = keyed_rng(0, "shading", round(float(begin) * 8), round(float(top) * 8))
     count = max(round((end - begin) / (spacing_px * rng.uniform(0.80, 1.28))), 2)
-    stops = rng.choice([-1.0, 2.0, 9.0, 17.0, -7.0], p=[0.34, 0.26, 0.14, 0.08, 0.18])
+    stops = np.full(
+        count, rng.choice([0.0, 2.0, 9.0, 17.0, _OVER], p=[0.36, 0.28, 0.15, 0.09, 0.12])
+    )
+    if stops[0] == _OVER:
+        stops[rng.random(count) > _SLIPS] = 1.0
     began = rng.choice([0.0, 4.0, 9.0], p=[0.7, 0.2, 0.1])
     share = 1 - (1 - np.linspace(_FIRST, _LAST, count)) ** _CLOSER
     along = np.clip(begin + share * (end - begin) + rng.normal(0, 0.45, count), begin, end)
@@ -50,7 +58,9 @@ def shading_lines(ring: np.ndarray, spacing_px: float, *, level: bool) -> list[n
         np.abs(rng.normal(0, 1.6, count)) + 1 + began * rng.uniform(0.6, 1.2, count)
     )
     last = np.interp(along, feet[:, 0], feet[:, 1])
-    last -= down * (stops * rng.uniform(0.6, 1.3, count) - rng.uniform(-1.5, 2.5, count))
+    last -= down * (
+        _PEN_RUNS_PX + stops * rng.uniform(0.6, 1.3, count) + rng.uniform(-0.8, 1.0, count)
+    )
     if level:
         last = np.minimum(down * last, down * feet[0, 1] + 1) * down
     lean = rng.normal(0, 0.5, count)

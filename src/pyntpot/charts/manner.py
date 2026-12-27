@@ -51,11 +51,14 @@ class Colouring:
             from a grained stone; or `"gouache"`, flat body colour with the brush's streaks in it.
         body: How strong it is, 0 to 1.
         miss_px: The most the colour misses its outline by, in full-size pixels.
+        grain_px: The size of a crayon's grain, in full-size pixels; None is a fourteenth of the figures' size,
+            so that a small print has a finer stone and not a coarser tint.
     """
 
     kind: Literal["crayon", "gouache", "wash"] = "wash"
     body: float = 0.25
     miss_px: float = 5.0
+    grain_px: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -92,6 +95,8 @@ class Manner:
         hand: How loosely a curve is drawn.
         slack_px: How far a ruled line's end lies to one side, about.
         shading_px: How far apart the lines are that shade a bar; 0 leaves a bar's colour bare.
+        ruled_capitals: Whether words are lettered in capitals ruled with a pen and a set square, each as wide as it
+            is in its face, and a title broad between two pencil lines.
         plate_mark: Whether the paper has the dent of a copper plate round the picture.
         damp: How wet the paper is when it is coloured.
     """
@@ -107,6 +112,7 @@ class Manner:
     hand: Looseness = Looseness(sway_px=0.3, sway_cell_px=90)  # noqa: RUF009 - frozen
     slack_px: float = 0.4
     shading_px: float = 0.0
+    ruled_capitals: bool = False
     plate_mark: bool = False
     damp: float = 0.2
 
