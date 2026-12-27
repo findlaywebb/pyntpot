@@ -100,7 +100,7 @@ class Axis:
         side: Which side: `"foot"`, `"head"`, `"left"` or `"right"`.
         at: The values figured; None is the measure's round ones.
         large: Those of them figured larger than the rest.
-        name: What is measured, or its unit: in the middle under a foot, and over the end of an upright side.
+        name: What is measured, or its unit: in the middle under a foot, and over the figures of an upright side.
         texts: What is lettered at each of `at`, in place of the measure's own.
         gap_px: The paper between the ticks and the figures; None clears a `Frame`.
         ruled: Whether the side itself is drawn, as well as its ticks.
@@ -192,6 +192,8 @@ class Axis:
         word = Setting(self.name, size, anchor=(0.0, 0.0), face=manner.faces.words)
         sizes = [f.size for f in figures] or [size]
         middle = float(path[:, 0].mean())
+        # Over an upright side's figures and not over the side, where a border's corner is.
+        column = clear + 0.5 * max((measure_setting(f)[0] for f in figures), default=0.0)
         match self.side:
             case "foot":
                 place, align = (
@@ -201,9 +203,9 @@ class Axis:
             case "head":
                 place, align = (middle, path[0, 1] - clear - 1.2 * max(sizes)), "middle"
             case "left":
-                place, align = (path[1, 0], path[1, 1] - 1.1 * max(sizes)), "middle"
+                place, align = (path[1, 0] - column, path[1, 1] - 1.1 * max(sizes)), "middle"
             case "right":
-                place, align = (path[1, 0], path[1, 1] - 1.1 * max(sizes)), "middle"
+                place, align = (path[1, 0] + column, path[1, 1] - 1.1 * max(sizes)), "middle"
         return dataclasses.replace(word, anchor=place, align=align)
 
 

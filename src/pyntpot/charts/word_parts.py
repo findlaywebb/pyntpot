@@ -10,6 +10,7 @@ Invariants: a note's line ends at the value it is about.
 import dataclasses
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
@@ -22,11 +23,13 @@ from pyntpot.letters import Align, Setting, leader, measure_setting
 #: A note is set beside its point, and not over or under it, when it is this many times further along than up.
 _BESIDE = 1.2
 #: The paper between the end of a note's line and the point it is about, in pixels.
-_SHORT_PX = 7.0
+_SHORT_PX = 12.0
 #: The size of the rows of a title in a face of capitals and in the one between, in figures' sizes.
 _CAPITALS, _BETWEEN = 2.45, 2.0
 #: How far one row is under the last, in the size of the row.
 _LEADING = 1.22
+#: How much larger than its rows a title's clearing is, and how square: 2 is an oval and more is squarer.
+_OVAL, _SQUARE = 1.06, 2.5
 #: The space between a title's capitals, in type sizes.
 _TRACKING = 0.09
 
@@ -98,15 +101,35 @@ class Title:
         text: The rows, one a line.
         at: The middle of the first row's foot, in full-size pixels.
         size: How large, 1 for the usual: a first row about two and a half times a figure's height.
+        clearing: What a grid stops at: one `"oval"` round all the rows, or each of the `"rows"` alone.
     """
 
     text: str
     at: Point
     size: float = 1.0
+    clearing: Literal["oval", "rows"] = "oval"
 
     def drawn(self, manner: Manner) -> Drawn:
-        """The rows."""
-        return Drawn(words=title_rows(self.text, self.at, manner, self.size))
+        """The rows, and the clear paper round them."""
+        rows = title_rows(self.text, self.at, manner, self.size)
+        return Drawn(words=rows, clear=[_oval(rows)] if self.clearing == "oval" else [])
+
+
+def _oval(rows: tuple[Setting, ...]) -> np.ndarray:
+    """A soft oval round a title's rows, ragged, since each line of the grid was stopped by eye."""
+    wide, tall, deep = rows_extent(rows)
+    x, y = rows[0].anchor or (0.0, 0.0)
+    size = rows[0].size
+    middle = (x, y + (deep - tall) / 2)
+    half = (_OVAL * wide / 2 + 0.6 * size, _OVAL * (tall + deep) / 2 + 0.45 * size)
+    turn = np.linspace(0, 2 * np.pi, 240, endpoint=False)
+    ragged = 1 + 0.02 * np.sin(17 * turn + x) + 0.02 * np.sin(29 * turn + y)
+    cos, sin = np.cos(turn), np.sin(turn)
+    round_it = [
+        reach * np.sign(way) * np.abs(way) ** (2 / _SQUARE) * ragged
+        for reach, way in zip(half, (cos, sin), strict=True)
+    ]
+    return np.stack(round_it, axis=1) + middle
 
 
 def title_rows(text: str, at: Point, manner: Manner, size: float = 1.0) -> tuple[Setting, ...]:
