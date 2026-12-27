@@ -6,11 +6,13 @@ import numpy as np
 import pytest
 
 from pyntpot.ink import (
+    PIGMENT_REGISTRY,
     PIGMENTS,
     TRANSPARENCY,
     Canvas,
     Colour,
     PaperStyle,
+    PigmentLayer,
     Shape,
     Sheet,
     composite,
@@ -72,6 +74,24 @@ class TestWashes:
         layer = (density, rgb(PIGMENTS["relief"]), TRANSPARENCY["relief"])
         expected = composite([layer], paper, style)
         assert np.allclose(_paint(shape, seed=4), expected, atol=1e-6)
+
+    def test_each_wash_has_the_bits_of_one_laid_over_the_whole_sheet(self):
+        """Small fills on a large plate, one cut by another, are the full-sheet washes exactly."""
+        w, h = 300, 240
+        far, near = _box(60, 70, 150, 120, "#26337a"), _box(110, 90, 190, 170, "#d9c178")
+        sheet, style = Sheet(w=w, h=h, gran_px=6.0, seed=4), PaperStyle(km_glazing=True)
+        paper = paper_plate(sheet, Canvas.pixels(w=w, h=h), style)
+        front = near.mask(w=w, h=h)
+        covers = [np.clip(far.mask(w=w, h=h) - front, 0, 1), front]
+        layers: list[PigmentLayer] = []
+        for shape, cover in zip((far, near), covers, strict=True):
+            assert shape.fill is not None
+            found = PIGMENT_REGISTRY.nearest(shape.fill)
+            assert found.transparency is not None
+            density = wash(cover, sheet, body=0.85, pool=0.35)
+            layers.append((density, rgb(found.colour), found.transparency))
+        painted = paint_drawing([far, near], w=w, h=h, seed=4)
+        assert np.array_equal(painted, composite(layers, paper, style))
 
 
 class TestInks:

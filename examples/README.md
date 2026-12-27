@@ -1,6 +1,6 @@
 # Examples
 
-Every picture in the docs is painted by one of these scripts. Each script has
+Every picture in the docs is painted by one of these scripts, or by one in [`pictures/`](pictures/README.md). Each script has
 `main(out_dir, ...)`, which writes one image and returns its path, and a command line that
 calls it. A script imports only pyntpot's public names, numpy and Pillow, so you can copy
 one into your own project and run it there. `trees.py` also needs `tree_limbs.py` beside it.
@@ -53,24 +53,16 @@ These are written to be read and copied. The page that walks through each is nam
 | `map_styles.py` | One route map in each of four packaged themes | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `place_card.py` | A place's route map at a size, in a theme, with its curated landmarks from `places.toml` | [Letter your own landmarks](../docs/how-to/letter-your-own-landmarks.md) |
 
-## Showpieces
+## Finished pictures
 
-Ten finished pictures, each on the [showpieces page](../docs/showpieces.md). Each takes `--size`,
-its width in pixels, and needs `painting_kit.py` beside it: the page the picture is painted on, and
-the arrays it is painted with. The ones that show data also need `data/`, whose README names every source.
+`pictures/` holds one script for each picture in the [gallery](../docs/pictures/index.md), with the helpers and the data they share.
+[Its README](pictures/README.md) says how to add one.
 
-| Script | What it paints |
-| --- | --- |
-| `koi.py` | Five koi under lily pads |
-| `agate.py` | A sliced agate |
-| `murmuration.py` | Starlings over a marsh at dusk |
-| `dahlia.py` | A dahlia, its petals set out by the golden angle |
-| `alphabet.py` | The alphabet, each letter painted a different way |
-| `skye_poster.py` | A poster of the Cuillin from Elgol |
-| `star_chart.py` | The northern sky, with `sky_positions.py` beside it |
-| `prelude.py` | Bach's Prelude in C as five voices |
-| `dark_hours.py` | A year of night at Ambleside, with `sky_positions.py` beside it |
-| `hachures.py` | Yr Wyddfa in hachures |
+`look.py` shows any of these scripts' pictures, or an image of your own, whole and as a sheet of crops at 1:1, beside a second image if you give one:
+
+```bash
+uv run python examples/look.py examples/pictures/koi.py out/
+```
 
 `themes/` holds the example theme files, with the theme page's snippets in `themes/how-to/`, and `drawings/` the SVG that `svg_drawing.py` and `how_to_svg_drawing.py` read.
 
@@ -96,4 +88,4 @@ on this repository: `theme_preview.py` reads the fixture in `tests/fixtures/prev
 | `site_theme.py` | The docs site's paper, rule, header and stylesheet |
 | `labelled_grid.py`, `line_effect_scenes.py`, `tree_limbs.py` | Not run on their own: the helpers the grid scripts import, and the limbs `trees.py` paints |
 
-The registry of which script paints which docs image is `tests/support/docs_images.py`.
+The registry of which script paints which docs image is `tests/support/docs_images.py`; the finished pictures' is the family files in `pictures/`.

@@ -17,7 +17,7 @@ import numpy as np
 
 from pyntpot.ink.checks import checked
 from pyntpot.ink.keyed import keyed_rng
-from pyntpot.ink.noise import F32, smoothstep
+from pyntpot.ink.noise import F32, ranked, smoothstep
 from pyntpot.ink.sheet import Sheet
 
 #: A pixel with more pigment than this has paint for a crystal to lie on.
@@ -28,8 +28,6 @@ _CRYSTAL, _RAYS = (0.6, 1.4), (9, 15)
 _CRYSTAL_ROOM = 3.0
 #: How soft the step is from paper a resist holds to paper it does not, as a share of the sheet.
 _GRIP_STEP = 0.15
-#: How many steps the paper's heights are ranked by.
-_RANKS = 257
 #: Above 1, most drops are small.
 _SMALL_DROPS = 2.2
 
@@ -45,11 +43,14 @@ def salt(
 ) -> np.ndarray:
     """A wash with salt dropped on it: pale, ragged stars, each in a faint dark ring.
 
+    The stars keep their number and their size at another `Sheet.scale`, but not
+    their places: a crystal picks one of the painted pixels, and a proof has others.
+
     Args:
         dens: The wash's density, `(h, w)`.
         sheet: The paper's noise fields, whose fine one frays the stars.
         count: How many crystals fall, each on a painted pixel.
-        size_px: A crystal's radius in render pixels, more or less: from 0.6 to
+        size_px: A crystal's radius in full-size pixels, more or less: from 0.6 to
             1.4 times this.
         seed: The seed the crystals are scattered from.
         lift: The share of the pigment gone from the middle of a star.
@@ -73,7 +74,7 @@ def salt(
     ring = np.zeros_like(out)
     for nth, pick in enumerate(keyed_rng(seed, "salt").integers(0, len(ys), count)):
         own = keyed_rng(seed, nth)
-        radius = size_px * own.uniform(*_CRYSTAL)
+        radius = size_px * own.uniform(*_CRYSTAL) * sheet.scale
         box, dx, dy = _around((xs[pick], ys[pick]), math.ceil(_CRYSTAL_ROOM * radius), out.shape)
         away = np.hypot(dx, dy)
         star = _star(np.arctan2(dy, dx), radius, own) * (1.0 + 1.6 * (sheet.fine[box] - 0.5))
@@ -120,9 +121,8 @@ def resist(dens: np.ndarray, cover: np.ndarray, sheet: Sheet, *, grip: float = 1
     checked("dens", dens, (sheet.h, sheet.w))
     cover = np.minimum(checked("cover", cover, (sheet.h, sheet.w)), F32(1.0))
     _share("grip", grip)
-    steps = np.linspace(0.0, 1.0, _RANKS)
-    # The share of the sheet that lies lower than each pixel, so a grip means the same on any paper.
-    rank = np.interp(sheet.paper, np.quantile(sheet.paper, steps), steps)
+    # By rank, so a grip means the same on any paper.
+    rank = ranked(sheet.paper)
     level = grip * (1.0 + _GRIP_STEP) - _GRIP_STEP / 2
     held = smoothstep(level - (1.0 - rank), _GRIP_STEP)
     return (dens * (1.0 - cover * held)).astype(F32)

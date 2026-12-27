@@ -15,8 +15,8 @@ Readers new to pyntpot start at `docs/index.md`, the front page of the docs. The
 for users are:
 
 - `index.md`: the landing page, one painting and four routes.
-- `gallery.md`: every picture in the docs, with the script that paints it.
-- `showpieces.md`: ten finished pictures, and how each was painted.
+- `pictures/`: the gallery of finished pictures, a page a family. Generated from the family files in `../examples/pictures/`.
+- `gallery.md`: every picture that illustrates another page, with the script that paints it.
 - `tutorials/`: learn by painting, then `tutorials/painting-with-python/`.
 - `how-to/`: one task per guide.
 - `reference/`: the command line, style fields, cache, manifest, pigments, brushes, glossary.

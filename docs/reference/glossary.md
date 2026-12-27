@@ -8,6 +8,9 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | Term | Meaning | In the code |
 | --- | --- | --- |
 | <span id="term-sheet"></span>sheet | The paper's noise fields, seeded; never the map. | `pyntpot.ink.Sheet` |
+| <span id="term-damp"></span>damp | How wet a sheet is, from 0, on which a wash dries as crisp as it was laid, through the usual 1 to a soaked 3; it moves how soft the edges are and not how strong the wash is. | `pyntpot.ink.Sheet` |
+| <span id="term-proof"></span>proof | A picture painted small to see how it will look, on the same paper, before it is painted at full size: a sheet with a `scale` under 1. | `pyntpot.ink.Sheet` |
+| <span id="term-full-size-pixels"></span>full-size pixels | The pixels of the picture at the size it is designed for, which is a `scale` of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels. | `pyntpot.ink.Sheet` |
 | <span id="term-tooth"></span>tooth | [The paper's height](https://findlaywebb.github.io/pyntpot/tutorials/paint-a-watercolour/stretch-the-paper/#vary-it), high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's `paper` field. | `pyntpot.ink.Sheet` |
 | <span id="term-granulation"></span>granulation | Pigment settling into the paper's low places as a wash dries, so [the wash reads grainy](https://findlaywebb.github.io/pyntpot/explanation/how-the-wash-works/#granulation-the-pigment-finds-the-paper); the sheet's `gran_px` sets the size of its grain. | `pyntpot.ink.Sheet` |
 | <span id="term-foxing"></span>foxing | The [small rust specks](https://findlaywebb.github.io/pyntpot/tutorials/paint-a-watercolour/stretch-the-paper/) of an old sheet of paper, laid by the paper plate; `PaperStyle.paper_foxing` sets how strong. | `pyntpot.ink.paper_plate`, `pyntpot.ink.PaperStyle` |
@@ -35,6 +38,14 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-treatment"></span>treatment | One row of the brush sheet, `1` to `8`: [how a brush behaves](https://findlaywebb.github.io/pyntpot/reference/brushes/), how dark, how many bristles, how dry, whatever its width and ink. | `pyntpot.ink.brush_from_id` |
 | <span id="term-dab"></span>dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. |  |
 | <span id="term-hatching"></span>hatching | Tone made of pen strokes laid side by side, closer together where it is darker; `hatch` gives the strokes and `ink_lines` inks them. | `pyntpot.ink.hatch`, `pyntpot.ink.ink_lines` |
+| <span id="term-looseness"></span>looseness | How far a line redrawn by hand strays from the line it was: a setting for each fault, all 0 until set. | `pyntpot.ink.Looseness` |
+| <span id="term-sway"></span>sway | The slow stray of a drawn line to either side, over some tens of pixels. | `pyntpot.ink.Looseness` |
+| <span id="term-tremor"></span>tremor | The quick shake of a drawn line, over a few pixels. | `pyntpot.ink.Looseness` |
+| <span id="term-pull"></span>pull | One stretch of a line drawn without lifting the pen; a long line is made in several. | `pyntpot.ink.Looseness` |
+| <span id="term-variation"></span>variation | How much one thing in a drawing differs from the next of its kind, in place, turn, size, bend and form. | `pyntpot.ink.Variation` |
+| <span id="term-warp"></span>warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` |
+| <span id="term-group"></span>group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` |
+| <span id="term-selector"></span>selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` |
 | <span id="term-accumulator"></span>accumulator | The float array a stroke's bristles deposit ink into, before `ink_density` turns it into a density. | `pyntpot.ink.ink_density` |
 | <span id="term-profile"></span>profile | Values sampled evenly from a stroke's start to its end that say how its width, its density or its mix changes along it. | `pyntpot.ink.Along`, `pyntpot.ink.stamp_along` |
 | <span id="term-mix"></span>mix | The shares of the pigments one stroke is laid in, which may change along it; read back as one density a pigment, each its own pigment layer. | `pyntpot.ink.Along`, `pyntpot.ink.pigment_densities` |
@@ -77,7 +88,7 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-map"></span>map | The picture of one track: the paper, washes, pen and lettering laid on its card, as `compose` returns it and `pyntpot map` writes it. The maps side's word: no name `ink` or `letters` exports uses it. | `pyntpot.maps.compose` |
 | <span id="term-card"></span>card | The coordinate frame of one map: a box in card metres and the display and render pixel grids it maps to; converts between them. A canvas is the raster a plate is painted on; a card is the frame that says where things go on it. Not the picture: that is the map. | `pyntpot.maps.Card` |
 | <span id="term-display-pixels"></span>display pixels | The card's display grid, origin top left, y down, that `Card.xy` maps card metres to; marks, settings and type sizes are in it. | `pyntpot.maps.Card` |
-| <span id="term-render-pixels"></span>render pixels | The finer grid a plate is painted on: display pixels times `Card.render_scale`; brushes and canvases are in it. | `pyntpot.maps.Card` |
+| <span id="term-render-pixels"></span>render pixels | The finer grid a plate is painted on: display pixels times `Card.render_scale`; brushes and canvases are in it. A sheet's `w` and `h` count them. | `pyntpot.maps.Card` |
 | <span id="term-plate"></span>plate | [One painted raster layer](https://findlaywebb.github.io/pyntpot/explanation/the-painters-order/#composition): paper, wash, pen, labels; the painter writes each to disk. |  |
 | <span id="term-plates"></span>plates | The set of plates plus its manifest, `plates.json`, for one render. | `pyntpot.maps.Plates` |
 | <span id="term-manifest"></span>manifest | The plates' sidecar record (`plates.json`): the base hash, the files written and the measurements later stages read. | `pyntpot.maps.Manifest` |
