@@ -32,6 +32,9 @@ IM Fell was the first candidate for the roman. It is left out: its name table re
 
 `Hand.__init__` opens `face_path(face.label_face)`. An empty `label_face` opens the file it opens today.
 
+A misspelt face in a theme must be a theme problem with a line number, not a traceback out of `pyntpot map` (review, 3). `theme_checker.py` refuses a
+`face.label_face` that `face_path` refuses, beside its rule for brush ids. `pyntpot letter --font` takes a name too, and its help says so.
+
 ### Kerning: new `kerning.py`
 
 `Kerning(font: TTFont)` with `between(left: str, right: str) -> float`, glyph names in and em units out. It reads the
@@ -80,17 +83,21 @@ first cut to steps of 0.05 em, so a straight stem can bend. `noise_along(seed, a
 | `ink` | `#2b211a` | `#4a2f1a` | `#46464a` | the colour, unless the setting names its own |
 | `strength` | 0.95 | 0.88 | 0.92 | the most ink a pixel takes |
 | `wander` | 0.22 | 1.0 | 1.0 | how unsteady the line is |
-| `spread_px` | 0.12 | 0.17 | 0.17 | how far ink gains past the letter's edge |
-| `soft_px` | 0.42 | 0.45 | 0.50 | the blur of that edge |
-| `rough` | 0.10 | 0.07 | 0.05 | how ragged it is |
+| `spread_px` | 0.21 | 0.27 | 0.25 | how far ink gains past a large letter's edge |
+| `soft_px` | 0.50 | 0.60 | 0.60 | the blur of that edge |
+| `rough_px` | how far the edge strays, in the build's tuning | | | |
+| `swell_px`, `breaks` | the broad strokes' variation and the hairlines' gaps, likewise | | | |
 | `mottle` | 0.16 | 0.14 | 0.10 | unevenness across a line |
-| `fleck` | 0.55 | 0 | 0 | ink missing where the paper is low |
+| `starve` | tuned | 0 | 0 | ink thinning along a stem and at its edges |
 | `dip_em` | 16 | 16 | 16 | how far a dip carries |
 | `fade` | 0 | 0.42 | 0 | the share gone by the end of it |
 | `rim` | 0 | 0.35 | 0 | the darker edge of a broad stroke |
 | `hairline_fade` | 0 | 0.35 | 0 | how much paler a thin stroke is |
-| `tooth` | 0 | 0 | 0.80 | how far the paper gates it |
+| `grain` | 0 | 0 | 0.80 | how far the paper's tooth gates it |
 | `upstroke_lift` | 0 | 0 | 0.42 | how much lighter an upstroke is |
+
+The weight of the specimen is approved. `spread_px` is set so that the ink laid on each of its lines is what the prototype laid: the prototype
+claimed 0.12, but its blur was wider than it said, and what it did was near `0.21 * (1 + 19 / size)`.
 
 `__post_init__` refuses a value outside its range. The copperplate title of the specimen is `PENNED` with
 `wander=0.35`, `fade=0.2` and a black ink; the docs show that with `dataclasses.replace`.
@@ -101,15 +108,19 @@ first cut to steps of 0.05 em, so a straight stem can bend. `noise_along(seed, a
 line's own window, cut to the sheet, and returns the window with its density. `InkedLine` holds the line's size, its
 start and its seed.
 
-1. `fill_cov` at 4 samples a pixel up to 48 px of type, 2 above.
-2. Blur by `soft_px`, then a threshold at `cdf(-gain / soft_px)`, where `gain = spread_px * (1 + 26 / size)`. For a
-   straight edge under a true Gaussian that moves it out by `gain` pixels; `blur` is three box passes, so the test
-   allows for the difference. The `26 / size` is what keeps a hairline of the engraver's roman on the paper at 14 px,
-   where it is a third of a pixel wide. `rough` moves the threshold by noise.
-3. Average down. Then the rim, the hairlines, the mottle, the dips, the flecks and the pencil's tooth, in that order.
-   Tooth and flecks read `sheet.paper`, so they sit on the grain the picture is painted on.
-4. An upstroke is told from a downstroke by the direction of the ink itself (a structure tensor of the coverage):
+1. **Samples.** `blur` rounds its radius `r` to a whole sample and does nothing under a sigma of 0.4, so the radius is chosen first:
+   2 up to 48 px of full-size type, 1 above. The samples a render pixel are then the whole number nearest
+   `sqrt(r * (r + 1)) / (soft_px * scale)`, 1 at the least, and the sigma used from there on is the blur's real one,
+   `sqrt(r * (r + 1)) / samples`. At 1/5 that is 20 samples a pixel, on a window a 25th of the size: the work is the full-size work.
+2. **The edge.** The filled letters are blurred and cut at a threshold that puts a straight edge `gain` pixels out,
+   `gain = spread_px * (1 + 19 / size)`. The `19 / size` keeps a hairline of the engraver's roman on the paper at 14 px, where it is
+   a third of a pixel wide. The gain is not one number over a line: a broad stroke's swells by `swell_px`, the edge moves by `rough_px`, and a
+   hairline's gives out here and there by `breaks`, which leaves it ending in points.
+3. **The tone**, on a grid near one sample a full-size pixel, then averaged down: rim, hairlines, mottle, dips, `starve`, and the
+   pencil's grain. Noise is read at full-size places, so a proof has the noise of the print.
+4. **An upstroke** is told from a downstroke by the direction of the ink itself (a structure tensor of the coverage):
    downstrokes are taken to stand near 68 degrees.
+5. **A dip comes at the start of a word.** The pen is dipped where the next word would run past `dip_em`, never inside one.
 
 ### Laying it: new `inscription.py`
 
@@ -134,7 +145,8 @@ setting draws from a generator keyed by the seed, its text and its place (at ful
 `ink` of `"label"` is the inking's own colour, a `#rrggbb` is itself, and any other token is refused: those are
 the map's. `backing_wash` is not read, as in `Hand.cover`.
 
-A setting's `lines` are laid as `Hand` lays them: one row each, 1.06 of the size apart, aligned on the widest. `paragraph` does not use them,
+A setting's `lines` are laid as `Hand` lays them: one row each, 1.06 of the size apart, aligned on the widest. `lettering_density` does the same;
+`measure_setting` gives the widest row's width and the first row's height. A setting with no `face` is filled in the print hand, and the docstring says so. `paragraph` does not use them,
 since it has a leading of its own.
 
 Along a path, a joined face is bent point by point, so joins hold. Any other is turned letter by letter about its
@@ -150,19 +162,23 @@ multiplies them by `sheet.scale`. With no sheet, work at full size, then multipl
   scaled the page it is placing words on. `slant`, `tracking` and `rise` are shares of the size and need nothing.
 - **An `InkingStyle` is full-size.** `spread_px`, `soft_px`, and every pixel constant in `letter_ink.py` (the grain of flecks and
   pencil, the least cell of the ragged edge, the blur that finds a rim or an upstroke) are multiplied by `sheet.scale`.
-- **What depends on how small the type is reads the full-size type, `size / sheet.scale`:** the `26 / size` of the gain, and the sizes
-  at which the rim, flecks and tooth come in. Only the choice of 4 or 2 samples a pixel reads the render size.
+- **What depends on how small the type is reads the full-size type, `size / sheet.scale`:** the `19 / size` of the gain, the blur's radius, and
+  the sizes at which the rim, the starving and the grain come in.
 - **`dip_em` is in type sizes, so it follows `size`** and is not multiplied again.
-- **A setting's generator is keyed by its place at full size**, `anchor / sheet.scale` rounded to a pixel, so one page is the same
-  writing at any scale. Rounded in render pixels, as the prototype has it, another scale is another hand.
+- **A setting's generator is keyed by its place at full size**, `floor(anchor / sheet.scale + 0.25)`, so one page is the same
+  writing at any scale. Rounded in render pixels, as the prototype has it, another scale is another hand;
+  rounded to the nearest, a centre on a half pixel falls either way (8% of places at 1/3 and 1/5).
 - `measure_setting`, `mixed_line` and `paragraph` take no sheet and need none: they return render pixels for a setting in render pixels.
 - The nib (#285) keeps its 40 in render pixels. The ink a stamp lays is spread over render pixels, so the same page at a larger scale
   goes pale sooner, and a limit in render pixels is what holds it.
 
+**The proofs' defect (review, 1).** The prototype's blur was under its floor at 1/5 and the ink fell to a half or a fifth. The radius rule above is the cure,
+and 1/2, 1/4 and 1/5 are in the tests.
+
 Tried in the prototype on captions of 14 and 20 px and two cursives, painted at 2 and 3 times and brought down: following the sheet, the
 ink laid is 0.91 to 1.18 of that at scale 1; not following it, 0.61 to 0.91.
 
-`Sheet.scale` comes from spec 031. The ink tasks are built on it, so 031 is merged first; the rest of this spec does not wait.
+`Sheet.scale` comes from spec 031, which is merged.
 
 ### Setting text: new `typesetting.py`
 
@@ -174,7 +190,8 @@ def paragraph(
 ```
 
 Both take and return settings, so `dataclasses.replace` is the way to vary one and nothing new has to be learnt.
-`mixed_line` reads the first piece's `anchor` and `align` as the whole line's and gives each piece its own `start` anchor.
+`mixed_line` reads the first piece's `anchor` and `align` as the whole line's and gives each piece its own `start` anchor. The docstring shows `replace(first, text=..., face=...)`,
+so a later piece needs no anchor of its own, and says that a trailing space counts.
 `paragraph` wraps the pattern's text to `width`, a newline starting a new paragraph, first baseline at the anchor. `leading` is in
 type sizes, `hang` and `indent` in em; both are refused with an `align` other than `start`. A word wider than `width` is
 set alone. Pieces with a path or `lines` are refused.
@@ -182,7 +199,9 @@ set alone. Pieces with a path or `lines` are refused.
 ### `Setting`: three fields
 
 `face: str = ""`, `small_caps: bool = False`, `rise: float = 0.0`. `Hand._set` raises a `ValueError` when any is
-set: a hand writes in the face it was opened with, and ignoring the field would letter in the wrong face without a word.
+set: a hand writes in the face it was opened with. The message names `inscribe`. Ignoring the field would letter in the wrong face without a word.
+
+Three ways to letter are then public, so the how-to has a table of which to use: `write_over` for the nib, `inscribe` for a filled face, `Hand.cover` for a wash.
 
 ### The two defects
 
@@ -207,6 +226,7 @@ set: a hand writes in the face it was opened with, and ignoring the field would 
 - `docs/reference/letters.md`, `docs/reference/style-fields.md`, `docs/reference/theme.schema.json`,
   `src/pyntpot/maps/themes/theme.schema.json`, `docs/how-to/use-another-font.md`, `docs/how-to/letter-a-title-on-your-picture.md`,
   `docs/gallery.md`, `docs/explanation/references.md`
+- `src/pyntpot/maps/theme_checker.py`, `src/pyntpot/maps/cli_letter.py`, `docs/reference/cli.md`, with `tests/unit/maps/test_theme_check.py` and `test_cli_pictures.py`
 - `docs/decisions/0111-period-lettering.md`, `docs/decisions/README.md`, `GLOSSARY.md` (carried face, inking, small capitals), generated
   glossary, `tests/architecture/public_surface.txt`, `tests/unit/test_public_api.py`
 - `docs/issues/letters-large-lettering-goes-pale.md` and `docs/issues/letters-pen-width-is-at-the-label-size.md`: deleted
@@ -217,12 +237,12 @@ set: a hand writes in the face it was opened with, and ignoring the field would 
 - `trace.py`, `skeleton.py`, `junction.py`, `spurs.py`, `pen_profile.py`, `grid_labels.py`: the nib's way is as it was.
 - `font.py`'s code: `OutlineFont.glyph` still gives a gap for a missing character, which maps rely on.
 - `ink/`: `Brush` and `stamp` stay. #285 is fixed where the pen is made, because a wide brush may be meant to be thin.
-- `maps/`: only the schema's wording. `examples/painting_kit.py` and the showpieces: the picture agents choose to use this.
+- `maps/`: only the schema's wording, the theme checker's face rule and `--font`'s help. `examples/painting_kit.py` and the showpieces: the picture agents choose to use this.
 
 ## Test plan
 
 - **Faces:** the six names; each new face writes the characters the spec lists (parametrised, by face); `is_joined`; a
-  misspelt name suggests the right one; a missing `.ttf` is still an `OSError`; every `.ttf` in `fonts/` has a
+  misspelt name suggests the right one; a missing `.ttf` is still an `OSError`; a theme's misspelt face is a problem at its line; every `.ttf` in `fonts/` has a
   licence file that `license-files` matches, and one that reserves its name has its upstream SHA-256.
 - **Kerning:** "AV" is closer than the advances in the roman and "nn" is not; pinned literals for one pair of each table format.
 - **Run:** the width of a kerned word, pinned; a small capital is 0.78 of the capital; a raised letter's lowest point; `ŵ` in `quick-cursive` has
@@ -231,13 +251,13 @@ set: a hand writes in the face it was opened with, and ignoring the field would 
 - **Wander:** amount 0 returns the points it was given; two "e"s in one line differ; adding a word at the end moves no point before it;
   "minimum", "hollow" and "canina" in each joined face have no more pieces of ink wandered than as the font sets them, and no more along
   an arc. Counted on the outlines at 500 px, where a hairline is wider than a pixel; at 90 px hairlines break in the count and it proves nothing.
-- **Ink:** the inked width of a straight 10 px bar grows by twice `spread_px * (1 + 26 / size)`, within 0.1 px; a 0.35 px
+- **Ink:** the inked width of a straight 10 px bar, with the roughness off, grows by twice `spread_px * (1 + 19 / size)`, within 0.1 px, at 14 and 60 px and at a
+  scale of 1, 1/2 and 1/5; a 0.35 px
   hairline at 14 px is over half as dark as a stem; pencil on a paper of two flat heights is darker on the high one; a stroke at
   68 degrees is darker than one at 20 in pencil and equal in ink; a pen line is paler before a dip than after it.
 - **Inscribe:** the image is not written into; the seed repeats; removing one setting changes no pixel outside its window;
   a line half off the sheet is cut, one wholly off changes nothing; three `lines` are three rows at 1.06 of the size; refusals (sheet and image sizes, ink tokens).
-- **Scale:** one page at `scale` 1 and at 2 brought down lays the same ink within 15% for each inking, and has its letters in the same
-  places within half a pixel; on a sheet of scale 1 nothing is multiplied.
+- **Scale:** one page at `scale` 1/2, 1/4 and 1/5 lays the ink of the page at 1 within 15%, for each inking; the generator's key is the same at 1/3 and 1/5 for places on half pixels; on a sheet of scale 1 nothing is multiplied.
 - **Setting text:** no row of a paragraph is wider than `width` unless it is one word; the words are all there in order; hang, indent and centring;
   a mixed line is centred on its anchor and its pieces do not overlap; refusals.
 - **Defects:** the core density of a straight stroke at 90 render px is over 0.95, and at 39 px the brush's `darkness` is the
@@ -252,7 +272,7 @@ None but the gates.
 
 - **Settings in, settings out.** No `Run` or `Line` type: `Setting` with `replace` does the work, and spec 029's axes carry a face to every label
   without knowing of it.
-- **`inscribe` takes the sheet, not `gran_px`.** Pencil and flecks have to sit on the paper that was painted, and a second
+- **`inscribe` takes the sheet, not `gran_px`.** Pencil has to sit on the paper that was painted, and a second
   sheet would be built for nothing.
 - **Refuse, not ignore.** `Hand` refuses a face it would not write in, and a face refuses a character it does not have.
 - **Presets are values, not a name lookup.** `dataclasses.replace(PENNED, wander=0.35)` needs no registry.

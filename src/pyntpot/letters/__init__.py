@@ -11,12 +11,21 @@ which letters marks over an image and returns the result. `write_over` writes se
 one hand and letters them over an image; `label_grid`, in a `LabelStyle`, letters the names round
 a grid of cells. Whole pictures: `paint_word`, a text on paper cut to fit it, and the reference
 sheets `paint_pigment_sheet` and `paint_brush_sheet`, every pigment and every brush named.
+
+Period lettering fills a face's outlines rather than running a nib along them: `inscribe` lays
+settings on a picture in the faces they name, `lettering_density` gives the ink alone, `InkingStyle` is
+what the hand and the ink do, with `ENGRAVED`, `PENNED` and `PENCILLED` made ready, `face_names` lists
+the faces the package carries, and `measure_setting` is how wide and tall a setting is.
 It does not choose or place names: that is the caller's job.
 """
 
+from pyntpot.letters.faces import face_names
+from pyntpot.letters.glyph_run import measure_setting
 from pyntpot.letters.grid_labels import LabelStyle, label_grid, write_over
 from pyntpot.letters.hand import Hand
 from pyntpot.letters.image_lettering import letter_over
+from pyntpot.letters.inking import ENGRAVED, PENCILLED, PENNED, InkingStyle
+from pyntpot.letters.inscription import inscribe, lettering_density
 from pyntpot.letters.nib import NibSurface, nib_plate, nib_rgba
 from pyntpot.letters.reference_sheets import paint_brush_sheet, paint_pigment_sheet
 from pyntpot.letters.setting import Align, Mark, Setting
@@ -24,18 +33,26 @@ from pyntpot.letters.style import FaceStyle, HandStyle, NibGroups, NibStyle
 from pyntpot.letters.word import paint_word
 
 __all__: list[str] = [
+    "ENGRAVED",
+    "PENCILLED",
+    "PENNED",
     "Align",
     "FaceStyle",
     "Hand",
     "HandStyle",
+    "InkingStyle",
     "LabelStyle",
     "Mark",
     "NibGroups",
     "NibStyle",
     "NibSurface",
     "Setting",
+    "face_names",
+    "inscribe",
     "label_grid",
     "letter_over",
+    "lettering_density",
+    "measure_setting",
     "nib_plate",
     "nib_rgba",
     "paint_brush_sheet",

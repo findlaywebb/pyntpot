@@ -1,4 +1,4 @@
-"""The vendored typeface read as glyphs a pen can be run along.
+"""A typeface read as glyphs a pen can be run along, the vendored print hand unless told otherwise.
 
 `OutlineFont` opens one `.ttf`, flattens each glyph's contours, and hands back
 `Glyph` records: paths in em units with the baseline at y zero and y up, and
@@ -6,8 +6,8 @@ the advance. It measures a line and lays one out in the caller's own pixels.
 How a glyph becomes strokes is `letters.trace`; this module chooses the trace
 and caches the result a glyph.
 
-The face is vendored under `fonts/`; its licence is `LICENSE-FONT` at the
-repository root. It is Patrick Hand, SIL Open Font License 1.1: an upright,
+The print hand is vendored under `fonts/`, beside the period faces `letters.faces` names; its
+licence is `LICENSE-FONT` at the repository root. It is Patrick Hand, SIL Open Font License 1.1: an upright,
 unjoined print hand with even proportions and a large x-height. A looping
 connected script is too scripty and ornate for a plate of names, however well it is
 drawn. Patrick Hand is the opposite end of the same shelf.
@@ -29,6 +29,7 @@ from fontTools.pens.basePen import AbstractPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 
+from pyntpot.letters.kerning import Kerning
 from pyntpot.letters.trace import CENTRELINE, centrelines
 
 if TYPE_CHECKING:
@@ -217,6 +218,7 @@ class OutlineFont:
         self.ascender = float(hhea.ascent) / self.upem
         self.descender = float(hhea.descent) / self.upem
         self._cache: dict[str, Glyph] = {}
+        self._kerning: Kerning | None = None
 
     @property
     def name(self) -> str:
@@ -226,6 +228,22 @@ class OutlineFont:
     def _name_of(self, ch: str) -> str | None:
         """The glyph name for one character, or None when the face has none."""
         return self._cmap.get(ord(ch))
+
+    def has(self, ch: str) -> bool:
+        """Whether the face has a glyph for one character."""
+        return self._name_of(ch) is not None
+
+    def kern(self, left: str, right: str) -> float:
+        """What the font adds between two characters, in em units; 0 when it has not got both.
+
+        `measure` and `run` do not use it: a name on a map is spaced by its advances alone.
+        """
+        first, second = self._name_of(left), self._name_of(right)
+        if first is None or second is None:
+            return 0.0
+        if self._kerning is None:
+            self._kerning = Kerning(self._font)
+        return self._kerning.between(first, second)
 
     def glyph(self, ch: str) -> Glyph:
         """One character as paths in em units, cached.
