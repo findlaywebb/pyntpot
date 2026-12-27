@@ -22,7 +22,7 @@ def _square(left: float, foot: float, side: float) -> list[tuple[float, float]]:
 
 
 def _lined(shapes, count, holes=()) -> list[list[np.ndarray]]:
-    """The water lines of some shapes, the nearest to the shore first."""
+    """The water-lines of some shapes, the nearest to the shore first."""
     _, *lines = Shapes(PANEL, shapes, holes=holes, lined=count).drawn(COPPER_ENGRAVING).lines
     return [list(each.lines) for each in lines]
 

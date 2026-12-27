@@ -33,6 +33,7 @@ A chart of parts is most of the way there: `from pyntpot import charts`, a `Pane
 - **Few shading lines run over what they stand on**: about a third stop 1 px over, a quarter 2 px short, the rest 9 to 17 px short, and under a tenth cross it.
 - **A crayon's grain goes with the lettering**, a fourteenth of a figure's size and never under 1.3 px. 2.2 px is right on a plate 3,200 wide and is noise on one of 960.
 - **Gouache is two strengths of its own colour**, the pigment to the power 0.60 where it is thin and 1.25 where it is thick. Black mixed in for the dark streaks turns gold to olive.
+- **The parts have what painters asked for twice**: `Wedges(stacked=True)`, `Tallies(names=, led=True, square_ends=True)`, `Shapes(lined=8)`. The reference page's "What no part does" has the rest.
 - **Small capitals need air**: at least 0.3 of their height between two, or they run together.
 
 ## In what order, by hand

@@ -1,4 +1,4 @@
-"""Water lines: the lines an engraver shades water with, along the shore and opening out from it.
+"""Water-lines: the lines an engraver shades water with, along the shore and opening out from it.
 
 Key function: `water_lines`, those of some shapes, the nearest to the shore first.
 

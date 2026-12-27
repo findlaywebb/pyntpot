@@ -1,7 +1,7 @@
 """Lines and shapes in a panel's own measures: trains on a graph, a coast and its lakes, and a bar for how far is far.
 
 Key types: `Lines`, many lines that may turn any way, each with its name along it (`Curve` is one quantity, and runs one
-way); `Shapes`, such as a lake or a plain field of colour; `ScaleBar`, a length on the panel with what it is.
+way); `Shapes`, such as a lake with its water-lines or a plain field of colour; `ScaleBar`, a length on the panel with what it is.
 
 They work in full-size pixels and draw nothing. They fetch nothing either: a caller brings its own coast.
 
@@ -148,7 +148,7 @@ class Shapes:
         strength: How strong the colour is beside the manner's own.
         gives_way: Whether the outlines stop where a word or a solid shape stands. The shore of water that is lined
             never does.
-        lined: How many lines shade the shapes as water, inside them and round their holes, further apart and paler as
+        lined: How many water-lines shade the shapes, inside them and round their holes, further apart and paler as
             they go out from the shore; eight reach 96 pixels. They stop at words and at solid shapes. For a sea, give
             an outline that goes past the panel on every side, with the land as `holes`.
 
@@ -193,7 +193,7 @@ class Shapes:
 
 
 def _lining(lines: Sequence[Sequence[np.ndarray]]) -> list[Inked]:
-    """Water lines with their pen, the paler the further they are from the shore."""
+    """Water-lines with their pen, the paler the further they are from the shore."""
     pen = replace(Pen.ruling(_LINING_PX), skip=0.16, dip_px=0.0, vary=0.2)
     return [
         Inked(some, replace(pen, ink=max(_INK - _PALER * n, _PALEST)), "free", gives_way=True)

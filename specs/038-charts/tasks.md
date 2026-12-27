@@ -15,6 +15,9 @@
 - [x] The how-to, with a picture at each step
 - [ ] `Dabs`, and an observer's notebook as a manner
 - [ ] A measure for a dial's radius, so that it can go by a `Log`; `Grid` and `Axis` on a dial
-- [ ] `Wedges` stacked, and a strength for each cause; a stepped line round a dial
+- [x] What painters wrote by hand most: `Wedges(stacked=)`, `Tallies(names=, led=, square_ends=)`, `Shapes(lined=)`; the reference says how to do the rest
+- [ ] A strength for each cause of `Wedges`; a stepped line round a dial
+- [ ] `LITHOGRAPH`'s fine, outline and heavy pens at a `skip` of 0.1: at 0.3 the fine one has 17 gaps in 1,000 px, as an engraved line has, and a
+      lithographed one has 3 or 4. It moves painted plates
 - [ ] A crayon that follows a band; a coast that gives way to shapes and not to words
 - [ ] A measure for the time of day
