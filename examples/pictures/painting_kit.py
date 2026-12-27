@@ -4,8 +4,8 @@
 it: glaze, letter, write. `depth` is how far each pixel is from an outline's points. `layer` names
 a pigment as the painter's tubes are named. `paint_from_command` is the scripts' command line.
 
-`filled`, `resized`, `blurred` and `ramp` stay for the pictures that import them from here. A new
-script takes them from `pyntpot.ink`, which has all four and `edge_distance` besides.
+The arrays a wash, a hatching or a mask is given come from `pyntpot.ink`: `filled`, `resized`,
+`blurred`, `ramp` and `edge_distance`.
 
 It is a helper, not a picture. A showpiece copied elsewhere needs it beside it.
 """
@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Protocol, Self
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 from pyntpot.ink import (
     Canvas,
@@ -29,6 +28,7 @@ from pyntpot.ink import (
     composite,
     paper_plate,
     pigment,
+    resized,
     rgb,
     save_image,
 )
@@ -36,8 +36,6 @@ from pyntpot.letters import NibGroups, NibStyle, Setting, write_over
 
 logger = logging.getLogger(__name__)
 
-#: How many times its size a shape is filled at before it is brought down, for a smooth edge.
-_SMOOTH = 3
 #: How many pixels apart `depth` measures.
 _DEPTH_STEP = 6
 #: The ink the pictures are lettered in.
@@ -131,27 +129,6 @@ def layer(density: np.ndarray, name: str, transparency: float | None = None) -> 
     return (laid, rgb(paint.colour)) if clear is None else (laid, rgb(paint.colour), clear)
 
 
-def filled(shapes: Sequence[np.ndarray], w: int, h: int) -> np.ndarray:
-    """A coverage mask of closed shapes, each an array of points in pixels.
-
-    In a new script use `pyntpot.ink.filled`, which takes `w` and `h` by name.
-    """
-    big = Image.new("L", (w * _SMOOTH, h * _SMOOTH))
-    draw = ImageDraw.Draw(big)
-    for shape in shapes:
-        draw.polygon([(float(x), float(y)) for x, y in np.asarray(shape) * _SMOOTH], fill=255)
-    return np.asarray(big.resize((w, h), Image.Resampling.BOX), np.float32) / 255
-
-
-def resized(field: np.ndarray, w: int, h: int) -> np.ndarray:
-    """A field brought smoothly to another size.
-
-    In a new script use `pyntpot.ink.resized`, which takes `w` and `h` by name.
-    """
-    image = Image.fromarray(np.asarray(field, np.float32))
-    return np.asarray(image.resize((w, h), Image.Resampling.BICUBIC), np.float32)
-
-
 def depth(outline: np.ndarray, w: int, h: int) -> np.ndarray:
     """How far each pixel is from an outline's points, in pixels."""
     n = _DEPTH_STEP
@@ -159,31 +136,8 @@ def depth(outline: np.ndarray, w: int, h: int) -> np.ndarray:
     near = np.full(x.shape, np.inf)
     for px, py in outline:
         near = np.minimum(near, (x - px) ** 2 + (y - py) ** 2)
-    big = resized(np.sqrt(near), x.shape[1] * n, x.shape[0] * n)
+    big = resized(np.sqrt(near), w=x.shape[1] * n, h=x.shape[0] * n)
     return big[:h, :w]
-
-
-def blurred(field: np.ndarray, radius_px: float) -> np.ndarray:
-    """A field smoothed to about a Gaussian of a radius, as three running means each way.
-
-    In a new script use `pyntpot.ink.blurred`, which leaves the field as it is at a radius under 0.5.
-    """
-    n = max(round(radius_px), 1)
-    out = np.asarray(field, np.float64)
-    for axis in (0, 1) * 3:
-        ends = [(n + 1, n) if a == axis else (0, 0) for a in (0, 1)]
-        total = np.moveaxis(np.cumsum(np.pad(out, ends, mode="edge"), axis=axis), axis, 0)
-        out = np.moveaxis((total[2 * n + 1 :] - total[: -2 * n - 1]) / (2 * n + 1), 0, axis)
-    return out.astype(np.float32)
-
-
-def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
-    """A field eased from 0 at `low` to 1 at `high`.
-
-    In a new script use `pyntpot.ink.ramp`.
-    """
-    t = np.clip((field - low) / (high - low), 0, 1)
-    return (t * t * (3 - 2 * t)).astype(np.float32)
 
 
 def paint_from_command(paint: Painter, about: str, size: int) -> None:

@@ -23,7 +23,7 @@ pass failed on a plate under 32 pixels a side.
 - **`damp` is read by `soften` alone.** `settle` reads `wet` as it was drawn, so a dry sheet is not a pale one.
 - **`fluid_modulate` takes finer cells on a small plate**, so that there are eight a side wherever there are as many pixels.
 
-- **Eight functions make the fields a mark takes.** `filled`, `blurred`, `ramp` and `resized` are the painting kit's own
+- **Eight functions make the fields a mark takes.** `filled`, `blurred`, `ramp` and `resized` were the painting kit's own
   arithmetic, to the bit. `edge_distance` is over 0 inside a mask and under 0 outside, `line_distances` gives how far along a line
   and to which side, and `rise_angle` is the angle `hatch` takes. The distances are exact ones and not `chamfer_distance`, which
   the map's washes are pinned to and which stays. They know no sheet, so they are in the plate's own pixels.
@@ -61,9 +61,9 @@ pass failed on a plate under 32 pixels a side.
   swatch that reads as one ("Titanium White") are refused, as for any built-in name, with a message that says what to write instead. The names
   are the tubes' own, so a prefix to dodge the clash was not worth its cost to every script.
 - No golden, docs image or pinned hash of a picture moves. The hash of `PaperStyle`'s own field list does, for the new field; no style's digest moves.
-- The gallery's first ten pictures take `filled`, `blurred`, `ramp` and `resized` from `ink`, and the kit keeps its own four for the pictures
-  that import them from it. `depth` stays in the kit, since its coarser steps are what the pictures are pinned to. `Page.blank` takes `damp` as
-  the sheet does; what the ten multiply the wet field by is `wet_share`.
+- The gallery's pictures take `filled`, `blurred`, `ramp` and `resized` from `ink`, and the kit has none of its own. `depth` stays in the
+  kit, since its coarser steps are what the pictures are pinned to. `Page.blank` takes `damp` as the sheet does; what the ten multiply
+  the wet field by is `wet_share`.
 - **`charge`, `salt` and blooms are not the same on a proof.** The grid `charge` runs on is set by its reach in render
   pixels, so its fingers fall elsewhere and a drop covers less, down to little over half at a fifth of the size.
   Salt and blooms keep their number and size and not their places. The docstrings say so.
