@@ -17,7 +17,7 @@ from collections.abc import Iterator, Sequence
 import numpy as np
 
 from pyntpot.ink.brush import Brush, ink_aux, scaled_brush
-from pyntpot.ink.keyed import keyed_rng, line_key
+from pyntpot.ink.keyed import keyed_rng, steady_key
 from pyntpot.ink.noise import F32
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.pen import Pen
@@ -44,9 +44,11 @@ def ink_lines(
     saturated once, over all of them. A `Pen` that is `dry` is a pencil or a crayon, and
     goes darker where it goes over itself.
 
-    On a proof, a sheet with a `scale` under 1, ink is as dark as on the print. A pencil's or a
-    crayon's line may be up to a quarter darker or paler, because what it leaves is not in
-    proportion to its width.
+    On a proof, a sheet with a `scale` under 1, a line is where it is on the print. A pointed pen's is
+    as dark, within 6%. What a brush, a pencil or a crayon leaves is not in proportion to its width, so
+    down to half size its line may be a quarter darker or paler, and below that further off. A brush
+    under about 2 render pixels wide comes out darker: one of 2 pixels lays half as much ink again at
+    a third of the size, and nearly twice as much at a quarter.
 
     A line of no length is a dot as wide as the pen. A brush lays nothing for a line
     under 2.5 render pixels long.
@@ -97,6 +99,6 @@ def _strokes(
     seen: Counter[tuple[int, int]] = Counter()
     for line, profile in zip(lines, profiles, strict=True):
         points = np.asarray(line, np.float64)
-        key = line_key(points / scale, _KEY_GRID_PX)
+        key = steady_key(points / scale, _KEY_GRID_PX)
         yield points, keyed_rng(seed, *key, seen[key]), profile
         seen[key] += 1

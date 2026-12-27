@@ -16,7 +16,8 @@ What it reads:
 - `opacity`, `fill-opacity` and `stroke-opacity`. A group's opacity is given to each shape in it, so
   that where two of them overlap the far one shows through the near;
 - linear and radial gradients as fills;
-- `stroke-dasharray`, `stroke-dashoffset` and `stroke-linecap`;
+- `stroke-dasharray`, `stroke-dashoffset` and `stroke-linecap`. A line of no length with a round or
+  square cap and no dashes is a dot: one point, twice over;
 - in a `style` element, rules for a tag, `*`, a `.class`, an `#id` or these run together;
 - lengths in plain numbers or `px`.
 
@@ -37,9 +38,18 @@ its focus off its centre; markers, clips, masks, filters and blend modes; other 
 anything malformed.
 
 The file is treated as untrusted: a document type with declarations of its own is refused, so
-no entity can be declared, and nothing is fetched and no other file is opened. A drawing is
-held to 1,000,000 points, 100,000 copies made by `use`, 10,000 style rules and 64 stops a gradient. The file's size, and how far off the canvas a point may lie, have
-no limit here.
+no entity can be declared, and nothing is fetched and no other file is opened. So that a small file
+cannot ask for hours or for all the memory, a drawing is held to:
+
+- 1,000,000 points, those of a curve that comes to nothing and the ends of dashes among them;
+- 100,000 copies made by `use`, with 100,000,000 characters of attributes to read again;
+- 100 named groups inside one another, and 100 of `use`. A `g` with no name may go as deep as it likes;
+- 10,000 style rules, tested 1,000,000 times (once for each kind of element, by its tag, id and classes);
+- 64 stops a gradient;
+- strokes 10,000 times as long, all together, as the canvas is across and down, none of them wider than
+  that is once, and no line with more than 1,000,000 pixels off the canvas.
+
+A file's size has no limit here, nor has how far off the canvas a fill may lie.
 
 It paints nothing and picks no brush. `PigmentRegistry.nearest` finds a pigment for a colour.
 
@@ -84,7 +94,8 @@ def read_svg(
 
     Returns:
         The shapes in the file's order, which is back to front. A shape that paints nothing
-        is left out: one with no fill and no stroke, no length, or hidden.
+        is left out: one with no fill and no stroke, no length and no cap to make a dot of it, or
+        hidden.
 
     Raises:
         ValueError: When the file is not an SVG drawing this reads, the message naming the

@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from pyntpot.ink.brush import Brush, brush_from_id, ink_aux
+from pyntpot.ink.brush import Brush, brush_from_id, ink_aux, scaled_brush
 from pyntpot.ink.keyed import keyed_rng, line_key
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.pad import ink_density
@@ -70,6 +70,17 @@ def test_a_line_drawn_again_is_another_stroke(sheet: Sheet, pen: Brush) -> None:
     for count in range(3):
         stamp(acc, LINE, pen, keyed_rng(7, *line_key(LINE, 1.0), count), aux)
     assert np.array_equal(thrice, ink_density(acc, pen, sheet, aux))
+
+
+def test_a_proofs_stroke_is_named_as_the_prints(pen: Brush) -> None:
+    """At a fifth of the size a line between half pixels has the generator it has at full size."""
+    whole = np.array([[10.5, 22.5], [71.5, 28.5], [140.5, 21.5]])
+    small = Sheet(w=W // 5, h=H // 5, gran_px=5.0, seed=3, scale=0.2)
+    acc, fine = np.zeros((H // 5, W // 5), np.float32), scaled_brush(pen, 0.2)
+    aux = ink_aux(acc.shape, fine)
+    stamp(acc, whole * 0.2, fine, keyed_rng(7, *line_key(whole, 1.0), 0), aux)
+    laid = ink_lines([whole * 0.2], pen, small, seed=7)
+    assert np.array_equal(laid, ink_density(acc, fine, small, aux))
 
 
 def test_a_seed_is_another_hand(sheet: Sheet, pen: Brush) -> None:

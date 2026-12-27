@@ -24,13 +24,19 @@ import numpy as np
 from pyntpot.ink.colour_thinning import as_thin_wash
 from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.crisp_washing import Drift
-from pyntpot.ink.handling import Grade, Recipe, Settled, settled
+from pyntpot.ink.handling import Grade, Recipe, Settled
 from pyntpot.ink.noise import F32
 from pyntpot.ink.overlapping import taken
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.part_laying import Ground, lay_fill, part_seed, strengths_of
 from pyntpot.ink.pigment_registry import pigment
-from pyntpot.ink.recipe_geometry import PaintedPart, moved_by_recipe, parts_to_paint
+from pyntpot.ink.recipe_geometry import (
+    PaintedPart,
+    handled,
+    moved_by_recipe,
+    parts_to_paint,
+    things_by_entry,
+)
 from pyntpot.ink.selecting import matches
 from pyntpot.ink.shapes import (
     Shape,
@@ -71,8 +77,10 @@ def drawing_layers(
         ValueError: When a part is laid `"wet"` and the sheet has no `kind`.
     """
     k = sheet.scale
-    hows = [settled(shape, recipe) for shape in shapes]
-    moved = moved_by_recipe([_sized(shape, 1 / k) for shape in shapes], recipe, seed=seed)
+    whole = [_sized(shape, 1 / k) for shape in shapes]
+    things = things_by_entry(whole, recipe)
+    hows = handled(len(whole), recipe, things)
+    moved = moved_by_recipe(whole, recipe, things, seed=seed)
     parts = parts_to_paint(moved, hows, seed=seed, share_edges=recipe.share_edges)
     parts = [
         dataclasses.replace(

@@ -228,6 +228,11 @@ class Dashing:
     start: float
     cap: str
 
+    @property
+    def shows_dots(self) -> bool:
+        """Whether a line of no length is seen: by its cap, and whole, as a dash starts on a length."""
+        return self.cap != "butt" and not self.pattern
+
 
 @dataclass(frozen=True)
 class Look:

@@ -49,14 +49,26 @@ Four of the showpieces also placed their ticks and labels by hand, each with off
 
 ## Consequences
 
-- No golden, docs image or pinned hash moves. At a scale of 1 a brush's lines are what they were to the bit.
+- No golden, docs image or pinned hash moves. At a scale of 1 a brush's lines are what they were to the bit,
+  save one with an end or its middle within a millionth of halfway between two pixels, which may be drawn with other bristles: its place is
+  rounded to that millionth before it names a generator, so that a proof and the print name it alike.
 - Reading a dot's size from the tone about it moves four finished pictures, `radiolaria`, `oak_slice`, `shells_by_number` and `werner_colours`, by less
   than was seen in windows side by side at 1:1. Every dot is where it was. In the worst of them 6% of 16-pixel blocks changed by over a level of 255.
 - On a sheet 2000 pixels a side, 20,000 pen strokes of 6 pixels take 0.8 s and 2000 of 300 pixels 1.6 s.
 - `ink_lines` with a brush works short strokes out together. 2000 of 6 pixels take a tenth of the time they did with a pen from the brush
   sheet, and a sixth with its widest brush; at 60 pixels it is a third and three fifths. Every pixel is the same to the bit.
 - Taking a stroke out of a pen's lines changes how full the pen is for the later ones.
-- On a proof the lines, dots and rules are where they are on the print. Ink is as dark within 5%; pencil and crayon within a quarter,
-  because grain and pressure do not average. A crayon's or a mezzotint's grain falls elsewhere, and is as smooth as the print's brought down.
+- On a proof the lines, dots and rules are where they are on the print. A pointed pen's ink is as dark within 6%. Down to half size a
+  brush, a pencil or a crayon is within a quarter, because grain, pressure and the blur of an edge do not average. Below that it is
+  not, and a brush under about 2 render pixels wide comes out darker. The ink that 14 strokes lay on a proof, against the print:
+
+  | Drawn with | at a half | at a third | at a quarter |
+  |---|---|---|---|
+  | `MAJ6-e`, 2 pixels | 1.08 | 1.50 | 1.94 |
+  | `MAJ6-e`, 4 pixels | 1.04 | 1.34 | 1.68 |
+  | pencil, 1 pixel | 0.75 | 0.67 | 0.61 |
+  | crayon, 4 pixels | 1.19 | 1.38 | 1.47 |
+
+  So judge the weight of a line at half size or over. A crayon's or a mezzotint's grain falls elsewhere, and is as smooth as the print's brought down.
 - The four showpieces keep their own label places, because using `axis` would move their images by up to two pixels.
   A test holds `axis` to those places.

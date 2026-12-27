@@ -1,7 +1,8 @@
 """Keyed generators: a random stream per item, derived from a seed and the item itself.
 
 Key functions: `keyed_rng`, the generator for one item, from a seed and the words that
-name the item; `line_key`, those words for a polyline, read from its own points;
+name the item; `line_key`, those words for a polyline, read from its own points, and
+`steady_key`, the same for one that has been to another scale and back;
 `uniform_at`, one uniform draw per index of a field, a pure function of the seed and the
 index.
 
@@ -29,6 +30,8 @@ import numpy.typing as npt
 
 #: Seed words are taken as unsigned 64-bit integers.
 _WORD = (1 << 64) - 1
+#: How many places of a point a change of scale cannot reach.
+_STEADY_PLACES = 6
 #: The splitmix64 constants (Steele, Lea and Flood): a step, then two multipliers.
 _GOLDEN = np.uint64(0x9E3779B97F4A7C15)
 _MIX_1 = np.uint64(0xBF58476D1CE4E5B9)
@@ -83,6 +86,28 @@ def line_key(pts: npt.ArrayLike, grid: float) -> tuple[int, int]:
     words = np.rint(np.concatenate([p[0], p[-1], half]) / max(grid, 1e-12)).astype("<i8")
     digest = hashlib.blake2b(words.tobytes(), digest_size=16).digest()
     return (int.from_bytes(digest[:8], "little"), int.from_bytes(digest[8:], "little"))
+
+
+def steady_key(pts: npt.ArrayLike, grid: float) -> tuple[int, int]:
+    """`line_key` for a line that may have been to another scale and back.
+
+    A proof's points are worked at full size again before they name anything, and that moves them in
+    their last bits. On a half of the grid, where whole-pixel drawings have many of their middles, those bits
+    say which way `line_key` rounds. So the points are first put on a millionth of a unit.
+
+    Args:
+        pts: The line, `(n, 2)`.
+        grid: The cell its points are rounded to, in the line's own units, well over a millionth.
+
+    Returns:
+        Two 64-bit words: `line_key`'s own, for a line already on that millionth.
+    """
+    return line_key(steady(pts), grid)
+
+
+def steady(pts: npt.ArrayLike) -> np.ndarray:
+    """Points without what a change of scale and back leaves in their last bits."""
+    return np.round(np.asarray(pts, dtype=np.float64), _STEADY_PLACES)
 
 
 def uniform_at(seed: int, index: npt.ArrayLike) -> np.ndarray:

@@ -62,7 +62,8 @@ class Shape:
         dash_start: How far into that pattern each line starts, in canvas pixels.
         cap: How a dash ends: `"butt"`, at its length, or `"round"` or `"square"`, half the
             stroke's width past it at either end. A dash of 0 is a dot with these and nothing with
-            `"butt"`. The ends of a whole line are the brush's own.
+            `"butt"`, and a whole line of no length is a dot with these. The ends of any other whole
+            line are the brush's own.
         evenodd: Whether an outline inside another cuts a hole whichever way it is wound
             (`fill-rule: evenodd`); otherwise only one wound the other way does.
         name: The element's `id`, empty when it has none.
@@ -106,7 +107,7 @@ class Shape:
             fill: The fill colour, if it is filled. A shape given no fill and no stroke is still
                 painted by a recipe that names a pigment for it.
             stroke: The stroke colour, if it is stroked.
-            stroke_width: The stroke's width.
+            stroke_width: The stroke's width. A stroke of none is painted as the finest line there is.
             classes: What to find it by.
 
         Returns:

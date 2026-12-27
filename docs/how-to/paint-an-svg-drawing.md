@@ -91,6 +91,9 @@ names the file, the line and the cause. The command line prints the same words a
   at the top of the file. If the file uses the names it declares, save it again as plain SVG.
 - `'210mm' is not a length in plain numbers or px`: the drawing has no `viewBox`. Set the
   document's units to px, or add a `viewBox`.
+- `the drawing's dashes need more than 1000000 points`, or `the drawing's strokes are more than … pixels
+  long`: the drawing asks for more than anybody could draw, by a mistake in its scale or by design. The
+  message says which part of it. Make the dashes longer, or take the lines out that lie over one another.
 - A line is filled in black: SVG fills a path that names no fill, even an open one. Give it
   `fill="none"`.
 - Curves look faceted when you paint very large: lower `tolerance`, the furthest a curve may

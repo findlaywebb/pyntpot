@@ -59,6 +59,17 @@ class TestVaried:
         assert min(most) < 0.5
 
 
+@pytest.mark.parametrize("scale", [0.2, 0.3, 1 / 3, 0.4, 0.6, 0.7])
+def test_a_part_has_one_seed_between_two_pixels(scale: float) -> None:
+    """On half pixels, which a change of scale would tip one way or the other, it is still the print's."""
+    shapes = [box(30.5 + x, 31.5, 90.5 + 2 * x, 60.5) for x in range(12)]
+    full, small = (Sheet(w=12, h=9, gran_px=6.0, scale=k) for k in (1.0, scale))
+    proofs = [with_lines(one, [line * scale for line in line_arrays(one)]) for one in shapes]
+    assert [part_seed(one, small, 4) for one in proofs] == [
+        part_seed(one, full, 4) for one in shapes
+    ]
+
+
 def test_a_sliver_left_of_a_broad_part_is_no_thin_part() -> None:
     """What another part leaves showing of it is laid as the edge of a wash, not by how much it covers."""
     sheet = Sheet(w=80, h=80, gran_px=4.0, seed=5)

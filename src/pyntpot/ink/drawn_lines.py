@@ -29,6 +29,9 @@ _MOST_MISSED = 0.15
 _STEP_PX = 2.0
 #: A run under this is no run.
 _NONE = 1e-9
+#: A dash with no more than this of it on a line only touches the line. It is well over what adding up
+#: a long line's dashes leaves in the last bits.
+_TOUCH_PX = 1e-6
 #: A pattern is taken in pairs: a dash and a gap.
 _PAIR = 2
 
@@ -118,7 +121,9 @@ def dashes(
         seed: The seed the straying is drawn from.
 
     Returns:
-        The dashes of every line in order, each `(n, 2)` points that keep the line's own bends.
+        The dashes of every line in order, each `(n, 2)` points that keep the line's own bends. One that
+        only touches an end of its line, where a gap stops or starts, is not among them; a dot that
+        stands there is.
 
     Raises:
         ValueError: When a length is under 0 or not finite, when they are all 0, or when `vary` is not
@@ -159,9 +164,18 @@ def _broken(
     ends = np.cumsum(lengths) - start_px
     out = []
     for begins, stops in zip((ends - lengths)[::2], ends[::2], strict=True):
-        if stops < 0 or begins > run[-1]:
+        if not _shows(begins, stops, run[-1]):
             continue
-        a, b = max(begins, 0.0), min(stops, run[-1])
+        a, b = (min(max(end, 0.0), run[-1]) for end in (begins, stops))
         at = [a] if a == b else [a, *run[(run > a) & (run < b)], b]
         out.append(np.stack([np.interp(at, run, points[:, k]) for k in (0, 1)], axis=1))
     return out
+
+
+def _shows(begins: float, stops: float, length: float) -> bool:
+    """Whether a dash is on a line of this length, and does not only touch one of its ends."""
+    if stops - begins <= _TOUCH_PX:  # a dot, which may stand on an end
+        return begins >= -_TOUCH_PX and stops <= length + _TOUCH_PX
+    if length <= _TOUCH_PX:
+        return begins <= _TOUCH_PX < stops
+    return min(stops, length) - max(begins, 0.0) > _TOUCH_PX

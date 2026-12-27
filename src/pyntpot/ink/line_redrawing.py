@@ -26,7 +26,7 @@ import numpy.typing as npt
 
 from pyntpot.ink import line_geometry
 from pyntpot.ink.displacement import displacement
-from pyntpot.ink.keyed import keyed_rng, line_key
+from pyntpot.ink.keyed import keyed_rng, steady_key
 
 #: A line is named for its generator by its points rounded to this many pixels.
 _KEY_GRID_PX = 1.0
@@ -124,7 +124,7 @@ class Draws:
     @classmethod
     def of(cls, line: np.ndarray, seed: int, *salt: int | str) -> "Draws":
         """The draws of a line by itself."""
-        words = (*salt, *line_key(line, _KEY_GRID_PX))
+        words = (*salt, *steady_key(line, _KEY_GRID_PX))
         return cls(seed, words, words)
 
     def rng(self, fault: str) -> np.random.Generator:

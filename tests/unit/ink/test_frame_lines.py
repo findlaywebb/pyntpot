@@ -118,6 +118,12 @@ class TestBorder:
         assert 0.2 < np.mean(swells) < 0.33
         assert 1.2 < np.mean(strays) < 2.5
 
+    @pytest.mark.parametrize("gap_px", [math.nan, math.inf, -1.0])
+    def test_a_gap_that_is_no_length_is_refused(self, gap_px: float) -> None:
+        """It would put the fine line nowhere, or on the heavy one."""
+        with pytest.raises(ValueError, match=f"gap_px is a length of 0 or more, got {gap_px}"):
+            engraved_border((9, 9, 40, 30), Sheet(w=50, h=40, gran_px=4.0), gap_px=gap_px)
+
     def test_the_fine_line_can_be_left_out(self) -> None:
         """A width of 0 is one line alone."""
         sheet = Sheet(w=200, h=120, gran_px=4.0, seed=3)

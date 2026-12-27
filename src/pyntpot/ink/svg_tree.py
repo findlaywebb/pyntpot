@@ -92,9 +92,11 @@ class _Builder:
         self._styles: list[Element] = []
         self._written: list[str] = []
         self._has_doctype = False
+        self._in_comments = 0
         self._parser = expat.ParserCreate(namespace_separator="}")
         self._parser.StartDoctypeDeclHandler = self._doctype
         self._parser.ProcessingInstructionHandler = self._instruction
+        self._parser.CommentHandler = self._comment
         self._parser.StartElementHandler = self._start
         self._parser.EndElementHandler = self._end
         self._parser.CharacterDataHandler = self._write
@@ -111,8 +113,10 @@ class _Builder:
         except (expat.ExpatError, LookupError) as exc:
             raise ValueError(f"not XML that can be read: {exc}") from exc
         # Under a document type expat drops an undefined entity from an attribute and says
-        # nothing. Without its zero bytes, UTF-16 shows a reference as the others do.
-        if self._has_doctype and _ENTITY.search(data.replace(b"\0", b"")):
+        # nothing. Without its zero bytes, UTF-16 shows a reference as the others do. In a comment
+        # there are none, whatever it looks like.
+        found = len(_ENTITY.findall(data.replace(b"\0", b""))) if self._has_doctype else 0
+        if found > self._in_comments:
             raise ValueError("a reference to an entity the file does not define")
         return Tree(self._roots[0], self._named, self._styles)
 
@@ -121,6 +125,10 @@ class _Builder:
         if subset:
             raise ValueError("a document type with declarations of its own is not read")
         self._has_doctype = True
+
+    def _comment(self, text: str) -> None:
+        """Count what looks like a reference and is not one."""
+        self._in_comments += len(_ENTITY.findall(text.encode()))
 
     def _instruction(self, target: str, _data: str) -> None:
         """Refuse a stylesheet named outside the drawing."""

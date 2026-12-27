@@ -146,8 +146,10 @@ def engraved_border(
         Density in 0 to 1, the size of the sheet.
 
     Raises:
-        ValueError: When a width is not finite or under 0, or `heavy_px` is 0.
+        ValueError: When a width or the gap is not finite or under 0, or `heavy_px` is 0.
     """
+    if not 0 <= gap_px < math.inf:
+        raise ValueError(f"gap_px is a length of 0 or more, got {gap_px}")
     left, top, right, bottom = (side / sheet.scale for side in box)
     # A line this heavy is cut in several strokes of the burin, and is steady for it.
     # A plate is inked all at once, so no line on it runs dry.

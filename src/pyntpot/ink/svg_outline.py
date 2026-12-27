@@ -8,7 +8,7 @@ The basic shapes are drawn as the paths the SVG specification makes them equal t
 an element's geometry only: no colour, no transform attribute, no nesting.
 
 Invariants: a closed line ends on the point it began at; a line has at least two points, no
-two neighbours alike; every point is finite.
+two neighbours alike, save for a dot, which is one point twice over; every point is finite.
 """
 
 import math
@@ -37,27 +37,49 @@ class LinePen:
     It has the methods fontTools' `parse_path` calls, `arcTo` among them.
     """
 
-    def __init__(self, to_canvas: Transform, tolerance: float) -> None:
-        """Draw through `to_canvas`, which is not degenerate, flattening to `tolerance` pixels."""
+    def __init__(self, to_canvas: Transform, tolerance: float, taken: float = 0) -> None:
+        """Draw through `to_canvas`, which is not degenerate, flattening to `tolerance` pixels.
+
+        `taken` is how many of the points a drawing may have are gone already.
+        """
         self._map = to_canvas
         self._tolerance = tolerance / stretch(to_canvas)
         if self._tolerance == 0:
             raise ValueError("the transforms here scale the drawing past what a number holds")
         self._lines: list[list[Point]] = []
+        self._drawn: set[int] = set()
         self._at: Point = (0.0, 0.0)
         self._start: Point = (0.0, 0.0)
-        self._count = 0
+        self._taken = taken
+        self.count = 0
+        """How many points it has been given, those it does not keep among them."""
 
-    def lines(self) -> list[list[Point]]:
-        """Every line drawn so far that has a length."""
-        return [line for line in self._lines if len(line) >= _MIN_LINE]
+    def lines(self, *, dots: bool = False) -> list[list[Point]]:
+        """Every line drawn so far that has a length.
+
+        With `dots` those that have none are among them, each its one point twice over. A point that
+        was only moved to is not a line.
+        """
+        out = []
+        for number, line in enumerate(self._lines):
+            if len(line) >= _MIN_LINE:
+                out.append(line)
+            elif dots and number in self._drawn:
+                out.append(line * 2)
+        return out
+
+    def _draw(self, points: list[Point]) -> None:
+        """Carry the current line through `points`, or leave it where it is when there are none."""
+        self._drawn.add(len(self._lines) - 1)
+        self._add(points)
 
     def _add(self, points: list[Point]) -> None:
-        """Carry the current line through `points`, given in the element's own units."""
+        """Put `points`, given in the element's own units, on the current line."""
         line = self._lines[-1]
-        self._count += len(points)
-        if self._count > MAX_POINTS:
-            raise ValueError(f"an outline needs more than {MAX_POINTS} points at this tolerance")
+        self.count += len(points)
+        if self._taken + self.count > MAX_POINTS:
+            whose = "an outline" if self.count > MAX_POINTS else "the drawing"
+            raise ValueError(f"{whose} needs more than {MAX_POINTS} points at this tolerance")
         for point in points:
             x, y = self._map.transformPoint(point)
             if not (math.isfinite(x) and math.isfinite(y)):
@@ -75,11 +97,11 @@ class LinePen:
 
     def lineTo(self, pt: Point) -> None:  # noqa: N802 - fontTools' pen protocol
         """A straight piece."""
-        self._add([pt])
+        self._draw([pt])
 
     def curveTo(self, p1: Point, p2: Point, p3: Point) -> None:  # noqa: N802 - fontTools' pen protocol
         """A cubic Bezier."""
-        self._add(cubic(self._at, p1, p2, p3, self._tolerance))
+        self._draw(cubic(self._at, p1, p2, p3, self._tolerance))
 
     def qCurveTo(self, p1: Point, p2: Point) -> None:  # noqa: N802 - fontTools' pen protocol
         """A quadratic Bezier, as the cubic it equals."""
@@ -101,11 +123,11 @@ class LinePen:
     ) -> None:
         """An elliptical arc, in SVG's terms."""
         ends = (self._at, pt)
-        self._add(arc(ends, (rx, ry), rotation, self._tolerance, large=large, sweep=sweep))
+        self._draw(arc(ends, (rx, ry), rotation, self._tolerance, large=large, sweep=sweep))
 
     def closePath(self) -> None:  # noqa: N802 - fontTools' pen protocol
         """Run the line back to where it began."""
-        self._add([self._start])
+        self._draw([self._start])
 
     def endPath(self) -> None:  # noqa: N802 - fontTools' pen protocol
         """Leave the line open."""

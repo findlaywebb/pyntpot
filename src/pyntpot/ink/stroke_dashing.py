@@ -7,7 +7,10 @@ same dash is a shorter line for the one than for the other.
 
 It draws nothing.
 
-Invariant: a shape with no dashes keeps its lines as they are.
+A dot, which is a line of no length with a round or square cap, is the dash of nothing in it: a level line
+as long as the stroke is wide for whatever ends where its line does.
+
+Invariant: a shape with no dashes and no dots keeps its lines as they are.
 """
 
 import itertools
@@ -33,15 +36,20 @@ def inked_lines(shape: Shape, point: Brush | Pen | None, *, scale: float = 1.0) 
         scale: Render pixels to one at full size.
 
     Returns:
-        The shape's lines, or each dash of them: none, for dots with a `"butt"` cap.
+        The shape's lines, or each dash of them: none, for dashes of no length with a `"butt"` cap.
     """
     lines = line_arrays(shape)
-    if not shape.dashes:
-        return lines
     wet = isinstance(point, Pen) and not point.dry
     reach = point.width_px * scale / 2 if isinstance(point, Pen) and wet else 0.0
     grown = (0.0 if shape.cap == "butt" else shape.stroke_width / 2) - reach
-    marks = _marks(shape, grown, _LEAST_BRUSHED_PX if isinstance(point, Brush) else 0.0)
+    least = _LEAST_BRUSHED_PX if isinstance(point, Brush) else 0.0
+    if not shape.dashes:
+        half = 0.0 if shape.cap == "butt" else max(grown, least / 2)
+        return [
+            _level(line, half) if half > 0 and not np.ptp(line, axis=0).any() else line
+            for line in lines
+        ]
+    marks = _marks(shape, grown, least)
     if not marks:
         return []
     whole = sum(_pattern(shape))
@@ -58,6 +66,11 @@ def inked_lines(shape: Shape, point: Brush | Pen | None, *, scale: float = 1.0) 
         for length in (stop - start, after - stop)
     ]
     return dashes(lines, pattern_px=cut, start_px=shape.dash_start - marks[0][0], vary=0.0)
+
+
+def _level(dot: np.ndarray, half: float) -> np.ndarray:
+    """A level line this far to either side of a dot, for SVG gives a dot no direction of its own."""
+    return dot[0] + np.array([[-half, 0.0], [half, 0.0]])
 
 
 def _pattern(shape: Shape) -> tuple[float, ...]:

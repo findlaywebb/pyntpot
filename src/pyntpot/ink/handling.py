@@ -11,13 +11,13 @@ name or by a group it is in, and a later entry changes what it names and leaves 
 It paints nothing: `paint_by_recipe` and `drawing_layers` do.
 
 Invariants: a field left at None says nothing, and the entry before it, or the plain way of
-painting, stands; a recipe that names a pigment, a brush, a fill or a selector there is none of is
-refused when it is made, not when it is painted.
+painting, stands; a recipe that names a pigment, a brush, a fill or a selector there is none of, or gives a
+setting a number nothing can be painted by, is refused when it is made, not when it is painted.
 """
 
 import dataclasses
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 import numpy as np
 
@@ -26,10 +26,9 @@ from pyntpot.ink.line_redrawing import Looseness, breaks_line
 from pyntpot.ink.naming import did_you_mean
 from pyntpot.ink.pen import Pen
 from pyntpot.ink.pigment_registry import pigment
-from pyntpot.ink.selecting import Selector, matches, selector_parts
-from pyntpot.ink.shape_moving import Variation
+from pyntpot.ink.selecting import Selector, selector_parts
+from pyntpot.ink.shape_moving import Variation, refuse_warp
 from pyntpot.ink.shape_redrawing import LineChange
-from pyntpot.ink.shapes import Shape
 from pyntpot.ink.sheet import Sheet
 from pyntpot.ink.tinting import TintKind
 
@@ -50,18 +49,11 @@ the sheet and a seed, and returns the density it lays."""
 TINTS: dict[str, TintKind] = {kind: kind for kind in ("crayon", "stipple", "ruled", "mezzotint")}
 #: The fills and the strokes that are known by name.
 FILLS, STROKES = ("wash", "wet", "hatch", *TINTS, "none"), ("ink", "none")
-#: The fields that are a number of 0 or more.
-_NEVER_UNDER_0 = (
-    "body_varies",
-    "pool",
-    "grain",
-    "damp",
-    "wait",
-    "length_px",
-    "width",
-    "open_width",
-    "outline_px",
-)
+#: The fields that are a number of 0 or more, and those that are over it, since they multiply a width.
+_NEVER_UNDER_0 = ("body_varies", "pool", "grain", "damp", "wait", "length_px", "outline_px")
+_OVER_0 = ("width", "open_width")
+#: The most that parts may vary by: a part is then nothing or as strong as it can be, by a toss of a coin.
+_MOST_VARIED = 10.0
 #: The pens that are known by name, each made from a width.
 PENS: dict[str, Callable[[float], Pen]] = {
     "pointed": Pen.pointed,
@@ -123,7 +115,8 @@ class Handling:
         brush: What the stroke and any hatching are drawn with. By name, `"pointed"`, `"ruling"`,
             `"pencil"`, `"crayon"` or a brush id, it is made as wide as the stroke, and one pixel
             wide for hatching. A `Pen` or a `Brush` has a width of its own.
-        width: How many times that width it is drawn at.
+        width: How many times that width it is drawn at. A line that is not wanted is a `stroke` of
+            `"none"`, not a width of 0, which is refused.
         open_width: How many times as wide again its open lines are drawn. Under 1, the veins within
             an outline are finer than the outline, which is a closed line.
         stroke: `"ink"`, `"none"`, or a function that lays the stroke.
@@ -174,14 +167,27 @@ class Handling:
             selector_parts(self.follow)
         for name, value in (("body", self.body), *mix.items()):
             _strengths(name, value)
+        self._check_numbers()
+        if self.loose_colour is not None and breaks_line(self.loose_colour):
+            raise ValueError("loose_colour takes no ends_px, pull_px or again: a fill has one edge")
+
+    def _check_numbers(self) -> None:
+        """Refuse a length, a share or an angle that nothing can be painted by."""
         for field in _NEVER_UNDER_0:
             _number(field, getattr(self, field), least=0)
         for field in ("gap_px", "line_gap_px"):
             _number(field, getattr(self, field), least=-math.inf)
-        if self.spacing_px is not None and not 0 < self.spacing_px[0] <= self.spacing_px[1]:
+        for field in _OVER_0:
+            value = getattr(self, field)
+            if value is not None and not 0 < value < math.inf:
+                raise ValueError(f"{field} is a number over 0, got {value}")
+        if self.body_varies is not None and self.body_varies > _MOST_VARIED:
+            raise ValueError(f"body_varies is a number of 0 to 10, got {self.body_varies}")
+        _angle("toward_deg", self.toward_deg)
+        _angle("angle_deg", self.angle_deg)
+        near, far = self.spacing_px or (1.0, 1.0)
+        if not 0 < near <= far < math.inf:
             raise ValueError(f"spacing_px is (nearest, farthest), over 0, got {self.spacing_px}")
-        if self.loose_colour is not None and breaks_line(self.loose_colour):
-            raise ValueError("loose_colour takes no ends_px, pull_px or again: a fill has one edge")
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
@@ -191,7 +197,9 @@ class Recipe:
     Attributes:
         parts: A `Handling` for each selector, in the order they apply: a later one wins, field by
             field. A shape that none of them picks is painted plainly, much as `paint_drawing`
-            paints it.
+            paints it. A selector that is a function is asked about each shape once, before anything
+            is warped or varied, and sees it at full size whatever the size of the proof; its answer
+            serves for the varying and for the paint.
         warp_px: How far the whole drawing is moved about by one smooth field, as `warp` moves it.
         warp_cell_px: How wide a patch of it moves as one.
         share_edges: Whether shapes with the same points along a border keep it in common when
@@ -204,10 +212,11 @@ class Recipe:
     share_edges: bool = False
 
     def __post_init__(self) -> None:
-        """Refuse a selector that is not one."""
+        """Refuse a selector that is not one, and a warp that would fold the drawing."""
         for selector in self.parts:
             if isinstance(selector, str):
                 selector_parts(selector)
+        refuse_warp(self.warp_px, self.warp_cell_px, ("warp_px", "warp_cell_px"))
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
@@ -245,23 +254,21 @@ class Settled:
     vary: Variation | None = None
 
 
-def settled(shape: Shape, recipe: Recipe) -> Settled:
-    """How a recipe paints one shape: the plain way, changed by each entry that picks it in turn.
+def settled(said: Iterable[Handling]) -> Settled:
+    """What the entries that pick a shape come to: the plain way, changed by each in turn.
 
     Args:
-        shape: The shape, as it was before it was redrawn.
-        recipe: The recipe.
+        said: The entries, in the recipe's order.
 
     Returns:
-        What the entries come to.
+        How the shape is painted.
     """
-    said = Settled()
-    for selector, handling in recipe.parts.items():
-        if matches(shape, selector):
-            fields = {one.name: getattr(handling, one.name) for one in dataclasses.fields(handling)}
-            new = {name: value for name, value in fields.items() if value is not None}
-            said = dataclasses.replace(said, **new)
-    return said
+    plain = Settled()
+    for handling in said:
+        fields = {one.name: getattr(handling, one.name) for one in dataclasses.fields(handling)}
+        new = {name: value for name, value in fields.items() if value is not None}
+        plain = dataclasses.replace(plain, **new)
+    return plain
 
 
 def _mix(pigments: str | Mapping[str, Grade] | None) -> dict[str, Grade]:
@@ -285,6 +292,16 @@ def _number(name: str, value: float | None, *, least: float) -> None:
     if value is not None and not (math.isfinite(value) and value >= least):
         kind = "a finite length" if least < 0 else f"a number of {least} or more"
         raise ValueError(f"{name} is {kind}, got {value}")
+
+
+def _angle(name: str, value: float | np.ndarray | None) -> None:
+    """Refuse an angle that is not finite, or an array of them that is not a plate's."""
+    if isinstance(value, np.ndarray):
+        # One that is not finite is a place with no stroke, as `hatch` has it.
+        if value.ndim != _PAIR:
+            raise ValueError(f"{name} is one angle or (h, w) of them, got {value.shape}")
+    elif value is not None and not math.isfinite(value):
+        raise ValueError(f"{name} is a finite angle, got {value}")
 
 
 def _strengths(name: str, value: Grade | None) -> None:
