@@ -5,7 +5,8 @@ Public names: `Sheet` and `Canvas` (the paper and what is painted on it), `Point
 `stamp` (a nib's marks), `stamp_along` and `Along` (a mark whose width, density or pigments
 change along it), `wash` and `composite` (pigment laid and combined). A wash
 takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backruns are
-`Blooms`; `separated` turns one wash into the one or two pigments it is mixed from, and
+`Blooms`; `charge` lets drops of a second pigment run through a wet wash, and `wash_cells`
+paints shapes that touch, each with its own edge; `separated` turns one wash into the one or two pigments it is mixed from, and
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
@@ -33,6 +34,8 @@ It does not letter, read geographic data or touch the network.
 from pyntpot.ink.bloom import Blooms
 from pyntpot.ink.brush import Brush, brush_from_id, brush_ids, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
+from pyntpot.ink.cell_washing import wash_cells
+from pyntpot.ink.charging import charge
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.drawing import paint_drawing
@@ -92,6 +95,7 @@ __all__: list[str] = [
     "brush_from_id",
     "brush_ids",
     "casing",
+    "charge",
     "composite",
     "fluid_modulate",
     "glow",
@@ -111,4 +115,5 @@ __all__: list[str] = [
     "stamp",
     "stamp_along",
     "wash",
+    "wash_cells",
 ]

@@ -5,8 +5,8 @@
 `ink` only. ADR 0106 records the public names. Module names differ from every function they hold,
 so no name in `ink` is both a module and a function.
 
-**`wash`** (`washing.py`): `body: float | np.ndarray`, `pool: float | np.ndarray`. A new private
-`_amount(value, shape, name) -> float | np.ndarray` checks first, before the early return for an
+**`wash`** (`washing.py`): `body: float | np.ndarray`, `pool: float | np.ndarray`. A new
+`checks.checked(name, value, shape)`, which the three functions share, checks first, before the early return for an
 empty cover: a number must be finite and not negative; an array must be `(h, w)`, finite and not
 negative, and comes back `float32`. A number comes back as it was. `dens = a * body + rim * pool`
 keeps its form, so a number's bits do not move. The three lines that vary the density by the paper
@@ -53,7 +53,7 @@ on which other cells are painted.
 
 ## Files to touch
 
-- `src/pyntpot/ink/washing.py`; new `src/pyntpot/ink/charging.py`, `src/pyntpot/ink/cell_washing.py`
+- `src/pyntpot/ink/washing.py`; new `src/pyntpot/ink/checks.py`, `src/pyntpot/ink/charging.py`, `src/pyntpot/ink/cell_washing.py`
 - `src/pyntpot/ink/__init__.py`: export `charge`, `wash_cells`; name both in the docstring after `Blooms`;
   `docs/reference/ink.md`: one directive each, in that order
 - `tests/unit/ink/test_wash_fields.py`, `test_charging.py`, `test_cell_washing.py`

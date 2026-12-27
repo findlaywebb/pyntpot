@@ -1,8 +1,9 @@
 """One wash: the density a coverage mask becomes, and how it is split and modulated.
 
-Key functions: `wash`, one pigment's density from a coverage mask, with an edge pooled
-by a rim or a flow term, bleeding into a shared wet area and optionally bloomed
-(`ink.bloom`); `flow_edge`, the rim as an outward flow decaying inward;
+Key functions: `wash`, one pigment's density from a coverage mask, as strong as a number or
+a field says, with an edge pooled by a rim or a flow term, bleeding into a shared wet area
+and optionally bloomed (`ink.bloom`); `settle` and `soften`, what the paper does to a density
+as it dries; `flow_edge`, the rim as an outward flow decaying inward;
 `separated`, one wash as one pigment or the two it is mixed from; `fluid_modulate`, a
 stack of washes modulated by one coarse shallow-water pass (`ink.shallow_water`).
 
@@ -19,6 +20,7 @@ import numpy as np
 from PIL import Image
 
 from pyntpot.ink.bloom import Blooms, bloom
+from pyntpot.ink.checks import checked
 from pyntpot.ink.compositing import PigmentLayer
 from pyntpot.ink.noise import F32, blur, chamfer_distance
 from pyntpot.ink.shallow_water import shallow_water
@@ -133,11 +135,15 @@ def wash(
     cover: np.ndarray,
     sheet: Sheet,
     *,
-    body: float,
-    pool: float,
+    body: float | np.ndarray,
+    pool: float | np.ndarray,
     options: WashOptions | None = None,
 ) -> np.ndarray:
     """One pigment's density from a coverage mask.
+
+    A number lays one strength over the whole wash. An array lays its own at
+    each pixel, so a wash may be graded or may carry data; its pool is not faded
+    with its body, so a wash that fades to nothing is given a pool that does too.
 
     The edge is the blurred mask thresholded against two noise scales, which is
     cheaper than a signed distance field and, at this resolution, the same
@@ -154,15 +160,23 @@ def wash(
     Args:
         cover: Coverage in 0 to 1.
         sheet: The paper's noise fields.
-        body: Density of the flat body of the wash.
-        pool: Extra density where the pigment pools at the edge.
+        body: Density of the flat body of the wash: a number, or an `(h, w)`
+            array of one a pixel.
+        pool: Extra density where the pigment pools at the edge: a number, or
+            an `(h, w)` array.
         options: The wash's edge, body, wet area and extras; the defaults when
             it is not given.
 
     Returns:
         Density in 0 to 1.
+
+    Raises:
+        ValueError: When `body` or `pool` has another shape than the sheet, or a
+            value that is not finite or is under 0.
     """
     o = options or WashOptions()
+    body = checked("body", body, (sheet.h, sheet.w))
+    pool = checked("pool", pool, (sheet.h, sheet.w))
     if not cover.any():
         return np.zeros_like(cover)
     soft = blur(cover, 2.4)
@@ -178,18 +192,44 @@ def wash(
     if o.wet is not None:
         rim = rim * (1.0 - o.wet * o.rim_drop)
     dens = a * body + rim * pool
-    dens *= 1.0 + o.uneven * (sheet.wet - 0.5) * 2.0
-    if o.gran_gamma > 0:
-        pits = sheet.pits(o.gran_gamma)
-        dens *= 1.0 + o.gran * (pits - float(pits.mean())) * 2.4
-    else:
-        dens *= 1.0 + o.gran * np.clip((sheet.gran - 0.5) * 2.4, -0.7, 1.0)
-    dens *= 1.0 - o.tooth * (sheet.paper - 0.5)
+    settle(dens, sheet, o)
     if o.wet is not None and o.bleed_px > _BLEED_FLOOR:
         m_wet = o.wet * o.bleed_mix
         dens = dens * (1.0 - m_wet) + blur(dens, o.bleed_px) * m_wet
     if o.blooms is not None:
         bloom(dens, a, sheet, o.blooms)
+    return soften(dens, sheet)
+
+
+def settle(dens: np.ndarray, sheet: Sheet, options: WashOptions) -> None:
+    """Vary a density by the paper it dries on: slowly across it, by its grain and by its tooth.
+
+    Source: `granulation` in docs/explanation/references.md.
+
+    Args:
+        dens: The density. It is changed in place, and may pass 1.
+        sheet: The paper's noise fields.
+        options: How much of each: `uneven`, `gran` with `gran_gamma`, and `tooth`.
+    """
+    dens *= 1.0 + options.uneven * (sheet.wet - 0.5) * 2.0
+    if options.gran_gamma > 0:
+        pits = sheet.pits(options.gran_gamma)
+        dens *= 1.0 + options.gran * (pits - float(pits.mean())) * 2.4
+    else:
+        dens *= 1.0 + options.gran * np.clip((sheet.gran - 0.5) * 2.4, -0.7, 1.0)
+    dens *= 1.0 - options.tooth * (sheet.paper - 0.5)
+
+
+def soften(dens: np.ndarray, sheet: Sheet) -> np.ndarray:
+    """Let a density run a little where the sheet is wet: more, the wetter it is.
+
+    Args:
+        dens: The density.
+        sheet: The paper's noise fields.
+
+    Returns:
+        The softened density, held to 0 to 1.
+    """
     b1 = blur(dens, 1.6)
     b2 = blur(dens, 4.4)
     m = sheet.wet

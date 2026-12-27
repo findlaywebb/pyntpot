@@ -35,6 +35,10 @@
 
 ::: pyntpot.ink.Blooms
 
+::: pyntpot.ink.charge
+
+::: pyntpot.ink.wash_cells
+
 ::: pyntpot.ink.separated
 
 ::: pyntpot.ink.fluid_modulate

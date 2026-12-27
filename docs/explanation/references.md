@@ -110,7 +110,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: the canonical source above.
 - Design input: Bousseau, A.; Kaplan, M.; Thollot, J.; Sillion, F. X. (2006). Interactive watercolor rendering with temporal coherence and abstraction. *Proceedings of the 4th international symposium on Non-photorealistic animation and rendering*, 141-149. https://doi.org/10.1145/1124728.1124751 [verified-via-index: Crossref record by bibliographic search, publisher page 403 challenge; 2026-10-07]
 - Design input: Watson, Z. (Stamen Design) (2012). Watercolor Process. https://stamen.com/watercolor-process-3dd5135861fe/ [verified: page 200 with its pinned words, published 2012-03-26; 2026-10-07]
-- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`
+- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`
 
 ## `backruns` backruns (blooms)
 
@@ -124,7 +124,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Curtis, C. J.; Anderson, S. E.; Seims, J. E.; Fleischer, K. W.; Salesin, D. H. (1997). Computer-generated watercolor. *Proceedings of the 24th annual conference on Computer graphics and interactive techniques - SIGGRAPH '97*, 421-430. https://doi.org/10.1145/258734.258896 [verified-via-index: Crossref record, publisher page 403 Cloudflare block; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.sheet.Sheet.pits`, `pyntpot.ink.washing.wash`
+- Implemented in: `pyntpot.ink.sheet.Sheet.pits`, `pyntpot.ink.washing.wash`, `pyntpot.ink.washing.settle`
 
 ## `shallow-water` the shallow-water pass
 
@@ -173,6 +173,13 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Canonical source: Curtis, C. J.; Anderson, S. E.; Seims, J. E.; Fleischer, K. W.; Salesin, D. H. (1997). Computer-generated watercolor. *Proceedings of the 24th annual conference on Computer graphics and interactive techniques - SIGGRAPH '97*, 421-430. https://doi.org/10.1145/258734.258896 [verified-via-index: Crossref record, publisher page 403 Cloudflare block; 2026-10-07]
 - Design input: the canonical source above.
 - Implemented in: `pyntpot.ink.washing.separated`
+
+## `porous-medium` pigment run through a wet wash
+
+- Canonical source: Vazquez, J. L. (2006). The Porous Medium Equation. Oxford University Press. https://doi.org/10.1093/acprof:oso/9780198569039.001.0001 [verified-via-index: Crossref record; 2026-12-27]
+- Design input: original design reading not recorded; the canonical source stands in.
+- Implemented in: `pyntpot.ink.charging.charge`
+- Note: the code works on a grid coarser than the plate, holds the drops at their own strength for the first part of the run, and stops after a set number of steps.
 
 ## Read during design, no technique here
 

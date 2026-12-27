@@ -1,7 +1,7 @@
 # 022 — tasks
 
-- [ ] `wash` takes fields; `settle` drawn out; tests
-- [ ] `charge`; tests
-- [ ] `wash_cells`; tests
-- [ ] Exports, surface snapshot, ADR 0106, references, glossary
+- [x] `wash` takes fields; `settle` drawn out; tests
+- [x] `charge`; tests
+- [x] `wash_cells`; tests
+- [x] Exports, surface snapshot, ADR 0106, references, glossary
 - [ ] Mutation-test the changed functions
