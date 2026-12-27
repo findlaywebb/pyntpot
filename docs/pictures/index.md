@@ -45,8 +45,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
+[![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
+[![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige).
 
 ## [Abstracts](abstracts.md)
 

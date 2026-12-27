@@ -45,11 +45,11 @@ Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a 
 - **Ink** is the pigment `pine_soot`, cool and matt, or `oil_soot`, warm. One ink in the five tones of `pyntpot.ink.INK_TONES`. A seal is `cinnabar`.
 - **Paper** is a `pyntpot.ink.Sheet` with a `kind` of `xuan`, `washi` or `silk`. Ink on it has no dark rim. Mist and wide washes go in a `pyntpot.ink.WetWash`; strokes come out of one as felt.
 
-**Woodblock** is another craft: flat colour, a cut line, no pooled edge. Colour and key line lie 1 to 4 px out of register, bare fibre 2 to 3 px across shows through, and a graded sky is streaked by the wiping. `pyntpot.ink.misfit` with `shift_px`, one shift a block, gives the register.
+**Woodblock** is another craft: flat colour, a cut line, no pooled edge. `pyntpot.ink.cut_block` cuts a mask in facets, `pyntpot.ink.print_block` prints it with a `pyntpot.ink.wood_grain`, `pyntpot.ink.bokashi` is the wiped grade, and `pyntpot.ink.emboss` presses the paper. The line's brush wants a `carry` of 900, or it dries and the knife breaks it into dashes. Read [reference/woodblock.md](reference/woodblock.md) before you start one.
 
 ## Worked example
 
-`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and there are too few to be a plant. In the gallery: `examples/pictures/water_studies.py`, six waters in line alone.
+`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and there are too few to be a plant. In the gallery: `examples/pictures/water_studies.py`, six waters in line alone; `examples/pictures/clear_morning.py` and `examples/pictures/sudden_shower.py`, printed from blocks.
 
 ## Gotchas
 
