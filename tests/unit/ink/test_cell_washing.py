@@ -137,6 +137,25 @@ class TestBodies:
         assert gapped[middle(6)] == pytest.approx(joined[middle(6)], abs=0.01)
 
 
+@pytest.mark.parametrize("gap", [2.0, 3.0], ids=["2-px", "3-px"])
+def test_a_proof_keeps_the_gaps(gap: float) -> None:
+    """Stripes 40 pixels wide lose the share of their paint to the gap at a half, a quarter and a fifth that they do at full size."""
+    shares = []
+    for scale in (1.0, 0.5, 0.25, 0.2):
+        side = round(400 * scale)
+        stripes = np.tile(np.arange(side) // round(40 * scale) + 1, (side, 1))
+        paper = Sheet(w=side, h=side, gran_px=5.0, seed=3, scale=scale)
+        body = np.full(10, 0.4)
+        whole, cut = (
+            wash_cells(stripes, paper, body=body, pool_share=0.3, gap_px=wide)[0].sum()
+            for wide in (0.0, gap)
+        )
+        shares.append(1 - cut / whole)
+    assert shares[0] > 0.04
+    assert min(shares) > 0.8 * shares[0]
+    assert max(shares) < 1.3 * shares[0]
+
+
 def test_no_cells_are_bare_paper(sheet: Sheet) -> None:
     """A raster of nothing but paper, with a table of no rows, is a bare density and no error."""
     labels = np.zeros((S, S), int)
