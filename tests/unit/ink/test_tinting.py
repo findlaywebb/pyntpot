@@ -29,11 +29,14 @@ def block(tone: float) -> np.ndarray:
 
 @every_kind
 def test_a_darker_tone_is_a_darker_tint(sheet: Sheet, kind: TintKind) -> None:
-    """Over the tone the mean density rises with it, and stays near it from a fifth to nine tenths."""
+    """The mean density is in proportion to the tone, from a twentieth to nine tenths, whatever the kind."""
     tones = (0.05, 0.2, 0.4, 0.6, 0.9)
     laid = [float(tint(block(t), sheet, kind=kind)[40:160, 40:160].mean()) for t in tones]
     assert laid == sorted(laid)
-    assert all(abs(got - tone) < 0.17 for got, tone in zip(laid[1:], tones[1:], strict=True))
+    shares = [got / tone for got, tone in zip(laid, tones, strict=True)]
+    assert min(shares) > 0.65
+    assert max(shares) < 1.3
+    assert max(shares) < 1.35 * min(shares)
 
 
 @every_kind
@@ -58,7 +61,7 @@ def test_it_is_grain_and_no_flat_grey(sheet: Sheet, kind: TintKind) -> None:
 @every_kind
 def test_its_grain_follows_the_sheets_scale(sheet: Sheet, kind: TintKind) -> None:
     """At twice the scale the density changes about half as much from a pixel to the next."""
-    large = Sheet(w=2 * S, h=2 * S, gran_px=8.0, seed=3, scale=2.0)
+    large = Sheet(w=2 * S, h=2 * S, gran_px=4.0, seed=3, scale=2.0)
     steps = [
         float(np.abs(np.diff(laid, axis=0)).mean())
         for laid in (
@@ -67,6 +70,17 @@ def test_its_grain_follows_the_sheets_scale(sheet: Sheet, kind: TintKind) -> Non
         )
     ]
     assert 0.35 < steps[1] / steps[0] < 0.75
+
+
+@every_kind
+def test_a_proof_is_as_dark_as_the_print(sheet: Sheet, kind: TintKind) -> None:
+    """At a quarter of the size a tint has the print's mean, and little grain left if it is grain."""
+    proof = Sheet(w=S // 4, h=S // 4, gran_px=4.0, seed=3, scale=0.25)
+    for tone in (0.15, 0.5):
+        full = tint(block(tone), sheet, kind=kind)[40:160, 40:160]
+        small = tint(np.full((50, 50), tone, np.float32), proof, kind=kind)[8:42, 8:42]
+        assert small.mean() == pytest.approx(full.mean(), abs=0.09)
+        assert small.std() < 0.6 * full.std()
 
 
 def test_a_crayon_tires_along_its_angle(sheet: Sheet) -> None:
@@ -86,10 +100,7 @@ def test_a_crayon_matches_the_grain_of_a_lithograph(sheet: Sheet) -> None:
         kernel /= kernel.sum()
         rows = np.apply_along_axis(np.convolve, 0, laid, kernel, "same")
         soft.append(np.apply_along_axis(np.convolve, 1, rows, kernel, "same"))
-    spreads = [
-        float((a - b)[10:-10, 10:-10].std() / laid.mean())
-        for a, b in pairwise(soft)
-    ]
+    spreads = [float((a - b)[10:-10, 10:-10].std() / laid.mean()) for a, b in pairwise(soft)]
     assert 0.35 < spreads[0] < 0.6
     assert 0.03 < spreads[1] < 0.15
 

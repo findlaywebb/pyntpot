@@ -3,6 +3,7 @@
 import math
 from collections.abc import Callable
 from dataclasses import replace
+from typing import Any
 
 import numpy as np
 import pytest
@@ -174,24 +175,32 @@ class TestScale:
     """A sheet of another scale: the same strokes, larger or smaller."""
 
     @every_kind
-    def test_a_sheet_twice_the_scale_is_the_same_drawing(
-        self, sheet: Sheet, kind: Makes
-    ) -> None:
+    def test_a_sheet_twice_the_scale_is_the_same_drawing(self, sheet: Sheet, kind: Makes) -> None:
         """Brought down to size, a line at twice the scale has its widths in the same places."""
-        large = Sheet(w=2 * W, h=2 * H, gran_px=8.0, seed=3, scale=2.0)
+        large = Sheet(w=2 * W, h=2 * H, gran_px=4.0, seed=3, scale=2.0)
         pen = replace(kind(6.0), skip=0.0, vary=0.4)
         small = ink_lines([LEVEL], pen, sheet).sum(0)[24:216]
         twice = ink_lines([2 * LEVEL], pen, large).sum(0).reshape(W, 2).sum(1)[24:216] / 4
         assert twice.mean() == pytest.approx(small.mean(), rel=0.1)
-        smooth = [np.convolve(run, np.ones(9) / 9, "valid") for run in (small, twice)]
-        assert np.corrcoef(*smooth)[0, 1] > 0.8
+        one, two = (np.convolve(run, np.ones(9) / 9, "valid") for run in (small, twice))
+        assert np.corrcoef(one, two)[0, 1] > 0.8
+
+    @every_kind
+    @pytest.mark.parametrize("scale", [0.2, 0.5])
+    def test_a_proof_lays_as_much(self, sheet: Sheet, kind: Makes, scale: float) -> None:
+        """At a fifth and at half the size lines have the full-size ones' ink: within 5%, or a quarter when dry."""
+        proof = Sheet(w=int(W * scale), h=int(H * scale), gran_px=4.0, seed=3, scale=scale)
+        lines = [level(k) for k in (-40, -20, 0, 20, 40)]
+        full = ink_lines(lines, kind(2.0), sheet).sum()
+        small = ink_lines([line * scale for line in lines], kind(2.0), proof).sum()
+        assert small / scale**2 == pytest.approx(full, rel=0.25 if kind(2.0).dry else 0.05)
 
     @pytest.mark.parametrize("scale", [0.5, 2.0])
     def test_a_brush_follows_it_too(self, sheet: Sheet, scale: float) -> None:
         """A brush's line covers the scale squared times the paper."""
         brush = brush_from_id("MAJ6-a", 6.0)[0]
         size = (int(W * scale), int(H * scale))
-        other = Sheet(w=size[0], h=size[1], gran_px=4 * scale, seed=3, scale=scale)
+        other = Sheet(w=size[0], h=size[1], gran_px=4.0, seed=3, scale=scale)
         laid = [ink_lines([LEVEL * s.scale], brush, s).sum() for s in (sheet, other)]
         assert laid[1] == pytest.approx(scale**2 * laid[0], rel=0.15)
 
@@ -217,7 +226,7 @@ class TestEdges:
         [([1.0, 2.0, 3.0], "shape"), ([[1.0, 2.0, 3.0]], "shape"), ([[1.0, math.nan]], "finite")],
         ids=["flat", "three", "nan"],
     )
-    def test_a_line_that_is_none_is_refused(self, sheet: Sheet, line: list, says: str) -> None:
+    def test_a_line_that_is_none_is_refused(self, sheet: Sheet, line: list[Any], says: str) -> None:
         """The message says what is wrong with it."""
         with pytest.raises(ValueError, match=says):
             ink_lines([line], Pen.pointed(1.0), sheet)

@@ -11,6 +11,11 @@ paints shapes that touch, each with its own edge; `separated` turns one wash int
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
 drops, as a mask for `wash`).
+To draw as a draughtsman does: `Pen` (a nib, a ruling pen, a pencil or a crayon for `ink_lines`), `ruled` and
+`dashes` (lines against a straightedge, and broken ones), `stipple` (a tone as dots), and
+`grid_lines`, `box_lines`, `brace`, `arrow` and `engraved_border` (a chart's furniture). To colour as an old print is
+coloured: `tint` (a tone as crayon grain, dots, rules or mezzotint, by `TintKind`), `misfit` (a mask
+that misses its outline) and `hand_colour` (one laid as a wash).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
@@ -23,11 +28,6 @@ pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the 
 registry, `rgb`, `PigmentLayer`, and the style groups `PaperStyle`, which `composite` reads,
 and `WashStyle`, which `separated` and `fluid_modulate` read. To make and keep an image: `paper_plate` (the cream paper) and `save_image`
 (a painted array written to a file).
-To draw as a draughtsman does: `Pen` (a nib, a ruling pen, a pencil or a crayon for `ink_lines`), `ruled` and
-`dashes` (lines against a straightedge, and broken ones), `stipple` (a tone as dots), and
-`grid_lines`, `box_lines`, `brace`, `arrow` and `engraved_border` (a chart's furniture). To colour as an old print is
-coloured: `tint` (a tone as crayon grain, dots, rules or mezzotint, by `TintKind`), `misfit` (a mask
-that misses its outline) and `hand_colour` (one laid as a wash).
 To lay an effect round a line: `casing`, `glow` and `shadow` (a ring of colour, a lift
 toward the paper and a multiplying darken, set by `Casing`, `Glow` and `Shadow`) and
 `pen_casing` (a reserve between two ink edge lines, set by `PenCasing`) and `reserve` (the

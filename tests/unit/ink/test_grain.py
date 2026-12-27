@@ -18,13 +18,17 @@ def alike(field: np.ndarray, down: int, across: int) -> float:
 class TestGrain:
     """Noise of one size, with no direction."""
 
-    def test_it_looks_the_same_whichever_way_it_is_turned(self) -> None:
-        """At one distance grain is as alike along a row as along a diagonal, where lattice noise is not."""
-        fine = grain((400, 400), 5.0, keyed_rng(1))
-        blocks = value_noise(400, 400, 5.0, keyed_rng(1))
-        # Four pixels along a row and three and three on a diagonal, 4.24, straddle the same distance.
-        turned = [abs(alike(f, 0, 5) - alike(f, 3, 4)) for f in (fine, blocks)]
-        assert turned[0] < 0.02 < turned[1]
+    def test_it_has_no_lattice_in_it(self) -> None:
+        """Its spread is the same at every pixel of a cell, where lattice noise peaks at the nodes."""
+        spreads = []
+        for field in (
+            grain((400, 400), 4.0, keyed_rng(1)),
+            value_noise(400, 400, 4.0, keyed_rng(1)),
+        ):
+            places = [field[i::4, j::4].std() for i in range(4) for j in range(4)]
+            spreads.append(max(places) / min(places))
+        assert spreads[0] < 1.05
+        assert spreads[1] > 1.5
 
     def test_its_mean_is_nothing_and_its_spread_one(self) -> None:
         """Whatever its size, a tone can be held against it."""
@@ -62,3 +66,12 @@ class TestTooth:
         fine = one.paper - np.roll(one.paper, 9, 1)
         assert np.corrcoef(tooth(one).ravel(), fine.ravel())[0, 1] > 0.1
         assert alike(tooth(two), 0, 2) > alike(tooth(one), 0, 2) + 0.2
+
+    def test_a_proofs_tooth_is_the_sheets_brought_down(self) -> None:
+        """At half the size each pixel is about the mean of the four it covers."""
+        full, half = (
+            tooth(Sheet(w=n, h=n, gran_px=4.0, seed=3, scale=n / 300)) for n in (300, 150)
+        )
+        brought_down = full.reshape(150, 2, 150, 2).mean((1, 3))
+        assert np.corrcoef(brought_down.ravel(), half.ravel())[0, 1] > 0.98
+        assert half.std() == pytest.approx(brought_down.std(), rel=0.05)

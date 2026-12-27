@@ -74,7 +74,7 @@ class TestBorder:
     def test_it_is_a_heavy_line_paper_and_a_fine_one(self, scale: float) -> None:
         """Down through the top edge: 5.4 pixels of ink, about 6 of paper and 1.5 of ink, at any scale."""
         w, h = int(300 * scale), int(200 * scale)
-        sheet = Sheet(w=w, h=h, gran_px=4 * scale, seed=3, scale=scale)
+        sheet = Sheet(w=w, h=h, gran_px=4.0, seed=3, scale=scale)
         box = (20 * scale, 20 * scale, 280 * scale, 180 * scale)
         laid = engraved_border(box, sheet)
         run = laid[:, w // 3 : w // 2].mean(1) / scale

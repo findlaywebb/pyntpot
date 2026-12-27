@@ -9,6 +9,8 @@ colourist's edge is `pyntpot.ink.hand_colouring`'s.
 
 Invariants: a tint lays nothing where the tone is 0, save that a rule or a dot may reach a pixel or
 two past it; a darker tone is a darker tint; it is a pure function of its arguments.
+On a proof the dots and rules lie where they will, and a crayon's or a mezzotint's grain does not: it is
+as dark, and as smooth as the full-size grain brought down.
 """
 
 import math
@@ -19,7 +21,7 @@ import numpy as np
 
 from pyntpot.ink.checks import checked
 from pyntpot.ink.drawn_lines import ruled
-from pyntpot.ink.grain import grain, rank
+from pyntpot.ink.grain import full_size, grain, rank, resized
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.noise import F32, blur, value_noise
 from pyntpot.ink.pen import Pen
@@ -45,7 +47,7 @@ _ROCKED, _CUT_PX = (0.35, 1.25, 2.1, 2.8), 11
 #: A mezzotint's palest tones are scraped clean: this many times the tone is its share of the ground.
 _SCRAPED = 8.0
 #: A stipple's dot in its pitch, at the palest and at the darkest.
-_DOTS = (0.5, 1.3)
+_DOTS = (0.5, 1.45)
 #: A rule's width in its spacing at a tone of 1, and the least tone it is drawn for.
 _RULE, _PALEST = 0.95, 0.02
 #: How far apart a tone is read along a rule, in pixels.
@@ -100,10 +102,16 @@ def tint(
     inside = tone[box].astype(F32)
     rng = keyed_rng(seed, "tint", kind)
     match kind:
-        case "crayon":
-            out[box] = _crayon(inside, size, angle, sheet.scale, rng)
-        case "mezzotint":
-            out[box] = _mezzotint(inside, size * sheet.scale, sheet.scale, rng)
+        case "crayon" | "mezzotint":
+            # A proof's grain is the full-size grain averaged, so it is laid at full size.
+            scale, shape = max(sheet.scale, 1.0), inside.shape
+            if sheet.scale < 1:
+                inside = resized(inside, full_size(shape, sheet.scale))
+            if kind == "crayon":
+                laid = _crayon(inside, size, angle, scale, rng)
+            else:
+                laid = _mezzotint(inside, size * scale, scale, rng)
+            out[box] = laid if laid.shape == shape else resized(laid, shape)
         case "stipple":
             out = _stippled(inside, (columns[0], rows[0]), size, sheet, seed)
         case "ruled":

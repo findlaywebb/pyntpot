@@ -188,6 +188,13 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Implemented in: `pyntpot.ink.hatching.hatch`
 - Note: the code starts strokes at random over the plate, not from the sides of the last one, and its spacing varies with the tone.
 
+## `poisson-disc` dots kept apart
+
+- Canonical source: Cook, R. L. (1986). Stochastic Sampling in Computer Graphics. *ACM Transactions on Graphics*, 5(1), 51-72. https://doi.org/10.1145/7529.8927 [verified-via-index: Crossref record; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.stippling.stipple`
+- Note: the code throws darts, as the source does, at places drawn once at random, and the distance kept grows as the tone pales.
+
 ## Read during design, no technique here
 
 - Read during design: Stadia Maps (n.d.). Stamen Watercolor. https://docs.stadiamaps.com/map-styles/stamen-watercolor/ [verified: page 200 with its pinned words; 2026-10-07]

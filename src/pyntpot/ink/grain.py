@@ -2,18 +2,20 @@
 
 Key functions: `grain`, noise of one size that looks the same whichever way it is turned;
 `rank`, the share of such a field that lies lower, which is what a tone is held against;
-`tooth`, a sheet's own fine height, sharpened with grain so that it has detail at a pixel.
+`tooth`, a sheet's own fine height, sharpened with grain so that it has detail at a pixel;
+`full_size` and `resized`, for grain on a proof, which is the full-size grain averaged.
 
 It paints nothing. `pyntpot.ink.noise.value_noise` makes fields on a square lattice, which is
 invisible at 20 pixels and shows as blocks at 2: this is for sizes where it would.
 
-Invariants: a field's mean is about 0 and its spread is 1; it is `float32`; a sheet's tooth is a
+Invariants: a grain's mean is about 0 and its spread is 1; every field is `float32`; a sheet's tooth is a
 pure function of its seed, its size and its scale.
 """
 
 import math
 
 import numpy as np
+from PIL import Image
 
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.noise import F32, blur
@@ -29,8 +31,9 @@ _FLAT = 1e-6
 _LOGISTIC = 1.7
 #: The size of the grain in a tooth, and its weight beside the sheet's own height.
 _TOOTH_PX, _TOOTH_GRAIN, _TOOTH_PAPER = 1.7, 0.9, 0.45
-#: The blur that leaves the sheet's own height its fine part.
-_TOOTH_BLUR_PX = 7.0
+#: The blur that leaves the sheet's own height its fine part, and the spread of that part on a
+#: plain sheet at full size: a proof's is less, because its grain is averaged away.
+_TOOTH_BLUR_PX, _PAPER_SPREAD = 7.0, 0.073
 
 
 def grain(shape: tuple[int, int], size_px: float, rng: np.random.Generator) -> np.ndarray:
@@ -56,9 +59,25 @@ def rank(field: np.ndarray) -> np.ndarray:
 
 def tooth(sheet: Sheet) -> np.ndarray:
     """The fine part of a sheet's height, with grain down to a pixel, high where the paper is."""
-    own = _unit(sheet.paper - blur(sheet.paper, _TOOTH_BLUR_PX * sheet.scale))
-    fine = grain((sheet.h, sheet.w), _TOOTH_PX * sheet.scale, keyed_rng(sheet.seed, "tooth"))
+    own = (sheet.paper - blur(sheet.paper, _TOOTH_BLUR_PX * sheet.scale)) / _PAPER_SPREAD
+    shape, rng = (sheet.h, sheet.w), keyed_rng(sheet.seed, "tooth")
+    if sheet.scale < 1:
+        fine = resized(grain(full_size(shape, sheet.scale), _TOOTH_PX, rng), shape)
+    else:
+        fine = grain(shape, _TOOTH_PX * sheet.scale, rng)
     return (F32(_TOOTH_PAPER) * own + F32(_TOOTH_GRAIN) * fine).astype(F32)
+
+
+def full_size(shape: tuple[int, int], scale: float) -> tuple[int, int]:
+    """The rows and columns that a plate at a scale has at full size."""
+    return max(round(shape[0] / scale), 1), max(round(shape[1] / scale), 1)
+
+
+def resized(field: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """A field at another size: the mean of what each pixel covers, or drawn out between them."""
+    larger = shape[0] > field.shape[0]
+    how = Image.Resampling.BILINEAR if larger else Image.Resampling.BOX
+    return np.asarray(Image.fromarray(field.astype(F32), "F").resize(shape[::-1], how), F32)
 
 
 def _unit(field: np.ndarray) -> np.ndarray:

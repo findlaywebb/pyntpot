@@ -7,20 +7,20 @@ Tests first in each. Commit at each tick. The stages are the plan's.
 
 Stage a
 
-- [ ] `grain.py`; tests
-- [ ] `Pen`, `pen_path.py`, `pen_inking.py`, and `ink_lines` taking a `Pen`; tests
-- [ ] `ruled`, `dashes`; tests
-- [ ] `PlacedPoints` moved, `stipple`; tests
-- [ ] `grid_lines`, `box_lines`, `brace`, `arrow`; tests
-- [ ] `axis`, `scale_bar`, `leader`; tests (#283)
+- [x] `grain.py`; tests
+- [x] `Pen`, `pen_path.py`, `pen_inking.py`, and `ink_lines` taking a `Pen`; tests
+- [x] `ruled`, `dashes`; tests
+- [x] `PlacedPoints` moved, `stipple`; tests
+- [x] `grid_lines`, `box_lines`, `brace`, `arrow`; tests
+- [x] `axis`, `scale_bar`, `leader`; tests (#283)
 
 Stage b
 
-- [ ] `tint`, set against the scan at two scales; tests
-- [ ] `misfit`, `hand_colour`, `engraved_border`; tests
-- [ ] Exports, surface snapshot, public API test, ADR 0112, reference, glossary, for a and b
-- [ ] Look at 1:1 beside the references; say what is still wrong
-- [ ] Delete the note for #283
+- [x] `tint`, set against the scan at two scales; tests
+- [x] `misfit`, `hand_colour`, `engraved_border`; tests
+- [x] Exports, surface snapshot, public API test, ADR 0112, reference, glossary, for a and b
+- [x] Look at 1:1 beside the references; say what is still wrong
+- [x] Delete the note for #283
 
 Stage c
 
@@ -33,9 +33,8 @@ Stage d
 - [ ] After spec 030 is merged: `examples/hand_drawn_chart.py`, its docs image, the how-to, with white lines shown once
 - [ ] Mutation-test the new functions
 
-## Known weak on the prototype
+## Known weak
 
-- The crayon tint is coarser and flatter than Nightingale's: hers is darker toward some edges. Try a tone that drifts.
-- The hairline grid still breaks a little more often than Playfair's.
-- `tint`'s stipple was drawn with dots that grow on a jittered lattice, which shows over 0.6. `stipple` has no lattice, but its dots are one size:
-  a dark tone needs a wider pen, so `tint` must choose the pen's width from the pitch.
+- The crayon's specks show paler paper between them than Nightingale's do: hers go darker than her mean, and a density stops at 1.
+- On a proof a pencil's or a crayon's line is up to a quarter darker or paler than on the print.
+- The stippled tint reaches about three quarters at its darkest, and its largest dots run together.

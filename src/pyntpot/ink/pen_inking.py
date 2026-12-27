@@ -123,13 +123,16 @@ def pen_density(
     ragged = pen.ragged_px * scale / 2
     high = tooth(sheet).ravel()
     margin = _SOFT_PX if pen.dry else _EDGE_PX + ragged * _ROUGHEST
+    covered = np.zeros_like(laid)
     for met in _meetings(cut, margin, (sheet.h, sheet.w)):
         if pen.dry:
             np.add.at(laid, met.at, _pressed(cut, met))
+            np.maximum.at(covered, met.at, np.minimum(2 * met.half, 1))
         else:
             np.maximum.at(laid, met.at, _inked(cut, met, high[met.at], (ragged, pen.skip, scale)))
     if pen.dry:
-        laid = _caught(laid, high)
+        # A line under a pixel wide marks its own width of the pixel, as hard as a wider one would.
+        laid = covered * _caught(laid, high)
     return np.clip(laid, 0.0, 1.0).reshape(sheet.h, sheet.w)
 
 
@@ -209,7 +212,9 @@ def _inked(
     fills = 1 + _FILLS * np.maximum(2 * met.half / scale - _FINE_PX, 0) ** 1.5
     gap = np.clip((_SKIP_DRY * cut.dry[met.seg] - high - _SKIP_FROM) * _SKIP_SLOPE, 0, 1)
     gate = np.clip(1 - _SKIP_DEPTH * skip * gap / fills, 0, 1)
-    return (cover * cut.ink[met.seg] * gate).astype(F32)
+    # And a dot under a pixel across covers less of one than a line does.
+    round_off = 1 - cut.dot[met.seg] * (1 - np.minimum(1, 2 * met.half))
+    return (cover * round_off * cut.ink[met.seg] * gate).astype(F32)
 
 
 def _pressed(cut: _Segments, met: _Met) -> np.ndarray:
@@ -227,6 +232,7 @@ def _pressed(cut: _Segments, met: _Met) -> np.ndarray:
     inside = np.minimum(size, met.along + root) - np.maximum(0, met.along - root)
     stroke = np.maximum(inside, 0) / (2 * reach)
     dot = cut.dot[met.seg] * np.clip(met.half + _EDGE_PX - met.off, 0, 1)
+    dot *= np.minimum(2 * met.half, 1)
     return ((stroke + dot) * cut.ink[met.seg]).astype(F32)
 
 

@@ -49,6 +49,23 @@
 
 ::: pyntpot.letters.LabelStyle
 
+## Lines with words on them
+
+They give strokes and settings, and paint neither: `ink_lines` inks the first, with a
+[pen](ink.md#a-charts-lines-tints-and-borders), and `write_over` writes the second.
+
+::: pyntpot.letters.axis
+
+::: pyntpot.letters.scale_bar
+
+::: pyntpot.letters.leader
+
+::: pyntpot.letters.LabelledLines
+
+::: pyntpot.letters.TickStyle
+
+::: pyntpot.letters.Turned
+
 ## Whole pictures
 
 `pyntpot letter` and `pyntpot sheet` write these to a file ([the command line](cli.md)).

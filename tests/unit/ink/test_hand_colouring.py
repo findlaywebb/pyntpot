@@ -60,21 +60,21 @@ class TestMisfit:
         assert np.abs(edges[1][::2][inside] / 2 - edges[0][inside]).max() < 1.5
 
     @pytest.mark.parametrize(
-        ("cover", "options", "says"),
+        ("cover", "miss", "says"),
         [
-            (np.zeros(4), {}, "shape"),
-            (np.full((4, 4), np.nan), {}, "cover"),
-            (np.zeros((4, 4)), {"miss_px": -1.0}, "miss_px"),
-            (np.zeros((4, 4)), {"scale": 0.0}, "scale"),
+            (np.zeros(4), (1.0, 1.0), "shape"),
+            (np.full((4, 4), np.nan), (1.0, 1.0), "cover"),
+            (np.zeros((4, 4)), (-1.0, 1.0), "miss_px"),
+            (np.zeros((4, 4)), (1.0, 0.0), "scale"),
         ],
         ids=["flat", "nan", "miss", "scale"],
     )
     def test_what_is_no_mask_is_refused(
-        self, cover: np.ndarray, options: dict[str, float], says: str
+        self, cover: np.ndarray, miss: tuple[float, float], says: str
     ) -> None:
         """The message says what is wrong."""
         with pytest.raises(ValueError, match=says):
-            misfit(cover, **options)
+            misfit(cover, miss_px=miss[0], scale=miss[1])
 
 
 class TestHandColour:
