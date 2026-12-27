@@ -44,6 +44,14 @@ def test_the_lead_comes_in_level_to_the_top() -> None:
     assert off[0] == pytest.approx((0, -1))
 
 
+def test_the_brush_goes_along_the_ribbon() -> None:
+    """The way its streaks follow is the ribbon's own middle, a thickness and a gap nearer the centre each turn."""
+    (colour,) = Coil((500, 500), 300, [1000], 1, thick_px=30, gap_px=10).drawn(LITHOGRAPH).colours
+    assert isinstance(colour.brushed, np.ndarray)
+    reach = np.hypot(*(colour.brushed - 500).T)
+    assert (reach[0], reach.min() > 270) == (pytest.approx(300), True)
+
+
 def test_nothing_is_no_length() -> None:
     """An amount of nought takes no colour and no line, and its neighbours meet."""
     drawn = Coil((500, 500), 300, [100, 0, 100], 1, colours=["#111111", "#222222", "#333333"])

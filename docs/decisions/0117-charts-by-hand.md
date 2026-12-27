@@ -36,12 +36,24 @@ a table of figures had to learn all of that before the first line was drawn.
   them was 14 lines longer for it. The examples' import test allows it for this package, unrenamed, and checks each name said that way against `__all__`.
 - **What one picture needs stays with the picture.** The crayon laid along Minard's march, a coastline's hachures and a torn board are in the kits. What any chart needs is here.
 
+- **What two painters wrote by hand became an option of the part, and changes nothing when it is left out.** `Wedges(stacked=True)` lays causes end to end, so that
+  each tint's own area is its number, where Nightingale's measures every one from the centre. `Tallies` takes `names`, a line to a pile that stands off (`led`) and bars with
+  `square_ends`. `Shapes(lined=8)` has water-lines. A new part would have been a second way to say the same thing.
+
 ## What was found on the way
 
 - Two washes of colour over one another go to mud, so where two parts' colours meet, the second is cut to the first's edge, and a stripe's place is kept for it before the shapes are laid.
 - A crayon tires as it goes. On wedges laid as one tint two equal wedges came out dark and pale, which reads as two numbers. Each is laid by itself.
 - Small capitals ruled in the width of the small letters they replace run together. They are made lower first, to 0.86 of their height, and then let run a little wide.
 - A plate mark is drawn as a shaded line and not with `emboss`, which needs a relief for the whole sheet.
+
+- A bar over about 5 pixels thick drawn as one stroke has round ends, and a row of them looks like beads. Three pulls of a narrow pen, each stopped half its own width short, make a
+  bar as long as it was asked to be, with square ends.
+- A key's wedge was kept to a quarter turn, which made it three quarters of its size beside a dial of three. It has the dial's own angle now, however wide. By
+  angle no one size stands for an amount, so there `Key` refuses.
+- What is dropped is dropped aloud. A gap in a coast, a place with no longitude or a row that is short is refused by its number, a remainder of any size has its bar, and where two
+  causes in a wedge are equal the log names the one that is not seen.
+- A lake cut off by the edge of a map has no shore there, so the distance that water-lines follow is taken from the whole lake and cut afterwards.
 
 ## Alternatives
 

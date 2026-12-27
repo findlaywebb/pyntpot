@@ -15,13 +15,14 @@
 - [x] The how-to, with a picture at each step
 - [ ] `Dabs`, and an observer's notebook as a manner
 - [ ] A measure for a dial's radius, so that it can go by a `Log`; `Grid` and `Axis` on a dial
-- [ ] `Wedges(stacked=)`: causes laid end to end. Written, with tests; waits for its author's last fixes and the merge
-- [ ] `Tallies(names=, led=, square_ends=)`: names, lines to their places, square ends. Written, with tests; waits for the same
-- [ ] `Shapes(lined=)`: water lines in a lake or round a coast. Written, with tests; waits for the same
+- [x] `Wedges(stacked=)`: causes laid end to end
+- [x] `Tallies(names=, led=, square_ends=)`: names, lines to their places, square ends
+- [x] `Shapes(lined=)`: water-lines in a lake or round a coast
+- [x] A review's faults in the key, the tallies, the wedges, the lines and the shapes: a sample to its part's scale, no remainder dropped, a gap refused by its row
 - [ ] A strength for each cause of `Wedges`; a stepped line round a dial
 - [ ] `LITHOGRAPH`'s fine, outline and heavy pens at a `skip` of 0.1: at 0.3 the fine one has 17 gaps in 1,000 px, as an engraved line has, and a
       lithographed one has 3 or 4. It moves painted plates
 - [ ] A crayon that follows a band; a coast that gives way to shapes and not to words
 - [ ] A measure for the time of day
-- [ ] Mutation-test the new functions. Sampled three times, on the branch that waits, and what the samples got past has tests there. It was not run
-      whole, and no count was kept of what was tried or left alive
+- [x] Mutation-test the new functions: five samples, 176 mutants, of which the tests killed 124 as they were. The rest were read one by one. What
+      changed a place, a size or a refusal has a test now; what is left changes how unevenly a hand works, or nothing. It was not run whole

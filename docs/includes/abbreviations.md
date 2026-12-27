@@ -188,9 +188,9 @@
 
 *[cover patches]: One four-connected piece of a single cover class on the painter's label raster; a theme's min_patch_px folds the small ones into their largest neighbour.
 
-*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many. Not a watercourse, which is a river or a stream.
+*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
 
-*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many. Not a watercourse, which is a river or a stream.
+*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
 
 *[dark grid]: The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground.
 
