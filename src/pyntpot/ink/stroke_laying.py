@@ -20,13 +20,13 @@ from collections.abc import Iterator, Sequence
 import numpy as np
 
 from pyntpot.ink.brush import Brush
+from pyntpot.ink.colour_thinning import as_thin_wash
 from pyntpot.ink.handling import LayStroke
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.noise import F32
 from pyntpot.ink.overlapping import near_line, runs_under, taken
 from pyntpot.ink.part_laying import part_seed, point_of
 from pyntpot.ink.pen import Pen
-from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY
 from pyntpot.ink.recipe_geometry import PaintedPart
 from pyntpot.ink.shapes import Shape, line_arrays, with_lines
 from pyntpot.ink.sheet import Sheet
@@ -172,7 +172,7 @@ def _by_function(
     edge = max(width / 2, 1.0) * sheet.scale
     if any(runs_under(line, in_front, edge) for line in line_arrays(part.shape)):
         density = density * (1 - taken(in_front, part.how.line_gap_px * sheet.scale))
-    return density * F32(part.shape.stroke_opacity)
+    return density * F32(_strength_of(part))
 
 
 def _inked(nearest_first: Sequence[PaintedPart], sheet: Sheet, seed: int) -> np.ndarray:
@@ -184,7 +184,7 @@ def _inked(nearest_first: Sequence[PaintedPart], sheet: Sheet, seed: int) -> np.
         for part in reversed(nearest_first)
         for line in inked_lines(part.shape, point, scale=sheet.scale)
     ]
-    return ink_lines(lines, point, sheet, seed=seed) * F32(first.shape.stroke_opacity)
+    return ink_lines(lines, point, sheet, seed=seed) * F32(_strength_of(first))
 
 
 def _likeness(part: PaintedPart, sheet: Sheet) -> object:
@@ -195,7 +195,7 @@ def _likeness(part: PaintedPart, sheet: Sheet) -> object:
     size = round(_line_width(part, sheet) / _WIDTH_STEP) if named else how.width
     # A brush may hold an array, and is told by which it is.
     point = id(how.brush) if isinstance(how.brush, Brush) else how.brush
-    return _ink_of(part), point, size, part.shape.stroke_opacity
+    return _ink_of(part), point, size, _strength_of(part)
 
 
 def _line_width(part: PaintedPart, sheet: Sheet) -> float:
@@ -209,5 +209,14 @@ def _point(part: PaintedPart, sheet: Sheet) -> Brush | Pen:
 
 
 def _ink_of(part: PaintedPart) -> str:
-    """The pigment of a stroke: the one its recipe names, or the nearest to its colour."""
-    return part.how.ink or PIGMENT_REGISTRY.nearest(part.shape.stroke or "").name
+    """The pigment of a stroke: the one its recipe names, or the one its own colour is a thin wash of."""
+    if part.how.ink is not None or part.shape.stroke is None:
+        return part.how.ink or ""
+    return as_thin_wash(part.shape.stroke)[0]
+
+
+def _strength_of(part: PaintedPart) -> float:
+    """How strongly a stroke is inked: as opaque as it is, and as pale where its colour is its own."""
+    if part.how.ink is not None or part.shape.stroke is None:
+        return part.shape.stroke_opacity
+    return part.shape.stroke_opacity * as_thin_wash(part.shape.stroke)[1]

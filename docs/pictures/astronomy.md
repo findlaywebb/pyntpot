@@ -1,0 +1,63 @@
+<!-- Generated from examples/pictures/astronomy.toml. Edit that and not this, then run: PYTHONPATH=tests uv run python tests/golden/make_pictures.py -->
+
+# Astronomy
+
+The Sun, the Moon, the planets and what lies past them, painted as an observer at the eyepiece would draw them, from published catalogues and measurements.
+
+## Jupiter's four moons, 1610
+
+![A tall sheet of old laid paper lettered Jupiter and his four moons: down the left a small ring for Jupiter each night from 7 January to 2 March 1610 with pen-stroke stars beside it, down the middle four coloured threads winding across a brown band, notes in a brown hand on the right, and at the head one night drawn large with the planet's belts](astronomy/four-moons.webp)
+
+*Painted by `examples/pictures/four_moons.py`.*
+
+Each thread is one moon, hour by hour, and it is heavier while the moon is on our side of Jupiter. `ink_lines` takes a width for every point, so one array of nearness does that, and the thread is cut where the planet or a nearer moon is in front of it.
+
+The left column is drawn from the distances Galileo wrote down at his first look each night, and not copied from his sketches. On the first four nights he gave none, and the stars are set where the moons stood. The words in quotation marks are his, in the translation by E. S. Carlos of 1880; the rest of the margin is what the computed places show.
+
+**Data.** The moons' places from [NASA's JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), public domain. Galileo's notes from *The Sidereal Messenger*, translated by Edward Stafford Carlos, 1880, as [Project Gutenberg 46036](https://www.gutenberg.org/ebooks/46036) has it. Public domain.
+
+## Spots upon the Sun
+
+![An engraved plate lettered Spots upon the Sun: fourteen pairs of wings and the end of another, black and red by turns, made of thousands of dabs that start far from the Sun's equator and close in on it, one pair to every eleven years or so from 1874 to 2026, over a pencil curve of the spots' area, with a stippled yellow Sun at the upper right](astronomy/butterflies.webp)
+
+*Painted by `examples/pictures/butterflies.py`.*
+
+Each dab is all the spots of one turn of the Sun in one band of latitude. There are 27,885 of them, laid by two calls of `ink_lines`: a crayon's for the red cycles and a splayed nib's for the black. A dab's place within its band is chance, because the record says no more.
+
+The record does not number the cycles. They are divided at the years of least area, and where two meet, the spots far from the equator are given to the new one. The title says whose diagram this is: Annie and Walter Maunder drew the first in 1904.
+
+**Data.** Areas of sunspots from [D. H. Hathaway's continuation of the Royal Greenwich Observatory's record](https://solarcyclescience.com/AR_Database/bflydata.txt), with the USAF's and NOAA's observations. The observations are those of the Royal Observatory and of United States government agencies.
+
+## The gaps in the belt of asteroids
+
+![A quarter turn of thirty thousand ink dots about a small drawn Sun, in tinted bands parted by four thin red arcs lettered 3:1, 5:2, 7:3 and 2:1, with the orbits of the planets out to Jupiter, a thin outer arc of dots marked the Hildas, and a count of the asteroids hanging under the level line like a comb](astronomy/asteroid-gaps.webp)
+
+*Painted by `examples/pictures/asteroid_gaps.py`.*
+
+Each dot is one asteroid at its mean distance from the Sun. The angle is the order they were numbered in, and no direction in the sky. The dots go to `ink_lines` patch by patch, as a stippler works, so that the ink runs low by patches. The streaks at the upper left are not the pen's: the later asteroids were numbered in batches, near and far by turns.
+
+Daniel Kirkwood saw the gaps in 1866. An asteroid there would go round in a simple share of Jupiter's year and be pulled the same way each time. The red arcs are struck where Kepler's third law puts those distances, and not where the dots are thin.
+
+**Data.** Orbits from [NASA and JPL's Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html), the first 30,000 numbered of its two classes between 2 and 4.6 times the Earth's distance. Public domain.
+
+## The total eclipse of 1878
+
+![A chalk drawing on blue-black paper of a total eclipse: two long pale green wings of light reach from a black disc to the edges of the sheet, short rays stand at its poles and rosy flames on its right limb; below on the left, the same sky as the naked eye had it, with Mercury, Mars and Venus over the horizon](astronomy/eclipse-1878.webp)
+
+*Painted by `examples/pictures/eclipse_1878.py`.*
+
+This is after Trouvelot's own account of what he saw. `pastel` lays a pale green three times, rubbed each time along another part of the corona, and the shape of the light is in its `pressure` and never in its cover, so that it comes apart into grains and not into a gradient. Over that are 520 strokes of the stick, white by the limb, and 54 long strokes that go out alone. The Moon is the bare paper. The flames are `ink_lines` in thick gouache. The two discs, the lean of the Sun and every planet and star are where they were from Creston in Wyoming at 22h 26m 08s by Greenwich, a few seconds before the Sun came back. The corona and the flames are not measured: they are drawn by eye from his words.
+
+**Data.** Places of the Sun, the Moon and the planets from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which are free to use; stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause. Trouvelot's account is in the manual he wrote for his astronomical drawings (1882), which is out of copyright.
+
+## The Milky Way unrolled
+
+![A long sheet of black paper with the Milky Way across it from end to end in blue-grey, white and cream chalk, thickest in the middle, with dark lanes and holes that are the bare paper; the two Magellanic Clouds are smudges under it, bright stars are dots of white, a few named in a pale hand, and galactic longitude is ticked along the foot](astronomy/milky-way.webp)
+
+*Painted by `examples/pictures/milky_way.py`.*
+
+Three coats of `pastel`: blue-grey rubbed along the band, white from 3,800 short strokes that follow the edges of the light, and cream where it is brightest. How hard each is pressed is the brightness of the sky, by equal ratios. The dark lanes are brought out against the light beside them, as an eye does it, and they are bare paper. A finger's rub longer than about 40 pixels wiped them out.
+
+Cornelis Easton drew the Milky Way this way in 1893, by eye. This is drawn from a survey, and it copies no drawing of his. The 80 single stars are all those to magnitude 2.6 within the sheet's latitudes, and they are wider the brighter they are.
+
+**Data.** Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause.

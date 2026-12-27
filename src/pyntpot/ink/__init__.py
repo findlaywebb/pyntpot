@@ -27,6 +27,9 @@ that misses its outline) and `hand_colour` (one laid as a wash).
 To paint in ink as Chinese and Japanese painters do: `Tuft` (a soft round brush), `Dip` (what it holds), `BrushStroke`
 (one stroke of it, pressed, leaned and lifted), `lay_strokes` (many as one density), `brush_mark` (the ink and
 the water one leaves, as a `BrushMark`) and `INK_TONES` (ink's five tones).
+To print from a block of wood: `cut_block` (a drawn mark as a knife leaves it), `print_block` (one block's colour,
+as an `Impression` says), `wood_grain` and `bokashi` (the plank's lines, and a grade wiped by hand) and `emboss`
+(paper pressed with no colour).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
@@ -122,6 +125,8 @@ from pyntpot.ink.tuft import BrushMark, BrushStroke, Dip, Tuft
 from pyntpot.ink.tuft_marking import brush_mark, lay_strokes
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 from pyntpot.ink.wet_wash import WetWash
+from pyntpot.ink.wood_fields import bokashi, wood_grain
+from pyntpot.ink.woodblock import Impression, cut_block, emboss, print_block
 
 __all__: list[str] = [
     "BEHAVIOURS",
@@ -150,6 +155,7 @@ __all__: list[str] = [
     "Gradient",
     "Group",
     "Handling",
+    "Impression",
     "LayFill",
     "LayStroke",
     "LineChange",
@@ -176,6 +182,7 @@ __all__: list[str] = [
     "WetWash",
     "arrow",
     "blurred",
+    "bokashi",
     "box_lines",
     "brace",
     "brush_from_id",
@@ -184,9 +191,11 @@ __all__: list[str] = [
     "casing",
     "charge",
     "composite",
+    "cut_block",
     "dashes",
     "drawing_layers",
     "edge_distance",
+    "emboss",
     "engraved_border",
     "fill_paths",
     "filled",
@@ -209,6 +218,7 @@ __all__: list[str] = [
     "pigment",
     "pigment_densities",
     "placed",
+    "print_block",
     "ramp",
     "read_recipe",
     "read_svg",
@@ -234,5 +244,6 @@ __all__: list[str] = [
     "warp",
     "wash",
     "wash_cells",
+    "wood_grain",
     "write_svg",
 ]

@@ -1,5 +1,6 @@
 """Lines ruled by a hand, and lines broken into dashes and dots."""
 
+import itertools
 import math
 
 import numpy as np
@@ -76,6 +77,27 @@ class TestDashes:
         three = dashes([[(0, 0), (12, 0)]], pattern_px=(1, 2, 3), vary=0)
         assert [line[:, 0].tolist() for line in three] == [[0, 1], [3, 6], [7, 9], [12]]
 
+    def test_a_start_goes_round_an_odd_pattern(self) -> None:
+        """Twenty pixels are two whole turns of a dash and a gap of 5, so 22 starts where 2 does."""
+        far, near = (
+            dashes([[(0, 0), (20, 0)]], pattern_px=(5,), start_px=start, vary=0)
+            for start in (22, 2)
+        )
+        assert [line.tolist() for line in far] == [line.tolist() for line in near]
+
+    def test_each_line_is_cut_by_another_draw(self) -> None:
+        """Two lines, one line three times and one line by two seeds are all cut in places of their own."""
+        beside = [(10.0, 80.0), (310.0, 80.0)]
+        lines = [LEVEL, beside, LEVEL, LEVEL]
+        cut = dashes(lines, pattern_px=(6, 6))
+        cuts = [[dash[0, 0] for dash in cut if dash[0, 1] == 80.0]]
+        level = [dash[0, 0] for dash in cut if dash[0, 1] == 50.0]
+        starts = [k for k, x in enumerate(level) if x == 10.0] + [len(level)]
+        assert len(starts) == 4
+        cuts += [level[a:b] for a, b in itertools.pairwise(starts)]
+        cuts.append([dash[0, 0] for dash in dashes([LEVEL], pattern_px=(6, 6), seed=1)])
+        assert len({tuple(one[:20]) for one in cuts}) == 5
+
     def test_a_dash_of_nothing_is_a_dot(self) -> None:
         """The usual pattern is dots, each a line of one point, about 6 pixels apart."""
         dots = dashes([LEVEL])
@@ -89,6 +111,22 @@ class TestDashes:
         """A dash that passes a corner has a point there."""
         cut = dashes([[(0, 0), (5, 0), (5, 9)]], pattern_px=(8, 100), vary=0)
         assert [line.tolist() for line in cut] == [[[0, 0], [5, 0], [5, 3]]]
+
+    def test_a_line_is_cut_to_its_end(self) -> None:
+        """Past its bends, with dots closer than a pixel, and however far the lengths stray."""
+        bent = dashes([[(0, 0), (5, 0), (5, 30)]], pattern_px=(4, 4), vary=0)
+        assert [line[0].tolist() for line in bent] == [[0, 0], [5, 3], [5, 11], [5, 19], [5, 27]]
+        assert len(dashes([[(0, 0), (30, 0)]], pattern_px=(0, 0.5), vary=0)) == 61
+        for seed in range(20):
+            strayed = dashes([LEVEL], pattern_px=(3, 3), vary=0.9, seed=seed)
+            assert LEVEL[-1][0] - strayed[-1][-1, 0] < 12
+
+    def test_a_length_strays_no_further_than_asked(self) -> None:
+        """At a half, dashes of 6 are from 3 to 9 long, some of them near either."""
+        cut = dashes([LEVEL], pattern_px=(6, 2), vary=0.5)[1:-1]
+        long = [math.dist(line[0], line[-1]) for line in cut]
+        assert 3 <= min(long) < 4
+        assert 8 < max(long) <= 9
 
     def test_a_line_is_the_same_whichever_others_are_cut(self) -> None:
         """Each line draws from its own generator, and a line with no points gives no dashes."""

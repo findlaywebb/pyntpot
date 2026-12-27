@@ -31,7 +31,7 @@ Stage d
 
 - [x] After spec 028 is merged: `measure_setting` in place of 0.7 of the size in `axis`; the pinned label places still within 2 px
 - [x] After spec 030 is merged: `examples/how_to_hand_drawn_chart.py`, its docs image, the how-to, with white lines shown once
-- [ ] Mutation-test the new functions
+- [ ] Mutation-test the new functions: done for the pens, tints, borders, dashes and labels; not for the batched stamping (below)
 
 ## Known weak
 
@@ -42,3 +42,18 @@ Stage d
   stripes of colour as wide (his 3.5 px, from 1.9 to 5.1; ours 3.9, from 1.2 to 5.4).
 - `hand_colour` takes its edge from the sheet: on one of the usual damp, 1, it fades over 6 px. On a dry print the painter has to say
   `damp=0.15`.
+
+## Mutation run
+
+12 modules, 74 functions, 3741 mutants, against the tests as they were at e75a6f58: 638 survived (17%). The tests written since
+kill 98 of them, each tried by hand. The other 540 have not been run again, and were sorted by reading:
+
+- 165 change nothing that is painted, or are held by a test the run does not use: an array's type where it is converted anyway (77),
+  a pen's setting, now pinned whole (36), an error's wording (20), the name a draw goes by (13), a public default, which
+  the surface snapshot holds (10), and `strict=` on lists of one length (9).
+- 375 change arithmetic. Of those looked at one by one the usual reasons to call one equivalent are a bound no value reaches, a
+  stray drawn with its sign turned, a tie, a window a pixel larger than it need be, and a sample more or less along a line.
+  `test_marks_pinned.py`, which notices 28 of the 34 it was tried on, was written for the rest. How many it leaves is not known.
+
+Not run at all: the 65 functions of `stamping_batch`, `batch_deposit`, `batch_fields`, `stroke_path`, `stroke_tip`, `stamping`, `tip`,
+`deposit`, `hatching` and `scaled_brush`, some 3470 mutants. Property tests hold the batch to the one-by-one stamp, bit for bit.

@@ -29,7 +29,8 @@ that fades into the next, and dashes and dots are laid one by one.
 `pyntpot sheet brushes -o brushes.png` paints every brush id to choose from.
 
 The picture is 720 by 480 pixels, and the drawing is centred in it. Change that with `--width`
-and `--height`. [The command line reference](../reference/cli.md) lists every option.
+and `--height`. With `--recipe` each class is painted as a file says.
+[The command line reference](../reference/cli.md) lists every option.
 
 ## From a script
 
@@ -64,7 +65,8 @@ and `--height`. [The command line reference](../reference/cli.md) lists every op
     It writes `out/drawing.png`. Without `--drawing` it paints
     [`examples/drawings/fell.svg`](https://github.com/findlaywebb/pyntpot/blob/main/examples/drawings/fell.svg).
 
-`paint_drawing` lays every wash at one strength. To choose the strength, the pooled edge or the
+`paint_drawing` lays every wash at one strength. To paint each kind of part its own way, and to have the lines
+drawn again by hand, write a recipe: [Redraw and paint a drawing](redraw-and-paint-a-drawing.md). To choose the strength, the pooled edge or the
 brush shape by shape, lay the parts yourself: a shape's `mask` is the coverage mask `wash`
 takes, and its `lines` are the paths `stamp` takes.
 [Vector drawing](../tutorials/painting-with-python/vector-drawing.md) does that one step at a

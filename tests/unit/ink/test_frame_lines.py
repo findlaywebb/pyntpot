@@ -43,9 +43,17 @@ class TestLines:
         assert (np.diff(first[:, 1] * np.sign(depth)) >= -1e-9).all()
         assert first[9, 1] == pytest.approx(depth / 2, abs=1.0)
 
+    def test_a_brace_may_stand_anywhere(self) -> None:
+        """Away from the corner of the page it is the same two strokes, moved."""
+        for one, other in zip(
+            brace((0, 0), (100, 0), 12), brace((40, 70), (140, 70), 12), strict=True
+        ):
+            assert other == pytest.approx(one + np.array([40, 70]))
+
     def test_a_brace_too_deep_for_its_length_does_not_double_back(self) -> None:
-        """Its turns shrink to fit, and it still reaches its depth."""
+        """Its turns shrink to fit, a quarter of the length each, and it still reaches its depth."""
         first, _ = brace((0, 0), (0, 20), 30)
+        assert first[len(first) // 2 - 1, 1] == pytest.approx(5)
         assert (np.diff(first[:, 1]) >= -1e-9).all()
         assert first[-1] == pytest.approx([-30, 10])
 

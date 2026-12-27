@@ -1,10 +1,11 @@
 """What the ten showpieces share: a page to paint on, and fields to paint with.
 
 `Page` is a sheet, its paper and the picture so far, with the three things a showpiece does to
-it: glaze, letter, write. The functions make the fields a wash, a hatching or a mask is given:
-`filled` from outlines, `depth` from an outline's edge, `blurred` and `ramp` from other fields.
-`layer` names a pigment as the painter's tubes are named. `paint_from_command` is the scripts'
-command line.
+it: glaze, letter, write. `depth` is how far each pixel is from an outline's points. `layer` names
+a pigment as the painter's tubes are named. `paint_from_command` is the scripts' command line.
+
+`filled`, `resized`, `blurred` and `ramp` stay for the pictures that import them from here. A new
+script takes them from `pyntpot.ink`, which has all four and `edge_distance` besides.
 
 It is a helper, not a picture. A showpiece copied elsewhere needs it beside it.
 """
@@ -60,17 +61,28 @@ class Page:
     image: np.ndarray
 
     @classmethod
-    def blank(cls, w: int, h: int, *, seed: int, tint: str = "", damp: float = 1.0) -> Self:
+    def blank(
+        cls,
+        w: int,
+        h: int,
+        *,
+        seed: int,
+        tint: str = "",
+        damp: float = 1.0,
+        wet_share: float = 1.0,
+    ) -> Self:
         """Bare paper, `w` by `h` pixels, cream or the tint given.
 
-        A sheet is wetter in some places than in others, and washes go soft where it is.
-        `damp` under 1 is a drier sheet, on which edges stay crisp all over.
+        A sheet is wetter in some places than in others, and washes go soft where it is. `damp` is
+        the sheet's own, and under 1 is a drier one, on which edges stay crisp all over.
+        `wet_share` multiplies the field itself, as `damp` did here at first, and a wash reads that field
+        for how deep it lies too: the first ten pictures are painted with it, and a new one wants `damp`.
         """
         style = PaperStyle(paper_foxing=0.03)
         if tint:
             style = dataclasses.replace(style, paper_hex=Colour(tint))
-        sheet = Sheet(w=w, h=h, gran_px=4.0, seed=seed, fibre=0.25)
-        sheet.wet *= damp
+        sheet = Sheet(w=w, h=h, gran_px=4.0, seed=seed, fibre=0.25, damp=damp)
+        sheet.wet *= wet_share
         return cls(sheet, style, paper_plate(sheet, Canvas.pixels(w=w, h=h), style))
 
     def grid(self) -> tuple[np.ndarray, np.ndarray]:
@@ -120,7 +132,10 @@ def layer(density: np.ndarray, name: str, transparency: float | None = None) -> 
 
 
 def filled(shapes: Sequence[np.ndarray], w: int, h: int) -> np.ndarray:
-    """A coverage mask of closed shapes, each an array of points in pixels."""
+    """A coverage mask of closed shapes, each an array of points in pixels.
+
+    In a new script use `pyntpot.ink.filled`, which takes `w` and `h` by name.
+    """
     big = Image.new("L", (w * _SMOOTH, h * _SMOOTH))
     draw = ImageDraw.Draw(big)
     for shape in shapes:
@@ -129,7 +144,10 @@ def filled(shapes: Sequence[np.ndarray], w: int, h: int) -> np.ndarray:
 
 
 def resized(field: np.ndarray, w: int, h: int) -> np.ndarray:
-    """A field brought smoothly to another size."""
+    """A field brought smoothly to another size.
+
+    In a new script use `pyntpot.ink.resized`, which takes `w` and `h` by name.
+    """
     image = Image.fromarray(np.asarray(field, np.float32))
     return np.asarray(image.resize((w, h), Image.Resampling.BICUBIC), np.float32)
 
@@ -146,7 +164,10 @@ def depth(outline: np.ndarray, w: int, h: int) -> np.ndarray:
 
 
 def blurred(field: np.ndarray, radius_px: float) -> np.ndarray:
-    """A field smoothed to about a Gaussian of a radius, as three running means each way."""
+    """A field smoothed to about a Gaussian of a radius, as three running means each way.
+
+    In a new script use `pyntpot.ink.blurred`, which leaves the field as it is at a radius under 0.5.
+    """
     n = max(round(radius_px), 1)
     out = np.asarray(field, np.float64)
     for axis in (0, 1) * 3:
@@ -157,7 +178,10 @@ def blurred(field: np.ndarray, radius_px: float) -> np.ndarray:
 
 
 def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
-    """A field eased from 0 at `low` to 1 at `high`."""
+    """A field eased from 0 at `low` to 1 at `high`.
+
+    In a new script use `pyntpot.ink.ramp`.
+    """
     t = np.clip((field - low) / (high - low), 0, 1)
     return (t * t * (3 - 2 * t)).astype(np.float32)
 
