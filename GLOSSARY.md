@@ -126,7 +126,6 @@ every page are generated from this file: after an edit, run
 | tallies | Counts as piles of small bars, each pile off its own place, as deaths are off a street. | `pyntpot.charts.Tallies` | no |
 | coil | Amounts as lengths of ribbon wound from the outside in, one ribbon or several side by side. | `pyntpot.charts.Coil` | no |
 | flow band | A way across a panel, as wide as the amount that goes along it. | `pyntpot.charts.FlowBand` | flow band, flow bands |
-| credit | The small line at a chart's foot that says whose figures they are. | `pyntpot.charts.Chart` | no |
 
 ### Maps
 
@@ -168,7 +167,7 @@ every page are generated from this file: after an edit, run
 | palette | A named, shareable set of colour aliases that a theme chooses with `palette`, by name like a theme; it imports from and exports to a GIMP `.gpl` file. | `pyntpot.maps.Palette` | palette, palettes |
 | digest | A hash of some of the style's groups: `base_digest` keys the base plates, `lettering_digest` the lettering and `digest` the whole style, so a change repaints only what its digest covers. | `pyntpot.maps.Style` | no |
 | route ink | How the route is drawn on the map: its `drawn_as` (`pen` or `solid`), its width in display pixels, its colour, its blend and its opacity; the width also sets how near two passes of a retraced route have to come to be drawn as one stroke. The style field `Style.route_ink`, a theme's `route_ink` table; a caller feeds its colour and width through `Style.with_route_ink`, and a fed colour also sets the ink of the "start" and "finish" markers (`nib.label_route_ink`). | `pyntpot.maps.Style`, `pyntpot.maps.RouteInkStyle` | route ink |
-| credit | One data source's attribution: the full text, a link, and the short line drawn on the map. | `pyntpot.maps.Credit` | no |
+| credit | One data source's attribution: the full text, a link, and the short line drawn on the map. A chart has one line of it, at its foot. | `pyntpot.maps.Credit` | no |
 | fetch cache | The directory a fetch keeps its provider payloads in, keyed on the track's box, the margin and the providers' ids, which also holds each key's plates and lettering. | `pyntpot.maps.Cache` | fetch cache |
 | fetch margins | How far beyond a track's extent the features and elevation, and the land cover, are fetched; each 0 to 20 000 m, the land cover at least the features. `Cache.margins` holds them. | `pyntpot.maps.FetchMargins` | fetch margins |
 | provider | A source of map data behind the `Features` or `Elevation` protocol; the shipped ones are `OverpassFeatures` and `OpenTopoData`. | `pyntpot.maps.OverpassFeatures`, `pyntpot.maps.OpenTopoData`, `pyntpot.maps.Features`, `pyntpot.maps.Elevation` | no |
