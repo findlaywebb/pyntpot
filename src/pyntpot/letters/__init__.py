@@ -14,7 +14,8 @@ a grid of cells.
 Period lettering fills a face's outlines rather than running a nib along them: `inscribe` lays
 settings on a picture in the faces they name, `lettering_density` gives the ink alone, `InkingStyle` is
 what the hand and the ink do, with `ENGRAVED`, `PENNED` and `PENCILLED` made ready, `face_names` lists
-the faces the package carries, and `measure_setting` is how wide and tall a setting is.
+the faces the package carries, and `measure_setting` is how wide and tall a setting is. `paragraph`
+wraps a text to a width, and `mixed_line` sets pieces in several faces and sizes as one line.
 
 For a chart: `axis`, `scale_bar` and
 `leader` give `LabelledLines`, strokes for a pen and settings for the hand, with ticks and labels set as a
@@ -35,6 +36,7 @@ from pyntpot.letters.nib import NibSurface, nib_plate, nib_rgba
 from pyntpot.letters.reference_sheets import paint_brush_sheet, paint_pigment_sheet
 from pyntpot.letters.setting import Align, Mark, Setting
 from pyntpot.letters.style import FaceStyle, HandStyle, NibGroups, NibStyle
+from pyntpot.letters.typesetting import mixed_line, paragraph
 from pyntpot.letters.word import paint_word
 
 __all__: list[str] = [
@@ -63,11 +65,13 @@ __all__: list[str] = [
     "letter_over",
     "lettering_density",
     "measure_setting",
+    "mixed_line",
     "nib_plate",
     "nib_rgba",
     "paint_brush_sheet",
     "paint_pigment_sheet",
     "paint_word",
+    "paragraph",
     "scale_bar",
     "write_over",
 ]

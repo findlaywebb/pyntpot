@@ -446,7 +446,7 @@ pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: Paper
 pyntpot.ink.dashes(lines: Sequence[np.ndarray | Sequence[Point]], *, pattern_px: Sequence[float] = (0.0, 6.0), start_px: float = 0.0, vary: float = 0.1, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.drawing_layers(shapes: Sequence[Shape], recipe: Recipe, sheet: Sheet, *, seed: int = 0) -> list[PigmentLayer]
 pyntpot.ink.edge_distance(mask: np.ndarray) -> np.ndarray
-pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 6.0, seed: int = 0) -> np.ndarray
+pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 4.5, seed: int = 0) -> np.ndarray
 pyntpot.ink.filled(shapes: Sequence[np.ndarray], *, w: int, h: int, holes: Sequence[np.ndarray] = ()) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
@@ -620,11 +620,13 @@ pyntpot.letters.leader(words: Setting, to: Point, *, gap_px: float = 5.0, bend_p
 pyntpot.letters.letter_over(image: np.ndarray, marks: Sequence[Mark], groups: NibGroups | None = None, *, gran_px: float, scale: int = 2, dark: np.ndarray | None = None) -> np.ndarray
 pyntpot.letters.lettering_density(settings: Sequence[Setting], sheet: Sheet, inking: InkingStyle = ENGRAVED, *, seed: int = 0) -> np.ndarray
 pyntpot.letters.measure_setting(setting: Setting) -> tuple[float, float]
+pyntpot.letters.mixed_line(pieces: Sequence[Setting]) -> tuple[Setting, ...]
 pyntpot.letters.nib_plate(marks: Sequence[Mark], surface: NibSurface, groups: NibGroups, path: Path) -> Path | None
 pyntpot.letters.nib_rgba(marks: Sequence[Mark], surface: NibSurface, groups: NibGroups) -> tuple[np.ndarray, np.ndarray] | None
 pyntpot.letters.paint_brush_sheet() -> np.ndarray
 pyntpot.letters.paint_pigment_sheet(names: Sequence[str] | None = None, *, strengths: Sequence[float] = STRENGTHS, width: int = PIGMENT_SHEET_W) -> np.ndarray
 pyntpot.letters.paint_word(text: str, *, size: float = WORD_PX, ink: str | None = None, face: FaceStyle | None = None, seed: int = 0) -> np.ndarray
+pyntpot.letters.paragraph(pattern: Setting, width: float, *, leading: float = 1.3, hang: float = 0.0, indent: float = 0.0) -> tuple[Setting, ...]
 pyntpot.letters.scale_bar(labels: Sequence[tuple[float, str]], at: Point, words: float | Setting, *, ticks_at: Sequence[float] | None = None, height_px: float = 6.0, style: TickStyle | None = None) -> LabelledLines
 pyntpot.letters.write_over(image: np.ndarray, settings: Sequence[Setting], groups: NibGroups | None = None, *, gran_px: float, seed: int, dark: np.ndarray | None = None) -> np.ndarray
 pyntpot.maps.Annotations: class(pydantic.BaseModel)

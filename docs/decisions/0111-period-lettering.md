@@ -38,6 +38,8 @@ so a cursive comes apart at its joins.
 - **A pen is dipped at the start of a word.** Each word is inked in a window of its own, which also keeps a line's cost to its letters.
 - **A character a face lacks is refused**, after its likeness and a letter built from the face's own accent are tried. `Hand` still leaves a gap, which maps rely on.
 - **`Hand` refuses a setting with a face, small capitals or a rise**, and names `inscribe`. To ignore them would letter in the wrong face without a word.
+- **`paragraph` and `mixed_line` take settings and give settings back.** There is no type for a run or a line: a row can still be varied with
+  `replace`, and an axis hands its face to every label without knowing of it. No space is stretched and no word broken.
 - **Kerning is read here**, not through a layout library, so a text is spaced the same on every machine.
 
 The subsets were made from the files of the google/fonts repository with

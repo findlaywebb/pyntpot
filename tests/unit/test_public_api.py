@@ -159,11 +159,13 @@ LETTERS_PUBLIC: tuple[str, ...] = (
     "letter_over",
     "lettering_density",
     "measure_setting",
+    "mixed_line",
     "nib_plate",
     "nib_rgba",
     "paint_brush_sheet",
     "paint_pigment_sheet",
     "paint_word",
+    "paragraph",
     "scale_bar",
     "write_over",
 )
