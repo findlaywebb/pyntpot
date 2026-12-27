@@ -78,3 +78,23 @@ A river here is the named river alone: the Factbook measures the Mississippi wit
 the Ob with the Irtysh and the Amur with the Argun, and is much longer for those three, and for
 the Yenisei with the Angara. The British heights and lengths have no second published list behind
 them but the one Ben Nevis check.
+
+## A world grid for isotherm maps
+
+Source: the NCEP/NCAR Reanalysis 1 long-term monthly means for 1991 to 2020, from NOAA PSL:
+[`air.2m.mon.ltm.1991-2020.nc` and `prate.sfc.mon.ltm.1991-2020.nc`](https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis.derived/surface_gauss/).
+A US government data set. `make_climate.py` builds it, with `uv run --with h5py`.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `climate-grid.npz` | `lat` (94, north first), `lon` (192, from 180 west), `temperature` at 2 m in degrees Celsius and `rainfall` in millimetres a month, each 12 by 94 by 192, January first. About 1.9 degrees a cell. | The cell at 52.4 north, 1.9 west averages 10.5 degrees a year against Central England's 10.3 for the same thirty years. Weighted by area the world averages 14.2 degrees. Rain is a model's: that cell has 682 mm a year, well under the 971 of the England and Wales series. |
+
+## England and Wales rainfall since 1766
+
+Source: the Met Office Hadley Centre,
+[`HadEWP_monthly_totals.txt`](https://www.metoffice.gov.uk/hadobs/hadukp/data/monthly/HadEWP_monthly_totals.txt).
+Contains Met Office data under the Open Government Licence v3. `make_rain.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `england-wales-rain.npz` | `year` (261, 1766 to 2026), `month` (261 by 12), `annual`, in millimetres; a month not yet measured is NaN. 1872 is the wettest year, 1,284.9 mm; 1788 the driest, 612.0. | 1872 is widely reported as the wettest year of the series; the file's own maximum agrees. |
