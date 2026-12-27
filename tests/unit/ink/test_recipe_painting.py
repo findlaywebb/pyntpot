@@ -1,7 +1,7 @@
 """A drawing painted by a recipe: what each thing it says of a fill and a stroke does."""
 
 import dataclasses
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pytest
@@ -18,7 +18,7 @@ from pyntpot.ink import (
     paint_by_recipe,
 )
 
-from support.recipes import GREEN, RED, H, Parts, W, box, laid, levels, line, only
+from support.recipes import GREEN, RED, H, Parts, W, box, flat_fill, laid, levels, line, only
 
 
 @pytest.fixture(scope="module")
@@ -46,11 +46,12 @@ class TestFills:
 
     def test_a_grade_runs_the_way_it_is_pointed(self, sheet: Sheet) -> None:
         """From 0.8 to 0.1 it starts strong on the left at 0 degrees, and at the top at 90."""
-        across = only(laid([self.BOX], {"*": Handling(body=(0.8, 0.1), toward_deg=0.0)}, sheet))
-        down = only(laid([self.BOX], {"*": Handling(body=(0.8, 0.1), toward_deg=90.0)}, sheet))
+        graded = Handling(body=(0.8, 0.1), toward_deg=0.0, fill=flat_fill)
+        across = only(laid([self.BOX], {"*": graded}, sheet))
+        down = only(laid([self.BOX], {"*": dataclasses.replace(graded, toward_deg=90.0)}, sheet))
         assert across[45:65, 45:55].mean() > 2.5 * across[45:65, 95:105].mean() > 0
         assert down[35:42, 60:90].mean() > 2.5 * down[68:75, 60:90].mean() > 0
-        assert across[35:45, 60:90].mean() == pytest.approx(across[65:75, 60:90].mean(), rel=0.2)
+        assert across[35:45, 60:90].mean() == pytest.approx(across[65:75, 60:90].mean())
 
     def test_a_pool_is_a_share_of_the_strength_beside_it(self, sheet: Sheet) -> None:
         """A wash that fades out takes its dark edge with it, and with no pool there is none."""
@@ -111,18 +112,33 @@ class TestFills:
             assert rough[1 - along] > 1.5 * rough[along]
 
     def test_a_fill_may_be_the_callers_own(self, sheet: Sheet) -> None:
-        """It is handed a window of the plate with its cover and strength, and is laid where it is."""
+        """It is handed its cover and the strength of every pigment at once, and is laid where it is."""
         seen = []
 
-        def flat(cover: np.ndarray, body: np.ndarray, under: Sheet, seed: int) -> np.ndarray:
-            seen.append((cover.shape, body.shape, (under.h, under.w), seed))
-            return cover * body
+        def swapped(
+            cover: np.ndarray, mix: Mapping[str, np.ndarray], under: Sheet, seed: int
+        ) -> dict[str, np.ndarray]:
+            seen.append((cover.shape, {n: b.shape for n, b in mix.items()}, under.damp, seed))
+            one, other = mix
+            return {one: cover * mix[other], other: cover * mix[one]}
 
-        density = only(laid([self.BOX], {"*": Handling(fill=flat, body=0.5)}, sheet))
-        (cover, body, under, _), *more = seen
-        assert not more
-        assert cover == body == under == (110, 150)
-        assert np.allclose(density, 0.5 * self.BOX.mask(w=W, h=H))
+        mix = {"indigo": 0.8, "raw_sienna": 0.2}
+        said = Handling(pigment=mix, fill=swapped, body=0.5, damp=2.0)
+        found = laid([self.BOX], {"*": said}, sheet)
+        ((cover, shapes, damp, _),) = seen
+        assert (cover, shapes, damp) == ((110, 150), dict.fromkeys(mix, (110, 150)), 2.0)
+        whole = self.BOX.mask(w=W, h=H)
+        assert np.allclose(found[levels("indigo")], 0.1 * whole)
+        assert np.allclose(found[levels("raw_sienna")], 0.4 * whole)
+
+    def test_a_wash_is_crisp_unless_the_paper_is_said_to_be_damp(self) -> None:
+        """However damp the sheet is, and as soft as that sheet's when the part is said to be."""
+        soaked = Sheet(w=W, h=H, gran_px=4.0, seed=1, damp=3.0)
+        steepest = []
+        for damp in (0.0, 3.0):
+            density = only(laid([self.BOX], {"*": Handling(damp=damp)}, soaked))
+            steepest.append(np.abs(np.diff(density[40:70, 100:120], axis=1)).max(axis=1).mean())
+        assert steepest[0] > 2 * steepest[1]
 
     def test_a_near_fill_hides_a_far_one_and_leaves_a_gap_if_asked(self, sheet: Sheet) -> None:
         """Paper as wide as the gap is left between two that overlap, and none of the far within."""

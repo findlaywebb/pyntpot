@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from pyntpot.ink.compositing import PigmentLayer, composite
+from pyntpot.ink.crisp_washing import Drift
 from pyntpot.ink.handling import Grade, Recipe, Settled, settled
 from pyntpot.ink.noise import F32
 from pyntpot.ink.overlapping import taken
@@ -154,6 +155,7 @@ def _fills(
     """Every fill, the nearest first, each laid round those before it."""
     in_front = np.zeros((sheet.h, sheet.w), F32)
     out = _Densities(sheet)
+    drift = Drift.of(sheet)
     for part in reversed(parts):
         whole = part.shape.mask(w=sheet.w, h=sheet.h)
         window = window_round(whole, _ROOM_PX * sheet.scale)
@@ -161,7 +163,9 @@ def _fills(
             continue
         whole, front = whole[window], in_front[window]
         cover = np.clip(whole - taken(front, part.how.gap_px * sheet.scale), 0.0, 1.0)
-        ground = Ground(cover, whole, sheet._window(*window), window, guides[part.how.follow])
+        under = sheet._window(*window)
+        under.damp = part.how.damp
+        ground = Ground(cover, whole, under, window, drift.window(window), guides[part.how.follow])
         own = part_seed(part.shape, sheet, seed)
         for name, density in lay_fill(
             _thinned(part), _mix_of(part, window), ground, seed=own

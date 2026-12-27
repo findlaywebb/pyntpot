@@ -127,7 +127,8 @@ def write_svg(shapes: Sequence[Shape], path: Path, *, w: int, h: int, tolerance:
 
 # handling.py
 Grade = float | tuple[float, float]                         # one strength, or from one to another
-LayFill = Callable[[np.ndarray, np.ndarray, Sheet, int], np.ndarray]     # cover, body, sheet, seed
+LayFill = Callable[[np.ndarray, Mapping[str, np.ndarray], Sheet, int], Mapping[str, np.ndarray]]
+                                             # cover, the strength of each pigment, sheet, seed
 LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]  # lines, width, sheet, seed
 class Handling:                                             # None: as an earlier entry says
     pigment: str | Mapping[str, Grade] | None
@@ -221,6 +222,8 @@ gives that look, not the same pixels.
   stroke was redrawn as, unbroken, or its fill where it has none; less or more by `line_gap_px`. A line no
   deeper in than half its width is left, so a shared border keeps its width. Strokes that stop at
   different things in one place are inked in different batches.
+- A wash is laid by `crisp_washing.lay_crisp`: a distance from the edge, moved by the sheet's own noise,
+  less than a pixel from paint to none, then softened by `Handling.damp`, 0 until it is set.
 - `open_width` is a further width for lines that end, unless they are the edge of a fill.
 - Hatching runs along `follow`, a selector: the direction of the drawing's own lines that it picks, the
   nearest counting most, so a wing's strokes run with its veins. Without it, along `angle_deg`, a number
