@@ -16,7 +16,7 @@ import numpy.typing as npt
 
 from pyntpot.charts.dates import Dates
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
-from pyntpot.charts.line_parts import Line
+from pyntpot.charts.line_parts import Curve
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import Categories
 from pyntpot.charts.places import Panel
@@ -45,7 +45,7 @@ class Bars:
         wide: How wide a bar is, in the measure's own amounts (days, on `Dates`), or as a share of its place
             among names. None runs each bar to where the next begins, so that the last row only closes the
             one before it; among names it is two thirds of the place.
-        foot: What the bars stand on: one amount, one for each bar, or a `Line`. None is the panel's foot, and so is any
+        foot: What the bars stand on: one amount, one for each bar, or a `Curve`. None is the panel's foot, and so is any
             place the line does not reach. Bars stacked on others stand on their amounts.
         colour: A `#rrggbb` or a pigment's name, one for all or one for each bar; None is the manner's next pot.
         shaded: Whether the bars are ruled with lines, in a manner that does so.
@@ -58,7 +58,7 @@ class Bars:
     at: npt.ArrayLike | Sequence[str]
     amounts: npt.ArrayLike | Sequence[float | None]
     wide: float | None = None
-    foot: float | Sequence[float] | Line | None = None
+    foot: float | Sequence[float] | Curve | None = None
     colour: str | Sequence[str] | None = None
     shaded: bool = True
 
@@ -112,7 +112,7 @@ class Bars:
             Inked([self._turned(line) for line in dark], shaded_side(manner)),
         ]
         if self.shaded and manner.shading_px:
-            level = not isinstance(self.foot, Line)
+            level = not isinstance(self.foot, Curve)
             ruled = [
                 line
                 for ring in rings
@@ -174,7 +174,7 @@ class Bars:
         edge = self.on.box[3] if side else self.on.box[0]
         if self.foot is None:
             return np.array([[begin, edge], [end, edge]])
-        if isinstance(self.foot, Line):
+        if isinstance(self.foot, Curve):
             points = np.concatenate([run[:, 0] for run in self.foot.runs()])
             within = points[(points > begin) & (points < end)]
             x = np.concatenate([[begin], np.unique(within), [end]])

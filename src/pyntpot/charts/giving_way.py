@@ -27,8 +27,8 @@ _RAGGED = 0.035
 _UP, _DOWN = 0.72, 0.22
 #: How far apart the points of a line are asked whether they are free, in pixels.
 _STEP_PX = 1.0
-#: The shortest piece of a line worth drawing, in pixels.
-_SHORT_PX = 4.0
+#: The shortest piece of a cut line worth drawing, in pixels.
+_SHORT_PX = 12.0
 _ROWS_APART = 1.06
 
 
@@ -69,7 +69,7 @@ def _free(line: np.ndarray, blocked: np.ndarray) -> list[np.ndarray]:
     return [
         _thinned(points[p], len(line))
         for p in pieces
-        if free[p[0]] and at[p[-1]] - at[p[0]] > _SHORT_PX
+        if free[p[0]] and (len(pieces) == 1 or at[p[-1]] - at[p[0]] > _SHORT_PX)
     ]
 
 

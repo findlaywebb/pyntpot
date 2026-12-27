@@ -4,12 +4,12 @@ Read statically, so no build runs: each page under `docs/reference/` for a publi
 (`pyntpot`, `pyntpot.ink`, `pyntpot.letters`, `pyntpot.maps`) holds one mkdocstrings directive
 for the module itself, with `members: false` so it renders only the module's docstring, and one
 directive per public name, always `::: pyntpot.<layer>.<name>`, never a deeper module path.
-Every name in the four `__all__` lists must be the last part of exactly one such directive,
+Every name in the five `__all__` lists must be the last part of exactly one such directive,
 and a directive for any other name is a name that is not public. No package binds a name in its
 `__init__.py` that is also one of its submodules, so each such path resolves to the name.
 Each page groups its names under `## ` section headings, in the order the module's
 docstring first names them in backticks, so a page reads in the docstring's task groups.
-`mkdocs.yml`'s nav lists only pages that exist, and lists the four pages.
+`mkdocs.yml`'s nav lists only pages that exist, and lists the five pages.
 """
 
 import ast
@@ -26,6 +26,7 @@ PAGES: dict[str, str] = {
     "pyntpot": "pyntpot.md",
     "pyntpot.ink": "ink.md",
     "pyntpot.letters": "letters.md",
+    "pyntpot.charts": "charts.md",
     "pyntpot.maps": "maps.md",
 }
 REFERENCE = REPO_ROOT / "docs" / "reference"
@@ -122,7 +123,7 @@ def test_no_package_binds_a_name_that_is_one_of_its_submodules(init: Path) -> No
 
 
 def test_every_public_name_is_rendered_once() -> None:
-    """Each name in the four `__all__` lists is the last part of exactly one name directive, and no other name is."""
+    """Each name in the five `__all__` lists is the last part of exactly one name directive, and no other name is."""
     public = {name for module in PAGES for name in _module_all(module)}
     rendered: Counter[str] = Counter()
     for module, page in PAGES.items():
@@ -186,7 +187,7 @@ class TestPage:
 
 
 class TestNav:
-    """`mkdocs.yml` lists pages that exist, and the four API pages."""
+    """`mkdocs.yml` lists pages that exist, and the five API pages."""
 
     def test_every_nav_page_exists(self) -> None:
         """Each Markdown file the nav names is under `docs/`."""
@@ -197,7 +198,7 @@ class TestNav:
         assert not missing, f"nav pages that do not exist: {missing}"
 
     def test_the_api_pages_are_in_the_nav(self) -> None:
-        """The four API reference pages are in the nav."""
+        """The five API reference pages are in the nav."""
         nav = MKDOCS.read_text().split("\nnav:\n", maxsplit=1)[1]
         for page in PAGES.values():
             assert f"reference/{page}" in nav

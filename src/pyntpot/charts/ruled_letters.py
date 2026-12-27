@@ -36,7 +36,7 @@ _RUNS_ON, _LEAD_PX, _LEAD = 0.6, 1.1, Colour("#8d867b")
 #: How far each way a level word's line goes, and how far apart two rows are, in type sizes.
 _FAR, _ROWS_APART = 9e4, 1.06
 #: The nearest two letters stand and the most, and the space between two words, as shares of their height.
-_CLOSE, _LOOSE, _SPACE = 0.12, 1.0, 0.62
+_CLOSE, _LOOSE, _SPACE, _LOWEST = 0.3, 1.0, 0.62, 0.86
 #: One more than the cosine of the sharpest turn a flat nib takes without lifting.
 _SHARP = 0.55
 #: Two points nearer than this are one.
@@ -196,8 +196,13 @@ def _row(
         return [], how
     source = word.lines[n] if word.lines else word.text
     span = measure_setting(dataclasses.replace(word, text=source, lines=()))[0]
+    close = dataclasses.replace(how, apart=_CLOSE).wide(text)
+    if close > span:
+        # Capitals are broader than the small letters the word was measured in: made lower, before they are let crowd.
+        how = dataclasses.replace(how, high=high * max(span / close, _LOWEST))
     tight, loose = (dataclasses.replace(how, apart=apart).wide(text) for apart in (0.0, _LOOSE))
     how = dataclasses.replace(how, apart=max((span - tight) / (loose - tight), _CLOSE))
+    high = how.high
     if word.path is not None:
         path = np.asarray(word.path, np.float64)
     else:

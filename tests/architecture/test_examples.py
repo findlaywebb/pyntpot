@@ -12,6 +12,8 @@ import ast
 import sys
 from pathlib import Path
 
+import pytest
+
 from support import REPO_ROOT
 from support.examples import EXAMPLES_DIR
 from support.pictures import PICTURES_DIR, families
@@ -47,7 +49,9 @@ _GRID_SCRIPTS = (
     "how_to_route_ink",
 )
 
-_PUBLIC_MODULES = ("pyntpot", "pyntpot.ink", "pyntpot.letters", "pyntpot.maps")
+_PUBLIC_MODULES = ("pyntpot", "pyntpot.ink", "pyntpot.letters", "pyntpot.charts", "pyntpot.maps")
+#: The packages an example may import whole, and name each thing by: a chart's script says a dozen of its names (ADR 0117).
+_WHOLE_PACKAGES = frozenset({"charts"})
 _THIRD_PARTY = frozenset({"numpy", "PIL", "pyntpot"})
 
 
@@ -92,6 +96,8 @@ def _is_bad_from_import(
         return not siblings[node.module].is_file()
     if node.module.split(".", maxsplit=1)[0] != "pyntpot":
         return not _allowed_top_level(node.module)
+    if node.module == "pyntpot" and {alias.name for alias in node.names} <= _WHOLE_PACKAGES:
+        return any(alias.asname for alias in node.names)
     names = public.get(node.module)
     return names is None or any(alias.name not in names for alias in node.names)
 
@@ -108,6 +114,8 @@ def _is_violation(
             )
         case ast.ImportFrom():
             return _is_bad_from_import(node, public, siblings)
+        case ast.Attribute(value=ast.Name(id=package), attr=name) if package in _WHOLE_PACKAGES:
+            return name not in public[f"pyntpot.{package}"]
         case ast.Call(func=ast.Name(id="__import__") | ast.Attribute(attr="__import__")):
             return True
         case _:
@@ -134,6 +142,24 @@ def test_examples_import_only_public_names() -> None:
                 if _is_violation(node, public, siblings)
             )
     assert not found, f"examples import a private or disallowed name: {sorted(found)}"
+
+
+@pytest.mark.parametrize(
+    ("line", "bad"),
+    [
+        ("from pyntpot import charts", False),
+        ("charts.Panel", False),
+        ("charts.painting", True),
+        ("from pyntpot import charts as c", True),
+        ("from pyntpot import letters", True),
+        ("from pyntpot.charts.painting import fitted", True),
+    ],
+    ids=["whole", "public", "private-module", "renamed", "another-package", "private-name"],
+)
+def test_the_charts_package_may_be_imported_whole(line, bad) -> None:
+    """A chart's script may say `charts.Panel`, and no name that is not public, under no other name for the package."""
+    public = {module: _module_all(module) for module in _PUBLIC_MODULES}
+    assert any(_is_violation(node, public, {}) for node in ast.walk(ast.parse(line))) == bad
 
 
 def test_no_grid_script_runs_the_rgba_round_trip() -> None:
