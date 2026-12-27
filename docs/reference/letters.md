@@ -83,6 +83,10 @@ in the picture's own.
 
 ::: pyntpot.letters.measure_setting
 
+::: pyntpot.letters.paragraph
+
+::: pyntpot.letters.mixed_line
+
 ## Lines with words on them
 
 They give strokes and settings, and paint neither: `ink_lines` inks the first, with a
