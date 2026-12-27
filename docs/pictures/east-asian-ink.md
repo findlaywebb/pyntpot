@@ -15,3 +15,26 @@ The line itself is studied from the stream in *Bamboo and Ducks by a Rushing Str
 Every line is a few pulls of a small round brush, laid with `lay_strokes`, and each pull has a pressure, a wetness and a tone of its own.
 In the wave and the rapid the tone depends on the place, so one crest and one tongue of water are dark and the rest goes pale. Rocks and mist are not drawn: they are where the lines part or stop.
 The seal is a mountain, and no one's.
+
+## Fine wind, clear morning, after Hokusai
+
+![A woodblock print of a red mountain with streaks of snow at its top, standing right of centre against a blue sky full of thin scalloped bands of cloud, its foot green and thick with small dark trees](east-asian-ink/clear-morning.webp)
+
+*Painted by `examples/pictures/clear_morning.py`.*
+
+After Katsushika Hokusai's print of about 1830, from memory. The blocks are our own cutting, nothing is copied from a scan, and his title, signature and seal are left out.
+It is eight printings from five blocks. Each shape is drawn as a mask, cut in short straight facets by `cut_block`, and printed by `print_block` a hair out of register, each its own way.
+The dark top of the sky, the red that fades down the slope and the green that fades up it are `bokashi`: a block wiped by hand before it is printed.
+The lines across the sky are the grain of one plank, made by `wood_grain`, and the pale flecks are fibres of the paper that no block reached.
+Clouds and snow are not printed at all. They are bare paper.
+
+## Sudden shower at the bridge, after Hiroshige
+
+![A tall woodblock print of people hurrying over an arched timber bridge under umbrellas, straw capes and a mat, through dense slanting rain from a black cloud, with a man poling a raft on the river and a grey bank beyond](east-asian-ink/sudden-shower.webp)
+
+*Painted by `examples/pictures/sudden_shower.py`.*
+
+After Utagawa Hiroshige's print of 1857 of a sudden shower over a bridge in Edo, from memory. The arrangement and the blocks are ours, nothing is copied from a scan, and his title, signature and seals are left out.
+The rain is two blocks of long straight lines at two slants, printed last, over everybody.
+The cloud is one wipe of black ink whose lower edge wanders. The river is printed twice from one block, wiped both times so that it darkens towards us.
+Because the colours are clear, whatever stands in front has to be cut out of every block behind it: `Drawing` in the block print kit does that, line and colour together.
