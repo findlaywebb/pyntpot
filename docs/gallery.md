@@ -426,6 +426,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_own_shapes.py` (figure more), with the guide's values.*
 
+### [Paint light on dark paper](how-to/paint-light-on-dark-paper.md)
+
+![Six squares of paper, each with a small chalk Moon over six strokes of pastel and six washes of gouache. The papers are buff, brown and grey blue above, and dark blue, black and bright blue below. The white is faint on the buff paper and strong on the dark ones.](images/how-to/dark-paper-papers.webp)
+
+*Painted by `examples/how_to_dark_paper.py` (figure papers). The name of each paper is lettered under it.*
+
+![A half Moon in white chalk on dark blue paper, lit from the right. Its right edge is clean and nearly white, and its left side comes apart into grains with the paper showing between them. A thin blue haze is smeared beside it, and a few white stars are scattered round.](images/how-to/dark-paper-moon.webp)
+
+*Painted by `examples/how_to_dark_paper.py` (figure moon), seed 9.*
+
 ### [Change a wash colour in your own painting](how-to/change-a-wash-colour.md)
 
 ![Three round washes on paper with their names lettered under them: a green one, sap_green; a deep pink one, #b8215e; and an ochre orange one, raw_sienna, with a small flat square of redder brick orange beside it.](images/how-to/wash-colours.webp)
@@ -447,6 +457,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![A page of a notebook. Rosa canina, L. is written large in a sloping pen hand, with a note on the dog rose below it in a plain brown hand whose ink pales and darkens again. Under that are two remarks in grey pencil.](images/how-to/period-notebook.webp)
 
 *Painted by `examples/period_lettering.py` (figure notebook).*
+
+### [Redraw and paint a drawing](how-to/redraw-and-paint-a-drawing.md)
+
+![A small tortoiseshell with its wings spread, in pen and watercolour on cream paper. The orange of the upper wings runs from ochre to red, with black, yellow and white patches along the front edge, small blue moons in a dark border and pale hairs near the body. The colour misses its ink outline here and there. The lower left wing is only drawn, in pencil.](images/how-to/drawing-recipe-tortoiseshell.webp)
+
+*Painted by `examples/how_to_drawing_recipe.py` (seed 3, figure tortoiseshell), from a drawing whose left side is its right side turned over.*
+
+![A dog rose in pen and watercolour on cream paper: one open flower of five notched pink petals, paler toward a ring of yellow stamens, a bud in green sepals, a thorned stem and two leaves of toothed leaflets, each a slightly different green. Two of the leaflets are only drawn, in pencil.](images/how-to/drawing-recipe-dog-rose.webp)
+
+*Painted by `examples/how_to_drawing_recipe.py` (seed 3, figure dog-rose).*
 
 ### [Draw a chart by hand](how-to/draw-a-chart-by-hand.md)
 

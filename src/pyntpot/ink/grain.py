@@ -48,7 +48,7 @@ def grain(shape: tuple[int, int], size_px: float, rng: np.random.Generator) -> n
         The field, `float32`, with a mean of about 0 and a spread of 1.
     """
     sigma = max(size_px * _SIGMA, _LEAST_SIGMA)
-    field = _smoothed(rng.standard_normal(shape, F32), sigma)
+    field = smoothed(rng.standard_normal(shape, F32), sigma)
     return _unit(field - blur(field, max(size_px * _CLOUDS, _LEAST_CLOUDS_PX)))
 
 
@@ -98,7 +98,7 @@ def _unit(field: np.ndarray) -> np.ndarray:
     return (field / F32(max(float(field.std()), _FLAT))).astype(F32)
 
 
-def _smoothed(field: np.ndarray, sigma: float) -> np.ndarray:
+def smoothed(field: np.ndarray, sigma: float) -> np.ndarray:
     """A field through a true Gaussian of a pixel or so, wrapped at its edges."""
     reach = math.ceil(3 * sigma)
     weights = np.exp(-0.5 * (np.arange(-reach, reach + 1) / sigma) ** 2)

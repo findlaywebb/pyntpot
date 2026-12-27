@@ -22,7 +22,12 @@ or `Hand` again.
     For a picture's own silhouette, take its alpha channel and size it to the canvas:
     `np.asarray(Image.open("fell.png").convert("RGBA").resize((W, H)))[..., 3] / 255`.
     Any way of making such an array works: a drawing, a threshold of a photograph, a
-    function of `numpy.mgrid`.
+    function of `numpy.mgrid`. `filled` makes one from several outlines at once, with smooth
+    edges and holes.
+
+    To shade a shape from its edge inward, `edge_distance(mask)` gives how far each pixel is
+    from the edge, and `ramp` turns that into a tone. It works on every pixel of the array it is given. For a small
+    shape on a large sheet, cut the mask down to the shape and a margin, and put the answer back.
 
 2. Lay the wash and ink the edge. `wash` turns the mask into pigment density on the
     paper's noise. A pen brush `stamp`s your own points as a line:
@@ -110,6 +115,21 @@ or `Hand` again.
     ```
 
     It writes `out/own-shapes.png`.
+
+## Try it small first
+
+A picture 3,000 pixels wide takes a while to paint, and most of what you change can be judged at a
+quarter of the size. Give the sheet a `scale` and it is a proof: the same grain, stains and
+fibres, in the same places, at a quarter of the width.
+
+```python
+SCALE = 0.25
+sheet = Sheet(w=round(W * SCALE), h=round(H * SCALE), gran_px=4.0, seed=SEED, scale=SCALE)
+```
+
+Multiply your own points by `SCALE`, and leave every length you give a function as it is. A function
+that takes the sheet reads the scale from it. Check the edges and the grain at full size before
+you call it finished: a proof is too small to show them.
 
 ## Result
 

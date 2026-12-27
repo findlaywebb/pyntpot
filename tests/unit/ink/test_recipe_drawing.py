@@ -69,7 +69,7 @@ class TestAsTheDrawingHasIt:
             counted.append((len(lines), width, seed > 0))
             return np.ones((under.h, under.w), np.float32)
 
-        density = only(laid([drawn], {"*": Handling(stroke=count)}, sheet))
+        density = only(laid([drawn], {"*": Handling(stroke=count, ink="indigo")}, sheet))
         assert counted == [(4, 2.0, True)]
         assert (density == 0.5).all()
 
@@ -124,7 +124,11 @@ class TestGeometry:
         """Two fields with a hedge in common still meet all along it when they are redrawn."""
         fields = [box(20, 20, 75, 90, fill=GREEN), box(75, 20, 130, 90, fill=GREEN)]
         bend: Parts = {
-            "*": Handling(loose_colour=Looseness(sway_px=5.0, sway_cell_px=30.0), fill=flat_fill)
+            "*": Handling(
+                pigment="sap_green",
+                loose_colour=Looseness(sway_px=5.0, sway_cell_px=30.0),
+                fill=flat_fill,
+            )
         }
         shared = only(laid(fields, bend, sheet, share_edges=True))
         apart = only(laid(fields, bend, sheet))

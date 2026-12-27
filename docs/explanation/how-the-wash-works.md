@@ -151,6 +151,9 @@ picture four times. Glazing reads it: a sienna that is a stain at 0.04 lets the 
 through, and a sienna that covers at 0.9 hides it. The washes have not changed between the
 rows; only the compositing has.
 
+A paint that covers is what shows on dark paper, where a stain is lost.
+[Paint light on dark paper](../how-to/paint-light-on-dark-paper.md) uses it as gouache and as pastel.
+
 Source: `kubelka-munk` and `multiply-compositing` in [references](references.md).
 
 ## Four more behaviours

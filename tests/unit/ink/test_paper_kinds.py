@@ -68,17 +68,23 @@ def test_the_pressed_papers_go_from_smooth_to_coarse(smooth, coarse):
 
 
 def test_silk_is_woven():
-    """Silk's height repeats across its threads, about 3 pixels apart; a felt's does not."""
+    """Silk's height repeats about 3 pixels apart, over what is finer and coarser; a felt's does not."""
 
-    def peak(kind: str) -> float:
+    def stands_over(kind: str, least: float, most: float) -> float:
         rows = _sheet(kind).height - 0.5
-        power = (np.abs(np.fft.rfft(rows, axis=1)) ** 2).mean(0)
-        apart = 450 / np.arange(1, len(power))
-        band = (apart > 2.6) & (apart < 3.3)
-        return float(power[1:][band].sum() / power[1:].sum())
+        power = (np.abs(np.fft.rfft(rows, axis=1)) ** 2).mean(0)[1:]
+        apart = 450 / np.arange(1, len(power) + 1)
+        beside = power[(apart > least) & (apart < most)].mean()
+        return float(power[(apart > 2.6) & (apart < 3.3)].mean() / beside)
 
-    assert peak("silk") > 0.3
-    assert peak("cold") < 0.15
+    assert min(stands_over("silk", 2.0, 2.5), stands_over("silk", 3.8, 6)) > 3
+    assert min(stands_over("cold", 2.0, 2.5), stands_over("cold", 3.8, 6)) < 0.5
+
+
+def test_silk_threads_are_of_unequal_weight():
+    """Some threads stand up along their whole length and others lie low, so silk is no screen."""
+    along = np.convolve(_sheet("silk").height.mean(0), np.ones(6) / 6, "valid")
+    assert along.std() > 0.028
 
 
 def test_the_seed_makes_the_relief():

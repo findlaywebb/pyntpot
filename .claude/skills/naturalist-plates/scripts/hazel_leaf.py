@@ -35,6 +35,7 @@ from pyntpot.ink import (
     rgb,
     save_image,
     stipple,
+    tint,
     vary,
     wash,
 )
@@ -116,7 +117,7 @@ def lettered(page: np.ndarray, sheet: Sheet, style: PaperStyle) -> np.ndarray:
 def main(out_dir: Path) -> Path:
     """Paint the plate."""
     rng = np.random.default_rng(SEED)
-    sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED, fibre=0.25, damp=0.3)
+    sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED, fibre=0.25, damp=0.15)
     style = PaperStyle(
         paper_hex=Colour("#f1e8d3"), paper_edge="aged", paper_vignette=0.25, paper_pulp=0.1
     )
@@ -148,6 +149,10 @@ def main(out_dir: Path) -> Path:
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     shade = round_ * np.clip((x - 532) / 55 + (y - 392) / 90, 0.04, 0.85)
     brown = wash(misfit(round_, miss_px=2.5, seed=6), sheet, body=0.16 + 0.3 * shade, pool=0.1)
+    # Its shadow is on the side away from the light and nowhere else, darkest where the two touch.
+    fall = filled([np.add(nut, (13, 9))], w=W, h=H) * (1 - round_)
+    far = ramp(-edge_distance(round_), 0, 15)
+    cast = tint(fall * 0.55 * (1 - far), sheet, kind="stipple", grain_px=1.5, seed=4)
 
     green, rust = (resist(each, vein, sheet, grip=0.62) for each in (green, rust))
     page = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
@@ -174,7 +179,9 @@ def main(out_dir: Path) -> Path:
         sheet,
         seed=10,
     )
-    page = composite([(np.maximum(pen, fine * 0.8), rgb("#3b2a1c"))], page, style)
+    page = composite(
+        [(np.maximum.reduce([pen, fine * 0.8, cast * 0.8]), rgb("#3b2a1c"))], page, style
+    )
     page = lettered(page, sheet, style)
     path = out_dir / "hazel-leaf.png"
     save_image(np.clip(page, 0, 1), path)
