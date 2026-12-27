@@ -33,11 +33,11 @@ C. Recipe
 
 D. Reader
 
-- [ ] `svg_tree.py`; `svg_reader.py` walks it; every test of spec 014 still green.
-- [ ] `use` and `symbol`; groups filled in.
-- [ ] `svg_style_sheet.py`.
-- [ ] Opacity, dashes and caps, in the reader and in `paint_drawing`.
-- [ ] `gradient.py`, `svg_gradient.py`, in the reader and in both painters. Commit.
+- [x] `svg_tree.py`; `svg_reader.py` walks it; every test of spec 014 still green.
+- [x] `use` and `symbol`; groups filled in.
+- [x] `svg_style_sheet.py`.
+- [x] Opacity, dashes and caps, in the reader and in `paint_drawing`.
+- [x] `gradient.py`, `svg_gradient.py`, in the reader and in both painters. Commit.
 
 E. Command, example, docs
 

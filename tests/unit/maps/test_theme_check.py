@@ -173,6 +173,14 @@ class TestStrictValues:
                 ),
             ),
             (
+                "face:\n  label_face: engraver-romn\n",
+                (
+                    "face.label_face",
+                    2,
+                    "'engraver-romn' is not a face the package carries; did you mean engraver-roman?",
+                ),
+            ),
+            (
                 "route_ink:\n  colour: red\n",
                 ("route_ink.colour", 2, "'red' is not a pigment or a colour alias"),
             ),
@@ -197,6 +205,7 @@ class TestStrictValues:
             "tuple-item",
             "brush-id-entry",
             "brush-id",
+            "face",
             "colour",
             "colour-entry",
         ],
