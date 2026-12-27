@@ -41,6 +41,9 @@ def edge_distance(mask: np.ndarray) -> np.ndarray:
     too. On a disc the distance is right within 0.7 of a pixel, and for 99 pixels in
     100 within 0.4; beyond a sharp corner it may be a pixel out.
 
+    It works on every pixel it is given, a few seconds and about 200 MB for a plate 3,000
+    pixels square. Hand it a small shape cut out with the margin you need.
+
     Source: `distance-transform` in docs/explanation/references.md.
     Source: `antialiased-distance` in docs/explanation/references.md.
 
@@ -53,23 +56,37 @@ def edge_distance(mask: np.ndarray) -> np.ndarray:
     Raises:
         ValueError: When the mask never crosses one half, and so has no edge.
     """
+    inside, places, edge = _edge_of(mask)
+    seeds = np.zeros(inside.shape, bool)
+    seeds[places] = True
+    near = nearest_seed(seeds)
+    which = np.zeros(inside.shape, np.int32)
+    which[places] = np.arange(len(edge))
+    away = np.empty(inside.shape, F32)
+    across = np.arange(inside.shape[1])
+    for y, (row, column) in enumerate(zip(*near, strict=True)):
+        down, right = edge[which[row, column]].T
+        away[y] = np.hypot(y - down, across - right)
+    return np.negative(away, out=away, where=~inside)
+
+
+def _edge_of(mask: np.ndarray) -> tuple[np.ndarray, tuple[np.ndarray, np.ndarray], np.ndarray]:
+    """Which pixels are inside a mask, which lie beside its edge, and the point of the edge by each.
+
+    The pixels beside it are their rows and their columns, and the points are `(n, 2)`, down and right.
+    """
     cover = np.clip(np.asarray(mask, np.float64), 0.0, 1.0)
     inside = cover >= _EDGE
-    seeds = np.zeros(inside.shape, bool)
+    beside = np.zeros(inside.shape, bool)
     for a, b in ((np.s_[1:], np.s_[:-1]), (np.s_[:, 1:], np.s_[:, :-1])):
         crossed = inside[a] != inside[b]
-        seeds[a] |= crossed
-        seeds[b] |= crossed
-    if not seeds.any():
+        beside[a] |= crossed
+        beside[b] |= crossed
+    if not beside.any():
         raise ValueError("the mask has no edge: it is nowhere both over and under one half")
-    rows, columns = np.nonzero(seeds)
+    rows, columns = np.nonzero(beside)
     down, right = _to_the_edge(cover, rows, columns)
-    edge_y, edge_x = np.zeros(cover.shape), np.zeros(cover.shape)
-    edge_y[rows, columns], edge_x[rows, columns] = rows + down, columns + right
-    near = nearest_seed(seeds)
-    y, x = np.ogrid[: cover.shape[0], : cover.shape[1]]
-    away = np.hypot(y - edge_y[near], x - edge_x[near])
-    return np.where(inside, away, -away).astype(F32)
+    return inside, (rows, columns), np.c_[rows + down, columns + right]
 
 
 def _to_the_edge(
