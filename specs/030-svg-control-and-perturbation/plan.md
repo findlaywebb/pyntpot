@@ -1,6 +1,6 @@
 # 030: plan
 
-Revision 1. `ink` only, but for one option on the `maps` command. ADR 0113.
+Revision 2, after the plan review ("Review findings" below). `ink` only, but for one option on the `maps` command. ADR 0113.
 
 ## What the prototype showed
 
@@ -25,9 +25,41 @@ In scratch, on `fell.svg` and an 84-path butterfly at 1320 by 920:
 
 ## Slices, in order, each landing green
 
-A redrawing, B shapes, C recipe, D reader, E command, example and docs. 029's `lines` waits on A;
-C and D wait on 029's `dashes` and `stipple`. If those have not landed when C starts, C goes in
-without `"stipple"`, D before C, and `"stipple"` follows. Neither is written here twice.
+A redrawing; B `placed`, `select`, `Shape.from_points`; C the Python recipe. These three are merged
+together, for the picture agents. Then D the reader, F `from_mask` and `write_svg`, E TOML, the
+command, the example and its page. 029's `lines` waits on A. Nothing here waits on 029: until its
+`stipple`, `dashes` and `Pen` land, `"stipple"` is not a kind of fill, a dashed line is read and
+refused by the painters, and `Handling.brush` takes no `Pen`. Each is added when it lands, and none is
+written here.
+
+## Review findings
+
+1. Copies are things of their own: `placed` renumbers the groups its shapes are in, and `group=` puts
+   ungrouped shapes in one. Criterion 6 is tested through `paint_by_recipe`.
+2. `write_svg` quotes every attribute. It refuses a character XML forbids, a class with a space in it
+   and a point that is not finite. The round trip is tried with `"`, `<` and `&`.
+3. A gradient's `href` that comes back to itself is refused. A gradient holds at most 64 stops (each is
+   a field the size of the canvas) and a file's style sheets 10,000 rules. `read_recipe` turns
+   `tomllib`'s `RecursionError` into a `ValueError`.
+4. No slice waits on 029: above.
+5. `Handling.brush` is `str | Brush`, and `| Pen` once that lands.
+6. A window's sheet has a seed of its own, from the sheet's and the window's corner, so that two leaves
+   of one size do not get one grain. Everything else about the sheet is carried over by copying it.
+7. A fill and a stroke draw from seeds salted `"fill"` and `"stroke"`. A `Looseness` of None leaves
+   that part of the shape as it was.
+8. The rings of one fill share one field and one shift, so a hole keeps its place in its outline.
+   With `share_edges` every fill shares one field.
+9. Ruled for every slice: handed a sheet, positions and arrays are render pixels, lengths are
+   full-size, and the function multiplies them by `sheet.scale`. With no sheet, work at full size and
+   multiply the points by the scale afterwards. So there is no `Looseness.scaled` and no
+   `Recipe.scaled`. `drawing_layers` divides the shapes by the scale, redraws them, and multiplies
+   back, so a proof draws the same strokes; a stroke layer is given its width at full size; a window
+   keeps the sheet's scale and damp; `paint_by_recipe` takes `scale=1.0`.
+10. A shape with neither fill nor stroke is painted when its handling names a pigment.
+11. `loose_colour` is for outlines, 029's `misfit` for a bare mask; both docstrings say so. `mark_px` is
+    gone: hatching is inked with the part's own brush.
+12. `over` and `order` are cut. Hatching over a wash is two recipes on the same shapes and seed, their
+    layers laid one after the other: the geometry is the same both times.
 
 ## Names and signatures
 
@@ -48,7 +80,6 @@ class Looseness:
     pull_gap_px: float = 2.0      # how far two pulls miss or overlap
     again: float = 0.0            # share of the strokes gone over twice, 0 to 1
     again_px: float = 1.2         # how far the second strays from the first
-    def scaled(self, k: float) -> Looseness        # every length times k
 
 def redraw_line(line: npt.ArrayLike, how: Looseness, *, seed: int = 0) -> list[np.ndarray]
 
@@ -68,7 +99,8 @@ LineChange = Callable[[Sequence[np.ndarray], int], list[np.ndarray]]      # line
 Selector = str | Callable[[Shape], bool]
 def select(shapes: Sequence[Shape], selector: Selector) -> list[list[Shape]]
 def placed(shapes: Sequence[Shape], *, to: Point | None = None, about: Point = (0.0, 0.0),
-           turn_deg: float = 0.0, scale: float | tuple[float, float] = 1.0) -> list[Shape]
+           turn_deg: float = 0.0, scale: float | tuple[float, float] = 1.0,
+           group: str = "") -> list[Shape]
 
 # svg.py: Shape gains, all with defaults that mean what it means today
     gradient: Gradient | None = None
@@ -77,9 +109,10 @@ def placed(shapes: Sequence[Shape], *, to: Point | None = None, about: Point = (
     cap: str = "butt"             # or "round", "square"
     groups: tuple[Group, ...] = ()
     @classmethod
-    def from_points(cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False) -> Shape
+    def from_points(cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False, **look: Unpack[ShapeLook]) -> Shape
     @classmethod
-    def from_mask(cls, mask: np.ndarray, *, tolerance: float = 0.1) -> Shape   # evenodd
+    def from_mask(cls, mask: np.ndarray, *, tolerance: float = 0.1, **look: Unpack[ShapeLook]) -> Shape
+class ShapeLook(TypedDict, total=False): fill; stroke; stroke_width; name; classes    # Shape's own
 class Group: name: str = ""; classes: tuple[str, ...] = (); number: int = 0
 
 # gradient.py
@@ -101,12 +134,12 @@ class Handling:                                             # None: as an earlie
     fill: str | LayFill | None                              # "wash", "hatch", "stipple", "none"
     body: Grade | None; pool: float | None; grain: float | None; gap_px: float | None
     toward_deg: float | None                                # the way a Grade runs: 0 right, 90 down
-    spacing_px: tuple[float, float] | None; angle_deg: float | None
-    length_px: float | None; mark_px: float | None          # hatching and stipple
-    ink: str | None; brush: str | None; width: float | None # pigment, brush id, times the stroke's
+    spacing_px: tuple[float, float] | None; length_px: float | None      # hatching, stipple
+    angle_deg: float | np.ndarray | None; follow: str | None             # the way hatching runs
+    ink: str | None; brush: str | Brush | None; width: float | None
     stroke: str | LayStroke | None                          # "ink", "none"
     outline_px: float | None                                # a pen line round a part with no stroke
-    order: int | None; leave_out: bool | None; over: Handling | None
+    leave_out: bool | None
     loose_line: Looseness | LineChange | None; loose_colour: Looseness | None
     vary: Variation | None
 class Recipe:
@@ -116,7 +149,8 @@ class Recipe:
 # recipe_file.py, recipe_painting.py
 def read_recipe(path: Path) -> Recipe
 def drawing_layers(shapes, recipe: Recipe, sheet: Sheet, *, seed: int = 0) -> list[PigmentLayer]
-def paint_by_recipe(shapes, recipe: Recipe, *, w: int, h: int, seed: int = 0) -> np.ndarray
+def paint_by_recipe(shapes, recipe: Recipe, *, w: int, h: int, seed: int = 0,
+                    scale: float = 1.0) -> np.ndarray
 ```
 
 Private: `displacement.py` (the field), `shared_edges.py`, `contouring.py` (mask to rings),
@@ -167,8 +201,10 @@ such group. In a recipe, `vary` acts on these things. No combinators.
 
 **Copies.** `placed` sends `about` to `to`, scaling and turning about it; no `to` leaves it there. A
 stroke's width goes by the mean scale, as SVG has it, and a gradient goes with its shape.
-`from_points` and `from_mask` give a shape with no fill, stroke or name; `dataclasses.replace` adds them,
-as the how-to page already teaches.
+`from_points` and `from_mask` take `Shape`'s own fields for its look.
+- Every call of `placed` is a thing of its own: each group its shapes are in gets a new number, from the
+  old one and where the shapes now are, and `group="leaf"` puts them all in a new outermost group of
+  that class. No counter is kept, so the same call gives the same groups.
 
 **A recipe is a cascade.** An entry applies to a shape when its selector matches the shape or a group
 it is in, and a later entry wins field by field. `loose_line` and the other records replace whole. The base
@@ -176,12 +212,14 @@ is `paint_drawing`'s look: body 0.85, pool 0.35, the nearest pigments, `MAJ6-e`.
 gives that look, not the same pixels.
 
 **Painting.**
-- Geometry first: `leave_out`, `outline_px`, `warp`, `vary`, `redraw`. Then fills back to front, then
-  strokes, for each `order` from the lowest up.
-- Within one order a fill is painted round the shapes in front of it, less `gap_px`; a higher order
-  lies over all of a lower one. A fill with opacity under 1 is glazed over and reserves nothing.
-- `over` lays a second handling on the same cover, once the first is dry. It starts from the base, not
-  from the handling it lies on, and may itself have an `over`.
+- Geometry first: `leave_out`, `outline_px`, `warp`, `vary`, `redraw`. Then fills, then strokes.
+- A fill is painted round the shapes in front of it, less `gap_px`. One with opacity under 1 is glazed
+  over and reserves nothing.
+- Hatching runs along `follow`, a selector: the direction of the drawing's own lines that it picks, the
+  nearest counting most, so a wing's strokes run with its veins. Without it, along `angle_deg`, a number
+  or an `(h, w)` array; without either, along `toward_deg`.
+- A brush given as an id is made half as wide as the shape's stroke (1 pixel for hatching), as
+  `paint_drawing` makes it; one given as a `Brush` is taken as it is. `width` multiplies either.
 - Dashes are cut when a stroke is inked, after it is redrawn, so each pull begins the pattern again.
   The cutting is 029's `dashes`, with `vary=0`.
 - A stipple is 029's `stipple(tone, spacing_px=, seed=)`, a list of `(1, 2)` arrays, inked as `hatch`'s
@@ -190,10 +228,12 @@ gives that look, not the same pixels.
   `Sheet` gains a private `_window(rows, columns)`. A `LayFill` gets this window. A wash is the same to
   the last bit from 20 pixels up; the rest is room for a caller's fill to run in.
 - `pool` is a share of the local body, so a wash that fades takes its edge with it.
-- Densities of one order, depth and pigment merge by their maximum into one layer.
+- Densities of one pigment merge, fills apart from strokes, by their maximum into one layer.
 - A mix lays one density for each pigment. A part with no pigment named and a gradient lays
   one for each of the gradient's stops.
 - A part's seed is keyed by its first line, so leaving one out changes no other.
+- `paint_drawing` washes each shape in a window too, 40 pixels wider than its mask. The bits are the
+  same (tried at 20, 40 and 80 pixels, 1320 and 3000 wide); a test pins it to the full-sheet wash.
 
 **A gradient.** A stop's share rises to 1 at its offset and falls to 0 at the next, times its opacity.
 A stop with all three channels at 0.9 or over is bare paper and lays nothing. `Shape.fill` is the
@@ -223,7 +263,7 @@ entity and size rules stay as they are. Errors name the line of the element, as 
 Coordinates have two decimals, after `simplify(line, tolerance)`.
 
 **TOML** needs no dependency (`tomllib`), and `ink` may use it. Top-level keys are `Recipe`'s, the rest is
-`[part.".petal"]` with `Handling`'s own field names; `loose_line`, `loose_colour`, `vary` and `over` are tables.
+`[part.".petal"]` with `Handling`'s own field names; `loose_line`, `loose_colour` and `vary` are tables.
 Functions and predicates are Python's alone. Unknown keys and wrong types are `ValueError`s that name the
 file and the key, with `did_you_mean`.
 

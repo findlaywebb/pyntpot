@@ -43,17 +43,18 @@ Redrawing
 - [ ] 5. With `share_edges`, two shapes with the same points along a border still meet all along
       it: their masks add up to 1 at every pixel inside. So do an island and the hole it fills. A
       border both ink is inked once.
-- [ ] 6. Thirty copies of one leaf, varied, are thirty different outlines, each with its midrib
-      still inside its blade.
+- [ ] 6. Thirty placed copies of one leaf, varied by a recipe, are thirty different outlines, each
+      with its midrib still inside its blade.
 - [ ] 7. Lines and points that are not of a drawing go through `redraw_line`, `vary` and `warp`.
 
 Control
 
 - [ ] 8. A part is chosen by class, by id, by everything, or by a function of the shape. A later
       entry wins, field by field.
-- [ ] 9. For each part: pigment or mix, strength, a graded direction, pool, grain, wash, hatching,
-      stipple or nothing, an outline of its own, brush and width, order, a dry gap, a second
-      handling over the first, or left out.
+- [ ] 9. For each part: pigment or mix, strength, a graded direction, pool, grain, wash, hatching
+      that may follow the drawing's own lines, stipple or nothing, an outline of its own, brush and
+      width, a dry gap, or left out. Two recipes on the same shapes and seed lay the same geometry,
+      so one may be laid over the other.
 - [ ] 10. A fill or a stroke may be any function of the caller's, with the signature the
       reference states. Neither this spec nor 027 or 029 imports the other for it.
 - [ ] 11. A recipe in TOML and the same recipe in Python paint the same bytes. A key it does not
