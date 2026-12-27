@@ -199,3 +199,33 @@ class TestNearest:
         """A colour name is not a colour here."""
         with pytest.raises(ValueError, match="six hexadecimal digits"):
             PIGMENT_REGISTRY.nearest("teal")
+
+
+def _anonymous(name: str, hex_s: str, transparency: float | None) -> Pigment:
+    """A pigment of a caller's own."""
+    return Pigment(name=name, colour=Colour(hex_s), transparency=transparency, colour_index=None)
+
+
+class TestCovering:
+    """A body colour covers, and a drawing's colour is never matched to one."""
+
+    @pytest.mark.parametrize(
+        ("transparency", "covers"),
+        [(None, False), (0.0, False), (0.49, False), (0.5, True), (1.0, True)],
+        ids=["the-papers", "clear", "under-half", "half", "opaque"],
+    )
+    def test_a_pigment_covers_from_a_half(self, transparency: float | None, covers: bool):
+        """Half as much over black as over white is where a wash becomes body colour."""
+        assert _anonymous("own", "#808080", transparency).covers is covers
+
+    def test_nearest_passes_over_a_pigment_that_covers(self):
+        """A thin wash is chosen over a body colour of the very colour asked for."""
+        chalk = _anonymous("chalk", "#ffffff", 0.9)
+        cream = _anonymous("cream", "#e0d8c0", 0.2)
+        assert PigmentRegistry((chalk, cream)).nearest("#ffffff") is cream
+
+    def test_nearest_takes_a_body_colour_when_there_is_nothing_else(self):
+        """Where every pigment covers, the closest of them is given."""
+        chalk = _anonymous("chalk", "#ffffff", 0.9)
+        soot = _anonymous("soot", "#101010", 0.9)
+        assert PigmentRegistry((chalk, soot)).nearest("#eeeeee") is chalk
