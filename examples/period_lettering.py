@@ -1,18 +1,21 @@
-"""Period lettering: a plate in an engraver's letters and a page in a naturalist's hand.
+"""Period lettering: an engraver's plate, a page in a naturalist's hand and a poster in crayon.
 
 `figure="plate"` letters a small plate as the engravers of 1786 did: a title of roman, spaced small
 capitals and italic centred as one line (`mixed_line`), a name bent along an arc, a note wrapped with a
 hanging indent (`paragraph`), and a scale of heights (`axis`) with each fell's name on a slant above its own.
 `figure="notebook"` is the other hand: a plant's name and a note in brown ink that runs down and is
-dipped again (`PENNED`), and two remarks in pencil (`PENCILLED`). Both lay their settings with `inscribe`.
+dipped again (`PENNED`), and two remarks in pencil (`PENCILLED`).
+`figure="poster"` is a chart to be read across a room, in flat colours: a title in lithographic crayon
+(`CRAYONED`) and block capitals made of the print hand with a `weight`. All three lay their settings with `inscribe`.
 
-The heights are the fells' own, in metres.
+The heights are the fells' own, in metres. The depths are in feet, as H. R. Mill sounded them
+in 1893 and 1894.
 
-Public names it uses: from `pyntpot.ink`, `Canvas`, `PaperStyle`, `Pen`, `Sheet`, `composite`, `ink_lines`,
-`paper_plate`, `rgb`, `ruled` and `save_image`; from `pyntpot.letters`, `PENCILLED`, `PENNED`, `Setting`, `TickStyle`,
+Public names it uses: from `pyntpot.ink`, `Canvas`, `PaperStyle`, `Pen`, `Sheet`, `WashOptions`, `composite`, `ink_lines`,
+`paper_plate`, `rgb`, `ruled`, `save_image` and `wash`; from `pyntpot.letters`, `CRAYONED`, `ENGRAVED`, `PENCILLED`, `PENNED`, `Setting`, `TickStyle`,
 `axis`, `inscribe`, `mixed_line` and `paragraph`.
 
-It writes `period-plate.png` or `period-notebook.png` into the directory it is given. Every seed is fixed.
+It writes `period-plate.png`, `period-notebook.png` or `period-poster.png` into the directory it is given. Every seed is fixed.
 
 Run it with:
 
@@ -31,14 +34,18 @@ from pyntpot.ink import (
     PaperStyle,
     Pen,
     Sheet,
+    WashOptions,
     composite,
     ink_lines,
     paper_plate,
     rgb,
     ruled,
     save_image,
+    wash,
 )
 from pyntpot.letters import (
+    CRAYONED,
+    ENGRAVED,
     PENCILLED,
     PENNED,
     Setting,
@@ -53,8 +60,8 @@ logger = logging.getLogger(__name__)
 
 #: The picture's width, in pixels.
 W = 720
-#: The height of the plate and of the notebook's page, in pixels.
-PLATE_H, PAGE_H = 420, 400
+#: The height of the plate, of the notebook's page and of the poster, in pixels.
+PLATE_H, PAGE_H, POSTER_H = 420, 400, 270
 #: The seed of the paper, the hand and the dither the file is written with.
 SEED = 5
 #: The fells about Ambleside and their heights, in metres.
@@ -72,6 +79,15 @@ NOTE = (
 )
 #: Where the scale of heights starts, and how many pixels a metre is.
 SCALE_X, SCALE_Y, PX_A_METRE = 70, 356, 0.58
+#: Flat, thick paint.
+GOUACHE = WashOptions(wobble=0.4, dry=0.3, rim_px=2, gran=0.08, uneven=0.12, tooth=0.15)
+#: The deepest lakes, their depth in feet by H. R. Mill's survey, and the colour of each one's bar.
+LAKES = (
+    ("Wastwater", 258, "#1f1b18"),
+    ("Windermere", 219, "#c2283a"),
+    ("Ullswater", 205, "#e5a823"),
+    ("Coniston", 184, "#3f6b4f"),
+)
 PLANT = (
     "Dog rose, in the hedge by the beck above Rydal. Petals five, pale pink and soon fallen; "
     "the hips smooth and oval, red by October."
@@ -151,19 +167,42 @@ def notebook() -> np.ndarray:
     return inscribe(image, remarks, sheet, PENCILLED, seed=SEED)
 
 
+def poster() -> np.ndarray:
+    """Return the chart: a crayon title, and a flat bar and heavy capitals for each lake."""
+    sheet, image = paper(POSTER_H)
+    heavy = Setting("", 24, anchor=(0, 0), face="print-hand", tracking=0.1)
+    headline = replace(
+        heavy, text="THE DEEPEST LAKES, IN FEET", size=46, anchor=(W / 2, 62), align="middle"
+    )
+    image = inscribe(image, [headline], sheet, CRAYONED, seed=SEED)
+    names = []
+    for row, (lake, feet, colour) in enumerate(LAKES):
+        foot = 122 + 38 * row
+        end = round(206 + 1.6 * feet)
+        painted, taped = np.zeros((2, POSTER_H, W), np.float32)
+        painted[foot - 30 : foot + 10, 198 : end + 8] = 1
+        taped[foot - 22 : foot + 2, 206:end] = 1
+        # Painted past its edges and lifted off with the tape, which leaves them crisp.
+        laid = taped * wash(painted, sheet, body=0.9, pool=0.1, options=GOUACHE)
+        image = composite([(laid, rgb(colour), 0.0)], image, PaperStyle())
+        names.append(replace(heavy, text=lake.upper(), anchor=(192, foot), align="end"))
+        names.append(replace(heavy, text=str(feet), anchor=(216 + 1.6 * feet, foot)))
+    return inscribe(image, names, sheet, replace(ENGRAVED, weight=0.024), seed=SEED)
+
+
 #: What paints each figure.
-FIGURES = {"plate": plate, "notebook": notebook}
+FIGURES = {"plate": plate, "notebook": notebook, "poster": poster}
 
 
 def main(out_dir: Path, figure: str = "plate") -> Path:
-    """Paint one of the two and return where it was written.
+    """Paint one of the three and return where it was written.
 
     Args:
         out_dir: Where the picture goes; made if it is not there.
-        figure: The engraver's plate or the naturalist's page.
+        figure: The engraver's plate, the naturalist's page or the poster.
 
     Raises:
-        ValueError: When `figure` is neither.
+        ValueError: When `figure` is none of them.
     """
     if figure not in FIGURES:
         raise ValueError(f"no such figure: {figure!r}")
@@ -176,7 +215,9 @@ def main(out_dir: Path, figure: str = "plate") -> Path:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    parser = argparse.ArgumentParser(description="Paint a plate or a page in period letters.")
+    parser = argparse.ArgumentParser(
+        description="Paint a plate, a page or a poster in period letters."
+    )
     parser.add_argument("out_dir", type=Path, help="where the picture goes")
     parser.add_argument("--figure", choices=tuple(FIGURES), default="plate")
     arguments = parser.parse_args()

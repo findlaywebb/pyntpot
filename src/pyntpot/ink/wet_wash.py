@@ -4,6 +4,9 @@ Key type: `WetWash`. Lay water and pigment on a sheet of a `kind`, wait, lay mor
 layers for `composite`. Hard edges, soft ones, backruns, grain and beads come of the water moving
 over the paper; none is asked for.
 
+On a level board a large wash has quiet stretches and rough ones and no direction: a slow drift of
+tone comes of a tilt, or of an amount that varies.
+
 It lays no brush stroke: a brush hands its marks to `lay`. It paints no paper: `paper_plate`
 does. A layer another function painted neither wets it nor is felt by it.
 
@@ -64,7 +67,8 @@ class WetWash:
         Args:
             sheet: The paper. It has a `kind`, which says how it takes water.
             tilt: How steeply the board falls to the right and down the sheet: 0.15 grades a wash,
-                0.4 draws a heavy bead to its foot, 0.9 makes it run.
+                0.4 draws a heavy bead to its foot, 0.9 makes it run. What a bead holds over a density
+                of 1 does not show, which at 0.4 is about 6 per cent of the pigment.
             masked: Where masking fluid keeps the paper white, `(h, w)`, 0 to 1. Water does not
                 cross it, though some seeps through a line under 5 full-size pixels wide, or 9 on
                 rough paper, and paint dries darker against it as at any edge.
@@ -175,8 +179,8 @@ class WetWash:
         """Let the water run and dry.
 
         Args:
-            drying_times: How long. 1 dries a full wash. 0.02 to 0.05 passes between two quick strokes;
-                at 0.4 to 0.7 a wash is half dry, and water let into it runs back.
+            drying_times: How long. A full wash is dry at about 1.2. 0.02 to 0.05 passes between two
+                quick strokes. Water let in at 0.4 leaves a pale bloom, and at 1 a hard line round it.
 
         Raises:
             ValueError: When it is under 0 or not finite.

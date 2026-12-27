@@ -52,6 +52,7 @@ from support.docs_images_021a import IMAGES_021A
 from support.docs_images_021b import IMAGES_021B
 from support.docs_images_021c import IMAGES_021C
 from support.docs_images_021d import IMAGES_021D
+from support.docs_images_027 import IMAGES_027
 from support.docs_images_028 import IMAGES_028
 from support.docs_images_029 import IMAGES_029
 from support.docs_images_030 import IMAGES_030
@@ -71,6 +72,7 @@ IMAGES: tuple[DocsImage, ...] = (
     *IMAGES_021B,
     *IMAGES_021C,
     *IMAGES_021D,
+    *IMAGES_027,
     *IMAGES_029,
     *IMAGES_030,
     *IMAGES_031,

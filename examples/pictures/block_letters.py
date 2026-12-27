@@ -16,6 +16,8 @@ import numpy as np
 _ENDS = 2
 #: One more than the cosine of the sharpest turn a flat nib takes without lifting.
 _SHARP = 0.55
+#: The least gap between two letters, as a share of their height.
+_CLOSE = 0.12
 #: Two points nearer than this are one.
 _SAME = 1e-6
 #: Each letter's width as a share of its height, and its strokes on a grid 0 to 4 across and 0 to 8 down. A stroke
@@ -60,8 +62,8 @@ _LETTERS = {
     "&": (0.72, "~4,8 0.6,2.4 0.6,0 3,0 3,2.4 0,4.6 0,8 2.6,8 4,4.6"),
     "$": (0.60, "~4,1.7 4,0.6 0,0.6 0,3.9 4,3.9 4,7.4 0,7.4 0,6.2|2,-0.6 2,8.6"),
     "%": (
-        0.72,
-        "~0.8,0.2 1.6,0.2 1.6,3.2 0,3.2 0,0.2 0.8,0.2|4,0 0,8|~3.2,4.8 4,4.8 4,7.8 2.4,7.8 2.4,4.8 3.2,4.8",
+        1.0,
+        "~1.2,0.2 2.2,0.2 1.8,2.7 0,2.7 0.4,0.2 1.2,0.2|3.6,-3 0.2,11|~3.2,4.6 4.2,4.6 3.9,7.2 1.8,7.2 2.2,4.6 3.2,4.6",
     ),
     ".": (0.0, "0,7.1 0,8"),
     ",": (0.06, "4,7.6 0,9.2"),
@@ -83,7 +85,8 @@ class Capitals:
 
     `high` is their height in pixels and `pen` the pen's width, which is part of a letter's own. `rounding` is a
     corner's radius and `apart` the gap between two letters, as shares of the height. `unsure` is how far
-    a letter strays, as a share of the height.
+    a letter strays, as a share of the height. `cut` takes each rounded corner off straight, as a stencil has it, and
+    `stretch` makes every letter wider or narrower.
     """
 
     high: float
@@ -92,6 +95,8 @@ class Capitals:
     apart: float = 0.26
     space: float = 0.62
     unsure: float = 0.014
+    cut: bool = False
+    stretch: float = 1.0
 
     def wide(self, text: str) -> float:
         """How wide a line of them is, in pixels."""
@@ -101,7 +106,7 @@ class Capitals:
         """How far on each letter's successor stands."""
         gap = self.apart * self.high
         return [
-            self.space * self.high if c == " " else _LETTERS[c][0] * self.high + gap
+            self.space * self.high if c == " " else _LETTERS[c][0] * self.stretch * self.high + gap
             for c in text.upper()
         ]
 
@@ -131,12 +136,18 @@ def ruled_capitals(
     strokes = []
     for char, step in zip(text.upper(), how._steps(text), strict=True):
         if char != " ":
-            wide = _LETTERS[char][0] * how.high
+            wide = _LETTERS[char][0] * how.stretch * how.high
             strokes += _placed(
                 _strokes(char, how), path, start + wide / 2, rng.normal(0, how.unsure, 4)
             )
         start += step
     return strokes
+
+
+def spread(text: str, how: Capitals, span: float) -> Capitals:
+    """The same capitals, as far apart as makes a line of them `span` pixels wide."""
+    tight, loose = (dataclasses.replace(how, apart=apart).wide(text) for apart in (0.0, 1.0))
+    return dataclasses.replace(how, apart=max((span - tight) / (loose - tight), _CLOSE))
 
 
 def broad(strokes: Sequence[np.ndarray], wide: float) -> list[np.ndarray]:
@@ -166,6 +177,7 @@ def _join(own: np.ndarray, other: np.ndarray) -> np.ndarray:
 def _strokes(char: str, how: Capitals) -> list[np.ndarray]:
     """A letter's strokes in pixels, its foot at 0 and its middle at 0."""
     wide, drawn = _LETTERS[char]
+    wide *= how.stretch
     size = np.array([wide / 4, 1 / 8]) * how.high
     out = []
     for stroke in drawn.split("|"):
@@ -175,12 +187,17 @@ def _strokes(char: str, how: Capitals) -> list[np.ndarray]:
         points = points * size - (wide * how.high / 2, how.high)
         # The pen's own width is inside the letter's height, so that broad and fine letters are as high.
         points[:, 1] = (points[:, 1] + how.high / 2) * (1 - how.pen / how.high) - how.high / 2
-        out.append(_rounded(points, how.rounding * how.high) if stroke[0] == "~" else points)
+        if stroke[0] == "~":
+            points = _rounded(points, how.rounding * how.high, cut=how.cut)
+        out.append(points)
     return out
 
 
-def _rounded(points: np.ndarray, radius: float) -> np.ndarray:
-    """A bent line with each corner taken as a curve that starts `radius` before it, or halfway if that is nearer."""
+def _rounded(points: np.ndarray, radius: float, *, cut: bool) -> np.ndarray:
+    """A bent line with each corner taken as a curve that starts `radius` before it, or halfway if that is nearer.
+
+    With `cut` it is a straight line from where the curve would start to where it would end.
+    """
     out = [points[:1]]
     for before, corner, after in zip(points[:-2], points[1:-1], points[2:], strict=True):
         sides = []
@@ -189,6 +206,9 @@ def _rounded(points: np.ndarray, radius: float) -> np.ndarray:
             long = float(np.hypot(*way))
             share = 1.0 if np.array_equal(other, last) else 0.5
             sides.append(corner + way * min(radius / max(long, 1e-6), share))
+        if cut:
+            out.append(np.stack(sides))
+            continue
         t = np.linspace(0, 1, 9)[:, None]
         # A little fuller than a parabola, nearer to a quarter of a circle.
         pull = corner + 0.12 * (corner - (sides[0] + sides[1]) / 2)

@@ -92,6 +92,18 @@ dots, one for ten years, two for fifty and three for a hundred, are how timber i
 
 **Data.** Core Q2564, European oak, Lockwood, measured by Michael Baillie: [`brit008.rwl`](https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/europe/brit008.rwl), International Tree-Ring Data Bank, NOAA, a public data set. The rings along the line are data; those round the rest of the trunk, the bark and the crack are drawn.
 
+## Werner's Nomenclature of Colours, after Patrick Syme, 1821
+
+![A hundred and ten hand-painted colour swatches in ten columns by family, each numbered and named, with a rose leaf, a thrush's egg and a beryl crystal painted in one of them, Bluish Green](natural-history/werner-colours.webp)
+
+*Painted by `examples/pictures/werner_colours.py`.*
+
+Each swatch is one `wash` of at most three paints. Every three of a box of seventeen are tried at seven strengths on the picture's own `composite`, and the nearest to Syme's swatch is worked closer. Read back
+off the finished picture, a swatch is within 7 parts in 255 of its colour on average; the bright blues are the furthest off. The outline is three strokes of a flat brush, square where they start and uneven where they lift. The leaf is washed in the
+same mixture, its veins lifted out in white and then drawn beside with a pen.
+
+**Data.** Names, numbers and examples from Patrick Syme, *Werner's Nomenclature of Colours*, second edition, Edinburgh, 1821, in his spelling. The swatches are matched to one copy, the one scanned as [`wernersnomencla00wern`](https://archive.org/details/wernersnomencla00wern) at archive.org: the middle of each painted swatch, balanced so that its Snow White is white. Paint in a book two centuries old has changed and its paper has browned, so these are the colours of that copy today and not what Syme's painter laid down. The leaf, the egg and the crystal are drawn from no specimen; the egg's length and breadth are H. Saunders's, 1899.
+
 ## The dog rose
 
 ![A botanical plate of the dog rose on cream paper: a thorned shoot with two pale pink flowers, two buds and toothed leaves, and round it the parts lettered b to g, a flower cut in half, a petal, the five sepals, red hips, a hip cut open and a seed, over the names Rosa canina and Dog Rose](natural-history/dog-rose.webp)

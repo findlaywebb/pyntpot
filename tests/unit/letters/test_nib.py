@@ -1,6 +1,7 @@
 """Tests for the nib plate: marks are stroked at the surface's scale, in their inks, brushes and washes."""
 
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
@@ -19,6 +20,11 @@ from pyntpot.letters.nib import (
 )
 from pyntpot.letters.setting import Mark
 from pyntpot.letters.style import FaceStyle, HandStyle, NibGroups, NibStyle
+
+#: What a nib turns down of its brush, with the values a letter and a leader 14 pixels high take.
+NIB_VALUES = ("pool", "load", "wobble", "jitter", "lift")
+PINNED_NIB = [0.198, 0.275, 0.096, 0.3025, 1.176]
+PINNED_LEADER = [0.198, 0.275, 0.096, 0.3025, 0.68544]
 
 GROUPS = NibGroups(NibStyle(), FaceStyle(), HandStyle(), BrushStyle(), PaperStyle())
 
@@ -343,6 +349,28 @@ class TestMarkWidth:
         """At scale 2 a 20 px mark's brush is twice its `mark_width_px`, narrowed only on an outline glyph."""
         brush = nib_brushes(NibStyle(), FaceStyle(label_trace=route), BrushStyle(), 2.0)
         assert brush(role, 20.0).width == pytest.approx(width)
+
+    def test_a_nib_is_a_quieter_brush(self) -> None:
+        """A pen's set-down, load and shake are the brush's turned down, for a letter and for a leader alike."""
+        made = nib_brushes(GROUPS.nib, GROUPS.face, GROUPS.brush, 1.0)
+        got = [
+            [getattr(made(role, 14.0), name) for name in NIB_VALUES] for role in ("glyph", "leader")
+        ]
+        assert got == [pytest.approx(PINNED_NIB), pytest.approx(PINNED_LEADER)]
+
+    def test_a_brush_is_made_once_a_size(self) -> None:
+        """A name's strokes share one brush, and type a quarter of a pixel larger has another."""
+        made = nib_brushes(GROUPS.nib, GROUPS.face, GROUPS.brush, 1.0)
+        assert made("glyph", 14.0) is made("glyph", 14.0)
+        assert made("glyph", 14.0) is not made("glyph", 14.25)
+
+    def test_a_letter_and_a_leader_take_their_own_brush(self) -> None:
+        """Each role is drawn with the brush the nib style names for it."""
+        nib = replace(GROUPS.nib, label_leader_brush="MAJ2-a")
+        same = nib_brushes(GROUPS.nib, GROUPS.face, GROUPS.brush, 1.0)
+        made = nib_brushes(nib, GROUPS.face, GROUPS.brush, 1.0)
+        assert made("glyph", 14.0) == same("glyph", 14.0)
+        assert made("leader", 14.0) != same("leader", 14.0)
 
     @pytest.mark.parametrize(("size", "times"), [(20.0, 1.0), (200.0, 1.0), (400.0, 2.0)])
     def test_a_nib_past_forty_pixels_lays_more_ink(self, size: float, times: float) -> None:
