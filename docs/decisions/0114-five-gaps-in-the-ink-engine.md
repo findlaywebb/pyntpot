@@ -1,0 +1,39 @@
+# 0114 — Five gaps in the ink engine
+
+Status: accepted
+
+Issues: #276, #279, #280, #281, #282. Follows spec 031. Amends 0068: `Sheet` gains `damp` and `scale`.
+
+## Context
+
+The ten showpieces of spec 026 worked round what `ink` lacked. They changed a sheet's `wet` field in
+place to dry it, which paled every wash; they multiplied every length by their size over the size they
+were designed at, which could not reach the blurs in `soften` or the paper's own noise; and a fluid
+pass failed on a plate under 32 pixels a side.
+
+## Decision
+
+- **The rule for lengths.** *Handed a sheet, positions and arrays are render pixels, lengths are full-size,
+  and the function multiplies them by `sheet.scale`. With no sheet, work at full size, then multiply the
+  points by the scale.* It holds for `wash`, `wash_cells`, `charge`, `salt`, `paper_plate` and the sheet itself.
+  `ink_lines` is handed a sheet and does not follow it yet: its brush is in render pixels. Spec 029 closes that gap.
+- **A picture is designed at a scale of 1 and proofed under it.** A sheet of another scale holds the full-size sheet's
+  fields: the lattices are drawn at the full size, so the generator makes the same draws, and each pixel of the proof is
+  the mean of what it covers. They correlate with the print's own fields brought down at over 0.99, grain
+  included, and cost less than the full-size sheet.
+- **`damp` is read by `soften` alone.** `settle` reads `wet` as it was drawn, so a dry sheet is not a pale one.
+- **`fluid_modulate` takes finer cells on a small plate**, so that there are eight a side wherever there are as many pixels.
+
+## Alternatives
+
+- **A length in pixels, multiplied by the caller.** What the showpieces do. It cannot reach a length the caller is not asked for.
+- **Drawing a proof's fields at its own size.** Every blotch falls elsewhere, and so does every field drawn after.
+- **`damp` and `scale` on `WashOptions`.** They are true of the paper and the picture, and a second mark on the sheet would have to be told again.
+
+## Consequences
+
+- No golden, docs image or pinned hash moves.
+- **`charge`, `salt` and blooms are not the same on a proof.** The grid `charge` runs on is set by its reach in render
+  pixels, so its fingers fall elsewhere and a drop covers less, down to little over half at a fifth of the size.
+  Salt and blooms keep their number and size and not their places. The docstrings say so.
+- `w / scale` and `h / scale` should be whole. They are rounded, and a proof that rounds to another full size is on another sheet.

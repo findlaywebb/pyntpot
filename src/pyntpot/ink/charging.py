@@ -64,12 +64,17 @@ def charge(
     wet: the colour runs out from the brush, quickly and then slowly, and stops
     in fingers where the paper takes it best.
 
+    A proof does not show how the print will run. The working grid is set by the
+    reach in render pixels, so at another `Sheet.scale` the fingers fall in other
+    places and a drop covers less: at a fifth of the size, from nine tenths down
+    to little over half of what it covers in the print.
+
     Source: `porous-medium` in docs/explanation/references.md.
 
     Args:
         drops: What the brush leaves, `(h, w)`: a density of 0 where it does not touch.
         sheet: The paper's noise fields.
-        reach_px: About the furthest a drop runs, in render pixels. A front
+        reach_px: About the furthest a drop runs, in full-size pixels. A front
             slows as it thins, so a small drop goes less far: one of 25 pixels
             goes some six tenths of a reach of 60. How dense a drop is does not
             change how far it runs, save for a touch fainter than 0.05.
@@ -90,7 +95,7 @@ def charge(
     shape = (sheet.h, sheet.w)
     drops = checked("drops", drops, shape)
     damp = np.ones(shape, F32) if wet is None else np.clip(checked("wet", wet, shape), 0.0, 1.0)
-    checked("reach_px", reach_px)
+    reach_px = checked("reach_px", reach_px) * sheet.scale
     checked("feather", feather)
     dens = np.zeros(shape, F32)
     if not drops.any():
