@@ -74,6 +74,12 @@ class TestGain:
         assert ink[80, 100] > 0.9
         assert max(ink[80, :87].max(), ink[80, 113:].max()) == 0
 
+    def test_the_middle_of_a_broad_stroke_stays_solid(self) -> None:
+        """However far a large letter's edge is told to draw back, a stroke 40 pixels wide is solid within."""
+        inks = [laid(bar(40, 200), sheet(), replace(PLAIN, swell=0.03), seed) for seed in range(5)]
+        assert min(ink[50:110, 80:120].sum() for ink in inks) < 40 * 60 - 100
+        assert min(ink[60:100, 92:108].min() for ink in inks) > 0.99
+
     def test_no_edge_is_pushed_inside_the_outline_by_a_spread_of_none(self) -> None:
         """At a spread of 0 a bar is as wide as it is drawn."""
         assert laid(bar(10, 30), sheet(), replace(PLAIN, spread_px=0))[80].sum() == pytest.approx(
