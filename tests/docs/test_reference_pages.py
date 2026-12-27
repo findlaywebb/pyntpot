@@ -223,6 +223,18 @@ class TestPigments:
         missing = [key for key in PAINTERS_PIGMENTS if f"`{key}`" not in text]
         assert not missing, f"pigments.md lacks: {missing}"
 
+    def test_every_body_colour_is_in_the_table_with_its_values(self):
+        """Each pigment that covers is a row of pigments.md: its name, colour, transparency and code."""
+        text = _page("pigments.md")
+        rows = [
+            f"| `{p.name}` | `{p.colour}` | {p.transparency:.2f} | `{p.colour_index}` |"
+            for p in PIGMENT_REGISTRY.pigments
+            if p.covers
+        ]
+        assert rows
+        missing = [row for row in rows if row not in text]
+        assert not missing, f"pigments.md lacks: {missing}"
+
 
 class TestBrushes:
     """The brushes page names every brush id the brush tables make."""
@@ -255,9 +267,9 @@ class TestGalleries:
         assert set(painted) == TestBrushes._table_ids()
 
     def test_the_pigment_gallery_paints_every_registry_pigment(self):
-        """The roles and painters figures hold the registry's names between them, each once."""
+        """The roles, painters and body figures hold the registry's names between them, each once."""
         names_of = load_example("pigment_gallery", "example_pigment_gallery")["pigment_names"]
-        names = (*names_of("roles"), *names_of("painters"))
+        names = [name for figure in ("roles", "painters", "body") for name in names_of(figure)]
         assert sorted(names) == sorted(PIGMENT_REGISTRY.names())
 
     def test_the_palettes_figure_shows_every_bundled_palette(self):

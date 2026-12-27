@@ -53,6 +53,55 @@
 
 ::: pyntpot.ink.spatter
 
+## Masks and fields
+
+::: pyntpot.ink.filled
+
+::: pyntpot.ink.blurred
+
+::: pyntpot.ink.ramp
+
+::: pyntpot.ink.resized
+
+::: pyntpot.ink.edge_distance
+
+::: pyntpot.ink.line_distances
+
+::: pyntpot.ink.LineDistances
+
+::: pyntpot.ink.rise_angle
+
+## A chart's lines, tints and borders
+
+These give what a draughtsman or an engraver would have drawn. Words beside them are
+[`axis`, `scale_bar` and `leader`](letters.md#lines-with-words-on-them).
+
+::: pyntpot.ink.Pen
+
+::: pyntpot.ink.ruled
+
+::: pyntpot.ink.dashes
+
+::: pyntpot.ink.stipple
+
+::: pyntpot.ink.grid_lines
+
+::: pyntpot.ink.box_lines
+
+::: pyntpot.ink.brace
+
+::: pyntpot.ink.arrow
+
+::: pyntpot.ink.engraved_border
+
+::: pyntpot.ink.tint
+
+::: pyntpot.ink.TintKind
+
+::: pyntpot.ink.misfit
+
+::: pyntpot.ink.hand_colour
+
 ## Building a mark and reading it back
 
 ::: pyntpot.ink.BrushStyle
@@ -129,6 +178,8 @@
 
 ::: pyntpot.ink.Shape
 
+::: pyntpot.ink.Gradient
+
 ::: pyntpot.ink.paint_drawing
 
 ::: pyntpot.ink.placed
@@ -154,3 +205,19 @@
 ::: pyntpot.ink.Variation
 
 ::: pyntpot.ink.warp
+
+## Painting it by a recipe
+
+::: pyntpot.ink.Recipe
+
+::: pyntpot.ink.Handling
+
+::: pyntpot.ink.Grade
+
+::: pyntpot.ink.LayFill
+
+::: pyntpot.ink.LayStroke
+
+::: pyntpot.ink.paint_by_recipe
+
+::: pyntpot.ink.drawing_layers
