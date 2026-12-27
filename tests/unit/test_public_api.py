@@ -44,6 +44,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "Flow",
     "Glow",
     "Grade",
+    "Gradient",
     "Group",
     "Handling",
     "LayFill",

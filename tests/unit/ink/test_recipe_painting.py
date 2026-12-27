@@ -1,66 +1,30 @@
-"""A drawing painted by a recipe: what each thing it says does to the picture."""
+"""A drawing painted by a recipe: what each thing it says of a fill and a stroke does."""
 
 import dataclasses
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 
 import numpy as np
 import pytest
 
-from pyntpot.ink.brush import Brush, brush_from_id
-from pyntpot.ink.colour import Colour
-from pyntpot.ink.handling import Handling, Recipe
-from pyntpot.ink.line_redrawing import Looseness
-from pyntpot.ink.pen import Pen
-from pyntpot.ink.pigment_registry import pigment
-from pyntpot.ink.placing import placed
-from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
-from pyntpot.ink.selecting import Selector
-from pyntpot.ink.shape_moving import Variation
-from pyntpot.ink.shapes import Shape
-from pyntpot.ink.sheet import Sheet
+from pyntpot.ink import (
+    Brush,
+    Handling,
+    Looseness,
+    Pen,
+    Recipe,
+    Shape,
+    Sheet,
+    brush_from_id,
+    paint_by_recipe,
+)
 
-W, H = 150, 110
-GREEN, RED = Colour("#4f7d36"), Colour("#a03020")
-Parts = Mapping[Selector, Handling]
+from support.recipes import GREEN, RED, H, Parts, W, box, laid, levels, line, only
 
 
 @pytest.fixture(scope="module")
 def sheet() -> Sheet:
     """One piece of paper for every layer looked at here."""
     return Sheet(w=W, h=H, gran_px=4.0, seed=3)
-
-
-def box(x0: float, y0: float, x1: float, y1: float, **look) -> Shape:
-    """A rectangle."""
-    return Shape.from_points([[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], closed=True, **look)
-
-
-def line(y: float, wide: float = 2.0) -> Shape:
-    """A level line most of the way across."""
-    return Shape.from_points([[[15.0, y], [135.0, y]]], stroke=RED, stroke_width=wide)
-
-
-def laid(
-    shapes: Sequence[Shape], parts: Parts, sheet: Sheet, seed: int = 0, **recipe
-) -> dict[tuple[int, int, int], np.ndarray]:
-    """Each density a recipe lays, by its pigment's colour in whole levels."""
-    layers = drawing_layers(shapes, Recipe(parts=parts, **recipe), sheet, seed=seed)
-    out = {}
-    for layer in layers:
-        assert layer[0] is not None
-        out[_whole(layer[1])] = layer[0]
-    return out
-
-
-def only(densities: dict[tuple[int, int, int], np.ndarray]) -> np.ndarray:
-    """The one density there is."""
-    (density,) = densities.values()
-    return density
-
-
-def levels(name: str) -> tuple[int, int, int]:
-    """A pigment's colour in whole levels."""
-    return _whole(pigment(name).colour.rgb)
 
 
 class TestFills:
@@ -255,78 +219,6 @@ class TestStrokes:
         assert len(layers) == 2
 
 
-class TestGeometry:
-    """What a recipe does to the drawing before it is painted."""
-
-    BLADE = Shape.from_points(
-        [[[0, 0], [20, -6], [40, 0], [20, 6]]], closed=True, fill=GREEN, classes=("blade",)
-    )
-    RIB = Shape.from_points([[[0, 0], [38, 0]]], stroke=RED, stroke_width=1.0)
-
-    def test_leaves_vary_as_leaves(self, sheet: Sheet) -> None:
-        """Six leaves placed as things come out six ways, and every rib is on its own blade."""
-        places = [(5.0 + 48 * (i % 3), 25.0 + 50 * (i // 3)) for i in range(6)]
-        leaves = [
-            shape for at in places for shape in placed([self.BLADE, self.RIB], to=at, group="leaf")
-        ]
-        vary = Handling(vary=Variation(turn_deg=16.0, bend_deg=20.0, scale=0.05))
-        plain = Handling(ink="indigo", width=0.5, fill=_flat, body=1.0)
-        shown = laid(leaves, {".leaf": vary, "*": plain}, sheet, seed=2)
-        blades, ribs = shown[levels("sap_green")], shown[levels("indigo")]
-        assert blades[ribs > 0.5].mean() > 0.8
-        cuts = {
-            blades[int(y) - 20 : int(y) + 20, int(x) : int(x) + 40].tobytes() for x, y in places
-        }
-        assert len(cuts) == 6
-
-    def test_a_last_word_on_varying_is_the_one_that_counts(self, sheet: Sheet) -> None:
-        """An entry that says not to vary undoes the one before it."""
-        said: Parts = {
-            "*": Handling(vary=Variation(turn_deg=30.0)),
-            ".blade": Handling(vary=Variation()),
-        }
-        leaf = placed([self.BLADE], to=(50, 50))
-        assert np.array_equal(only(laid(leaf, said, sheet)), only(laid(leaf, {}, sheet)))
-
-    def test_looseness_goes_to_the_part_it_is_said_of(self, sheet: Sheet) -> None:
-        """A loose line leaves the colour alone, and loose colour the line."""
-        shape = box(40, 30, 110, 80, fill=GREEN, stroke=RED, stroke_width=2.0)
-        plain = list(laid([shape], {}, sheet).values())
-        loose = Looseness(sway_px=3.0)
-        by_line = list(laid([shape], {"*": Handling(loose_line=loose)}, sheet).values())
-        by_colour = list(laid([shape], {"*": Handling(loose_colour=loose)}, sheet).values())
-        assert [np.array_equal(a, b) for a, b in zip(plain, by_line, strict=True)] == [True, False]
-        assert [np.array_equal(a, b) for a, b in zip(plain, by_colour, strict=True)] == [
-            False,
-            True,
-        ]
-
-    def test_shared_edges_leave_no_paper_between_cells(self, sheet: Sheet) -> None:
-        """Two fields with a hedge in common still meet all along it when they are redrawn."""
-        fields = [box(20, 20, 75, 90, fill=GREEN), box(75, 20, 130, 90, fill=GREEN)]
-        bend: Parts = {
-            "*": Handling(loose_colour=Looseness(sway_px=5.0, sway_cell_px=30.0), fill=_flat)
-        }
-        shared = only(laid(fields, bend, sheet, share_edges=True))
-        apart = only(laid(fields, bend, sheet))
-        inside = (slice(35, 75), slice(50, 100))
-        assert shared[inside].min() > 0.4
-        assert apart[inside].min() < 0.1
-
-    def test_a_proof_is_the_same_drawing(self) -> None:
-        """At half the scale every stroke and edge is where the print has it."""
-        shapes = [box(40, 30, 110, 80, fill=GREEN, stroke=RED, stroke_width=4.0), line(95)]
-        loose = Looseness(sway_px=4.0, sway_cell_px=40.0, pull_px=60.0)
-        colour = Looseness(sway_px=4.0, sway_cell_px=40.0)
-        recipe = Recipe(parts={"*": Handling(loose_line=loose, loose_colour=colour)}, warp_px=5.0)
-        full = paint_by_recipe([_times(one, 2.0) for one in shapes], recipe, w=300, h=220, seed=4)
-        proof = paint_by_recipe(shapes, recipe, w=150, h=110, seed=4, scale=0.5)
-        small = full.reshape(110, 2, 150, 2, 3).mean(axis=(1, 3))
-        assert np.abs(small - proof).mean() < 0.03
-        other = paint_by_recipe(shapes, recipe, w=150, h=110, seed=5, scale=0.5)
-        assert np.abs(small - other).mean() > 0.04
-
-
 class TestPicture:
     """The whole picture."""
 
@@ -359,20 +251,3 @@ class TestPicture:
         pair = [box(10, 20, 50, 60, fill=GREEN), box(90, 20, 130, 60, fill=GREEN)]
         strokes = only(laid(pair, {"*": Handling(fill="hatch", spacing_px=(5, 9))}, sheet))
         assert not np.allclose(strokes[20:60, 10:50], strokes[20:60, 90:130], atol=0.2)
-
-
-def _whole(rgb: np.ndarray | Sequence[float]) -> tuple[int, int, int]:
-    """A colour in whole levels."""
-    red, green, blue = (round(float(channel) * 255) for channel in rgb)
-    return red, green, blue
-
-
-def _flat(cover: np.ndarray, body: np.ndarray, sheet: Sheet, seed: int) -> np.ndarray:
-    """A fill with no edge of its own."""
-    del sheet, seed
-    return cover * body
-
-
-def _times(shape: Shape, k: float) -> Shape:
-    """A shape `k` times the size."""
-    return placed([shape], scale=k)[0]

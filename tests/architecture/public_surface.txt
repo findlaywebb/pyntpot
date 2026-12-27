@@ -153,6 +153,14 @@ pyntpot.ink.Glow.blur_px: float = 0.0
 pyntpot.ink.Glow.spread_px: float = 0.0
 pyntpot.ink.Glow.strength: float = 0.0
 pyntpot.ink.Grade = float | tuple[float, float]
+pyntpot.ink.Gradient: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Gradient.__init__(self, *, stops: tuple[tuple[float, Colour, float], ...], to_unit: tuple[float, float, float, float, float, float], radial: bool = False) -> None
+pyntpot.ink.Gradient.middle: Colour @property
+pyntpot.ink.Gradient.opaque: bool @property
+pyntpot.ink.Gradient.radial: bool = False
+pyntpot.ink.Gradient.shares(self, *, w: int, h: int) -> list[tuple[Colour, np.ndarray]]
+pyntpot.ink.Gradient.stops: tuple[tuple[float, Colour, float], ...]
+pyntpot.ink.Gradient.to_unit: tuple[float, float, float, float, float, float]
 pyntpot.ink.Group: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.ink.Group.__init__(self, *, name: str = '', classes: tuple[str, ...] = (), number: int = 0) -> None
 pyntpot.ink.Group.classes: tuple[str, ...] = ()
@@ -287,16 +295,22 @@ pyntpot.ink.Shadow.colour: Colour = field(default_factory=lambda: pigment('payne
 pyntpot.ink.Shadow.offset_px: float = 0.0
 pyntpot.ink.Shadow.strength: float = 0.0
 pyntpot.ink.Shape: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.ink.Shape.__init__(self, *, lines: list[list[Point]], fill: Colour | None = None, stroke: Colour | None = None, stroke_width: float = 0.0, evenodd: bool = False, name: str = '', classes: tuple[str, ...] = (), groups: tuple[Group, ...] = ()) -> None
+pyntpot.ink.Shape.__init__(self, *, lines: list[list[Point]], fill: Colour | None = None, stroke: Colour | None = None, stroke_width: float = 0.0, gradient: Gradient | None = None, fill_opacity: float = 1.0, stroke_opacity: float = 1.0, dashes: tuple[float, ...] = (), dash_start: float = 0.0, cap: str = 'butt', evenodd: bool = False, name: str = '', classes: tuple[str, ...] = (), groups: tuple[Group, ...] = ()) -> None
+pyntpot.ink.Shape.cap: str = 'butt'
 pyntpot.ink.Shape.classes: tuple[str, ...] = ()
+pyntpot.ink.Shape.dash_start: float = 0.0
+pyntpot.ink.Shape.dashes: tuple[float, ...] = ()
 pyntpot.ink.Shape.evenodd: bool = False
 pyntpot.ink.Shape.fill: Colour | None = None
+pyntpot.ink.Shape.fill_opacity: float = 1.0
 pyntpot.ink.Shape.from_points(cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False, fill: Colour | None = None, stroke: Colour | None = None, stroke_width: float = 0.0, classes: tuple[str, ...] = ()) -> Shape @classmethod
+pyntpot.ink.Shape.gradient: Gradient | None = None
 pyntpot.ink.Shape.groups: tuple[Group, ...] = ()
 pyntpot.ink.Shape.lines: list[list[Point]]
 pyntpot.ink.Shape.mask(self, *, w: int, h: int) -> np.ndarray
 pyntpot.ink.Shape.name: str = ''
 pyntpot.ink.Shape.stroke: Colour | None = None
+pyntpot.ink.Shape.stroke_opacity: float = 1.0
 pyntpot.ink.Shape.stroke_width: float = 0.0
 pyntpot.ink.Sheet: class() @dataclass(kw_only=True)
 pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2, damp: float = 1.0, scale: float = 1.0) -> None

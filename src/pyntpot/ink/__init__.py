@@ -37,8 +37,8 @@ toward the paper and a multiplying darken, set by `Casing`, `Glow` and `Shadow`)
 `pen_casing` (a reserve between two ink edge lines, set by `PenCasing`) and `reserve` (the
 paper laid back in a ring, with an optional pool, set by `Reserve`).
 To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
-`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours), and
-`paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
+`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours, which may be a
+`Gradient`), and `paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
 To make a drawing from points: `Shape.from_points`; `placed` puts shapes
 elsewhere, and `select` finds them again by a `Selector`, whole things of a `Group` at a time.
 To draw one again as a hand would: `redraw_line` and `redraw`, as loosely as a `Looseness` says or by
@@ -69,6 +69,7 @@ from pyntpot.ink.effect_types import Casing, Glow, PenCasing, Reserve, Shadow
 from pyntpot.ink.field_distances import LineDistances, edge_distance, line_distances, rise_angle
 from pyntpot.ink.field_shaping import blurred, filled, ramp, resized
 from pyntpot.ink.frame_lines import arrow, box_lines, brace, engraved_border, grid_lines
+from pyntpot.ink.gradient import Gradient
 from pyntpot.ink.hand_colouring import hand_colour, misfit
 from pyntpot.ink.handling import Grade, Handling, LayFill, LayStroke, Recipe
 from pyntpot.ink.hatching import hatch
@@ -120,6 +121,7 @@ __all__: list[str] = [
     "Flow",
     "Glow",
     "Grade",
+    "Gradient",
     "Group",
     "Handling",
     "LayFill",

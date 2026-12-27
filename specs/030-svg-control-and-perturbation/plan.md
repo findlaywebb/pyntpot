@@ -244,7 +244,7 @@ the recipe both paint from `shares`.
 **The reader reads twice.** A `use` may point forward and a `style` may come last, so `svg_tree.py`
 keeps the elements, each with its line, and `svg_reader.py` walks them on its own stack. The DOCTYPE,
 entity and size rules stay as they are. Errors name the line of the element, as now.
-- A file has at most 100,000 elements, and the walk visits at most as many, copies counted.
+- The walk visits at most 100,000 elements through a `use`. A file's own elements have no limit, as now.
 - `use`: `href` or `xlink:href` to an `#id` in the file; `x`, `y` and `transform`; a `symbol` is fitted to
   its `viewBox` and not cut off at it. The `use` is a `Group`. One that reaches itself is refused.
 - `style`: comma lists of `tag`, `*`, `.class`, `#id` and these run together. Specificity, then order.
