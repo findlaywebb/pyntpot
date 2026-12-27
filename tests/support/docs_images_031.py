@@ -23,4 +23,17 @@ IMAGES_031: tuple[DocsImage, ...] = (
         "webp-lossy",
         "031-ink-gaps",
     ),
+    *(
+        DocsImage(
+            f"how-to/dark-paper-{figure}.webp",
+            "how_to_dark_paper",
+            (("figure", figure),),
+            None,
+            720,
+            "page",
+            "webp-lossy",
+            "031-ink-gaps",
+        )
+        for figure in ("papers", "moon")
+    ),
 )

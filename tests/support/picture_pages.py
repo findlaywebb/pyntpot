@@ -70,7 +70,7 @@ uv run python examples/pictures/{script}.py out/
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
 
-The scripts share `painting_kit.py`, which holds the page and a few ways to make an array to paint with. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
+The scripts share `painting_kit.py`, which holds the page and the command line. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
 
 - [Paint your own shapes](../how-to/paint-your-own-shapes.md) starts from an outline of your own.
 - [`pyntpot.ink`](../reference/ink.md) and [`pyntpot.letters`](../reference/letters.md) describe every function the pages name.

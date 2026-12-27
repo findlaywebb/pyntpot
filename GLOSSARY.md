@@ -50,6 +50,10 @@ every page are generated from this file: after an edit, run
 | dip | The ink and the water a soft brush holds as a stroke begins: how dark, how wet, and how far it goes before it is dry. | `pyntpot.ink.Dip` | no |
 | reach | The share of the paper's tooth a hair of a soft brush touches. Over 1 it floods the paper; as it falls, the low places are left bare. | `pyntpot.ink.tuft_hairs.Hairs` | no |
 | ink tones | The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced. | `pyntpot.ink.INK_TONES` | ink tones |
+| printing block | A plank with a mark left standing in it, which prints one colour of a woodblock print: a coverage mask as a knife leaves it, in facets, crisp on both sides. | `pyntpot.ink.cut_block`, `pyntpot.ink.print_block` | printing block, printing blocks |
+| impression | How one printing block prints: the wood's grain, the baren's arcs, the bare fibres, and how far out of register it lands. | `pyntpot.ink.Impression` | no |
+| baren | The flat round pad a printer rubs the back of the paper with, which leaves faint arcs in a wide flat colour. | `pyntpot.ink.Impression` | baren |
+| bokashi | A colour graded on the printing block by hand, brushed on full at one side and wiped away towards the other. | `pyntpot.ink.bokashi` | bokashi |
 | tip | The brush's bristles, sampled across and along a stroke as it is stamped. | `pyntpot.ink.Brush` | no |
 | brush sheet | [The catalogue of brush cells](https://findlaywebb.github.io/pyntpot/reference/brushes/): stroke treatments by row `"1"` to `"8"`, the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id `<PREFIX><row>-<column>` such as `MAJ2-a` is an opaque cell name; `ink` never reads the prefix as a feature class. | `pyntpot.ink.brush_from_id`, `pyntpot.ink.brush_sheet` | brush sheet |
 | reference sheet | One picture of everything there is to choose from, each named: the pigment sheet, every pigment as three washes, and the brush sheet painted, every brush id stroked once. Not the paper's `Sheet`. | `pyntpot.letters.paint_pigment_sheet`, `pyntpot.letters.paint_brush_sheet` | no |

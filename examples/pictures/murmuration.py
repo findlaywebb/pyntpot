@@ -16,9 +16,18 @@ It takes `size=`, the picture's width in pixels; the picture is three fifths as 
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, blurred, layer, paint_from_command, ramp
+from painting_kit import Page, layer, paint_from_command
 
-from pyntpot.ink import PigmentLayer, WashOptions, brush_from_id, charge, ink_lines, wash
+from pyntpot.ink import (
+    PigmentLayer,
+    WashOptions,
+    blurred,
+    brush_from_id,
+    charge,
+    ink_lines,
+    ramp,
+    wash,
+)
 
 #: The picture's width in pixels.
 SIZE = 2200
@@ -167,7 +176,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     """
     w, h = size, size * 3 // 5
     rng = np.random.default_rng(SEED)
-    page = Page.blank(w, h, seed=SEED, damp=0.45)
+    page = Page.blank(w, h, seed=SEED, wet_share=0.45)
     edge = MARGIN * w
     box = page.panel(edge, edge, w - edge, h - edge)
     page = page.glaze(_sky(page, box, rng))

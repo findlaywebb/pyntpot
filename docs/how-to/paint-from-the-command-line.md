@@ -30,6 +30,7 @@ The word is written in the hand on a piece of paper cut to fit it. Change it wit
 pyntpot drawing tarn.svg -o out/tarn.png --brush beck=RIV1-a
 ```
 
+[Redraw and paint a drawing](redraw-and-paint-a-drawing.md) adds a recipe for each kind of part.
 [Paint an SVG drawing](paint-an-svg-drawing.md) says how the drawing should be saved and what
 each option does.
 

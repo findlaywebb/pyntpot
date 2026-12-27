@@ -21,10 +21,10 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, layer, paint_from_command, ramp
+from painting_kit import Page, layer, paint_from_command
 from sky_positions import days, moon_altitude, moon_lit, sun_altitude
 
-from pyntpot.ink import PigmentLayer, WashOptions, brush_from_id, ink_lines, wash
+from pyntpot.ink import PigmentLayer, WashOptions, brush_from_id, ink_lines, ramp, wash
 from pyntpot.letters import Setting
 
 #: The picture's width in pixels, and its height as a share of it.
@@ -132,7 +132,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         The path of the image, `dark-hours.png`.
     """
     k = size / SIZE
-    page = Page.blank(size, round(HIGH * size), seed=SEED, damp=0.3)
+    page = Page.blank(size, round(HIGH * size), seed=SEED, wet_share=0.3)
     left, top, right, bottom = (round(share * size) for share in PANEL)
     panel = (left, top, right, bottom)
     page = page.glaze(_sky(page, panel, k))

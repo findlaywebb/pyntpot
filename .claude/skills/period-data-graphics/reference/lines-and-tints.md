@@ -21,6 +21,8 @@ How whole a thin line is, read the same way off scans 1,280 px wide and off our 
 | The same with `skip=0.2` | 0.19 | 0 | | 0 |
 | The same with `skip=0.1` | 0.16 | 0 | | 0 |
 
+Pale gaps in `Pen.pencil`, each 1 to 8 px long, in 1,000 px of a level line: 1 at 1.4 px wide and a strength of 0.34, 0.1 at 2 px, none at a strength of 0.5.
+
 Two cautions. The white of the Playfair scan has been clipped, which makes a pale place look barer than it is on the plate. And Minard's scale lines, lithographed, are whole on the only 800 px that could be read: three faint places in all.
 
 ## Colour
@@ -29,7 +31,7 @@ Two cautions. The white of the Playfair scan has been clipped, which makes a pal
 | --- | --- |
 | How far a fill misses its line | up to 5 px |
 | Grain of a crayon tint | 1.1 to 1.3 px |
-| Clouds in Nightingale's tint | 15 to 40 px across |
+| Clouds in Nightingale's tint | 15 to 40 px across, of dots a pixel wide, thinning to one side |
 | `tone` for her blue in `#6fa3b8` | 0.33 |
 
 That last tint was measured against a 96 px square of her blue, at 1,280 px wide. The columns are what `tune-the-paint/scripts/measure_tone.py` prints:

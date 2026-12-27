@@ -21,12 +21,12 @@ Invariants: no pigment is made or lost; no field goes under 0; two wet places wi
 them do not feel each other.
 """
 
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from pyntpot.ink.noise import F32, blur
+from pyntpot.ink.wet_boxes import Box, Buffers, wet_boxes
 from pyntpot.ink.wet_film import Film, Load
 
 #: The steps a film 1 deep takes to dry.
@@ -35,17 +35,15 @@ STEPS = 170
 _AFRESH = 4
 #: How many rows are worked at a time, so that they stay in the processor's cache.
 _STRIP = 48
-#: The room about a wet box, in cells, and the gap over which two are worked apart.
-_ROOM, _GAP = 8, 18
-#: A piece is whole when it has been looked along both ways and not cut.
-_AXES = 2
 #: Under this depth a cell is wet paper and no longer a film; under the second it is dry.
 _WET, _DRY = 0.004, 0.006
-#: How fast a film runs: the rate, and what of a cell can leave through one side in a step.
-_RATE, _MOST = 0.48, 0.42
+#: How fast a film runs: the rate, which with the ease of the paper stays under a half so that a
+#: level film lies still, and what of a cell can leave through one side in a step.
+_RATE, _MOST = 0.36, 0.42
 #: How a film's running rises with its depth: with its square, and singly on sized and raw paper.
-_DEEP, _THIN, _SOAKED = 1.6, 0.10, 0.90
+_DEEP, _THIN, _SOAKED = 1.6, 0.10, 1.6
 #: What the fibres of raw paper hold, and how far pigment lags the water there.
+_MATT = 0.6
 _HELD, _LAG = 0.10, 0.45
 #: What pigment spreads by itself, and by its rating, and in raw paper, in a film 1 deep.
 _SPREAD, _SPREAD_RATED, _SPREAD_RAW = 0.02, 0.12, 0.10
@@ -53,12 +51,14 @@ _SPREAD, _SPREAD_RATED, _SPREAD_RAW = 0.02, 0.12, 0.10
 _MOST_SPREAD = 0.24
 #: How spreading rises with a pigment's strength in the water, from its least.
 _STRONG, _WEAK = 1.5, 0.15
+#: What leaves a film 1 deep in a drying time, beside what the paper drinks.
+_DRIES = 0.92
 #: How much faster a wash dries at its edge than in its middle, and how wide that edge is in cells.
 _EDGE, _EDGE_CELLS = 6.0, 2.5
 #: What dry paper drinks in a step, and how damp that makes it.
 _DRINK, _DAMPS = 0.04, 2.5
 #: How far the paper's own height lifts the water, and how far damp paper lets go of an edge.
-_RELIEF, _LETS_GO = 0.008, 0.82
+_RELIEF = 0.008
 #: What moving and standing water lifts, and the most it lifts in a step.
 _SCOUR, _STIR, _MOST_LIFTED = 1.6, 0.04, 0.45
 #: How lifting rises with a pigment's blossom.
@@ -66,7 +66,9 @@ _LOOSE, _LOOSE_RATED = 0.35, 1.1
 #: How fast a pigment sinks, and by its granulation, and in raw paper.
 _SINK, _SINK_RATED, _SINK_RAW = 0.0026, 0.038, 0.024
 
-Box = tuple[slice, slice]
+#: How far water stands over what is round it for it to run out before it dries, in what radius of
+#: cells, for how many steps at the most, and what share of a neighbourhood counts as near it.
+_HEAP, _HEAP_CELLS, _RUSH, _NEARBY = 0.5, 12.0, 100, 0.002
 
 
 def flow(film: Film, steps: int, tilt: tuple[float, float]) -> None:
@@ -77,66 +79,44 @@ def flow(film: Film, steps: int, tilt: tuple[float, float]) -> None:
         steps: How many steps; `STEPS` is one drying time.
         tilt: How steeply the board falls to the right and down the sheet.
     """
-    buffers = _Buffers()
+    buffers = Buffers()
+    if steps and film.poured:
+        _run_out(film, tilt, buffers)
+        film.poured = False
     for start in range(0, steps, _AFRESH):
         count = min(_AFRESH, steps - start)
-        patches = [_Patch(film, box, buffers, tilt) for box in _boxes(film.water > _WET)]
+        patches = [_Patch(film, box, buffers, tilt) for box in wet_boxes(film.water > _WET)]
         if not patches:
             _air(film, steps - start)
             return
         for _ in range(count):
+            film.clock += 1 / STEPS
             for patch in patches:
                 patch.step()
         _air(film, count)
+
+
+def _run_out(film: Film, tilt: tuple[float, float], buffers: Buffers) -> None:
+    """Let water that stands in a heap run out before anything dries.
+
+    A drop runs out in seconds and a wash dries in minutes, so none of it has dried by then.
+    """
+    wet = (film.water > _WET).astype(F32)
+    usual = blur(film.water, _HEAP_CELLS) / np.maximum(blur(wet, _HEAP_CELLS), F32(0.05))
+    heaped = film.water - usual > _HEAP
+    if not heaped.any():
+        return
+    for box in wet_boxes(blur(heaped.astype(F32), _HEAP_CELLS) > _NEARBY):
+        for _ in range(_RUSH // _AFRESH):
+            patch = _Patch(film, box, buffers, tilt, dries=False)
+            for _ in range(_AFRESH):
+                patch.step()
 
 
 def _air(film: Film, steps: int) -> None:
     """Dry the paper wherever no water stands on it, over the whole sheet."""
     film.damp -= (film.water <= _WET) * F32(0.9 * steps / STEPS)
     np.maximum(film.damp, 0, out=film.damp)
-
-
-def _boxes(wet: np.ndarray) -> Iterator[Box]:
-    """The wet parts of the grid, each in a box with some room, split where a gap is wide."""
-    waiting = [(0, 0, wet, 0, 0)]
-    while waiting:
-        y, x, part, axis, uncut = waiting.pop()
-        filled = np.flatnonzero(part.any(1 - axis))
-        if not len(filled):
-            continue
-        cuts = np.flatnonzero(np.diff(filled) > _GAP)
-        starts, ends = filled[np.r_[0, cuts + 1]], filled[np.r_[cuts, -1]] + 1
-        uncut = uncut + 1 if len(starts) == 1 else 1
-        for a, b in zip(starts, ends, strict=True):
-            piece = part[a:b] if axis == 0 else part[:, a:b]
-            top, left = (y + a, x) if axis == 0 else (y, x + a)
-            if uncut > _AXES:
-                yield _with_room(top, piece.shape[0]), _with_room(left, piece.shape[1])
-            else:
-                waiting.append((top, left, piece, 1 - axis, uncut))
-
-
-def _with_room(start: int, length: int) -> slice:
-    """A stretch with some room before and after it; a slice stops at the grid's end by itself."""
-    return slice(int(max(start - _ROOM, 0)), int(start + length + _ROOM))
-
-
-class _Buffers:
-    """Arrays kept from step to step, so that a step allocates none."""
-
-    def __init__(self) -> None:
-        """None yet."""
-        self._kept: dict[tuple[str, tuple[int, ...], bool], np.ndarray] = {}
-
-    def like(self, name: str, field: np.ndarray) -> np.ndarray:
-        """A kept array of a field's shape, laid out in memory as it is."""
-        turned = field.strides[0] < field.strides[1]
-        key = name, field.shape, turned
-        found = self._kept.get(key)
-        if found is None:
-            found = np.empty(field.shape, F32, order="F" if turned else "C")
-            self._kept[key] = found
-        return found
 
 
 @dataclass
@@ -152,6 +132,7 @@ class _Row:
     open: np.ndarray
     grip: np.ndarray
     finger: np.ndarray
+    shut: np.ndarray
     afloat: list[np.ndarray] = field(default_factory=list)
     runs: list[np.ndarray] = field(default_factory=list)
 
@@ -159,13 +140,22 @@ class _Row:
 class _Patch:
     """A wet part of the sheet, stepped on its own."""
 
-    def __init__(self, film: Film, box: Box, buffers: _Buffers, tilt: tuple[float, float]) -> None:
+    def __init__(
+        self,
+        film: Film,
+        box: Box,
+        buffers: Buffers,
+        tilt: tuple[float, float],
+        *,
+        dries: bool = True,
+    ) -> None:
         """The part of a film in a box, with what the next few steps hold still."""
         ground = film.ground
         self._kind, self._raw = ground.kind, 1 - ground.kind.sizing
         self._keep, self._tilt = buffers, tilt
         self._water, self._damp = film.water[box], film.damp[box]
-        self._wetted = film.wetted[box]
+        self._wetted, self._last = film.wetted[box], film.last[box]
+        self._film = film
         self._loads = [
             (load, [part[box] for part in load.fields])
             for load in film.loads.values()
@@ -177,11 +167,18 @@ class _Patch:
         self._ease_across = ground.ease_across[box[0], x : x + columns - 1]
         self._height, self._finger = ground.height[box], ground.finger[box]
         self._cluster = ground.cluster[box]
-        wet = (self._water > _WET).astype(F32)
+        self._shut = ground.shut[box] * (self._water > 0)
+        wet = (self._water > np.maximum(self._shut * F32(_MATT), _WET)).astype(F32)
         bare = np.clip(1 - blur(wet, _EDGE_CELLS), 0, 1)
-        self._drying = (ground.airy[box] + F32(_EDGE) * bare * ground.edge[box]) * F32(0.92 / STEPS)
-        self._open = np.clip(self._water * F32(12), 0, 1)
-        self._grip = ground.grip[box] * (1 - F32(_LETS_GO) * self._damp)
+        self._drying = (ground.airy[box] + F32(_EDGE) * bare * ground.edge[box]) * F32(
+            _DRIES / STEPS
+        )
+        self._drinks = dries and self._raw < 1
+        if not dries:
+            self._drying.fill(0)
+        self._open = np.clip((self._water - self._shut) * F32(8), 0, 1)
+        self._grip = ground.grip[box]
+        self._grip = self._grip + (ground.halts[box] - self._grip) * self._damp
         lift = F32(_RELIEF * self._kind.depth * self._kind.sizing)
         self._bed = lift * self._height + ground.cockle[box] * self._damp
         self._moved = np.zeros_like(self._water)
@@ -214,6 +211,7 @@ class _Patch:
             self._open[rows],
             self._grip[rows],
             self._finger[rows],
+            self._shut[rows],
             [parts[0][rows] for _, parts in self._loads],
             [run[rows] for run in self._runs],
         )
@@ -253,6 +251,7 @@ class _Patch:
             upright.open.T,
             upright.grip.T,
             upright.finger.T,
+            upright.shut.T,
             [part.T for part in upright.afloat],
             [part.T for part in upright.runs],
         )
@@ -309,7 +308,9 @@ class _Patch:
         onward = keep.like("onward", drop)
         np.copyto(onward, drop > 0)
         depth = _picked(onward, water[:-1], water[1:], keep.like("depth", drop))
-        free = np.subtract(depth, F32(_HELD * self._raw), out=keep.like("free", drop))
+        shut = _picked(onward, row.shut[:-1], row.shut[1:], keep.like("shut", drop))
+        free = np.subtract(depth, shut, out=keep.like("free", drop))
+        free -= F32(_HELD * self._raw)
         np.maximum(free, 0, out=free)
         speed = np.multiply(free, F32(_DEEP), out=keep.like("speed", drop))
         speed += F32(_THIN + _SOAKED * self._raw)
@@ -339,7 +340,7 @@ class _Patch:
         spare = keep.like("spare", water)
         np.maximum(self._wetted[rows], water, out=self._wetted[rows])
         water -= np.minimum(self._drying[rows], water, out=spare)
-        if self._raw < 1:
+        if self._drinks:
             damp = self._damp[rows]
             np.multiply(np.subtract(1, damp, out=spare), F32(_DRINK), out=spare)
             water -= np.minimum(spare, water, out=spare)
@@ -348,6 +349,7 @@ class _Patch:
         np.copyto(dry, water < _DRY)
         wet = np.subtract(1, dry, out=keep.like("wet", water))
         water *= wet
+        np.copyto(self._last[rows], F32(self._film.clock), where=water > 0)
         lifting = self._moved[rows]
         lifting *= F32(_SCOUR)
         lifting += np.multiply(np.minimum(water, 1, out=spare), F32(_STIR), out=spare)

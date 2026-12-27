@@ -16,6 +16,44 @@ class TestKinds:
         dry = [kind(2.0).dry for kind in (Pen.pointed, Pen.ruling, Pen.pencil, Pen.crayon)]
         assert dry == [False, False, True, True]
 
+    @pytest.mark.parametrize(
+        ("pen", "is_"),
+        [
+            (
+                Pen.pointed(2.0),
+                Pen(
+                    width_px=2.0, swell=0.45, vary=0.14, blob=0.35, lift_px=14.0, lift_to=0.25, speed=0.18,
+                    ink=0.92, dip_px=1500.0, drain=0.25, skip=0.25, ragged_px=0.35,
+                ),
+            ),
+            (
+                Pen.ruling(2.0),
+                Pen(
+                    width_px=2.0, vary=0.09, blob=0.45, lift_px=4.0, lift_to=0.7, speed=0.06,
+                    ink=0.92, dip_px=1500.0, drain=0.25, skip=0.3, ragged_px=0.35,
+                ),
+            ),
+            (
+                Pen.pencil(2.0),
+                Pen(
+                    width_px=2.0, swell=0.1, vary=0.18, blob=0.05, lift_px=20.0, lift_to=0.5, speed=0.1,
+                    ink=0.62, dry=True,
+                ),
+            ),
+            (
+                Pen.crayon(2.0),
+                Pen(
+                    width_px=2.0, vary=0.12, blob=0.05, lift_px=10.0, lift_to=0.6, speed=0.05, ink=0.85,
+                    dry=True,
+                ),
+            ),
+        ],
+        ids=["pointed", "ruling", "pencil", "crayon"],
+    )  # fmt: skip
+    def test_a_kind_is_what_pictures_were_drawn_with(self, pen: Pen, is_: Pen) -> None:
+        """Every setting is pinned: a change to one redraws every line in every picture that uses the kind."""
+        assert pen == is_
+
     def test_a_ruling_pen_is_steadier_than_a_pointed_one(self) -> None:
         """It neither swells with the pull nor lifts to a point."""
         ruling, pointed = Pen.ruling(2.0), Pen.pointed(2.0)

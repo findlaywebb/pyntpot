@@ -46,3 +46,58 @@ curve at every half turn.
 data = "The model is David M. Raup's: “Geometric analysis of shell coiling: general problems”, *Journal of Paleontology* 40 (5), 1966, pages 1178 to 1190. None of the numbers is his. All twelve sets were chosen by eye, to look like the kind they are named for, and no specimen was measured."
 width = 1280
 quality = 80
+
+[[picture]]
+script = "radiolaria"
+title = "Radiolaria, in the manner of Haeckel"
+alt = "A black printed plate of fourteen glassy skeletons in cream and grey, a great pierced globe with six spines in the middle, bells, stars, a ring and a cross about it, numbered and named below"
+how = """
+Each skeleton is built in three dimensions by the rule of its kind: globes inside globes, a cone in joints, twenty spines set by Müller's law. Pores are pushed apart until they lie as cells do, and then moved off
+their places, so the lattice is regular and never quite. One black stone prints the plate. The ground is a crayon `tint` with the forms and their numbers left bare, and the
+forms are turned with a stipple `tint` on that bare paper; a buff, a grey and a little red are printed under it through `misfit`.
+"""
+data = "After the manner of Ernst Haeckel's plates in *Report on the Radiolaria collected by H.M.S. Challenger* (1887) and *Kunstformen der Natur* (1904), both long out of copyright. The forms are likenesses of fourteen genera, built by rule; no figure of his is copied and no specimen was measured."
+width = 1050
+quality = 72
+
+[[picture]]
+script = "butterfly_drawer"
+title = "A drawer of British butterflies"
+alt = "A mahogany drawer lined with stained cream paper, holding nine pinned butterflies above small handwritten labels: swallowtail, peacock, red admiral, brimstone, marbled white, a worn small tortoiseshell, small copper, orange-tip and common blue. A tenth label, for a purple emperor, has only a pin above it"
+how = """
+Only the right wings were drawn, as an SVG file of our own; `placed` turns them over for the left, and `vary` alters each wing a
+little, so that no two match. Three recipes paint every wing in turn: a `wash` of thick colour, `hatch` in a darker one that follows the
+veins, and fine strokes of body colour where the light from the top left catches the scales. The fringes and the fur are
+drawn a hair at a time.
+"""
+data = "The wings were drawn for this picture and are under the package's licence. They show the kinds, at their usual spans, and no real specimens; the labels say when and where each flies in Britain, and record no capture."
+reads = ["nature/butterflies.svg"]
+width = 1400
+quality = 86
+
+[[picture]]
+script = "feathers"
+title = "Three feathers, one of them half done"
+alt = "A sheet of drawing paper with a long barred pheasant's tail feather across it, a blue and black jay's feather, and a tawny owl's whose lower half is still pencil"
+how = """
+Every barb is a stroke of its own, about two and a half thousand of them, laid with `ink_lines` from the shaft outwards and heavier where the pattern is dark. The pattern itself is washed in first, and
+each barb carries its piece of it a little out of step with the next, which is what makes a feather's bars ragged. Where the vane has split, the barbs on each side lean away from the gap. The
+colour of the owl's feather stops half way, barb by barb, and the rest is `Pen.pencil`.
+"""
+data = "Drawn from the look of each kind, and not from a specimen. The feathers are not to one scale."
+width = 1280
+quality = 80
+
+[[picture]]
+script = "oak_slice"
+title = "The years of an oak, 1652 to 1970"
+alt = "A slice of oak with its bark on, fine brown rings, a crack to the heart, and a pencilled line from the pith to the bark with eleven years noted beside it, from 1652 to 1969"
+how = """
+The rings are a real tree's. Its 319 measured widths are laid out from the heart along the pencilled line, at 2.95 pixels to a millimetre. A trunk is never round, so away from the line the same rings are
+drawn closer and wander, and where they crowd every other one is left out, as an engraver would. Pores, rays and grain are laid over them, and the wood is a few loose `wash`es. The sanded strip and its
+dots, one for ten years, two for fifty and three for a hundred, are how timber is dated.
+"""
+data = "Core Q2564, European oak, Lockwood, measured by Michael Baillie: [`brit008.rwl`](https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/europe/brit008.rwl), International Tree-Ring Data Bank, NOAA, a public data set. The rings along the line are data; those round the rest of the trunk, the bark and the crack are drawn."
+reads = ["nature/rings.json"]
+width = 1200
+quality = 74

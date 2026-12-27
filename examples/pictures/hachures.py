@@ -20,9 +20,9 @@ from pathlib import Path
 from typing import Self
 
 import numpy as np
-from painting_kit import Page, blurred, layer, paint_from_command, ramp, resized
+from painting_kit import Page, layer, paint_from_command
 
-from pyntpot.ink import WashOptions, brush_from_id, hatch, ink_lines, wash
+from pyntpot.ink import WashOptions, blurred, brush_from_id, hatch, ink_lines, ramp, resized, wash
 from pyntpot.letters import FaceStyle, Hand, HandStyle, Setting
 
 #: The picture's width in pixels.
@@ -79,7 +79,7 @@ class Land:
         shrink = math.cos(math.radians((south + north) / 2))
         h = round(w * (north - south) / ((east - west) * shrink))
         metres = (east - west) * DEGREE_M * shrink / w
-        height = resized(coarse, w, h)
+        height = resized(coarse, w=w, h=h)
         down, right = np.gradient(blurred(height, 0.0022 * w), metres)
         return cls(box, height, right, down, metres, edge)
 
@@ -99,7 +99,7 @@ class Land:
 
     def lake(self, k: float) -> np.ndarray:
         """Where the ground is dead level at the lake's height."""
-        level = blurred(np.abs(self.height - LAKE_M) < LEVEL_M, 3 * k) > HALF
+        level = blurred(np.abs(self.height - LAKE_M) < LEVEL_M, max(3 * k, 1)) > HALF
         return level & (blurred(level, 14 * k) > HALF / 2)
 
 
@@ -148,7 +148,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     land = Land.read(size)
     h, w = land.height.shape
     edge, foot = land.edge, land.edge + h
-    page = Page.blank(size, foot + round(FOOT * size), seed=SEED, tint="#f6efdf", damp=0.6)
+    page = Page.blank(size, foot + round(FOOT * size), seed=SEED, tint="#f6efdf", wet_share=0.6)
     tone, lake = land.tone(), land.lake(k)
     tone[lake] = 0
     words = _names(land, tone, size)

@@ -20,9 +20,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from pyntpot.ink.noise import F32, blur
+from pyntpot.ink.noise import F32, blur, chamfer_distance
 from pyntpot.ink.wet_film import Film, Load, cell_means
-from pyntpot.ink.wet_touch import SEAM_PX, Touched
+from pyntpot.ink.wet_fronts import fronts
+from pyntpot.ink.wet_touch import CREEPS, SEAM_PX, Touched
 
 #: How many rows of cells are worked at a time.
 _STRIP = 24
@@ -37,7 +38,7 @@ _DEEPEST = 2.6
 #: The least that `blur` spreads a field, whatever it is asked for.
 _NEAR = 1.4
 #: How strongly ink follows the fibres of raw paper.
-_FIBRED = 0.4
+_FIBRED = 0.2
 #: What of a cell's neighbourhood it may strand before the rest counts as carried to an edge, the
 #: most an edge keeps beside that neighbourhood, and how far the rest is spread, in cells.
 _EVEN, _EDGE_MOST, _BACK = 1.15, 1.1, 3.0
@@ -50,6 +51,8 @@ _FRAY, _FRAY_RAW = 0.22, 0.10
 #: How far from an edge laid over dry paint a pixel reads the grid, in cells: on the side that was
 #: laid, and on the other, where a trace of it would show.
 _LAID_SIDE, _OLD_SIDE = 0.9, 2.0
+#: How near a jump in the time of drying a pixel is for it to be beside a front.
+_HALF_NEAR = 0.5
 #: The least mean weight a cell is divided by, and that under which it takes its neighbours' share.
 _LEAST, _HALF_BARE = 0.03, 0.15
 #: The water beyond what was laid in a cell that only crept there and leaves the edge where the
@@ -57,6 +60,8 @@ _LEAST, _HALF_BARE = 0.03, 0.15
 _CREPT, _RAN = 0.18, 7.0
 #: How much further out a front lies on a paper that does not hold it.
 _LOOSE = 0.25
+#: The least that a paper with no dark edge lets a front out, however well it is sized.
+_LETS = 0.4
 #: The share of a cell a brush touches for all of it to count as wet.
 _COVERED = 0.98
 #: How raw a paper is on which ink shows where water ran, and not where it stood.
@@ -100,7 +105,7 @@ def dried(film: Film, face: PaperFace, touched: Touched) -> list[np.ndarray]:
     """
     back = _Back(film, face, touched.seam)
     wet = back.wetted(touched)
-    near = touched.edges(wet)
+    near = np.minimum(touched.edges(wet), back.front())
     return [back.density(load, wet, near) for load in film.loads.values()]
 
 
@@ -117,7 +122,36 @@ class _Back:
         fray = _FRAY + (_FRAY_RAW - _FRAY) * min(self._raw * 1.5, 1)
         self._clumps = np.clip(film.ground.cluster, *_CLUMPS) * F32(0.7) + F32(0.3)
         self._push = F32(fray * self._tooth / self._cell)
+        self._seam: np.ndarray | None = None
+        ran = self._ran_back()
+        seam = seam if ran is None else np.where(np.abs(ran) < np.abs(seam), ran, seam)
+        self._ran = ran
         self._seam = seam if (seam < SEAM_PX).any() else None
+
+    def front(self) -> np.ndarray:
+        """How far each pixel that water ran back over lies inside the line where it stopped."""
+        if self._ran is None:
+            return F32(SEAM_PX) * np.ones((1, 1), F32)
+        return np.where(self._ran > 0, self._ran, F32(SEAM_PX))
+
+    def _ran_back(self) -> np.ndarray | None:
+        """How far each pixel lies from where a backrun stopped, over 0 on the side that ran."""
+        film = self._film
+        sized = film.ground.kind.sizing > CREEPS
+        found = fronts(film.last, film.wetted > 0) if sized else None
+        if found is None:
+            return None
+        side, near = found
+        inside, close = (
+            np.empty(self._face.height.shape, bool),
+            np.empty(self._face.height.shape, bool),
+        )
+        for rows in self._strips():
+            places = self._places(rows)
+            inside[rows] = places.read(side) > 0
+            close[rows] = places.read(near.astype(F32)) > _HALF_NEAR
+        far = np.where(inside, chamfer_distance(~inside), -chamfer_distance(inside))
+        return np.where(close, np.clip(far, -SEAM_PX, SEAM_PX), F32(SEAM_PX)).astype(F32)
 
     def _strips(self) -> list[slice]:
         """The plate's rows, a few rows of cells at a time."""
@@ -148,7 +182,7 @@ class _Back:
                 (0.35, 0.45, 5),
             )
         else:
-            loose = 1 - min(self._ground.kind.rim, 1.0)
+            loose = (1 - min(self._ground.kind.rim, 1.0)) * max(self._raw, _LETS)
             ran = np.clip((film.wetted - film.laid - F32(_CREPT * (1 - loose))) * F32(_RAN), 0, 1)
             ran[cell_means(touched.share, self._cell) > _COVERED] = 1
             past, hold = _softened(ran), (0.42 - _LOOSE * loose, 0.22, 5 - 2 * loose)
