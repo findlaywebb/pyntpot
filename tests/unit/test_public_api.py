@@ -109,6 +109,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "pigment_densities",
     "placed",
     "ramp",
+    "read_recipe",
     "read_svg",
     "redraw",
     "redraw_line",

@@ -241,6 +241,8 @@ density, for a pigment such as `pine_soot`.
 
 ::: pyntpot.ink.LayStroke
 
+::: pyntpot.ink.read_recipe
+
 ::: pyntpot.ink.paint_by_recipe
 
 ::: pyntpot.ink.drawing_layers

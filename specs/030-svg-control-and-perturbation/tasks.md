@@ -31,7 +31,7 @@ C. Recipe
 - [x] `line_directions.py`: hatching that follows the lines a selector picks.
 - [x] `overlapping.py`, `stroke_laying.py`: a stroke stops at what is in front of it; `open_width`. Commit.
 - [x] `crisp_washing.py`: the edge, the rim and the drift of a recipe's wash; `Handling.damp`. Commit.
-- [ ] `recipe_file.py`: `read_recipe`. Commit.
+- [x] `recipe_file.py`: `read_recipe`. Commit.
 
 D. Reader
 
@@ -43,7 +43,7 @@ D. Reader
 
 E. Command, example, docs
 
-- [ ] `pyntpot drawing --recipe`.
+- [x] `pyntpot drawing --recipe`.
 - [ ] `butterfly.svg`, `butterfly.toml`, `how_to_drawing_recipe.py`, its offline test.
 - [ ] The how-to page and its figure; the older page's list of refusals.
 - [ ] Mutation-test the changed functions; name the survivors here.

@@ -473,6 +473,7 @@ pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None)
 pyntpot.ink.pigment_densities(dens: np.ndarray, aux: dict[str, np.ndarray] | None, b: Brush) -> list[np.ndarray]
 pyntpot.ink.placed(shapes: Sequence[Shape], *, to: Point | None = None, about: Point = (0.0, 0.0), turn_deg: float = 0.0, scale: float | tuple[float, float] = 1.0, group: str = '') -> list[Shape]
 pyntpot.ink.ramp(field: np.ndarray, low: float, high: float) -> np.ndarray
+pyntpot.ink.read_recipe(path: Path) -> Recipe
 pyntpot.ink.read_svg(path: Path, *, w: int, h: int, margin: float = 0.0, tolerance: float = 0.1) -> list[Shape]
 pyntpot.ink.redraw(shapes: Sequence[Shape], *, line: Looseness | LineChange | None = None, colour: Looseness | None = None, seed: int = 0, share_edges: bool = False) -> list[Shape]
 pyntpot.ink.redraw_line(line: npt.ArrayLike, how: Looseness, *, seed: int = 0) -> list[np.ndarray]

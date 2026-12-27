@@ -50,7 +50,8 @@ a `LineChange` of the caller's; `vary`, one thing a `Variation` apart from the n
 everything moved by one smooth field.
 To say how each kind of part is painted: a `Recipe` holds a `Handling` for each selector, whose
 strengths are a `Grade` each and whose fills and strokes may be a `LayFill` or a `LayStroke` of the
-caller's; `paint_by_recipe` paints the picture and `drawing_layers` gives its layers.
+caller's; `read_recipe` has one from a TOML file; `paint_by_recipe` paints the picture and
+`drawing_layers` gives its layers.
 
 It does not letter, read geographic data or touch the network.
 """
@@ -95,6 +96,7 @@ from pyntpot.ink.pigment_table import (
 from pyntpot.ink.placing import placed
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.profiles import Along, pigment_densities
+from pyntpot.ink.recipe_file import read_recipe
 from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
 from pyntpot.ink.selecting import Selector, select
 from pyntpot.ink.shape_moving import Variation, vary, warp
@@ -195,6 +197,7 @@ __all__: list[str] = [
     "pigment_densities",
     "placed",
     "ramp",
+    "read_recipe",
     "read_svg",
     "redraw",
     "redraw_line",

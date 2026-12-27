@@ -51,6 +51,8 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   limits, because each can be made to multiply without end by a small file.
 - **A gradient is a wash for each of its colours**, each fading as the next comes in, for that is how paint does it. White in one is
   the paper.
+- **A recipe can be a file.** `read_recipe` reads TOML with the names the Python has, so there is one vocabulary to learn and nothing
+  to keep in step but a test. `pyntpot drawing --recipe` paints by it.
 - **A drawing can be kept.** `write_svg` writes shapes for an editor to open and `read_svg` to read back within 0.05 pixels, with
   everything a `Shape` says. `Shape.from_mask` rings what a mask covers, so what a program painted can be redrawn by hand.
 - **A dash is measured to where the mark ends**, so a round nib is lifted half its width early and a brush is not.
