@@ -11,6 +11,10 @@ paints shapes that touch, each with its own edge; `separated` turns one wash int
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
 drops, as a mask for `wash`).
+To make the masks and fields these take: `filled` (a mask from outlines), `blurred`, `ramp` and
+`resized` (one field from another), `edge_distance` (how far inside a mask), `line_distances`
+(how far along a line and to which side, as `LineDistances`) and `rise_angle` (which way a field
+rises, for `hatch`).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
@@ -53,6 +57,8 @@ from pyntpot.ink.effect_pen_casing import pen_casing
 from pyntpot.ink.effect_reserve import reserve
 from pyntpot.ink.effect_shadow import shadow
 from pyntpot.ink.effect_types import Casing, Glow, PenCasing, Reserve, Shadow
+from pyntpot.ink.field_distances import LineDistances, edge_distance, line_distances, rise_angle
+from pyntpot.ink.field_shaping import blurred, filled, ramp, resized
 from pyntpot.ink.hatching import hatch
 from pyntpot.ink.io import save_image
 from pyntpot.ink.line_inking import ink_lines
@@ -99,6 +105,7 @@ __all__: list[str] = [
     "Glow",
     "Group",
     "LineChange",
+    "LineDistances",
     "Looseness",
     "PaperStyle",
     "PenCasing",
@@ -114,29 +121,36 @@ __all__: list[str] = [
     "Variation",
     "WashOptions",
     "WashStyle",
+    "blurred",
     "brush_from_id",
     "brush_ids",
     "casing",
     "charge",
     "composite",
+    "edge_distance",
+    "filled",
     "fluid_modulate",
     "glow",
     "hatch",
     "ink_aux",
     "ink_density",
     "ink_lines",
+    "line_distances",
     "paint_drawing",
     "paper_plate",
     "pen_casing",
     "pigment",
     "pigment_densities",
     "placed",
+    "ramp",
     "read_svg",
     "redraw",
     "redraw_line",
     "reserve",
     "resist",
+    "resized",
     "rgb",
+    "rise_angle",
     "salt",
     "save_image",
     "select",

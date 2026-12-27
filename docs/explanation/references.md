@@ -78,6 +78,20 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Implemented in: `pyntpot.ink.noise.chamfer_distance`
 - Note: the code's two-pass mask uses weights 1 and 1.41421356 (`pyntpot.ink.noise.chamfer_distance`), one sweep down the rows and one back up.
 
+## `distance-transform` exact distance by the lowest parabola
+
+- Canonical source: Felzenszwalb, P. F.; Huttenlocher, D. P. (2012). Distance Transforms of Sampled Functions. *Theory of Computing* 8, 415-428. https://doi.org/10.4086/toc.2012.v008a019 [verified: the journal's page 200, authors, title, volume and pages in its citation tags; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.nearest_seed.nearest_seed`, `pyntpot.ink.field_distances.edge_distance`, `pyntpot.ink.field_distances.line_distances`
+- Note: the source finds the least distance along each row in turn. Here the parabolas of every row are worked through together, a column at a time, and what comes back is the place of the nearest seed.
+
+## `antialiased-distance` distance to an edge between pixels
+
+- Canonical source: Gustavson, S.; Strand, R. (2011). Anti-aliased Euclidean distance transform. *Pattern Recognition Letters* 32(2), 252-257. https://doi.org/10.1016/j.patrec.2010.08.010 [verified-via-index: Crossref record by bibliographic search; the paper itself not read; 2026-12-27]
+- Design input: the canonical source above, its title and record only.
+- Implemented in: `pyntpot.ink.field_distances.edge_distance`
+- Note: the idea taken is that a pixel's coverage and the mask's slope say where in it the edge lies. The slope here is the steeper side's, held to one pixel, which is this library's own choice.
+
 ## `box-blur` Gaussian by three box passes
 
 - Canonical source: Wells, W. M. (1986). Efficient Synthesis of Gaussian Filters by Cascaded Uniform Filters. *IEEE Transactions on Pattern Analysis and Machine Intelligence* PAMI-8(2), 234-239. https://doi.org/10.1109/TPAMI.1986.4767776 [verified-via-index: Crossref record, publisher page 202 with an empty body; 2026-10-07]
