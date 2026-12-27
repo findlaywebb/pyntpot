@@ -9,7 +9,7 @@ Load `paint-a-picture` first. `docs/how-to/redraw-and-paint-a-drawing.md` is the
 
 ## The one principle
 
-**Let the pen and the colour stray separately.** A filter moves both together, and the eye sees a wobbly vector. A hand draws the outline once and colours it later, so they agree in some places and miss in others. In code: `loose_line` and `loose_colour` are two different settings with two different scales, never one.
+**Let the pen and the colour stray separately.** A filter moves both together, and the eye sees a wobbly vector. A hand draws the outline once and colours it later, so they agree in some places and miss in others. So `loose_line` and `loose_colour` are two settings with two scales, never one.
 
 ## Which tool
 
@@ -18,7 +18,7 @@ Load `paint-a-picture` first. `docs/how-to/redraw-and-paint-a-drawing.md` is the
 | The line drawn again by a hand | `pyntpot.ink.redraw_line` for points, `pyntpot.ink.redraw` for shapes, with a `pyntpot.ink.Looseness` |
 | Copies that are not copies | `pyntpot.ink.placed` with a `group`, then `pyntpot.ink.vary` with a `pyntpot.ink.Variation` |
 | Everything shifted together, so that what touches still touches | `pyntpot.ink.warp` |
-| Cells or petals that share a border, drawn once | `share_edges=True` on `pyntpot.ink.redraw` or `pyntpot.ink.Recipe`. Not `vary`, which pulls them apart |
+| Cells or petals that share a border, drawn once | `share_edges=True` on `pyntpot.ink.redraw` or `pyntpot.ink.Recipe`. Not `vary`, which slides them over each other |
 | Each part painted its own way | A `pyntpot.ink.Recipe` of `pyntpot.ink.Handling`, by class or id |
 | The same, in a file beside the drawing | `pyntpot.ink.read_recipe`, or `pyntpot drawing FILE --recipe FILE`. The keys are the field names |
 | The layers, to put under or over your own | `pyntpot.ink.drawing_layers`; `pyntpot.ink.paint_by_recipe` gives the finished page |
@@ -31,16 +31,16 @@ How loose is loose enough: [reference/looseness.md](reference/looseness.md).
 
 ## Prepare the file
 
-- Give each kind of part a `class` (`vein`, `petal`), and each whole thing (a leaf with its veins) a `g` with one. Everything after this is said by class.
-- Order shapes back to front. The reader keeps the file's order, and a fill is laid round what is in front of it, and in a recipe a stroke stops there too.
-- Give an open line `fill="none"`. SVG fills a path that names no fill in black, even an open one.
+- Give each kind of part a `class` (`vein`, `petal`), and each whole thing (a leaf with its veins) a `g` with one.
+- Order shapes back to front. A fill is laid round what is in front of it, and in a recipe a stroke stops there too.
+- Give an open line `fill="none"`. SVG fills it in black if it names none.
 - Text must be outlines, or better, left out and lettered with `pyntpot.letters.inscribe`.
 
-The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or id, opacity, gradients on fills and dashes. It refuses, naming the file and the line: text, images, clips, masks, filters, patterns, markers, gradients on strokes, and units other than px. It never leaves a thing out in silence. If it refuses, change the file.
+The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or id, opacity, gradients on fills and dashes. It refuses, naming the file and the line: text, images, clips, masks, filters, patterns, markers, gradients on strokes, and units other than px. If it refuses, change the file.
 
 ## Write a recipe
 
-`"*"` first, for what is true of every part; exceptions after it. A later entry wins field by field, so an exception says only what differs.
+`"*"` first, for what is true of every part; exceptions after it. An exception says only what differs.
 
 - **Colour**: name a `pigment` for what matters. Where none is named the part takes the drawing's own colours, each as a thin wash: a pale pink is a little rose, and white is bare paper. That suits a gradient, such as a petal pale at its foot.
 - **Tone**: `body` as a pair, and `toward_deg`, so that no fill is flat. `body_varies` of 0.1 to 0.4, so that no two leaves are one green. A mix is a mapping of pigment to such a pair: green at the top, sienna at the foot.
@@ -56,7 +56,7 @@ The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or i
 
 ## Worked example
 
-`scripts/fell_by_recipe.py OUT` paints `examples/drawings/fell.svg` twice, side by side, in about six seconds: plainly, and by a recipe with graded mixes, hatching that follows the wall, stippled trees that differ, and a pencilled wall. Put your own file and classes in. Its weak point: the outlines of the smallest trees stray too far for their size.
+`scripts/fell_by_recipe.py OUT` paints `examples/drawings/fell.svg` twice, side by side, in about six seconds: plainly, and by a recipe with graded mixes, hatching that follows the wall, stippled trees that differ, and a pencilled wall. Weak point: the outlines of the smallest trees stray too far for their size.
 
 ## Look before you paint large
 
@@ -74,8 +74,6 @@ Proof at a third: `scale=1/3`, with the size, the margin and the `tolerance` of 
 - **A white line vanished**: white is bare paper. Name `chinese_white`.
 - **A thorn or a sepal stood off its stem.** A stroke lies over every fill, so draw such a part with its foot inside the stem, and its outline as an open line with no foot.
 - **`loose_line` in a later entry replaces the whole table**, not one number in it. What it leaves out is 0.
-
 - **Fill and outline parted company** when a drawing went through `pyntpot.ink.redraw` first and a recipe after. Put the looseness in the recipe.
 - **One looseness for the whole drawing rounds every corner alike**, and it reads as cut from a stencil. `corner_px` belongs on the colour; leave the pen's corners sharp.
 - **Looseness is in full-size pixels and does not know how big the thing is.** What suited the fell wrecked trees 30 px across. Give small parts an entry of their own.
-- **Cells that touch came apart under `vary`.** Use `warp`, with `share_edges`.
