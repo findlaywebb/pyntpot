@@ -77,10 +77,12 @@ class TestRunTogether:
             reach.append(across(laid(PAIR, late, paper)[BLUE])[50:73].sum())
         assert reach[1] < reach[0] / 3
 
-    def test_parts_of_one_wait_go_in_together(self, paper: Sheet) -> None:
-        """A wait is counted from the first part laid and not from the last."""
-        far = part(22, 34, "left", "one")
-        reach = across(laid([PAIR[0], far, PAIR[1]], WET, paper)[BLUE])[50:73].sum()
+    @pytest.mark.parametrize("wait", [0.2, 0.15], ids=["with it", "before it"])
+    def test_a_wait_is_counted_from_the_first_part_laid(self, wait: float, paper: Sheet) -> None:
+        """A part laid in between puts the next one off by nothing, whether it went in with it or before."""
+        far = part(22, 34, "far", "one")
+        parts: Parts = {**WET, ".far": Handling(pigment="raw_sienna", body=0.6, wait=wait)}
+        reach = across(laid([PAIR[0], far, PAIR[1]], parts, paper)[BLUE])[50:73].sum()
         assert reach > 0.8 * across(laid(PAIR, WET, paper)[BLUE])[50:73].sum()
 
     def test_a_proof_is_the_print_made_small(self, paper: Sheet) -> None:
@@ -94,6 +96,16 @@ class TestRunTogether:
             small_way = proof[name][15:21].mean(axis=0)
             its_way = whole[name][45:63].mean(axis=0).reshape(-1, 3).mean(axis=1)
             assert abs(small_way - its_way)[inside].max() < 0.08
+
+    def test_a_part_is_dropped_into_what_is_behind_it_and_not_laid_round(
+        self, paper: Sheet
+    ) -> None:
+        """The brown runs on under a spot that is dropped in once it is dry."""
+        spot = part(35, 60, "right", "one")
+        parts: Parts = {**MIX, ".wing": Handling(fill="wet", wait=1.5)}
+        densities = laid([PAIR[0], spot], parts, paper)
+        inside = (ROWS, slice(41, 54))
+        assert min(densities[BROWN][inside].min(), densities[BLUE][inside].min()) > 0.2
 
     def test_what_is_in_front_of_the_thing_stays_clear(self, paper: Sheet) -> None:
         """A box that is no part of it, between the two or before both, is laid round."""

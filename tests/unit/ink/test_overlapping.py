@@ -58,8 +58,8 @@ class TestRunsUnder:
 
     def test_a_line_may_run_off_the_plate(self) -> None:
         """What is beyond it is not looked at, and what is on it still counts."""
-        assert runs_under(np.array([[-8.0, -4.0], [30.0, 15.0], [75.0, 38.0]]), FRONT, 2.0)
-        assert not runs_under(np.array([[45.0, -5.0], [45.0, 40.0]]), FRONT, 2.0)
+        assert runs_under(np.array([[-8.0, 5.0], [75.0, 20.0]]), FRONT, 2.0)
+        assert not runs_under(np.array([[45.0, -5.0], [45.0, 30.0]]), FRONT, 2.0)
         assert not runs_under(np.array([[-9.0, 5.0], [-3.0, 45.0]]), FRONT, 2.0)
 
 
