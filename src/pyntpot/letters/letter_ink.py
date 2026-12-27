@@ -155,8 +155,8 @@ def _edged(word: LaidWord, window: _Window, inking: InkingStyle, seed: int) -> n
     cut = np.interp(-gain / sigma, _SIGMAS, _NORMAL).astype(F32)
     soft = blur(filled, _blur_radius(size) / _BLUR_REACH)
     widest = F32(max(0.3 if inking.grain else 0.18, 0.26 / _blur_radius(size)))
-    # Where the ink gains far the cut is low, and a wider ramp would ink the paper the blur never reached.
-    ramp = np.minimum(widest, 2 * cut)
+    # A cut near 0 or 1 takes a narrow ramp, so that bare paper stays bare and a stroke's middle solid.
+    ramp = np.minimum(widest, 2 * np.minimum(cut, 1 - cut))
     return _block_mean(np.clip((soft - cut) / ramp + F32(0.5), 0, 1), fill // window.tone)
 
 
