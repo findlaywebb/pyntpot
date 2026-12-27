@@ -64,6 +64,16 @@ One scale for the whole ribbon, a hundred people to a full-size pixel, near enou
 
 **Data.** Plate 11 of the charts W. E. B. Du Bois and his students at Atlanta University drew for the Paris Exposition of 1900, in the public domain. The plate is at the [Library of Congress](https://www.loc.gov/), among the photographs and charts assembled for the Paris Exposition. The numbers are the tables of the [#DuBoisChallenge](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-02-16) (CC0), checked against the plate. The wording about people is ours, in today's language; the figures, the forms and the colours are theirs.
 
+## The part of all household wealth held by Black households, the United States, 1989 to 2026
+
+![A tall gold field on a worn buff board, headed in heavy square capitals, with a thin black band along its foot that is as thin in 2026 as it was in 1989](data-by-hand/wealth-by-race.webp)
+
+*Painted by `examples/pictures/wealth_by_race.py`.*
+
+`pyntpot.charts` lays the two colours, in its `GOUACHE` manner, and rules the years; the capitals and the broken board are the helper's. The field is all the wealth there is at every date, so the height of the band is a share: 4.0 per cent at the left, 3.7 at the right, and between 3.3 and 4.7 at every date. The whole is written along the foot, and it grew ninefold.
+
+**Data.** The [Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html) of the Board of Governors of the Federal Reserve System, from September 1989 to September 2026, in the public domain. The names of the groups are the Board's. The dollars are those of each date, with nothing taken off for the rise in prices. The Board's file gives no number of households, so this is a share of wealth and says nothing of how many people share it. At the last date Black households held 1.5 per cent of the shares and mutual funds and 13 per cent of the consumer debt. The manner is that of the charts W. E. B. Du Bois and his students at Atlanta University drew for Paris in 1900; the plate is ours, and copies none of theirs.
+
 ## The price of wheat, and wages, 1565 to 1821
 
 ![An engraved chart on old folded paper. Fifty-two yellow bars, shaded with ruled lines, give the price of wheat from 1565 to 1821 and climb steeply after 1790. Below them a red line of wages rises slowly over a blue wash, and twelve tinted boxes along the top give the reigns.](data-by-hand/wheat-and-wages.webp)
