@@ -204,6 +204,23 @@ class TestPen:
         fresh, spent = (laid(bar(6, 30, dipped=d), sheet(), PENNED).sum() for d in (0.5, 15.5))
         assert spent < 0.75 * fresh
 
+    def test_a_dip_runs_down_along_a_line_that_is_turned(self) -> None:
+        """On a line 60 degrees down the page the second half of a stroke is as much paler as on a level one."""
+        shares = []
+        for turn in (0, 60):
+            way = math.radians(turn)
+            word = replace(bar(6, 30, angle=-turn, dipped=6), turn=way)
+            ink = laid(word, sheet(), replace(PLAIN, fade=0.42))
+            rows, columns = np.indices(ink.shape)
+            later = (columns - 100) * math.cos(way) + (rows - 80) * math.sin(way) > 0
+            shares.append(ink[later].sum() / ink[~later].sum())
+        assert shares[1] == pytest.approx(shares[0], abs=0.01) != 1
+
+    def test_a_pen_that_has_run_down_still_writes(self) -> None:
+        """Ink stops failing where a dip is spent, so a word twice as long as a dip is no paler at its end."""
+        down, twice = (laid(bar(6, 30, dipped=d), sheet(), PENNED).sum() for d in (18.0, 40.0))
+        assert twice == pytest.approx(down, rel=0.15)
+
     def test_an_engraver_s_ink_does_not(self) -> None:
         """Without a fade it makes no difference how far along the line a word is."""
         one, other = (laid(bar(6, 30, dipped=d), sheet(), ENGRAVED) for d in (0.5, 15.5))
@@ -270,6 +287,12 @@ class TestWindow:
         """A word wholly past an edge is not worked at all."""
         gone = replace(bar(10, 20), rings=(bar(10, 20).rings[0] + 400,))
         assert word_density(gone, sheet(), ENGRAVED, 1) is None
+
+    def test_a_word_over_the_top_and_left_is_inked_to_the_edge(self) -> None:
+        """The first row and the first column of the sheet have ink where a word lies across them."""
+        across = LaidWord((np.array([(-9.0, -9), (9, -9), (9, 9), (-9, 9)]),), 20, (0, 0), 0, 0)
+        ink = laid(across, sheet(), PLAIN)
+        assert min(ink[0, :8].min(), ink[:8, 0].min()) > 0.9
 
     def test_a_word_over_the_edge_is_cut(self) -> None:
         """What is on the sheet is what would be there were the sheet larger."""

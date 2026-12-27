@@ -1,8 +1,10 @@
-"""What each inking lays, pinned to literals: a title on a rising line and a caption under it.
+"""What each inking lays, pinned to literals: a title on a rising line and a caption under it, and letters 130 high.
 
 The other tests say what each part of an inking does. These hold how much it does, so that a changed
 dip, edge or grain shows.
 """
+
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -23,6 +25,15 @@ SETTINGS = [
     Setting(
         "the lake below Loughrigg, in the evening", 18.0, anchor=(20, 108), face="notebook-cursive"
     ),
+]
+#: Letters 130 high, on a path that bends twice and stops short of the last of them.
+LARGE = [
+    Setting(
+        "Rydal",
+        130.0,
+        path=((10.0, 120.0), (90.0, 135.0), (140.0, 130.0), (230.0, 150.0)),
+        face="engraver-roman",
+    )
 ]
 #: The mean of the ink in each of eight parts across the title, then across the caption, and its spread in each.
 LAID: dict[str, tuple[InkingStyle, list[float], list[float]]] = {
@@ -197,3 +208,62 @@ def test_an_inking_lays_what_it_laid(name: str) -> None:
     ink = lettering_density(SETTINGS, Sheet(w=400, h=120, gran_px=3, seed=4), inking, seed=2)
     assert [float(part.mean()) for part in _parts(ink)] == pytest.approx(means, abs=2e-4)
     assert [float(part.std()) for part in _parts(ink)] == pytest.approx(spreads, abs=2e-4)
+
+
+#: The two lines on a proof or a print, and letters 130 high on a path that bends and is too short for them, on
+#: either: the mean of the ink in each of four parts across the sheet, then its spread in each.
+AT_SCALE: dict[str, tuple[InkingStyle, float, list[Setting], list[float]]] = {
+    "pencilled-proof": (
+        PENCILLED,
+        0.5,
+        SETTINGS,
+        [0.05456, 0.05254, 0.06053, 0.02799, 0.17, 0.16723, 0.17497, 0.12125],
+    ),
+    "penned-print": (
+        PENNED,
+        2.0,
+        SETTINGS,
+        [0.07601, 0.06581, 0.08418, 0.03319, 0.23362, 0.20796, 0.2404, 0.14223],
+    ),
+    "engraved-large": (
+        ENGRAVED,
+        1.0,
+        LARGE,
+        [0.11966, 0.08812, 0.10596, 0.04305, 0.28745, 0.2579, 0.26777, 0.18471],
+    ),
+    "pencilled-large": (
+        PENCILLED,
+        0.5,
+        LARGE,
+        [0.07461, 0.05513, 0.07511, 0.03, 0.19747, 0.1711, 0.20043, 0.13825],
+    ),
+    "penned-large": (
+        PENNED,
+        1.0,
+        LARGE,
+        [0.11295, 0.08698, 0.1124, 0.0416, 0.2766, 0.25309, 0.27942, 0.18308],
+    ),
+}
+
+
+def _scaled(setting: Setting, scale: float) -> Setting:
+    """A setting in the pixels of a sheet at a scale."""
+    if setting.path is not None:
+        return replace(setting, size=setting.size * scale, path=np.array(setting.path) * scale)
+    x, y = setting.anchor or (0, 0)
+    return replace(setting, size=setting.size * scale, anchor=(x * scale, y * scale))
+
+
+def _summed(inking: InkingStyle, scale: float, settings: list[Setting]) -> list[float]:
+    """The mean and then the spread of the ink in each of four parts of a sheet 400 by 200 at full size."""
+    sheet = Sheet(w=round(400 * scale), h=round(200 * scale), gran_px=3, seed=4, scale=scale)
+    ink = lettering_density([_scaled(one, scale) for one in settings], sheet, inking, seed=2)
+    parts = np.split(ink, 4, axis=1)
+    return [float(part.mean()) for part in parts] + [float(part.std()) for part in parts]
+
+
+@pytest.mark.parametrize("name", AT_SCALE, ids=AT_SCALE)
+def test_an_inking_lays_what_it_laid_at_a_scale(name: str) -> None:
+    """Small type and very large, on a proof and a print, have the ink they had when they were pinned."""
+    inking, scale, settings, summed = AT_SCALE[name]
+    assert _summed(inking, scale, settings) == pytest.approx(summed, abs=2e-4)

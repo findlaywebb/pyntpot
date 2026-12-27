@@ -106,6 +106,22 @@ class TestPlaces:
             lettering_density([short], paper, PLAIN), lettering_density([long], paper, PLAIN)
         )
 
+    def test_text_runs_on_the_way_its_path_was_going(self, paper: Sheet) -> None:
+        """Past the end of a path that bends, it goes on along the last part of it, as if that were longer."""
+        bent = [(40, 120), (80, 120), (92, 113)]
+        short, long = (
+            lettering_density([words("HHHH", path=path)], paper, PLAIN)
+            for path in (bent, [*bent, (188, 57)])
+        )
+        np.testing.assert_allclose(short, long, atol=1e-6)
+
+    def test_each_row_of_a_block_is_its_own_text(self, paper: Sheet) -> None:
+        """A block's rows are lettered, and not its text once for each."""
+        block = words("Rydal Water", anchor=(40, 60), lines=("Rydal", "Water"))
+        rows = [words("Rydal", anchor=(40, 60)), words("Water", anchor=(40, 60 + 1.06 * 40))]
+        whole, apart = (lettering_density(them, paper, PLAIN) for them in ([block], rows))
+        np.testing.assert_allclose(whole, apart, atol=1e-6)
+
     def test_a_repeated_point_is_no_corner(self, paper: Sheet) -> None:
         """A path that gives a point twice is the path without it."""
         once, twice = (

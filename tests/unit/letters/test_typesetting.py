@@ -184,8 +184,8 @@ class TestMixedLine:
         ("pieces", "says"),
         [
             ([FIRST, replace(FIRST, lines=("a", "b"))], "^a piece .* no lines$"),
-            ([replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "from an anchor"),
-            ([FIRST, replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "from an anchor"),
+            ([replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "^a mixed line is set"),
+            ([FIRST, replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "^a mixed line is set"),
         ],
         ids=["lines", "first-on-a-path", "later-on-a-path"],
     )

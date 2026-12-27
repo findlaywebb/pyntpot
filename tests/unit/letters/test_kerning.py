@@ -60,6 +60,12 @@ class TestLayoutFeatures:
         made = Kerning(font("feature kern { pos [A] [V] -50; } kern;"))
         assert (made.between("A", "V"), made.between("A", "T")) == (-0.05, 0)
 
+    def test_two_lookups_add_up(self) -> None:
+        """A pair in each of two lookups is moved by both, as a shaper moves it."""
+        both = "lookup a { pos A V -50; } a; lookup b { pos A V -20; } b;"
+        made = font(both + " feature kern { lookup a; lookup b; } kern;")
+        assert Kerning(made).between("A", "V") == pytest.approx(-0.07)
+
     def test_another_feature_s_pairs_are_not_kerning(self) -> None:
         """Pairs moved for another purpose are not read."""
         assert Kerning(font("feature cpsp { pos A V -50; } cpsp;")).between("A", "V") == 0
