@@ -73,7 +73,8 @@ The rest of this page is about `inscribe`.
     *Painted by `examples/period_lettering.py` (figure plate).*
 
 6. Say what the letters are written with. `inscribe` is `ENGRAVED` unless you pass another inking:
-    `PENNED` is brown ink that runs down and is dipped again, and `PENCILLED` is graphite on the paper's tooth.
+    `PENNED` is brown ink that runs down and is dipped again, `PENCILLED` is graphite on the paper's tooth, and
+    `CRAYONED` is a heavy title in a lithographer's crayon.
     Lay ink and pencil in two calls:
 
     <!-- from examples/period_lettering.py -->
@@ -84,6 +85,10 @@ The rest of this page is about `inscribe`.
     ![A page of a notebook. Rosa canina, L. is written large in a sloping pen hand, with a note on the dog rose below it in a plain brown hand whose ink pales and darkens again. Under that are two remarks in grey pencil.](../images/how-to/period-notebook.webp)
 
     *Painted by `examples/period_lettering.py` (figure notebook).*
+
+7. Make a heavier title with a `weight`, a share of the lettering's size put on each side of every stroke:
+    `replace(ENGRAVED, weight=0.024)` makes a bold of the print hand, and suits a poster's capitals. The letters are set no further
+    apart for it, so give the setting a `tracking` of about 0.1. `CRAYONED` has a weight of its own.
 
 ## Result
 

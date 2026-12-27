@@ -97,6 +97,7 @@ IMAGES_009A: tuple[DocsImage, ...] = (
     _gallery("brush-gallery-trk", "brush_gallery", "trk"),
     _gallery("pigment-gallery-roles", "pigment_gallery", "roles"),
     _gallery("pigment-gallery-painters", "pigment_gallery", "painters"),
+    _gallery("pigment-gallery-inks", "pigment_gallery", "inks"),
     _gallery("pigment-gallery-glazes", "pigment_gallery", "glazes"),
     _gallery("palettes", "pigment_gallery", "palettes"),
     # 009a-line-effects: the sweeps (the how-to's and the tutorial's), then the slice's other figures.

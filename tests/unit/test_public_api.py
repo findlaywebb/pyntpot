@@ -28,6 +28,7 @@ PUBLIC: tuple[str, ...] = (
 )
 
 INK_PUBLIC: tuple[str, ...] = (
+    "INK_TONES",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
     "PAPERS",
@@ -38,10 +39,13 @@ INK_PUBLIC: tuple[str, ...] = (
     "Blooms",
     "Box",
     "Brush",
+    "BrushMark",
+    "BrushStroke",
     "BrushStyle",
     "Canvas",
     "Casing",
     "Colour",
+    "Dip",
     "Flow",
     "Glow",
     "Grade",
@@ -67,6 +71,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "Shape",
     "Sheet",
     "TintKind",
+    "Tuft",
     "Variation",
     "WashOptions",
     "WashStyle",
@@ -76,6 +81,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "brace",
     "brush_from_id",
     "brush_ids",
+    "brush_mark",
     "casing",
     "charge",
     "composite",
@@ -92,11 +98,13 @@ INK_PUBLIC: tuple[str, ...] = (
     "ink_aux",
     "ink_density",
     "ink_lines",
+    "lay_strokes",
     "line_distances",
     "misfit",
     "paint_by_recipe",
     "paint_drawing",
     "paper_plate",
+    "pastel",
     "pen_casing",
     "pigment",
     "pigment_densities",
@@ -128,6 +136,7 @@ INK_PUBLIC: tuple[str, ...] = (
 )
 
 LETTERS_PUBLIC: tuple[str, ...] = (
+    "CRAYONED",
     "ENGRAVED",
     "PENCILLED",
     "PENNED",

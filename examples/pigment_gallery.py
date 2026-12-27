@@ -1,6 +1,6 @@
-"""The pigment gallery: every pigment as three washes, how pairs glaze, and the bundled palettes.
+"""The pigment gallery: every pigment as washes, how pairs glaze, and the bundled palettes.
 
-Five figures, selected by `figure=`, each painted on `paper_plate` paper and lettered in the
+Six figures, selected by `figure=`, each painted on `paper_plate` paper and lettered in the
 default hand through the sibling `labelled_grid.py`.
 
 - `roles`: the fifteen pigments a map names by role (`PIGMENTS`), one row each, in registry
@@ -9,8 +9,9 @@ default hand through the sibling `labelled_grid.py`.
   pigment's own transparency. The right margin letters that transparency, then the Colour Index
   code, left blank where the registry records none.
 - `painters`: the same, for the ten tube pigments (`PAINTERS_PIGMENTS`).
-- `body`: the same, for the six pigments that cover, at `BODY_STRENGTHS`. They are pale, so each
+- `body`: the same, for the six body colours, at `BODY_STRENGTHS`. They cover and are pale, so each
   wash is laid on a ground of full-strength indigo.
+- `inks`: the same as the first two, for the two soots of an ink stick and three ground minerals.
 - `glazes`: six `GLAZE_PAIRS` across, each lettered on two lines, first the pigment laid under
   or over and then the other. Three rows of two overlapping discs: multiplied, the first over
   the second, and the second over the first. The discs are painted watercolour on the figure's
@@ -23,8 +24,8 @@ default hand through the sibling `labelled_grid.py`.
 
 Transparency is shown the one way in every figure: as washes at three strengths beside the
 lettered value. There is no ink bar. `paint_pigment_sheet`, which `pyntpot sheet pigments`
-runs, paints the `roles`, `painters` and `body` figures whole; `pigment_names` lists what each holds.
-`palette_swatches` lists the palettes figure's swatches.
+runs, paints the `roles`, `painters`, `body` and `inks` figures; `pigment_names` lists what each
+holds. `palette_swatches` lists the palettes figure's swatches.
 
 It paints no map and reads no theme file; the palettes are read through `Palette.named`.
 
@@ -70,7 +71,7 @@ from pyntpot.maps import Palette
 logger = logging.getLogger(__name__)
 
 #: The figures, in the order the reference page shows them.
-FIGURES: tuple[str, ...] = ("roles", "painters", "body", "glazes", "palettes")
+FIGURES: tuple[str, ...] = ("roles", "painters", "body", "inks", "glazes", "palettes")
 #: The width every figure is designed at, in pixels.
 DESIGN_W = 720
 #: The seed of the paper's noise, the hand and the dither the file is written with.
@@ -81,6 +82,8 @@ GRAN_PX = 40.0
 STRENGTHS: tuple[float, ...] = (0.3, 0.6, 0.9)
 #: The strengths of a body colour's washes, across: paint that covers tells when it is very thin.
 BODY_STRENGTHS: tuple[float, ...] = (0.05, 0.15, 0.4, 0.9)
+#: The two soots of an ink stick and the three minerals, which cover as the body colours do.
+INKS: tuple[str, ...] = ("pine_soot", "oil_soot", "cinnabar", "azurite", "malachite")
 #: The pooled-edge share of a wash.
 POOL = 0.25
 #: The six pairs the glaze figure lays, each the pigment named first and the one named second.
@@ -125,9 +128,12 @@ def _layer(density: np.ndarray, name: str) -> PigmentLayer:
 
 
 def pigment_names(figure: str) -> tuple[str, ...]:
-    """Return the pigments the `roles`, `painters` or `body` figure paints, in registry order."""
+    """Return the pigments a figure of washes paints, in registry order."""
+    if figure == "inks":
+        return INKS
     if figure == "body":
-        return tuple(pigment.name for pigment in PIGMENT_REGISTRY.pigments if pigment.covers)
+        covering = (pigment.name for pigment in PIGMENT_REGISTRY.pigments if pigment.covers)
+        return tuple(name for name in covering if name not in INKS)
     return tuple(PIGMENTS if figure == "roles" else PAINTERS_PIGMENTS)
 
 

@@ -31,10 +31,20 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   no entry says is the plain way: a wash, a pointed pen, the nearest pigments.
 - **A recipe moves, redraws and paints, in that order, at full size**, and only then is brought to the sheet's scale, so a
   proof has the strokes of the print.
+- **Nothing shows through what lies in front of it**, strokes included, as a painter reserves the petal and stops the stem at
+  its edge. A stroke stops at the *outline*, as redrawn, not at the edge of the colour, which has gone its own way; the length
+  of the gap or the overlap is the caller's (`line_gap_px`, `gap_px`). It is inked whole and then masked, so it meets the
+  petal at full width, and one that only follows an edge is left alone, or borders that two shapes share would be cut
+  down their length. `fill-opacity` under 1 is how a drawing says it is glass. `paint_drawing` still inks over every wash.
 - **Hatching follows the drawing's own lines.** `Handling.follow` is a selector: the strokes run as the lines it picks do, the
   nearest counting most. `angle_deg` takes an array for a direction that comes from a field.
-- **A fill or a stroke may be a function**, given a window of the plate. What this package does not do is then a few lines of
-  the caller's and not a fork of the painter.
+- **A recipe's wash is crisp.** `wash` is paint on damp paper: it is softened by up to 4.4 pixels wherever its sheet is damp, which
+  a sheet is unless it is told otherwise, and beside a pen line that reads as out of focus. A recipe's wash stops where the brush did,
+  wanders a pixel or two, less where the shape is narrow, and dries darker at its rim (`crisp_washing.py`). `Handling.damp`
+  softens it for a part. `wash` itself is untouched.
+- **A fill or a stroke may be a function**, given a window of the plate. A fill gets all its part's pigments at once, for
+  wet paint mixes: a simulation of water goes here. What this package does not do is then a few lines of the caller's and not
+  a fork of the painter.
 - **The reader takes what drawing programs write:** `use` and `symbol`, `style` elements, opacity, gradients on fills, dashes and
   caps. It keeps the file as a tree of elements and walks that, since a `use` may point forward and a `style` may come last. A
   selector that asks what stands round an element is still refused, as is a gradient on a stroke. Copies, style rules and stops have
@@ -51,6 +61,8 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   hands. One number would be a style chosen for the caller.
 - **CSS text for a recipe.** Its properties would have to be invented, and its values are lengths and pairs that TOML and
   Python already have.
+- **Cutting the lines themselves where they are hidden.** A wide stroke meets a slanting edge along its whole width, not at a
+  point of its middle, and a line that is cut has another key, so its bristles would change with what lies over it.
 - **Hatching over a wash as one `fill`.** Two recipes on the same redrawn shapes do it, and each says all it does.
 - **Noise added point by point.** It moves with the sampling of the line, and gives two shapes that share a border two borders.
 - **A Hobby or Bezier refit of every line.** It smooths, which `simplify_px` does, and it does not stray.

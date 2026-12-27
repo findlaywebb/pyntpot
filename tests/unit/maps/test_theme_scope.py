@@ -34,7 +34,7 @@ class TestBuiltIn:
         assert (scope.pigments, scope.palette, scope.aliases, scope.presets) == ({}, None, {}, {})
 
     def test_the_built_in_registry_is_the_shared_one(self):
-        """With no theme pigment, `registry` has the 25 built-ins."""
+        """With no theme pigment, `registry` has the built-ins alone."""
         assert ThemeScope.built_in().registry.names() == PIGMENT_REGISTRY.names()
 
     def test_registry_holds_the_theme_pigments(self):
