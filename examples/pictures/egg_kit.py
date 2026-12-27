@@ -14,7 +14,7 @@ import math
 from typing import Literal
 
 import numpy as np
-from nature_kit import Patch
+from nature_kit import Patch, Plate
 
 from pyntpot.ink import ramp
 
@@ -23,6 +23,8 @@ type Kind = Literal["spot", "blotch", "scrawl", "streak"]
 _LIGHT = np.array([-0.48, -0.60, 0.64])
 #: The way light comes back off the paper into the shadow side.
 _BOUNCE = np.array([0.55, 0.72, 0.05])
+#: A mark under this many pixels across is one touch of the point of the brush, and has a plainer outline.
+SMALL = 5
 #: How many points an outline has.
 _OUTLINE = 220
 
@@ -70,7 +72,9 @@ class Shell:
         """The place on the plate of a point along the axis and so far to its side."""
         ax, side = self.axis, np.array([-self.axis[1], self.axis[0]])
         along = np.asarray(t) * self.length / 2
-        return np.array([self.x, self.y]) + along[..., None] * ax + np.asarray(off)[..., None] * side
+        return (
+            np.array([self.x, self.y]) + along[..., None] * ax + np.asarray(off)[..., None] * side
+        )
 
     def own(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Each pixel's place in the egg: along its axis from -1 to 1, and off to its side in pixels."""
@@ -82,7 +86,9 @@ class Shell:
         """The way a stroke runs that goes round the egg, bowed as the far side of a hoop is, in radians."""
         t, off = self.own(x, y)
         across = np.clip(off / (self.breadth / 2), -1, 1)
-        return (math.radians(self.turn_deg) + np.pi / 2 + 0.75 * across - 0.3 * t).astype(np.float32)
+        return (math.radians(self.turn_deg) + np.pi / 2 + 0.75 * across - 0.3 * t).astype(
+            np.float32
+        )
 
     def shade(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """How far from the light each pixel of the shell is turned, 0 to 1, and how bright a gleam it gives back."""
@@ -142,7 +148,7 @@ def _on_shell(
 
 def _blot(rng: np.random.Generator, size: float, ragged: float) -> tuple[np.ndarray, np.ndarray]:
     """The outline of one touch of the brush: never round, and longer one way than the other."""
-    n = 11 if size < 5 else 18
+    n = 11 if size < SMALL else 18
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
     r = 1 + sum(
         ragged / wave * rng.normal() * np.sin(wave * a + rng.uniform(0, 7)) for wave in range(2, 7)
@@ -170,7 +176,9 @@ def marks_on(egg: Shell, marks: Marks, px_per_mm: float, seed: int) -> list[np.n
     return out
 
 
-def _stroke(rng: np.random.Generator, length: float, wander: float) -> tuple[np.ndarray, np.ndarray]:
+def _stroke(
+    rng: np.random.Generator, length: float, wander: float
+) -> tuple[np.ndarray, np.ndarray]:
     """A line the shell took as it turned: mostly round the egg, wandering, and doubling back on itself."""
     n = 26
     heading = rng.choice([0.0, np.pi]) + np.pi / 2 + rng.normal(0, 0.45)
@@ -181,7 +189,7 @@ def _stroke(rng: np.random.Generator, length: float, wander: float) -> tuple[np.
     return np.cumsum(np.cos(heading + turns)) * step, np.cumsum(np.sin(heading + turns)) * step
 
 
-def egg_patch(plate, egg: Shell) -> Patch:
+def egg_patch(plate: Plate, egg: Shell) -> Patch:
     """The window an egg and its shadow are painted in."""
     room = max(egg.length, egg.breadth) * 0.62
     return plate.patch(egg.x - room, egg.y - room, egg.x + room * 1.25, egg.y + room * 1.2)

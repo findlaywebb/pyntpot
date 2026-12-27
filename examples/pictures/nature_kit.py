@@ -113,7 +113,9 @@ def paint(density: np.ndarray, name: str) -> PigmentLayer:
     of = pigment(name)
     laid = np.clip(density, 0, 1).astype(np.float32)
     return (
-        (laid, rgb(of.colour)) if of.transparency is None else (laid, rgb(of.colour), of.transparency)
+        (laid, rgb(of.colour))
+        if of.transparency is None
+        else (laid, rgb(of.colour), of.transparency)
     )
 
 
@@ -126,7 +128,9 @@ def soft_noise(patch: Patch, cell_px: float, seed: int) -> np.ndarray:
     """Slow unevenness over a window, about -1 to 1, its patches `cell_px` across."""
     h, w = patch.sheet.h, patch.sheet.w
     cell = max(cell_px * patch.sheet.scale, 2.0)
-    coarse = np.random.default_rng(seed).normal(size=(math.ceil(h / cell) + 3, math.ceil(w / cell) + 3))
+    coarse = np.random.default_rng(seed).normal(
+        size=(math.ceil(h / cell) + 3, math.ceil(w / cell) + 3)
+    )
     return np.clip(resized(coarse, w=w, h=h) * 0.6, -1, 1)
 
 
@@ -137,7 +141,9 @@ def loose_ring(ring: np.ndarray, by_px: float, seed: int) -> np.ndarray:
     out = np.asarray(ring, float).copy()
     for wave in range(1, 6):
         for axis in (0, 1):
-            out[:, axis] += by_px / wave * rng.normal() * 0.6 * np.sin(wave * turn + rng.uniform(0, 7))
+            out[:, axis] += (
+                by_px / wave * rng.normal() * 0.6 * np.sin(wave * turn + rng.uniform(0, 7))
+            )
     return out
 
 
