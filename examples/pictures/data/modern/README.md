@@ -20,23 +20,32 @@ Sources, in one folder:
   [KAB9](https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/timeseries/kab9/emp), saved as `kab9.csv`.
 - The same office's [house price to workplace-based earnings ratio](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/datasets/ratioofhousepricetoworkplacebasedearningslowerquartileandmedian),
   `aff1ratioofhousepricetoworkplacebasedearnings.xlsx`, tables 1a to 1c.
+- Its consumer prices index, all items, series [D7BT](https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23),
+  saved as `d7bt.csv`, and its [estimates of that index for 1949 to 1988](https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceinflationhistoricaldatauk1950to1988),
+  `publicationtablesdataset.xlsx`, table 6.
 - [Wikidata](https://query.wikidata.org/), CC0: everyone who has held the office of prime minister
   (`P39`, `Q14211`), with the days they took it and left it, as `p`, `pLabel`, `s` and `e`, saved
   as `prime-ministers.json`.
 
-Licence: the Open Government Licence v3 for the first four. **Credit**: "Contains HM Land Registry
+Licence: the Open Government Licence v3 for all but the last. **Credit**: "Contains HM Land Registry
 data © Crown copyright and database right 2026. Sources: Office for National Statistics; Bank of
 England. Licensed under the Open Government Licence v3.0." `make_house_and_wages.py` builds it.
 
 | File | What it holds | Check |
 | --- | --- | --- |
-| `house-and-wages.json` | `year` (58, 1968 to 2025); `price`, the average price of a house in England, in pounds; `wage_week` and `wage_year` (52 weeks), average earnings in Great Britain, in pounds; `years_of_wages`, the one over the other. `median`: `year` (29, 1997 to 2025), `price`, `pay` and `ratio`, the median house and the median full-time year's pay in England. `prime_ministers`: `name`, `start`, `end`, 14 terms. | The Office for National Statistics' own ratio, from other surveys, is 7.63 for 2025 and 7.84 for 2024: here 7.63 and 7.83. In 1997 it is 3.54 against 3.93. The years each prime minister served agree with [the government's list](https://www.gov.uk/government/history/past-prime-ministers). |
+| `house-and-wages.json` | `year` (58, 1968 to 2025); `price`, the average price of a house in England, in pounds; `wage_week` and `wage_year` (52 weeks), average earnings in Great Britain, in pounds; `years_of_wages`, the one over the other; `prices`, the level of consumer prices in the United Kingdom with 2025 as 1, so that a sum divided by it is in the money of 2025. `median`: `year` (29, 1997 to 2025), `price`, `pay` and `ratio`, the median house and the median full-time year's pay in England. `prime_ministers`: `name`, `start`, `end`, 14 terms. | The Office for National Statistics' own ratio, from other surveys, is 7.63 for 2025 and 7.84 for 2024: here 7.63 and 7.83. In 1997 it is 3.54 against 3.93. The years each prime minister served agree with [the government's list](https://www.gov.uk/government/history/past-prime-ministers). Prices: the Bank's workbook, sheet A47, has 0.345 for 1987 and 0.127 for 1975 on the same footing, against 0.345 and 0.129 here; for 1968 it has 0.062 against 0.065. |
 
 The price is mixed and weighted so that a year's houses are like the last year's, and is not the
 mean of what was paid; 1968 has only April to December. The wage is a mean over all employees,
 part-time among them. From 2000 it is the monthly survey's; before that it is the Bank's long
 series, brought down by 1.5 per cent so that the two agree in 2000. The two series are for Great
 Britain, and the price for England.
+
+`prices` is the consumer prices index from 1988. Before that it is the same office's estimates of
+what the index would have been, brought to the index by the mean of the twelve months of 1988; the
+office calls them indicative and does not count them among its accredited statistics. The retail
+prices index, the older measure, rose faster and would make the pounds of 1968 worth half as much
+again: 0.041.
 
 ## Sewage spills round Windermere, after Snow
 

@@ -89,8 +89,18 @@ def _named(archive: Path) -> list[Any]:
             return [shapely.geometry.shape(s.__geo_interface__) for s in r.iterShapes(bbox=BOX)]
 
 
+def _called(water: shapely.Polygon, names: dict[str, tuple[float, ...]]) -> str:
+    """The name of a lake: that of the longest named thing in it, and any half as long."""
+    held = {
+        n: at[2]
+        for n, at in names.items()
+        if water.contains(shapely.Point(1000 * at[0], 1000 * at[1]))
+    }
+    return " and ".join(n for n, long in held.items() if long > max(held.values()) / 2)
+
+
 def lakes(
-    archives: list[Path], river: np.ndarray, names: dict[str, tuple[float, float]]
+    archives: list[Path], river: np.ndarray, names: dict[str, tuple[float, ...]]
 ) -> dict[str, Any]:
     """The shore of each lake and tarn that a kept river runs through, the largest first.
 
@@ -102,7 +112,6 @@ def lakes(
     ways = shapely.MultiPoint(river * 1000).buffer(1)
     kept = [p for p in whole.geoms if p.area > SMALLEST and p.intersects(ways)]
     kept.sort(key=lambda p: -p.area)
-    points = {name: shapely.Point(e * 1000, n * 1000) for name, (e, n) in names.items()}
     filled = [shapely.Polygon(p.exterior) for p in kept]
     rings, lake, island = [], [], []
     for i, p in enumerate(kept):
@@ -113,5 +122,5 @@ def lakes(
     return _joined(rings, "shore") | {
         "shore_lake": np.array(lake, np.int32),
         "shore_island": np.array(island),
-        "lake": [" and ".join(n for n, at in points.items() if f.contains(at)) for f in filled],
+        "lake": [_called(p, names) for p in filled],
     }
