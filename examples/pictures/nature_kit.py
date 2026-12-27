@@ -108,15 +108,15 @@ class Patch:
         self.plate.image[self.rows, self.columns] = composite(list(layers), here, self.plate.style)
 
 
-def paint(density: np.ndarray, name: str) -> PigmentLayer:
-    """A density in a named pigment or a `#rrggbb`, as `composite` takes it."""
+def paint(density: np.ndarray, name: str, covers: float | None = None) -> PigmentLayer:
+    """A density in a named pigment or a `#rrggbb`, as `composite` takes it.
+
+    `covers` is how much of what is under it the paint hides, 0 to 1, for a colour with no name: 0.9 is body colour.
+    """
     of = pigment(name)
+    clear = of.transparency if covers is None else covers
     laid = np.clip(density, 0, 1).astype(np.float32)
-    return (
-        (laid, rgb(of.colour))
-        if of.transparency is None
-        else (laid, rgb(of.colour), of.transparency)
-    )
+    return (laid, rgb(of.colour)) if clear is None else (laid, rgb(of.colour), clear)
 
 
 def mixed(density: np.ndarray, mix: Mapping[str, float]) -> list[PigmentLayer]:

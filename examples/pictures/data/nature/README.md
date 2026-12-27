@@ -1,8 +1,19 @@
 # Data for the naturalists' plates and journal pages
 
-Every file is derived from a public source by a `make_*.py` script beside it, and nothing in
-them is invented. The scripts fetch nothing: download the sources into one folder, then run
-`uv run python examples/pictures/data/nature/make_NAME.py FOLDER`.
+Every file but the drawings is derived from a public source by a `make_*.py` script beside it, and
+nothing in them is invented. The scripts fetch nothing: download the sources into one folder, then run
+`uv run python examples/pictures/data/nature/make_NAME.py FOLDER`. The drawings are our own, and the
+scripts that draw them take no folder.
+
+## Drawings
+
+SVG files, each written by a script beside it, with a class on every kind of part so that a
+recipe can paint it. They are under the package's own licence. Each is of the kind and of no one specimen: it was drawn from
+what is generally known of the species, and not measured or traced.
+
+| File | What it holds | Written by |
+| --- | --- | --- |
+| `butterflies.svg` | The right wings of nine British butterflies, a group with an id for each: ground, markings, veins and fringe. A forewing is 100 units long. | `make_butterflies.py` |
 
 ## Werner's Nomenclature of Colours
 

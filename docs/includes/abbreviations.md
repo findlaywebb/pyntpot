@@ -76,6 +76,14 @@
 
 *[ink tones]: The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced.
 
+*[printing block]: A plank with a mark left standing in it, which prints one colour of a woodblock print: a coverage mask as a knife leaves it, in facets, crisp on both sides.
+
+*[printing blocks]: A plank with a mark left standing in it, which prints one colour of a woodblock print: a coverage mask as a knife leaves it, in facets, crisp on both sides.
+
+*[baren]: The flat round pad a printer rubs the back of the paper with, which leaves faint arcs in a wide flat colour.
+
+*[bokashi]: A colour graded on the printing block by hand, brushed on full at one side and wiped away towards the other.
+
 *[brush sheet]: The catalogue of brush cells: stroke treatments by row "1" to "8", the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id <PREFIX><row>-<column> such as MAJ2-a is an opaque cell name; ink never reads the prefix as a feature class.
 
 *[treatment]: One row of the brush sheet, 1 to 8: how a brush behaves, how dark, how many bristles, how dry, whatever its width and ink.

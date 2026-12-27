@@ -23,10 +23,10 @@ from pathlib import Path
 
 import numpy as np
 import numpy.typing as npt
-from painting_kit import Page, blurred, layer, paint_from_command
+from painting_kit import Page, layer, paint_from_command
 from sky_positions import days, equatorial, sun
 
-from pyntpot.ink import WashOptions, brush_from_id, ink_lines, resist, rgb, wash
+from pyntpot.ink import WashOptions, blurred, brush_from_id, ink_lines, resist, rgb, wash
 from pyntpot.letters import Setting
 
 #: The picture's width and height in pixels.
@@ -158,7 +158,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     k = size / SIZE
     with np.load(DATA) as data:
         star, name, join, level = (data[key] for key in ("star", "name", "join", "milky_way"))
-    page = Page.blank(size, size, seed=SEED, damp=0.3)
+    page = Page.blank(size, size, seed=SEED, wet_share=0.3)
     sheet = page.sheet
     x, y = page.grid()
     away = np.hypot(x - size / 2, y - size / 2) / (RADIUS * size)

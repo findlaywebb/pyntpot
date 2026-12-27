@@ -18,15 +18,18 @@ import math
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, blurred, filled, layer, paint_from_command, ramp
+from painting_kit import Page, layer, paint_from_command
 from PIL import Image, ImageDraw
 
 from pyntpot.ink import (
     PigmentLayer,
     WashOptions,
+    blurred,
     brush_from_id,
     charge,
+    filled,
     ink_lines,
+    ramp,
     wash,
     wash_cells,
 )
@@ -145,7 +148,7 @@ def _greenery(page: Page, k: float, flower: np.ndarray) -> list[PigmentLayer]:
     s = np.linspace(0, 1, 40)[:, None]
     stem = np.array([0.497, 0.74]) + s * (0.022, 0.51) + np.sin(s * 3.0) * (0.010, 0)
     drawn = [_leaf(size, spec) for spec in LEAVES]
-    leaves = filled([edge for edge, _ in drawn], sheet.w, sheet.h)
+    leaves = filled([edge for edge, _ in drawn], w=sheet.w, h=sheet.h)
     veins = [vein for _, each in drawn for vein in each]
     widths = [
         np.linspace(1.3, 0.35, 6) if len(v) > len(s) else np.linspace(0.55, 0.2, 5) for v in veins
@@ -192,7 +195,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         The path of the image, `dahlia.png`.
     """
     rng = np.random.default_rng(SEED)
-    page = Page.blank(size, size * 4 // 3, seed=SEED, damp=0.6)
+    page = Page.blank(size, size * 4 // 3, seed=SEED, wet_share=0.6)
     k = size / SIZE
     flower, petals = _flower(page, k, rng)
     page = page.glaze(_greenery(page, k, flower) + petals)
