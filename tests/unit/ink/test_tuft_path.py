@@ -125,6 +125,12 @@ class TestWidth:
         assert 2 * path.half[-5:] == pytest.approx(1.3, rel=0.07)
         assert path.half[5] == 0
 
+    def test_a_fine_brush_that_touches_at_all_draws_a_hairline(self):
+        """From a pressure of 0.02 a 4-pixel brush is 1.3 pixels wide, and below that it thins to nothing."""
+        for press, wide in ((0.05, 1.3), (0.02, 1.3), (0.01, 0.65), (0.0, 0.0)):
+            path = _path([(0, 0), (60, 0)], tuft=Tuft(width_px=4, split=0.0), press=press)
+            assert 2 * path.half.mean() == pytest.approx(wide, rel=0.06)
+
     def test_a_lifting_brush_has_nothing_in_front_of_the_hand(self):
         """The root of the hairs goes back with the pressure though the hairs stand apart."""
         path = _path([(0, 0), (300, 0)], tuft=Tuft(width_px=WIDTH, split=1.0), press=(1.0, 0.02))

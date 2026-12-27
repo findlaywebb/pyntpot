@@ -34,6 +34,7 @@ How loose is loose enough: [reference/looseness.md](reference/looseness.md).
 - Give each kind of part a `class` (`vein`, `petal`), and each whole thing (a leaf with its veins) a `g` with one.
 - Order shapes back to front. A fill is laid round what is in front of it, and in a recipe a stroke stops there too.
 - Give an open line `fill="none"`. SVG fills it in black if it names none.
+- Coordinates to two decimals can trip this repository's test for latitudes. Draw in tenths of a millimetre, in whole numbers.
 - Text must be outlines, or better, left out and lettered with `pyntpot.letters.inscribe`.
 
 The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or id, opacity, gradients on fills and dashes. It refuses, naming the file and the line: text, images, clips, masks, filters, patterns, markers, gradients on strokes, and units other than px. If it refuses, change the file.
@@ -74,6 +75,7 @@ Proof at a third: `scale=1/3`, with the size, the margin and the `tolerance` of 
 - **A white line vanished**: white is bare paper. Name `chinese_white`.
 - **A thorn or a sepal stood off its stem.** A stroke lies over every fill, so draw such a part with its foot inside the stem, and its outline as an open line with no foot.
 - **`loose_line` in a later entry replaces the whole table**, not one number in it. What it leaves out is 0.
+- **So does `parts[".wing"] = Handling(...)` in a script**: it puts a new entry in the place of the old. Change one field with `dataclasses.replace`.
 - **Fill and outline parted company** when a drawing went through `pyntpot.ink.redraw` first and a recipe after. Put the looseness in the recipe.
 - **One looseness for the whole drawing rounds every corner alike**, and it reads as cut from a stencil. `corner_px` belongs on the colour; leave the pen's corners sharp.
 - **Looseness is in full-size pixels and does not know how big the thing is.** What suited the fell wrecked trees 30 px across. Give small parts an entry of their own.

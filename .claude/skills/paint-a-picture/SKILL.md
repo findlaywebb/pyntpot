@@ -68,14 +68,21 @@ Regularity does, at every scale. The cures are in the engine already.
 
 ## At full size, on a shared machine
 
-- **One full paint at a time.** Each takes about 1 to 2.6 GB. Read `available` in `free -g` first, and use `nice -n 10`.
+- **One heavy paint at a time.** Each takes about 1 to 2.6 GB, and three at once ran the machine out of memory. That counts everyone's: read `available` in `free -g` first, and use `nice -n 10`.
 - **A paint killed for memory leaves no traceback.** It just stops: `Killed`, exit code 137, or no word at all, and a wrapper or a pipe into `tail` may still exit 0. So go by the picture: is the file there, and is it new? If not, wait for memory and run it alone.
 - Alone it takes 8 to 40 seconds. On a busy machine it takes several times that, and has not hung.
-- Keep arrays `float32`. Lay a crowd in one `pyntpot.ink.ink_lines`: 5,000 strokes of 4 to 14 px take 1.1 seconds.
+- Keep arrays `float32`, and crop to a small shape before `pyntpot.ink.edge_distance`. Lay a crowd in one `pyntpot.ink.ink_lines`: 5,000 strokes of 4 to 14 px take 1.1 seconds.
 
 ## Into the gallery
 
-Follow `examples/pictures/README.md`, not memory. **Commit a picture once, when it is finished**: each repaint stays in every clone for good. At quality 82 a webp is 0.06 to 0.09 bytes a pixel, and dense hachures 0.19.
+`examples/pictures/README.md` has the steps in full. In short, once the look loop is done:
+
+1. **Entry**: a `[[picture]]` at the end of its family's `.toml`, with `script`, `title`, `alt` and `how`, and `data` and `reads` if it shows data.
+2. **Merge first.** Bring in the newest engine, and look once more.
+3. **Pin**: `PYTHONPATH=tests uv run python tests/golden/make_pictures.py <script>`. It paints at full size and writes the picture, its thumbnail, the block means it is pinned by, and the gallery's pages.
+4. **Check** with the tests the README names, and commit it all together.
+
+**Pin last, on the merged engine.** A picture painted on a branch and pinned there is a picture of an engine that nobody has. One plate had to be painted again on the finished package. And **commit a picture once**: each repaint stays in every clone for good. At quality 82 a webp is 0.06 to 0.09 bytes a pixel, and dense hachures 0.19.
 The scripts there are the best worked examples. `how` in a family's `.toml` says how each was painted, and each style's skill says which to read for what.
 
 ## Gotchas
