@@ -58,7 +58,20 @@ def rank(field: np.ndarray) -> np.ndarray:
 
 
 def tooth(sheet: Sheet) -> np.ndarray:
-    """The fine part of a sheet's height, with grain down to a pixel, high where the paper is."""
+    """The fine part of a sheet's height, with grain down to a pixel, high where the paper is.
+
+    It is worked out once for a sheet and kept on it, so it is not to be written to.
+    """
+    paper, seed, held = sheet._tooth
+    if held is None or paper is not sheet.paper or seed != sheet.seed:
+        held = _worked_tooth(sheet)
+        held.flags.writeable = False
+        sheet._tooth = sheet.paper, sheet.seed, held
+    return held
+
+
+def _worked_tooth(sheet: Sheet) -> np.ndarray:
+    """`tooth`, from the paper."""
     own = (sheet.paper - blur(sheet.paper, _TOOTH_BLUR_PX * sheet.scale)) / _PAPER_SPREAD
     shape, rng = (sheet.h, sheet.w), keyed_rng(sheet.seed, "tooth")
     if sheet.scale < 1:

@@ -167,7 +167,7 @@ pyntpot.ink.Group.classes: tuple[str, ...] = ()
 pyntpot.ink.Group.name: str = ''
 pyntpot.ink.Group.number: int = 0
 pyntpot.ink.Handling: class() @dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
-pyntpot.ink.Handling.__init__(self, *, pigment: str | Mapping[str, Grade] | None = None, fill: str | LayFill | None = None, body: Grade | None = None, pool: float | None = None, grain: float | None = None, gap_px: float | None = None, toward_deg: float | None = None, spacing_px: tuple[float, float] | None = None, length_px: float | None = None, angle_deg: float | np.ndarray | None = None, follow: str | None = None, ink: str | None = None, brush: str | Brush | Pen | None = None, width: float | None = None, stroke: str | LayStroke | None = None, outline_px: float | None = None, leave_out: bool | None = None, loose_line: Looseness | LineChange | None = None, loose_colour: Looseness | None = None, vary: Variation | None = None) -> None
+pyntpot.ink.Handling.__init__(self, *, pigment: str | Mapping[str, Grade] | None = None, fill: str | LayFill | None = None, body: Grade | None = None, pool: float | None = None, grain: float | None = None, gap_px: float | None = None, line_gap_px: float | None = None, toward_deg: float | None = None, spacing_px: tuple[float, float] | None = None, length_px: float | None = None, angle_deg: float | np.ndarray | None = None, follow: str | None = None, ink: str | None = None, brush: str | Brush | Pen | None = None, width: float | None = None, open_width: float | None = None, stroke: str | LayStroke | None = None, outline_px: float | None = None, leave_out: bool | None = None, loose_line: Looseness | LineChange | None = None, loose_colour: Looseness | None = None, vary: Variation | None = None) -> None
 pyntpot.ink.Handling.angle_deg: float | np.ndarray | None = None
 pyntpot.ink.Handling.body: Grade | None = None
 pyntpot.ink.Handling.brush: str | Brush | Pen | None = None
@@ -178,8 +178,10 @@ pyntpot.ink.Handling.grain: float | None = None
 pyntpot.ink.Handling.ink: str | None = None
 pyntpot.ink.Handling.leave_out: bool | None = None
 pyntpot.ink.Handling.length_px: float | None = None
+pyntpot.ink.Handling.line_gap_px: float | None = None
 pyntpot.ink.Handling.loose_colour: Looseness | None = None
 pyntpot.ink.Handling.loose_line: Looseness | LineChange | None = None
+pyntpot.ink.Handling.open_width: float | None = None
 pyntpot.ink.Handling.outline_px: float | None = None
 pyntpot.ink.Handling.pigment: str | Mapping[str, Grade] | None = None
 pyntpot.ink.Handling.pool: float | None = None
