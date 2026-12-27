@@ -86,6 +86,27 @@ def test_a_figure_is_across_a_wide_band_and_beside_a_narrow_one() -> None:
     assert narrow[:, 1].mean() < 398
 
 
+def test_the_figures_of_two_bands_on_one_way_are_on_their_own_sides() -> None:
+    """What is too wide for its band stands to the left of the left one and to the right of the right one."""
+    path = [(10, 10), (50, 10)]
+    left, right = (
+        np.asarray(
+            Band(PANEL, path, [500], 0.01, side=side, figures=True).drawn(LITHOGRAPH).words[0].path
+        )
+        for side in ("left", "right")
+    )
+    assert left[:, 1].mean() < 395
+    assert right[:, 1].mean() > 405
+
+
+@pytest.mark.parametrize("path", [[(10, 10), (30, 45)], [(30, 45), (10, 10)], [(10, 45), (30, 10)]])
+def test_no_figure_is_upside_down(path) -> None:
+    """Whichever way a steep stretch runs its figure reads from left to right."""
+    (word,) = Band(PANEL, path, [500], 0.01, figures=True).drawn(LITHOGRAPH).words
+    line = np.asarray(word.path)
+    assert line[1, 0] > line[0, 0]
+
+
 @pytest.mark.parametrize(
     ("given", "message"),
     [

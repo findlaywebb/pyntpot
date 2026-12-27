@@ -2,6 +2,7 @@
 
 from pyntpot.charts.band_part import Band
 from pyntpot.charts.bar_parts import Bars
+from pyntpot.charts.coil_part import Coil
 from pyntpot.charts.dates import Dates
 from pyntpot.charts.drawn import ChartPart, Coloured, Drawn, Inked, PenName, Striped
 from pyntpot.charts.key_part import Key
@@ -29,6 +30,7 @@ __all__: list[str] = [
     "Chart",
     "ChartLayers",
     "ChartPart",
+    "Coil",
     "Coloured",
     "Colouring",
     "Dates",

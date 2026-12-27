@@ -34,6 +34,8 @@ _THIN_PX = 2.5
 _AWAY = 0.35
 #: A stretch shorter than this many figures' sizes has no figure.
 _SHORT = 1.4
+#: A line of letters that goes less than this to the right for each pixel of its length reads up the page.
+_UPRIGHT = 0.35
 #: How far a letter's feet are from the middle of its height, in type sizes.
 _FEET = 0.33
 
@@ -172,19 +174,20 @@ class Band:
     def _figure(
         self, amount: float, middle: np.ndarray, way: np.ndarray, manner: Manner
     ) -> Setting:
-        """One amount, reading up the page across the way, or from left to right where the way is upright."""
-        across = np.array([-way[1], way[0]]) / np.hypot(*way)
-        if across[1] > 1e-6 or (abs(across[1]) <= 1e-6 and across[0] < 0):  # noqa: PLR2004 - level
-            across = -across
+        """One amount square to the way, reading from left to right, or up the page where the way is about level."""
+        right = np.array([-way[1], way[0]]) / np.hypot(*way)
+        upright = abs(right[0]) < _UPRIGHT
+        across = -right if (right[1] > 0 if upright else right[0] < 0) else right
         size, half = manner.type_size(), self.width_px(amount) / 2
         foot = middle + _FEET * size * np.array([-across[1], across[0]])
-        line = np.stack([foot, foot + across])
         text = figure_text(amount)
-        word = Setting(text, size, path=line, align="middle", face=manner.faces.figures)
+        word = Setting(text, size, anchor=(0, 0), face=manner.faces.figures)
         wide = measure_setting(word)[0]
         inside = 2 * half > wide + 2 * _AWAY * size
+        # Off its own side, so that it is not on the other of two bands that share a way.
+        beside = across if self.side == "middle" else right * (1 if self.side == "right" else -1)
         off = 0.0 if inside else half + _AWAY * size + wide / 2
-        ends = foot + across * (off + np.array([[-0.75], [0.75]]) * wide)
+        ends = foot + beside * off + across * (np.array([[-0.75], [0.75]]) * wide)
         return Setting(text, size, path=ends, align="middle", face=manner.faces.figures)
 
 
