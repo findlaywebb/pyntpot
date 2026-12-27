@@ -55,3 +55,16 @@ veins, and fine strokes of body colour where the light from the top left catches
 drawn a hair at a time.
 
 **Data.** The wings were drawn for this picture and are under the package's licence. They show the kinds, at their usual spans, and no real specimens; the labels say when and where each flies in Britain, and record no capture.
+
+## The dog rose
+
+![A botanical plate of the dog rose on cream paper: a thorned shoot with two pale pink flowers, two buds and toothed leaves, and round it the parts lettered b to g, a flower cut in half, a petal, the five sepals, red hips, a hip cut open and a seed, over the names Rosa canina and Dog Rose](natural-history/dog-rose.webp)
+
+*Painted by `examples/pictures/dog_rose.py`.*
+
+The drawing is an SVG file of our own, whose leaves and petals were bent in space before they were flattened, so that each is narrowed as it turns away.
+Recipes paint it in passes, as Redouté's stipple plates were printed in colour and finished by hand: a thin `wash` that
+misses its line, the shade in dots with `tint`, `hatch` along the veins of the leaves, and pale veins over them in
+body colour. The petals have hardly an outline.
+
+**Data.** The plant was drawn for this picture and is under the package's licence. It shows the kind, by the characters a flora gives, and no one bush. The manner is after P. J. Redouté, *Les Roses*, 1817 to 1824, out of copyright; no plate of his is copied.
