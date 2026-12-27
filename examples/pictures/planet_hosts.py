@@ -59,8 +59,8 @@ COLOURS = (
 )
 #: How many colours are mixed for the stars, from the coolest to the hottest.
 SHADES = 18
-#: How wide a star is, in widths of the Sun, from which it is brushed and not rubbed in crayon.
-DWARF = 0.86
+#: Which stars are rubbed in crayon, by their widths in widths of the Sun. A white dwarf is under them all, and is brushed.
+DWARFS = (0.05, 0.86)
 #: The heats and the powers of ten that are lettered, with how the brightness is written.
 HEATS = (12_000, 10_000, 8_000, 7_000, 6_000, 5_000, 4_000, 3_000)
 POWERS = {3: "1,000", 2: "100", 1: "10", 0: "1", -1: "0.1", -2: "0.01", -3: "0.001", -4: "0.0001"}
@@ -85,7 +85,7 @@ NAMED: tuple[tuple[str, str, float, float, Align], ...] = (
     ("tau Cet", "Tau Ceti", -270, 330, "end"),
     ("Proxima Cen", "Proxima, the nearest", -190, 66, "end"),
     ("TRAPPIST-1", "TRAPPIST-1, seven planets", -130, 112, "end"),
-    ("WD 1856+534", "a white dwarf, WD 1856+534", 84, -30, "start"),
+    ("WD 1856+534", "a white dwarf, WD 1856+534", 84, 32, "start"),
 )
 
 
@@ -115,6 +115,11 @@ class Stars:
     def radius(self) -> np.ndarray:
         """How wide each is, in widths of the Sun."""
         return np.sqrt(10**self.power) * (SUN_HEAT / self.heat) ** 2
+
+    @property
+    def dwarf(self) -> np.ndarray:
+        """Which are dwarfs, and rubbed in crayon."""
+        return (self.radius > DWARFS[0]) & (self.radius < DWARFS[1])
 
     @property
     def places(self) -> np.ndarray:
@@ -207,9 +212,10 @@ def _brushed(page: Folio, stars: Stars, shade: np.ndarray, colours: np.ndarray) 
     rng = np.random.default_rng(SEED)
     k = page.sheet.scale
     order = np.argsort(-np.sqrt(stars.radius) + rng.normal(0, 0.35, len(stars.heat)))
-    order = order[stars.radius[order] >= DWARF]
+    order = order[~stars.dwarf[order]]
     places = stars.places * k
-    reach = 4.8 * stars.radius**0.42 * np.exp(rng.normal(0, 0.13, len(places))) * k
+    reach = 4.8 * stars.radius**0.42 * np.exp(rng.normal(0, 0.13, len(places)))
+    reach = np.maximum(reach, 5.0) * k
     grain = 0.72 + 0.56 * page.sheet.gran
     for go in np.array_split(order, 2):
         for n, heat in enumerate(colours):
@@ -227,15 +233,15 @@ def _brushed(page: Folio, stars: Stars, shade: np.ndarray, colours: np.ndarray) 
 
 
 def _rubbed(page: Folio, stars: Stars, shade: np.ndarray, colours: np.ndarray) -> Folio:
-    """The dwarfs, smaller than the Sun: each a touch of coloured crayon, dragged as it was lifted."""
+    """The dwarfs, smaller than the Sun but for the white one: each a touch of coloured crayon, dragged as it was lifted."""
     rng = np.random.default_rng(SEED + 2)
     crayon = dataclasses.replace(Pen.crayon(1), ink=1.0, vary=0.3)
-    dwarfs = np.flatnonzero(stars.radius < DWARF)
+    dwarfs = np.flatnonzero(stars.dwarf)
     for n in range(0, len(colours), 2):
         own = dwarfs[shade[dwarfs] // 2 == n // 2]
         if not len(own):
             continue
-        reach = np.maximum(5.2 * stars.radius[own] ** 0.40, 3.5)
+        reach = np.maximum(5.2 * stars.radius[own] ** 0.40, 4.0)
         marks, widths = dots(stars.places[own], reach * rng.lognormal(0, 0.15, len(own)), seed=n)
         colour, hides = _paint(float(np.sqrt(colours[n] * colours[min(n + 1, len(colours) - 1)])))
         rubbed = page.density(marks, crayon, seed=n, widths=widths)

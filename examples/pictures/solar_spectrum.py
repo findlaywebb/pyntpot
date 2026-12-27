@@ -75,7 +75,7 @@ STARS = {
 #: The tints, as a colourist lays them: each a colour, the wavelength it is fullest at, how far it runs to
 #: the red and to the violet of that, and its strength.
 TINTS = (
-    ("#8c2312", 7050, 900, 480, 0.66),
+    ("#a11a1f", 7050, 900, 480, 0.60),
     ("#c8372b", 6520, 420, 330, 0.72),
     ("#e07b2c", 6090, 260, 210, 0.78),
     ("#edc33a", 5790, 210, 230, 0.86),
@@ -88,7 +88,7 @@ TINTS = (
 )
 PRINT = (THIN_PRINT, THICK_PRINT)
 #: How deep a dip is ruled at its lowest, how deep it is filled all across, and what counts as its lowest.
-SEEN, FILLED, HALFWAY = 0.018, 0.17, 0.5
+SEEN, FILLED, HALFWAY = 0.018, 0.35, 0.5
 
 
 def _across(wavelength: np.ndarray | float) -> np.ndarray:
@@ -159,14 +159,14 @@ def _tinted(whole: Folio, top: float, foot: float, light: np.ndarray, seed: int)
     streak = 0.62 + 0.5 * page.noise((900, 17), seed + 1) + 0.28 * page.noise((260, 5), seed + 2)
     runs = 60 * (page.noise((70, 160), seed + 3) - 0.5)
     options = WashOptions(wobble=0.4, dry=0.6, rim_px=4, gran=0.28, tooth=0.16, uneven=0.16)
+    # A band is masked at its edges, so they are crisp, and only its colours run.
+    dry = dataclasses.replace(page.sheet, damp=0.2)
     layers = []
     for n, (colour, fullest, to_red, to_blue, body) in enumerate(TINTS):
         off = wave - fullest + runs
         bell = np.exp(-(np.abs(off / np.where(off > 0, to_red, to_blue)) ** 2.4))
         density = np.clip(cover * bell * streak, 0, 1)
-        laid = wash(
-            density, page.sheet, body=0.86 * body, pool=0.10 if n % 2 else 0.05, options=options
-        )
+        laid = wash(density, dry, body=0.9 * body, pool=0.10 if n % 2 else 0.05, options=options)
         layers.append((laid, colour, 0.12))
     page = page.glaze(layers)
     # Where a star gives less light its band is glazed darker, in a neutral tint.
