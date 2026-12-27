@@ -67,3 +67,15 @@ veins, and fine strokes of body colour where the light from the top left catches
 drawn a hair at a time.
 
 **Data.** The wings were drawn for this picture and are under the package's licence. They show the kinds, at their usual spans, and no real specimens; the labels say when and where each flies in Britain, and record no capture.
+
+## Three feathers, one of them half done
+
+![A sheet of drawing paper with a long barred pheasant's tail feather across it, a blue and black jay's feather, and a tawny owl's whose lower half is still pencil](natural-history/feathers.webp)
+
+*Painted by `examples/pictures/feathers.py`.*
+
+Every barb is a stroke of its own, about two and a half thousand of them, laid with `ink_lines` from the shaft outwards and heavier where the pattern is dark. The pattern itself is washed in first, and
+each barb carries its piece of it a little out of step with the next, which is what makes a feather's bars ragged. Where the vane has split, the barbs on each side lean away from the gap. The
+colour of the owl's feather stops half way, barb by barb, and the rest is `Pen.pencil`.
+
+**Data.** Drawn from the look of each kind, and not from a specimen. The feathers are not to one scale.

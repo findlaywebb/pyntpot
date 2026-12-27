@@ -29,8 +29,9 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
 [![Radiolaria, in the manner of Haeckel](natural-history/thumbnails/radiolaria.webp "Radiolaria, in the manner of Haeckel")](natural-history.md#radiolaria-in-the-manner-of-haeckel)
 [![A drawer of British butterflies](natural-history/thumbnails/butterfly-drawer.webp "A drawer of British butterflies")](natural-history.md#a-drawer-of-british-butterflies)
+[![Three feathers, one of them half done](natural-history/thumbnails/feathers.webp "Three feathers, one of them half done")](natural-history.md#three-feathers-one-of-them-half-done)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [Three feathers, one of them half done](natural-history.md#three-feathers-one-of-them-half-done).
 
 ## [East Asian ink](east-asian-ink.md)
 
