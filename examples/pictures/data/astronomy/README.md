@@ -166,3 +166,49 @@ computed here from the elements.
 
 Check: in London on 3 May 1715 the computed totality is 201 seconds; Halley timed 3 minutes 23
 seconds. The eclipses of 1724, 1927, 1954, 1999 and 2090 over British land are all found.
+
+## Mars: `mars.npz` (`make_planets.py`)
+
+Both 720 by 1,440, longitude 0 in the middle, east to the right: `height_m`, int16, MOLA's median
+topography rounded to 10 m; `albedo`, uint8, the albedo times 500.
+
+Sources, United States government work: `megt90n000cb.img` from
+<https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/> (MGS MOLA,
+NASA Planetary Data System); `Mars_MGS_TES_Albedo_mosaic_global_7410m.tif` from
+<https://planetarymaps.usgs.gov/mosaic/> (MGS TES albedo, distributed by USGS Astrogeology). The
+albedo map's values are clipped to 0.06 to 0.32.
+
+Check: the highest cell is Olympus Mons, 21,134 m at 17.4 N, 133.1 W (published summit 21.2 km);
+Syrtis Major is dark (0.11) and Arabia Terra bright (0.28).
+
+## Spectra: `spectra.npz` (`make_spectra.py`)
+
+`wavelength_angstrom` is 3,800 to 7,700 every 4. `sun` is the Sun's spectrum and `star` has one row
+for each type in `star_type`, O5V to M5V and K5III, each scaled to 1 at its median. `line_angstrom`
+(in air), `line_element` and `line_strength` (1 for the strongest of its element and charge) are 157
+laboratory lines of H, He, Na, Mg, Ca and iron. Strengths do not compare between elements, and they
+are emission strengths in a laboratory, not depths in the Sun. Fraunhofer's letters are not in the
+file: no licence-clear table of them was found.
+
+Sources: `sun_reference_stis_002.fits` from
+<https://archive.stsci.edu/hlsps/reference-atlases/cdbs/current_calspec/> and
+`pickles_uk_N.fits` from `.../cdbs/grid/pickles/dat_uvk/` (Pickles 1998, PASP 110, 863), both CC
+BY 4.0, STScI reference atlases, <https://doi.org/10.17909/t9-khb7-4049>. `nist-lines.tsv`: NIST
+Atomic Spectra Database, <https://physics.nist.gov/cgi-bin/ASD/lines1.pl> (United States government
+work), tab-delimited, H I, He I, Na I, Mg I, Ca I, Ca II and Fe I, 380 to 770 nm, air wavelengths.
+
+Check: the Sun dips at Ca K (3934), and the A0 star at H beta (4861) and H alpha (6563); NIST's
+sodium pair is 5889.95 and 5895.92.
+
+## The Milky Way: `milky-way.npz` (`make_milkyway.py`)
+
+`celestial` and `galactic`, each 512 by 1,024 uint8: the brightness of the sky without its bright
+stars, tone mapped, so a shade to paint from and not a measurement. Right ascension 0 (or galactic
+longitude 0) is in the middle and increases to the left, as the sky is seen.
+
+Source: NASA's Scientific Visualization Studio, Deep Star Maps 2020,
+<https://svs.gsfc.nasa.gov/4851>, `milkyway_2020_4k_print.jpg` and `milkyway_2020_4k_gal_print.jpg`
+(United States government work; credit NASA/Goddard Space Flight Center Scientific Visualization
+Studio, Gaia DR2: ESA/Gaia/DPAC).
+
+Check: the galactic map is seven times brighter at the centre of the Galaxy than near its pole.
