@@ -40,15 +40,15 @@ def paint_chart(chart, *, scale=1.0, seed=0) -> np.ndarray
 def chart_layers(chart, *, scale=1.0, seed=0) -> ChartLayers      # sheet, paper, colour, ink, words; .composited()
 ```
 
-The second set of parts, and what each number is:
+The second set of parts, and what each number is, by the names they have now. `tests/architecture/public_surface.txt` has every signature whole:
 
 ```python
-Between(one: Line, other: Line | float, colour=None, other_colour=None)      # compared in pixels, so two panels may share a box
+Between(one: Curve, other: Curve | float, colour=None, other_colour=None)    # compared in pixels, so two panels may share a box
 Wedges(on: Dial, amounts, colours=None, names=(), by="area" | "angle")       # one row of amounts a cause; each cause shows only past the next smaller
-Band(on: Panel, path, amounts, px_each, colour=None, figures=False)          # n - 1 amounts, one a stretch, or n, the last not read
-Tallies(on: Panel, at, counts, away_deg=-90, long_px=22, thick_px=5)         # one bar for each of a count, stacked away from the shore or the street
-Coil(centre, inner_px, px_each, amounts, colours=None, thick_px=, gap_px=)   # a length and not an area, so it has a centre of its own and no Dial
-Dabs(on: Panel, across, up, amounts, colours)                                # one dab a cell, its colour between the first and the last
+FlowBand(on: Panel, path, amounts, px_each, colour=None, figures=False)      # n - 1 amounts, one a stretch, or n, the last not read
+Tallies(on: Panel, at, counts, away=-90, each=1, long_px=22, thick_px=5)      # one bar for each of a count, stacked away from the shore or the street
+Coil(centre, radius, amounts, px_each, thick_px=26, gap_px=8, colours=None)  # a length and not an area, so it has a centre of its own and no Dial
+Dabs(on: Panel, across, up, amounts, colours)                                # not built: one dab a cell, its colour between the first and the last
 Key(part, amount, text, at)                                                  # one sample at the part's own scale, for what has no axis
 Dial.at(turn, amount)                                                        # a turn is a share of the sweep, 0 to 1, clockwise from start_deg
 Bars(on, at, amounts, wide=None, foot=None, colour=None)                     # wide=None runs to the next row, and the last row only closes
@@ -67,8 +67,12 @@ Decisions that differ from the brief, with the reason:
 
 ## Files
 
+As planned. As built there is no `round_parts.py` and no `dab_part.py`: the wedges, the coil, the spans and the key have a file each (`wedge_part.py`,
+`coil_part.py`, `span_part.py`, `key_part.py`), and there are also `lines_and_shapes.py`, `page_words.py`, `ruled_letters.py`, `shading.py`, `brushing.py`,
+`clipping.py`, `unevenness.py` and `table_checks.py`. The short example is `examples/how_to_chart_from_a_table.py`.
+
 New: `src/pyntpot/charts/`: `__init__.py`, `measures.py`, `dates.py`, `places.py`, `drawn.py`, `manner.py`, `ready_manners.py`, `ruled_parts.py` (Grid, Axis, Frame),
-`line_parts.py` (Line, Between), `bar_parts.py` (Bars, Spans), `word_parts.py` (Note, Title), `round_parts.py` (Wedges, Coil), `band_part.py`, `tally_part.py`,
+`line_parts.py` (Curve, Between), `bar_parts.py` (Bars, Spans), `word_parts.py` (Note, Title), `round_parts.py` (Wedges, Coil), `band_part.py`, `tally_part.py`,
 `dab_part.py`, `colour_laying.py`, `giving_way.py`, `plate_mark.py`, `painting.py`. Tests: `tests/unit/charts/`, one file a module. `examples/how_to_chart_in_thirty_lines.py`, `examples/wheat_from_a_table.py`.
 
 Touched: `pyproject.toml` (the layers contract, the forbidden one), `BOUNDARIES.md`, `tests/architecture/` (the package lists), `tests/unit/test_public_api.py`,
@@ -84,5 +88,5 @@ one pinned small plate a manner.
 
 ## Order
 
-1. Measures, places. 2. Drawn, manner, Grid, Axis, Frame, Line, Between, Bars, Spans, Note, Title, the painter, two manners: the first version. 3. Dial, Wedges, Band, Tallies,
+1. Measures, places. 2. Drawn, manner, Grid, Axis, Frame, Curve, Between, Bars, Spans, Note, Title, the painter, two manners: the first version. 3. Dial, Wedges, FlowBand, Tallies,
 Coil, Dabs, one commit each, and the other manners. 4. ADR, docs, glossary, the port. 5. Mutation test.

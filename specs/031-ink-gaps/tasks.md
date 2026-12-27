@@ -21,3 +21,4 @@
       be off the plate. One is the default seed of `pastel`, which the public surface pins. Six are in the look of a paper,
       its clips and the amounts chosen by eye in `age_edge`, `_holds`, `lay_pulp` and `_fibres`, which no test pins.
       `mutmut` itself was not run, nor anything on `sheet`, `fluid`, `pigments` or the marks that read a sheet's scale
+- [ ] The four densities of white, which are on a reference page, shown or linked from the guide to painting on dark paper

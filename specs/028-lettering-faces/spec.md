@@ -21,43 +21,44 @@ a width in pixels when it is a width at the label size (#286).
 
 ### Faces
 
-- [ ] The package carries five new faces, chosen by name: `engraver-roman`, `engraver-italic`,
+- [x] The package carries five new faces, chosen by name: `engraver-roman`, `engraver-italic`,
       `copperplate`, `quick-cursive` and `notebook-cursive`. `print-hand` names the face it carries now.
       `face_names()` lists the six.
 - [ ] Each new face writes, without a gap: the letters and digits, `.,;:!?'"()-/&`, curly quotes, en and em
       dashes, minus, degree sign, prime and double prime, one quarter, one half, three quarters,
       `£`, `é è ç ö ü æ œ` and `Ŵ ŵ Ŷ ŷ`. A character a face cannot write is an error that
-      names it and the face, not a gap.
-- [ ] Every font's licence text is in the source tree, the wheel and the sdist. No font whose licence reserves its name
+      names it and the face, not a gap. `inscribe` and `measure_setting` do that. A `Hand`, which letters maps and may write in any of
+      these faces, leaves a gap and logs a warning that names both, so that one character does not stop a map (ADR 0111).
+- [x] Every font's licence text is in the source tree, the wheel and the sdist. No font whose licence reserves its name
       is changed. The five add under 400 KB.
-- [ ] `FaceStyle.label_face` takes a carried name as well as a path, so a theme may use one.
+- [x] `FaceStyle.label_face` takes a carried name as well as a path, so a theme may use one.
 
 ### Letters that look written or engraved
 
-- [ ] `inscribe` lays settings on a picture as filled letters, in one of three inkings the package
-      names (`ENGRAVED`, `PENNED`, `PENCILLED`) or one the caller makes from them.
-- [ ] No two of the same letter in a line are alike, and one seed paints one picture.
-- [ ] In a joined face, two letters that touch in the font touch on the paper, straight or along a curve.
-- [ ] A page painted at twice the scale and brought down is the same writing in the same weight of ink.
-- [ ] A pen line's ink runs down and is dipped again. A pencil line shows the paper's tooth, and its
+- [x] `inscribe` lays settings on a picture as filled letters, in one of four inkings the package
+      names (`ENGRAVED`, `PENNED`, `PENCILLED`, `CRAYONED`) or one the caller makes from them.
+- [x] No two of the same letter in a line are alike, and one seed paints one picture.
+- [x] In a joined face, two letters that touch in the font touch on the paper, straight or along a curve.
+- [x] A page painted at twice the scale and brought down is the same writing in the same weight of ink.
+- [x] A pen line's ink runs down and is dipped again. A pencil line shows the paper's tooth, and its
       upstrokes are lighter than its downstrokes.
-- [ ] Captions at 14, 16, 18 and 20 pixels in the roman, the italic and `notebook-cursive` can be read at 1:1.
+- [x] Captions at 14, 16, 18 and 20 pixels in the roman, the italic and `notebook-cursive` can be read at 1:1.
 
 ### Setting text
 
-- [ ] A paragraph is wrapped to a measure, flush, centred or with a hanging indent.
-- [ ] Capitals with small capitals, letterspaced. Raised letters, as in "1st May" and "Wm".
-- [ ] A line of pieces in different faces and sizes, set as one: aligned by the whole line's width.
-- [ ] Text along a curve, on the same settings.
+- [x] A paragraph is wrapped to a measure, flush, centred or with a hanging indent.
+- [x] Capitals with small capitals, letterspaced. Raised letters, as in "1st May" and "Wm".
+- [x] A line of pieces in different faces and sizes, set as one: aligned by the whole line's width.
+- [x] Text along a curve, on the same settings.
 
 ### The two defects
 
-- [ ] "Rydal" at a `label_pen_width_px` of 3 is as dark at 300 and 450 pixels as at 90, with no dark joins (#285).
-- [ ] The docs and the docstring say a pen's width is its width at `label_size_px` (#286).
+- [x] "Rydal" at a `label_pen_width_px` of 3 is as dark at 300 and 450 pixels as at 90, with no dark joins (#285).
+- [x] The docs and the docstring say a pen's width is its width at `label_size_px` (#286).
 
 ### Everything else
 
-- [ ] No golden, docs image or pinned hash moves.
+- [x] No golden, docs image or pinned hash moves.
 
 ## Out of scope
 
