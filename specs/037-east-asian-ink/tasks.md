@@ -20,7 +20,13 @@ Stage 2:
   and `still-to-come.md` in the skill `paint-a-picture` names the gap
 - Dropped: `sealing.py`, a seal in the package. The pictures needed two neutral seals in relief, and `seal` in `ink_page_kit.py`
   presses them. No seal is cut sunk, nor from any figure, so its criterion is met only in part
-- [ ] Mutation-test the new functions
+- [ ] Mutation-test the new functions. Sampled only: 107 of 4,232 mutants, one or more in each of the 74 functions of the brush and the
+  block. 89 were killed by the tests as they stood, 13 more by the pinned marks or by tests written for them. Five are left:
+  - Equivalent: `strict=` dropped or turned off in two `zip`s over lists made to one length (`Ground._parted`, `Hairs._clumped`)
+  - Equivalent: the tiles of the grid set out from cell 1 and not 0 (`_set_out`), since each is read back from where it was put
+  - Equivalent but for rounding: a stroke's numbers held in double precision until the cast at the end (`Hairs._each`)
+  - Not equal to the bit, and too small to see: the baren's window left open to the right (`_baren`). It only saves time; what it
+    cuts off is under a thirtieth of a cord, or 0.3% of the tone
 
 Stage 3, the pictures:
 
