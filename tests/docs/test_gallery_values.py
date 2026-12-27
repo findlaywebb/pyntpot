@@ -63,9 +63,10 @@ class TestPigmentGalleryTables:
         [
             ("Map pigments", "roles"),
             ("Painter's pigments", "painters"),
+            ("Body colours", "body"),
             ("Ink and mineral pigments", "inks"),
         ],
-        ids=["roles", "painters", "inks"],
+        ids=["roles", "painters", "body", "inks"],
     )
     def test_the_pigment_gallery_table_matches_the_registry(self, title, figure):
         """Each row of a wash table is the registry's pigment: name, hex, transparency and Colour Index code, in row order."""

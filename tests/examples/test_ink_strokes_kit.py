@@ -59,8 +59,8 @@ def strokes_of(
 ) -> list[BrushStroke]:
     """The strokes of one thing that begins at a place."""
     *places, named = CALLS[name](x, y, tone=tone, seed=seed)
-    strokes: list[BrushStroke] = KIT[name](*places, **named)
-    return strokes
+    strokes = KIT[name](*places, **named)
+    return [stroke for stroke in strokes if isinstance(stroke, BrushStroke)]
 
 
 def shapes(strokes: list[BrushStroke], x: float, y: float) -> list[np.ndarray]:

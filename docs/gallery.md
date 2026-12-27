@@ -470,6 +470,10 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/pigment_gallery.py` (`figure="painters"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down.
 
+![The six body colours, one row each: Chinese white, lead white, titanium white, Naples yellow, blue verditer and potter's pink. Each row holds four washes on a dark indigo ground, thin to thick from left to right: a veil, a half tone, a pale tone and nearly the paint's own colour, with the transparency and the Colour Index code lettered at the right.](images/reference/pigment-gallery-body.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="body"`), seed 7.* The labels read 0.05, 0.15, 0.4 and 0.9 across, and the pigment's key down. Each wash lies on full-strength indigo.
+
 ![The five pigments of ink painting, one row each: pine soot, oil soot, cinnabar, azurite and malachite. Each row holds three washes, light to deep from left to right.](images/reference/pigment-gallery-inks.webp)
 
 *Painted by `examples/pigment_gallery.py` (`figure="inks"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down.

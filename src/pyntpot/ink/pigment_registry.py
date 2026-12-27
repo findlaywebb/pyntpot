@@ -15,7 +15,13 @@ from functools import cached_property
 
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.naming import did_you_mean
-from pyntpot.ink.pigment_table import INK_PIGMENTS, ROLE_PIGMENTS, TUBE_PIGMENTS, Pigment
+from pyntpot.ink.pigment_table import (
+    BODY_PIGMENTS,
+    INK_PIGMENTS,
+    ROLE_PIGMENTS,
+    TUBE_PIGMENTS,
+    Pigment,
+)
 
 
 @dataclass(frozen=True)
@@ -116,9 +122,9 @@ class PigmentRegistry:
         return PigmentRegistry((*self.pigments, *added))
 
 
-PIGMENT_REGISTRY = PigmentRegistry((*ROLE_PIGMENTS, *TUBE_PIGMENTS, *INK_PIGMENTS))
-"""The shipped pigments: the fifteen a map names by role, the ten a painter names by tube, and the
-five of Chinese and Japanese ink painting."""
+PIGMENT_REGISTRY = PigmentRegistry((*ROLE_PIGMENTS, *TUBE_PIGMENTS, *BODY_PIGMENTS, *INK_PIGMENTS))
+"""The shipped pigments: the fifteen a map names by role, the ten a painter names by tube, the six
+body colours, then the five of Chinese and Japanese ink painting. The last eleven cover."""
 
 
 def pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment:

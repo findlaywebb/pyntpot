@@ -4,7 +4,7 @@ Turn a drawing made in Inkscape, Illustrator or by hand into a painting: its fil
 laid as washes, its strokes inked with a brush. `read_svg` reads the file and hands you each
 shape as points, colours and a mask.
 
-**Before you start:** have the drawing as an SVG file with flat colours. For the script, work
+**Before you start:** have the drawing as an SVG file. For the script, work
 through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first.
 
 ![The drawing in flat colour on white: a pale ochre sun, a blue-grey fell behind a green fell, a pale blue tarn, two green banks, a wall of small stones, a brown track, a blue beck, two round trees and two birds, all with hard clean edges.](../images/painting-with-python/svg-flat.webp)
@@ -24,6 +24,8 @@ pyntpot drawing tarn.svg -o out/tarn.png --brush beck=RIV1-a --brush track=TRK4-
 Each fill is laid as a wash in the nearest of the 25 pigments that do not cover, round the shapes in front of
 it. Each stroke is inked with a brush: the one `--brush` names for its `class`, else a pen.
 Give a path `class="beck"` in the file and it takes the brush you name for `beck`.
+A translucent fill is a paler wash over what is behind it, a gradient is a wash of each of its colours
+that fades into the next, and dashes and dots are laid one by one.
 `pyntpot sheet brushes -o brushes.png` paints every brush id to choose from.
 
 The picture is 720 by 480 pixels, and the drawing is centred in it. Change that with `--width`
@@ -74,16 +76,15 @@ time.
 names the file, the line and the cause. The command line prints the same words after
 `pyntpot drawing: error: `.
 
-- `<text> inside <svg> is not supported`, or `<use>`, or `<image>`: convert the text or the
-  clone to a path in your editor (in Inkscape, **Path > Object to Path**, and
-  **Edit > Clone > Unlink Clone**), and take the image out.
-- `a <style> element is not read`: save the file with its colours on each shape. In
-  Illustrator, choose **Presentation Attributes** for the styling when you export. In
-  Inkscape, save as **Plain SVG**.
-- `fill is not one colour (a gradient or a pattern)`: give the shape one flat colour. The
-  wash brings its own variation.
-- `opacity below 1 is not supported`: set the opacity to full, and give the shape a paler
-  colour.
+- `<text> inside <svg> is not supported`, or `<image>`: convert the text to a path in your editor
+  (in Inkscape, **Path > Object to Path**), and take the image out.
+- `the selector '.leaf path' is not read`: a rule in a `<style>` may name a tag, a class, an id or
+  these run together, and nothing that stands round the shape. Give the paths a class of their own, or
+  save the file with its colours on each shape: in Illustrator, choose **Presentation Attributes** for
+  the styling when you export.
+- `an @ rule in a <style> is not read`: take the `@import`, `@media` or `@font-face` out.
+- `a fill of <pattern> is not supported`, or `a gradient on a stroke is not supported`: give the shape or
+  the stroke one flat colour.
 - `a document type with declarations of its own is not read`: delete the `<!DOCTYPE ...>`
   at the top of the file. If the file uses the names it declares, save it again as plain SVG.
 - `'210mm' is not a length in plain numbers or px`: the drawing has no `viewBox`. Set the

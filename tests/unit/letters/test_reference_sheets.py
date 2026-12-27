@@ -38,11 +38,30 @@ def _darkness(cell: np.ndarray) -> float:
 class TestPigmentSheet:
     """Each pigment is three washes of its own colour, light to deep."""
 
-    def test_every_registry_pigment_is_a_row(self):
-        """Named no pigments, the sheet holds the whole registry in its order."""
-        washes = tuple(p.name for p in PIGMENT_REGISTRY.pigments if not p.covers)
-        assert wash_rows(width=SMALL).names == washes
-        assert len(washes) == 25
+    def test_every_registry_pigment_that_does_not_cover_is_a_row(self):
+        """Named no pigments, the sheet holds the map's and the painter's, in the registry's order."""
+        assert wash_rows(width=SMALL).names == PIGMENT_REGISTRY.names()[:25]
+
+    def test_a_pigment_that_covers_is_laid_on_a_dark_ground(self):
+        """Named, a white is paler the thicker it is laid, over indigo and not over the paper."""
+        painted = wash_rows(["chinese_white"], strengths=(0.05, 0.4, 1.0), width=SMALL)
+        thin, middle, thick = (
+            _darkness(painted.image[y + 3 : y + h - 3, x + 3 : x + w - 3])
+            for x, y, w, h in painted.boxes[0]
+        )
+        assert thin > 0.45
+        assert middle < thin - 0.15
+        assert thick < middle - 0.08
+
+    def test_a_dark_pigment_that_covers_is_laid_on_the_paper(self):
+        """An ink covers too, and is darker the thicker it is laid; over indigo it would begin at 0.7."""
+        painted = wash_rows(["pine_soot"], strengths=(0.05, 0.4, 1.0), width=SMALL)
+        thin, middle, thick = (
+            _darkness(painted.image[y + 3 : y + h - 3, x + 3 : x + w - 3])
+            for x, y, w, h in painted.boxes[0]
+        )
+        assert thin < 0.5
+        assert thin + 0.2 < middle < thick - 0.05
 
     def test_the_layout_at_the_design_width(self):
         """The boxes and the size are the pinned roles figure's."""

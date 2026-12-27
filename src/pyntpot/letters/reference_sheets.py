@@ -9,7 +9,8 @@ sheet shows a theme's own pigments or palettes, writes a file, or shows the nib:
 few numbers of `NibStyle` and not a catalogue.
 
 Invariants: every seed is fixed, so a sheet is the same picture on every run; the pigments and
-brush ids come from the registry and the brush tables, so a new one is on its sheet.
+brush ids come from the registry and the brush tables, so a new one is on its sheet, but for a
+pigment that covers, which is painted when it is named.
 """
 
 from collections.abc import Sequence
@@ -22,6 +23,7 @@ from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY
+from pyntpot.ink.pigment_table import Pigment
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.stamping import stamp
 from pyntpot.ink.style import PaperStyle
@@ -38,6 +40,10 @@ STRENGTHS: tuple[float, ...] = (0.3, 0.6, 0.9)
 PIGMENT_SHEET_W = 720
 #: The pooled-edge share of a pigment's wash.
 _POOL = 0.25
+#: What pale paint that covers is laid on, at full strength: on cream paper it shows nothing.
+_GROUND = PIGMENT_REGISTRY.get("indigo")
+#: The mean of its red, green and blue, 0 to 255, over which a pigment is pale.
+_PALE = 128
 #: The seed of the pigment sheet's paper, and its grain at the design width, in pixels.
 _PIGMENT_SEED, _PIGMENT_GRAN_PX = 7, 40.0
 #: How a sheet's names are lettered, and the size of the pigment sheet's headings and values.
@@ -82,8 +88,9 @@ def wash_rows(
         raise ValueError(f"a sheet is at least 1 pixel wide, got {width}")
     if not strengths:
         raise ValueError("a pigment is painted at one strength or more, got none")
-    washes = [pigment.name for pigment in PIGMENT_REGISTRY.pigments if not pigment.covers]
-    found = [PIGMENT_REGISTRY.get(name) for name in names or washes]
+    found = [PIGMENT_REGISTRY.get(name) for name in names or ()] or [
+        pigment for pigment in PIGMENT_REGISTRY.pigments if not pigment.covers
+    ]
     unit = width / PIGMENT_SHEET_W
     left, top, gap, cell_h = (round(design * unit) for design in (215, 40, 8, 26))
     across = len(strengths)
@@ -107,10 +114,10 @@ def wash_rows(
         for pigment, row in zip(found, boxes, strict=True):
             x, y, w, h = row[column]
             crop = (slice(y, y + h), slice(x, x + w))
-            layer: PigmentLayer = (density[crop], rgb(pigment.colour))
-            if pigment.transparency is not None:
-                layer = (*layer, pigment.transparency)
-            image[crop] = composite([layer], image[crop], PaperStyle(km_glazing=True))
+            layers = [_layer(density[crop], pigment)]
+            if pigment.covers and np.mean(pigment.colour.rgb8) > _PALE:
+                layers.insert(0, _layer(np.ones((h, w), np.float32), _GROUND))
+            image[crop] = composite(layers, image[crop], PaperStyle(km_glazing=True))
     return WashRows(image, boxes, tuple(pigment.name for pigment in found))
 
 
@@ -123,12 +130,13 @@ def paint_pigment_sheet(
     """Paint each pigment as a row of washes, with its name and numbers lettered.
 
     A row holds the pigment's name, its washes glazed at its own transparency,
-    with their strengths above them, and that transparency. When any of the pigments has a Colour Index code, a
+    with their strengths above them, and that transparency. A pale pigment that covers is laid on
+    a ground of full-strength indigo. When any of the pigments has a Colour Index code, a
     last column letters the codes.
 
     Args:
         names: The pigments, each a name in `PIGMENT_REGISTRY`, down the sheet in this order;
-            None, or none, is every pigment in the registry that does not cover (`Pigment.covers`).
+            None, or none, is every pigment in the registry that does not cover.
         strengths: The strength of each wash in a row, across: `wash`'s `body`.
         width: The sheet's width in pixels. Everything on it is scaled to match.
 
@@ -200,6 +208,13 @@ def paint_brush_sheet() -> np.ndarray:
     image = composite(layers, _bare_paper(sheet), PaperStyle())
     columns = range(1, _TREATMENTS + 1)
     return label_grid(image, boxes, columns, [row[0] for row in rows.values()], _LABELS)
+
+
+def _layer(density: np.ndarray, pigment: Pigment) -> PigmentLayer:
+    """A density in a pigment, at the pigment's own transparency where it has one."""
+    if pigment.transparency is None:
+        return (density, rgb(pigment.colour))
+    return (density, rgb(pigment.colour), pigment.transparency)
 
 
 def _bare_paper(sheet: Sheet) -> np.ndarray:

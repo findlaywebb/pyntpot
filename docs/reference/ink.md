@@ -197,6 +197,8 @@ density, for a pigment such as `pine_soot`.
 
 ::: pyntpot.ink.Shape
 
+::: pyntpot.ink.Gradient
+
 ::: pyntpot.ink.paint_drawing
 
 ::: pyntpot.ink.placed
@@ -222,3 +224,19 @@ density, for a pigment such as `pine_soot`.
 ::: pyntpot.ink.Variation
 
 ::: pyntpot.ink.warp
+
+## Painting it by a recipe
+
+::: pyntpot.ink.Recipe
+
+::: pyntpot.ink.Handling
+
+::: pyntpot.ink.Grade
+
+::: pyntpot.ink.LayFill
+
+::: pyntpot.ink.LayStroke
+
+::: pyntpot.ink.paint_by_recipe
+
+::: pyntpot.ink.drawing_layers

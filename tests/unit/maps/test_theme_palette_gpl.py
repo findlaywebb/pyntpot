@@ -103,6 +103,15 @@ class TestRefusals:
             )
         ]
 
+    def test_a_swatch_that_reads_as_a_body_colour(self) -> None:
+        """A swatch file's own "Titanium White" is refused at its line, as any built-in name is."""
+        assert _messages("9 9 9 ok\n255 255 255 Titanium White\n") == [
+            (
+                6,
+                "'Titanium White' reads as 'titanium_white', a built-in pigment; an alias needs a name of its own",
+            )
+        ]
+
     def test_the_good_rows_are_still_read(self) -> None:
         """A bad row does not stop the others being read."""
         aliases, problems = _parse("1 1 1 ok\n0 0 0\n")

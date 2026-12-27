@@ -17,7 +17,7 @@ import numpy as np
 
 from pyntpot.ink.keyed import keyed_rng, line_key
 from pyntpot.ink.polyline import Point
-from pyntpot.ink.shapes import Group, Shape, line_arrays, with_lines
+from pyntpot.ink.shapes import Group, Shape, carried, line_arrays, with_lengths
 
 #: Two copies are at one place when they agree to this many pixels.
 _PLACE_GRID_PX = 0.01
@@ -48,7 +48,8 @@ def placed(
             `group="leaf"`.
 
     Returns:
-        New shapes. A stroke is made wider by the mean of the scale, as SVG has it.
+        New shapes. A stroke is made wider by the mean of the scale, as SVG has it, and its dashes
+        longer. A gradient goes with its shape.
 
     Raises:
         ValueError: When a number is not finite or a scale is 0.
@@ -61,16 +62,12 @@ def placed(
         )
     cos, sin = math.cos(math.radians(turn_deg)), math.sin(math.radians(turn_deg))
     turn = np.array([[cos, sin], [-sin, cos]])
-    moved = [
-        with_lines(
-            dataclasses.replace(
-                shape, stroke_width=shape.stroke_width * math.sqrt(abs(across * down))
-            ),
-            [(line - about) * (across, down) @ turn + end for line in line_arrays(shape)],
-        )
-        for shape in shapes
-    ]
-    return _as_a_thing(moved, group)
+    out = []
+    for shape in shapes:
+        lines = line_arrays(shape)
+        put = [(line - about) * (across, down) @ turn + end for line in lines]
+        out.append(carried(with_lengths(shape, math.sqrt(abs(across * down))), lines, put))
+    return _as_a_thing(out, group)
 
 
 def _as_a_thing(shapes: list[Shape], name: str) -> list[Shape]:

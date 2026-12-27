@@ -34,7 +34,7 @@ changes one line of that script. For the colours of a map, which a theme sets, s
     anonymous pigment with none.
 
 3. To keep close to the palette but start from your own colour, ask the registry which
-    shipped pigment is nearest, and pass what it returns:
+    shipped wash is nearest, and pass what it returns. It never chooses a body colour:
 
     <!-- from examples/how_to_wash_colour.py -->
     ```python
