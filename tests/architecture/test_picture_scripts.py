@@ -2,7 +2,7 @@
 
 Read from each file's AST, helpers included, so it holds without painting: no module that reaches a
 network, another process or the machine's own state; no clock; no generator without a seed, nor
-numpy's global one; and a data line in the entry of a picture that reads from `data/`.
+numpy's global one; and the files a picture reads from `data/` in its entry.
 `test_examples.py` holds the same scripts to public names. `data/make_data.py` is not a picture and
 is not read here.
 """
@@ -120,7 +120,7 @@ def _reads_data(text: str) -> bool:
 
 
 def test_a_picture_of_data_says_whose_data_it_is() -> None:
-    """A script that reads from `data/` has a data line in its entry, which the page shows."""
+    """A script that reads from `data/` has the files it reads in its entry, and so the line that says whose they are."""
     reading = [
         picture
         for family in families()
@@ -128,4 +128,4 @@ def test_a_picture_of_data_says_whose_data_it_is() -> None:
         if _reads_data((PICTURES_DIR / f"{picture.script}.py").read_text(encoding="utf-8"))
     ]
     assert reading, "no picture reads data, so this checks nothing"
-    assert not [picture.script for picture in reading if not picture.data]
+    assert not [picture.script for picture in reading if not picture.reads]

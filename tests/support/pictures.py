@@ -16,6 +16,7 @@ anything, and it does not look for the script: `tests/docs/test_pictures.py` doe
 """
 
 import re
+import sys
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -30,6 +31,9 @@ PICTURES_DIR: Path = REPO_ROOT / "examples" / "pictures"
 
 #: Where the pictures, their thumbnails and the pages that show them are.
 GALLERY_DIR: Path = REPO_ROOT / "docs" / "pictures"
+
+#: Where the means of the pictures' blocks are, which the pin compares (`support.block_means`).
+MEANS_DIR: Path = REPO_ROOT / "tests" / "golden" / "pictures"
 
 #: The most one picture may weigh.
 PICTURE_BYTES = 350_000
@@ -62,6 +66,8 @@ class Picture(_Entry):
         alt: What the picture shows, on one line, for someone who cannot see it.
         how: How it was painted, in Markdown: which functions it leans on, and what is odd about it.
         data: Where its data came from and under what licence, in Markdown; empty when it shows none.
+            Nowhere else says it.
+        reads: The files of `examples/pictures/data/` it is painted from, by their paths there.
         width: The widest the committed file is, in pixels. A script that paints narrower is not enlarged.
         quality: The WebP quality of the committed file.
     """
@@ -71,8 +77,20 @@ class Picture(_Entry):
     alt: _Line
     how: _Prose
     data: Annotated[str, StringConstraints(strip_whitespace=True)] = ""
+    reads: list[_Line] = []
     width: int = Field(default=1280, ge=600, le=1400)
     quality: int = Field(default=82, ge=60, le=95)
+
+    @model_validator(mode="after")
+    def _own_name_and_own_data(self) -> Self:
+        """Refuse a script that would hide a module of Python's from its neighbours, and data with no source."""
+        if self.script in sys.stdlib_module_names:
+            raise ValueError(f"script {self.script!r} has the name of a module of Python's own")
+        if self.reads and not self.data:
+            raise ValueError(
+                f"{self.script} reads {self.reads}, and has no `data` to say whose they are"
+            )
+        return self
 
     @property
     def name(self) -> str:
@@ -150,3 +168,8 @@ def picture_path(family: Family, picture: Picture) -> str:
 def thumbnail_path(family: Family, picture: Picture) -> str:
     """Return a picture's thumbnail's path under the gallery."""
     return f"{family.name}/thumbnails/{picture.name}.webp"
+
+
+def means_path(family: Family, picture: Picture) -> str:
+    """Return the path of a picture's block means under `MEANS_DIR`."""
+    return f"{family.name}/{picture.name}.png"

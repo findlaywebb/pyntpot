@@ -1,23 +1,40 @@
 """The gallery's pins: each committed picture is what its script paints now.
 
-Exact mode compares pixels. With `--golden-tolerance` it compares block by block, within the
-bounds of `support.lossy`, because a lossy file has no closer match on another machine (ADR 0115).
-There is no master. This module is the dearest in the golden suite: `-m golden
---ignore=tests/golden/test_pictures.py` is the suite without it.
+The machine that painted them compares exactly: the file's pixels, and the block means kept of the
+paint. With `--golden-tolerance` the fresh paint's block means are compared with the kept ones,
+before anything is encoded, because no lossy file has a closer match on another machine (ADR 0115).
+These are the dearest tests in the golden suite: `-m "golden and not picture"` is the suite without them.
 """
 
+import io
 from pathlib import Path
 
+import numpy as np
 import pytest
 from golden.make_pictures import paint_picture
+from PIL import Image
 
 from support import REPO_ROOT
-from support.lossy import same_picture
-from support.pictures import GALLERY_DIR, Family, Picture, families, picture_path
+from support.block_means import PAINT_BOUND, as_png, block_means, furthest_block
+from support.pictures import (
+    GALLERY_DIR,
+    MEANS_DIR,
+    Family,
+    Picture,
+    families,
+    means_path,
+    picture_path,
+)
 
-pytestmark = pytest.mark.golden
+pytestmark = [pytest.mark.golden, pytest.mark.picture]
 
 _PICTURES = [(family, picture) for family in families() for picture in family.pictures]
+
+
+def _pixels(file: bytes) -> np.ndarray:
+    """Return an encoded picture's pixels."""
+    with Image.open(io.BytesIO(file)) as opened:
+        return np.asarray(opened.convert("RGB"))
 
 
 @pytest.mark.parametrize(
@@ -26,13 +43,18 @@ _PICTURES = [(family, picture) for family in families() for picture in family.pi
 def test_each_picture_is_what_its_script_paints(
     tmp_path: Path, golden_tolerance: bool, family: Family, picture: Picture
 ) -> None:
-    """The committed picture is a fresh paint encoded the same way: exactly, or within the tolerance off the pinning machine."""
+    """A fresh paint has the kept block means within the bound; exactly, it has them and the file's pixels to the last bit."""
     committed = GALLERY_DIR / picture_path(family, picture)
+    kept = (MEANS_DIR / means_path(family, picture)).read_bytes()
     painted = paint_picture(picture, tmp_path / "work")
-    same = same_picture(painted, committed.read_bytes(), exact=not golden_tolerance)
-    if not same:
-        # Kept at its repository path, where CI's failure step looks for what to draw.
-        fresh = tmp_path / "fresh" / committed.relative_to(REPO_ROOT)
-        fresh.parent.mkdir(parents=True)
-        fresh.write_bytes(painted)
-    assert same, f"{picture_path(family, picture)} is not what {picture.script}.py paints"
+    # Kept at its repository path until it has passed, where CI's failure step looks for what to draw.
+    fresh = tmp_path / "fresh" / committed.relative_to(REPO_ROOT)
+    fresh.parent.mkdir(parents=True)
+    fresh.write_bytes(painted.file)
+    if golden_tolerance:
+        away = furthest_block(painted.shown, kept)
+        assert away <= PAINT_BOUND, f"a block of {picture.name} has moved {away:.1f} levels"
+    else:
+        assert np.array_equal(_pixels(painted.file), _pixels(committed.read_bytes()))
+        assert np.array_equal(_pixels(as_png(block_means(painted.shown))), _pixels(kept))
+    fresh.unlink()

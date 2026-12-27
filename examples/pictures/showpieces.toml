@@ -62,6 +62,7 @@ how = """
 The hills are the Cuillin as they stand from the pier at Elgol, worked out from radar heights in seven bands of distance and drawn twice as steep. Sky, hills, sea and boat are one call of `wash_cells`. The title is a wash inside `Hand.cover`, graded down the letters. The sun is where the design wanted it.
 """
 data = "Heights from NASA's SRTM at one arc second, tile N57W007, as [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/) serves it. Public domain."
+reads = ["cuillin.npz"]
 width = 760
 quality = 84
 
@@ -73,6 +74,7 @@ how = """
 The pole is in the middle, and a month stands beside the stars that are due south at midnight halfway through it. The 3,856 stars are kept white with `resist` before the night is washed over them, and the wash is thin where the Milky Way is. Each name is written along the circle its star turns on, set about its middle with `align="middle"`.
 """
 data = "Stars, names, constellation lines and the Milky Way's outlines from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz). BSD 3-Clause."
+reads = ["sky.npz"]
 width = 960
 quality = 82
 
@@ -84,6 +86,7 @@ how = """
 Every note of Bach's prelude, BWV 846. In all but the last three bars it is five voices, and each is a band as high as its note. A band is dark where its note is a semitone or a tone from another in the same bar, in any octave, so you can see the harmony tighten and let go. That strength is an array, passed as the `body` of `wash`. In bars 33 and 34, which run through more notes, the bands follow the two lowest notes and the lowest, middle and highest of the run above.
 """
 data = "The notes of [the Mutopia Project's edition](https://www.mutopiaproject.org/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.mid). Public domain."
+reads = ["prelude.json"]
 width = 960
 quality = 84
 
@@ -106,5 +109,6 @@ how = """
 Maps showed hills this way before contours. `hatch` takes two arrays from the heights of Yr Wyddfa: how steep the ground is and how far it faces from the light, which sets how close the strokes stand, and the way the ground falls, which they follow. `ink_lines` tapers each stroke toward its foot.
 """
 data = "Heights from NASA's SRTM at one arc second, tile N53W005, as [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/) serves it. Public domain."
+reads = ["yr-wyddfa.npz"]
 width = 960
 quality = 74

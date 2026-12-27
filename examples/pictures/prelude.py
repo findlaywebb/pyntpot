@@ -13,7 +13,7 @@ takes that as a field.
 Bars 33 and 34 run through more notes than five. There the streams follow the two lowest notes
 and the lowest, the middle and the highest of the run above them. The last bar is one held chord.
 
-The notes are the Mutopia Project's edition; `data/README.md` says more. It takes `size=`, the
+The notes are the Mutopia Project's edition; `showpieces.toml` says where it is. It takes `size=`, the
 picture's width in pixels. Run it with `uv run python examples/pictures/prelude.py out/`; it writes
 `out/prelude.png`.
 """

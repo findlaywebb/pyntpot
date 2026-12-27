@@ -11,6 +11,8 @@ from PIL import Image
 from support.examples import run_script
 from support.pictures import GALLERY_DIR, PICTURES_DIR, families, picture_path
 
+pytestmark = pytest.mark.picture
+
 _PICTURES = [(family, picture) for family in families() for picture in family.pictures]
 #: The width each is painted at here, in pixels.
 WIDTH = 260

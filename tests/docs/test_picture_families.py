@@ -22,7 +22,7 @@ def test_an_entry_says_what_it_must_and_takes_the_rest_as_given(tmp_path: Path) 
     family = read_family(_file(tmp_path, _HEAD + _MOON))
     assert (family.name, family.title, family.intro) == ("night", "Night", "Dark ones.")
     (moon,) = family.pictures
-    assert (moon.data, moon.width, moon.quality) == ("", 1280, 82)
+    assert (moon.data, moon.reads, moon.width, moon.quality) == ("", [], 1280, 82)
     assert picture_path(family, moon) == "night/full-moon.webp"
     assert thumbnail_path(family, moon) == "night/thumbnails/full-moon.webp"
     assert moon.anchor == "the-moon-full"
@@ -44,6 +44,8 @@ def test_the_families_run_by_place_and_then_by_name(tmp_path: Path) -> None:
         (_HEAD + _MOON.replace('"A disc"', '"A disc\\nin two lines"'), "alt"),
         (_HEAD + _MOON.replace("full_moon", "full-moon.py"), "script"),
         (_HEAD + _MOON + "width = 2200\n", "width"),
+        (_HEAD + _MOON.replace("full_moon", "calendar"), "calendar"),
+        (_HEAD + _MOON + 'reads = ["moon.npz"]\n', "moon.npz"),
         (_HEAD + _MOON + _MOON, "full_moon"),
         (_HEAD + _MOON + _MOON.replace("full_moon", "moon").replace(",", ""), "the-moon-full"),
         (_HEAD.replace("Night", "Night: dark") + _MOON, "title"),
@@ -57,6 +59,8 @@ def test_the_families_run_by_place_and_then_by_name(tmp_path: Path) -> None:
         "alt-text-of-two-lines",
         "a-file-name-for-a-script",
         "wider-than-a-page-needs",
+        "a-module-of-pythons",
+        "data-of-no-one",
         "one-script-twice",
         "one-address-twice",
         "a-colon-in-the-nav",

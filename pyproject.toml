@@ -231,6 +231,7 @@ filterwarnings = ["error"]
 xfail_strict = true
 markers = [
     "golden: slow parity tests",
+    "picture: paints a gallery picture, small or, when it is golden too, at full size",
     "benchmark: performance benchmarks (timed by CodSpeed in CI, --benchmark-enable locally)",
     "xdist_group(name): run these tests on one pytest-xdist worker (a shared paint)",
 ]

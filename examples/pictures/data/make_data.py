@@ -1,6 +1,6 @@
 """Rebuild the data files the showpieces read, from downloaded copies of their public sources.
 
-It fetches nothing. Give it a folder holding the sources that `README.md` beside it lists, under
+It fetches nothing. Give it a folder holding the sources that the entries in `../showpieces.toml` name, under
 the names in `SOURCES`; it writes `sky.npz`, `prelude.json`, `yr-wyddfa.npz` and `cuillin.npz`
 beside itself.
 """

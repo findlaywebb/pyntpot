@@ -11,7 +11,7 @@ brightness outlines overlap. The brighter a star the larger its dot; orange star
 are touched in after the fluid is rubbed off. The names of the brightest are written along the
 circle each star turns on, set about their middles.
 
-The stars are from d3-celestial; `data/README.md` says more. It takes `size=`, the picture's width
+The stars are from d3-celestial; `showpieces.toml` says where it is. It takes `size=`, the picture's width
 and height in pixels. Run it with `uv run python examples/pictures/star_chart.py out/`; it writes
 `out/star-chart.png`.
 """

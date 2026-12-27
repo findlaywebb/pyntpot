@@ -9,7 +9,7 @@ at the foot, as an engraver's burin leaves it.
 Where a name goes the tone is 0, so the hachures stop short of it, as they do on the old maps.
 The lake is the one patch the heights hold dead level.
 
-The heights are NASA's, one every arc second; `data/README.md` says where they are from. It takes
+The heights are NASA's, one every arc second; `showpieces.toml` says where they are from. It takes
 `size=`, the picture's width in pixels. Run it with `uv run python examples/pictures/hachures.py out/`; it
 writes `out/hachures.png`.
 """

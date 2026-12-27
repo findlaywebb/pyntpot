@@ -9,7 +9,7 @@ import pytest
 from golden.make_pictures import add_picture, paint_picture, thumbnail
 from PIL import Image
 
-from support.lossy import same_picture
+from support.block_means import PAINT_BOUND, as_png, block_means, furthest_block
 from support.picture_pages import NAV_END, NAV_START, write_pages
 from support.pictures import Family, families
 
@@ -78,16 +78,17 @@ class TestAddingAPicture:
     """What one script and one entry come to."""
 
     def test_the_picture_and_its_thumbnail_are_written(self, scripts: Path, tmp_path: Path) -> None:
-        """The picture is brought down to its entry's width, and its thumbnail is 240 high."""
+        """The picture is brought down to its entry's width, its thumbnail is 240 high, and a mean is kept for each block."""
         marks = _marks(scripts)
-        assert add_picture(marks, marks.pictures[0], tmp_path / "gallery", scripts)
+        assert add_picture(marks, marks.pictures[0], tmp_path / "repo", scripts)
         sizes = {}
-        for path in (tmp_path / "gallery").rglob("*.webp"):
+        for path in (path for path in (tmp_path / "repo").rglob("*") if path.is_file()):
             with Image.open(path) as opened:
-                sizes[path.relative_to(tmp_path / "gallery").as_posix()] = opened.size
+                sizes[path.relative_to(tmp_path / "repo").as_posix()] = opened.size
         assert sizes == {
-            "marks/one-dot.webp": (600, 300),
-            "marks/thumbnails/one-dot.webp": (480, 240),
+            "docs/pictures/marks/one-dot.webp": (600, 300),
+            "docs/pictures/marks/thumbnails/one-dot.webp": (480, 240),
+            "tests/golden/pictures/marks/one-dot.png": (37, 18),
         }
 
     def test_the_pages_and_the_nav_show_it(self, scripts: Path, tmp_path: Path) -> None:
@@ -114,14 +115,16 @@ class TestAddingAPicture:
         )
 
     def test_its_pin_holds_until_its_script_changes(self, scripts: Path, tmp_path: Path) -> None:
-        """A fresh paint is the committed picture exactly; a wash a tenth stronger is another one, even within the tolerance."""
+        """A fresh paint is the kept picture, byte for byte; a wash a twenty-fifth stronger is past the bound."""
         picture = _marks(scripts).pictures[0]
-        committed = paint_picture(picture, tmp_path / "first", scripts)
+        first = paint_picture(picture, tmp_path / "first", scripts)
+        kept = as_png(block_means(first.shown))
         again = paint_picture(picture, tmp_path / "again", scripts)
-        assert same_picture(again, committed, exact=True)
-        (scripts / "one_dot.py").write_text(_SCRIPT.replace("BODY = 0.5", "BODY = 0.55"))
+        assert again.file == first.file
+        assert furthest_block(again.shown, kept) <= PAINT_BOUND
+        (scripts / "one_dot.py").write_text(_SCRIPT.replace("BODY = 0.5", "BODY = 0.52"))
         moved = paint_picture(picture, tmp_path / "moved", scripts)
-        assert not same_picture(moved, committed, exact=False)
+        assert furthest_block(moved.shown, kept) > PAINT_BOUND
 
     def test_a_picture_over_its_budget_is_said_to_be(self, scripts: Path, tmp_path: Path) -> None:
         """A picture of pure noise weighs too much: it is written, and the answer is no."""
@@ -137,8 +140,8 @@ class TestAddingAPicture:
         text = _FAMILY.replace("width = 600", "width = 900\nquality = 95")
         (scripts / "marks.toml").write_text(text)
         marks = _marks(scripts)
-        assert not add_picture(marks, marks.pictures[0], tmp_path / "gallery", scripts)
-        assert (tmp_path / "gallery/marks/one-dot.webp").is_file()
+        assert not add_picture(marks, marks.pictures[0], tmp_path / "repo", scripts)
+        assert (tmp_path / "repo/docs/pictures/marks/one-dot.webp").is_file()
 
 
 def test_a_thumbnail_of_a_tall_picture_is_as_high_as_a_wide_ones(tmp_path: Path) -> None:
