@@ -58,6 +58,8 @@ Control
 - [ ] 9a. No fill or stroke shows through an opaque fill in front of it. A stroke stops at the
       outline of what is in front as that was redrawn, short of it or under it by a length the
       caller gives. An outline may be heavier than the open lines within it.
+- [ ] 9b. A wash has a crisp edge, about a pixel from paint to paper, that wanders a pixel or two
+      and dries darker, unless its part is said to be damp.
 - [ ] 10. A fill or a stroke may be any function of the caller's, with the signature the
       reference states. Neither this spec nor 027 or 029 imports the other for it.
 - [ ] 11. A recipe in TOML and the same recipe in Python paint the same bytes. A key it does not

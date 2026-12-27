@@ -38,14 +38,23 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   down their length. `fill-opacity` under 1 is how a drawing says it is glass. `paint_drawing` still inks over every wash.
 - **Hatching follows the drawing's own lines.** `Handling.follow` is a selector: the strokes run as the lines it picks do, the
   nearest counting most. `angle_deg` takes an array for a direction that comes from a field.
-- **A fill or a stroke may be a function**, given a window of the plate. What this package does not do is then a few lines of
-  the caller's and not a fork of the painter.
+- **A recipe's wash is crisp.** `wash` is paint on damp paper: it is softened by up to 4.4 pixels wherever its sheet is damp, which
+  a sheet is unless it is told otherwise, and beside a pen line that reads as out of focus. A recipe's wash stops where the brush did,
+  wanders a pixel or two, less where the shape is narrow, and dries darker at its rim (`crisp_washing.py`). `Handling.damp`
+  softens it for a part. `wash` itself is untouched.
+- **A fill or a stroke may be a function**, given a window of the plate. A fill gets all its part's pigments at once, for
+  wet paint mixes: a simulation of water goes here. What this package does not do is then a few lines of the caller's and not
+  a fork of the painter.
 - **The reader takes what drawing programs write:** `use` and `symbol`, `style` elements, opacity, gradients on fills, dashes and
   caps. It keeps the file as a tree of elements and walks that, since a `use` may point forward and a `style` may come last. A
   selector that asks what stands round an element is still refused, as is a gradient on a stroke. Copies, style rules and stops have
   limits, because each can be made to multiply without end by a small file.
 - **A gradient is a wash for each of its colours**, each fading as the next comes in, for that is how paint does it. White in one is
   the paper.
+- **A recipe can be a file.** `read_recipe` reads TOML with the names the Python has, so there is one vocabulary to learn and nothing
+  to keep in step but a test. `pyntpot drawing --recipe` paints by it.
+- **A drawing can be kept.** `write_svg` writes shapes for an editor to open and `read_svg` to read back within 0.05 pixels, with
+  everything a `Shape` says. `Shape.from_mask` rings what a mask covers, so what a program painted can be redrawn by hand.
 - **A dash is measured to where the mark ends**, so a round nib is lifted half its width early and a brush is not.
 - `paint_drawing` lays each wash in a window round its mask. The bits are the same, and a drawing of many small shapes
   takes under half the time (84 shapes at 1320 by 920: 9.5 seconds to 4.2).
@@ -70,3 +79,5 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
 - A shape's straight sides are given points when it is bent or warped, so a drawing grows; points in an array keep their number.
 - `vary` slides touching cells over each other. `warp` and `share_edges` are for those, and the docstrings say so.
 - Two shapes share a border only where they have the same points along it.
+- **A gap:** each part dries before the next is laid, so two parts never run together, whatever lays the fill. A recipe could name a
+  group of parts to lay in one wet sheet before it dries. It does not.

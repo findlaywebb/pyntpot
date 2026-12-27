@@ -11,4 +11,5 @@
 - [x] `typesetting.py`; tests and the property test
 - [x] `examples/period_lettering.py` and its two docs images, compared at 1:1 with the references
 - [x] ADR 0111, public surface, reference and how-to pages, glossary
+- [x] A heavy title: `weight` and `CRAYONED`, set beside a Du Bois title; tests. A dry brush was tried twice and left out (ADR 0111)
 - [ ] Mutation-test the new functions

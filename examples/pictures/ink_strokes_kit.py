@@ -10,8 +10,9 @@ is laid: change a stroke if a picture needs it, then `to_scale` and `lay_strokes
 What varies from one to the next is drawn from the seed, the function's name and where the thing
 begins. So no two are twins, and moving one leaves the others as they were.
 
-`ink_plants_kit.py` holds the plants, drawn the same way, and uses the last five functions here:
-the generator for one thing, and a frame to place its strokes in. Both are helpers, not pictures.
+`ink_plants_kit.py` holds the plants and `ink_plum_kit.py` the flowers of the plum, drawn the same
+way, and both use the last five functions here: the generator for one thing, and a frame to place
+its strokes in. All three are helpers, not pictures.
 """
 
 import itertools
@@ -25,6 +26,11 @@ from pyntpot.ink import BrushStroke, Dip, Sheet, Tuft
 
 type Place = tuple[float, float]
 type Places = Sequence[Place] | np.ndarray
+
+#: How often a line of water, when the brush leaves it, goes on behind where it left.
+_DOUBLED = 0.35
+#: With less than this share of a ripple left to go, a line of water ends.
+_SHORTEST = 0.4
 
 
 def to_scale(strokes: Sequence[BrushStroke], sheet: Sheet) -> list[BrushStroke]:
@@ -133,31 +139,113 @@ def water_line(
 ) -> list[BrushStroke]:
     """One line of ripples along the points, rising and falling, pressed at each crest.
 
-    A ripple is about `length_px` long and `rise_px` from trough to crest. Crests are to the left
-    of the way the points go: draw from left to right for crests at the top.
+    A ripple is about `length_px` long, some half that and some twice it, and `rise_px` from
+    trough to crest. In some troughs the brush leaves the paper; it lands again further on, or
+    behind where it left and a little lower, so that one ripple lies over the next. Crests are to
+    the left of the way the points go: draw from left to right for crests at the top.
     """
     rng = hand_for("water_line", seed, points)
     way = np.asarray(points, float)
     run = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(way, axis=0).T))])
-    ripples = max(1, round(run[-1] / length_px))
-    turns = np.cumsum(np.concatenate([[0.0], rng.uniform(0.7, 1.3, 2 * ripples)]))
-    turns /= turns[-1]
-    crest = np.arange(len(turns)) % 2 == 1
-    lift = np.where(crest, rise_px, 0.0) * rng.uniform(0.7, 1.2, len(turns))
-    spots = np.stack([np.interp(turns * run[-1], run, axis) for axis in way.T], axis=1)
-    ahead = np.gradient(spots, axis=0)
-    left = np.stack([ahead[:, 1], -ahead[:, 0]], axis=1) / np.hypot(*ahead.T)[:, None]
-    press = np.where(crest, rng.uniform(0.75, 1.0, len(turns)), rng.uniform(0.2, 0.4, len(turns)))
-    press[[0, -1]] = 0.12, 0.04
-    return [
-        BrushStroke(
-            points=spots + lift[:, None] * left,
-            tuft=Tuft(width_px=width_px, length=1.0, split=0.25),
-            dip=Dip(ink=density(tone), wet=0.75, carry=max(26.0, 4 * run[-1] / width_px)),
-            press=np.stack([turns, press], axis=1),
-            seed=seed_from(rng),
+    weight = rng.uniform(0.7, 1.2)
+    strokes: list[BrushStroke] = []
+    start, low = 0.0, 0.0
+    while start < run[-1] - _SHORTEST * length_px or not strokes:
+        turns, lift, press = _ripples(rng, length_px, run[-1] - start)
+        press[1::2] = np.minimum(weight * press[1::2], 1.0)
+        strokes.append(
+            BrushStroke(
+                points=_beside(way, run, start + turns, rise_px * (lift - low)),
+                tuft=Tuft(width_px=width_px, length=1.0, split=0.25),
+                dip=Dip(
+                    ink=density(tone * rng.uniform(0.82, 1.05)),
+                    wet=0.8,
+                    carry=max(26.0, 4 * turns[-1] / width_px),
+                ),
+                press=np.stack([turns / turns[-1], press], axis=1),
+                seed=seed_from(rng),
+            )
         )
-    ]
+        start += turns[-1]
+        doubled = rng.random() < _DOUBLED and start < run[-1] - 1.5 * length_px
+        low = rng.uniform(0.25, 0.5) if doubled else 0.0
+        step = -rng.uniform(0.25, 0.6) if doubled else rng.uniform(0.1, 0.7)
+        start += step * length_px
+    return strokes
+
+
+def water_lines(
+    box: tuple[float, float, float, float],
+    *,
+    rise_px: float,
+    width_px: float,
+    tone: float,
+    gap_px: float,
+    seed: int = 0,
+) -> list[BrushStroke]:
+    """Water over a box `(left, top, right, bottom)`, its lines gathered into swells.
+
+    Two to five lines lie close and move together, about `gap_px` apart, and then the paper is
+    left bare for two or three times that. In each swell the first line is the longest and the
+    heaviest; those under it start later, leave sooner and are slighter. Ripples are about seven
+    times as long as `rise_px`.
+    """
+    left, top, right, bottom = box
+    rng = hand_for("water_lines", seed, [(left, top)])
+    strokes: list[BrushStroke] = []
+    down = top
+    while down < bottom:
+        lines = int(rng.integers(2, 6))
+        long = rng.uniform(0.5, 0.95) * (right - left)
+        first = left + rng.uniform(0.0, 1.0) * (right - left - long)
+        swell = rng.normal(0.0, 0.5, 5) * gap_px
+        for sunk in np.arange(lines) / lines:
+            starts, stops = rng.uniform(0.0, 0.45, 2) * sunk * long
+            across = np.linspace(first + starts, first + long - stops, 5)
+            drop = down + swell * (1 - 0.5 * sunk) + rng.normal(0.0, 0.08, 5) * gap_px
+            strokes += water_line(
+                np.stack([across, drop], axis=1),
+                rise_px=rise_px * (1 - 0.45 * sunk),
+                length_px=rise_px * rng.uniform(5.5, 8.5),
+                width_px=width_px * (1 - 0.45 * sunk),
+                tone=tone * (1 - 0.2 * sunk),
+                seed=seed_from(rng),
+            )
+            down += gap_px * rng.uniform(0.7, 1.2)
+        down += gap_px * rng.uniform(1.0, 2.0)
+    return strokes
+
+
+def _ripples(
+    rng: np.random.Generator, length_px: float, room_px: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """One to four ripples, no more than there is room for, as a trough, a crest and so on.
+
+    They come as how far along each turn is, how high it is as a share of the rise, and how hard
+    the brush is pressed there.
+    """
+    long = length_px * np.exp(rng.normal(0.0, 0.35, int(rng.integers(1, 5))))
+    fit = max(1, int((np.cumsum(long) <= room_px).sum()))
+    long = long[:fit] * min(1.0, room_px / long[0])
+    lead = rng.uniform(0.4, 0.62, fit)
+    turns = np.cumsum(np.stack([long * lead, long * (1 - lead)], axis=1).ravel())
+    lift = np.zeros(2 * fit + 1)
+    lift[1::2] = np.clip(long / length_px, 0.4, 1.3) * rng.uniform(0.7, 1.1, fit)
+    press = rng.uniform(0.12, 0.34, 2 * fit + 1)
+    press[1::2] = rng.uniform(0.6, 0.95, fit)
+    press[[0, -1]] = 0.1, 0.03
+    return np.concatenate([[0.0], turns]), lift, press
+
+
+def _beside(way: np.ndarray, run: np.ndarray, places: np.ndarray, lift: np.ndarray) -> np.ndarray:
+    """The places so far along a way, each lifted to the left of it."""
+    spots, before, after = (
+        np.stack([np.interp(np.clip(at, 0, run[-1]), run, axis) for axis in way.T], axis=1)
+        for at in (places, places - 0.01 * run[-1], places + 0.01 * run[-1])
+    )
+    ahead = after - before
+    left = np.stack([ahead[:, 1], -ahead[:, 0]], axis=1) / np.hypot(*ahead.T)[:, None]
+    return spots + lift[:, None] * left
 
 
 def hand_for(name: str, seed: int, places: Places) -> np.random.Generator:

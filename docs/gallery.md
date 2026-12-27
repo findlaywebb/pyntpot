@@ -458,6 +458,12 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/period_lettering.py` (figure notebook).*
 
+### [Draw a chart by hand](how-to/draw-a-chart-by-hand.md)
+
+![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. A broad stripe of colour runs beside each, red-brown for the day and blue for the dark. Between them the paper is ochre in summer and grey-blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](images/how-to/hand-drawn-chart.webp)
+
+*Painted by `examples/how_to_hand_drawn_chart.py` (seed 4): the hours of day and of dark at Ambleside through a year.*
+
 ## Reference
 
 ### [Style fields](reference/style-fields.md)
