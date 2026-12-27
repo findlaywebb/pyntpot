@@ -15,7 +15,7 @@ from typing import Literal, Self
 
 import numpy as np
 from ink_strokes_kit import to_scale
-from painting_kit import filled, layer, ramp
+from painting_kit import blurred, filled, layer, ramp
 
 from pyntpot.ink import (
     BrushStroke,
@@ -103,6 +103,27 @@ class InkPage:
         under = self.ink[y0:y1, x0:x1]
         self.ink[y0:y1, x0:x1] = 1 - (1 - under) * (1 - thinned)
 
+    def creep(self, reach_px: float, tone: float = 0.34) -> None:
+        """Let the ink run on into the paper: in uneven lobes where it lies wet, and not where it is dry.
+
+        `reach_px` is about how far it goes, and `tone` how dark the fringe is beside the stroke.
+        It is drawn and not simulated. Its edges also lose the last of their straightness.
+        """
+        rng = np.random.default_rng([self.sheet.seed, 71])
+        h, w = self.ink.shape
+        y, x = np.mgrid[0:h, 0:w]
+        shaken = [
+            2.6 * self.sheet.scale * _evened(self.sheet.noise(size, 2, rng)) for size in (7.0, 7.0)
+        ]
+        rows = np.clip(np.rint(y + shaken[0]), 0, h - 1).astype(int)
+        columns = np.clip(np.rint(x + shaken[1]), 0, w - 1).astype(int)
+        torn = self.ink[rows, columns]
+        # A stroke is wet where ink lies thick over the whole reach, so a dry hair has no fringe.
+        lies = blurred(self.ink, reach_px * self.sheet.scale)
+        lobes = 0.10 * _evened(self.sheet.noise(1.6 * reach_px, 3, rng))
+        fringe = tone * ramp(lies + lobes * ramp(lies, 0.05, 0.3), 0.20, 0.46)
+        self.ink = np.maximum(torn, fringe * np.minimum(1.0, 1.6 * lies + 0.35)).astype(np.float32)
+
     def painted(self, paste: np.ndarray | None = None) -> np.ndarray:
         """The paper with its soot, and a seal's paste if there is one, as an image."""
         canvas = Canvas.pixels(w=self.sheet.w, h=self.sheet.h)
@@ -121,6 +142,11 @@ class InkPage:
     def write(self, path: Path, paste: np.ndarray | None = None) -> Path:
         """Save the page as a picture, and return where."""
         return self.save(self.painted(paste), path)
+
+
+def _evened(field: np.ndarray) -> np.ndarray:
+    """A field about 0, with a spread of 1."""
+    return (field - field.mean()) / max(float(field.std()), 1e-6)
 
 
 def seal(page: InkPage, at: tuple[float, float], side_px: float, figure: Figure) -> np.ndarray:
