@@ -50,7 +50,7 @@ Check: the highest cell is at 5.4 N, 158.6 W, where LOLA's published highest poi
 
 ## JPL Horizons
 
-The next three sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
+The next five sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
 (United States government work). Every request has `format=text`, `CSV_FORMAT=YES`,
 `ANG_FORMAT=DEG`; the other parameters are given with each file.
 
@@ -103,6 +103,37 @@ east and north positive), `subsolar_longitude_deg`, `subsolar_latitude_deg`, `po
 Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 December 2027,
 `STEP_SIZE=1d`, `QUANTITIES=10,13,14,15,17,20,23,24`).
 
+### The Moon over Padua on 4 December 1609: `moon-1609.npz` (`make_moon_1609.py`)
+
+One hour, 17:00 UT (Gregorian), seen from Padua: `illuminated_percent`, `diameter_arcsec`,
+`observer_longitude_deg` and `observer_latitude_deg` (the point of the Moon under the observer, east
+and north positive), `sun_longitude_deg`, `sun_latitude_deg` (the point under the Sun),
+`pole_angle_deg` (position angle of the north pole), `azimuth_deg`, `height_deg` and `hour`. With it
+`height_m`, relief finer than `moon.npz` has it, for the ground where the light ends: int16 metres
+rounded to 20 m, eight cells to a degree, between the two longitudes of `west_east_deg`.
+
+Sources: `moon1609.txt` (`COMMAND=301`, `CENTER=coord@399`, `SITE_COORD=11.877,45.407,0.012`, 29
+November to 8 December 1609, `STEP_SIZE=1h`, `QUANTITIES=4,10,13,14,15,17,20,23,24`), and
+`ldem_16_uint.tif`, as for `moon.npz`.
+
+Check: the Sun stands on the horizon at 10.9 W, and Plato (9.4 W), Eratosthenes (11.3 W) and Tycho
+(11.2 W) are on the line where the light ends.
+
+### The total eclipse of 29 July 1878: `eclipse-1878.npz` (`make_eclipse_1878.py`)
+
+Every minute from 21:00 to 23:00 UT, from Creston, Wyoming, where Trouvelot drew it. `place_deg` is
+5 by 121 by 4: for each `body` (Sun, Moon, Mercury, Venus, Mars) at each `time`, right ascension and
+declination of date, azimuth and height, all as seen without the air. `diameter_arcsec` is the Sun's
+and the Moon's, and `pole_angle_deg` the position angle of the Sun's north pole.
+
+Source: `10.txt`, `301.txt`, `199.txt`, `299.txt` and `499.txt` (`COMMAND` the same,
+`CENTER=coord@399`, `SITE_COORD=-107.72,41.71,2.1`, `STEP_SIZE=1m`, `ANG_FORMAT=DEG`; `QUANTITIES`
+`2,4,9,13,14,17,20` for the Sun, `2,4,13,25` for the Moon and `2,4,9,13` for the planets).
+
+Check: the Moon's disc covers the Sun's from 22:23.2 to 22:26.2, so the place and the day are those of
+the eclipse. What the eye saw is in E. L. Trouvelot, The Trouvelot Astronomical Drawings Manual, New
+York 1882, pages 24 to 27 (public domain), <https://archive.org/details/trouvelotastrono00trouuoft>.
+
 ## Stars: `exoplanet-hosts.npz` (`make_exoplanets.py`)
 
 This is a table of **the stars that are known to have planets**, 4,877 of them, not a sample of
@@ -115,7 +146,11 @@ archive's names: `hostname`, `st_teff` (K), `st_lum` (log of the Sun's), `st_rad
 
 Source: `hosts.csv`, <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
 `select hostname,st_teff,st_lum,st_rad,st_logg,st_spectype,sy_vmag,sy_bmag,sy_dist from pscomppars`
-(NASA Exoplanet Archive, United States government funded service).
+(NASA Exoplanet Archive, United States government funded service). Its acknowledgements page,
+<https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html>, names no licence and asks for this
+sentence wherever its data is used: "This research has made use of the NASA Exoplanet Archive, which is
+operated by the California Institute of Technology, under contract with the National Aeronautics and
+Space Administration under the Exoplanet Exploration Program."
 
 Why no true Hertzsprung-Russell sample: the Hipparcos and Gaia catalogues are CC BY-NC 3.0 IGO.
 NASA HEASARC says of the Bright Star Catalogue that it offers it "solely for the purposes of
@@ -203,6 +238,18 @@ work), tab-delimited, H I, He I, Na I, Mg I, Ca I, Ca II and Fe I, 380 to 770 nm
 
 Check: the Sun dips at Ca K (3934), and the A0 star at H beta (4861) and H alpha (6563); NIST's
 sodium pair is 5889.95 and 5895.92.
+
+## The bright stars: `bright-stars.npz` (`make_bright_stars.py`)
+
+The 177 stars of the whole sky to magnitude 3. `star`: right ascension, declination and magnitude,
+in degrees of J2000. `name`: what each is called, or nothing. The pictures' own `sky.npz` goes
+fainter, but stops at 38 degrees south.
+
+Source: `stars.6.json` and `starnames.json` of
+[d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD
+3-Clause; its notice is in `../LICENSE-d3-celestial`.
+
+Check: Sirius is the brightest, at 101.29, -16.72, and Canopus the next, at 95.99, -52.70.
 
 ## The Milky Way: `milky-way.npz` (`make_milkyway.py`)
 

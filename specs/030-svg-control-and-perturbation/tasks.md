@@ -44,7 +44,20 @@ D. Reader
 E. Command, example, docs
 
 - [x] `pyntpot drawing --recipe`.
-- [ ] `butterfly.svg`, `butterfly.toml`, `how_to_drawing_recipe.py`, its offline test.
-- [ ] The how-to page and its figure; the older page's list of refusals.
-- [ ] Mutation-test the changed functions; name the survivors here.
-- [ ] Gates green.
+- [x] `tortoiseshell.svg`, `dog-rose.svg` and their `.toml`s, `how_to_drawing_recipe.py`, its offline test.
+- [x] A drawing's own colours matched as thin washes (`colour_thinning.py`); `Handling.body_varies`.
+- [x] The how-to page and its two figures; the older page's list of refusals; the `paint-from-svg` skill.
+- [x] `wet_filling.py`: `Handling.fill` of `"wet"` and `Handling.wait`. Commit.
+- [x] Mutation-test the changed functions, before `wet_filling.py` was written: 5,091 mutants in 22 modules, each run against the unit tests
+      of this spec alone, and 652 survived. The survivors fall in five kinds:
+  - What nothing tested, and now is: paint at another `Sheet.scale` (hatching, rules, gaps, the crisp edge, a caller's stroke), a graded
+    fill that is translucent, a part off the plate, a gap under a pixel, a line that runs off the plate, the seed of a recipe's warp, the
+    long way across a slanted thing, strokes of two kinds in one ink.
+  - Code that no output depended on: the colour of an outline whose ink is named. Removed.
+  - Equivalent, as read and not proved: the words and the ranges that key a generator, `strict=` on lists of one length, `float32` said twice, a clip that
+    nothing reaches, `<` for `<=` on a value that is never met, and what only decides how strokes are shared out between batches.
+  - Not settled: `line_geometry` (98). It is shared with the older modules, whose tests this run did not select.
+  - **Open, and worth a test:** how a second pull of a line is set aside and how far a line goes over itself again (`_set_aside`, `_pulls`,
+    `_second_pass` in `line_redrawing.py`), the drift of a crisp wash (`Drift.of`), meetings of three edges (`shared_edges.py`), and the
+    options of a written gradient (`svg_writing.py`).
+- [x] Gates green, but for two tests of the picture gallery that wait for other specs' pictures.

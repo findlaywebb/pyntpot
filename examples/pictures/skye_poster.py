@@ -20,9 +20,9 @@ It takes `size=`, the picture's width in pixels. Run it with
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, filled, layer, paint_from_command, ramp
+from painting_kit import Page, layer, paint_from_command
 
-from pyntpot.ink import PigmentLayer, WashOptions, wash, wash_cells
+from pyntpot.ink import PigmentLayer, WashOptions, filled, ramp, wash, wash_cells
 from pyntpot.letters import FaceStyle, Hand, HandStyle, Setting
 
 #: The picture's width in pixels, and its height as a share of it.
@@ -104,7 +104,9 @@ def _boat(size: int) -> np.ndarray:
     hull = np.array([[-1.0, 0.0], [1.0, 0.0], [0.72, 0.26], [-0.74, 0.26]])
     main_sail = np.array([[-0.02, -1.95], [-0.02, -0.12], [-0.86, -0.12], [-0.55, -0.9]])
     jib = np.array([[0.08, -1.75], [0.92, -0.12], [0.08, -0.12]])
-    return filled([part * s + (x, y) for part in (hull, main_sail, jib)], size, round(HIGH * size))
+    return filled(
+        [part * s + (x, y) for part in (hull, main_sail, jib)], w=size, h=round(HIGH * size)
+    )
 
 
 def _scene(page: Page) -> tuple[np.ndarray, np.ndarray]:
@@ -171,7 +173,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         The path of the image, `skye-poster.png`.
     """
     k = size / SIZE
-    page = Page.blank(size, round(HIGH * size), seed=SEED, damp=0.35)
+    page = Page.blank(size, round(HIGH * size), seed=SEED, wet_share=0.35)
     labels, body = _scene(page)
     options = WashOptions(wobble=1.2, dry=0.8, rim_px=6 * k, gran=0.24, uneven=0.35)
     washes = wash_cells(

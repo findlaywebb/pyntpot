@@ -106,6 +106,9 @@ A hidden end shows 0.35 of its trail and is round. A brush leaves less in front 
 measured from each hair's own mark. A proof's grid is 2, 3 or 4 cells to a pixel by its scale. The hairs are set down in `tuft_setting.py` on a `tuft_ground.py`, for many strokes at once. The plants are
 in `ink_plants_kit.py` and the plum's flowers in `ink_plum_kit.py`, beside `ink_strokes_kit.py`, to keep each under 400 lines.
 
+In section 7, `cut_block` takes `facet_px` and `finest_px` and no seed, since a knife's facets come from the outline. `wood_grain` and `bokashi` are in `wood_fields.py`. The grain, the baren
+and the fibres are at 0.3, 0.12 and 0.35.
+
 ### 5. The strokes, `examples/pictures/ink_strokes_kit.py`
 
 Not in the package: a painter retunes them as pictures need, with no snapshot or ADR to move. One is promoted at its third picture.

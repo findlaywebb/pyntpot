@@ -77,7 +77,7 @@ of the box's shape. With spec 037's `BrushMark` (`box`, `ink`, `water`):
 ```python
 sheet = Sheet(w=2400, h=3600, gran_px=4, kind="xuan")
 wet = WetWash(sheet)
-for group in passages:                          # strokes made in one go
+for group in passages:  # strokes made in one go
     for stroke in group:
         mark = brush_mark(stroke, sheet)
         wet.lay(water=mark.water, pigments={"pine_soot": mark.ink}, box=mark.box)

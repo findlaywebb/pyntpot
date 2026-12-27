@@ -9,8 +9,14 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Jupiter's four moons, 1610](astronomy/thumbnails/four-moons.webp "Jupiter's four moons, 1610")](astronomy.md#jupiters-four-moons-1610)
 [![Spots upon the Sun](astronomy/thumbnails/butterflies.webp "Spots upon the Sun")](astronomy.md#spots-upon-the-sun)
 [![The gaps in the belt of asteroids](astronomy/thumbnails/asteroid-gaps.webp "The gaps in the belt of asteroids")](astronomy.md#the-gaps-in-the-belt-of-asteroids)
+[![The dark lines in the light of the Sun](astronomy/thumbnails/solar-spectrum.webp "The dark lines in the light of the Sun")](astronomy.md#the-dark-lines-in-the-light-of-the-sun)
+[![Stars known to have planets](astronomy/thumbnails/planet-hosts.webp "Stars known to have planets")](astronomy.md#stars-known-to-have-planets)
+[![The total eclipse of 1878](astronomy/thumbnails/eclipse-1878.webp "The total eclipse of 1878")](astronomy.md#the-total-eclipse-of-1878)
+[![The Milky Way unrolled](astronomy/thumbnails/milky-way.webp "The Milky Way unrolled")](astronomy.md#the-milky-way-unrolled)
+[![Saturn for thirty years](astronomy/thumbnails/saturn-years.webp "Saturn for thirty years")](astronomy.md#saturn-for-thirty-years)
+[![The Moon at first quarter](astronomy/thumbnails/moon-quarter.webp "The Moon at first quarter")](astronomy.md#the-moon-at-first-quarter)
 
-[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids).
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The dark lines in the light of the Sun](astronomy.md#the-dark-lines-in-the-light-of-the-sun), [Stars known to have planets](astronomy.md#stars-known-to-have-planets), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled), [Saturn for thirty years](astronomy.md#saturn-for-thirty-years), [The Moon at first quarter](astronomy.md#the-moon-at-first-quarter).
 
 ## [Data by hand](data-by-hand.md)
 
@@ -18,16 +24,34 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![The causes of mortality](data-by-hand/thumbnails/causes-of-mortality.webp "The causes of mortality")](data-by-hand.md#the-causes-of-mortality)
 [![The deaths about Broad Street](data-by-hand/thumbnails/broad-street.webp "The deaths about Broad Street")](data-by-hand.md#the-deaths-about-broad-street)
 [![The price of wheat, and wages, 1565 to 1821](data-by-hand/thumbnails/wheat-and-wages.webp "The price of wheat, and wages, 1565 to 1821")](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821)
+[![The storm of the Royal Charter, 26 October 1859](data-by-hand/thumbnails/royal-charter-storm.webp "The storm of the Royal Charter, 26 October 1859")](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859)
+[![The heights of mountains and the lengths of rivers](data-by-hand/thumbnails/heights-and-lengths.webp "The heights of mountains and the lengths of rivers")](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers)
 
-[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The deaths about Broad Street](data-by-hand.md#the-deaths-about-broad-street), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821).
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The deaths about Broad Street](data-by-hand.md#the-deaths-about-broad-street), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers).
 
 ## [Natural history](natural-history.md)
 
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
 [![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
 [![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
+[![Radiolaria, in the manner of Haeckel](natural-history/thumbnails/radiolaria.webp "Radiolaria, in the manner of Haeckel")](natural-history.md#radiolaria-in-the-manner-of-haeckel)
+[![A drawer of British butterflies](natural-history/thumbnails/butterfly-drawer.webp "A drawer of British butterflies")](natural-history.md#a-drawer-of-british-butterflies)
+[![Three feathers, one of them half done](natural-history/thumbnails/feathers.webp "Three feathers, one of them half done")](natural-history.md#three-feathers-one-of-them-half-done)
+[![The years of an oak, 1652 to 1970](natural-history/thumbnails/oak-slice.webp "The years of an oak, 1652 to 1970")](natural-history.md#the-years-of-an-oak-1652-to-1970)
+[![Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history/thumbnails/werner-colours.webp "Werner's Nomenclature of Colours, after Patrick Syme, 1821")](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821)
+[![The dog rose](natural-history/thumbnails/dog-rose.webp "The dog rose")](natural-history.md#the-dog-rose)
+[![A field notebook](natural-history/thumbnails/field-notebook.webp "A field notebook")](natural-history.md#a-field-notebook)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [Three feathers, one of them half done](natural-history.md#three-feathers-one-of-them-half-done), [The years of an oak, 1652 to 1970](natural-history.md#the-years-of-an-oak-1652-to-1970), [Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821), [The dog rose](natural-history.md#the-dog-rose), [A field notebook](natural-history.md#a-field-notebook).
+
+## [East Asian ink](east-asian-ink.md)
+
+[![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
+[![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
+[![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
+[![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
+
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige).
 
 ## [Abstracts](abstracts.md)
 
@@ -65,7 +89,7 @@ uv run python examples/pictures/four_moons.py out/
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
 
-The scripts share `painting_kit.py`, which holds the page and a few ways to make an array to paint with. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
+The scripts share `painting_kit.py`, which holds the page and the command line. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
 
 - [Paint your own shapes](../how-to/paint-your-own-shapes.md) starts from an outline of your own.
 - [`pyntpot.ink`](../reference/ink.md) and [`pyntpot.letters`](../reference/letters.md) describe every function the pages name.

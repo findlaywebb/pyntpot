@@ -199,9 +199,10 @@ pyntpot.ink.Group.classes: tuple[str, ...] = ()
 pyntpot.ink.Group.name: str = ''
 pyntpot.ink.Group.number: int = 0
 pyntpot.ink.Handling: class() @dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
-pyntpot.ink.Handling.__init__(self, *, pigment: str | Mapping[str, Grade] | None = None, fill: str | LayFill | None = None, body: Grade | None = None, pool: float | None = None, grain: float | None = None, damp: float | None = None, gap_px: float | None = None, line_gap_px: float | None = None, toward_deg: float | None = None, spacing_px: tuple[float, float] | None = None, length_px: float | None = None, angle_deg: float | np.ndarray | None = None, follow: str | None = None, ink: str | None = None, brush: str | Brush | Pen | None = None, width: float | None = None, open_width: float | None = None, stroke: str | LayStroke | None = None, outline_px: float | None = None, leave_out: bool | None = None, loose_line: Looseness | LineChange | None = None, loose_colour: Looseness | None = None, vary: Variation | None = None) -> None
+pyntpot.ink.Handling.__init__(self, *, pigment: str | Mapping[str, Grade] | None = None, fill: str | LayFill | None = None, body: Grade | None = None, body_varies: float | None = None, pool: float | None = None, grain: float | None = None, damp: float | None = None, wait: float | None = None, gap_px: float | None = None, line_gap_px: float | None = None, toward_deg: float | None = None, spacing_px: tuple[float, float] | None = None, length_px: float | None = None, angle_deg: float | np.ndarray | None = None, follow: str | None = None, ink: str | None = None, brush: str | Brush | Pen | None = None, width: float | None = None, open_width: float | None = None, stroke: str | LayStroke | None = None, outline_px: float | None = None, leave_out: bool | None = None, loose_line: Looseness | LineChange | None = None, loose_colour: Looseness | None = None, vary: Variation | None = None) -> None
 pyntpot.ink.Handling.angle_deg: float | np.ndarray | None = None
 pyntpot.ink.Handling.body: Grade | None = None
+pyntpot.ink.Handling.body_varies: float | None = None
 pyntpot.ink.Handling.brush: str | Brush | Pen | None = None
 pyntpot.ink.Handling.damp: float | None = None
 pyntpot.ink.Handling.fill: str | LayFill | None = None
@@ -222,8 +223,16 @@ pyntpot.ink.Handling.spacing_px: tuple[float, float] | None = None
 pyntpot.ink.Handling.stroke: str | LayStroke | None = None
 pyntpot.ink.Handling.toward_deg: float | None = None
 pyntpot.ink.Handling.vary: Variation | None = None
+pyntpot.ink.Handling.wait: float | None = None
 pyntpot.ink.Handling.width: float | None = None
 pyntpot.ink.INK_TONES: Mapping[str, float]
+pyntpot.ink.Impression: class() @dataclass(frozen=True, kw_only=True, eq=False)
+pyntpot.ink.Impression.__init__(self, *, grain: np.ndarray | None = None, grain_share: float = 0.3, baren: float = 0.12, fleck: float = 0.35, shift_px: tuple[float, float] = (0.0, 0.0)) -> None
+pyntpot.ink.Impression.baren: float = 0.12
+pyntpot.ink.Impression.fleck: float = 0.35
+pyntpot.ink.Impression.grain: np.ndarray | None = None
+pyntpot.ink.Impression.grain_share: float = 0.3
+pyntpot.ink.Impression.shift_px: tuple[float, float] = (0.0, 0.0)
 pyntpot.ink.LayFill = Callable[[np.ndarray, Mapping[str, np.ndarray], Sheet, int], Mapping[str, np.ndarray]]
 pyntpot.ink.LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]
 pyntpot.ink.LineChange = Callable[[Sequence[np.ndarray], int], list[np.ndarray]]
@@ -461,6 +470,7 @@ pyntpot.ink.WetWash.tilt(self, x: float, y: float) -> None
 pyntpot.ink.WetWash.wait(self, drying_times: float) -> None
 pyntpot.ink.arrow(line: np.ndarray | Sequence[Point], head_px: float = 9.0) -> list[np.ndarray]
 pyntpot.ink.blurred(field: np.ndarray, radius_px: float) -> np.ndarray
+pyntpot.ink.bokashi(sheet: Sheet, dark: Point, pale: Point, *, low: float = 0.0, seed: int = 0) -> np.ndarray
 pyntpot.ink.box_lines(box: Box, inset_px: float = 0.0) -> list[np.ndarray]
 pyntpot.ink.brace(start: Point, end: Point, depth_px: float) -> list[np.ndarray]
 pyntpot.ink.brush_from_id(brush_id: str, width_display_px: float, *, scale: float = 1.0, style: BrushStyle | None = None, override: str | None = None) -> tuple[Brush, str]
@@ -469,9 +479,11 @@ pyntpot.ink.brush_mark(stroke: BrushStroke, sheet: Sheet, *, height: np.ndarray 
 pyntpot.ink.casing(rgb: np.ndarray, mask: np.ndarray, effect: Casing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.charge(drops: np.ndarray, sheet: Sheet, *, reach_px: float, wet: np.ndarray | None = None, seed: int = 0, feather: float = 1.0) -> np.ndarray
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
+pyntpot.ink.cut_block(drawn: np.ndarray, sheet: Sheet, *, facet_px: float = 0.7, finest_px: float = 1.5) -> np.ndarray
 pyntpot.ink.dashes(lines: Sequence[np.ndarray | Sequence[Point]], *, pattern_px: Sequence[float] = (0.0, 6.0), start_px: float = 0.0, vary: float = 0.1, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.drawing_layers(shapes: Sequence[Shape], recipe: Recipe, sheet: Sheet, *, seed: int = 0) -> list[PigmentLayer]
 pyntpot.ink.edge_distance(mask: np.ndarray) -> np.ndarray
+pyntpot.ink.emboss(base: np.ndarray, block: np.ndarray, sheet: Sheet, *, depth: float = 0.05) -> np.ndarray
 pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 4.5, seed: int = 0) -> np.ndarray
 pyntpot.ink.fill_paths(cover: np.ndarray, *, width_px: float, angle: float = 0.0, overlap: float = 0.2, scale: float = 1.0, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.filled(shapes: Sequence[np.ndarray], *, w: int, h: int, holes: Sequence[np.ndarray] = ()) -> np.ndarray
@@ -494,6 +506,7 @@ pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, 
 pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment
 pyntpot.ink.pigment_densities(dens: np.ndarray, aux: dict[str, np.ndarray] | None, b: Brush) -> list[np.ndarray]
 pyntpot.ink.placed(shapes: Sequence[Shape], *, to: Point | None = None, about: Point = (0.0, 0.0), turn_deg: float = 0.0, scale: float | tuple[float, float] = 1.0, group: str = '') -> list[Shape]
+pyntpot.ink.print_block(block: np.ndarray, sheet: Sheet, *, tone: float | np.ndarray = 1.0, impression: Impression | None = None, seed: int = 0) -> np.ndarray
 pyntpot.ink.ramp(field: np.ndarray, low: float, high: float) -> np.ndarray
 pyntpot.ink.read_recipe(path: Path) -> Recipe
 pyntpot.ink.read_svg(path: Path, *, w: int, h: int, margin: float = 0.0, tolerance: float = 0.1) -> list[Shape]
@@ -519,6 +532,7 @@ pyntpot.ink.vary(things: Sequence[Shape | np.ndarray], how: Variation, *, seed: 
 pyntpot.ink.warp(things: Sequence[Shape | np.ndarray], *, by_px: float, cell_px: float, seed: int = 0) -> list[Shape] | list[np.ndarray] | list[Shape | np.ndarray]
 pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float | np.ndarray, pool: float | np.ndarray, options: WashOptions | None = None) -> np.ndarray
 pyntpot.ink.wash_cells(labels: np.ndarray, sheet: Sheet, *, body: np.ndarray, pool_share: float, gap_px: float = 0.0, options: WashOptions | None = None) -> list[np.ndarray]
+pyntpot.ink.wood_grain(sheet: Sheet, *, line_px: float = 8.0, knots: int = 1, angle: float = 0.0, seed: int = 0) -> np.ndarray
 pyntpot.ink.write_svg(shapes: Sequence[Shape], path: Path, *, w: int, h: int, tolerance: float = 0.02) -> None
 pyntpot.letter: pyntpot.maps.letter
 pyntpot.letters.Align = Literal['start', 'middle', 'end']

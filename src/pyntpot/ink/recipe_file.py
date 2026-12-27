@@ -156,9 +156,11 @@ _HANDLING: dict[str, _Read] = {
     **dict.fromkeys(("fill", "follow", "ink", "brush", "stroke"), _word),
     **dict.fromkeys(
         (
+            "body_varies",
             "pool",
             "grain",
             "damp",
+            "wait",
             "gap_px",
             "line_gap_px",
             "toward_deg",

@@ -20,13 +20,15 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, blurred, filled, layer, paint_from_command
+from painting_kit import Page, layer, paint_from_command
 
 from pyntpot.ink import (
     PigmentLayer,
     WashOptions,
+    blurred,
     brush_from_id,
     charge,
+    filled,
     ink_lines,
     resist,
     salt,
@@ -247,9 +249,11 @@ def _shoal(page: Page) -> Shoal:
         spine, half = fish.spine(size), fish.half(size)
         back = np.gradient(spine, axis=0)
         across = np.c_[-back[:, 1], back[:, 0]] / np.hypot(*back.T)[:, None] * half[:, None]
-        cover = filled([np.r_[spine + across, (spine - across)[::-1]]], size, h)
+        cover = filled([np.r_[spine + across, (spine - across)[::-1]]], w=size, h=h)
         fans = _fins(fish, size)
-        fins = filled([np.array([fan[0][0], *(ray[-1] for ray in fan)]) for fan in fans], size, h)
+        fins = filled(
+            [np.array([fan[0][0], *(ray[-1] for ray in fan)]) for fan in fans], w=size, h=h
+        )
         of.body = np.maximum(of.body, cover)
         of.fins = np.maximum(of.fins, fins * (1 - cover))
         of.rays += [ray for fan in fans for ray in fan]
@@ -282,7 +286,7 @@ def _pads(page: Page) -> tuple[np.ndarray, list[np.ndarray]]:
         for a in np.linspace(notch + 0.36, notch + 2 * math.pi - 0.36, 14):
             bent = a + 0.10 * q**2
             veins.append((middle + q * r * np.c_[np.cos(bent), np.sin(bent)]) * size)
-    return filled(edges, size, page.sheet.h), veins
+    return filled(edges, w=size, h=page.sheet.h), veins
 
 
 def _flower(page: Page) -> tuple[np.ndarray, np.ndarray]:
@@ -298,7 +302,7 @@ def _flower(page: Page) -> tuple[np.ndarray, np.ndarray]:
             u, v = np.r_[s, s[::-1]] * long, np.r_[half, -half[::-1]] * long
             petal = np.c_[u * c - v * d, u * d + v * c] + FLOWER
             rose.append(0.16 + 0.10 * ring + 0.05 * (len(rose) % 2))
-            labels[filled([petal * size], size, h) > HAS] = len(rose)
+            labels[filled([petal * size], w=size, h=h) > HAS] = len(rose)
     return labels, np.array(rose)
 
 
@@ -400,7 +404,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     """
     k = size / SIZE
     h = round(HIGH * size)
-    page = Page.blank(size, h, seed=SEED, damp=0.35)
+    page = Page.blank(size, h, seed=SEED, wet_share=0.35)
     margin = MARGIN * size
     pond = page.panel(margin, margin, size - margin, h - margin)
     of = _shoal(page)

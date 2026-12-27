@@ -13,6 +13,17 @@ Chinese white on night paper, by density:
 
 All of these are with the pigment's own transparency as the layer's third number. Left out, 0.9 of white on night paper comes to 46 of 255, against 193 with it.
 
+## How hard to press a chalk
+
+`pressure` of `pastel`, in Chinese white; titanium white hides more:
+
+| Pressure | Paper hidden |
+| --- | --- |
+| 0.15 | about a tenth, in scattered grains |
+| 0.3 | over a third |
+| 0.5 | two thirds |
+| 1 | nearly all |
+
 ## Which white
 
 | Name | For |
