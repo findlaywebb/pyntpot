@@ -97,4 +97,4 @@ Contains Met Office data under the Open Government Licence v3. `make_rain.py` bu
 
 | File | What it holds | Check |
 | --- | --- | --- |
-| `england-wales-rain.npz` | `year` (261, 1766 to 2026), `month` (261 by 12), `annual`, in millimetres; a month not yet measured is NaN. 1872 is the wettest year, 1,284.9 mm; 1788 the driest, 612.0. | 1872 is widely reported as the wettest year of the series; the file's own maximum agrees. |
+| `england-wales-rain.npz` | `year` (261, 1766 to 2026), `month` (261 by 12), `annual`, in millimetres; a month not yet measured is NaN. 1872 is the wettest year, 1,284.9 mm; 1788 the driest, 612.0. | Each year's total is the sum of its months, which checks the table against itself only. |
