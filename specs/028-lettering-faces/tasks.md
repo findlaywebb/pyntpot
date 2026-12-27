@@ -6,7 +6,7 @@
 - [ ] `kerning.py` and `glyph_run.py`; tests
 - [ ] `Setting` gains `face`, `small_caps` and `rise`; `Hand` refuses them; tests
 - [ ] `wander.py`; tests
-- [ ] `inking.py` and `letter_ink.py`; tests
+- [ ] `inking.py` and `letter_ink.py`, following `sheet.scale` (after 031 is merged); tests
 - [ ] `inscription.py`; tests
 - [ ] `typesetting.py`; tests and the property test
 - [ ] `examples/period_lettering.py` and its two docs images, compared at 1:1 with the references

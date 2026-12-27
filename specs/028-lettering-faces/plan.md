@@ -130,13 +130,36 @@ def inscribe(
 ```
 
 `sheet` is the paper the image was painted on; its size must be the image's. Each
-setting draws from a generator keyed by the seed, its text and its place rounded to a pixel, so adding one moves no other. An
+setting draws from a generator keyed by the seed, its text and its place (at full size, below), so adding one moves no other. An
 `ink` of `"label"` is the inking's own colour, a `#rrggbb` is itself, and any other token is refused: those are
 the map's. `backing_wash` is not read, as in `Hand.cover`.
 
 Along a path, a joined face is bent point by point, so joins hold. Any other is turned letter by letter about its
 centre, as an engraver sets it. The line is run on straight past its end when the text is longer. The prototype turned
 each contour about its own centre, which tips the dot of an `i` off its stem; the build must use the glyph's.
+
+### Scale
+
+The run's rule: *handed a sheet, positions and arrays are render pixels, lengths are full-size, and the function
+multiplies them by `sheet.scale`. With no sheet, work at full size, then multiply the points by the scale.* Here that means:
+
+- **A `Setting` is geometry, all of it in render pixels: `size` as well as `anchor` and `path`.** The caller has already
+  scaled the page it is placing words on. `slant`, `tracking` and `rise` are shares of the size and need nothing.
+- **An `InkingStyle` is full-size.** `spread_px`, `soft_px`, and every pixel constant in `letter_ink.py` (the grain of flecks and
+  pencil, the least cell of the ragged edge, the blur that finds a rim or an upstroke) are multiplied by `sheet.scale`.
+- **What depends on how small the type is reads the full-size type, `size / sheet.scale`:** the `26 / size` of the gain, and the sizes
+  at which the rim, flecks and tooth come in. Only the choice of 4 or 2 samples a pixel reads the render size.
+- **`dip_em` is in type sizes, so it follows `size`** and is not multiplied again.
+- **A setting's generator is keyed by its place at full size**, `anchor / sheet.scale` rounded to a pixel, so one page is the same
+  writing at any scale. Rounded in render pixels, as the prototype has it, another scale is another hand.
+- `measure_setting`, `mixed_line` and `paragraph` take no sheet and need none: they return render pixels for a setting in render pixels.
+- The nib (#285) keeps its 40 in render pixels. The ink a stamp lays is spread over render pixels, so the same page at a larger scale
+  goes pale sooner, and a limit in render pixels is what holds it.
+
+Tried in the prototype on captions of 14 and 20 px and two cursives, painted at 2 and 3 times and brought down: following the sheet, the
+ink laid is 0.91 to 1.18 of that at scale 1; not following it, 0.61 to 0.91.
+
+`Sheet.scale` comes from spec 031. The ink tasks are built on it, so 031 is merged first; the rest of this spec does not wait.
 
 ### Setting text: new `typesetting.py`
 
@@ -210,6 +233,8 @@ set: a hand writes in the face it was opened with, and ignoring the field would 
   68 degrees is darker than one at 20 in pencil and equal in ink; a pen line is paler before a dip than after it.
 - **Inscribe:** the image is not written into; the seed repeats; removing one setting changes no pixel outside its window;
   a line half off the sheet is cut, one wholly off changes nothing; refusals (sheet and image sizes, ink tokens).
+- **Scale:** one page at `scale` 1 and at 2 brought down lays the same ink within 15% for each inking, and has its letters in the same
+  places within half a pixel; on a sheet of scale 1 nothing is multiplied.
 - **Setting text:** no row of a paragraph is wider than `width` unless it is one word; the words are all there in order; hang, indent and centring;
   a mixed line is centred on its anchor and its pieces do not overlap; refusals.
 - **Defects:** the core density of a straight stroke at 90 render px is over 0.95, and at 39 px the brush's `darkness` is the

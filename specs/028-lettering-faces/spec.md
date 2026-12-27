@@ -38,6 +38,7 @@ a width in pixels when it is a width at the label size (#286).
       names (`ENGRAVED`, `PENNED`, `PENCILLED`) or one the caller makes from them.
 - [ ] No two of the same letter in a line are alike, and one seed paints one picture.
 - [ ] In a joined face, two letters that touch in the font touch on the paper, straight or along a curve.
+- [ ] A page painted at twice the scale and brought down is the same writing in the same weight of ink.
 - [ ] A pen line's ink runs down and is dipped again. A pencil line shows the paper's tooth, and its
       upstrokes are lighter than its downstrokes.
 - [ ] Captions at 14, 16, 18 and 20 pixels in the roman, the italic and `notebook-cursive` can be read at 1:1.
