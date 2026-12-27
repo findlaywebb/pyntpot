@@ -9,7 +9,7 @@ Invariants: what runs past the panel is cut off at its edge, and no line is draw
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import numpy.typing as npt
@@ -20,6 +20,7 @@ from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import figure_text
 from pyntpot.charts.places import Panel
 from pyntpot.charts.table_checks import as_long_as
+from pyntpot.charts.water_lines import water_lines
 from pyntpot.ink import Pen, Point
 from pyntpot.letters import Setting, TickStyle, axis, measure_setting, scale_bar
 
@@ -32,6 +33,9 @@ _LEAST = 0.6
 #: How far apart the points of a name's own line are, in pixels, and how much of the path on each side of a place it is
 #: the mean of, in the length of the name.
 _STEP_PX, _SLOWED = 3.0, 0.35
+#: The pen water is lined with: how wide it is, in pixels, how much ink it has at the shore, how much less for each line
+#: further out, and the least.
+_LINING_PX, _INK, _PALER, _PALEST = 1.35, 0.72, 0.045, 0.3
 #: How deep a scale bar is, and the paper before its unit, in type sizes.
 _DEEP, _AWAY = 0.28, 0.5
 
@@ -142,7 +146,14 @@ class Shapes:
         holes: Shapes left bare, an island in a lake.
         pen: What the outlines are drawn with; None draws none.
         strength: How strong the colour is beside the manner's own.
-        gives_way: Whether the outlines stop where a word or a solid shape stands.
+        gives_way: Whether the outlines stop where a word or a solid shape stands. The shore of water that is lined
+            never does.
+        lined: How many lines shade the shapes as water, inside them and round their holes, further apart and paler as
+            they go out from the shore; eight reach 96 pixels. They stop at words and at solid shapes. For a sea, give
+            an outline that goes past the panel on every side, with the land as `holes`.
+
+    Raises:
+        ValueError: When `lined` is under 0.
     """
 
     on: Panel
@@ -152,9 +163,15 @@ class Shapes:
     pen: PenName | Pen | None = "fine"
     strength: float = 1.0
     gives_way: bool = True
+    lined: int = 0
+
+    def __post_init__(self) -> None:
+        """Refuse a number of lines that is none."""
+        if self.lined < 0:
+            raise ValueError(f"Shapes: lined is {self.lined}, and is 0 or more")
 
     def drawn(self, manner: Manner) -> Drawn:
-        """The shapes filled and their outlines."""
+        """The shapes filled, their outlines, and the lines that shade them as water."""
         colour = manner.pots[0] if self.colour is None else self.colour
         shapes, holes = (
             [self.on.at(*np.asarray(ring, np.float64).T) for ring in rings]
@@ -168,8 +185,21 @@ class Shapes:
         edges = lines_within(
             [np.concatenate([ring, ring[:1]]) for ring in shapes + holes], self.on.box
         )
-        lines = [] if self.pen is None else [Inked(edges, self.pen, "free", self.gives_way)]
+        stops = self.gives_way and not self.lined
+        lines = [] if self.pen is None else [Inked(edges, self.pen, "free", stops)]
+        if self.lined and kept:
+            lines += _lining(water_lines(shapes, holes, self.on.box, self.lined))
         return Drawn(colours=colours if colour and kept else [], lines=lines)
+
+
+def _lining(lines: Sequence[Sequence[np.ndarray]]) -> list[Inked]:
+    """Water lines with their pen, the paler the further they are from the shore."""
+    pen = replace(Pen.ruling(_LINING_PX), skip=0.16, dip_px=0.0, vary=0.2)
+    return [
+        Inked(some, replace(pen, ink=max(_INK - _PALER * n, _PALEST)), "free", gives_way=True)
+        for n, some in enumerate(lines)
+        if some
+    ]
 
 
 @dataclass(frozen=True)
