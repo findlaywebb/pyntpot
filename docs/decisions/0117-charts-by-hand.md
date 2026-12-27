@@ -27,6 +27,11 @@ a table of figures had to learn all of that before the first line was drawn.
 - **Colours have an order, so a chart needs none named.** A part with no colour takes the manner's first pot that no part before it used.
 - **A part refuses what it cannot show.** It says which row is wrong and what would do: a value that is missing, an amount past the dial, a coil that does not fit, with the
   largest `px_each` that does. A bar's end, a band's width and a coil's length are exact; the hand strays along them, by under 3 full-size pixels.
+- **No row is dropped without a word.** What says where a row stands may not be missing, and a bar too narrow to be drawn, half a pixel or less, is refused
+  and not left out. A missing amount is a gap. Three things look like faults in a table and are not, so they are drawn or told of: a value of a `Curve` that
+  stands alone is a small ring, a span with no end still runs and is open at the panel's edge, and the figure in the last row of `Bars` with no `wide`, which only
+  closes the bar before it as in Playfair's own table, is named in a warning in the log. What lies wholly off the page is named there too.
+- **`Dates` takes no numbers.** A column of years held as numbers would be counted in days from 1970, and drawn in 1975 without complaint. A year is `"1910"`.
 - **The parts are named for what is on the page**, and by what a stranger would guess. `FlowBand`, because beside `Bars` a `Band` was read as a bar and
   elsewhere it is a margin of error. `Curve` and not a line, since
   `pyntpot.maps` has a `Line`, and a public name is one thing in the whole package. `Lines` is many of them, running any way, as trains

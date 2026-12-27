@@ -198,6 +198,14 @@ class TestSpans:
         assert open_side not in upright
         assert len(upright) == 2 * len(starts) - 1
 
+    @pytest.mark.parametrize("ends", [[30, 20, 40], [30, 20, None]], ids=["ended", "still-running"])
+    def test_a_span_over_another_on_its_level_is_refused(self, ends) -> None:
+        """One would hide the other, so the message names both; a level more and each has its own."""
+        strip = Panel((0, 0, 100, 100), across=Linear(0, 100))
+        with pytest.raises(ValueError, match="Spans: rows 0 and 2 are on one level"):
+            Spans(strip, ["a", "b", "c"], [0, 10, 25], ends)
+        assert len(Spans(strip, ["a", "b", "c"], [0, 10, 25], ends, levels=3).boxes()) == 3
+
     def test_a_span_with_no_start_is_refused(self) -> None:
         """Nothing says where it stands, so the message names its row."""
         strip = Panel((0, 0, 100, 100), across=Linear(0, 100))

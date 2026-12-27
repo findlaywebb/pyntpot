@@ -180,6 +180,9 @@ class Between:
         colour: The colour where the first is on top: a `#rrggbb`, a pigment's name, None for the manner's
             next pot, or empty for bare paper.
         other_colour: The colour where the second is.
+
+    Raises:
+        ValueError: When it is drawn, if the second is a value that is missing or off the panel.
     """
 
     one: Curve
@@ -241,5 +244,9 @@ class Between:
         if isinstance(self.other, Curve):
             return x, one, self.other.level_at(x)
         on = self.one.on
+        if np.isnan(numbers(self.other)).any():
+            raise ValueError(
+                "Between: other is missing: give the value the space goes down to, or a Curve"
+            )
         on_the_side("Between", "other", self.other, on.up)
         return x, one, np.full(len(x), on.at(on.across.value(0.0), self.other)[0, 1])

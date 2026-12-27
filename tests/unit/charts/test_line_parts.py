@@ -149,6 +149,12 @@ class TestBetween:
             (30, 40),
         ]
 
+    def test_a_value_that_is_missing_is_refused(self) -> None:
+        """With nothing to go down to there would be no colour, and nobody told."""
+        part = Between(Curve(PANEL, [0, 10], [10, 10]), float("nan"))
+        with pytest.raises(ValueError, match="Between: other is missing"):
+            part.drawn(COPPER_ENGRAVING)
+
     def test_a_gap_over_a_value_is_bare(self) -> None:
         """The space down to a level is broken where the line is, even where the line would have crossed it."""
         over, under = Between(Curve(PANEL, [0, 1, 2, 3, 4], [5, 6, None, 1, 1]), 2.0).spaces()

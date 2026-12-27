@@ -147,6 +147,9 @@ with the others, and the grid stops at it too.
 ## When it goes wrong
 
 - A `ValueError` names a part and a row: a value is missing, or is off the end of its measure. The message says which.
+- `Bars` says that a bar is under half a pixel wide: there are more rows than the panel has room for. Add them up into weeks or years, or draw a `Curve`.
+- `Dates` says that 1910 is a number: write a year in quotes, `"1910"`.
+- A warning in the log says that the last row of `Bars` is not drawn: with no `wide` each bar runs to the next row, so the last only ends the one before it.
 - Two names lie on each other: words are never moved for you. Change `name_at`, or a note's `off`.
 - Lines look too heavy on a small copy: the chart was painted large and then shrunk. Paint it at the `scale` you want.
 

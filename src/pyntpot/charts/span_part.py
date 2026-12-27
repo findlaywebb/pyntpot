@@ -10,6 +10,7 @@ fit, and never over another box when there is anywhere else for it.
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 
 import numpy as np
 import numpy.typing as npt
@@ -29,6 +30,8 @@ _ROW_FULL = 0.70
 _ROOM, _AWAY = 0.25, 0.35
 #: How far past the panel's edge a span is taken to go on, as a share of the panel.
 _CUT = 1e-6
+#: How far one box may run over the next on its level, in pixels.
+_LAP_PX = 0.5
 #: The largest name a box holds, as a share of the box's height.
 _TALLEST = 0.70
 
@@ -46,10 +49,12 @@ class Spans:
         starts: Where each begins.
         ends: Where each ends; None, NaN or an empty date for one that has not ended.
         colours: The colours, taken in turn; None is the manner's pots.
-        levels: How many rows the boxes stand on by turns, the first at the top.
+        levels: How many rows the boxes stand on by turns, the first at the top: more of them where three or more
+            go on at once.
 
     Raises:
-        ValueError: When the columns are not of one length, a start is missing, or a span is wholly off the panel.
+        ValueError: When the columns are not of one length, a start is missing, a span is wholly off the panel, or one
+            lies over another on its level.
     """
 
     on: Panel
@@ -72,6 +77,16 @@ class Spans:
             raise ValueError(
                 f"Spans: row {row} runs from {starts[row]} {end}, and the panel from {first} to {last}"
             )
+
+        boxes = self.boxes()
+        for level in range(self.levels):
+            rows = sorted(range(level, len(boxes), self.levels), key=lambda row: boxes[row][0])
+            for one, other in pairwise(rows):
+                if boxes[one][2] - boxes[other][0] > _LAP_PX:
+                    raise ValueError(
+                        f"Spans: rows {min(one, other)} and {max(one, other)} are on one level and one lies over the "
+                        f"other: levels is {self.levels}, and has to be more"
+                    )
 
     def _shares(self) -> np.ndarray:
         """How far along the panel each begins and ends, `(2, n)`; one that has not ended is without end."""
