@@ -8,7 +8,7 @@ heavily from one half, so an edge is crisp in one place and soft in another. `se
 wash paler where the field is low (`WashOptions.uneven`). No setting reaches the field. A caller
 who wants crisp edges all over has to change the array in place.
 
-**What was found.** All ten showpieces of spec 026 do that: `examples/painting_kit.py` multiplies
+**What was found.** All ten showpieces of spec 026 do that: `examples/pictures/painting_kit.py` multiplies
 the field by 0.3 to 0.6. At the field as it comes, petals, letters and the bands of an agate lose
 their edges in patches. The workaround has a cost. Because `uneven` reads the same field, a drier
 sheet is also a paler one, and the scripts lay more pigment to make up for it.

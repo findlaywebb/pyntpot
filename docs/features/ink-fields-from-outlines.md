@@ -7,7 +7,7 @@ GitHub issue: [#282](https://github.com/findlaywebb/pyntpot/issues/282)
 caller brings the array. The engine has the parts inside it (`blur`, `smoothstep` and
 `chamfer_distance` in `ink.noise`), but none is public.
 
-**What was found.** `examples/painting_kit.py` had to write them again for the showpieces of spec
+**What was found.** `examples/pictures/painting_kit.py` had to write them again for the showpieces of spec
 026. Of the ten pictures:
 
 - 8 use a blur;
