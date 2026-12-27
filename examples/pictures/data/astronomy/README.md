@@ -3,7 +3,7 @@
 Small files for the astronomy pictures. Each is derived from a public source by a `make_*.py`
 script beside it, and nothing in them is invented. The scripts fetch nothing: download the sources
 named below into one folder under the file names given, then run
-`uv run python examples/data/astronomy/make_NAME.py FOLDER`.
+`uv run python examples/pictures/data/astronomy/make_NAME.py FOLDER`.
 
 Maps are equirectangular, row 0 at the north.
 
