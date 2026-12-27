@@ -24,6 +24,10 @@ pass failed on a plate under 32 pixels a side.
 - **`damp` is read by `soften` alone.** `settle` reads `wet` as it was drawn, so a dry sheet is not a pale one.
 - **`fluid_modulate` takes finer cells on a small plate**, so that there are eight a side wherever there are as many pixels.
 
+- **`Pigment.covers` is a transparency of 0.5 or more.** `nearest` passes over a pigment that covers, a caller's own as well as
+  ours, because a drawing's pale fill is a thin wash with the paper showing, and body colour would hide the paper. It takes one
+  only from a registry where every pigment covers.
+
 ## Alternatives
 
 - **A length in pixels, multiplied by the caller.** What the showpieces do. It cannot reach a length the caller is not asked for.

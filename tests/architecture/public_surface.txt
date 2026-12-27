@@ -187,6 +187,7 @@ pyntpot.ink.Pigment: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.ink.Pigment.__init__(self, *, name: str, colour: Colour, transparency: float | None, colour_index: str | None) -> None
 pyntpot.ink.Pigment.colour: Colour
 pyntpot.ink.Pigment.colour_index: str | None
+pyntpot.ink.Pigment.covers: bool @property
 pyntpot.ink.Pigment.name: str
 pyntpot.ink.Pigment.transparency: float | None
 pyntpot.ink.PigmentLayer = tuple[np.ndarray | None, np.ndarray] | tuple[np.ndarray | None, np.ndarray, float]
