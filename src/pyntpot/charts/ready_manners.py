@@ -1,4 +1,4 @@
-"""The manners ready made: how four kinds of plate were made.
+"""The manners ready made: how three kinds of plate were made.
 
 Key values: `COPPER_ENGRAVING`, William Playfair's, cut in copper and coloured by hand; `LITHOGRAPH`, Charles Joseph
 Minard's and Florence Nightingale's, drawn on stone and printed in tints; `GOUACHE`, W. E. B. Du Bois's and his

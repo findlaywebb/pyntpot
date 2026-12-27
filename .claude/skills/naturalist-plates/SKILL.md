@@ -20,6 +20,8 @@ Load `paint-a-picture` first. If the outline comes from an SVG, load `paint-from
 5. A cast shadow in the same grain, fading as it leaves, on the side away from the light only: dots that ran round to the lit side made a halo about a shell.
 6. The outline last, in pulls, darker on the shadow side.
 
+How large the dots, how far apart the barbs, and what a cup leaves on a page: [reference/marks.md](reference/marks.md).
+
 Most of this starts from `pyntpot.ink.edge_distance` of the mask, or `pyntpot.ink.line_distances` of a midrib.
 
 ## A leaf
@@ -44,6 +46,7 @@ The finish is the subject of the page: one study in full colour, the next in lin
 
 - `scripts/hazel_leaf.py OUT`: a leaf and a nut, keyed, 680 pixels wide in about four seconds. It draws the kind and not a specimen, so it carries no size. Weak points: hatching all at one angle, and a leaf with no shadow.
 - `examples/pictures/birds_eggs.py`: crayon under a thin wash that strays, and markings laid on the solid. `examples/pictures/shells_by_number.py`: stipple, and a graver's lines where the form turns hard.
+- `examples/pictures/feathers.py`: every barb a stroke of its own. `examples/pictures/dog_rose.py` and `examples/pictures/butterfly_drawer.py`: our own drawings, by recipe. `examples/pictures/field_notebook.py`: studies left at different stages.
 - `examples/pictures/seaweed_cyanotype.py`: a print made by light, in which a plant is a thickness. Branches that cross stop the light twice, a lifted tip goes soft, and the coat runs dry in brush marks at the foot.
 
 ## Gotchas

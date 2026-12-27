@@ -46,7 +46,7 @@ The map goldens, the docs images, the pinned hashes and the gallery's pictures. 
 - **New behaviour is opt in.** A new argument's default gives today's bits, and a test says so.
 - **A new noise field draws from a generator of its own.** One more draw from the sheet's own moves every field after it. `noise` of `pyntpot.ink.Sheet` takes an `rng` for this.
 - **Every length goes by `sheet.scale`** where a sheet is handed in, so a proof is the print made small (ADR 0114). Test it at 1/3 as well as at 1.
-- To see what a change moves, repaint into a scratch directory and compare; CONTRIBUTING.md, "Golden and docs images", has the commands. It is slow.
+- To see what a change moves, repaint into a scratch directory and compare lossless files, for lossy ones showed 14% where 0.4% had moved; CONTRIBUTING.md, "Golden and docs images", has the commands. It is slow.
 - The gallery is pinned by the means of 16 px blocks, so a change to grain alone can pass: look.
 - What must move is a golden regeneration with an ADR of its own, and not a line in this diff.
 

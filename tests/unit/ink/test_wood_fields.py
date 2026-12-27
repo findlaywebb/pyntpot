@@ -99,3 +99,5 @@ class TestBokashi:
             bokashi(sheet, (5, 5), (5, 5))
         with pytest.raises(ValueError, match="low is 0 to 1"):
             bokashi(sheet, (0, 0), (0, 9), low=1.5)
+        with pytest.raises(ValueError, match="low has a value under 0"):
+            bokashi(sheet, (0, 0), (0, 9), low=-0.1)
