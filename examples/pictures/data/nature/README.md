@@ -2,7 +2,7 @@
 
 Every file is derived from a public source by a `make_*.py` script beside it, and nothing in
 them is invented. The scripts fetch nothing: download the sources into one folder, then run
-`uv run python examples/data/nature/make_NAME.py FOLDER`.
+`uv run python examples/pictures/data/nature/make_NAME.py FOLDER`.
 
 ## Werner's Nomenclature of Colours
 

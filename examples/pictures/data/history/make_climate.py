@@ -2,7 +2,7 @@
 
 It fetches nothing. Give it a folder holding `air.2m.mon.ltm.1991-2020.nc` and
 `prate.sfc.mon.ltm.1991-2020.nc`. They are netCDF, which needs h5py:
-`uv run --with h5py python examples/data/history/make_climate.py FOLDER`.
+`uv run --with h5py python examples/pictures/data/history/make_climate.py FOLDER`.
 """
 
 import argparse

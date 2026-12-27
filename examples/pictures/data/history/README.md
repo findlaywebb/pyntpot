@@ -2,7 +2,7 @@
 
 Every file is derived from a public source by a `make_*.py` script beside it, and nothing in
 them is invented. The scripts fetch nothing: download the sources into one folder, then run
-`uv run python examples/data/history/make_NAME.py FOLDER`.
+`uv run python examples/pictures/data/history/make_NAME.py FOLDER`.
 
 ## Minard, Nightingale, Playfair, Snow, Arbuthnot, Galton
 
@@ -53,7 +53,7 @@ Source: the NOAA/CIRES/DOE 20th Century Reanalysis, version 3, ensemble means:
 [`miscSI/prmsl.1859.nc`](https://downloads.psl.noaa.gov/Datasets/20thC_ReanV3/miscSI/prmsl.1859.nc)
 and `10mSI/uwnd.10m.1859.nc`, `10mSI/vwnd.10m.1859.nc` beside it, from NOAA PSL. A US government
 data set; the project was supported by the US Department of Energy and NOAA. `make_storm.py`
-builds it, and needs h5py: `uv run --with h5py python examples/data/history/make_storm.py FOLDER`.
+builds it, and needs h5py: `uv run --with h5py python examples/pictures/data/history/make_storm.py FOLDER`.
 
 | File | What it holds | Check |
 | --- | --- | --- |
