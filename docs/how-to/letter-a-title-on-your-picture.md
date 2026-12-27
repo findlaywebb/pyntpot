@@ -95,5 +95,5 @@ own are as they were.
 - `ValueError: image must be (h, w, 3), got shape (320, 480, 4)`: the picture has four
   channels, or is `(height, width)` alone. Convert it with `convert("RGB")`, as step 1
   does.
-- A letter is missing from the title: the face has no glyph for it
+- A letter is missing from the title, and a warning in the log names it: the face has no glyph for it
   ([Use another font](use-another-font.md)).

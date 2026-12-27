@@ -90,6 +90,10 @@ The rest of this page is about `inscribe`.
     `replace(ENGRAVED, weight=0.024)` makes a bold of the print hand, and suits a poster's capitals. The letters are set no further
     apart for it, so give the setting a `tracking` of about 0.1. `CRAYONED` has a weight of its own.
 
+    ![A small chart headed The deepest lakes, in feet, in capitals grained like lithographic crayon. Four flat bars, black, red, yellow and green, stand for Wastwater, Windermere, Ullswater and Coniston, each named and numbered in heavy dark capitals.](../images/how-to/period-poster.webp)
+
+    *Painted by `examples/period_lettering.py` (figure poster). The depths are H. R. Mill's, sounded in 1893 and 1894.*
+
 ## Result
 
 Run the script with an output directory:

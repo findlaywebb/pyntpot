@@ -36,7 +36,7 @@ so a cursive comes apart at its joins.
 - **A setting is geometry and an inking is not.** By the rule of 0114 a setting's size, anchor and path are render pixels and an
   inking's lengths are full-size. Every noise is a function of the seed and a full-size place, so a proof lays the print's ink, within 15%.
 - **A pen is dipped at the start of a word.** Each word is inked in a window of its own, which also keeps a line's cost to its letters.
-- **A character a face lacks is refused**, after its likeness and a letter built from the face's own accent are tried. `Hand` still leaves a gap, which maps rely on.
+- **A character a face lacks is refused**, after its likeness and a letter built from the face's own accent are tried. `Hand` sets the likeness too, and otherwise leaves a gap and logs a warning with the character and the text: a map's names come from outside, so one character must not stop a map (#288).
 - **`Hand` refuses a setting with a face, small capitals or a rise**, and names `inscribe`. To ignore them would letter in the wrong face without a word.
 - **`paragraph` and `mixed_line` take settings and give settings back.** There is no type for a run or a line: a row can still be varied with
   `replace`, and an axis hands its face to every label without knowing of it. No space is stretched and no word broken.

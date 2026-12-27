@@ -1,4 +1,4 @@
-"""The docs images 028 adds to the guides: a plate and a page in period letters, and their budget share.
+"""The docs images 028 adds to the guides: a plate, a page and a poster in period letters, and their budget share.
 
 Key types: `IMAGES_028`, the entries in page order, which `support.docs_images.IMAGES` appends;
 `SHARES_028`, their share of the image budget, which `support.docs_budgets.SLICE_SHARE_BYTES`
@@ -24,5 +24,5 @@ IMAGES_028: tuple[DocsImage, ...] = tuple(
         encoding="webp-lossy",
         slice="028",
     )
-    for figure in ("plate", "notebook")
+    for figure in ("plate", "notebook", "poster")
 )
