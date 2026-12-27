@@ -76,6 +76,21 @@ class TestSetting:
         plain, spaced = (measure_setting(setting("ooo", tracking=t))[0] for t in (0, 0.1))
         assert spaced - plain == pytest.approx(20)
 
+    def test_a_word_space_is_put_at_each_space_and_nowhere_else(self) -> None:
+        """Two spaces take it twice, and the letters of a word lie as near as they did."""
+        plain, wide = (glyph_run(setting("of it Ayr", word_space=w)) for w in (0, 0.2))
+        assert wide.width - plain.width == pytest.approx(40)
+        moved = [b.start - a.start for a, b in zip(plain.words, wide.words, strict=True)]
+        assert moved == pytest.approx([0, 20, 40])
+        for a, b in zip(plain.words, wide.words, strict=True):
+            assert b.end - b.start == pytest.approx(a.end - a.start)
+
+    def test_a_notebooks_word_space_of_its_own_space_is_a_space_doubled(self) -> None:
+        """The face's space is 0.35 em, so that much more is what two spaces were typed for."""
+        typed = ink(glyph_run(setting("a  ragged  rim", "notebook-cursive")))
+        spaced = setting("a ragged rim", "notebook-cursive", word_space=0.35)
+        np.testing.assert_allclose(ink(glyph_run(spaced)), typed, atol=0.1)
+
     def test_a_slant_shears_the_letters(self) -> None:
         """A point leans by its height."""
         upright, leaned = ink(glyph_run(setting("l"))), ink(glyph_run(setting("l", slant=0.3)))

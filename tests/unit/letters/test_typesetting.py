@@ -81,9 +81,15 @@ class TestParagraph:
         rows = paragraph(words("at Grasmere we"), 30)
         assert [row.text for row in rows] == ["at", "Grasmere", "we"]
 
+    def test_a_word_space_leaves_room_for_fewer_words(self) -> None:
+        """The rows are wrapped by the width the words are written at."""
+        near, wide = (paragraph(words(word_space=w), 300) for w in (0, 1))
+        assert len(wide) > len(near)
+        assert all(measure_setting(row)[0] <= 300 for row in wide)
+
     def test_every_row_is_the_pattern_s(self) -> None:
         """All but the text and the place is carried to each."""
-        pattern = words(tracking=0.05, ink="#334455", slant=0.1)
+        pattern = words(tracking=0.05, word_space=0.2, ink="#334455", slant=0.1)
         for row in paragraph(pattern, 300):
             assert replace(row, text=pattern.text, anchor=pattern.anchor) == pattern
 

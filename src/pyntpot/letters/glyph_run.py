@@ -126,6 +126,8 @@ def glyph_run(setting: Setting, text: str | None = None) -> GlyphRun:
             pen.glyphs.append(_set_down(outline, setting, size, pen.at))
         trailing = setting.tracking * size
         pen.at += outline.advance * size + trailing
+        if ch.isspace():
+            pen.at += setting.word_space * size
         before = outline.ch
     pen.end_word()
     return GlyphRun(tuple(pen.words), pen.at - trailing)
