@@ -153,6 +153,14 @@ The golden suite has grown since: over the successful December 2026 runs to the 
 median `golden (ubuntu-latest)` job ran 6 min 55 s (25 runs) and the median
 `golden (macos-15)` job 13 min 34 s (18 runs), 26 s of it outside the golden step.
 
+### The gallery's pictures
+
+Each finished picture is painted whole by its pin (ADR 0115). The ten showpieces take 7.8 to 39.5 s
+each on a 4-core Linux machine shared with other work, 26.6 s on average, so eighty would take some 35
+minutes of one processor's time, or 9 minutes on four workers. They carry the mark `picture` so that
+a job can leave them out (`-m "golden and not picture"`) and another can paint them alone. At
+260 pixels wide, as `tests/examples/test_pictures.py` paints them, they take 0.2 to 3.5 s each.
+
 ### The macOS shards
 
 The macOS golden run can be split across runners, and runs on one. The shard list in

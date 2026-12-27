@@ -9,7 +9,7 @@ With `--before` and `--after`, the two directories share one layout, and each im
 `--after` is compared with the image at the same path under `--before` (an image only under
 `--before` is not looked for). With `--ref`, the earlier side is the repository at that git
 ref, read with `git show`, and the later side is the working tree, or `--after-ref`; the
-images compared are those git lists as differing under `docs/images` and `tests/golden`,
+images compared are those git lists as differing under `docs/images`, `docs/pictures` and `tests/golden`,
 untracked ones included when the later side is the working tree. Images are PNG, WebP and
 JPEG files (JPEG for the registered social preview, `docs/images/social-preview.jpg`).
 
@@ -53,7 +53,7 @@ logger = logging.getLogger("diff_images")
 IMAGE_SUFFIXES = frozenset({".png", ".webp", ".jpg", ".jpeg"})
 
 #: Where, in the repository, a `--ref` compare looks for changed images.
-IMAGE_ROOTS = ("docs/images", "tests/golden")
+IMAGE_ROOTS = ("docs/images", "docs/pictures", "tests/golden")
 
 SUMMARY_JSON = "summary.json"
 SUMMARY_MD = "summary.md"

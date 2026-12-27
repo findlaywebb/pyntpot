@@ -38,6 +38,14 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-treatment"></span>treatment | One row of the brush sheet, `1` to `8`: [how a brush behaves](https://findlaywebb.github.io/pyntpot/reference/brushes/), how dark, how many bristles, how dry, whatever its width and ink. | `pyntpot.ink.brush_from_id` |
 | <span id="term-dab"></span>dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. |  |
 | <span id="term-hatching"></span>hatching | Tone made of pen strokes laid side by side, closer together where it is darker; `hatch` gives the strokes and `ink_lines` inks them. | `pyntpot.ink.hatch`, `pyntpot.ink.ink_lines` |
+| <span id="term-looseness"></span>looseness | How far a line redrawn by hand strays from the line it was: a setting for each fault, all 0 until set. | `pyntpot.ink.Looseness` |
+| <span id="term-sway"></span>sway | The slow stray of a drawn line to either side, over some tens of pixels. | `pyntpot.ink.Looseness` |
+| <span id="term-tremor"></span>tremor | The quick shake of a drawn line, over a few pixels. | `pyntpot.ink.Looseness` |
+| <span id="term-pull"></span>pull | One stretch of a line drawn without lifting the pen; a long line is made in several. | `pyntpot.ink.Looseness` |
+| <span id="term-variation"></span>variation | How much one thing in a drawing differs from the next of its kind, in place, turn, size, bend and form. | `pyntpot.ink.Variation` |
+| <span id="term-warp"></span>warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` |
+| <span id="term-group"></span>group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` |
+| <span id="term-selector"></span>selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` |
 | <span id="term-accumulator"></span>accumulator | The float array a stroke's bristles deposit ink into, before `ink_density` turns it into a density. | `pyntpot.ink.ink_density` |
 | <span id="term-profile"></span>profile | Values sampled evenly from a stroke's start to its end that say how its width, its density or its mix changes along it. | `pyntpot.ink.Along`, `pyntpot.ink.stamp_along` |
 | <span id="term-mix"></span>mix | The shares of the pigments one stroke is laid in, which may change along it; read back as one density a pigment, each its own pigment layer. | `pyntpot.ink.Along`, `pyntpot.ink.pigment_densities` |

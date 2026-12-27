@@ -148,3 +148,27 @@
 ::: pyntpot.ink.Shape
 
 ::: pyntpot.ink.paint_drawing
+
+::: pyntpot.ink.placed
+
+::: pyntpot.ink.select
+
+::: pyntpot.ink.Selector
+
+::: pyntpot.ink.Group
+
+## Drawing it again by hand
+
+::: pyntpot.ink.redraw_line
+
+::: pyntpot.ink.redraw
+
+::: pyntpot.ink.Looseness
+
+::: pyntpot.ink.LineChange
+
+::: pyntpot.ink.vary
+
+::: pyntpot.ink.Variation
+
+::: pyntpot.ink.warp

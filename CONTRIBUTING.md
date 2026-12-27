@@ -77,6 +77,13 @@ The lines are read from the source with griffe, not from the imported package, s
 
 The test place's goldens (`tests/golden/ambleside/`), the docs images (`docs/images/`) and their masters (`tests/golden/docs/`) move only in a golden regeneration, which has its own ADR (ADRs 0006 and 0036 set out the process). `make_golden.py` and `make_docs_images.py` paint them; their `--compare` logs one line per image. Golden runs are slow (the whole `-m golden` suite takes about 27 minutes on four cores), so run the images a change can reach, not the suite.
 
+The gallery's finished pictures (`docs/pictures/`) are golden tests with the mark `picture` as well, since each takes 7 to 60 seconds: `-m "golden and not picture"` is the suite without them, and `-m "golden and picture"` is them alone. They are pinned by the means of their blocks before they were encoded (`tests/golden/pictures/`), not by a master, and `make_pictures.py` paints them (ADR 0115). To see what a change to the engine moves in them:
+
+```bash
+PYTHONPATH=tests uv run python tests/golden/make_pictures.py --all --out /tmp/repaint
+PYTHONPATH=tests uv run python tests/golden/diff_images.py /tmp/diffs --before . --after /tmp/repaint
+```
+
 To see what a change moves before committing anything, repaint into a scratch directory and diff it with the working tree. NAMEs are docs image paths under `docs/images/`; none means all of them, and `--no-goldens` or `--no-docs` skips a half:
 
 ```bash
@@ -166,6 +173,9 @@ the style; the words stay plain.
   "Painted by `examples/<stem>.py`", with the seed where the script takes one. Its alt
   text says what the picture shows or what changed. Lettered text in an image is
   repeated as real text beside it.
+- **A finished picture** is not registered there. It is a script and an entry in
+  `examples/pictures/`, whose README says how to add one and how to look at it (ADR 0115). The
+  gallery's pages under `docs/pictures/` are generated: edit the family files, never the pages.
 - **Places:** use the focus places for new figures. The Lynmouth names appear only on the
   theme preview card. Never invent a name.
 - **Designed gaps** are stated as capability facts, never as roadmap numbers.

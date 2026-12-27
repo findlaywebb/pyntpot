@@ -18,8 +18,14 @@ today has 8 cells or more each way at `fluid_grid`, so its `q` and grid are unch
 ```python
 @dataclass(kw_only=True)
 class Sheet:
-    w: int; h: int; gran_px: float; seed: int = 11
-    fibre: float = 0.0; fibre_stretch: float = 3.0; fibre_angle: float = 0.42; fibre_cell: float = 4.2
+    w: int
+    h: int
+    gran_px: float
+    seed: int = 11
+    fibre: float = 0.0
+    fibre_stretch: float = 3.0
+    fibre_angle: float = 0.42
+    fibre_cell: float = 4.2
     damp: float = 1.0
     scale: float = 1.0
 ```

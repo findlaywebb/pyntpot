@@ -3,7 +3,7 @@
 `support.docs_images.IMAGES` is the registry. This checks it against the files under
 `docs/images/` and against the Markdown that shows them: every file is registered and every
 entry has its file; every entry has its lossless master under `tests/golden/docs/` and every
-master has an entry; every image a Markdown file shows is registered; each file is within its
+master has an entry; every image a Markdown file shows is registered, here or in the gallery (`support.pictures`); each file is within its
 kind's budget, each slice within its share, the directory within its total; and the README
 links nothing by a relative path. A link or image into this repo from the README is an
 absolute URL on `raw.githubusercontent.com/findlaywebb/pyntpot/` or
@@ -20,6 +20,7 @@ from support import REPO_ROOT
 from support.docs_budgets import KIND_BUDGET_BYTES, SLICE_SHARE_BYTES, TOTAL_BUDGET_BYTES
 from support.docs_image import IMAGES_DIR, MASTERS_DIR, master_path
 from support.docs_images import IMAGES
+from support.pictures import GALLERY_DIR, families, picture_path, thumbnail_path
 
 _IMAGES_ROOT = REPO_ROOT / IMAGES_DIR
 _MASTERS_ROOT = REPO_ROOT / MASTERS_DIR
@@ -117,8 +118,14 @@ def test_each_entry_names_a_known_slice_and_an_extension_its_encoding_writes() -
 
 
 def test_every_image_a_markdown_file_shows_is_registered() -> None:
-    """Each image the README or a docs page shows from this repo is a registered docs image."""
-    registered = {f"{IMAGES_DIR}/{entry.image}" for entry in IMAGES}
+    """Each image the README or a docs page shows from this repo is a registered docs image or a gallery picture."""
+    gallery = GALLERY_DIR.relative_to(REPO_ROOT).as_posix()
+    registered = {f"{IMAGES_DIR}/{entry.image}" for entry in IMAGES} | {
+        f"{gallery}/{path(family, picture)}"
+        for family in families()
+        for picture in family.pictures
+        for path in (picture_path, thumbnail_path)
+    }
     unregistered: list[str] = []
     for path in _markdown_files():
         text = _prose(path)
