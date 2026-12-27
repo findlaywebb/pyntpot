@@ -238,10 +238,10 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | `label_size_px` | number | `20.0` | Size the hand is written at, in display pixels. |
 | `label_ink` | string | `"#241c14"` | Ink the lettering is written in. A `#rrggbb`, a pigment name or a colour alias. |
 | `label_brush` | string | `"MAJ6-e"` | Brush id of the nib the lettering is written with. |
-| `label_pen_width_px` | number | `1.05` | The nib's width, in display pixels. |
+| `label_pen_width_px` | number | `1.05` | The nib's width, in display pixels, at `label_size_px`; a mark of another size is drawn in proportion. |
 | `label_outline_width_frac` | number | `0.62` | Width of the finer nib the outline trace writes with, as a share of `label_pen_width_px`. |
 | `label_leader_brush` | string | `"MAJ6-e"` | Brush id for every mark that is not a glyph: a leader, a span line, a tick, an underline, a pin. |
-| `label_leader_width_px` | number | `0.85` | Width of those marks, in display pixels. |
+| `label_leader_width_px` | number | `0.85` | Width of those marks, in display pixels, at `label_size_px`; a mark of another size is drawn in proportion. |
 | `label_pen_angle_deg` | number | `-38.0` | The pen's angle in degrees from the page's horizontal, y down, so a negative angle turns anticlockwise on the page. |
 | `label_pen_thin` | number | `0.52` | How much of its width the pen takes off a stroke drawn along its angle. |
 | `label_pen_follows_line` | boolean | `false` | Turn the pen with the line a name is written along. Off, the pen's angle is fixed to the page, so a name set down a steep line has its thick and thin strokes where the page puts them; on, each glyph's tangent angle is added to the pen's, so the strokes are thick and thin where a flat block's are, turned with the glyph. A flat block is the same either way. |
