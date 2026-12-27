@@ -58,6 +58,15 @@ def test_a_scale_bar_is_as_long_as_its_length() -> None:
     assert [word.text for word in drawn.words] == ["0", "2", "4", "kilometres"]
 
 
+def test_a_scale_bar_s_unit_is_level_with_the_bar() -> None:
+    """The middle of its small letters is the middle of the bar, and it is clear of the bar's end."""
+    drawn = ScaleBar(PANEL, 4, "km", at=(20, 220)).drawn(COPPER_ENGRAVING)
+    down, unit = np.concatenate(drawn.lines[0].lines)[:, 1], drawn.words[-1]
+    assert unit.anchor is not None
+    assert unit.anchor[0] > 60
+    assert unit.anchor[1] - 0.3 * unit.size == pytest.approx((down.min() + down.max()) / 2, abs=3)
+
+
 def test_a_few_lines_may_be_named_by_their_numbers() -> None:
     """Of three lines the middle one has a name, and a number with no line is refused."""
     wide = Panel((0, 0, 1000, 200), across=Linear(0, 100), up=Linear(0, 20))

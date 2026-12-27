@@ -140,6 +140,15 @@ class TestSpans:
         assert _place(outside)[0] - wide / 2 > 620
         assert outside.size < inside.size
 
+    def test_a_name_with_no_room_beside_it_is_close_under_its_box(self) -> None:
+        """Between two boxes with names of their own, the short one's is within its own height of the foot."""
+        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
+        part = Spans(strip, ["Pitt", "Rockingham", "Fox"], [0, 49, 51], [49, 51, 100], levels=1)
+        name = part.drawn(COPPER_ENGRAVING).words[1]
+        top = _place(name)[1] - measure_setting(name)[1]
+        assert _place(name)[0] == 500
+        assert 170 < top < 170 + name.size
+
     def test_a_name_is_no_larger_in_a_longer_box(self) -> None:
         """Room to spare is left as room, so that a row of names is all of one size."""
         strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
