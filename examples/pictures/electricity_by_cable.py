@@ -5,8 +5,8 @@ out, side by side. The land gives way to the numbers. The Strait of Dover is dra
 that three French cables have room to land.
 
 It is a chart of `pyntpot.charts` in its `LITHOGRAPH` manner: a `FlowBand` for each way of each cable, a `Key` for how
-wide an amount is, and `Lines` for the coast. The names along the bands, and where the coast breaks off under them,
-are worked out in the picture's own scripts from the edges the bands give.
+wide an amount is, and `Lines` for the coast. The names along the bands, and where the coast breaks off under them
+and round a word, are worked out in the picture's own scripts from the edges the bands give.
 
 It takes `size=`, the picture's width in pixels. Run it with
 `uv run python examples/pictures/electricity_by_cable.py out/`; it writes `out/electricity-by-cable.png`.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 from cable_map import MAP, SIZE, WAYS, Cables, cables, coast, shallows
-from cable_words import edges, figure, imprint, names, note, on_band, sums, table, title
+from cable_words import clearing, edges, figure, imprint, names, note, on_band, sums, table, title
 from data_by_hand_kit import Folds, Plate
 from history_kit import runs_outside
 from painting_kit import paint_from_command
@@ -66,11 +66,13 @@ LETTERED = {
     "Viking Link": (38.0, 0.40, 46.0, 0.64, 0.64),
     "North Sea Link": (48.0, 0.42, 62.0, 0.72, 0.60),
     "Moyle": (32.0, 0.54, 29.0, 0.34, 0.80),
-    "East West": (32.0, 0.46, 25.0, 0.64, 0.26),
+    "East West": (30.0, 0.42, 25.0, 0.64, 0.26),
     "Greenlink": (32.0, 0.36, 31.0, 0.62, 0.60),
 }
 #: The narrowest band that a figure, and a name, is written on. By a narrower one it stands beside.
 FIGURED_PX, NAMED_PX = 25.0, 43.0
+#: The shortest piece worth drawing of a coast that is broken off, in pixels.
+SCRAP_PX = 24.0
 #: What a band's edge is drawn with.
 OUTLINE = replace(Pen.ruling(2.1), skip=0.1, dip_px=0.0)
 
@@ -92,16 +94,25 @@ def bands(held: Cables, n: int) -> tuple[FlowBand, FlowBand]:
     return first, replace(first, amounts=home, colour=other, side="right")
 
 
-def shore(over: Sequence[FlowBand]) -> list[np.ndarray]:
-    """The coast, broken off where a band goes over it and nowhere else."""
-    rings = [np.concatenate([left, right[::-1]]) / 2 for left, right in map(edges, over)]
-    covered = filled(rings, w=W // 2, h=H // 2) > 0
+def left_out(
+    lines: Sequence[np.ndarray], over: Sequence[FlowBand], words: Sequence[Setting]
+) -> list[np.ndarray]:
+    """The pieces of a coast or its water that no band goes over and no word stands on."""
+    rings = [np.concatenate([left, right[::-1]]) for left, right in map(edges, over)]
+    rings += [clearing(word) for word in words]
+    covered = filled([ring / 2 for ring in rings], w=W // 2, h=H // 2) > 0
 
     def hidden(x: np.ndarray, y: np.ndarray) -> np.ndarray:
         column, row = (np.clip(at / 2, 0, n // 2 - 1).astype(int) for at, n in ((x, W), (y, H)))
         return covered[row, column]
 
-    return [piece for line in coast() for piece in runs_outside(line, hidden)]
+    cut = [runs_outside(line, hidden) for line in lines]
+    return [
+        piece
+        for pieces in cut
+        for piece in pieces
+        if len(pieces) == 1 or np.ptp(piece, axis=0).max() > SCRAP_PX
+    ]
 
 
 def lettered(name: str, first: FlowBand, second: FlowBand) -> list[Setting]:
@@ -136,8 +147,10 @@ def chart() -> Chart:
     red, blue = pairs[0]
     parts = [
         Frame((92.0, 92.0, W - 92.0, H - 124.0)),
-        Drawn(lines=[Inked(shallows(SEED), WATERLINE, "exact", gives_way=True, colour=SHOAL)]),
-        Lines(SEA, shore(every), pen="hair", gives_way=False),
+        Drawn(
+            lines=[Inked(left_out(shallows(SEED), every, words), WATERLINE, "exact", colour=SHOAL)]
+        ),
+        Lines(SEA, left_out(coast(), every, words), pen="hair", gives_way=False),
         *every,
         Drawn(lines=[Inked([side for band in every for side in edges(band)], OUTLINE, "free")]),
         Key(red, 5000, "5,000 came in", (2580.0, 2396.0)),
