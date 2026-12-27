@@ -1,0 +1,181 @@
+# 037: plan
+
+## Approach
+
+`ink` only. ADR 0116 records the public names. The brush is a second kind, not a change to `Brush`: a `Brush` is
+a row of bristles held at one width, a `Tuft` changes shape as it goes. It was prototyped and set beside the
+scans before this plan; every constant below comes from there.
+
+Needs 031 first, for `Sheet.scale`, `noise.ranked` and `Pigment.covers`. It does not need 027: the wet solver is handed arrays.
+
+### Scale
+
+Positions and arrays are render pixels, lengths (`*_px`) are full-size, and a function multiplies them by
+`sheet.scale`. A stroke is worked in full-size units throughout: its points are divided by the scale, the hand,
+the hairs and all their noise are found there, and only the marking of the sheet multiplies by it. Each noise is
+a lattice whose size comes from the stroke's length and width at full size, drawn whole and then read where it
+is needed, so a proof with a third of the samples reads the same draws.
+
+### 1. The records, `tuft.py`
+
+All frozen and keyword-only.
+
+- **`Tuft(width_px, length=1.1, split=0.35, grain=0.55)`**. `width_px`: the mark's width at a pressure of 1.
+  `length`: how far the tip trails the hand at that pressure, in widths. `split`: 0 a new brush that closes to
+  a point, 1 an old one whose hairs stand apart. `grain`: the tooth's share, against the hairs', in where a dry stroke breaks.
+- **`Dip(ink=0.93, belly=None, edge=0.0, wet=1.0, carry=26.0, ends=0.0)`**. `ink` is the density at the tip and
+  `belly` at the root of the hairs (`None`: the same). `edge`, -1 to 1: more on the right of travel or the left.
+  `wet`, 0 to 1. `carry`: the widths it goes before it is dry. `ends`: the tone where it lands and leaves, paler under 0 and pooled over it.
+- **`BrushStroke(points, tuft, dip, press=1.0, lean=0.0, speed=0.4, hidden=(False, False), seed=0)`**. `press`, `lean` and
+  `speed` are each a number, a row of values spread evenly over the stroke, or `(place, value)` pairs with
+  the places rising from 0 to 1. `hidden`: the start, the end.
+- **`BrushMark(box, ink, water)`**: `box` is `(x0, y0, x1, y1)` in render pixels, clipped to the sheet; two
+  `float32` arrays of its shape. **`.fields(shape) -> (water, ink)`** sets them in whole-sheet arrays, the order the wet solver takes them.
+
+`__post_init__` refuses, by name: a width not over 0; a share outside 0 to 1, or `edge` outside -1 to 1; `lean`
+outside -1 to 1; a pressure under 0 or over 1.3; fewer than two points; anything not finite; places that do not rise from 0 to 1.
+
+### 2. The hand, `tuft_path.py`
+
+`hand_path(stroke, scale) -> HandPath`: a private frozen record of positions, half widths, trail lengths and axis at steps of 0.6 full-size px.
+
+- A centripetal Catmull-Rom curve through the points (`curves.spline` is uniform and loops at uneven spacing), evenly resampled.
+  The values are read by a monotone cubic, so a pressure never overshoots its knots.
+- The hand is not a plotter: pressure times `1 + 0.05 n(0.9 W) + 0.025 n(0.22 W)`; position moved across by
+  `0.012 W n(1.7 W) + 0.25 n(14)` px. `n(c)` is a noise from -1 to 1 of cell `c`, `W` the width.
+- Half width: `W / 2 * ((1 - o) p ** 0.9 + o p ** 0.2)`, `o = split (1 - 0.6 wet)`: a splayed brush keeps its width as it lifts.
+  Never under 0.65 px while it touches. Trail: `0.8 length W p`.
+- The axis from hand to tip is a tractrix: each step the tip is drawn straight toward the hand to the trail's
+  length. So a turn dies away as `tan(a / 2) = tan(a0 / 2) exp(-s / trail)`, which is what the test holds it to. `lean` then turns the axis by up to a quarter turn.
+- A hidden end adds a point 0.3 W back along the path, taken at a pressure of 0.55.
+
+### 3. The hairs, `tuft_hairs.py`
+
+A row of `max(1.7 W scale, 9)` hairs, at `q` from -1 to 1. A hair marks at `q` half widths across the axis and at
+`1 - |q| ** 1.6` of the trail along it, so the row is a point trailing behind the hand and stands on edge when the brush leans.
+
+- **Reach**, the share of the tooth a hair touches; over 1 floods it.
+  `left = clip(wet (1 + 0.25 clump) - s / (carry W) (1 + 0.5 clump), 0, 1)`;
+  `reach = 0.46 + 0.95 left + 0.30 (p - 0.6) - 0.34 speed (1 - 0.6 left) + 0.8 (1 - left) ** 1.4 hair`,
+  less `0.55 |lean| (1 - 0.6 wet)` at the belly, and at most 1.3. `clump` has 7, 19 and 47 cells across the tuft; `hair` adds
+  streaks 1.7, 4 and 11 px wide and 1.6 to 4 W long.
+- **Lifting**: each hair leaves the paper at its own pressure, 0.42 to 1.27 times `0.95 split (1 - 0.35 wet)`, over 0.1. That is what tears the end of a side stroke.
+- **Parting**: hairs draw to the middle of their clump, of `5 + W / 9`, by up to 0.8 as the brush lifts and dries, opening and closing along the stroke.
+- **Landing**: a hair starts up to 0.10 W late and stops up to 0.13 W early, so an end taken at full pressure is ragged.
+- **Tone**: from `belly` at the edges to `ink` at the middle, times the edge's lean, the streaks (weaker when wet), a slow cloud and the ends.
+
+### 4. The mark, `tuft_marking.py`
+
+**`brush_mark(stroke, sheet, *, height=None) -> BrushMark`**. `height` is a paper's height spread evenly over 0 to 1, for a
+paper other than the sheet; `None` reads `ranked(paper - blur(paper, 24) + ...)`, kept on the sheet as `_paper_on` keeps its copies.
+
+- Marked at twice the render size and averaged down. Each hair's reach goes in by its largest (`np.maximum.at`), its tone by its
+  mean (`np.bincount`). In runs of at most a million samples, so the memory does not grow with the stroke.
+- Where a hair lands and leaves, its whole footprint is filled, tip to nose, or a dot is a hollow triangle; also wherever the axis turns by more than half a pixel at the tip in a step.
+- Tone smoothed over `0.8 + 0.02 W wet` px. Cover is `smoothstep((reach - (1 - h)) / 0.34 + 0.5)`, `h` the height drawn
+  toward 0.5 by `grain`, inside the hairs' own outline, which is what stops a loaded edge from being serrated by the tooth.
+- `ink = tone * cover`; `water = cover * (0.45 + 1.1 wet)`, 0 where the cover is.
+
+**`lay_strokes(dens, strokes, sheet, *, height=None, run_px=0.0) -> np.ndarray`**: a new density. At a `run_px` of 0 each
+stroke is dry before the next, `1 - (1 - a)(1 - b)`. Over 0 they are wet together: one cover, their union, closed over gaps under
+`run_px`, and one tone, their mean blurred by it. `dens` itself is dry, and is laid under them.
+
+### 5. The strokes, `plant_strokes.py` and `rock_strokes.py`
+
+Each returns `list[BrushStroke]`; its random choices come from `keyed_rng(seed, name, index)`.
+
+| Function | What it does |
+| --- | --- |
+| `bamboo_stem(joints, *, width_px, tone, seed=0)` | A stroke a segment, 1.04 W wide at its ends and 0.91 at the middle, stopping short of each joint, `ends=-0.5` |
+| `bamboo_node(at, toward, *, width_px, tone, seed=0)` | The bar, thick at the ends and a third as wide at the middle, and a tick above each end |
+| `bamboo_leaf(base, tip, *, width_px, tone, bend=0.0, seed=0)` | Pressed to its widest 0.36 to 0.5 along, then lifted to a hair |
+| `bamboo_branch(points, *, width_px, tone, seed=0)` | A stroke between each two points, pressed at both ends |
+| `orchid_leaf(points, *, width_px, tone, seed=0)` | Pressed and lifted twice, so the blade turns over |
+| `plum_branch(points, *, width_px, tone, seed=0)` | Leaning 0.3, half dry, pressed at each turn |
+| `plum_petal(base, tip, *, width_px, tone, seed=0)` | An outline in two strokes, thin and thick |
+| `pine_needles(at, toward, *, count, tone, seed=0)` | A fan from one point, each needle pressed at its root |
+| `axe_cut(start, end, *, width_px, tone, seed=0)` | A slab off the side of the brush, `lean=0.8`, `split=0.85`, `wet=0.55` |
+| `hemp_fibre(points, *, width_px, tone, seed=0)` | One slack line, half dry |
+| `raindrops(places, toward, *, size_px, tone, seed=0)` | A short stab at each place, pressed at its foot |
+| `moss_dots(places, *, size_px, tone, seed=0)` | A dot at each place, wet or dry |
+| `water_line(points, *, rise_px, length_px, tone, seed=0)` | One line along the points that rises and falls, pressed at each crest |
+
+### 6. Ink, `pigment_table.py`
+
+`INK_PIGMENTS`, last in `PIGMENT_REGISTRY`: `pine_soot #23262b`, `oil_soot #231d19`, `cinnabar`, `azurite`, `malachite`. Colour Index
+codes are checked when they are written. A transparency of 0.5 or more for each, so they `cover` and `nearest` still answers what it does today.
+
+`INK_TONES` in `ink_tones.py`, a read-only mapping: `clear` 0.08, `pale` 0.19, `heavy` 0.32, `thick` 0.52, `scorched` 0.93. Under Kubelka-Munk, which is
+the default, an ink at half its density is already much darker than half way; these are the densities whose lightness steps evenly, measured at that transparency.
+
+### 7. The block, `woodblock.py`
+
+- **`cut_block(drawn, sheet, *, round_px=1.2, seed=0) -> np.ndarray`**: a mark as a knife leaves it, crisp, its corners just taken off.
+- **`wood_grain(sheet, *, line_px=8.0, knots=1, angle=0.0, seed=0)`**, a field in 0 to 1: a plank's lines, unevenly spaced, bent round a knot, with pores.
+- **`bokashi(sheet, dark, pale, *, low=0.0, seed=0)`**, a field from 1 at the point `dark` to `low` at `pale`, streaked along the wiping.
+- **`Impression(grain=None, grain_share=0.1, baren=0.1, fleck=0.35, shift_px=(0.0, 0.0))`**, frozen. **`print_block(block, sheet, *,
+  tone=1.0, impression=None, seed=0) -> np.ndarray`**: a density. `tone` is a number or a field.
+- **`emboss(base, block, sheet, *, depth=0.05) -> np.ndarray`**: the paper lit from the upper left where a bare block pressed it.
+
+### 8. Gold and seals
+
+- `gilding.py`: **`gold_leaf(sheet, *, leaf_px=420.0, rub=0.4, seed=0) -> np.ndarray`**, `(h, w, 3)`, for `composite` to paint over.
+  Squares set 0.955 of a side apart, each a little lighter or darker, darker where two lie; wrinkles; rubbed on the tooth to the red ground.
+- `sealing.py`: **`seal_face(figure, *, border=0.06, sunk=False)`** turns a figure's mask into a square face; **`seal(face, sheet, at, *, side_px, paste=0.75, seed=0)`**
+  presses it, turned by up to a degree and a half, and gives a density for `cinnabar`.
+
+## Files to touch
+
+- New in `src/pyntpot/ink/`: the ten modules named above. `pigment_table.py`, `pigment_registry.py`, `sheet.py` (the kept tooth), `__init__.py`
+- `tests/unit/ink/`: `test_tuft.py`, `test_tuft_path.py`, `test_tuft_hairs.py`, `test_tuft_marking.py`, `test_plant_strokes.py`, `test_rock_strokes.py`,
+  `test_ink_tones.py`, `test_woodblock.py`, `test_gilding.py`, `test_sealing.py`; rows in `test_pigment_registry.py`
+- `docs/decisions/0116-chinese-and-japanese-ink.md` and its row; `docs/reference/ink.md`; `docs/explanation/references.md`; `GLOSSARY.md`; `public_surface.txt`; `tests/unit/test_public_api.py`
+- Stage 3: `examples/pictures/` scripts, `east_asian_kit.py`, `east-asian-ink.toml`, `fonts/` (subsets and their `OFL.txt`), a skill
+
+## Files to leave alone
+
+- `brush.py`, `stamping.py`, `tip.py`, `deposit.py`, `pad.py`: the bristle brush stays as it is, pixel for pixel.
+- `washing.py`, `shallow_water.py`, and all of spec 027: water is the solver's.
+- `letters/`, `maps/`.
+
+## Lettering in the pictures
+
+`Hand.cover`, one `Setting` a column, one character a line, columns stepping left. Faces from the google/fonts repository, all under the
+Open Font License 1.1 with no reserved font name in the licence or the name table (checked 2026-12-27). Yuji Syuku, Boku and Mai hold every character of Wang Wei's
+"Deer Park" in the traditional forms and of Basho's frog. Ma Shan Zheng, Zhi Mang Xing and Liu Jian Mao Cao hold only simplified
+forms of five of the poem's characters, so they do not set it. A missing character is drawn as nothing, with no error, so the kit checks each text against the font first.
+
+## Test plan
+
+Each fails without the code it covers.
+
+- Records: every refusal, by the field's name; `fields` puts the box back where it was and leaves zeros elsewhere.
+- Path: the turn against the tractrix's closed form, within 2%; a pressure between two knots stays between them; a hidden entry's mark passes the start by no more than 0.4 W.
+- Width: at pressures of 0.25, 0.5 and 1, within 8% of the formula; a leaf's last twentieth is under a fifth of its widest.
+- Lean: at 1 the mark is wider than 0.7 of the trail; with a dry brush the belly's half has more bare paper than the tip's, and at -1 the other half has.
+- Dry: bare paper inside the outline rises with the distance gone, and falls with `wet`; gaps are at least 3 times as long as wide at `grain=0`;
+  what is bare follows the tooth more closely at `grain=1` than at 0. A wet stroke of 4 widths has none.
+- Tone: `edge` darkens its own side and -`edge` the other; a paler belly pales the edges; `ends` under 0 pales the ends alone.
+- `lay_strokes`: apart, the overlap is darker than either; with `run_px` it is not; the density handed in is unchanged; an order of two strokes that do not touch does not matter.
+- Scale: a leaf, a stem and a dry branch at 1/3, against the full-size mark averaged down: correlation over 0.9, area within 5%.
+- Each stroke function: stays within its points and width; the same seed repeats, another differs; for a leaf, where it is widest.
+- `INK_TONES`: the five steps in lightness, on the default paper, within 15% of one another. `nearest` answers as before on a grid of colours.
+- Block: no pooled rim; bare fibre rises with `fleck`; a shift moves the print and not the sheet; `bokashi` falls from `dark` to `pale`. `emboss` leaves flat paper as it was.
+- Gold: an overlap is darker than a square; the tooth is what rubs through. Seal: a sunk face prints where a relief one does not; ink falls with `paste`.
+- One pinned hash a function, as in `test_pinned_marks.py`. Mutation testing on the new modules.
+
+## Order
+
+1. Records and path. 2. Hairs and mark, then look at them beside the scans again. 3. `lay_strokes`, inks and tones. 4. The strokes.
+5. Block, gold, seal. 6. Docs, ADR, surface. Each is a commit that passes its own tests. Stage 3 begins when 027 has merged, though the prints and dry pictures need not wait.
+
+## Risks
+
+- **The solver blurs what the hairs draw.** A dry stroke is laid with `lay_strokes`, over the dried wash, and never goes to the solver.
+- **Cost.** In the prototype, on the shared machine, a leaf 90 px by 600 takes 0.1 to 0.25 s, a ring 175 px wide and some 2,600 long 1.2 to 2.7 s, 230 mixed strokes 4 to 10 s. A
+  hundred strokes on a 2,400 by 3,600 sheet must stay under 20 s: only the mark's box is worked.
+- **Thirteen stroke functions in one namespace.** They are separate names because each has its own few parameters. A `kind` argument would hide which ones apply.
+
+## Delegation
+
+None. A plan reviewer before, one fresh-context diff review after.
