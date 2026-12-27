@@ -29,7 +29,7 @@ changes one line of that script. For the colours of a map, which a theme sets, s
         return density, chosen.colour.rgb, chosen.transparency
     ```
 
-    A key such as `"sap_green"` or `"water"` finds one of the 31 shipped pigments in
+    A key such as `"sap_green"` or `"water"` finds one of the shipped pigments in
     [Pigments](../reference/pigments.md), and brings its own transparency. A `#rrggbb` is an
     anonymous pigment with none.
 

@@ -53,6 +53,10 @@
 
 ::: pyntpot.ink.spatter
 
+## Chalk and pastel
+
+::: pyntpot.ink.pastel
+
 ## Masks and fields
 
 ::: pyntpot.ink.filled
@@ -101,6 +105,25 @@ These give what a draughtsman or an engraver would have drawn. Words beside them
 ::: pyntpot.ink.misfit
 
 ::: pyntpot.ink.hand_colour
+
+## Chinese and Japanese ink
+
+A soft brush is pressed, leaned and lifted as it goes, and runs dry. `lay_strokes` lays its strokes as one
+density, for a pigment such as `pine_soot`.
+
+::: pyntpot.ink.Tuft
+
+::: pyntpot.ink.Dip
+
+::: pyntpot.ink.BrushStroke
+
+::: pyntpot.ink.lay_strokes
+
+::: pyntpot.ink.brush_mark
+
+::: pyntpot.ink.BrushMark
+
+::: pyntpot.ink.INK_TONES
 
 ## Building a mark and reading it back
 

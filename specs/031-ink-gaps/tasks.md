@@ -8,7 +8,7 @@
 - [x] #282 `field_shaping`, `nearest_seed`, `field_distances`; tests; note deleted
 - [x] #281 body colours, `covers`, `nearest`, the pigment sheet, both schema files; tests
 - [x] #281 `paper_pulp`, `paper_edge="aged"`, `PAPERS`; tests; a crop of each at 1:1 beside a real sheet
-- [ ] #281 `pastel`; tests; note deleted
+- [x] #281 `pastel`; tests; note deleted
 - [ ] The kit and the ten showpieces; each painted before and after and compared byte for byte, `blurred`
       radii under 1 looked for first
 - [ ] `pigment_gallery` figure `body`, `toned_papers.py`, their docs image entries and masters

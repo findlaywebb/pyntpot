@@ -4,6 +4,8 @@
 
 *[toned papers]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
 
+*[pastel]: Powder rubbed off a stick by the paper's tooth, in grains with dust between them, and smeared with a finger; chalk is the same mark.
+
 *[body colour]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
 
 *[body colours]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
@@ -67,6 +69,12 @@
 *[pigment layer]: One layer of the pigment stack composite lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers.
 
 *[pigment layers]: One layer of the pigment stack composite lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers.
+
+*[soft brush]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[soft brushes]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[ink tones]: The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced.
 
 *[brush sheet]: The catalogue of brush cells: stroke treatments by row "1" to "8", the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id <PREFIX><row>-<column> such as MAJ2-a is an opaque cell name; ink never reads the prefix as a feature class.
 
