@@ -42,6 +42,8 @@ _HATCH_SWELL = np.array([0.6, 1.1, 0.95, 0.45])
 _HATCH_WAVER = Looseness(sway_px=0.35, sway_cell_px=14.0)
 #: The tints made of grain, which `spacing_px` says nothing of.
 _GRAINED = ("crayon", "mezzotint")
+#: No part is stronger or weaker than the rest by more than this many times what they vary by.
+_FURTHEST = 2.2
 #: A pixel is a part's own where the part covers more than this of it.
 _COVERED = 0.5
 
@@ -84,7 +86,8 @@ def lay_fill(
     toward = math.radians(how.toward_deg)
     body = graded(ground.whole, how.body, toward)
     strengths = {
-        name: body * graded(ground.whole, strength, toward) for name, strength in mix.items()
+        name: _varied(body * graded(ground.whole, strength, toward), how.body_varies, name, seed)
+        for name, strength in mix.items()
     }
     # One of no strength is bare paper.
     strengths = {name: strength for name, strength in strengths.items() if strength.any()}
@@ -126,6 +129,15 @@ def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np
     first, last = float(inside.min()), float(inside.max())
     share = np.clip((along - F32(first)) / F32(max(last - first, 1.0)), 0.0, 1.0)
     return F32(strength[0]) + F32(strength[1] - strength[0]) * share
+
+
+def _varied(strength: np.ndarray, by: float, name: str, seed: int) -> np.ndarray:
+    """One part's strength in one pigment, some way off what every such part is told, 1 at most."""
+    if by == 0:
+        return strength
+    off = float(keyed_rng(seed, "body", name).normal())
+    more = math.exp(by * min(max(off, -_FURTHEST), _FURTHEST))
+    return np.minimum(strength * F32(more), F32(1))
 
 
 def part_seed(shape: Shape, sheet: Sheet, seed: int) -> int:

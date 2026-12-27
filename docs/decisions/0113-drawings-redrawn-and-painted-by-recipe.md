@@ -28,7 +28,8 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
 - `Shape` moved to `ink/shapes.py`. Its public name is the same.
 - **A recipe is a style sheet for paint.** `Recipe.parts` maps a selector to a `Handling`, read from the top, a later
   entry changing only what it names. Every field starts at None, which says nothing, so an entry can be one word long. What
-  no entry says is the plain way: a wash, a pointed pen, the nearest pigments.
+  no entry says is the plain way: a wash, a pointed pen, the shape's own colours. A colour is matched as a thin wash of a pigment, not at full strength as
+  `paint_drawing` has it, so pink is a little rose and white is bare paper.
 - **A recipe moves, redraws and paints, in that order, at full size**, and only then is brought to the sheet's scale, so a
   proof has the strokes of the print.
 - **Nothing shows through what lies in front of it**, strokes included, as a painter reserves the petal and stops the stem at
@@ -51,6 +52,8 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   limits, because each can be made to multiply without end by a small file.
 - **A gradient is a wash for each of its colours**, each fading as the next comes in, for that is how paint does it. White in one is
   the paper.
+- **Parts of one kind need not be of one strength.** `body_varies` gives each part, and each pigment in it, a strength of its own, as
+  `vary` gives each a shape. It is a field of `Handling` and not of `Variation`, which `vary` also gives to bare points.
 - **A recipe can be a file.** `read_recipe` reads TOML with the names the Python has, so there is one vocabulary to learn and nothing
   to keep in step but a test. `pyntpot drawing --recipe` paints by it.
 - **A drawing can be kept.** `write_svg` writes shapes for an editor to open and `read_svg` to read back within 0.05 pixels, with

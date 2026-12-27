@@ -21,6 +21,7 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 
+from pyntpot.ink.colour_thinning import as_thin_wash
 from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.crisp_washing import Drift
 from pyntpot.ink.handling import Grade, Recipe, Settled, settled
@@ -28,7 +29,7 @@ from pyntpot.ink.noise import F32
 from pyntpot.ink.overlapping import taken
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.part_laying import Ground, lay_fill, part_seed
-from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, pigment
+from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.recipe_geometry import PaintedPart, moved_by_recipe, parts_to_paint
 from pyntpot.ink.selecting import matches
 from pyntpot.ink.shapes import (
@@ -191,17 +192,16 @@ def _thinned(part: PaintedPart) -> Settled:
 
 
 def _mix_of(part: PaintedPart, window: Window) -> dict[str, Grade | np.ndarray]:
-    """The pigments of a fill: those its recipe names, or the nearest to its colour or its colours."""
+    """The pigments of a fill: those its recipe names, or its own colours as thin washes."""
     named = part.how.pigment
     if isinstance(named, str):
         return {named: 1.0}
     if named is not None:
         return dict(named)
     whole = dataclasses.replace(part.shape, fill_opacity=1.0)
-    out: dict[str, Grade | np.ndarray] = {}
+    washes: dict[str, list[float | np.ndarray]] = {}
     for colour, strength in fill_strengths(whole, *window):
-        name = PIGMENT_REGISTRY.nearest(colour).name
-        held = out.get(name)
-        # Two colours of a gradient may be nearest to one pigment.
-        out[name] = held + strength if isinstance(held, np.ndarray) else strength
-    return out
+        name, thin = as_thin_wash(colour)
+        washes.setdefault(name, []).append(strength * thin)
+    # Two colours of a gradient may be washes of one pigment.
+    return {name: sum(shares) for name, shares in washes.items()}
