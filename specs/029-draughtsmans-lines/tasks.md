@@ -43,6 +43,15 @@ Stage d
 - `hand_colour` takes its edge from the sheet: on one of the usual damp, 1, it fades over 6 px. On a dry print the painter has to say
   `damp=0.15`.
 
+## Two faults a painter found, mended after the merge
+
+- [x] A stipple's dot takes its size from the tone about it: one dark pixel made a dot of 40 pixels of ink among dots of 8. On by default; six
+  mutants of it, tried by hand, are killed. It moves four pictures. In a window of each, painted at full size and brought down to 1,280 px wide, the worst
+  16-pixel block moves by 3.6 levels in `radiolaria` and 1.1 in `oak_slice`, over the pin's 1.0, and by 0.5 in `shells_by_number`; in `werner_colours`
+  it is under 0.7 before it is brought down. The rest of each was not painted. The swatch `tint-stipple` moves too, and its numbers were taken again.
+- [x] `Setting.word_space`, 0 unless given, holds a cursive's words apart. `feathers`, `oak_slice` and `werner_colours` still type
+  each space twice, so none of them moves.
+
 ## Mutation run
 
 12 modules, 74 functions, 3741 mutants, against the tests as they were at e75a6f58: 638 survived (17%). The tests written since

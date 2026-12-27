@@ -15,10 +15,10 @@ from pathlib import Path
 
 import numpy as np
 from abstract_kit import Ground, clouds, grain, tiled
-from painting_kit import blurred, paint_from_command, ramp, resized
+from painting_kit import paint_from_command
 from PIL import Image, ImageDraw
 
-from pyntpot.ink import rgb
+from pyntpot.ink import blurred, ramp, resized, rgb
 
 #: The picture's width in pixels, and its height as a share of that.
 SIZE, TALL = 2400, 1.2
@@ -138,7 +138,7 @@ def _string(
         closer = away < near
         near, along = np.where(closer, away, near), np.where(closer, start + at, along)
     high, wide = x.shape
-    return resized(near, wide, high), resized(along, wide, high)
+    return resized(near, w=wide, h=high), resized(along, w=wide, h=high)
 
 
 def _raised(height: np.ndarray, off: np.ndarray, top: np.ndarray | float) -> np.ndarray:
@@ -196,7 +196,8 @@ def _pressed(ground: Ground, hand: np.random.Generator, rubs: tuple[Rub, ...]) -
             at, nth = at + hand.uniform(0.0048, 0.0085), nth + 1
         for board in boards:
             total += (
-                resized(blurred(np.asarray(board, np.float32) / 255, 0.0016 * across), w, h) * 0.55
+                resized(blurred(np.asarray(board, np.float32) / 255, 0.0016 * across), w=w, h=h)
+                * 0.55
             )
     return total
 

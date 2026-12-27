@@ -14,6 +14,7 @@
 - [x] Exports, surface snapshot, `test_public_api.py`, `docs/reference/ink.md`, glossary, references, ADR 0110
 - [x] With spec 037 merged: a mark from its brush, laid by box, on xuan and on silk
 - [x] The guide "Work a wash while it is wet", its script and its two images
-- [ ] Mutation-test the new functions
+- [ ] Mutation-test the new functions. Sampled only: 32 of 534 places, 25 killed. Of the 7 that lived 3 have a test now; 3 are
+      equivalent, and 1, in how much a pixel counts as wet where water ran, is nearly so
 - [ ] Criterion 6: the foot of a wash at a slope of 0.4 is 1.95 times its head, not 2
 - [ ] Criterion 12: a large plate is under its memory limit and over its time

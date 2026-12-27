@@ -72,6 +72,9 @@ class Setting:
         small_caps: Whether small letters are set as capitals of a smaller size, read by `inscribe`.
         rise: How far the text is lifted off its line, in em units, as the "st" of "1st" is. Read by
             `inscribe`.
+        word_space: Extra space at each space in the text, in em units; under 0 draws the words
+            together. A joined face wants some, since a word's last stroke runs on into the space:
+            0.15 to 0.2 holds the words of `notebook-cursive` and `quick-cursive` apart. Read by `inscribe`.
 
     Raises:
         ValueError: When both or neither of `anchor` and `path` is given, when a
@@ -92,6 +95,7 @@ class Setting:
     face: str = ""
     small_caps: bool = False
     rise: float = 0.0
+    word_space: float = 0.0
 
     def __post_init__(self) -> None:
         """Refuse a setting that does not say plainly how it is set."""

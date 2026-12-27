@@ -13,10 +13,10 @@ from pathlib import Path
 
 import numpy as np
 from ink_page_kit import InkPage, seal
-from painting_kit import blurred, paint_from_command, ramp
+from painting_kit import paint_from_command
 from pines_kit import Air, Pine, pine_strokes
 
-from pyntpot.ink import BrushStroke, Dip, Tuft, rgb
+from pyntpot.ink import BrushStroke, Dip, Tuft, blurred, ramp, rgb
 
 #: The picture's width; the two screens on their ground; and one screen; in pixels.
 SIZE = 3600

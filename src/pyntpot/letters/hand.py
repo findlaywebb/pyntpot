@@ -192,10 +192,10 @@ class Hand:
         """A setting's paths with the angle of the line each is on: pen strokes, or whole outlines.
 
         Raises:
-            ValueError: When the setting asks for a face, small capitals or a rise.
+            ValueError: When the setting asks for a face, small capitals, a rise or a word space.
         """
-        if setting.face or setting.small_caps or setting.rise:
-            msg = "a hand writes in its own face: lay a setting with a face, small_caps or rise with inscribe"
+        if setting.face or setting.small_caps or setting.rise or setting.word_space:
+            msg = "a hand writes in its own face: lay a setting with a face, small_caps, rise or word_space with inscribe"
             raise ValueError(msg)
         self._tell_of_gaps(setting.lines or (setting.text,))
         if setting.path is not None:

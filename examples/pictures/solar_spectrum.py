@@ -22,9 +22,19 @@ from pathlib import Path
 
 import numpy as np
 from observatory_kit import THICK_PRINT, THIN_PRINT, Folio
-from painting_kit import blurred, paint_from_command
+from painting_kit import paint_from_command
 
-from pyntpot.ink import Looseness, Pen, WashOptions, grid_lines, misfit, redraw_line, ruled, wash
+from pyntpot.ink import (
+    Looseness,
+    Pen,
+    WashOptions,
+    blurred,
+    grid_lines,
+    misfit,
+    redraw_line,
+    ruled,
+    wash,
+)
 from pyntpot.letters import Setting
 
 #: The picture's width and height in pixels.

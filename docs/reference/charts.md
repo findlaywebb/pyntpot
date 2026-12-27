@@ -57,11 +57,11 @@
 
 ::: pyntpot.charts.Coil
 
-## A map under them
+## Lines and shapes
 
-::: pyntpot.charts.MapLines
+::: pyntpot.charts.Lines
 
-::: pyntpot.charts.MapShapes
+::: pyntpot.charts.Shapes
 
 ::: pyntpot.charts.ScaleBar
 
