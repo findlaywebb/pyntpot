@@ -17,6 +17,7 @@ from pyntpot.charts import (
     Line,
     Linear,
     Panel,
+    Striped,
     chart_layers,
     paint_chart,
 )
@@ -131,3 +132,24 @@ def test_the_same_seed_paints_the_same_chart() -> None:
     first, again, other = (paint_chart(chart, seed=seed) for seed in (1, 1, 2))
     assert np.array_equal(first, again)
     assert not np.array_equal(first, other)
+
+
+def test_no_colour_is_laid_under_a_stripe_or_a_solid_shape() -> None:
+    """Thin colour over colour is mud, so a tint leaves bare the place of a stripe and of a bar."""
+    under = Drawn(colours=[Coloured([_box(20, 20, 180, 180)], "#e0a838")])
+    bar = Drawn(colours=[Coloured([_box(40, 40, 80, 160)], "#b3243c", solid=True)])
+    stripe = Drawn(stripes=[Striped([np.array([(100.0, 100), (170, 100)])], "#4f86a0", 12)])
+    layers = chart_layers(Chart((200, 200), [under, bar, stripe], manner=PLAIN))
+    yellow, red, blue = (np.asarray(density) for density, *_ in layers.colour)
+    assert np.minimum(yellow, red)[45:155, 45:75].max() < 0.02
+    assert np.minimum(yellow, blue)[98:103, 105:165].max() < 0.05
+    assert yellow[50, 140] > 0.1
+
+
+def test_thin_colours_lie_on_one_another_when_neither_is_solid() -> None:
+    """Two tints that are not solid are glazed, as two washes are."""
+    both = [
+        Drawn(colours=[Coloured([_box(20, 20, 180, 180)], each)]) for each in ("#e0a838", "#4f86a0")
+    ]
+    layers = chart_layers(Chart((200, 200), both, manner=PLAIN))
+    assert min(float(np.asarray(density)[100, 100]) for density, *_ in layers.colour) > 0.1

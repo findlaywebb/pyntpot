@@ -51,14 +51,28 @@ _WITH_CLEARNESS = 3
 _WHITE, _DEEP = np.ones(3, np.float32), np.array([0.13, 0.11, 0.10], np.float32)
 
 
-def lay_colour(part: Coloured, sheet: Sheet, how: Colouring, *, seed: int) -> list[PigmentLayer]:
-    """Shapes filled with a colour, as the layers to composite, the first undermost."""
+def lay_colour(
+    part: Coloured, sheet: Sheet, how: Colouring, *, taken: np.ndarray, seed: int
+) -> list[PigmentLayer]:
+    """Shapes filled with a colour, as the layers to composite, the first undermost.
+
+    Args:
+        part: The shapes and their colour.
+        sheet: The paper.
+        how: How the colour goes on.
+        taken: Where colour is already spoken for, `(h, w)` in 0 to 1. Nothing is laid there, as a colourist
+            leaves the place of a stripe bare; and where solid shapes are laid is added to it.
+        seed: The seed.
+    """
     window = _window(part.shapes, sheet)
     if window is None:
         return []
     paper = sheet._window(window.rows, window.columns)
     cover = _covered(part.shapes, window, part.holes)
-    loose = misfit(cover, miss_px=how.miss_px, scale=sheet.scale, seed=seed)
+    at = (window.rows, window.columns)
+    loose = misfit(cover, miss_px=how.miss_px, scale=sheet.scale, seed=seed) * (1 - taken[at])
+    if part.solid:
+        taken[at] = np.maximum(taken[at], loose)
     strength = loose * _strengths(part, window)
     colour = rgb(pigment(part.colour).colour)
     match how.kind:
@@ -74,14 +88,18 @@ def lay_colour(part: Coloured, sheet: Sheet, how: Colouring, *, seed: int) -> li
     return [_on_sheet(layer, window, sheet) for layer in layers]
 
 
-def lay_stripe(part: Striped, sheet: Sheet, how: Colouring, *, seed: int) -> list[PigmentLayer]:
-    """Lines followed with a loaded brush, which fattens and starves."""
+def lay_stripe(
+    part: Striped, sheet: Sheet, how: Colouring, *, taken: np.ndarray, seed: int
+) -> list[PigmentLayer]:
+    """Lines followed with a loaded brush, which fattens and starves, with their place added to `taken`."""
     edges = [_ribbon(line, part.width_px, seed + n) for n, line in enumerate(part.lines)]
     window = _window(edges, sheet)
     if window is None:
         return []
     paper = sheet._window(window.rows, window.columns)
-    cover = _covered(edges, window)
+    at = (window.rows, window.columns)
+    cover = _covered(edges, window) * (1 - taken[at])
+    taken[at] = np.maximum(taken[at], cover)
     colour = rgb(pigment(part.colour).colour)
     if how.kind == "gouache":
         return [_on_sheet((0.96 * cover, colour, _COVERS), window, sheet)]

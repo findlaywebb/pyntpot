@@ -53,7 +53,9 @@ class Chart:
     Attributes:
         size: The picture's width and height, in full-size pixels.
         parts: What it shows: a grid, bars, a note. Colour goes under ink and ink under words whatever their order.
-        title: Its title, a row a line, set in the middle of the space over everything else.
+        title: Its title, a row a line: the rows of a `Title`, placed for you in the middle of the space over
+            everything else, and smaller where that is small. Put a `Title` among the parts for one that stands
+            elsewhere.
         note: What is written in the space under everything else, wrapped to the picture.
         manner: How it is made.
     """
@@ -174,20 +176,24 @@ def fitted(manner: Manner, size: tuple[int, int]) -> Manner:
 
 
 def _colours(drawn: Sequence[Drawn], sheet: Sheet, manner: Manner, seed: int) -> list[PigmentLayer]:
-    """Every shape's colour, then every stripe's."""
+    """Every shape's colour, then every stripe's, none on another where either is solid.
+
+    The place of each is kept from those that lie under it: the stripes' first, then the solid shapes', the last
+    of them on top, and then the rest, which may lie on one another as thin colour does.
+    """
+    taken = np.zeros((sheet.h, sheet.w), np.float32)
     shapes = [each for part in drawn for each in part.colours]
     stripes = [each for part in drawn for each in part.stripes]
-    layers = [
-        layer
-        for n, each in enumerate(shapes)
-        for layer in lay_colour(each, sheet, manner.colouring, seed=seed + 31 * n)
-    ]
-    layers += [
-        layer
-        for n, each in enumerate(stripes)
-        for layer in lay_stripe(each, sheet, manner.colouring, seed=seed + 1009 + 31 * n)
-    ]
-    return layers
+    over: dict[int, list[PigmentLayer]] = {}
+    for n in reversed(range(len(stripes))):
+        how, own = manner.colouring, seed + 1009 + 31 * n
+        over[n] = lay_stripe(stripes[n], sheet, how, taken=taken, seed=own)
+    under: dict[int, list[PigmentLayer]] = {}
+    order = sorted(range(len(shapes)), key=lambda n: (not shapes[n].solid, -n))
+    for n in order:
+        how, own = manner.colouring, seed + 31 * n
+        under[n] = lay_colour(shapes[n], sheet, how, taken=taken, seed=own)
+    return [layer for group in (under, over) for n in sorted(group) for layer in group[n]]
 
 
 def _inks(
@@ -195,6 +201,7 @@ def _inks(
 ) -> list[tuple[np.ndarray, np.ndarray]]:
     """Every line, one layer for each colour of ink."""
     solid = [ring for part in drawn for each in part.colours if each.solid for ring in each.shapes]
+    solid += [ring for part in drawn for ring in part.clear]
     words = [word for part in drawn for word in part.words]
     free: dict[Colour, np.ndarray] = {}
     lines = [each for part in drawn for each in part.lines]

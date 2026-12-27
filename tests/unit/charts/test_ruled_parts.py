@@ -133,9 +133,9 @@ class TestNote:
     """Words at a value."""
 
     def test_a_note_s_line_ends_at_its_value(self) -> None:
-        """The line stops 7 pixels short of the point, on the way from the words."""
+        """The line stops 12 pixels short of the point, on the way from the words."""
         drawn = Note(PANEL, "Peace", to=(1850, 25), off=(0, -200)).drawn(COPPER_ENGRAVING)
-        assert drawn.lines[0].lines[0][-1] == pytest.approx((600, 343))
+        assert drawn.lines[0].lines[0][-1] == pytest.approx((600, 338))
         assert drawn.words[0].anchor == (600, 150)
 
     def test_a_note_with_nowhere_to_go_is_at_its_value(self) -> None:
@@ -165,3 +165,25 @@ def test_a_title_s_rows_go_by_turns() -> None:
     assert [row.face for row in rows] == ["engraver-roman", "copperplate", "engraver-roman"]
     assert rows[0].anchor == (500, 100)
     assert _place(rows[2])[1] > _place(rows[1])[1] > 100
+
+
+def test_the_grid_stops_at_one_oval_round_a_title() -> None:
+    """The clearing holds every row, and is one shape for them all."""
+    drawn = Title("Chart\nof the Trade\nof Bristol", (500, 300)).drawn(COPPER_ENGRAVING)
+    (oval,) = drawn.clear
+    wide = max(measure_setting(row)[0] for row in drawn.words)
+    assert np.ptp(oval[:, 0]) > wide
+    assert oval[:, 1].min() < 250
+    assert oval[:, 1].max() > _place(drawn.words[2])[1]
+    assert not Title("Chart", (500, 300), clearing="rows").drawn(COPPER_ENGRAVING).clear
+
+
+def test_an_upright_axis_is_named_over_its_figures() -> None:
+    """The name is over the column of figures, clear of the panel's own corner."""
+    words = Axis(PANEL, "right", at=[0, 50], name="Tons").drawn(COPPER_ENGRAVING).words
+    figure, name = words[1], words[2]
+    assert name.text == "Tons"
+    assert _place(name)[0] == pytest.approx(
+        _place(figure)[0] + measure_setting(figure)[0] / 2, abs=1
+    )
+    assert _place(name)[1] < _place(figure)[1] - figure.size
