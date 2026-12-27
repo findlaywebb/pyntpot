@@ -19,4 +19,19 @@ Six functions of `pyntpot.ink`: `cut_block`, `print_block`, `Impression`, `wood_
 
 **Colours**: `indigo` for the line and the dark of everything, `cerulean`, `malachite`, `burnt_sienna` and `yellow_ochre` thin, `cinnabar` for a sun or a seal.
 
+**Things in front of things.** Colours print clear, so whatever stands in front is cut out of every block behind it. `Drawing` in `examples/pictures/block_print_kit.py` does that, and draws the line at the same time; `Press` there gives each block its own register.
+
+**What went wrong**
+
+- *A line round everything, one weight and nearly black, read as a comic.* 2.8 px round figures and 3.7 px round a mountain, printed at a `tone` of 0.55 to 0.7.
+- *A row of trees in a band looked like a hedge.* Ticks of 12 to 27 px from the foot of the print up, close, then in clumps, then one by one.
+- *Clouds were long smooth sausages.* Scallops of 17 to 50 px along a line that bends a little, three above it for one below.
+- *A streak of snow straight down the middle.* It has to wander by about a sixtieth of its length at each step.
+- *The claws of a breaking wave did not come from a rule in two tries.* A hook repeated along a crest reads as a feather boa. Draw them by hand, each one, or choose another subject.
+- *Rain took 8 s to cut.* Straight lines need no `cut_block`: print the mask as it is.
+
+Settle the drawing with the masks filled in flat colours, in two seconds, before anything is printed.
+
+`examples/pictures/clear_morning.py` and `examples/pictures/sudden_shower.py` are the worked examples.
+
 Say after whom. A red mountain under bands of cloud is Hokusai's whether or not you had it open.

@@ -325,6 +325,7 @@ class Sheet:
         part._rng = np.random.default_rng(part.seed)
         part._grown = (part.paper, {})
         part._tooth = (part.paper, part.seed, None)
+        part._proud = (part.paper, part.seed, None)
         part._toothed = (part.paper, None)
         return part
 
