@@ -1,0 +1,194 @@
+"""What a chart on a map has under its figures: coasts, rivers and lakes in the panel's own measures, and how far is far.
+
+Key types: `MapLines`, lines that are only lines, each with its name along it; `MapShapes`, shapes, such as a lake; `ScaleBar`, a
+length on the panel with what it is.
+
+They work in full-size pixels and draw nothing. They fetch nothing either: a caller brings its own coast.
+
+Invariants: what runs past the panel is cut off at its edge, and no line is drawn along the cut.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+import numpy.typing as npt
+
+from pyntpot.charts.clipping import lines_within, shape_within
+from pyntpot.charts.drawn import Coloured, Drawn, Inked, PenName
+from pyntpot.charts.manner import Manner
+from pyntpot.charts.measures import figure_text
+from pyntpot.charts.places import Panel
+from pyntpot.charts.table_checks import as_long_as
+from pyntpot.ink import Pen, Point
+from pyntpot.letters import Setting, TickStyle, axis, scale_bar
+
+#: The fewest points of a shape.
+_SHAPE = 3
+#: The gap between a path and its name, and the size of the name, in type sizes.
+_NAME_GAP, _NAME = 0.45, 1.0
+#: How far apart the points of a name's own line are, in pixels, and how much of the path on each side of a place it is
+#: the mean of, in the length of the name.
+_STEP_PX, _SLOWED = 3.0, 0.35
+#: How deep a scale bar is, and the paper before its unit, in type sizes.
+_DEEP, _AWAY = 0.28, 0.5
+
+
+@dataclass(frozen=True, eq=False)
+class MapLines:
+    """Lines in a panel's measures that are only lines: a coast, a river, a road.
+
+    Attributes:
+        on: The panel.
+        lines: The lines, `(n, 2)` values each, across and up: longitude first on a map.
+        names: What is lettered along each, on its upper side and from left to right; empty for none.
+        name_at: How far along its line the middle of each name is, 0 to 1.
+        pen: What they are drawn with.
+        colour: A `#rrggbb`, or empty for the manner's black.
+        dash_px: The lengths of a dash and of the gap after it; empty for whole lines.
+        gives_way: Whether they stop where a word or a solid shape stands.
+
+    Raises:
+        ValueError: When there are names and not one for each line.
+    """
+
+    on: Panel
+    lines: Sequence[npt.ArrayLike]
+    names: Sequence[str] = ()
+    name_at: float = 0.55
+    pen: PenName | Pen = "fine"
+    colour: str = ""
+    dash_px: tuple[float, ...] = ()
+    gives_way: bool = True
+
+    def __post_init__(self) -> None:
+        """Refuse names that are not the lines' own."""
+        if self.names:
+            as_long_as("MapLines", lines=self.lines, names=self.names)
+
+    def drawn(self, manner: Manner) -> Drawn:
+        """The lines, as loosely as the hand draws them, and their names."""
+        cut = [
+            lines_within([self.on.at(*np.asarray(line, np.float64).T)], self.on.box)
+            for line in self.lines
+        ]
+        inked = Inked(
+            [piece for pieces in cut for piece in pieces],
+            self.pen,
+            "free",
+            gives_way=self.gives_way,
+            dash_px=self.dash_px,
+            colour=self.colour,
+        )
+        words = [
+            word
+            for pieces, name in zip(cut, self.names, strict=False)
+            if pieces and name
+            for word in _along(max(pieces, key=_length), name, self.name_at, manner)
+        ]
+        return Drawn(lines=[inked], words=words)
+
+
+def _length(line: np.ndarray) -> float:
+    """How long a line is, in pixels."""
+    return float(np.hypot(*np.diff(line, axis=0).T).sum())
+
+
+def _along(line: np.ndarray, name: str, share: float, manner: Manner) -> tuple[Setting, ...]:
+    """A name on the upper side of a line, on a slowed copy of it that has none of its small bends."""
+    line = line if line[-1, 0] >= line[0, 0] else line[::-1]
+    size = manner.type_size(_NAME)
+    run = np.append(0, np.cumsum(np.hypot(*np.diff(line, axis=0).T)))
+    at = np.linspace(0, run[-1], max(int(run[-1] / _STEP_PX), 2))
+    points = np.stack([np.interp(at, run, line[:, k]) for k in (0, 1)], axis=1)
+    reach = max(round(_SLOWED * 0.5 * len(name) * size / _STEP_PX), 1)
+    near = np.arange(len(at))[:, None] + np.arange(-reach, reach + 1)[None]
+    held = np.clip(near, 0, len(at) - 1)
+    # Past an end the line goes on as it came, so that its slowed copy is not drawn in from there.
+    turned = np.clip(2 * held - near, 0, len(at) - 1)
+    slowed = (2 * points[held] - points[turned]).mean(axis=1)
+    pattern = Setting("", size, anchor=(0.0, 0.0), face=manner.faces.words)
+    beside = TickStyle(side=-1, tick_px=0, gap_px=_NAME_GAP * size, turned="along")
+    return tuple(axis([(share * _length(slowed), name)], slowed, pattern, style=beside).words)
+
+
+@dataclass(frozen=True, eq=False)
+class MapShapes:
+    """Shapes in a panel's measures: a lake, a county, a year marked off.
+
+    Attributes:
+        on: The panel.
+        shapes: Each shape's outline, `(n, 2)` values, across and up: longitude first on a map.
+        colour: A `#rrggbb`, a pigment's name, None for the manner's next pot, or empty for no colour.
+        holes: Shapes left bare, an island in a lake.
+        pen: What the outlines are drawn with; None draws none.
+        strength: How strong the colour is beside the manner's own.
+        gives_way: Whether the outlines stop where a word or a solid shape stands.
+    """
+
+    on: Panel
+    shapes: Sequence[npt.ArrayLike]
+    colour: str | None = None
+    holes: Sequence[npt.ArrayLike] = ()
+    pen: PenName | Pen | None = "fine"
+    strength: float = 1.0
+    gives_way: bool = True
+
+    def drawn(self, manner: Manner) -> Drawn:
+        """The shapes filled and their outlines."""
+        colour = manner.pots[0] if self.colour is None else self.colour
+        shapes, holes = (
+            [self.on.at(*np.asarray(ring, np.float64).T) for ring in rings]
+            for rings in (self.shapes, self.holes)
+        )
+        kept, bare = (
+            [ring for ring in (shape_within(r, self.on.box) for r in rings) if len(ring) >= _SHAPE]
+            for rings in (shapes, holes)
+        )
+        colours = [Coloured(kept, colour, holes=bare, strength=self.strength)]
+        edges = lines_within(
+            [np.concatenate([ring, ring[:1]]) for ring in shapes + holes], self.on.box
+        )
+        lines = [] if self.pen is None else [Inked(edges, self.pen, "free", self.gives_way)]
+        return Drawn(colours=colours if colour and kept else [], lines=lines)
+
+
+@dataclass(frozen=True)
+class ScaleBar:
+    """A length on a panel, drawn as a bar in black and white cells.
+
+    Attributes:
+        on: The panel.
+        length: How long the bar is, in the panel's measure across.
+        unit: What that is, such as "kilometres", lettered after the last figure.
+        at: The bar's left end, on the edge its figures stand over, in full-size pixels.
+        cells: How many cells it is cut into.
+
+    Raises:
+        ValueError: When the length is not over 0, or there are no cells.
+    """
+
+    on: Panel
+    length: float
+    unit: str
+    at: Point
+    cells: int = 2
+
+    def __post_init__(self) -> None:
+        """Refuse a bar with no length."""
+        if not (self.length > 0 and self.cells > 0):
+            raise ValueError("ScaleBar: length is over 0, and there is a cell or more")
+
+    def drawn(self, manner: Manner) -> Drawn:
+        """The bar, its figures and its unit."""
+        first = float(self.on.across.value(0.0))
+        left, right = self.on.at([first, first + self.length], 0.0)[:, 0]
+        long, size = abs(float(right - left)), manner.type_size(0.85)
+        shares = [n / self.cells for n in range(self.cells + 1)]
+        labels = [(share * long, figure_text(share * self.length)) for share in shares]
+        figures = Setting("", size, anchor=(0.0, 0.0), face=manner.faces.figures)
+        deep = _DEEP * size
+        bar = Drawn.of(scale_bar(labels, self.at, figures, height_px=deep))
+        foot = (self.at[0] + long + _AWAY * size, self.at[1] + deep / 2 + 0.3 * size)
+        unit = Setting(self.unit, size, anchor=foot, face=manner.faces.words)
+        return Drawn(lines=bar.lines, words=(*bar.words, unit))

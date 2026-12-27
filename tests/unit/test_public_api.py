@@ -261,9 +261,55 @@ MAPS_PUBLIC: tuple[str, ...] = (
     "vector_layers",
 )
 
+CHARTS_PUBLIC: tuple[str, ...] = (
+    "COPPER_ENGRAVING",
+    "GOUACHE",
+    "LITHOGRAPH",
+    "Axis",
+    "Bars",
+    "Between",
+    "Categories",
+    "Chart",
+    "ChartLayers",
+    "ChartPart",
+    "Coil",
+    "Coloured",
+    "Colouring",
+    "Curve",
+    "Dates",
+    "Dial",
+    "Drawn",
+    "Faces",
+    "FlowBand",
+    "Frame",
+    "Grid",
+    "Inked",
+    "Key",
+    "Linear",
+    "Log",
+    "Manner",
+    "MapLines",
+    "MapShapes",
+    "Measure",
+    "Note",
+    "Panel",
+    "Paragraph",
+    "PenName",
+    "Pens",
+    "ScaleBar",
+    "Spans",
+    "Striped",
+    "Tallies",
+    "Title",
+    "Wedges",
+    "chart_layers",
+    "paint_chart",
+)
+
 LAYERS: dict[str, tuple[str, ...]] = {
     "pyntpot.ink": INK_PUBLIC,
     "pyntpot.letters": LETTERS_PUBLIC,
+    "pyntpot.charts": CHARTS_PUBLIC,
     "pyntpot.maps": MAPS_PUBLIC,
 }
 
@@ -290,7 +336,7 @@ def test_sheet_constructs_from_the_top_level() -> None:
     assert pyntpot.Sheet(w=64, h=64, gran_px=8.0) is not None
 
 
-@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "maps"])
+@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "charts", "maps"])
 def test_each_layer_all_is_exactly_its_public_names(module: str) -> None:
     """Each layer package's `__all__` holds its pinned public names and no others."""
     package = importlib.import_module(module)
@@ -298,7 +344,7 @@ def test_each_layer_all_is_exactly_its_public_names(module: str) -> None:
     assert len(package.__all__) == len(LAYERS[module])
 
 
-@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "maps"])
+@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "charts", "maps"])
 def test_every_layer_public_name_resolves(module: str) -> None:
     """Each pinned layer name is an attribute of its package."""
     package = importlib.import_module(module)
