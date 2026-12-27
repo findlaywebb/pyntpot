@@ -136,15 +136,25 @@ logistic curve. `value_noise` is not used: at 2 px its lattice shows as square b
 
 ### Short strokes (`ink`, `stamping_batch.py`, #284)
 
-`stamp_short(acc, lines, brush, rngs, aux, widths)` lays a run of short strokes to the bit as `stamp` in a loop does.
-`ink_lines` gathers strokes in order, up to 256 of under 200 samples; a longer one ends the run and goes through `stamp`.
+`stamp_many(acc, strokes, brush, aux)` lays strokes of any length to the bit as `stamp` in a loop does. It holds strokes until
+they come to about 260,000 samples, works them out in groups, and lays them all in the order given.
 - Each stroke keeps its own generator, drawn from in today's order. That is the floor: 53 microseconds, measured.
-- Strokes with the same number of samples (11 lengths in 2000 strokes, measured), then of the same tip, are worked as one array.
+- Strokes whose lengths are within 1.3 of each other are worked as one array, each padded with its own last sample. Only a mean
+  or a spread depends on how many samples there are, and those are taken over each stroke's own.
 - The splat is one `np.add.at` over all of them, laid end to end in stroke order, corner by corner, blots in place.
 
 Measured: `fbm1` in a batch is bit-equal at 1, 6 and 26 rows, and falls from about 160 to 24 microseconds; the splat is bit-equal and
-falls from 141 to 3. The whole was not built, so a fifth of today's time is a target, in the spec as here. If it is missed, the note
-for #284 is rewritten with the new numbers, not deleted. If any step cannot be made bit-equal, it stays a loop.
+falls from 141 to 3.
+
+Built, it takes this share of the loop's time, both measured in one process on a busy machine:
+
+| Strokes | A pen (`MAJ6-e`, 2 px) | A brush of 26 bristles (`RIV1-a`, 3 px) |
+| --- | --- | --- |
+| 6 px | 0.10 | 0.16 |
+| 6 to 60 px | 0.28 | 0.54 |
+| 60 px | 0.30 | 0.59 |
+
+At 6 px most of what is left is each stroke's own key, generator and resampling. At 60 px it is arithmetic on the samples.
 
 ## Files to touch
 
@@ -199,7 +209,7 @@ Each lands with its exports, surface snapshot, tests, reference and glossary, an
 
 - **a**: `Pen`, `ruled`, `dashes`, `stipple`, `axis`, `scale_bar`, `leader`, the plain geometry.
 - **b**: `tint`, `misfit`, `hand_colour`, `engraved_border`. Stages a and b go to the picture specs together.
-- **c**: `stamp_short` (#284).
+- **c**: `stamp_many` (#284).
 - **d**: the example, its docs image and the how-to, after spec 030. The how-to shows white lines once, as `resist` over `ink_lines`.
 
 ## Decisions

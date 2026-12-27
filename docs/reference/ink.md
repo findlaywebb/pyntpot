@@ -167,6 +167,8 @@ density, for a pigment such as `pine_soot`.
 
 ::: pyntpot.ink.paper_plate
 
+::: pyntpot.ink.PAPERS
+
 ::: pyntpot.ink.save_image
 
 ## Line effects

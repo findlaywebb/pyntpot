@@ -51,7 +51,12 @@ class PaperStyle:
         paper_foxing: How strongly the foxing shows.
         paper_edge: How the edge and the foxing look. `"warm"` browns a narrow, uneven edge and
             flecks the sheet with small rust specks; `"classic"` is the grey vignette and the broad
-            grey smudges the paper used to have.
+            grey smudges the paper used to have; `"aged"` is an old sheet's: patches toward tan, more
+            at some corners and where it was held, and a rim rubbed paler in places. There
+            `paper_vignette` is the strength of the patches, 0.15 for a dark sheet and 0.25 for a pale
+            one, `paper_worn` that of the rubbed rim, and `paper_foxing` is not read.
+        paper_pulp: How strongly the pulp shows: flecks, blotches and fibres lighter and darker than
+            the sheet. 0 is none, 0.2 suits a pale toned paper and 0.35 a dark one.
         sheet_seed: The paper's seed, so the same box paints the same paper every time.
         km_glazing: Kubelka-Munk glazing in place of multiply for the pigment stack. Multiply is
             transmission with no scattering, so two washes crossing lose chroma and go grey;
@@ -82,7 +87,8 @@ class PaperStyle:
     paper_worn: float = 0.20
     paper_vignette: float = 0.05
     paper_foxing: float = 0.09
-    paper_edge: Literal["classic", "warm"] = "warm"
+    paper_edge: Literal["aged", "classic", "warm"] = "warm"
+    paper_pulp: float = 0.0
     sheet_seed: int = 11
     km_glazing: bool = True
     km_transparency: float = 0.06

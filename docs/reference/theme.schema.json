@@ -864,11 +864,17 @@
         },
         "paper_edge": {
           "enum": [
+            "aged",
             "classic",
             "warm"
           ],
           "default": "warm",
-          "description": "How the edge and the foxing look. `\"warm\"` browns a narrow, uneven edge and flecks the sheet with small rust specks; `\"classic\"` is the grey vignette and the broad grey smudges the paper used to have."
+          "description": "How the edge and the foxing look. `\"warm\"` browns a narrow, uneven edge and flecks the sheet with small rust specks; `\"classic\"` is the grey vignette and the broad grey smudges the paper used to have; `\"aged\"` is an old sheet's: patches toward tan, more at some corners and where it was held, and a rim rubbed paler in places. There `paper_vignette` is the strength of the patches, 0.15 for a dark sheet and 0.25 for a pale one, `paper_worn` that of the rubbed rim, and `paper_foxing` is not read."
+        },
+        "paper_pulp": {
+          "type": "number",
+          "default": 0.0,
+          "description": "How strongly the pulp shows: flecks, blotches and fibres lighter and darker than the sheet. 0 is none, 0.2 suits a pale toned paper and 0.35 a dark one."
         },
         "sheet_seed": {
           "type": "integer",
@@ -1779,7 +1785,7 @@
         "label_pen_width_px": {
           "type": "number",
           "default": 1.05,
-          "description": "The nib's width, in display pixels."
+          "description": "The nib's width, in display pixels, at `label_size_px`; a mark of another size is drawn in proportion."
         },
         "label_outline_width_frac": {
           "type": "number",
@@ -1794,7 +1800,7 @@
         "label_leader_width_px": {
           "type": "number",
           "default": 0.85,
-          "description": "The width of that lighter nib, in display pixels."
+          "description": "The width of that lighter nib, in display pixels, at `label_size_px`; a mark of another size is drawn in proportion."
         },
         "label_pen_angle_deg": {
           "type": "number",

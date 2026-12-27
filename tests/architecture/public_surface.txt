@@ -236,17 +236,18 @@ pyntpot.ink.Looseness.tremor_cell_px: float = 9.0
 pyntpot.ink.Looseness.tremor_px: float = 0.0
 pyntpot.ink.PAINTERS_PIGMENTS: dict[str, Colour]
 pyntpot.ink.PAINTERS_TRANSPARENCY: dict[str, float]
+pyntpot.ink.PAPERS: dict[str, PaperStyle]
 pyntpot.ink.PIGMENTS: dict[str, Colour]
 pyntpot.ink.PIGMENT_REGISTRY
 pyntpot.ink.PaperStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.ink.PaperStyle.__init__(self, *, plate_lossless: bool = True, webp_quality: int = 74, paper_quality: int = 80, grid: bool = False, grid_spacing_px: float = 26.0, grid_opacity: float = 0.34, paper_hex: Colour = Colour('#f3ead6'), paper_tooth: float = 0.085, paper_worn: float = 0.2, paper_vignette: float = 0.05, paper_foxing: float = 0.09, paper_edge: Literal['classic', 'warm'] = 'warm', sheet_seed: int = 11, km_glazing: bool = True, km_transparency: float = 0.06, paper_fibre: bool = True, paper_fibre_mix: float = 0.35, paper_fibre_stretch: float = 3.0, paper_fibre_angle: float = 0.42, paper_fibre_cell_px: float = 4.2, gran_gamma: float = 1.7) -> None
+pyntpot.ink.PaperStyle.__init__(self, *, plate_lossless: bool = True, webp_quality: int = 74, paper_quality: int = 80, grid: bool = False, grid_spacing_px: float = 26.0, grid_opacity: float = 0.34, paper_hex: Colour = Colour('#f3ead6'), paper_tooth: float = 0.085, paper_worn: float = 0.2, paper_vignette: float = 0.05, paper_foxing: float = 0.09, paper_edge: Literal['aged', 'classic', 'warm'] = 'warm', paper_pulp: float = 0.0, sheet_seed: int = 11, km_glazing: bool = True, km_transparency: float = 0.06, paper_fibre: bool = True, paper_fibre_mix: float = 0.35, paper_fibre_stretch: float = 3.0, paper_fibre_angle: float = 0.42, paper_fibre_cell_px: float = 4.2, gran_gamma: float = 1.7) -> None
 pyntpot.ink.PaperStyle.gran_gamma: float = 1.7
 pyntpot.ink.PaperStyle.grid: bool = False
 pyntpot.ink.PaperStyle.grid_opacity: float = 0.34
 pyntpot.ink.PaperStyle.grid_spacing_px: float = 26.0
 pyntpot.ink.PaperStyle.km_glazing: bool = True
 pyntpot.ink.PaperStyle.km_transparency: float = 0.06
-pyntpot.ink.PaperStyle.paper_edge: Literal['classic', 'warm'] = 'warm'
+pyntpot.ink.PaperStyle.paper_edge: Literal['aged', 'classic', 'warm'] = 'warm'
 pyntpot.ink.PaperStyle.paper_fibre: bool = True
 pyntpot.ink.PaperStyle.paper_fibre_angle: float = 0.42
 pyntpot.ink.PaperStyle.paper_fibre_cell_px: float = 4.2
@@ -254,6 +255,7 @@ pyntpot.ink.PaperStyle.paper_fibre_mix: float = 0.35
 pyntpot.ink.PaperStyle.paper_fibre_stretch: float = 3.0
 pyntpot.ink.PaperStyle.paper_foxing: float = 0.09
 pyntpot.ink.PaperStyle.paper_hex: Colour = Colour('#f3ead6')
+pyntpot.ink.PaperStyle.paper_pulp: float = 0.0
 pyntpot.ink.PaperStyle.paper_quality: int = 80
 pyntpot.ink.PaperStyle.paper_tooth: float = 0.085
 pyntpot.ink.PaperStyle.paper_vignette: float = 0.05
@@ -349,7 +351,7 @@ pyntpot.ink.Sheet.fine: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.gran: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.gran_px: float
 pyntpot.ink.Sheet.h: int
-pyntpot.ink.Sheet.noise(self, cell: float, octaves: int = 2) -> np.ndarray
+pyntpot.ink.Sheet.noise(self, cell: float, octaves: int = 2, rng: np.random.Generator | None = None) -> np.ndarray
 pyntpot.ink.Sheet.paper: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.pits(self, gamma: float) -> np.ndarray
 pyntpot.ink.Sheet.scale: float = 1.0

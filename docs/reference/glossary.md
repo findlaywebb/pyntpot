@@ -8,6 +8,9 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | Term | Meaning | In the code |
 | --- | --- | --- |
 | <span id="term-sheet"></span>sheet | The paper's noise fields, seeded; never the map. | `pyntpot.ink.Sheet` |
+| <span id="term-toned-paper"></span>toned paper | Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light. | `pyntpot.ink.PAPERS` |
+| <span id="term-pulp"></span>pulp | What a toned paper shows it is made of: flecks, blotches and fibres lighter and darker than the sheet. | `pyntpot.ink.PaperStyle` |
+| <span id="term-body-colour"></span>body colour | A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing. | `pyntpot.ink.Pigment` |
 | <span id="term-damp"></span>damp | How wet a sheet is, from 0, on which a wash dries as crisp as it was laid, through the usual 1 to a soaked 3; it moves how soft the edges are and not how strong the wash is. | `pyntpot.ink.Sheet` |
 | <span id="term-proof"></span>proof | A picture painted small to see how it will look, on the same paper, before it is painted at full size: a sheet with a `scale` under 1. | `pyntpot.ink.Sheet` |
 | <span id="term-full-size-pixels"></span>full-size pixels | The pixels of the picture at the size it is designed for, which is a `scale` of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels. | `pyntpot.ink.Sheet` |

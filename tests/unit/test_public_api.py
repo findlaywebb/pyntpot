@@ -31,6 +31,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "INK_TONES",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
+    "PAPERS",
     "PIGMENTS",
     "PIGMENT_REGISTRY",
     "TRANSPARENCY",
