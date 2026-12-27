@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from pyntpot.charts import COPPER_ENGRAVING, Key, Linear, Panel, Tallies
+from pyntpot.charts import COPPER_ENGRAVING, Chart, Key, Linear, Panel, Tallies, paint_chart
 from pyntpot.letters import Setting, measure_setting
 
 PANEL = Panel((0, 0, 1000, 1000), across=Linear(0, 100), up=Linear(0, 100))
@@ -36,6 +36,35 @@ def test_what_is_left_over_is_a_shorter_bar() -> None:
     """At ten to a bar, 25 are two bars and half of one."""
     (pile,) = Tallies(PANEL, [(10, 50)], [25], each=10, long_px=20).piles()
     assert [float(np.ptp(bar[:, 0])) for bar in pile] == pytest.approx([20, 20, 10])
+
+
+@pytest.mark.parametrize(
+    ("count", "shares"),
+    [(1, [0.01]), (4, [0.04]), (5, [0.05]), (104, [1, 0.04]), (300, [1, 1, 1]), (0, [])],
+    ids=["one", "four", "five", "a-bar-and-four", "three-bars", "none"],
+)
+def test_the_least_that_is_left_over_has_its_bar(count, shares) -> None:
+    """At a hundred to a bar, one is a hundredth of a bar and is not dropped."""
+    (pile,) = Tallies(PANEL, [(10, 50)], [count], each=100, long_px=20).piles()
+    assert [float(np.ptp(bar[:, 0])) / 20 for bar in pile] == pytest.approx(shares)
+
+
+def test_a_sum_that_is_a_rounding_error_over_a_whole_has_no_bar_for_it() -> None:
+    """Three tenths taken a tenth at a time are three bars."""
+    (pile,) = Tallies(PANEL, [(10, 50)], [0.1 + 0.2], each=0.1).piles()
+    assert len(pile) == 3
+
+
+@pytest.mark.parametrize("square_ends", [False, True], ids=["one-stroke", "blacked-in"])
+def test_the_shortest_bar_can_be_seen(square_ends) -> None:
+    """One of a hundred is a dot of ink on the paper, about as wide as the pen."""
+    part = Tallies(PANEL, [(5, 95)], [1], each=100, thick_px=5, square_ends=square_ends)
+    plain = replace(COPPER_ENGRAVING, plate_mark=False)
+    bare, dotted = (
+        paint_chart(Chart((100, 100), parts, manner=plain))[30:60, 25:60].mean(axis=2)
+        for parts in ([], [part])
+    )
+    assert (bare - dotted).max() > 0.4
 
 
 def test_rows_go_on_away_from_the_place() -> None:
@@ -188,11 +217,37 @@ class TestNamedPiles:
 
 
 @pytest.mark.parametrize(
-    ("counts", "message"),
-    [([1], "at has 2, counts has 1"), ([1, -3], "count 1 is -3.0"), ([1, None], "count 1 is nan")],
-    ids=["lengths", "under-nought", "missing"],
+    ("given", "message"),
+    [
+        ({"counts": [1]}, "at has 2, counts has 1"),
+        ({"counts": [1, -3]}, "count 1 is -3.0"),
+        ({"counts": [1, None]}, "count 1 is nan"),
+        ({"counts": [1, np.inf]}, "count 1 is inf"),
+        ({"at": [(1, 1), (2, None)]}, "row 1 of at"),
+        ({"at": [1, 2]}, "at is a value across and one up"),
+        ({"away": [0, 90, 180]}, "at has 2, away has 3"),
+        ({"away": [0, None]}, "row 1 of away"),
+        ({"away": [(0, 0), (np.nan, 5), (9, 9)]}, "row 1 of away"),
+        ({"off_px": [1, 2, 3]}, "at has 2, off_px has 3"),
+        ({"slide_px": [np.nan, 2]}, "row 0 of slide_px"),
+        ({"each": 0}, "are over 0"),
+    ],
+    ids=[
+        "lengths",
+        "under-nought",
+        "missing",
+        "without-end",
+        "no-place",
+        "one-value-a-place",
+        "three-ways",
+        "no-way",
+        "a-gap-in-the-street",
+        "three-gaps",
+        "no-slide",
+        "each-of-nothing",
+    ],
 )
-def test_a_table_that_is_no_count_is_refused(counts, message) -> None:
-    """The message says which count."""
+def test_a_table_that_is_no_count_is_refused(given, message) -> None:
+    """The message says which row, and of which column."""
     with pytest.raises(ValueError, match=message):
-        Tallies(PANEL, [(1, 1), (2, 2)], counts)
+        Tallies(**({"on": PANEL, "at": [(1, 1), (2, 2)], "counts": [5, 5]} | given))

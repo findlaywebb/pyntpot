@@ -66,10 +66,13 @@ def test_a_thin_rim_is_not_covered() -> None:
     assert _reach(inner)[0] == pytest.approx(148, abs=0.1)
 
 
-def test_of_two_causes_that_are_the_same_the_later_shows() -> None:
-    """The first is not painted under it."""
-    drawn = Wedges(DIAL, [[400], [400]], ["#112233", "#445566"]).drawn(LITHOGRAPH)
-    assert [each.colour for each in drawn.colours] == ["#445566"]
+def test_of_two_causes_that_are_the_same_the_later_shows(caplog) -> None:
+    """The first is not painted under it, and the log says which and where; two that differ are both seen, and it is silent."""
+    drawn = Wedges(DIAL, [[500, 400], [300, 400]], ["#112233", "#445566"]).drawn(LITHOGRAPH)
+    assert [each.colour for each in drawn.colours] == ["#112233", "#445566", "#445566"]
+    assert [record.getMessage() for record in caplog.records] == [
+        "Wedges: cause 0 is not seen in wedge 1, where a later one is 400 too"
+    ]
 
 
 def test_no_amount_is_no_wedge() -> None:
@@ -99,8 +102,30 @@ def test_a_name_reads_the_right_way_up_all_round() -> None:
         ({"amounts": [1, 2], "names": ["one"]}, "amounts has 2, names has 1"),
         ({"amounts": [[1], [2]], "by": "angle"}, "one row"),
         ({"amounts": [[1], [2]], "colours": ["#112233"]}, "colours has 1, wanted has 2"),
+        ({"amounts": [1, np.inf], "by": "angle"}, "amount 1 of row 0 is inf"),
+        ({"amounts": [1, np.inf]}, "amount 1 of row 0 is inf"),
+        ({"amounts": [1, -1], "by": "angle"}, "amount 1 of row 0 is -1.0"),
+        ({"amounts": [[1, 2, 3], [1, 2]]}, "row 0 has 3, row 1 has 2"),
+        ({"amounts": []}, "there are no amounts"),
+        ({"amounts": [0, None], "by": "angle"}, "come to 0"),
+        ({"amounts": [1, 2], "by": "angle", "hole": 1.2}, "hole is 1.2"),
+        ({"amounts": [1, 2], "hole": 0.3}, "hole is 0.3"),
     ],
-    ids=["over", "under", "names", "causes-by-angle", "colours"],
+    ids=[
+        "over",
+        "under",
+        "names",
+        "causes-by-angle",
+        "colours",
+        "without-end-by-angle",
+        "without-end",
+        "under-by-angle",
+        "ragged",
+        "empty",
+        "no-whole",
+        "all-hole",
+        "a-hole-by-area",
+    ],
 )
 def test_a_table_that_is_no_chart_is_refused(table, message) -> None:
     """The message says which amount, and what the dial holds."""

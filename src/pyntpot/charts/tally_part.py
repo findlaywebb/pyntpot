@@ -5,7 +5,8 @@ Key type: `Tallies`; `inked_bars` is what its bars are drawn with.
 It works in full-size pixels and draws nothing.
 
 Invariants: there are as many bars as the count, each as long and as thick as the next, so a pile's height is its
-number; a part of one is a bar as much shorter. A hand's strays move no count and no pile's far end.
+number; a part of one is a bar as much shorter, and never less than a dot. A hand's strays move no count and no pile's
+far end.
 """
 
 import math
@@ -18,7 +19,7 @@ import numpy.typing as npt
 from pyntpot.charts.drawn import Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import as_long_as, numbers
+from pyntpot.charts.table_checks import all_there, as_long_as, numbers
 from pyntpot.ink import Pen
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.letters import Align, Setting, measure_setting
@@ -29,8 +30,8 @@ _ON_IT = 0.5
 _STEP_STRAYS_PX, _ASIDE_PX, _LONGER_PX, _LEANS_DEG = 0.5, 0.55, 0.9, 0.9
 #: The clear ground round a pile, in pixels.
 _CLEAR_PX = 4.0
-#: The least share of a bar that is worth drawing.
-_LEAST = 0.05
+#: The share of a bar that is a rounding error in a count and not one more.
+_NOTHING = 1e-9
 #: What a bar with square ends is blacked in with: the pen's width, and no more than so much of the bar's; how far apart
 #: two pulls of it are; and how far a pull strays along the bar at either end, and across it, in pixels.
 _PULL_PX, _PULL_SHARE, _PULLS_APART_PX, _ENDS_STRAY_PX, _ACROSS_PX = 3.9, 0.6, 2.2, 0.8, 0.25
@@ -55,7 +56,8 @@ class Tallies:
         away: Which way the piles rise: an angle in degrees, clockwise from the right with -90 up the page, one for
             all or one for each; or `(n, 2)` values, a street or a shore that they stand off, each on the
             side its place is on, or outside a closed one that its place is on.
-        each: How much one bar stands for. What is left over is a shorter bar.
+        each: How much one bar stands for. What is left over is a shorter bar, as long as its share, however little that
+            is. The pen leaves a dot at the least, so one shorter than it is thick is seen and not measured.
         long_px: How long a bar is, along the street.
         thick_px: How thick it is.
         gap_px: The paper between two bars.
@@ -74,7 +76,8 @@ class Tallies:
             where a bar is over about 5 pixels thick.
 
     Raises:
-        ValueError: When there is not one count for each place, or one is under 0 or missing.
+        ValueError: When there is not one count for each place, one is under 0 or missing, a place or a way has a
+            value missing, or what is one for each is not as many as the places.
     """
 
     on: Panel
@@ -97,9 +100,18 @@ class Tallies:
         """Refuse a table that no piles stand for."""
         at, counts = np.asarray(self.at, np.float64), numbers(self.counts)
         as_long_as("Tallies", at=at, counts=counts)
+        if at.ndim != 2 or at.shape[1] != 2:  # noqa: PLR2004 - across and up
+            raise ValueError("Tallies: at is a value across and one up for each count")
+        all_there("Tallies", "at", at)
         if self.names:
             as_long_as("Tallies", at=at, names=self.names)
-        wrong = np.flatnonzero(~(counts >= 0))
+        each_one = {"away": self.away, "off_px": self.off_px, "slide_px": self.slide_px}
+        for name, given in each_one.items():
+            column = np.asarray(0.0 if given is None else given, np.float64)
+            all_there("Tallies", name, column)
+            if column.ndim == 1 and len(column) > 1:
+                as_long_as("Tallies", at=at, **{name: column})
+        wrong = np.flatnonzero(~((counts >= 0) & np.isfinite(counts)))
         if len(wrong):
             raise ValueError(f"Tallies: count {wrong[0]} is {counts[wrong[0]]}, and is 0 or more")
         if not (self.each > 0 and self.long_px > 0 and self.thick_px > 0 and self.row > 0):
@@ -231,7 +243,7 @@ class Tallies:
         """One place's bars, the first so far off it, a row at a time, the last row the short one."""
         along = np.array([-way[1], way[0]])
         step = self.thick_px + self.gap_px
-        whole = math.ceil(count - _LEAST)
+        whole = math.ceil(count - _NOTHING)
         columns = min(self.row, whole)
         bars = []
         for n in range(whole):

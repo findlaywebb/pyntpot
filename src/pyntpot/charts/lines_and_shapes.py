@@ -8,6 +8,7 @@ They work in full-size pixels and draw nothing. They fetch nothing either: a cal
 Invariants: what runs past the panel is cut off at its edge, and no line is drawn along the cut.
 """
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
@@ -19,13 +20,13 @@ from pyntpot.charts.drawn import Coloured, Drawn, Inked, PenName
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import figure_text
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import as_long_as
+from pyntpot.charts.table_checks import all_there, as_long_as
 from pyntpot.charts.water_lines import water_lines
 from pyntpot.ink import Pen, Point
 from pyntpot.letters import Setting, TickStyle, axis, measure_setting, scale_bar
 
-#: The fewest points of a shape.
-_SHAPE = 3
+#: The fewest points of a line, and of a shape.
+_LINE, _SHAPE = 2, 3
 #: The gap between a path and its name, and the size of the name, in type sizes.
 _NAME_GAP, _NAME = 0.45, 1.0
 #: The least a name is shrunk to, to fit its line.
@@ -48,7 +49,8 @@ class Lines:
         on: The panel.
         lines: The lines, `(n, 2)` values each, across and up: longitude first on a map.
         names: What is lettered along each, on its upper side and from left to right; or along a few, by the line's
-            number, as `{4: "the first train"}`. A name longer than its line is set smaller.
+            number, as `{4: "the first train"}`. A name longer than its line is set smaller, and a line that is all off
+            the panel is not named.
         name_at: How far along its line the middle of each name is, 0 to 1.
         pen: What they are drawn with.
         colour: A `#rrggbb`, or empty for the manner's black.
@@ -56,8 +58,8 @@ class Lines:
         gives_way: Whether they stop where a word or a solid shape stands.
 
     Raises:
-        ValueError: When there are names and not one for each line, a number has no line, or a name would be under
-            three fifths of its size on its line.
+        ValueError: When a line has under two points or a value missing; when there are names and not one for each line,
+            a number has no line, or a name would be under three fifths of its size on its line.
     """
 
     on: Panel
@@ -70,7 +72,8 @@ class Lines:
     gives_way: bool = True
 
     def __post_init__(self) -> None:
-        """Refuse names that are not the lines' own."""
+        """Refuse a line with a gap in it, and names that are not the lines' own."""
+        _whole("Lines", "line", self.lines, _LINE)
         if isinstance(self.names, Mapping):
             stray = [n for n in self.names if not 0 <= n < len(self.lines)]
             if stray:
@@ -102,6 +105,16 @@ class Lines:
             for word in _along(max(cut[n], key=_length), name, self.name_at, manner)
         ]
         return Drawn(lines=[inked], words=words)
+
+
+def _whole(part: str, what: str, lines: Sequence[npt.ArrayLike], least: int) -> None:
+    """Refuse a line with too few points to be drawn, or with a gap that would leave a piece of it out."""
+    for n, line in enumerate(lines):
+        points = np.asarray(line, np.float64)
+        if len(points) < least:
+            told = f"{len(points)} point{'' if len(points) == 1 else 's'}"
+            raise ValueError(f"{part}: {what} {n} has {told}, and needs {least} or more")
+        all_there(part, f"{what} {n}", points)
 
 
 def _length(line: np.ndarray) -> float:
@@ -153,7 +166,8 @@ class Shapes:
             an outline that goes past the panel on every side, with the land as `holes`.
 
     Raises:
-        ValueError: When `lined` is under 0.
+        ValueError: When a shape or a hole has under three points or a value missing, or `strength` or `lined` is
+            under 0.
     """
 
     on: Panel
@@ -166,7 +180,11 @@ class Shapes:
     lined: int = 0
 
     def __post_init__(self) -> None:
-        """Refuse a number of lines that is none."""
+        """Refuse an outline that is not whole, and less than no colour or lines."""
+        _whole("Shapes", "shape", self.shapes, _SHAPE)
+        _whole("Shapes", "hole", self.holes, _SHAPE)
+        if not (self.strength >= 0 and math.isfinite(self.strength)):
+            raise ValueError(f"Shapes: strength is {self.strength}, and is 0 or more")
         if self.lined < 0:
             raise ValueError(f"Shapes: lined is {self.lined}, and is 0 or more")
 
@@ -225,7 +243,7 @@ class ScaleBar:
 
     def __post_init__(self) -> None:
         """Refuse a bar with no length."""
-        if not (self.length > 0 and self.cells > 0):
+        if not (0 < self.length < math.inf and self.cells > 0):
             raise ValueError("ScaleBar: length is over 0, and there is a cell or more")
 
     def drawn(self, manner: Manner) -> Drawn:
