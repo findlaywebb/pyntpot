@@ -17,7 +17,7 @@ import numpy.typing as npt
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import as_long_as
+from pyntpot.charts.table_checks import as_long_as, none_missing
 from pyntpot.ink import Box
 from pyntpot.letters import Setting, measure_setting
 
@@ -37,18 +37,19 @@ _TALLEST = 0.70
 class Spans:
     """Stretches of the measure across a panel, each a box with a name, on two levels by turns.
 
-    One that began before the panel or goes on after it is cut at the panel's edge, and left open there.
+    One that began before the panel or goes on after it is cut at the panel's edge, and left open there. So is one
+    with no end, which still runs: it goes on to the edge, the way that the others go or that the measure grows.
 
     Attributes:
         on: The panel. Its measure up is not read: the levels share out its height.
         names: What each is called; empty for no name.
         starts: Where each begins.
-        ends: Where each ends.
+        ends: Where each ends; None, NaN or an empty date for one that has not ended.
         colours: The colours, taken in turn; None is the manner's pots.
         levels: How many rows the boxes stand on by turns, the first at the top.
 
     Raises:
-        ValueError: When the columns are not of one length, or a span is wholly off the panel.
+        ValueError: When the columns are not of one length, a start is missing, or a span is wholly off the panel.
     """
 
     on: Panel
@@ -62,20 +63,28 @@ class Spans:
         """Refuse a table that is not of spans on this panel."""
         starts, ends = np.atleast_1d(np.asarray(self.starts)), np.atleast_1d(np.asarray(self.ends))
         as_long_as("Spans", names=self.names, starts=starts, ends=ends)
-        shares = np.sort([self.on.across.share(side) for side in (starts, ends)], axis=0)
+        none_missing("Spans", "starts", starts, self.on.across)
+        shares = np.sort(self._shares(), axis=0)
         off = np.flatnonzero((shares[1] <= 0) | (shares[0] >= 1))
         if len(off):
             row, (first, last) = int(off[0]), self.on.across.value([0.0, 1.0])
+            end = f"to {ends[row]}" if np.isfinite(self._shares()[1][row]) else "with no end"
             raise ValueError(
-                f"Spans: row {row} runs from {starts[row]} to {ends[row]}, and the panel from {first} to {last}"
+                f"Spans: row {row} runs from {starts[row]} {end}, and the panel from {first} to {last}"
             )
+
+    def _shares(self) -> np.ndarray:
+        """How far along the panel each begins and ends, `(2, n)`; one that has not ended is without end."""
+        measure = self.on.across
+        begin, end = (np.atleast_1d(measure.share(side)) for side in (self.starts, self.ends))
+        first, last = measure.value([0.0, 1.0])
+        onward = np.sign(np.nansum(end - begin)) or (1 if last > first else -1)
+        return np.stack([begin, np.where(np.isnan(end), onward * np.inf, end)])
 
     def boxes(self) -> list[Box]:
         """Each span's box as far as the panel goes: left, top, right and bottom, in full-size pixels."""
         left, top, right, bottom = self.on.box
-        shares = np.clip(
-            [np.atleast_1d(self.on.across.share(side)) for side in (self.starts, self.ends)], 0, 1
-        )
+        shares = np.clip(self._shares(), 0, 1)
         begin, end = (left + share * (right - left) for share in shares)
         row = (bottom - top) / (self.levels - 1 + _ROW_FULL)
         tops = [top + row * (n % self.levels) for n in range(len(begin))]
@@ -94,9 +103,7 @@ class Spans:
             Coloured([r for r, own in zip(rings, used, strict=True) if own == pot], pot, solid=True)
             for pot in dict.fromkeys(used)
         ]
-        shares = np.sort(
-            [np.atleast_1d(self.on.across.share(side)) for side in (self.starts, self.ends)], axis=0
-        )
+        shares = np.sort(self._shares(), axis=0)
         begins, ends = shares[0] >= -_CUT, shares[1] <= 1 + _CUT
         light = [ring[[0, 1]] for ring in rings]
         light += [ring[[0, 3]] for ring, there in zip(rings, begins, strict=True) if there]

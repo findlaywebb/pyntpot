@@ -7,6 +7,7 @@ from pyntpot.charts import (
     COPPER_ENGRAVING,
     Axis,
     Categories,
+    Dates,
     Dial,
     Frame,
     Grid,
@@ -131,6 +132,42 @@ class TestSpans:
         assert [(box[0], box[2]) for box in part.boxes()] == [(0, 300), (600, 1000)]
         lines = [line for each in part.drawn(COPPER_ENGRAVING).lines for line in each.lines]
         assert sorted(line[0, 0] for line in lines if line[0, 0] == line[1, 0]) == [300, 600]
+
+    @pytest.mark.parametrize(
+        ("across", "starts", "ends", "box", "open_side"),
+        [
+            (Linear(0, 100), [10, 60], [30, None], (60, 100), 100),
+            (Dates("2000-01-01", "2000-04-10"), ["2000-02-20"], [""], (50, 100), 100),
+            (Dates("2000-04-10", "2000-01-01"), ["2000-02-20"], [None], (0, 50), 0),
+            (Linear(100, 0), [90, 40], [70, None], (60, 100), 100),
+        ],
+        ids=["numbers", "dates", "dates-counting-down", "years-ago"],
+    )
+    def test_a_span_with_no_end_still_runs(self, across, starts, ends, box, open_side) -> None:
+        """It goes to the edge of the panel, the way time goes there, and is left open as one that runs past it is."""
+        part = Spans(Panel((0, 0, 100, 100), across=across), [""] * len(starts), starts, ends)
+        left, _, right, _ = part.boxes()[-1]
+        assert (left, right) == pytest.approx(box)
+        upright = [
+            line[0, 0]
+            for each in part.drawn(COPPER_ENGRAVING).lines
+            for line in each.lines
+            if line[0, 0] == line[1, 0]
+        ]
+        assert open_side not in upright
+        assert len(upright) == 2 * len(starts) - 1
+
+    def test_a_span_with_no_start_is_refused(self) -> None:
+        """Nothing says where it stands, so the message names its row."""
+        strip = Panel((0, 0, 100, 100), across=Linear(0, 100))
+        with pytest.raises(ValueError, match="Spans: row 1 of starts is missing"):
+            Spans(strip, ["a", "b"], [0, None], [10, 20])
+
+    def test_a_span_with_no_end_that_starts_past_the_panel_is_refused(self) -> None:
+        """It still runs, but nowhere on the panel."""
+        strip = Panel((0, 0, 100, 100), across=Linear(0, 100))
+        with pytest.raises(ValueError, match=r"row 1 runs from 120\.0 with no end"):
+            Spans(strip, ["a", "b"], [0, 120.0], [10, None])
 
     def test_a_span_wholly_off_the_panel_is_refused(self) -> None:
         """The message names the row and the panel's ends."""
