@@ -28,9 +28,9 @@ from pyntpot.charts import (
     Inked,
     Key,
     Note,
+    Paragraph,
     Title,
     Wedges,
-    Words,
     paint_chart,
 )
 from pyntpot.ink import save_image
@@ -88,7 +88,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     names = [f"{m} {year}" if m in ("January", "March") else m for m, year in dated]
     dial = Dial((2270, 1290), radius=1130, most=float(deaths.max()))
     wedges = Wedges(dial, [deaths, other], [COVID, OTHER])
-    dark = [each for each in wedges.drawn(STONE).colours if each.colour == COVID]
+    dark = [Coloured([wedges.wedge(0, n)], COVID, [wedges.wedge(1, n)]) for n in range(len(deaths))]
     # The pale tint runs a little way under the dark, as a printer lets it, so that no paper shows where they meet.
     inner, outer = dial.radius_of(other), dial.radius_of(deaths)
     under = inner + np.minimum(5, (outer - inner) / 3)
@@ -109,14 +109,14 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         parts=[
             Drawn(colours=[pale, *dark], lines=lines, words=months),
             Drawn(lines=usual_line(wedges, usual)),
-            Drawn(lines=[Inked([[(430, 415), (980, 415)]], "fine")]),
+            Drawn(lines=[Inked([np.array([(430, 415), (980, 415)])], "fine")]),
             Title(
                 "Deaths in England and Wales\nby month, March 2020 to February 2022",
                 (705, 290),
                 size=0.78,
             ),
-            Words(READING, (160, 590), wide_px=1090, size=1.2, hang=1.5),
-            Words(SOURCE, (160, 2420), wide_px=1700),
+            Paragraph(READING, (160, 590), wide_px=1090, size=1.2, hang=1.5),
+            Paragraph(SOURCE, (160, 2420), wide_px=1700),
             Key(wedges, 500, "This area is 500 deaths a day", (160, 2060)),
             *(Note(dial, text, to=to, off=off, size=1.12) for text, to, off in NOTES),
         ],
