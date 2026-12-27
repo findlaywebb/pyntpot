@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from pyntpot.charts import LITHOGRAPH, Dial, FlowBand, Key, Linear, Panel, Tallies, Wedges
+from pyntpot.ink import filled
 
 PANEL = Panel((0, 0, 1000, 500), across=Linear(0, 100), up=Linear(0, 50))
 
@@ -70,7 +71,7 @@ def test_amounts_at_the_points_leave_the_last_unread() -> None:
 def test_a_thin_band_is_true_and_has_a_line_down_it() -> None:
     """Six tenths of a pixel is painted six tenths wide, and only the thin stretch has a hair line."""
     drawn = FlowBand(PANEL, [(10, 10), (50, 10), (90, 10)], [10000, 60], 0.01).drawn(LITHOGRAPH)
-    ring = drawn.colours[0].shapes[0]
+    ring = np.concatenate(drawn.colours[0].shapes)
     assert np.ptp(ring[ring[:, 0] == 900][:, 1]) == pytest.approx(0.6)
     (hair,) = drawn.lines
     assert hair.pen == "hair"
@@ -132,6 +133,77 @@ def test_no_figure_is_upside_down(path) -> None:
     assert line[1, 0] > line[0, 0]
 
 
+def _painted(band: FlowBand) -> np.ndarray:
+    """The paper a band's colour covers, 0 to 1."""
+    return filled(band.drawn(LITHOGRAPH).colours[0].shapes, w=1000, h=500)
+
+
+class TestItsOwnWay:
+    """Bands that meet, cross or come back along their own way are painted whole."""
+
+    def test_a_band_that_comes_back_is_no_narrower(self) -> None:
+        """Half of what went out comes back over it, and the band is still as wide as the wider."""
+        panel = Panel((0, 0, 1000, 500), across=Linear(0, 10), up=Linear(0, 10))
+        out = FlowBand(panel, [(1, 5), (9, 5)], [1], 40)
+        back = FlowBand(panel, [(1, 5), (9, 5), (1, 5.6)], [1, 0.5], 40)
+        alone, both = (_painted(band)[:, [200, 400, 600, 800]] for band in (out, back))
+        assert (both >= alone).all()
+        assert alone.sum(axis=0) == pytest.approx([40] * 4, abs=1)
+
+    def test_a_band_that_crosses_itself_has_no_hole(self) -> None:
+        """Where two stretches cross there is colour, and in the loop between them there is none."""
+        path = [(20, 25), (80, 25), (80, 45), (50, 45), (50, 5)]
+        painted = _painted(FlowBand(PANEL, path, 4000, 0.01))
+        assert painted[232:268, 482:518].min() == 1
+        assert painted[80:220, 530:770].max() == 0
+
+    def test_a_curve_tighter_than_the_band_has_no_hole(self) -> None:
+        """Where a swept way turns in less than half the band's width the inner edge crosses itself, and is filled."""
+        path = [(30, 20), (50, 22), (50, 26), (30, 28)]
+        band = FlowBand(PANEL, path, 10000, 0.01, curved=True)
+        painted = _painted(band)
+        for left, right in band.edges():
+            for share in (0.03, 0.25, 0.5, 0.75, 0.97):
+                x, y = (left + share * (right - left))[1:-1].astype(int).T
+                assert painted[y, x].min() == 1
+
+    @pytest.mark.parametrize(
+        ("amounts", "sharpest"),
+        [([4000, 4000], 180), ([4000, 2500], 165)],
+        ids=["even", "stepped"],
+    )
+    def test_no_pale_line_lies_between_two_stretches(self, amounts, sharpest) -> None:
+        """At a bend of any angle all the paper within the narrower's half width of the way is covered, right up to the joint.
+
+        A step at a sharper corner than the last has its own edge within a pixel of the joint.
+        """
+        half = min(amounts) * 0.005 - 1
+        down, right = np.mgrid[200:300, 450:550] + 0.5
+        for turn in range(0, sharpest + 1, 3):
+            end = np.array([500, 250]) + 200 * np.array(
+                [math.cos(math.radians(turn)), math.sin(math.radians(turn))]
+            )
+            path = np.stack(PANEL.read([(300, 250), (500, 250), end]), axis=1)
+            painted = _painted(FlowBand(PANEL, path, amounts, 0.01))[200:300, 450:550]
+            for (x, y), way in (((300, 250), (1, 0)), ((500, 250), (end - (500, 250)) / 200)):
+                along = (right - x) * way[0] + (down - y) * way[1]
+                aside = np.abs((right - x) * way[1] - (down - y) * way[0])
+                within = (along > 0) & (along < 200) & (aside < half)
+                assert painted[within].min() == 1, f"a turn of {turn} degrees"
+
+    def test_a_sharp_corner_is_cut_across(self) -> None:
+        """Beyond the corner of two stretches that turn back there is colour from the one's outer corner to the other's."""
+        painted = _painted(FlowBand(PANEL, [(20, 25), (60, 25), (30, 45)], 4000, 0.01))
+        assert painted[251, 603] == 1
+        assert painted[251, 613] == 0
+
+    def test_a_stretch_of_nothing_is_bare(self) -> None:
+        """Where nothing goes along the way there is no colour, not even a hair of it."""
+        painted = _painted(FlowBand(PANEL, [(10, 10), (40, 10), (60, 10), (90, 10)], [9, 0, 9], 2))
+        assert painted[:, 410:590].max() == 0
+        assert painted[400, 300] == painted[400, 700] == 1
+
+
 @pytest.mark.parametrize(
     ("given", "message"),
     [
@@ -143,8 +215,23 @@ def test_no_figure_is_upside_down(path) -> None:
             {"amounts": [1, 2], "path": [(1, 1), (1, 1), (2, 2)]},
             "points 0 and 1 of the path are the same",
         ),
+        (
+            {"amounts": [1, 2], "path": [(1, 1), (5, None), (9, 1)]},
+            "point 1 of the path is .5.*nan",
+        ),
+        ({"amounts": [1, 2], "path": [(1, 1), (5, 5), (float("inf"), 1)]}, "point 2 of the path"),
+        ({"amounts": [1, float("inf")]}, "amount 1 is inf"),
     ],
-    ids=["lengths", "under-nought", "missing", "no-width", "a-stop"],
+    ids=[
+        "lengths",
+        "under-nought",
+        "missing",
+        "no-width",
+        "a-stop",
+        "a-missing-point",
+        "a-point-without-end",
+        "without-end",
+    ],
 )
 def test_a_table_that_is_no_band_is_refused(given, message) -> None:
     """The message says which amount or point."""
