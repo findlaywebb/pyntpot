@@ -79,8 +79,9 @@ map's.
 | `potters_pink` | `#dcaea6` | 0.92 | PR233 | chrome tin pink |
 
 Codes checked on 2026-12-27 against the Color of Art Pigment Database, artiscreation.com, pages `white`,
-`yellow`, `blue` and `red`, each of which lists the name under the code. Colours and transparencies are set
-by eye against the paints as gouache, as the ten tubes' are. 0.80 for the white is on purpose. Over `night`,
+`yellow`, `blue` and `red`, each of which lists the name under the code. The colours and
+transparencies are chosen, not measured: no source gives them, and they were judged by eye on the prototype.
+0.80 for the white is on purpose. Over `night`,
 whose green is 45, its densities of 0.05, 0.15, 0.4 and 0.9 show 72, 109, 157 and 194: four clear steps. At
 0.95 a density of 0.1 already hides over half.
 
