@@ -25,8 +25,9 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![The price of wheat, and wages, 1565 to 1821](data-by-hand/thumbnails/wheat-and-wages.webp "The price of wheat, and wages, 1565 to 1821")](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821)
 [![The storm of the Royal Charter, 26 October 1859](data-by-hand/thumbnails/royal-charter-storm.webp "The storm of the Royal Charter, 26 October 1859")](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859)
 [![The heights of mountains and the lengths of rivers](data-by-hand/thumbnails/heights-and-lengths.webp "The heights of mountains and the lengths of rivers")](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers)
+[![A colour for every year](data-by-hand/thumbnails/colour-for-every-year.webp "A colour for every year")](data-by-hand.md#a-colour-for-every-year)
 
-[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers).
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers), [A colour for every year](data-by-hand.md#a-colour-for-every-year).
 
 ## [Natural history](natural-history.md)
 
