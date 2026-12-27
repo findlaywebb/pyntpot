@@ -1,7 +1,7 @@
 """What a part asks of the table it is given, and how it says what is wrong with it.
 
 Key functions: `numbers`, a column as an array with NaN for a gap; `as_long_as`, columns of one length; `on_the_side`, no
-value past an end of its measure.
+value past an end of its measure; `none_missing`, no gap in a column that says where things stand.
 
 Every message names the part, the row, the value and what the value should have been.
 """
@@ -32,6 +32,21 @@ def as_long_as(part: str, **columns: Sized) -> None:
     if len(set(lengths.values())) > 1:
         told = ", ".join(f"{name} has {length}" for name, length in lengths.items())
         raise ValueError(f"{part}: every row needs one of each, and {told}")
+
+
+def none_missing(part: str, column: str, values: npt.ArrayLike, measure: Measure) -> None:
+    """Refuse a gap in a column of places, since what stands nowhere would be left out.
+
+    Raises:
+        ValueError: When there is one; the message names the row.
+    """
+    share = np.atleast_1d(measure.share(np.atleast_1d(np.asarray(values))))
+    missing = np.flatnonzero(np.isnan(share))
+    if len(missing):
+        raise ValueError(
+            f"{part}: row {missing[0]} of {column} is missing, and it says where the row stands: "
+            "give it, or leave the row out"
+        )
 
 
 def on_the_side(part: str, column: str, values: npt.ArrayLike, measure: Measure) -> None:
