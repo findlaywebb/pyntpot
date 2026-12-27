@@ -26,6 +26,8 @@ MOON_COLUMNS = {
     "elongation_deg": 10,
     "phase_angle_deg": 12,
 }
+#: The months as Horizons writes them.
+MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 #: The months Galileo's notes run through, by the start of their names.
 MONTHS = {"Jan": 1, "Feb": 2, "Mar": 3}
 #: How an entry of Galileo's notes begins, in the journal form and in the opening narrative.
@@ -37,12 +39,11 @@ def table(path: Path) -> tuple[np.ndarray, list[list[str]]]:
     """A Horizons CSV answer's times and, for each, its other columns as text."""
     body = path.read_text(encoding="utf-8").split("$$SOE\n")[1].split("$$EOE")[0]
     rows = [line.split(",") for line in body.splitlines()]
-    months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
     times = []
     for row in rows:
         date, clock = row[0].split()
         year, month, day = date.split("-")
-        times.append(f"{year}-{months.index(month) + 1:02d}-{day}T{clock}")
+        times.append(f"{year}-{MONTH_NAMES.index(month) + 1:02d}-{day}T{clock}")
     return np.array(times, "datetime64[m]"), [[c.strip() for c in row[3:-1]] for row in rows]
 
 

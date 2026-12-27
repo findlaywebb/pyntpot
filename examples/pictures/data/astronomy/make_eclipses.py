@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+#: The first and last year of the eclipses looked at.
+YEARS = (1700, 2100)
 #: The box looked in: south, west, north, east, and its cells a degree.
 BOX, CELLS = (49.0, -11.0, 61.0, 2.5), 20
 #: The Earth's polar radius over its equatorial radius.
@@ -27,7 +29,9 @@ def element(row: dict[str, str], name: str, t: float) -> float:
     return sum(float(row[f"{name}{i}"]) * t**i for i in range(4) if f"{name}{i}" in row)
 
 
-def shadow(row: dict[str, str], t: float, lat: np.ndarray, lon: np.ndarray) -> tuple[np.ndarray, ...]:
+def shadow(
+    row: dict[str, str], t: float, lat: np.ndarray, lon: np.ndarray
+) -> tuple[np.ndarray, ...]:
     """Where each place stands from the shadow's axis at `t`: two offsets and its height above it."""
     reduced = np.arctan(FLAT * np.tan(np.radians(lat)))
     rs, rc = FLAT * np.sin(reduced), np.cos(reduced)
@@ -87,7 +91,7 @@ def totality(row: dict[str, str], times: list[float]) -> tuple[np.ndarray, np.nd
 def eclipses(source: Path) -> dict[str, np.ndarray]:
     """Every total eclipse of 1700 to 2100 whose totality touches the box."""
     with source.open(encoding="utf-8", newline="") as table:
-        rows = [r for r in csv.DictReader(table) if 1700 <= int(r["year"]) <= 2100]
+        rows = [r for r in csv.DictReader(table) if YEARS[0] <= int(r["year"]) <= YEARS[1]]
     dates, seconds, clocks = [], [], []
     for row in rows:
         times = near(row) if row["eclipse_type"][0] in "TH" else []

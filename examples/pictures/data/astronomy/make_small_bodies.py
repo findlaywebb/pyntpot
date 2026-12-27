@@ -20,7 +20,8 @@ CALENDAR = re.compile(r"TP=\s*(-?\d+-\w{3}-\d+)\.\d+")
 def read(path: Path) -> tuple[list[str], list[list[str | None]]]:
     """A Small-Body Database answer's column names and rows."""
     answer = json.loads(path.read_text(encoding="utf-8"))
-    return answer["fields"], answer["data"]
+    fields = [str(name) for name in answer["fields"]]
+    return fields, [[None if v is None else str(v) for v in row] for row in answer["data"]]
 
 
 def numbers(rows: list[list[str | None]], column: int) -> np.ndarray:
