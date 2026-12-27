@@ -15,6 +15,7 @@ import math
 import numpy as np
 
 from pyntpot.ink.checks import checked
+from pyntpot.ink.grain import resized
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.noise import F32, fbm_aniso, smoothstep
 from pyntpot.ink.polyline import Point
@@ -48,7 +49,8 @@ def wood_grain(
         line_px: How far apart the lines lie, in the middling run.
         knots: How many knots the lines bend round.
         angle: The way the plank lies, in radians from the page's horizontal, y down.
-        seed: Another seed is another plank. Blocks cut from one plank share a seed.
+        seed: Another seed is another plank. Blocks cut from one plank share a seed. A proof has the print's
+            plank, and takes as long as the print to make it.
 
     Returns:
         A field, `(h, w)` in 0 to 1: high where the wood is hard and prints pale.
@@ -61,17 +63,14 @@ def wood_grain(
     if knots < 0:
         raise ValueError(f"knots is 0 or more, got {knots}")
     rng = keyed_rng(seed, "plank")
-    along, across = _turned(sheet, angle)
-    lines = across / F32(line_px)
-    for far, cell, stretch in _WANDER:
-        lines += F32(far) * (streaks(sheet, (cell, stretch, angle), 2, rng) - F32(0.5))
-    for _ in range(knots):
-        x, y = rng.uniform((along.min(), across.min()), (along.max(), across.max()))
-        wide = rng.uniform(*_KNOT)
-        up = (across - F32(y)) / F32(line_px * wide)
-        far = np.hypot((along - F32(x)) / F32(line_px * wide * _KNOT_LONG), up)
-        lines += F32(0.45 * wide) * np.tanh(4 * up) * np.exp(-(far**2))
+    # A proof's plank is the print's, worked out at full size and averaged. On a sheet that is larger than full
+    # size only the run of the lines is, and they are cut as finely as the sheet is.
+    shape, whole = (sheet.h, sheet.w), sheet._full
+    lines = _lines(whole, (line_px, knots, angle), rng)
     first, last = float(lines.min()), float(lines.max())
+    larger = sheet.scale > 1
+    if larger:
+        lines = resized(lines, shape)
     years = rng.uniform(*_YEARS, max(int(last - first), 1) + 2)
     edges = np.concatenate([[0.0], np.cumsum(years)])
     count = np.interp(
@@ -82,8 +81,35 @@ def wood_grain(
         (1 - part) / F32(_STOP), 0, 1
     )
     strength = rng.uniform(0.35, 1.0, len(edges) + 1)[count.astype(np.intp)].astype(F32)
-    pores = streaks(sheet, (*_PORE, angle), 2, rng)
-    return np.clip((1 - F32(_PORES)) * late * strength + F32(_PORES) * pores, 0, 1)
+    if larger:
+        pores = streaks(sheet, (*_PORE, angle), 2, rng)
+    else:
+        pores = fbm_aniso(whole, _PORE[0], 2, rng, _PORE[1], angle)
+    plank = np.clip((1 - F32(_PORES)) * late * strength + F32(_PORES) * pores, 0, 1)
+    return plank if plank.shape == shape else resized(plank, shape)
+
+
+def _lines(
+    shape: tuple[int, int], how: tuple[float, int, float], rng: np.random.Generator
+) -> np.ndarray:
+    """How many lines of a plank lie before each pixel at full size: evenly apart, wandering, bent round knots.
+
+    `how` is how far apart they lie, how many knots there are and the way the plank lies.
+    """
+    line_px, knots, angle = how
+    row, column = np.arange(shape[0], dtype=F32)[:, None], np.arange(shape[1], dtype=F32)[None, :]
+    cos, sin = F32(math.cos(angle)), F32(math.sin(angle))
+    along, across = column * cos + row * sin, row * cos - column * sin
+    lines = across / F32(line_px)
+    for far, cell, stretch in _WANDER:
+        lines += F32(far) * (fbm_aniso(shape, cell, 2, rng, stretch, angle) - F32(0.5))
+    for _ in range(knots):
+        x, y = rng.uniform((along.min(), across.min()), (along.max(), across.max()))
+        wide = rng.uniform(*_KNOT)
+        up = (across - F32(y)) / F32(line_px * wide)
+        far = np.hypot((along - F32(x)) / F32(line_px * wide * _KNOT_LONG), up)
+        lines += F32(0.45 * wide) * np.tanh(4 * up) * np.exp(-(far**2))
+    return lines
 
 
 def bokashi(
@@ -134,11 +160,3 @@ def streaks(
         return fbm_aniso(shape, fibre[0], octaves, rng, fibre[1], fibre[2])
     full = (max(round(sheet.h / sheet.scale), 1), max(round(sheet.w / sheet.scale), 1))
     return proof_fbm_aniso(shape, full, fibre, octaves, rng)
-
-
-def _turned(sheet: Sheet, angle: float) -> tuple[np.ndarray, np.ndarray]:
-    """How far each pixel lies along a way and across it, in full-size pixels."""
-    row = np.arange(sheet.h, dtype=F32)[:, None] / F32(sheet.scale)
-    column = np.arange(sheet.w, dtype=F32)[None, :] / F32(sheet.scale)
-    cos, sin = F32(math.cos(angle)), F32(math.sin(angle))
-    return column * cos + row * sin, row * cos - column * sin
