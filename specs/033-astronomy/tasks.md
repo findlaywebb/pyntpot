@@ -6,14 +6,16 @@
 - [x] A10 the gaps in the belt of asteroids; the outer belt added to its data
 - [x] A8 the dark lines in the light of the Sun
 - [x] A4 stars known to have planets
-- [x] A1
-- [x] A5
-- [ ] A6
-- [x] A7
-- [ ] A9
-- [ ] A11
-- [ ] A12
+- [x] A1 the Moon at first quarter, 1609
+- [x] A5 Saturn for thirty years
+- [ ] A6 a nebula in chalk: not painted; the user asked for no more new pictures
+- [x] A7 the total eclipse of 1878
+- [ ] A9 Mars in two hemispheres: being painted, at the user's request
+- [ ] A11 the comets of the nineteenth century: not painted, for the same reason as A6, and the data taken out
+- [ ] A12 paths of total eclipses over the British Isles: being painted, at the user's request
 - [x] A13 the families of other suns, as a round scheme
-- [ ] A14
-- [x] A15
-- [ ] Every data file has a reader, and the gallery's tests are green
+- [ ] A14 a year of Moons, 2027: not painted, for the same reason as A6, and the data taken out
+- [x] A15 the Milky Way unrolled
+- [x] Every data file has a reader, and the tests of the docs and the architecture are green
+- [ ] The entry of the Milky Way says what licence the map of brightness has
+- [ ] The plate of Saturn, or its entry, says that its nights are ten days apart
