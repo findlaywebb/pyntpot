@@ -1,132 +1,109 @@
-"""One stem of bamboo and nine leaves in one ink, 460 by 680 pixels, with a seal of our own: a leaf.
+"""One stem of bamboo and its leaves in one ink, 460 by 680 pixels, with a seal of our own: a leaf.
 
-It is painted with what the package has: a pen of the leaf's own width, whose `widths` say how the hand pressed.
+The strokes are those of the gallery's ink kits, so `examples/pictures` has to be on the path:
+`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py out/`
 """
 
 import argparse
-from collections.abc import Sequence
-from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from ink_plants_kit import bamboo_branch, bamboo_leaf, bamboo_node, bamboo_stem
+from ink_strokes_kit import to_scale
+from painting_kit import layer
 
 from pyntpot.ink import (
+    INK_TONES,
+    BrushStroke,
     Canvas,
     Colour,
+    Dip,
     PaperStyle,
-    Pen,
     Sheet,
+    Tuft,
     WashOptions,
     composite,
-    filled,
-    ink_lines,
+    lay_strokes,
     paper_plate,
-    pigment,
-    rgb,
     save_image,
     wash,
 )
 
 W, H, SEED = 460, 680, 5
-#: Ink in the bowl, from water with a drop in it to black.
-PALE, MIDDLE, DARK, BLACK = 0.19, 0.32, 0.52, 0.93
-#: A press and a lift, as shares of the widest: set down, spread by four tenths of the way, drawn out to nothing.
-LEAF = np.array([0.08, 0.55, 0.88, 1.0, 0.95, 0.8, 0.62, 0.42, 0.22, 0.07])
+PALE, HEAVY, THICK, BLACK = (INK_TONES[name] for name in ("pale", "heavy", "thick", "scorched"))
+JOINTS = [(128, 700), (137, 596), (149, 452), (161, 292), (170, 118), (174, -60)]
+#: Where the near leaves hang from, and for each its tip, how broad it is pressed and its tone: one is a thread.
+NEAR = (268, 236)
+NEAR_LEAVES = [
+    ((398, 268), 21, BLACK),
+    ((346, 352), 25, BLACK),
+    ((278, 366), 13, THICK),
+    ((222, 330), 4, BLACK),
+    ((380, 196), 8, THICK),
+]
+FAR = (262, 416)
+FAR_LEAVES = [((362, 446), 16, PALE), ((318, 508), 20, PALE), ((256, 506), 6, PALE)]
 
 
-def leaf(root: tuple[float, float], toward: float, length: float, bend: float) -> np.ndarray:
-    """The path of one leaf: from the twig outward, falling a little as it goes."""
-    t = np.linspace(0, 1, 24)
-    turn = np.radians(toward) + bend * t
-    step = length / 23 * np.column_stack([np.cos(turn), np.sin(turn)])
-    return np.asarray(root) + np.cumsum(step, axis=0)
-
-
-def strokes(
-    paths: Sequence[np.ndarray], width: float, press: np.ndarray, sheet: Sheet, seed: int
-) -> np.ndarray:
-    """Some strokes of one loading, each pressed a little differently, with no rim."""
+def cluster(
+    root: tuple[float, float], leaves: list[tuple[tuple[float, float], float, float]], seed: int
+) -> list[BrushStroke]:
+    """Leaves from one twig, each from a place a little way off the last."""
     rng = np.random.default_rng(seed)
-    each = [press * rng.uniform(0.75, 1.2) for _ in paths]
-    brush = Pen(width_px=width, ragged_px=0.5, vary=0.05)
-    return ink_lines(paths, brush, sheet, seed=seed, widths=each)
+    strokes = []
+    for tip, width, tone in leaves:
+        x, y = np.add(root, rng.normal(0, 3.5, 2))
+        strokes += bamboo_leaf(
+            (x, y), tip, width_px=width, tone=tone, bend=rng.uniform(-0.09, 0.09), seed=seed
+        )
+    return strokes
+
+
+def half_joint(x: float, y: float) -> BrushStroke:
+    """A joint marked on one side only: one short stroke, pressed where it lands."""
+    return BrushStroke(
+        points=[(x - 13, y - 5), (x - 7, y + 1), (x + 2, y + 1)],
+        tuft=Tuft(width_px=6),
+        dip=Dip(ink=BLACK),
+        press=[0.9, 0.6, 0.1],
+    )
 
 
 def main(out_dir: Path) -> Path:
     """Paint it."""
-    sheet = Sheet(w=W, h=H, gran_px=3.0, seed=SEED, fibre=0.15, damp=0.0)
+    sheet = Sheet(w=W, h=H, gran_px=3.0, seed=SEED, damp=0.0, kind="xuan")
     style = PaperStyle(
         paper_hex=Colour("#ece4d2"), paper_edge="aged", paper_vignette=0.12, paper_pulp=0.12
     )
+    bare = np.zeros((H, W), np.float32)
 
-    # The stem, from the foot up, a stroke a joint; joints lengthen as they rise, and the gaps are never ruled off.
-    knots = np.array(
-        [[128, 700], [137, 596], [149, 468], [163, 316], [174, 150], [180, -40]], np.float64
-    )
-    joints = []
-    for low, high in pairwise(knots.tolist()):
-        way = np.subtract(high, low) / np.hypot(high[0] - low[0], high[1] - low[1])
-        joints.append(np.linspace(np.add(low, 6 * way), np.subtract(high, 5 * way), 12))
-    ends = np.array([1.04, 0.97, 0.92, 0.91, 0.91, 0.93, 1.04])
-    stem = strokes(joints, 17, ends, sheet, 1) * 0.24
-    hairs = [np.add(line, (off, 0)) for line in joints for off in (-6.2, 1.5, 4.4, 6.6)]
-    streak = strokes(hairs, 2.6, np.array([1.2, 0.8, 0.3, 0.7, 1.1]), sheet, 2) * 0.2
-    ticks = [
-        np.add(knot, [(-9, -3), (-3, 1.5), (5, 1), (10, -4 + n)])
-        for n, knot in enumerate(knots[1:5])
-    ]
-    joint = strokes(ticks, 3.4, np.array([1.0, 0.5, 0.6, 1.1]), sheet, 3) * BLACK
-    twig = strokes(
-        [np.array([[165, 312], [214, 262], [268, 236]]), np.array([[214, 262], [246, 214]])],
-        2.6,
-        np.array([1, 0.7, 0.5]),
-        sheet,
-        4,
-    )
+    # From the foot up. Of four joints one is a cup, two a stroke on one side and one is left as a gap.
+    stem = bamboo_stem(JOINTS, width_px=22, tone=HEAVY, seed=1)
+    joints = [half_joint(137, 596), half_joint(161, 292)]
+    joints += bamboo_node((149, 452), (161, 292), width_px=22, tone=BLACK, seed=2)
+    twigs = bamboo_branch([(164, 288), (214, 256), NEAR], width_px=5, tone=THICK, seed=3)
+    twigs += bamboo_branch([(152, 448), (208, 424), FAR], width_px=4, tone=PALE, seed=4)
 
-    near = [
-        ((268, 236), 24, 132, 0.35),
-        ((266, 236), 58, 118, 0.2),
-        ((262, 238), 92, 96, -0.15),
-        ((246, 214), -12, 104, 0.5),
-        ((247, 215), 36, 78, 0.3),
-    ]
-    far = [
-        ((292, 420), 40, 96, 0.25),
-        ((290, 420), 74, 84, 0.1),
-        ((288, 421), 112, 70, -0.2),
-        ((296, 418), 8, 74, 0.4),
-    ]
-    leaves = strokes([leaf(*one) for one in near], 18, LEAF, sheet, 5) * BLACK
-    behind = strokes([leaf(*one) for one in far], 15, LEAF, sheet, 6) * PALE
+    # The pale leaves run into one another; everything near is laid on them when they are dry.
+    ink = lay_strokes(bare, to_scale(cluster(FAR, FAR_LEAVES, 5), sheet), sheet, run_px=2)
+    ink = lay_strokes(ink, to_scale([*stem, *joints, *twigs], sheet), sheet)
+    ink = lay_strokes(ink, to_scale(cluster(NEAR, NEAR_LEAVES, 6), sheet), sheet)
 
-    seal = np.zeros((H, W), np.float32)
-    seal[588:632, 372:416] = 1
-    figure = filled(
-        [np.vstack([leaf((379, 625), -78, 44, 1.1), leaf((379, 625), -12, 44, -1.1)[::-1]])],
-        w=W,
-        h=H,
-    )
+    # The seal: a red ground, with a leaf left bare in it by the same brush.
+    ground = bare.copy()
+    ground[588:632, 372:416] = 1
+    leaf = bamboo_leaf((378, 626), (411, 593), width_px=19, tone=1.0, bend=0.05, seed=7)
+    figure = np.clip(2 * lay_strokes(bare, to_scale(leaf, sheet), sheet), 0, 1)
     pressed = wash(
-        np.clip(seal - figure, 0, 1),
+        ground * (1 - figure),
         sheet,
         body=0.85,
         pool=0.0,
         options=WashOptions(uneven=0.5, tooth=0.6),
     )
 
-    ink = np.clip(
-        np.maximum.reduce([stem + streak, joint, twig * DARK, leaves, behind]), 0, 1
-    ).astype(np.float32)
     page = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
-    page = composite(
-        [
-            (ink, rgb("#1d1c1f")),
-            (pressed, rgb("#b23a26"), pigment("naples_yellow").transparency or 0.9),
-        ],
-        page,
-        style,
-    )
+    page = composite([layer(ink, "pine_soot"), layer(pressed, "cinnabar")], page, style)
     path = out_dir / "bamboo-leaves.png"
     save_image(np.clip(page, 0, 1), path)
     return path
