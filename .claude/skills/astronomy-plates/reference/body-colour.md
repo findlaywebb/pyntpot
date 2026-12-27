@@ -11,6 +11,8 @@ Chinese white on night paper, by density:
 | 0.4 | Pale |
 | 0.9 | Full |
 
+All of these are with the pigment's own transparency as the layer's third number. Left out, 0.9 of white on night paper comes to 46 of 255, against 193 with it.
+
 ## Which white
 
 | Name | For |

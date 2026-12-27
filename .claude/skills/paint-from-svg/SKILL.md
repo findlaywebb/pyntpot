@@ -30,7 +30,7 @@ How loose is loose enough: [reference/looseness.md](reference/looseness.md).
 ## Prepare the file
 
 - Give each kind of part a `class` (`vein`, `petal`), and each whole thing (a leaf with its veins) a `g` with one. Everything after this is said by class.
-- Order shapes back to front. The reader keeps the file's order, and a fill is laid round what stands before it.
+- Order shapes back to front. The reader keeps the file's order, and a fill is laid round what is in front of it, and in a recipe a stroke stops there too.
 - Give an open line `fill="none"`. SVG fills a path that names no fill in black, even an open one.
 - Text must be outlines, or better, left out and lettered with `pyntpot.letters.inscribe`.
 
@@ -42,7 +42,9 @@ The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or i
 
 - **Tone**: `body` as a pair, and `toward_deg`, so that no fill is flat. A mix is a mapping of pigment to such a pair: green at the top, sienna at the foot.
 - **Hatching that follows form**: `follow=".vein"`, or `angle_deg=np.degrees(rise_angle(field))` from `pyntpot.ink.rise_angle`.
-- **A sliver of dry paper** between two fills: `gap_px` of about 1.
+- **A sliver of dry paper** between two fills: `gap_px` of about 1. Under 0 the two run into each other and are darker where they meet. `line_gap_px` is the same for a stroke.
+- **Veins finer than their outline**: `open_width` under 1.
+- **Hatching over a wash**: two recipes with the same looseness, variation and seed, so that both lay the same shapes. In the second, `body=0` for what is not hatched and `stroke="none"` everywhere. Lay both sets of `pyntpot.ink.drawing_layers`.
 - **Something the recipe cannot say**: a function as `fill` or `stroke`. It is handed a window of the plate, not the whole of it, so it may not use absolute places.
 
 ## Worked example
@@ -51,6 +53,7 @@ The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or i
 
 ## Gotchas
 
+- **Fill and outline parted company** when a drawing went through `pyntpot.ink.redraw` first and a recipe after. Put the looseness in the recipe.
 - **One looseness for the whole drawing rounds every corner alike**, and it reads as cut from a stencil. `corner_px` belongs on the colour; leave the pen's corners sharp.
 - **Looseness is in full-size pixels and does not know how big the thing is.** What suited the fell wrecked trees 30 px across. Give small parts an entry of their own.
 - **Cells that touch came apart under `vary`.** Use `warp`, with `share_edges`.

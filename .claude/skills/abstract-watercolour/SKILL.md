@@ -36,7 +36,7 @@ How water, waiting and tilt behave is being rebuilt; the first numbers are in `t
 
 ## Worked example
 
-`scripts/three_pours.py OUT`, 680 pixels wide in about four seconds. It is an exercise and not a finished picture. The second try was better than the first for two reasons only: the blue was made to leave the sheet on two sides, and its tone made to fall from corner to corner. Its weak points: the ochre is too even, and the dry stroke is a separate thing laid on top.
+`scripts/three_pours.py OUT`, 680 pixels wide in about four seconds. It is an exercise and not a finished picture. The second try was better than the first for two reasons only: the blue was made to leave the sheet on two sides, and its tone made to fall from corner to corner. Its weak points: the blue's edge is blurred all round, where it should be crisp with a rim and soft in one place only; the ochre is too even; the dry stroke is a separate thing laid on top.
 
 ## Gotchas
 

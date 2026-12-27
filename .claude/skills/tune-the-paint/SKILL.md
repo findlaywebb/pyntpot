@@ -9,7 +9,7 @@ For anyone about to edit `src/pyntpot/ink/` or `src/pyntpot/letters/` for the sa
 
 ## The one principle
 
-**Measure a scan, then match it; and nothing that is painted today moves.** By eye alone the engine drifts toward what looks lively at 300%, which at 1:1 is noise.
+**Measure a scan, then match it; and nothing that is painted today moves.**
 
 ## Measure
 
@@ -60,5 +60,5 @@ The rest of a public change is in CLAUDE.md and `new-feature`. Test first, and m
 
 - **Lattice noise shows its lattice at small cells**: a crayon at 2 px came out in blocks. Blur white noise instead.
 - **Drying the sheet by changing its `wet` array paled every wash**, because the tone reads it too. `damp` is read by the edge alone.
-- **Two marks with one seed and one shape were identical to the bit**, wherever they lay. Key a mark on its place as well as its seed.
+- **In the plan for the ink brush, two marks with one seed and one shape were identical to the bit**, wherever they lay. Key a mark on its place as well as its seed.
 - **A tint is judged on its own tone.** At 0.45 our crayon had nearly twice the grain of Nightingale's, and looked wrong; at the tone of hers, 0.33, it was within a tenth of it. Nothing needed tuning.

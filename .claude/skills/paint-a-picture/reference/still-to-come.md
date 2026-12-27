@@ -1,6 +1,6 @@
 # Still to come
 
-Checked against `integration` at `abd20f2a`, 27 December 2026. **The one place** where the picture skills name what the package does not have yet. When a row lands: check its names by import, move them into the skill in the last column, and delete the row here.
+Checked against `integration` at `79615f56`, 27 December 2026. **The one place** where the picture skills name what the package does not have yet. When a row lands: check its names by import, move them into the skill in the last column, and delete the row here.
 
 | What | Spec | Names, which may change | Until then | Skill |
 | --- | --- | --- | --- | --- |

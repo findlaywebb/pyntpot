@@ -48,6 +48,7 @@ Regularity does, at every scale. Look for the row on the left; the cure is in th
 | A long curve in a single sweep | Pulls, lifts and nearly joins | `pull_px` and `ends_px` of `pyntpot.ink.Looseness` |
 | Fill meets outline to the pixel | Misses, over here and short there | `pyntpot.ink.misfit`; give shapes that touch different seeds |
 | A flat tone, or grain of one size and strength all over | Lays grain in clouds, and tires to one side | `pyntpot.ink.tint`, a call for each shape; a `body` that is an array |
+| A fill with a blurred edge (reads as an airbrush) | Leaves a crisp edge with a darker rim; a broken one where the brush was dry; a soft one only where it was wet | `damp` well under 1 on the sheet, and `pool` over 0 in `pyntpot.ink.wash` |
 | Dashes on a beat | Never repeats a gap | `pyntpot.ink.dashes`, `vary` over 0.1 |
 | Crayon or hatching that all leans one way (reads as wood grain) | Turns the page | Another angle for each shape; `pyntpot.ink.rise_angle` where there is form |
 | Pale patches of one size (reads as camouflage), speckle of one size | Makes many small and few large | Draw sizes from a long-tailed spread, not a range |
@@ -73,6 +74,7 @@ Regularity does, at every scale. Look for the row on the left; the cure is in th
 ## Cost
 
 - A paint at full size takes 8 to 40 seconds; a script stays under about 90. Keep arrays `float32`.
+- 5,000 strokes of 4 to 14 px through one `pyntpot.ink.ink_lines` take 1.1 seconds. Lay a crowd in one call, not one by one.
 - A webp at quality 82 is 0.06 to 0.09 bytes a pixel, and dense hachures 0.19.
 - Pins are the means of 16 pixel blocks, held to 1.0 level. Another processor moves them by 0.55, a density 2% stronger by 1.93, a shift of one pixel by 11.
 
@@ -80,8 +82,9 @@ Regularity does, at every scale. Look for the row on the left; the cure is in th
 
 - **A proof of `pyntpot.ink.charge` or `pyntpot.ink.salt` is not the print.** Their fingers and stars fall elsewhere at another scale. Settle where they go at full size.
 - **A plan had brush joints three times too big in a proof**, because full-size lengths were read as render pixels. Handed a sheet, positions and arrays are render pixels and lengths are full-size (ADR 0114). `pyntpot.ink.hatch` and `pyntpot.ink.stipple` are handed no sheet, so scale those yourself.
-- **The default paper's even brown edge looks like a photo filter.** An old sheet browns in patches: `paper_edge="aged"` on `pyntpot.ink.PaperStyle`, with `paper_vignette` about 0.25 and `paper_pulp` 0.1 to 0.2 on cream. `pyntpot.ink.PAPERS` holds six toned and dark sheets made that way. Set the edge to 0 where the page has none to show. This did more for every example here than any change to the drawing.
-- **A wash's edge goes soft in patches** where the sheet is wet, which is wrong on a ruled chart or a printed plate. `damp=0.25` on the sheet keeps it crisp and does not pale it.
+- **The default paper's even brown edge looks like a photo filter.** An old sheet browns in patches: `paper_edge="aged"` on `pyntpot.ink.PaperStyle`, with `paper_vignette` about 0.25 and `paper_pulp` 0.1 to 0.2 on cream. `pyntpot.ink.PAPERS` holds six toned and dark sheets made that way. Set the edge to 0 where the page has none to show. This did more for the examples here than any other one change.
+- **At a `damp` of 1 a wash's edge goes soft in patches**, which blurred the end of a tint on a ruled chart. 0.25 keeps it crisp, and does not pale the wash.
+- **A pencil line that is thin and pale reads as dashes.** At 1.4 px and a strength of 0.34 it had gaps of 1 to 8 px. Use 2 px, or a strength of about 0.5.
 - **Tracking is in em units.** 1.6 meant as pixels spread a title off both sides of its plate; 0.08 was what was wanted.
 
 What the engine cannot do yet, for every style, is in one place: [reference/still-to-come.md](reference/still-to-come.md). Check it before you work round a gap.
