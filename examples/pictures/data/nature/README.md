@@ -20,3 +20,31 @@ The thirteen table plates are
 
 `rgb` is the colour of a two-hundred-year-old swatch as this scanner saw it, on browned paper;
 it is not what Syme's painter laid down. Dividing by `paper` takes out part of the browning.
+
+## Sizes of British birds' eggs
+
+Source: Howard Saunders, *An Illustrated Manual of British Birds* (public domain), the text
+of two scans: the 1899 edition,
+[`cu31924000047815_djvu.txt`](https://archive.org/download/cu31924000047815/cu31924000047815_djvu.txt)
+saved as `saunders.txt`, and the 1889,
+[`illustratedmanua01saun_djvu.txt`](https://archive.org/download/illustratedmanua01saun/illustratedmanua01saun_djvu.txt)
+saved as `s1889.txt`. `make_eggs.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `eggs.json` | 65 British birds, longest egg first: `bird`, `length_in`, `breadth_in` (inches, from 1899), `said` (the Manual's sentence on the eggs, as scanned, empty for a few), `in_1889` (the earlier edition's figures, null where its scan gave none) and `agrees`. | Of the 39 birds read from both scans, 34 give the same two figures. |
+
+The sizes give an egg's length and breadth, not its outline: how pointed it is must come from
+`said` ("pear-shaped") or from the painter. `said` keeps the scan's misreadings. The colours
+of the eggs are in those words, and nowhere as numbers.
+
+## Tree rings
+
+Source: the International Tree-Ring Data Bank at NOAA,
+[`brit008.rwl`](https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/europe/brit008.rwl),
+European oak at Lockwood, measured by Michael Baillie. A NOAA public data set; cite the Data
+Bank and the measurer. `make_rings.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `rings.json` | `site`, `species`, `cores` (15, longest first): `core`, `first_year`, `width_mm`, one a year from the pith outwards, 1652 to 1975 at the widest. | Year-to-year changes of the five longest cores correlate at 0.30 in the same year and about nothing a year out, so the years are aligned. |
