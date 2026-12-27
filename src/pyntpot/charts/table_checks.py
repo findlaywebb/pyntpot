@@ -1,0 +1,50 @@
+"""What a part asks of the table it is given, and how it says what is wrong with it.
+
+Key functions: `numbers`, a column as an array with NaN for a gap; `as_long_as`, columns of one length; `on_the_side`, no
+value past an end of its measure.
+
+Every message names the part, the row, the value and what the value should have been.
+"""
+
+from collections.abc import Sequence, Sized
+
+import numpy as np
+import numpy.typing as npt
+
+from pyntpot.charts.measures import Measure
+
+#: How far past its end a value may be, as a share of the side: a rounding error's worth.
+_SLACK = 1e-9
+
+
+def numbers(values: npt.ArrayLike | Sequence[float | None]) -> np.ndarray:
+    """A column of numbers, with NaN where there is None."""
+    return np.atleast_1d(np.asarray(values, dtype=np.float64))
+
+
+def as_long_as(part: str, **columns: Sized) -> None:
+    """Refuse columns that are not all as long as the first.
+
+    Raises:
+        ValueError: When one is not; the message gives each one's length.
+    """
+    lengths = {name: len(column) for name, column in columns.items()}
+    if len(set(lengths.values())) > 1:
+        told = ", ".join(f"{name} has {length}" for name, length in lengths.items())
+        raise ValueError(f"{part}: every row needs one of each, and {told}")
+
+
+def on_the_side(part: str, column: str, values: npt.ArrayLike, measure: Measure) -> None:
+    """Refuse a value past an end of its measure. A gap is let by.
+
+    Raises:
+        ValueError: When one is; the message names the row, the value and the two ends.
+    """
+    given = np.atleast_1d(np.asarray(values))
+    share = np.atleast_1d(measure.share(given))
+    past = np.flatnonzero((share < -_SLACK) | (share > 1 + _SLACK))
+    if len(past):
+        row, (first, last) = int(past[0]), measure.value([0.0, 1.0])
+        raise ValueError(
+            f"{part}: row {row} of {column} is {given[row]}, and the panel runs from {first} to {last}"
+        )
