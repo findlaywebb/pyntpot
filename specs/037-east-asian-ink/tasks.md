@@ -14,7 +14,7 @@ Stage 2:
 - [x] `ink_strokes_kit.py` and `ink_plants_kit.py`; tests
 - [x] Short strokes marked together: 5,000 needles in 7 s of processor time
 - [x] Plum flowers in several states, and water lines in groups, in the kits
-- [ ] `woodblock.py`; tests
+- [x] `woodblock.py`, `wood_fields.py`; tests
 - [ ] `gilding.py`, `sealing.py`; tests
 - [ ] Mutation-test the new functions
 

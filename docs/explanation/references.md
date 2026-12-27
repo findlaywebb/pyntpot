@@ -31,7 +31,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: DOUGLAS, D. H.; PEUCKER, T. K. (1973). ALGORITHMS FOR THE REDUCTION OF THE NUMBER OF POINTS REQUIRED TO REPRESENT A DIGITIZED LINE OR ITS CARICATURE. *Cartographica* 10(2), 112-122. https://doi.org/10.3138/FM57-6770-U75U-7727 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.polyline.simplify`, `pyntpot.ink.line_geometry.thinned`
+- Implemented in: `pyntpot.ink.polyline.simplify`, `pyntpot.ink.line_geometry.thinned`, which `pyntpot.ink.woodblock.cut_block` uses
 
 ## `chaikin` Chaikin corner cutting
 

@@ -135,6 +135,23 @@ density, for a pigment such as `pine_soot`.
 
 ::: pyntpot.ink.INK_TONES
 
+## Printing from a block of wood
+
+A print is flat shapes, one block a colour, and its line is a block too. Cut each mark with `cut_block`, print it with
+`print_block`, each block with an `Impression` and a `seed` of its own, and give the densities to `composite`, pale colours first.
+
+::: pyntpot.ink.cut_block
+
+::: pyntpot.ink.print_block
+
+::: pyntpot.ink.Impression
+
+::: pyntpot.ink.wood_grain
+
+::: pyntpot.ink.bokashi
+
+::: pyntpot.ink.emboss
+
 ## Building a mark and reading it back
 
 ::: pyntpot.ink.BrushStyle

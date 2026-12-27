@@ -101,6 +101,8 @@ def cut_block(
     too thin to stand breaks away, so a line that tapered to a hair ends short and blunt.
     A brush line for a key block wants a high `Dip.carry`: where it runs dry it breaks up here.
 
+    Source: `douglas-peucker` in docs/explanation/references.md, for where the cuts begin and end.
+
     Args:
         drawn: The mark, `(h, w)` in 0 to 1: a stroke of `lay_strokes`, a pen's line, or a mask.
         sheet: The paper.
