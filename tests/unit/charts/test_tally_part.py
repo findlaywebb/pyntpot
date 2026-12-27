@@ -1,0 +1,68 @@
+"""Tallies: a bar for every one of a count, in a pile that rises off its place."""
+
+import numpy as np
+import pytest
+
+from pyntpot.charts import COPPER_ENGRAVING, Linear, Panel, Tallies
+
+PANEL = Panel((0, 0, 1000, 1000), across=Linear(0, 100), up=Linear(0, 100))
+
+
+def test_there_is_a_bar_for_every_one() -> None:
+    """Three deaths and none and five are three bars, none and five."""
+    piles = Tallies(PANEL, [(10, 50), (20, 50), (30, 50)], [3, 0, 5]).piles()
+    assert [len(pile) for pile in piles] == [3, 0, 5]
+
+
+def test_a_pile_rises_by_a_bar_and_a_gap() -> None:
+    """Up the page from the place, each bar level and 20 long, its middle 10 pixels over the last."""
+    (pile,) = Tallies(PANEL, [(10, 50)], [3], long_px=20, thick_px=6, gap_px=4).piles()
+    assert [bar.tolist() for bar in pile] == [
+        [[pytest.approx(90), pytest.approx(y)], [pytest.approx(110), pytest.approx(y)]]
+        for y in (493, 483, 473)
+    ]
+
+
+def test_what_is_left_over_is_a_shorter_bar() -> None:
+    """At ten to a bar, 25 are two bars and half of one."""
+    (pile,) = Tallies(PANEL, [(10, 50)], [25], each=10, long_px=20).piles()
+    assert [float(np.ptp(bar[:, 0])) for bar in pile] == pytest.approx([20, 20, 10])
+
+
+def test_a_tall_pile_goes_on_beside_itself() -> None:
+    """Five bars no more than two high are three columns, evenly about the place."""
+    (pile,) = Tallies(PANEL, [(50, 50)], [5], tall=2, long_px=20, gap_px=2).piles()
+    assert [float(bar[:, 0].mean()) for bar in pile] == pytest.approx([477, 477, 500, 500, 523])
+
+
+def test_piles_stand_off_a_street_on_their_own_side() -> None:
+    """Of two places by a level street the one over it rises and the one under it falls."""
+    piles = Tallies(PANEL, [(50, 55), (50, 45)], [2, 2], away=[(0, 50), (100, 50)]).piles()
+    over, under = (pile[1][:, 1].mean() - pile[0][:, 1].mean() for pile in piles)
+    assert over < 0 < under
+
+
+@pytest.mark.parametrize("turn", [1, -1], ids=["one-way-round", "the-other"])
+def test_piles_on_a_shore_stand_on_the_land(turn) -> None:
+    """A place on a closed line has its pile outside it, whichever way round the line was drawn."""
+    lake = [(40, 40), (60, 40), (60, 60), (40, 60), (40, 40)][::turn]
+    west, north = Tallies(PANEL, [(40, 50), (50, 60)], [1, 1], away=lake).piles()
+    assert west[0][:, 0].max() < 400
+    assert north[0][:, 1].max() < 400
+
+
+def test_a_bar_is_as_thick_as_it_is_told_to_be() -> None:
+    """One pen draws them all, and its width is the bars'."""
+    drawn = Tallies(PANEL, [(10, 50)], [3], thick_px=7).drawn(COPPER_ENGRAVING)
+    assert getattr(drawn.lines[0].pen, "width_px", None) == 7
+
+
+@pytest.mark.parametrize(
+    ("counts", "message"),
+    [([1], "at has 2, counts has 1"), ([1, -3], "count 1 is -3.0"), ([1, None], "count 1 is nan")],
+    ids=["lengths", "under-nought", "missing"],
+)
+def test_a_table_that_is_no_count_is_refused(counts, message) -> None:
+    """The message says which count."""
+    with pytest.raises(ValueError, match=message):
+        Tallies(PANEL, [(1, 1), (2, 2)], counts)
