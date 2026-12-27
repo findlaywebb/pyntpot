@@ -51,11 +51,14 @@ class Colouring:
             from a grained stone; or `"gouache"`, flat body colour with the brush's streaks in it.
         body: How strong it is, 0 to 1.
         miss_px: The most the colour misses its outline by, in full-size pixels.
+        grain_px: The size of a crayon's grain, in full-size pixels; None is a fourteenth of the figures' size,
+            so that a small print has a finer stone and not a coarser tint.
     """
 
     kind: Literal["crayon", "gouache", "wash"] = "wash"
     body: float = 0.25
     miss_px: float = 5.0
+    grain_px: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)

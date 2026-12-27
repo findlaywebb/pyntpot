@@ -86,7 +86,7 @@ DRAWING_BOARD = Manner(
         heavy=replace(_RULING, width_px=3.0),
     ),
     colouring=Colouring(kind="gouache", body=0.89, miss_px=2.4),
-    faces=Faces(title="print-hand", between="print-hand", words="print-hand", figures="print-hand"),
+    faces=Faces(between="engraver-roman", words="engraver-roman"),
     hand=Looseness(sway_px=0.5, sway_cell_px=160, tremor_px=0.15, ends_px=2, corner_px=1),
     slack_px=0.8,
     ruled_capitals=True,

@@ -24,6 +24,8 @@ _STEPS: tuple[tuple[_Step, float], ...] = (
     ("month", 30.4),
     ("year", 365.2),
 )
+#: The most days that are lettered as one year.
+_ONE_YEAR = 370
 _MONTHS = (
     "Jan.",
     "Feb.",
@@ -96,8 +98,13 @@ class Dates:
         return tuple(str(day) for day in found if low <= day <= high)
 
     def text(self, value: float | str) -> str:
-        """The year on its first day, a month on its first, and otherwise the day and the month."""
+        """The year on its first day, a month on its first, and otherwise the day and the month.
+
+        Where the side is of a year or less the first of January is a month like the others.
+        """
         year, month, day = str(np.datetime64(str(value), "D")).rsplit("-", 2)
         if day != "01":
             return f"{int(day)} {_MONTHS[int(month) - 1]}"
-        return year if month == "01" else _MONTHS[int(month) - 1]
+        first, last = self._ends()
+        one_year = abs(int((last - first).astype(int))) <= _ONE_YEAR
+        return year if month == "01" and not one_year else _MONTHS[int(month) - 1]

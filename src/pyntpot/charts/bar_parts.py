@@ -179,7 +179,10 @@ class Bars:
             within = points[(points > begin) & (points < end)]
             x = np.concatenate([[begin], np.unique(within), [end]])
             level = self.foot.level_at(np.clip(x, begin + 1e-6, end - 1e-6))
-            return np.stack([x, np.where(np.isfinite(level), level, edge)], axis=1)
+            known = np.isfinite(level)
+            # Where the line stops within the bar its last value holds to the bar's side.
+            level = np.interp(x, x[known], level[known]) if known.any() else np.full(len(x), edge)
+            return np.stack([x, level], axis=1)
         feet = numbers(self.foot)
         level = float(self._out(feet[[row if len(feet) > 1 else 0]], side)[0])
         return np.array([[begin, level], [end, level]])

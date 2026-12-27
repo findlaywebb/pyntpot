@@ -75,6 +75,22 @@ def test_a_thin_band_is_true_and_has_a_line_down_it() -> None:
     assert [line.tolist() for line in hair.lines] == [[[500, 400], [900, 400]]]
 
 
+def test_one_amount_goes_the_whole_way() -> None:
+    """A single number is every stretch's, and it is lettered once."""
+    path = [(10, 10), (50, 10), (80, 40)]
+    band = Band(PANEL, path, 3000, 0.01, figures=True)
+    assert [_across(edges) for edges in band.edges()] == pytest.approx([30, 30])
+    assert len(band.drawn(LITHOGRAPH).words) == 1
+
+
+def test_a_figure_may_be_in_another_unit_and_size() -> None:
+    """Gigawatt hours are lettered as terawatt hours, half as large again."""
+    path = [(10, 10), (50, 10)]
+    band = Band(PANEL, path, 10654, 0.01, figures=lambda gwh: f"{gwh / 1000:.1f}", figure_size=1.5)
+    (word,) = band.drawn(LITHOGRAPH).words
+    assert (word.text, word.size) == ("10.7", LITHOGRAPH.type_size(1.5))
+
+
 def test_a_figure_is_across_a_wide_band_and_beside_a_narrow_one() -> None:
     """Both are written up the page across the way, and an amount that has not changed is written once."""
     path = [(10, 10), (40, 10), (60, 10), (90, 10)]

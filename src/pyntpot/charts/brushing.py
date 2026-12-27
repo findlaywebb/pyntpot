@@ -46,6 +46,7 @@ def brushed(
     # The strokes run into each other while they are wet, but each hair of the brush leaves its mark.
     scale = window.scale
     thick = 0.3 * blurred(broad, 6 * scale) + 0.7 * blurred(fine, 0.8 * scale)
+    thick += 1 - float(thick.mean())
     return thick, np.exp(-np.maximum(along, 0) / 190).astype(np.float32)
 
 

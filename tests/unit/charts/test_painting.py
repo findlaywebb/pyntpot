@@ -7,6 +7,7 @@ import pytest
 
 from pyntpot.charts import (
     COPPER_ENGRAVING,
+    DRAWING_BOARD,
     LITHOGRAPH,
     Bars,
     Chart,
@@ -21,8 +22,8 @@ from pyntpot.charts import (
     chart_layers,
     paint_chart,
 )
-from pyntpot.ink import resized
-from pyntpot.letters import Setting
+from pyntpot.ink import Colour, resized, rgb
+from pyntpot.letters import Setting, measure_setting
 
 PANEL = Panel((40, 40, 360, 240), across=Linear(0, 10), up=Linear(0, 20))
 #: A manner with no plate mark, for charts a few hundred pixels across.
@@ -153,3 +154,63 @@ def test_thin_colours_lie_on_one_another_when_neither_is_solid() -> None:
     ]
     layers = chart_layers(Chart((200, 200), both, manner=PLAIN))
     assert min(float(np.asarray(density)[100, 100]) for density, *_ in layers.colour) > 0.1
+
+
+def test_a_credit_is_small_at_the_foot_and_the_note_over_it() -> None:
+    """The two are apart, both under the chart and both on the page."""
+    chart = Chart(
+        (800, 600),
+        [Grid(Panel((80, 80, 720, 440), Linear(0, 10)))],
+        note="In tons.",
+        credit="By the Board.",
+    )
+    note, credit = (part.words[0] for part in chart.drawn()[-2:])
+    assert note.anchor is not None
+    assert credit.anchor is not None
+    assert 440 < note.anchor[1] < credit.anchor[1] - credit.size < 580
+    assert credit.size < note.size
+
+
+class TestDrawingBoard:
+    """Body colour and ruled capitals."""
+
+    def test_colour_covers_and_is_streaked_the_way_it_is_brushed(self) -> None:
+        """A level bar's colour changes more from row to row than along a row, and lets hardly any paper through."""
+        bar = Coloured(
+            [_box(20, 20, 380, 80)], "#b0182f", brushed=np.array([(20.0, 50), (380, 50)])
+        )
+        layers = chart_layers(Chart((400, 100), [Drawn(colours=[bar])], manner=DRAWING_BOARD))
+        density = np.asarray(layers.colour[0][0])[30:70, 150:350]
+        assert density.min() > 0.6
+        assert density.mean(axis=1).std() > 2 * density.mean(axis=0).std()
+
+    def test_a_word_is_ruled_where_its_face_would_have_it(self) -> None:
+        """Its ink begins and ends where the word measures, and stands on its foot."""
+        word = Setting("Workers", 24, anchor=(60, 100), face="engraver-roman")
+        layers = chart_layers(Chart((300, 140), [Drawn(words=[word])], manner=DRAWING_BOARD))
+        rows, columns = np.nonzero(layers.words[0][0] > 0.3)
+        assert columns.min() == pytest.approx(60, abs=5)
+        assert columns.max() == pytest.approx(60 + measure_setting(word)[0], abs=5)
+        assert (rows.min(), rows.max()) == (
+            pytest.approx(100 - 0.66 * 24, abs=3),
+            pytest.approx(100, abs=3),
+        )
+
+    def test_a_character_with_no_strokes_is_left_to_the_face(self) -> None:
+        """The word is lettered all the same, and by the other way."""
+        words = [Setting(text, 24, anchor=(60, 100)) for text in ("Work", "Wörk")]
+        ruled, faced = (
+            chart_layers(Chart((300, 140), [Drawn(words=[word])], manner=DRAWING_BOARD)).words
+            for word in words
+        )
+        assert (len(ruled), len(faced)) == (1, 1)
+        assert not np.array_equal(ruled[0][0], faced[0][0])
+        assert faced[0][0].max() > 0.5
+
+    def test_body_colour_is_its_pot_s_own(self) -> None:
+        """However it is streaked a filled square is as a whole within a tenth of the colour that was asked for."""
+        square = Coloured([_box(20, 20, 380, 180)], "#596aa1")
+        image = paint_chart(Chart((400, 200), [Drawn(colours=[square])], manner=DRAWING_BOARD))
+        assert image[40:160, 40:360].mean(axis=(0, 1)) == pytest.approx(
+            rgb(Colour("#596aa1")), rel=0.1
+        )

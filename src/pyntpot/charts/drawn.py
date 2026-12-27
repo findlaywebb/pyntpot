@@ -96,7 +96,8 @@ class Drawn:
         lines: Lines to ink.
         borders: Boxes to rule an engraved border round.
         words: Settings to letter. One with an `ink` of `"label"` is in the manner's black, and one with no `face`
-            in the manner's face for words.
+            in the manner's face for words. One that was measured, by `paragraph` or `measure_setting`, is given
+            its face before, or it is measured in another than it is lettered in; `Words` sees to that.
         clear: Shapes of bare paper that hairlines stop at, besides those round each word.
     """
 

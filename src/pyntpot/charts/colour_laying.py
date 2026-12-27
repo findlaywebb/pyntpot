@@ -45,8 +45,8 @@ _STEP_PX = 3.0
 _STRIPE_BODY, _MOST = 2.6, 0.92
 #: How clear each kind of colour is: thin wash, printed tint and grain, gouache.
 _CLEAR, _TINT_CLEAR, _GRAIN_CLEAR, _COVERS = 0.14, 0.5, 0.35, 0.95
-#: How much darker body colour is where it is thickest, as the colour laid there.
-_DARKER = 0.6
+#: The colours that body colour's streaks are laid in, as so much darker and paler than its own, and how strongly.
+_DARKER, _PALER, _STREAK = 0.6, 0.35, 0.5
 #: How many members a layer has that says how clear it is.
 _WITH_CLEARNESS = 3
 _WHITE, _DEEP = np.ones(3, np.float32), np.array([0.13, 0.11, 0.10], np.float32)
@@ -82,7 +82,7 @@ def lay_colour(
             laid = wash(loose, paper, body=body, pool=0.8 * body, options=_TINTED)
             layers = [(np.clip(laid * _strengths(part, window), 0, 1), colour, _CLEAR)]
         case "crayon":
-            layers = _printed(strength, paper, window, (colour, how.body), seed)
+            layers = _printed(strength, paper, window, (colour, how), seed)
         case "gouache":
             layers = _gouache(part, strength, window, how.body, seed)
     return [_on_sheet(layer, window, sheet) for layer in layers]
@@ -105,7 +105,9 @@ def lay_stripe(
         return [_on_sheet((0.96 * cover, colour, _COVERS), window, sheet)]
     load = 0.7 + 0.6 * slow_noise(window, (60, 90), seed, "load")
     if how.kind == "crayon":
-        grain = tint(np.clip(0.9 * how.body * cover * load, 0, 1), paper, seed=seed)
+        grain = tint(
+            np.clip(0.9 * how.body * cover * load, 0, 1), paper, grain_px=how.grain_px, seed=seed
+        )
         return [
             _on_sheet((0.22 * cover, _mixed(colour, _WHITE, 0.4), _TINT_CLEAR), window, sheet),
             _on_sheet((0.85 * grain, colour, _GRAIN_CLEAR), window, sheet),
@@ -187,15 +189,16 @@ def _printed(
     loose: np.ndarray,
     paper: Sheet,
     window: Window,
-    colour: tuple[np.ndarray, float],
+    colour: tuple[np.ndarray, Colouring],
     seed: int,
 ) -> list[PigmentLayer]:
     """A tint printed from its stones: flat and pale, a crayon's grain over it, and a sparser, darker grain."""
-    ink, body = colour
+    ink, how = colour
+    body = how.body
     rng = keyed_rng(seed, "crayon")
     cloud = 0.86 + 0.28 * slow_noise(window, (300, 380), seed, "cloud")
     tone = np.clip(loose * cloud, 0, 1).astype(np.float32)
-    grain = partial(tint, sheet=paper, grain_px=2.2, angle=float(rng.uniform(0, 3)))
+    grain = partial(tint, sheet=paper, grain_px=how.grain_px, angle=float(rng.uniform(0, 3)))
     first = grain(np.clip(0.93 * body * tone, 0, 1), seed=seed)
     second = grain(np.clip(0.40 * body * tone, 0, 1), seed=seed + 7)
     return [
@@ -212,17 +215,19 @@ def _gouache(
     way = None if part.brushed is None else np.asarray(part.brushed, np.float64)
     ring = np.concatenate([np.asarray(shape, np.float64) for shape in part.shapes])
     thick, full = brushed(ring, way, window, seed)
-    thick = thick - 1
     colour = rgb(pigment(part.colour).colour)
-    deep = np.clip(
-        0.05 + 0.12 * thick + 0.10 * full + 0.06 * slow_noise(window, (260, 260), seed, "puddle"),
-        0,
-        0.5,
+    puddle = slow_noise(window, (260, 260), seed, "puddle") - 0.5
+    uneven = (thick - 1) + 0.3 * full + 0.4 * puddle
+    # A little of a second colour over the first tells at once, so it is laid by the square of how thick it is.
+    darker, paler = (
+        (cover * _STREAK * np.clip(way_off, 0, 1) ** 2).astype(np.float32)
+        for way_off in (uneven, -uneven)
     )
-    laid = cover * np.clip(body + 0.30 * thick, 0, 0.98)
+    laid = cover * np.clip(body + 0.30 * (thick - 1), 0, 0.98)
     return [
         (laid.astype(np.float32), colour, _COVERS),
-        ((cover * deep / _DARKER).astype(np.float32), colour * (1 - _DARKER), _COVERS),
+        (darker, colour * (1 - _DARKER), _COVERS),
+        (paler, _mixed(colour, _WHITE, _PALER), _COVERS),
     ]
 
 

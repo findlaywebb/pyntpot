@@ -65,3 +65,36 @@ def test_a_table_that_is_no_coil_is_refused(given, message) -> None:
     """The message says which amount, or how long the ribbon may be."""
     with pytest.raises(ValueError, match=message):
         Coil(**({"centre": (500, 500), "radius": 300, "px_each": 1} | given))
+
+
+class TestSideBySide:
+    """A ribbon for each amount, from one line."""
+
+    def test_each_ribbon_is_as_long_as_its_amount(self) -> None:
+        """Along its own middle, however many turns it makes inside the last."""
+        coil = Coil((500, 500), 400, [100, 2000, 1500], 1, thick_px=20, side_by_side=True)
+        for piece, amount in zip(coil.pieces(), [100, 2000, 1500], strict=True):
+            half = len(piece) // 2
+            assert _long((piece[:half] + piece[half:][::-1]) / 2) == pytest.approx(amount, rel=1e-3)
+
+    def test_they_begin_at_one_line_and_touch(self) -> None:
+        """At the top each starts a thickness nearer the centre than the last."""
+        coil = Coil((500, 500), 400, [100, 100, 100], 1, thick_px=20, side_by_side=True)
+        assert [coil.at([0], n)[0][0].tolist() for n in range(3)] == [
+            pytest.approx([500, y]) for y in (100, 120, 140)
+        ]
+
+    def test_a_name_ends_before_its_own_ribbon(self) -> None:
+        """Each is level with its ribbon's start and to the left of the line they begin at."""
+        coil = Coil((500, 500), 400, [100, 100], 1, side_by_side=True, names=["1890", "1899"])
+        first, second = coil.drawn(LITHOGRAPH).words
+        assert np.asarray(first.path)[-1, 0] < 500
+        assert (first.align, second.align) == ("end", "end")
+        assert np.asarray(second.path)[-1, 1] - np.asarray(first.path)[-1, 1] == pytest.approx(
+            26, abs=0.1
+        )
+
+    def test_names_are_refused_along_one_ribbon(self) -> None:
+        """There is one start and no place for the others."""
+        with pytest.raises(ValueError, match="side by side"):
+            Coil((500, 500), 300, [100, 100], 1, names=["a", "b"])

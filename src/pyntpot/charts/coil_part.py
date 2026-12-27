@@ -142,7 +142,7 @@ class Coil:
         round_it = np.stack([-out[:, 1], out[:, 0]], axis=1)
         places = self.centre + reach[:, None] * out + np.minimum(far, 0)[:, None] * round_it
         # Square to the ribbon, which leans in a little as it winds.
-        way = np.where(far[:, None] < 0, round_it, reach[:, None] * round_it - pitch * out)
+        way = np.where(far[:, None] <= 0, round_it, reach[:, None] * round_it - pitch * out)
         way /= np.hypot(*way.T)[:, None]
         return places, np.stack([way[:, 1], -way[:, 0]], axis=1)
 

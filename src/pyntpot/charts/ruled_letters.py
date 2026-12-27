@@ -28,7 +28,7 @@ from pyntpot.ink.keyed import keyed_rng
 from pyntpot.letters import Setting, measure_setting
 
 #: A capital's height and a pen's width in it, for a label and for a title's heavy row, as shares.
-_HIGH, _LIGHT, _HEAVY = 0.74, 0.095, 0.165
+_HIGH, _LIGHT, _HEAVY = 0.66, 0.095, 0.165
 #: The thinnest pen, in full-size pixels.
 _FINEST_PX = 1.4
 #: A pencil line at head and foot of a heavy row runs on so far past it, in heights, and is so wide and so grey.

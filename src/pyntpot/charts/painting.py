@@ -19,7 +19,7 @@ from pyntpot.charts.colour_laying import lay_colour, lay_stripe
 from pyntpot.charts.drawn import ChartPart, Drawn, Inked
 from pyntpot.charts.giving_way import giving_way
 from pyntpot.charts.manner import Manner
-from pyntpot.charts.page_words import note_rows, set_over
+from pyntpot.charts.page_words import credit_rows, note_rows, set_over
 from pyntpot.charts.plate_mark import marked
 from pyntpot.charts.ready_manners import COPPER_ENGRAVING
 from pyntpot.charts.ruled_letters import ruled_words
@@ -43,6 +43,8 @@ from pyntpot.letters import Setting, lettering_density
 
 #: A figure's size as a share of the picture's width, when the manner names none, and the least it is.
 _FIGURE_SHARE, _LEAST_TYPE_PX = 1 / 106, 17.0
+#: A crayon's grain as a share of the figures' size, and the finest there is, in full-size pixels.
+_GRAIN_SHARE, _LEAST_GRAIN_PX = 1 / 14, 1.3
 #: The size from which a word is lettered broad where the capitals are ruled, in figures' sizes.
 _HEAVY_FROM = 1.7
 #: How far a ruled line runs over its end, about, in full-size pixels.
@@ -60,6 +62,7 @@ class Chart:
             everything else, and smaller where that is small. Put a `Title` among the parts for one that stands
             elsewhere.
         note: What is written in the space under everything else, wrapped to the picture.
+        credit: Whose the figures are, small at the foot of the page, as an open licence asks. The note stands over it.
         manner: How it is made.
     """
 
@@ -67,6 +70,7 @@ class Chart:
     parts: Sequence[ChartPart]
     title: str = ""
     note: str = ""
+    credit: str = ""
     manner: Manner = COPPER_ENGRAVING
 
     def drawn(self) -> tuple[Drawn, ...]:
@@ -85,8 +89,11 @@ class Chart:
             out.append(drawn)
         if self.title:
             out.append(Drawn(words=set_over(self.title, out, self.size, manner)))
+        credit = credit_rows(self.credit, self.size, manner) if self.credit else ()
         if self.note:
-            out.append(Drawn(words=note_rows(self.note, out, self.size, manner)))
+            out.append(Drawn(words=note_rows(self.note, out, self.size, manner, credit)))
+        if credit:
+            out.append(Drawn(words=credit))
         return tuple(out)
 
 
@@ -172,10 +179,13 @@ def chart_layers(chart: Chart, *, scale: float = 1.0, seed: int = 0) -> ChartLay
 
 
 def fitted(manner: Manner, size: tuple[int, int]) -> Manner:
-    """A manner with a type size for a picture, when it names none."""
-    if manner.type_px is not None:
-        return manner
-    return dataclasses.replace(manner, type_px=max(_FIGURE_SHARE * size[0], _LEAST_TYPE_PX))
+    """A manner with a type size and a crayon's grain for a picture, where it names none."""
+    type_px = manner.type_px or max(_FIGURE_SHARE * size[0], _LEAST_TYPE_PX)
+    how = manner.colouring
+    grain_px = how.grain_px or max(_GRAIN_SHARE * type_px, _LEAST_GRAIN_PX)
+    return dataclasses.replace(
+        manner, type_px=type_px, colouring=dataclasses.replace(how, grain_px=grain_px)
+    )
 
 
 def _colours(drawn: Sequence[Drawn], sheet: Sheet, manner: Manner, seed: int) -> list[PigmentLayer]:
