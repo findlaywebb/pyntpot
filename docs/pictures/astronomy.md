@@ -62,7 +62,7 @@ Fraunhofer lettered these lines in 1814. A letter is here only where the measure
 
 A star larger than about the Sun is a dab of body colour with its own ragged edge and a darker rim, and a dwarf is a touch of crayon. The whites are Chinese white, which covers the buff paper, with a thin brown edge so that they are not lost on it. The pencil lines join stars of one size, by the law of Stefan and Boltzmann.
 
-**Data.** Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), whose acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Of its 4,877 stars, 4,560 have both a heat and a brightness.
+**Data.** Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) as it stood on 27 December 2026. Its acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Of its 4,877 stars, 4,560 have both a heat and a brightness.
 
 ## The total eclipse of 1878
 
@@ -120,6 +120,6 @@ Printed schemes of the solar system hung on walls in the eighteenth century. Thi
 
 The sheet, the pens and the tints are a `Chart` in `COPPER_ENGRAVING`, and the scale is its `Log`. The sectors, the globes and the scroll are the script's own lines, handed to it as `Drawn`.
 
-**The way of looking shapes the finding.** Of 1,084 stars with two planets or more, 738 have them all within Mercury's distance. Where the planets were found by crossing their star it is 89 in 100, and of the rest it is 30 in 100. A planet that nobody has seen cross its star has no measured width: it is a broken ring, as wide as its weight suggests, or a cross where the archive gives no width. Which way a planet stands from its star is chance. Kepler-90 is KOI-351 in the archive's table.
+**The way of looking shapes the finding.** Of 1,074 stars with two planets or more, each at a known distance, 731 have them all within Mercury's. Where the planets were found by crossing their star it is 89 in 100, and of the rest it is 29 in 100. A planet that nobody has seen cross its star has no measured width: it is a broken ring, as wide as its weight suggests, or a cross where the archive gives no width. Which way a planet stands from its star is chance. Kepler-90 is KOI-351 in the archive's table.
 
 **Data.** Planets from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) as it stood on 27 December 2026. Its acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Where it gives no distance, the distance is reckoned from the planet's period and the star's mass. Our own planets are from [NASA's fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html).

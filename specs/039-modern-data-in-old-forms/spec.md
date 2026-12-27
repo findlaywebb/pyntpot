@@ -47,7 +47,7 @@ rest are in `data-by-hand`.
 - [x] What the figures cannot say is said, on the plate or in its entry: that deaths are numbers and not rates, that a day of overflow is not an
       amount, that a share of wealth does not say how many share it, that families of planets are found where they are easiest to see.
 - [ ] The plate says of what date its figures are.
-      Met by seven. `other_suns` counts 1,084 stars and fourteen families in an archive that keeps growing, and neither the plate nor its
+      Met by seven. `other_suns` counts 1,074 stars and fourteen families in an archive that keeps growing, and neither the plate nor its
       entry says on what day they were counted.
 - [x] One idea a plate. A reader can say in a sentence what it shows, and nothing is on it that belongs to another chart.
 - [x] The plate or its entry names the old work that it is after, and says where it departs from it.

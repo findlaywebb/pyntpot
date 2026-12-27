@@ -351,13 +351,13 @@ def _notes() -> Drawn:
         "is ten times as far as the last.",
     )
     missed = (
-        "Of the 1,084 Stars",
+        "Of the 1,074 Stars",
         "with two Planets or more,",
-        "738 have them all within Mercury's",
+        "731 have them all within Mercury's",
         "Distance, 58 million Kilometres. But the way",
         "of looking shapes the finding. Of Families",
         "found as they crossed their Stars, 89 in 100",
-        "are so close; of the rest, 30 in 100. What",
+        "are so close; of the rest, 29 in 100. What",
         "is large or close is the soonest found.",
     )
     words = []
