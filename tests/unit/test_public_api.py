@@ -132,6 +132,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "warp",
     "wash",
     "wash_cells",
+    "write_svg",
 )
 
 LETTERS_PUBLIC: tuple[str, ...] = (

@@ -20,8 +20,8 @@ A. Redrawing (029 waits on this)
 B. Shapes
 
 - [x] `Group` and `Shape.groups`; `placing.py`: `select`, `placed`.
-- [ ] `contouring.py`; `Shape.from_points`, `Shape.from_mask`.
-- [ ] `svg_writing.py`: `write_svg`; the round-trip property. Commit.
+- [x] `mask_tracing.py`; `Shape.from_points`, `Shape.from_mask`.
+- [x] `svg_writing.py`: `write_svg`; the round-trip property. Commit.
 
 C. Recipe
 

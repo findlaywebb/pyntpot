@@ -333,6 +333,7 @@ pyntpot.ink.Shape.dashes: tuple[float, ...] = ()
 pyntpot.ink.Shape.evenodd: bool = False
 pyntpot.ink.Shape.fill: Colour | None = None
 pyntpot.ink.Shape.fill_opacity: float = 1.0
+pyntpot.ink.Shape.from_mask(cls, mask: np.ndarray, *, tolerance: float = 0.1, fill: Colour | None = None, stroke: Colour | None = None, stroke_width: float = 0.0, classes: tuple[str, ...] = ()) -> Shape @classmethod
 pyntpot.ink.Shape.from_points(cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False, fill: Colour | None = None, stroke: Colour | None = None, stroke_width: float = 0.0, classes: tuple[str, ...] = ()) -> Shape @classmethod
 pyntpot.ink.Shape.gradient: Gradient | None = None
 pyntpot.ink.Shape.groups: tuple[Group, ...] = ()
@@ -495,6 +496,7 @@ pyntpot.ink.vary(things: Sequence[Shape | np.ndarray], how: Variation, *, seed: 
 pyntpot.ink.warp(things: Sequence[Shape | np.ndarray], *, by_px: float, cell_px: float, seed: int = 0) -> list[Shape] | list[np.ndarray] | list[Shape | np.ndarray]
 pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float | np.ndarray, pool: float | np.ndarray, options: WashOptions | None = None) -> np.ndarray
 pyntpot.ink.wash_cells(labels: np.ndarray, sheet: Sheet, *, body: np.ndarray, pool_share: float, gap_px: float = 0.0, options: WashOptions | None = None) -> list[np.ndarray]
+pyntpot.ink.write_svg(shapes: Sequence[Shape], path: Path, *, w: int, h: int, tolerance: float = 0.02) -> None
 pyntpot.letter: pyntpot.maps.letter
 pyntpot.letters.Align = Literal['start', 'middle', 'end']
 pyntpot.letters.ENGRAVED

@@ -42,7 +42,8 @@ paper laid back in a ring, with an optional pool, set by `Reserve`).
 To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
 `Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours, which may be a
 `Gradient`), and `paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
-To make a drawing from points: `Shape.from_points`; `placed` puts shapes
+To make a drawing from points or a mask: `Shape.from_points` and `Shape.from_mask`; to keep one,
+`write_svg`; `placed` puts shapes
 elsewhere, and `select` finds them again by a `Selector`, whole things of a `Group` at a time.
 To draw one again as a hand would: `redraw_line` and `redraw`, as loosely as a `Looseness` says or by
 a `LineChange` of the caller's; `vary`, one thing a `Variation` apart from the next; and `warp`,
@@ -104,6 +105,7 @@ from pyntpot.ink.stamping import stamp, stamp_along
 from pyntpot.ink.stippling import stipple
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import read_svg
+from pyntpot.ink.svg_writing import write_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.tinting import TintKind, tint
 from pyntpot.ink.toned_papers import PAPERS
@@ -216,4 +218,5 @@ __all__: list[str] = [
     "warp",
     "wash",
     "wash_cells",
+    "write_svg",
 ]

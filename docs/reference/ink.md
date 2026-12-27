@@ -203,6 +203,8 @@ density, for a pigment such as `pine_soot`.
 
 ::: pyntpot.ink.paint_drawing
 
+::: pyntpot.ink.write_svg
+
 ::: pyntpot.ink.placed
 
 ::: pyntpot.ink.select

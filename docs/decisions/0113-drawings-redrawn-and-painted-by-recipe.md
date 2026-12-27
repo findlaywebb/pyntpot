@@ -51,6 +51,8 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   limits, because each can be made to multiply without end by a small file.
 - **A gradient is a wash for each of its colours**, each fading as the next comes in, for that is how paint does it. White in one is
   the paper.
+- **A drawing can be kept.** `write_svg` writes shapes for an editor to open and `read_svg` to read back within 0.05 pixels, with
+  everything a `Shape` says. `Shape.from_mask` rings what a mask covers, so what a program painted can be redrawn by hand.
 - **A dash is measured to where the mark ends**, so a round nib is lifted half its width early and a brush is not.
 - `paint_drawing` lays each wash in a window round its mask. The bits are the same, and a drawing of many small shapes
   takes under half the time (84 shapes at 1320 by 920: 9.5 seconds to 4.2).
@@ -75,3 +77,5 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
 - A shape's straight sides are given points when it is bent or warped, so a drawing grows; points in an array keep their number.
 - `vary` slides touching cells over each other. `warp` and `share_edges` are for those, and the docstrings say so.
 - Two shapes share a border only where they have the same points along it.
+- **A gap:** each part dries before the next is laid, so two parts never run together, whatever lays the fill. A recipe could name a
+  group of parts to lay in one wet sheet before it dries. It does not.

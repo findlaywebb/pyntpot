@@ -31,7 +31,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: DOUGLAS, D. H.; PEUCKER, T. K. (1973). ALGORITHMS FOR THE REDUCTION OF THE NUMBER OF POINTS REQUIRED TO REPRESENT A DIGITIZED LINE OR ITS CARICATURE. *Cartographica* 10(2), 112-122. https://doi.org/10.3138/FM57-6770-U75U-7727 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.polyline.simplify`
+- Implemented in: `pyntpot.ink.polyline.simplify`, `pyntpot.ink.line_geometry.thinned`
 
 ## `chaikin` Chaikin corner cutting
 
@@ -59,8 +59,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Lorensen, W. E.; Cline, H. E. (1987). Marching cubes: A high resolution 3D surface construction algorithm. *ACM SIGGRAPH Computer Graphics* 21(4), 163-169. https://doi.org/10.1145/37402.37422 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.maps.contours.marching_squares`
-- Note: the 2-D case: `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
+- Implemented in: `pyntpot.maps.contours.marching_squares`, `pyntpot.ink.mask_tracing.traced`
+- Note: the 2-D case. `pyntpot.ink.mask_tracing.traced` rings what a coverage mask covers, by whole arrays; `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
 
 ## `lanczos` Lanczos reduction
 
