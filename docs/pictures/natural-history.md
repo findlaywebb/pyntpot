@@ -43,6 +43,18 @@ curve at every half turn.
 
 **Data.** The model is David M. Raup's: “Geometric analysis of shell coiling: general problems”, *Journal of Paleontology* 40 (5), 1966, pages 1178 to 1190. None of the numbers is his. All twelve sets were chosen by eye, to look like the kind they are named for, and no specimen was measured.
 
+## Radiolaria, in the manner of Haeckel
+
+![A black printed plate of fourteen glassy skeletons in cream and grey, a great pierced globe with six spines in the middle, bells, stars, a ring and a cross about it, numbered and named below](natural-history/radiolaria.webp)
+
+*Painted by `examples/pictures/radiolaria.py`.*
+
+Each skeleton is built in three dimensions by the rule of its kind: globes inside globes, a cone in joints, twenty spines set by Müller's law. Pores are pushed apart until they lie as cells do, and then moved off
+their places, so the lattice is regular and never quite. One black stone prints the plate. The ground is a crayon `tint` with the forms and their numbers left bare, and the
+forms are turned with a stipple `tint` on that bare paper; a buff, a grey and a little red are printed under it through `misfit`.
+
+**Data.** After the manner of Ernst Haeckel's plates in *Report on the Radiolaria collected by H.M.S. Challenger* (1887) and *Kunstformen der Natur* (1904), both long out of copyright. The forms are likenesses of fourteen genera, built by rule; no figure of his is copied and no specimen was measured.
+
 ## A drawer of British butterflies
 
 ![A mahogany drawer lined with stained cream paper, holding nine pinned butterflies above small handwritten labels: swallowtail, peacock, red admiral, brimstone, marbled white, a worn small tortoiseshell, small copper, orange-tip and common blue. A tenth label, for a purple emperor, has only a pin above it](natural-history/butterfly-drawer.webp)
