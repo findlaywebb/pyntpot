@@ -30,6 +30,11 @@ paper laid back in a ring, with an optional pool, set by `Reserve`).
 To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
 `Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours), and
 `paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
+To make a drawing from points: `Shape.from_points`; `placed` puts shapes
+elsewhere, and `select` finds them again by a `Selector`, whole things of a `Group` at a time.
+To draw one again as a hand would: `redraw_line` and `redraw`, as loosely as a `Looseness` says or by
+a `LineChange` of the caller's; `vary`, one thing a `Variation` apart from the next; and `warp`,
+everything moved by one smooth field.
 
 It does not letter, read geographic data or touch the network.
 """
@@ -51,6 +56,7 @@ from pyntpot.ink.effect_types import Casing, Glow, PenCasing, Reserve, Shadow
 from pyntpot.ink.hatching import hatch
 from pyntpot.ink.io import save_image
 from pyntpot.ink.line_inking import ink_lines
+from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
@@ -61,12 +67,17 @@ from pyntpot.ink.pigment_table import (
     TRANSPARENCY,
     Pigment,
 )
+from pyntpot.ink.placing import placed
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.profiles import Along, pigment_densities
+from pyntpot.ink.selecting import Selector, select
+from pyntpot.ink.shape_moving import Variation, vary, warp
+from pyntpot.ink.shape_redrawing import LineChange, redraw
+from pyntpot.ink.shapes import Group, Shape
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.stamping import stamp, stamp_along
 from pyntpot.ink.style import PaperStyle, WashStyle
-from pyntpot.ink.svg import Shape, read_svg
+from pyntpot.ink.svg import read_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 
@@ -86,6 +97,9 @@ __all__: list[str] = [
     "Colour",
     "Flow",
     "Glow",
+    "Group",
+    "LineChange",
+    "Looseness",
     "PaperStyle",
     "PenCasing",
     "Pigment",
@@ -93,9 +107,11 @@ __all__: list[str] = [
     "PigmentRegistry",
     "Point",
     "Reserve",
+    "Selector",
     "Shadow",
     "Shape",
     "Sheet",
+    "Variation",
     "WashOptions",
     "WashStyle",
     "brush_from_id",
@@ -114,17 +130,23 @@ __all__: list[str] = [
     "pen_casing",
     "pigment",
     "pigment_densities",
+    "placed",
     "read_svg",
+    "redraw",
+    "redraw_line",
     "reserve",
     "resist",
     "rgb",
     "salt",
     "save_image",
+    "select",
     "separated",
     "shadow",
     "spatter",
     "stamp",
     "stamp_along",
+    "vary",
+    "warp",
     "wash",
     "wash_cells",
 ]

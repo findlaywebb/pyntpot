@@ -108,9 +108,18 @@ class TestTheWorkflow:
         assert macos["env"]["GOLDEN_SHARD"] == "${{ matrix.shard }}/${{ strategy.job-total }}"
         assert ubuntu["env"]["GOLDEN_SHARD"] == "1/1"
         assert macos["steps"] == ubuntu["steps"]
-        parity = [step["run"] for step in macos["steps"] if "-m golden" in step.get("run", "")]
+        parity = [step["run"] for step in macos["steps"] if "--golden-shard" in step.get("run", "")]
         assert len(parity) == 1
         assert "--golden-shard=${{ env.GOLDEN_SHARD }}" in parity[0]
+
+    def test_no_golden_test_is_left_out_on_linux(self) -> None:
+        """The Linux jobs select the whole golden suite between them: in one, or with the gallery's pictures in another."""
+        selected = {
+            job["env"].get("GOLDEN_SELECT", "golden")
+            for job in JOBS.values()
+            if job["runs-on"] == "ubuntu-latest" and "GOLDEN_SHARD" in job.get("env", {})
+        }
+        assert selected in ({"golden"}, {"golden and not picture", "golden and picture"})
 
     def test_the_first_macos_shard_checks_the_pinned_plate_hashes(self) -> None:
         """The matrix has a shard 1, and the arm64 step runs on macOS in that shard."""
