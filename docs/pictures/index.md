@@ -54,8 +54,11 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
 [![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
 [![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
+[![Enso](east-asian-ink/thumbnails/enso.webp "Enso")](east-asian-ink.md#enso)
+[![Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink/thumbnails/bamboo-in-wind.webp "Bamboo in wind, after Wen Tong and Zheng Xie")](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie)
+[![Orchid, plum and chrysanthemum, three album leaves](east-asian-ink/thumbnails/flower-album.webp "Orchid, plum and chrysanthemum, three album leaves")](east-asian-ink.md#orchid-plum-and-chrysanthemum-three-album-leaves)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige), [Enso](east-asian-ink.md#enso), [Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie), [Orchid, plum and chrysanthemum, three album leaves](east-asian-ink.md#orchid-plum-and-chrysanthemum-three-album-leaves).
 
 ## [Abstracts](abstracts.md)
 
