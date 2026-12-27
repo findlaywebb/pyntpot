@@ -71,6 +71,37 @@
 
 ::: pyntpot.ink.rise_angle
 
+## A chart's lines, tints and borders
+
+These give what a draughtsman or an engraver would have drawn. Words beside them are
+[`axis`, `scale_bar` and `leader`](letters.md#lines-with-words-on-them).
+
+::: pyntpot.ink.Pen
+
+::: pyntpot.ink.ruled
+
+::: pyntpot.ink.dashes
+
+::: pyntpot.ink.stipple
+
+::: pyntpot.ink.grid_lines
+
+::: pyntpot.ink.box_lines
+
+::: pyntpot.ink.brace
+
+::: pyntpot.ink.arrow
+
+::: pyntpot.ink.engraved_border
+
+::: pyntpot.ink.tint
+
+::: pyntpot.ink.TintKind
+
+::: pyntpot.ink.misfit
+
+::: pyntpot.ink.hand_colour
+
 ## Building a mark and reading it back
 
 ::: pyntpot.ink.BrushStyle

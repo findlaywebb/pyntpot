@@ -1,0 +1,116 @@
+"""Lines ruled by a hand, and lines broken into dashes and dots."""
+
+import math
+
+import numpy as np
+import pytest
+
+from pyntpot.ink.drawn_lines import dashes, ruled
+
+LEVEL = [(10.0, 50.0), (310.0, 50.0)]
+
+
+class TestRuled:
+    """Against a straightedge: nearly straight, and never quite meeting."""
+
+    def test_each_straight_run_is_a_stroke(self) -> None:
+        """A box given as one line is four strokes, in its order, and a run of no length is none."""
+        box = [(0, 0), (100, 0), (100, 60), (100, 60), (0, 60), (0, 0)]
+        strokes = ruled([box])
+        assert len(strokes) == 4
+        for stroke, corner in zip(strokes, [(0, 0), (100, 0), (100, 60), (0, 60)], strict=True):
+            assert math.dist(stroke[0], corner) < 8
+
+    def test_a_tick_stays_a_tick(self) -> None:
+        """No end of a run of 4.4 pixels is out by more than 0.15 of it, so ticks keep their lengths."""
+        ticks = [[(6.0 * k, 0.0), (6.0 * k, 4.4)] for k in range(200)]
+        lengths = [math.dist(tick[0], tick[-1]) for tick in ruled(ticks)]
+        assert 4.4 * 0.69 < min(lengths) < 4.3
+        assert 4.5 < max(lengths) < 4.4 * 1.35
+
+    def test_it_strays_by_a_fraction_of_a_pixel(self) -> None:
+        """Set down true, a line bends, by no more than the depth of its two strays together."""
+        strokes = [ruled([LEVEL], over_px=0, slack_px=0, seed=seed)[0] for seed in range(40)]
+        most = [float(np.abs(stroke[:, 1] - 50).max()) for stroke in strokes]
+        assert max(most) <= 0.35
+        assert min(most) > 0.05
+
+    def test_ends_run_over_and_fall_short(self) -> None:
+        """Some ends pass their corner and some stop before it, by a few pixels at the most."""
+        starts = np.array([ruled([LEVEL], over_px=2.0, seed=seed)[0][0, 0] for seed in range(80)])
+        assert (starts < 9.7).sum() > 10
+        assert (starts > 10.3).sum() > 10
+        assert np.abs(starts - 10).max() < 6
+
+    def test_a_line_is_the_same_whichever_others_are_ruled(self) -> None:
+        """Each draws from its own generator; the same line again is ruled afresh; the seed repeats."""
+        other = [(0.0, 9.0), (40.0, 90.0)]
+        alone = ruled([LEVEL])[0]
+        beside = ruled([other, LEVEL, LEVEL])
+        assert np.array_equal(alone, beside[1])
+        assert not np.array_equal(beside[1], beside[2])
+        assert not np.array_equal(alone, ruled([LEVEL], seed=1)[0])
+
+
+class TestDashes:
+    """A line cut to a pattern."""
+
+    def test_a_pattern_is_cut_exactly_when_nothing_varies(self) -> None:
+        """Dashes of 9 with gaps of 4 along 30 pixels, the last one cut at the line's end."""
+        cut = dashes([[(0, 0), (30, 0)]], pattern_px=(9, 4), vary=0)
+        assert [line.tolist() for line in cut] == [
+            [[0, 0], [9, 0]],
+            [[13, 0], [22, 0]],
+            [[26, 0], [30, 0]],
+        ]
+
+    def test_it_starts_where_an_svg_would(self) -> None:
+        """A start is how far into the pattern the line begins, as `stroke-dashoffset` is."""
+        cut = dashes([[(0, 0), (20, 0)]], pattern_px=(6, 4), start_px=8, vary=0)
+        assert [line[:, 0].tolist() for line in cut] == [[2, 8], [12, 18]]
+
+    def test_an_odd_pattern_is_taken_twice(self) -> None:
+        """One length is a dash and a gap; three are three dashes and three gaps, in turn."""
+        one = dashes([[(0, 0), (20, 0)]], pattern_px=(5,), vary=0)
+        assert [line[:, 0].tolist() for line in one] == [[0, 5], [10, 15], [20]]
+        three = dashes([[(0, 0), (12, 0)]], pattern_px=(1, 2, 3), vary=0)
+        assert [line[:, 0].tolist() for line in three] == [[0, 1], [3, 6], [7, 9], [12]]
+
+    def test_a_dash_of_nothing_is_a_dot(self) -> None:
+        """The usual pattern is dots, each a line of one point, about 6 pixels apart."""
+        dots = dashes([LEVEL])
+        assert {dot.shape for dot in dots} == {(1, 2)}
+        assert len(dots) == pytest.approx(300 / 6, abs=3)
+        gaps = np.diff([dot[0, 0] for dot in dots])
+        assert 5.3 < gaps.min() < 5.8
+        assert 6.2 < gaps.max() < 6.7
+
+    def test_a_dash_keeps_the_lines_bends(self) -> None:
+        """A dash that passes a corner has a point there."""
+        cut = dashes([[(0, 0), (5, 0), (5, 9)]], pattern_px=(8, 100), vary=0)
+        assert [line.tolist() for line in cut] == [[[0, 0], [5, 0], [5, 3]]]
+
+    def test_a_line_is_the_same_whichever_others_are_cut(self) -> None:
+        """Each line draws from its own generator, and a line with no points gives no dashes."""
+        alone = dashes([LEVEL], pattern_px=(5, 3))
+        beside = dashes([np.zeros((0, 2)), LEVEL], pattern_px=(5, 3))
+        assert len(alone) == len(beside)
+        assert all(np.array_equal(a, b) for a, b in zip(alone, beside, strict=True))
+
+    @pytest.mark.parametrize(
+        ("pattern", "vary", "says"),
+        [
+            ((0, 0), 0.1, "pattern_px"),
+            ((), 0.1, "pattern_px"),
+            ((-1, 4), 0.1, "pattern_px"),
+            ((math.inf, 4), 0.1, "pattern_px"),
+            ((4, 4), 1.0, "vary"),
+            ((4, 4), -0.1, "vary"),
+        ],
+    )
+    def test_a_pattern_that_is_none_is_refused(
+        self, pattern: tuple[float, ...], vary: float, says: str
+    ) -> None:
+        """The message names what is wrong."""
+        with pytest.raises(ValueError, match=says):
+            dashes([LEVEL], pattern_px=pattern, vary=vary)
