@@ -57,7 +57,7 @@ pyntpot placement compare [-h] -o OUTPUT before after
 ### `sheet pigments`
 
 - Help text: each pigment as three washes, light to deep, with its transparency
-- Description: writes what `pyntpot.letters.paint_pigment_sheet()` paints, 720 pixels wide: a row for each of the 25 pigments, with its name, its washes at strengths 0.3, 0.6 and 0.9, its transparency and its Colour Index code where it has one. The names are the ones a theme and `PIGMENT_REGISTRY` take.
+- Description: writes what `pyntpot.letters.paint_pigment_sheet()` paints, 720 pixels wide: a row for each of the 25 pigments that do not cover, with its name, its washes at strengths 0.3, 0.6 and 0.9, its transparency and its Colour Index code where it has one. The names are the ones a theme and `PIGMENT_REGISTRY` take.
 
 ### `sheet brushes`
 

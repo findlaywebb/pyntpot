@@ -105,6 +105,21 @@ def test_a_crayon_matches_the_grain_of_a_lithograph(sheet: Sheet) -> None:
     assert 0.03 < spreads[1] < 0.15
 
 
+def test_a_stipples_dots_merge_at_the_darkest(sheet: Sheet) -> None:
+    """At a tone of 1 they close over nearly all the paper, and at a half they are apart."""
+    full, half = (tint(block(t), sheet, kind="stipple")[40:160, 40:160] for t in (1.0, 0.5))
+    assert (full > 0.5).mean() > 0.95
+    assert (half < 0.1).mean() > 0.25
+
+
+def test_a_rule_thins_away_at_both_ends(sheet: Sheet) -> None:
+    """In the last pixels of a tone the rules are under half as wide as in its middle."""
+    laid = tint(block(0.8), sheet, kind="ruled", angle=0.0).mean(0)
+    middle = laid[80:120].mean()
+    assert laid[30:33].mean() < 0.5 * middle
+    assert laid[166:170].mean() < 0.5 * middle
+
+
 def test_rules_run_along_the_angle_at_their_spacing(sheet: Sheet) -> None:
     """Level rules 8 pixels apart leave 17 or 18 dark rows in 140, each as wide as the tone asks."""
     laid = tint(block(0.5), sheet, kind="ruled", grain_px=8.0, angle=0.0)

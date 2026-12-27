@@ -268,14 +268,17 @@ class Sheet:
         """
         return np.clip(1.0 - self.paper, 0.0, 1.0) ** F32(max(gamma, 0.05))
 
-    def noise(self, cell: float, octaves: int = 2) -> np.ndarray:
-        """One more noise field at this scale, from the sheet's own generator.
+    def noise(
+        self, cell: float, octaves: int = 2, rng: np.random.Generator | None = None
+    ) -> np.ndarray:
+        """One more noise field at this scale, from the sheet's own generator or another.
 
         Each call draws from the generator the five fields were drawn from, so
-        a field depends on how many calls came before it.
+        a field depends on how many calls came before it, unless a generator is given.
 
         Args:
             cell: The coarsest feature size, in full-size pixels.
             octaves: How many halvings of `cell` are summed.
+            rng: A generator to draw from, which leaves the sheet's own where it is.
         """
-        return self._drawn(cell, octaves, self._rng)
+        return self._drawn(cell, octaves, self._rng if rng is None else rng)

@@ -43,6 +43,19 @@ The Colour Index column is the pigment's Colour Index generic code, such as `PB2
 
 An unnamed pigment takes `PaperStyle.km_transparency`. The inks are not pigments: a mark's colour comes from its brush id. See [Brushes](brushes.md).
 
+## Body colours
+
+Six pigments cover: pale paints for light over dark, as in gouache or in white heightening on a toned paper. `Pigment.covers` is true of them and of no other shipped pigment. They are in `PIGMENT_REGISTRY` and in none of the tables, so `pigment("chinese_white")` finds one. The [pigment gallery](pigment-gallery.md) paints them on a dark ground.
+
+| Name | Colour | Transparency | Colour Index |
+| --- | --- | --- | --- |
+| `chinese_white` | `#f4f5f2` | 0.80 | `PW4` |
+| `lead_white` | `#f3ecdd` | 0.90 | `PW1` |
+| `titanium_white` | `#fbfaf6` | 0.95 | `PW6` |
+| `naples_yellow` | `#ecd08c` | 0.92 | `PY41` |
+| `blue_verditer` | `#a6cbd9` | 0.92 | `PB30` |
+| `potters_pink` | `#dcaea6` | 0.92 | `PR233` |
+
 ## Painter's pigments
 
 `PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` are a second pair of tables beside `PIGMENTS` and `TRANSPARENCY`, keyed by the tube a painter names instead of by map role, with the same meaning: a colour as `#rrggbb`, and a transparency in 0 to 1. No map style reads them; they are for painting with the engine directly, and the figure above does not show them. The [pigment gallery](pigment-gallery.md) paints them as three washes each.

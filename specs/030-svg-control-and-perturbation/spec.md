@@ -79,7 +79,8 @@ Reading
 All of it
 
 - [ ] 17. No golden, docs image or pinned hash moves. No existing test changes, save the cases of
-      `test_svg_refusals.py` that say `use`, `style`, gradients, opacity and dashes are refused.
+      `test_svg_refusals.py` that say `use`, `style`, gradients, opacity and dashes are refused, and
+      the pinned defaults of a `Shape`, which has more fields.
 - [ ] 18. No new dependency; the import contracts pass unchanged.
 
 ## Out of scope

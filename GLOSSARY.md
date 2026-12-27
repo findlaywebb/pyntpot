@@ -14,6 +14,9 @@ every page are generated from this file: after an edit, run
 | Term | Meaning | In the code | Tooltip |
 | --- | --- | --- | --- |
 | sheet | The paper's noise fields, seeded; never the map. | `pyntpot.ink.Sheet` | no |
+| toned paper | Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light. | `pyntpot.ink.PAPERS` | toned paper, toned papers |
+| pulp | What a toned paper shows it is made of: flecks, blotches and fibres lighter and darker than the sheet. | `pyntpot.ink.PaperStyle` | no |
+| body colour | A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing. | `pyntpot.ink.Pigment` | body colour, body colours |
 | damp | How wet a sheet is, from 0, on which a wash dries as crisp as it was laid, through the usual 1 to a soaked 3; it moves how soft the edges are and not how strong the wash is. | `pyntpot.ink.Sheet` | no |
 | proof | A picture painted small to see how it will look, on the same paper, before it is painted at full size: a sheet with a `scale` under 1. | `pyntpot.ink.Sheet` | no |
 | full-size pixels | The pixels of the picture at the size it is designed for, which is a `scale` of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels. | `pyntpot.ink.Sheet` | full-size pixels |
@@ -52,6 +55,8 @@ every page are generated from this file: after an edit, run
 | warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` | no |
 | group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` | no |
 | selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` | no |
+| recipe | How a drawing is painted, said once for every part of a kind: a handling for each selector, a later one changing what it names. | `pyntpot.ink.Recipe` | no |
+| handling | How one kind of part is painted: its pigments, its strength, how it is filled, what it is drawn with and how loosely. | `pyntpot.ink.Handling` | no |
 | pen | A point that lays a line of its own width, as against a brush's bristles: a nib, a ruling pen, a pencil or a crayon. A dry one, the last two, marks the paper's high places. | `pyntpot.ink.Pen` | no |
 | ruled line | A line drawn against a straightedge: steady, a little heavy where it starts, and over or short of its corner. | `pyntpot.ink.ruled` | no |
 | stipple | Tone made of dots, more of them where it is darker. | `pyntpot.ink.stipple` | stipple, Stipple |

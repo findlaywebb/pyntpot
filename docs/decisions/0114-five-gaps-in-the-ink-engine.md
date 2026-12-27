@@ -30,6 +30,15 @@ pass failed on a plate under 32 pixels a side.
 - **`Pigment.covers` is a transparency of 0.5 or more.** `nearest` passes over a pigment that covers, a caller's own as well as
   ours, because a drawing's pale fill is a thin wash with the paper showing, and body colour would hide the paper. It takes one
   only from a registry where every pigment covers.
+- **Six body colours join the registry**, after the ten tubes: `chinese_white`, `lead_white`, `titanium_white`, `naples_yellow`,
+  `blue_verditer` and `potters_pink`. They are in no exported table, so `PAINTERS_PIGMENTS` keeps its ten. Their Colour Index codes were checked
+  against the Color of Art Pigment Database (artiscreation.com) on 2026-12-27; their colours and transparencies are chosen by eye, as no source
+  gives them. The pigment sheet leaves them out unless they are named, and lays them on indigo, because pale paint on cream paper shows nothing.
+
+- **A toned paper is a `PaperStyle`.** `paper_pulp` shows flecks, blotches and fibres, and `paper_edge="aged"` is an old sheet's edge: tan in
+  patches, more at some corners and where it was held, with a rim rubbed paler in places. Toward tan is darker on a cream sheet and paler on a dark one, so
+  one edge does for both. An even vignette reads as a photo filter at full size. Both are off unless asked for. `PAPERS` names six: `buff`, `brown`, `blue_grey`, `night`, `black` and `cyanotype`. The pulp has a generator of its own, so no
+  field drawn after it moves. `Sheet.noise` takes a generator, which is how a mark draws a field at the sheet's scale without moving the sheet's own.
 
 ## Alternatives
 
@@ -41,6 +50,9 @@ pass failed on a plate under 32 pixels a side.
 
 ## Consequences
 
+- **Breaking for a theme or a palette that already uses one of the six names.** A theme's own pigment or alias, a palette's alias, and a `.gpl`
+  swatch that reads as one ("Titanium White") are refused, as for any built-in name, with a message that says what to write instead. The names
+  are the tubes' own, so a prefix to dodge the clash was not worth its cost to every script.
 - No golden, docs image or pinned hash moves.
 - **`charge`, `salt` and blooms are not the same on a proof.** The grid `charge` runs on is set by its reach in render
   pixels, so its fingers fall elsewhere and a drop covers less, down to little over half at a fifth of the size.
