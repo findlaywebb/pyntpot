@@ -123,3 +123,15 @@ data = "The Central England Temperature series (HadCET), from the Met Office Had
 reads = ["history/cet.npz"]
 width = 1400
 quality = 82
+
+[[picture]]
+script = "house_and_wages"
+title = "The price of a house and a year's wages"
+alt = "An engraved bar chart, tinted by hand, of the price of a house in England for each year from 1968 to 2025, under a strip of boxes naming the prime ministers. Each bar is yellow up to four years' wages and red beyond them, with one year's wages in blue along the foot. The red makes two small hills, about 1973 and 1989, that go away again, and then one after 2000 that stays. Over the peaks is written what the house cost in years' wages: 5.6, 5.8, 8.2 and 8.8, and 7.6 for 2025."
+how = """
+After the plate of 1821 in which William Playfair set the price of wheat over a workman's wages, with prime ministers in the place of his monarchs. It is made with `pyntpot.charts`: the script is a list of the bars, the line, the grid, the axes and the words, and the copper plate's manner does the rest. It shades each bar with ruled lines, lets the colours miss their outlines, stops the grid at whatever stands before it and presses the plate's mark into the paper. The turn from yellow to red at four years' wages is ours and not Playfair's; from 1968 to 1998 a house averaged a little over that. The ministers' tints are no party's, and the first box and the last are open at one side because those terms run on past the chart.
+"""
+data = "Contains HM Land Registry data © Crown copyright and database right 2026. Sources: Office for National Statistics; Bank of England. Licensed under the Open Government Licence v3.0. The price is England's, the UK House Price Index's average; the wage is Great Britain's, fifty-two weeks of average earnings, part-time work among them. Both are in the money of 2025 by the consumer prices index, whose first years, before 1988, are the Office for National Statistics' own estimate and good to about 4 per cent; the number of years' wages does not depend on it. The prime ministers' dates are from Wikidata (CC0)."
+reads = ["modern/house-and-wages.json"]
+width = 1400
+quality = 82
