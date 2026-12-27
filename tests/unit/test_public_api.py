@@ -127,10 +127,14 @@ INK_PUBLIC: tuple[str, ...] = (
 )
 
 LETTERS_PUBLIC: tuple[str, ...] = (
+    "ENGRAVED",
+    "PENCILLED",
+    "PENNED",
     "Align",
     "FaceStyle",
     "Hand",
     "HandStyle",
+    "InkingStyle",
     "LabelStyle",
     "LabelledLines",
     "Mark",
@@ -141,9 +145,13 @@ LETTERS_PUBLIC: tuple[str, ...] = (
     "TickStyle",
     "Turned",
     "axis",
+    "face_names",
+    "inscribe",
     "label_grid",
     "leader",
     "letter_over",
+    "lettering_density",
+    "measure_setting",
     "nib_plate",
     "nib_rgba",
     "paint_brush_sheet",
