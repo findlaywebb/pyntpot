@@ -29,6 +29,7 @@ C. Recipe
 - [x] `part_laying.py`, `recipe_painting.py`: `drawing_layers`, `paint_by_recipe`.
 - [x] Pens and tints from 029: `Handling.brush` takes a `Pen` or its name, `fill` a tint.
 - [x] `line_directions.py`: hatching that follows the lines a selector picks.
+- [x] `overlapping.py`, `stroke_laying.py`: a stroke stops at what is in front of it; `open_width`. Commit.
 - [ ] `recipe_file.py`: `read_recipe`. Commit.
 
 D. Reader
