@@ -46,6 +46,7 @@ PINNED: dict[type, tuple[str, ...]] = {
         "paper_vignette",
         "paper_foxing",
         "paper_edge",
+        "paper_pulp",
         "sheet_seed",
         "km_glazing",
         "km_transparency",
@@ -269,7 +270,7 @@ PINNED: dict[type, tuple[str, ...]] = {
 #: with the pinned digest of its default fields: the first 16 hex digits of the SHA-256
 #: of the fields as sorted-key JSON, which tells `0.2` from `0`.
 SOURCED: dict[type, str] = {
-    PaperStyle: "afbb709ca8a06fde",
+    PaperStyle: "c19741693165aac0",
     WashStyle: "42edd0f93fa39dea",
     BrushStyle: "5a0296095bf720ce",
     FaceStyle: "a8af322efe9c2006",

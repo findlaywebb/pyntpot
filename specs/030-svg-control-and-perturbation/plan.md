@@ -133,6 +133,7 @@ class Handling:                                             # None: as an earlie
     pigment: str | Mapping[str, Grade] | None
     fill: str | LayFill | None                              # "wash", "hatch", "stipple", "none"
     body: Grade | None; pool: float | None; grain: float | None; gap_px: float | None
+    line_gap_px: float | None; open_width: float | None
     toward_deg: float | None                                # the way a Grade runs: 0 right, 90 down
     spacing_px: tuple[float, float] | None; length_px: float | None      # hatching, stipple
     angle_deg: float | np.ndarray | None; follow: str | None             # the way hatching runs
@@ -216,6 +217,11 @@ gives that look, not the same pixels.
 - Geometry first: `leave_out`, `outline_px`, `warp`, `vary`, `redraw`. Then fills, then strokes.
 - A fill is painted round the shapes in front of it, less `gap_px`. One with opacity under 1 is glazed
   over and reserves nothing.
+- A stroke is inked whole, then taken away where a later opaque shape is: within the outline that shape's
+  stroke was redrawn as, unbroken, or its fill where it has none; less or more by `line_gap_px`. A line no
+  deeper in than half its width is left, so a shared border keeps its width. Strokes that stop at
+  different things in one place are inked in different batches.
+- `open_width` is a further width for lines that end, unless they are the edge of a fill.
 - Hatching runs along `follow`, a selector: the direction of the drawing's own lines that it picks, the
   nearest counting most, so a wing's strokes run with its veins. Without it, along `angle_deg`, a number
   or an `(h, w)` array; without either, along `toward_deg`.

@@ -19,8 +19,8 @@ from pyntpot.ink.handling import Recipe, Settled
 from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.selecting import things_picked
 from pyntpot.ink.shape_moving import Variation, vary, warp
-from pyntpot.ink.shape_redrawing import redrawn_parts
-from pyntpot.ink.shapes import Shape
+from pyntpot.ink.shape_redrawing import Part, redrawn_parts
+from pyntpot.ink.shapes import Shape, hides, with_lines
 
 #: The colour of a part that has none: what it is painted in is named by its handling.
 _NAMELESS = Colour("#000000")
@@ -34,11 +34,14 @@ class PaintedPart:
         shape: Its lines, its colour and its name.
         fill: Whether it is a fill.
         how: How it is painted.
+        front: What of the plate strokes behind it stop at, on the first part of a shape that hides
+            what is behind it: all within its outline as redrawn, or its fill where it has none.
     """
 
     shape: Shape
     fill: bool
     how: Settled
+    front: Shape | None = None
 
 
 def moved_by_recipe(shapes: Sequence[Shape], recipe: Recipe, *, seed: int) -> list[Shape]:
@@ -82,23 +85,42 @@ def parts_to_paint(
         share_edges: Whether shapes of one looseness keep their borders in common.
 
     Returns:
-        The parts, back to front, a shape's fill before its stroke.
+        The parts, back to front, a shape's fill before its stroke and its closed lines before the
+        open ones.
     """
     alike: defaultdict[object, list[int]] = defaultdict(list)
     for i, how in enumerate(hows):
         if not how.leave_out:
             alike[how.loose_line, how.loose_colour].append(i)
-    out: list[tuple[int, PaintedPart]] = []
+    out: dict[int, list[PaintedPart]] = {}
     for members in alike.values():
         first = hows[members[0]]
         coloured = [_with_colours(shapes[i], hows[i]) for i in members]
+        own: defaultdict[int, list[Part]] = defaultdict(list)
         for part in redrawn_parts(
-            coloured, first.loose_line, first.loose_colour, seed=seed, share_edges=share_edges
+            coloured,
+            first.loose_line,
+            first.loose_colour,
+            seed=seed,
+            share_edges=share_edges,
+            open_apart=True,
         ):
             if part.shape.fill is not None or part.shape.stroke is not None:
-                i = members[part.of]
-                out.append((i, PaintedPart(part.shape, part.fill, hows[i])))
-    return [part for _, part in sorted(out, key=lambda one: one[0])]
+                own[members[part.of]].append(part)
+        out |= {i: _painted(parts, hows[i]) for i, parts in own.items()}
+    return [part for i in sorted(out) for part in out[i]]
+
+
+def _painted(parts: Sequence[Part], how: Settled) -> list[PaintedPart]:
+    """One shape's fill and strokes, with how each is painted and what the first of them hides."""
+    finer = dataclasses.replace(how, width=how.width * how.open_width)
+    out = [PaintedPart(part.shape, part.fill, finer if part.inner else how) for part in parts]
+    first = parts[0]
+    if first.fill and hides(first.shape):
+        edge = next((part.rings for part in parts if not part.fill and not part.inner), None)
+        front = first.shape if edge is None else with_lines(first.shape, edge)
+        out[0] = dataclasses.replace(out[0], front=front)
+    return out
 
 
 def _with_colours(shape: Shape, how: Settled) -> Shape:
