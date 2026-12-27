@@ -15,8 +15,9 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 ## [Natural history](natural-history.md)
 
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
+[![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun).
 
 ## [Showpieces](showpieces.md)
 
