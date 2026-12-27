@@ -135,3 +135,15 @@ data = "Contains HM Land Registry data © Crown copyright and database right 202
 reads = ["modern/house-and-wages.json"]
 width = 1400
 quality = 82
+
+[[picture]]
+script = "paris_lyon_trains"
+title = "The trains between Paris and Lyon"
+alt = "A ruled graph on folded cream paper, after Marey: the hours of one day run along it from four in the morning to midnight, and thirteen stations stand down each side from Paris to Lyon. Three hundred fine sloping lines cross it, one a train. Steep red ones run from edge to edge in about two hours, and gentler black ones, many of them short, crowd together at morning and evening near Dijon and Lyon"
+how = """
+A train is one line of `Paths` in `pyntpot.charts`, across a `Panel` that measures minutes one way and the old line's kilometres the other. Its slope is its speed, and a level step is a stop. The pen lands a little heavily and lifts away, so the dark end of a line is where the train starts. The grid is ruled in two pens, a pale one for every ten minutes and a firmer one for the hours and the stations, and stops short of the lettering. The folds were put in last, and have rubbed the ink a little.
+"""
+data = "SNCF's [timetable](https://transport.data.gouv.fr/datasets/horaires-sncf) for its TGV, Intercités and TER trains, version of 26 December 2026, and its [list of stations](https://ressources.data.sncf.com/explore/dataset/liste-des-gares/). Contains timetable information from SNCF, made available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL). The day is Tuesday 12 January 2027. The thirteen stations are our choice, not Marey's. A line is straight from one call to the next, though most of the high-speed trains leave the old line soon after Paris for a shorter one of their own. Lyon's two stations share a line, and so do Paris's. Two trains coupled together are one line. Trains that are not in SNCF's timetable are missing."
+reads = ["modern/paris-lyon-trains.json"]
+width = 1400
+quality = 82
