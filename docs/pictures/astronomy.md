@@ -49,3 +49,15 @@ Daniel Kirkwood saw the gaps in 1866. An asteroid there would go round in a simp
 This is after Trouvelot's own account of what he saw. `pastel` lays a pale green three times, rubbed each time along another part of the corona, and the shape of the light is in its `pressure` and never in its cover, so that it comes apart into grains and not into a gradient. Over that are 520 strokes of the stick, white by the limb, and 54 long strokes that go out alone. The Moon is the bare paper. The flames are `ink_lines` in thick gouache. The two discs, the lean of the Sun and every planet and star are where they were from Creston in Wyoming at 22h 26m 08s by Greenwich, a few seconds before the Sun came back. The corona and the flames are not measured: they are drawn by eye from his words.
 
 **Data.** Places of the Sun, the Moon and the planets from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which are free to use; stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause. Trouvelot's account is in the manual he wrote for his astronomical drawings (1882), which is out of copyright.
+
+## The Milky Way unrolled
+
+![A long sheet of black paper with the Milky Way across it from end to end in blue-grey, white and cream chalk, thickest in the middle, with dark lanes and holes that are the bare paper; the two Magellanic Clouds are smudges under it, bright stars are dots of white, a few named in a pale hand, and galactic longitude is ticked along the foot](astronomy/milky-way.webp)
+
+*Painted by `examples/pictures/milky_way.py`.*
+
+Three coats of `pastel`: blue-grey rubbed along the band, white from 3,800 short strokes that follow the edges of the light, and cream where it is brightest. How hard each is pressed is the brightness of the sky, by equal ratios. The dark lanes are brought out against the light beside them, as an eye does it, and they are bare paper. A finger's rub longer than about 40 pixels wiped them out.
+
+Cornelis Easton drew the Milky Way this way in 1893, by eye. This is drawn from a survey, and it copies no drawing of his. The 80 single stars are all those to magnitude 2.6 within the sheet's latitudes, and they are wider the brighter they are.
+
+**Data.** Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause.

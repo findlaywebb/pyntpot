@@ -219,6 +219,18 @@ work), tab-delimited, H I, He I, Na I, Mg I, Ca I, Ca II and Fe I, 380 to 770 nm
 Check: the Sun dips at Ca K (3934), and the A0 star at H beta (4861) and H alpha (6563); NIST's
 sodium pair is 5889.95 and 5895.92.
 
+## The bright stars: `bright-stars.npz` (`make_bright_stars.py`)
+
+The 177 stars of the whole sky to magnitude 3. `star`: right ascension, declination and magnitude,
+in degrees of J2000. `name`: what each is called, or nothing. The pictures' own `sky.npz` goes
+fainter, but stops at 38 degrees south.
+
+Source: `stars.6.json` and `starnames.json` of
+[d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD
+3-Clause; its notice is in `../LICENSE-d3-celestial`.
+
+Check: Sirius is the brightest, at 101.29, -16.72, and Canopus the next, at 95.99, -52.70.
+
 ## The Milky Way: `milky-way.npz` (`make_milkyway.py`)
 
 `celestial` and `galactic`, each 512 by 1,024 uint8: the brightness of the sky without its bright

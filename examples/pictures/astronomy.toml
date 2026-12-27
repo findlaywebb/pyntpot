@@ -57,3 +57,17 @@ data = "Places of the Sun, the Moon and the planets from [JPL Horizons](https://
 reads = ["astronomy/eclipse-1878.npz", "sky.npz"]
 width = 1400
 quality = 82
+
+[[picture]]
+script = "milky_way"
+title = "The Milky Way unrolled"
+alt = "A long sheet of black paper with the Milky Way across it from end to end in blue-grey, white and cream chalk, thickest in the middle, with dark lanes and holes that are the bare paper; the two Magellanic Clouds are smudges under it, bright stars are dots of white, a few named in a pale hand, and galactic longitude is ticked along the foot"
+how = """
+Three coats of `pastel`: blue-grey rubbed along the band, white from 3,800 short strokes that follow the edges of the light, and cream where it is brightest. How hard each is pressed is the brightness of the sky, by equal ratios. The dark lanes are brought out against the light beside them, as an eye does it, and they are bare paper. A finger's rub longer than about 40 pixels wiped them out.
+
+Cornelis Easton drew the Milky Way this way in 1893, by eye. This is drawn from a survey, and it copies no drawing of his. The 80 single stars are all those to magnitude 2.6 within the sheet's latitudes, and they are wider the brighter they are.
+"""
+data = "Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause."
+reads = ["astronomy/milky-way.npz", "astronomy/bright-stars.npz"]
+width = 1400
+quality = 82
