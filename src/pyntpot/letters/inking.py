@@ -1,8 +1,8 @@
-"""How letters are put on paper: engraved, penned or pencilled.
+"""How letters are put on paper: engraved, penned, pencilled or crayoned.
 
 Key type: `InkingStyle`, what the hand and the ink do. Key values: `ENGRAVED`, a plate's crisp black
 letters; `PENNED`, brown ink from a pen that runs down and is dipped again; `PENCILLED`, graphite on
-the paper's tooth. Make another from one of them with `dataclasses.replace`.
+the paper's tooth; `CRAYONED`, a heavy title in a lithographer's crayon. Make another from one of them with `dataclasses.replace`.
 
 It says nothing of the face, the size or the place, which are a `Setting`'s, and it paints
 nothing: `inscribe` does.
@@ -25,6 +25,9 @@ class InkingStyle:
         ink: The colour a setting whose `ink` is `"label"` is laid in.
         strength: How much of the paper the ink hides where it lies thickest, 0 to 1.
         wander: How far the hand strays from the face's own letters: 0 not at all, 1 as quick handwriting.
+        weight: How much is put on each side of every stroke, as a share of the type size: 0.02 makes a
+            bold of a plain face, and 0.05 fills its counters. The letters are set no further apart, so
+            give the setting some `tracking`.
         spread_px: How far ink gains past the edge of a large letter. Small type gains more.
         soft_px: The blur of that edge.
         rough_px: How far the edge strays in and out along a stroke.
@@ -49,6 +52,7 @@ class InkingStyle:
     ink: Colour = Colour("#2b211a")
     strength: float = 0.95
     wander: float = 0.22
+    weight: float = 0.0
     spread_px: float = 0.21
     soft_px: float = 0.5
     rough_px: float = 0.28
@@ -81,6 +85,7 @@ class InkingStyle:
 _SHARES = frozenset(
     {
         "strength",
+        "weight",
         "breaks",
         "mottle",
         "starve",
@@ -125,3 +130,18 @@ PENCILLED = InkingStyle(
     upstroke_lift=0.42,
 )
 """A quick hand in pencil."""
+
+CRAYONED = InkingStyle(
+    ink=Colour("#2a2624"),
+    wander=0.6,
+    weight=0.022,
+    spread_px=0.3,
+    soft_px=0.9,
+    rough_px=1.0,
+    swell=0.008,
+    breaks=0.0,
+    mottle=0.18,
+    starve=0.0,
+    grain=0.95,
+)
+"""A title in lithographic crayon: heavy, and speckled with the paper all through."""
