@@ -33,3 +33,13 @@ A wedge's area is the death rate of its month, so its radius goes as the square 
 After William Playfair, 1821. Every tone in the bars is a line ruled with `ink_lines` and a `Pen` that comes to a point. No two bars are ruled alike, and the lines stop short of the wages in one and run over them in the next. The colour is `wash` on a `misfit` of each shape, on a dry sheet so that its edge dries crisp; two or three neighbouring bars at a time have a thinner yellow. The red is one pull of a small brush, laid a little above the engraved line. The copper has left its mark in the paper, and the sheet has been folded once and has set off on itself.
 
 **Data.** The price of a quarter of wheat in shillings and the week's wages of a good mechanic, as transcribed in the HistData package from Playfair's plate of 1821. He gives no wages after 1810. The figures are facts from a work long out of copyright.
+
+## The storm of the Royal Charter, 26 October 1859
+
+![An old sea chart of the British Isles, folded in eight and stained by salt water. Blue lines of equal pressure ring eastern England, with a grey wash that darkens towards the middle. Small arrows show the wind, a red line follows the storm from Brittany to the North Sea, and a red cross on Ynys Môn marks the wreck.](data-by-hand/royal-charter-storm.webp)
+
+*Painted by `examples/pictures/royal_charter_storm.py`.*
+
+After the first weather charts, FitzRoy's and Galton's. The storm's grey is six thin washes laid one over another, each to its own line of pressure, so that every edge shows. The green of the shallows wanders off the coast in the open and runs straight through a channel too narrow to paint round. Each arrow is `arrow` with its feathers added by hand, and no arrow or figure is set on a name. The water is the last thing done: where it lay the ink has run a little, and it dried to a brown line with the dirt it carried.
+
+**Data.** The pressure and the wind are from the 20th Century Reanalysis, version 3, of NOAA, CIRES and the US Department of Energy: a modern estimate from the barometers read at the time, and too smooth to show how hard it blew. Data provided by the NOAA PSL, Boulder, Colorado, USA, from their website at https://psl.noaa.gov; a US government data set, free to use. The coast is Natural Earth's, in the public domain, and the towns and the wreck are placed by Wikidata (CC0). The words are Charles Dickens's, from The Shipwreck in The Uncommercial Traveller, first printed in All the Year Round in January 1860.

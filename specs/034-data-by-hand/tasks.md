@@ -5,3 +5,5 @@
 - [x] The causes of mortality
 - [ ] The deaths about Broad Street
 - [ ] Du Bois's plates
+- [x] The price of wheat and wages (Playfair 1821)
+- [x] The storm of the Royal Charter, 1859

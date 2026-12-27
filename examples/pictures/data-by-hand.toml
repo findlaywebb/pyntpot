@@ -39,3 +39,15 @@ data = "The price of a quarter of wheat in shillings and the week's wages of a g
 reads = ["history/playfair.json"]
 width = 1400
 quality = 82
+
+[[picture]]
+script = "royal_charter_storm"
+title = "The storm of the Royal Charter, 26 October 1859"
+alt = "An old sea chart of the British Isles, folded in eight and stained by salt water. Blue lines of equal pressure ring eastern England, with a grey wash that darkens towards the middle. Small arrows show the wind, a red line follows the storm from Brittany to the North Sea, and a red cross on Ynys Môn marks the wreck."
+how = """
+After the first weather charts, FitzRoy's and Galton's. The storm's grey is six thin washes laid one over another, each to its own line of pressure, so that every edge shows. The green of the shallows wanders off the coast in the open and runs straight through a channel too narrow to paint round. Each arrow is `arrow` with its feathers added by hand, and no arrow or figure is set on a name. The water is the last thing done: where it lay the ink has run a little, and it dried to a brown line with the dirt it carried.
+"""
+data = "The pressure and the wind are from the 20th Century Reanalysis, version 3, of NOAA, CIRES and the US Department of Energy: a modern estimate from the barometers read at the time, and too smooth to show how hard it blew. Data provided by the NOAA PSL, Boulder, Colorado, USA, from their website at https://psl.noaa.gov; a US government data set, free to use. The coast is Natural Earth's, in the public domain, and the towns and the wreck are placed by Wikidata (CC0). The words are Charles Dickens's, from The Shipwreck in The Uncommercial Traveller, first printed in All the Year Round in January 1860."
+reads = ["history/royal-charter.npz", "history/coast.npz"]
+width = 1400
+quality = 82
