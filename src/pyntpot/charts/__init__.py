@@ -11,8 +11,8 @@ what goes round. A measure is `Linear`, `Log`, `Categories` or `Dates`, or anyth
 in the same measures.
 
 Each part takes the panel or the dial it is on first. Ruled: `Grid`, `Axis`, `Frame` and `Spans`. Amounts:
-`Bars`, `Curve`, `Between`, `FlowBand`, `Tallies`, `Wedges` and `Coil`. A map under them: `MapLines`, `MapShapes` and
-`ScaleBar`. Words: `Title`, `Note`, `Paragraph`, and a `Key`.
+`Bars`, `Curve`, `Between`, `FlowBand`, `Tallies`, `Wedges` and `Coil`. What runs any way over a panel, as trains on a
+graph or a coast under a map: `Lines`, `Shapes` and a `ScaleBar`. Words: `Title`, `Note`, `Paragraph`, and a `Key`.
 
 A manner is what a plate is made with. `COPPER_ENGRAVING`, `LITHOGRAPH` and `GOUACHE` are ready made; a `Manner` is
 its paper, `Pens`, `Colouring`, `Faces` and pots of colour, and `dataclasses.replace` changes any of them.
@@ -34,8 +34,8 @@ from pyntpot.charts.dates import Dates
 from pyntpot.charts.drawn import ChartPart, Coloured, Drawn, Inked, PenName, Striped
 from pyntpot.charts.key_part import Key
 from pyntpot.charts.line_parts import Between, Curve
+from pyntpot.charts.lines_and_shapes import Lines, ScaleBar, Shapes
 from pyntpot.charts.manner import Colouring, Faces, Manner, Pens
-from pyntpot.charts.map_parts import MapLines, MapShapes, ScaleBar
 from pyntpot.charts.measures import Categories, Linear, Log, Measure
 from pyntpot.charts.painting import Chart, ChartLayers, chart_layers, paint_chart
 from pyntpot.charts.places import Dial, Panel
@@ -71,10 +71,9 @@ __all__: list[str] = [
     "Inked",
     "Key",
     "Linear",
+    "Lines",
     "Log",
     "Manner",
-    "MapLines",
-    "MapShapes",
     "Measure",
     "Note",
     "Panel",
@@ -82,6 +81,7 @@ __all__: list[str] = [
     "PenName",
     "Pens",
     "ScaleBar",
+    "Shapes",
     "Spans",
     "Striped",
     "Tallies",

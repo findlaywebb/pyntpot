@@ -17,12 +17,12 @@ from typing import Literal
 
 import numpy as np
 
-from pyntpot.charts.drawn import Drawn, Inked
+from pyntpot.charts.drawn import Drawn, Inked, PenName
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import Measure
 from pyntpot.charts.places import Panel
 from pyntpot.charts.table_checks import as_long_as, on_the_side
-from pyntpot.ink import Box, grid_lines
+from pyntpot.ink import Box, Pen, grid_lines
 from pyntpot.letters import LabelledLines, Setting, TickStyle, axis, measure_setting
 
 #: How long a tick is and the gap after it, in figures' sizes. The gap clears a `Frame` round the panel.
@@ -53,12 +53,14 @@ class Grid:
         across: The values with an upright line; None is the measure's round ones and empty is none.
         up: The values with a level line, in the same way.
         strong: Values whose lines are a little heavier, across and up.
+        pen: What the others are ruled with. A plate with two grids on it has the wider spaced in a firmer pen.
     """
 
     on: Panel
     across: Sequence[float | str] | None = None
     up: Sequence[float | str] | None = None
     strong: tuple[Sequence[float | str], Sequence[float | str]] = ((), ())
+    pen: PenName | Pen = "hair"
 
     def drawn(self, manner: Manner) -> Drawn:
         """The grid as two lots of lines, the stronger with a wider pen."""
@@ -72,13 +74,13 @@ class Grid:
         strong = self._lines(
             [v for v in across if v in heavier[0]], [v for v in up if v in heavier[1]]
         )
-        hair = manner.pens.hair
+        pen = getattr(manner.pens, self.pen) if isinstance(self.pen, str) else self.pen
         firmer = dataclasses.replace(
-            hair, width_px=_STRONGER * hair.width_px, ink=min(1.2 * hair.ink, 1)
+            pen, width_px=_STRONGER * pen.width_px, ink=min(1.2 * pen.ink, 1)
         )
         return Drawn(
             lines=(
-                Inked(fine, "hair", gives_way=True),
+                Inked(fine, self.pen, gives_way=True),
                 Inked(strong, firmer, gives_way=True),
             )
         )
