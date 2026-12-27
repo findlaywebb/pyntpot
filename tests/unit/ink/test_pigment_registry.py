@@ -1,7 +1,8 @@
-"""Tests for the pigment registry: 25 pinned entries, one lookup, one miss message."""
+"""Tests for the pigment registry: 31 pinned entries, one lookup, one miss message."""
 
 import dataclasses
 
+import numpy as np
 import pytest
 
 from pyntpot.ink import (
@@ -11,12 +12,16 @@ from pyntpot.ink import (
     PIGMENTS,
     TRANSPARENCY,
     Colour,
+    PaperStyle,
     Pigment,
+    PigmentLayer,
     PigmentRegistry,
+    composite,
     pigment,
+    rgb,
 )
 
-#: (name, hex, transparency, Colour Index code), registry order: 15 map roles, then 10 tubes.
+#: (name, hex, transparency, Colour Index code), registry order: 15 map roles, 10 tubes, then 6 body colours.
 PINNED: tuple[tuple[str, str, float, str | None], ...] = (
     ("farmland", "#dfe0b0", 0.10, None),
     ("meadow", "#cfdfae", 0.09, None),
@@ -43,13 +48,19 @@ PINNED: tuple[tuple[str, str, float, str | None], ...] = (
     ("perylene_maroon", "#5a1f27", 0.04, "PR179"),
     ("quinacridone_rose", "#b8215e", 0.05, "PV19"),
     ("paynes_grey", "#3b4452", 0.10, None),
+    ("chinese_white", "#f4f5f2", 0.80, "PW4"),
+    ("lead_white", "#f3ecdd", 0.90, "PW1"),
+    ("titanium_white", "#fbfaf6", 0.95, "PW6"),
+    ("naples_yellow", "#ecd08c", 0.92, "PY41"),
+    ("blue_verditer", "#a6cbd9", 0.92, "PB30"),
+    ("potters_pink", "#dcaea6", 0.92, "PR233"),
 )
 
 
 class TestEntries:
     """The shared registry holds exactly the pinned pigments."""
 
-    def test_there_are_twenty_five_in_pinned_order(self):
+    def test_there_are_thirty_one_in_pinned_order(self):
         """Names come back in registry order."""
         assert PIGMENT_REGISTRY.names() == tuple(row[0] for row in PINNED)
 
@@ -134,13 +145,13 @@ class TestRegistry:
             PIGMENT_REGISTRY.extended((clash,))
 
     def test_extending_leaves_the_base_alone(self):
-        """`extended` returns a new registry; the shared one keeps 25."""
+        """`extended` returns a new registry; the shared one keeps 31."""
         extra = Pigment(
             name="my_blue", colour=Colour("#102030"), transparency=None, colour_index=None
         )
         bigger = PIGMENT_REGISTRY.extended((extra,))
-        assert len(bigger.names()) == 26
-        assert len(PIGMENT_REGISTRY.names()) == 25
+        assert len(bigger.names()) == 32
+        assert len(PIGMENT_REGISTRY.names()) == 31
         assert bigger.names()[-1] == "my_blue"
 
 
@@ -154,8 +165,8 @@ class TestTables:
         assert list(TRANSPARENCY.items()) == [(p.name, p.transparency) for p in roles]
 
     def test_painters_pigments(self):
-        """`PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` are the last ten."""
-        tubes = PIGMENT_REGISTRY.pigments[15:]
+        """`PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` are the next ten."""
+        tubes = PIGMENT_REGISTRY.pigments[15:25]
         assert list(PAINTERS_PIGMENTS.items()) == [(p.name, p.colour) for p in tubes]
         assert list(PAINTERS_TRANSPARENCY.items()) == [(p.name, p.transparency) for p in tubes]
 
@@ -164,9 +175,9 @@ class TestTables:
         assert {k: str(v) for k, v in PIGMENTS.items()} == {r[0]: r[1] for r in PINNED[:15]}
         assert {r[0]: r[2] for r in PINNED[:15]} == TRANSPARENCY
         assert {k: str(v) for k, v in PAINTERS_PIGMENTS.items()} == {
-            r[0]: r[1] for r in PINNED[15:]
+            r[0]: r[1] for r in PINNED[15:25]
         }
-        assert {r[0]: r[2] for r in PINNED[15:]} == PAINTERS_TRANSPARENCY
+        assert {r[0]: r[2] for r in PINNED[15:25]} == PAINTERS_TRANSPARENCY
 
 
 class TestNearest:
@@ -180,6 +191,7 @@ class TestNearest:
             ("#3a3a46", "indigo"),
             ("#2b3d8f", "ultramarine"),
             ("#ffffff", "sand"),
+            ("#ecd08c", "heath"),
         ],
     )
     def test_the_closest_colour_wins(self, colour, name):
@@ -217,6 +229,38 @@ class TestCovering:
     def test_a_pigment_covers_from_a_half(self, transparency: float | None, covers: bool):
         """Half as much over black as over white is where a wash becomes body colour."""
         assert _anonymous("own", "#808080", transparency).covers is covers
+
+    def test_the_last_six_cover_and_no_other_does(self):
+        """The body colours are the shipped pigments that cover, and are after all the washes."""
+        assert [p.covers for p in PIGMENT_REGISTRY.pigments] == [False] * 25 + [True] * 6
+
+    @pytest.mark.parametrize("name", [row[0] for row in PINNED[25:]])
+    def test_a_body_colour_shows_its_own_colour_over_dark(self, name: str):
+        """Laid thick over the darkest wash, it comes within a fifth of the colour it is named by."""
+        body, ground = pigment(name), pigment("indigo")
+        full = np.ones((4, 4), np.float32)
+        layers: list[PigmentLayer] = [
+            (full, rgb(p.colour), p.transparency or 0.0) for p in (ground, body)
+        ]
+        shown = composite(layers, np.ones((4, 4, 3), np.float32), PaperStyle())[0, 0]
+        assert np.abs(shown - rgb(body.colour)).max() < 0.2
+
+    def test_thin_chinese_white_keeps_its_steps_apart(self):
+        """Over indigo, densities of 0.05, 0.15, 0.4 and 0.9 are four tones, each well over the last."""
+        white, ground = pigment("chinese_white"), pigment("indigo")
+        paper = np.ones((1, 1, 3), np.float32)
+        under: PigmentLayer = (np.ones((1, 1), np.float32), rgb(ground.colour), 0.05)
+        tones = [
+            float(
+                composite(
+                    [under, (np.full((1, 1), d, np.float32), rgb(white.colour), 0.80)],
+                    paper,
+                    PaperStyle(),
+                ).mean()
+            )
+            for d in (0.0, 0.05, 0.15, 0.4, 0.9)
+        ]
+        assert np.diff(tones).min() > 0.09
 
     def test_nearest_passes_over_a_pigment_that_covers(self):
         """A thin wash is chosen over a body colour of the very colour asked for."""
