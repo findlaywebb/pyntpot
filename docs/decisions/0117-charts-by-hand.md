@@ -49,6 +49,10 @@ a table of figures had to learn all of that before the first line was drawn.
 
 - A bar over about 5 pixels thick drawn as one stroke has round ends, and a row of them looks like beads. Three pulls of a narrow pen, each stopped half its own width short, make a
   bar as long as it was asked to be, with square ends.
+- A key's wedge was kept to a quarter turn, which made it three quarters of its size beside a dial of three. It has the dial's own angle now, however wide. By
+  angle no one size stands for an amount, so there `Key` refuses.
+- What is dropped is dropped aloud. A gap in a coast, a place with no longitude or a row that is short is refused by its number, a remainder of any size has its bar, and where two
+  causes in a wedge are equal the log names the one that is not seen.
 - A lake cut off by the edge of a map has no shore there, so the distance that water-lines follow is taken from the whole lake and cut afterwards.
 
 ## Alternatives

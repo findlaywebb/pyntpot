@@ -231,6 +231,9 @@ class TestNamedPiles:
         ({"off_px": [1, 2, 3]}, "at has 2, off_px has 3"),
         ({"slide_px": [np.nan, 2]}, "row 0 of slide_px"),
         ({"each": 0}, "are over 0"),
+        ({"long_px": 0}, "are over 0"),
+        ({"thick_px": 0}, "are over 0"),
+        ({"row": 0}, "are over 0"),
     ],
     ids=[
         "lengths",
@@ -245,6 +248,9 @@ class TestNamedPiles:
         "three-gaps",
         "no-slide",
         "each-of-nothing",
+        "no-length",
+        "no-thickness",
+        "no-row",
     ],
 )
 def test_a_table_that_is_no_count_is_refused(given, message) -> None:

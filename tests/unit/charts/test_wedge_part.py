@@ -133,6 +133,15 @@ def test_a_table_that_is_no_chart_is_refused(table, message) -> None:
         Wedges(DIAL, **table)
 
 
+def test_by_angle_each_wedge_has_a_colour_of_its_own() -> None:
+    """There is one for each, and a list that is short is refused."""
+    colours = ["#112233", "#445566", "#778899"]
+    drawn = Wedges(DIAL, [3, 2, 1], colours, by="angle").drawn(LITHOGRAPH)
+    assert [each.colour for each in drawn.colours] == colours
+    with pytest.raises(ValueError, match="colours has 2, wanted has 3"):
+        Wedges(DIAL, [3, 2, 1], colours[:2], by="angle")
+
+
 def test_a_ring_has_a_bare_middle() -> None:
     """By angle with a hole of a third, no line and no colour comes nearer the centre than that."""
     drawn = Wedges(Dial((200, 200), 150, sweep_deg=180), [2, 1], by="angle", hole=1 / 3).drawn(
