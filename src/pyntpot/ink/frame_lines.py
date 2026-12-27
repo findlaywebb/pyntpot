@@ -27,7 +27,7 @@ from pyntpot.ink.sheet import Sheet
 _BARB = math.radians(24)
 #: How a border's lines wander along their length: in weight, as a share, and to one side, in
 #: pixels, each with how far apart its changes are.
-_WEIGHT, _WEIGHT_PX, _ASIDE, _ASIDE_PX = 0.15, 130.0, 0.9, 190.0
+_WEIGHT, _WEIGHT_PX, _ASIDE, _ASIDE_PX = 0.10, 130.0, 0.9, 190.0
 #: How far past a corner the heavy line's ends run, in its own widths, so that the corner is full.
 _FILLS_CORNER = 0.2
 #: Points on each quarter turn of a brace.
@@ -130,7 +130,7 @@ def engraved_border(
 ) -> np.ndarray:
     """The border of an engraved plate: a heavy line, a strip of paper and a fine line inside it.
 
-    Neither line is even. Each swells and thins by up to 0.15 of its width over a hand's breadth, and
+    Neither line is even. Each swells and thins by up to a tenth of its width over a hand's breadth, and
     wanders up to a pixel to one side, so the paper between them widens and narrows; a corner is
     now and then overshot by a pixel or two.
 

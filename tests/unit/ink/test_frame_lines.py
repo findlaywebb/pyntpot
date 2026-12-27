@@ -88,16 +88,19 @@ class TestBorder:
         assert laid[h // 2, w // 2] == 0
 
     def test_its_weight_and_its_place_wander(self) -> None:
-        """Along a long side the heavy line's weight ranges over a tenth or more, and the fine one's row over a pixel."""
+        """Over a hand's breadth the heavy line swells by a fifth and the fine one strays by over a pixel."""
         sheet = Sheet(w=1400, h=120, gran_px=4.0, seed=3)
-        laid = engraved_border((20, 20, 1380, 100), sheet)
-        blocks = laid[:, 40:1360].reshape(120, 66, 20).mean(2)
-        heavy = blocks[14:24].sum(0)
-        assert 0.1 < (heavy.max() - heavy.min()) / heavy.mean() < 0.45
-        rows = np.arange(25, 32)
-        places = (blocks[25:32] * rows[:, None]).sum(0) / blocks[25:32].sum(0)
-        assert 0.8 < places.max() - places.min() < 3.0
-        assert heavy.min() > 4.0
+        swells, strays, rows = [], [], np.arange(25, 32)
+        for seed in range(4):
+            laid = engraved_border((20, 20, 1380, 100), sheet, seed=seed)
+            blocks = laid[:, 40:1360].reshape(120, 22, 60).mean(2)
+            heavy, fine = blocks[14:24].sum(0), blocks[25:32]
+            swells.append(np.ptp(heavy) / heavy.mean())
+            strays.append(np.ptp((fine * rows[:, None]).sum(0) / fine.sum(0)))
+            assert heavy.min() > 0.75 * heavy.mean()
+        # Without the wander these are 0.15 and 0.8: a pen is never quite even.
+        assert 0.2 < np.mean(swells) < 0.33
+        assert 1.2 < np.mean(strays) < 2.5
 
     def test_the_fine_line_can_be_left_out(self) -> None:
         """A width of 0 is one line alone."""
