@@ -79,6 +79,51 @@ def test_a_small_place_is_touched_once():
     assert fill_paths(spot(5) * 0, width_px=40) == []
 
 
+def _far(area: np.ndarray, paths: list[np.ndarray]) -> float:
+    """How far the pixel of an area that lies furthest from every path is from it."""
+    h, w = area.shape
+    near = [np.abs(line_distances(path, w=w, h=h).off) for path in paths]
+    return float(np.minimum.reduce(near)[area > 0].max())
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_a_disc_smaller_than_the_brush_is_dabbed_alone_or_beside_another(seed):
+    """It never gets no stroke, nor one of no length, and the dab is inside it."""
+    small = spot(4, at=(220, 150))
+    for area in (small, np.maximum(small, spot(60, at=(100, 150)))):
+        paths = fill_paths(area, width_px=24, seed=seed)
+        assert min(np.hypot(*np.ptp(path, axis=0)) for path in paths) > 1
+        dabs = [path for path in paths if np.abs(path.mean(0) - [220, 150]).max() < 4]
+        assert len(dabs) == 1
+        assert _far(small, dabs) < 6
+
+
+def test_a_bar_between_two_rows_is_stroked():
+    """One narrower than the rows are apart, on the side of a block, is painted at whatever height it stands."""
+    for top in range(60, 95):
+        area = np.zeros((200, 300))
+        area[40:160, 20:120] = area[top : top + 14, 120:260] = 1
+        paths = fill_paths(area, width_px=24)
+        assert _far(area, paths) < 24
+        assert all(area[tuple(path.astype(int).T[::-1])].all() for path in paths[-1:])
+
+
+def test_a_plain_area_gets_its_rows_and_no_more():
+    """A stroke is added only where one is missed: a block and a disc have as many as they have rows."""
+    assert len(fill_paths(block(), width_px=24)) == 12
+    assert len(fill_paths(spot(110), width_px=24, angle=0.6)) == 12
+
+
+def test_a_slanting_and_branching_place_is_gone_over_until_nothing_is_missed():
+    """A brush wide for a comb of thin teeth reaches the end of every one."""
+    area = np.zeros((300, 300))
+    area[20:280, 20:60] = 1
+    for top in range(20, 270, 40):
+        for x in range(60, 280):
+            area[top + (x - 60) // 12 : top + (x - 60) // 12 + 5, x] = 1
+    assert _far(area, fill_paths(area, width_px=30)) < 30
+
+
 def test_a_proofs_strokes_are_the_prints():
     """At a third of the scale there are the same strokes, a third as large."""
     print_, proof = (
