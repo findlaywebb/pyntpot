@@ -35,15 +35,16 @@ The brush:
       gaps longer than they are wide, and with the tuft's `grain` turned up it breaks on the paper's tooth.
 - [ ] The tone can differ between tip and belly and from one edge to the other within one stroke.
 - [ ] An entry or an exit may be hidden: the tip is tucked back, and the end is round.
-- [ ] A mark hands over its ink and its water as two fields for a wet solver, and also paints alone.
+- [ ] A mark hands over its ink, an amount, and its water, a depth, for a wet solver, and also paints alone.
 - [ ] Strokes laid wet into one another keep no line where they overlap.
 - [ ] A proof at a third of the size, by `Sheet.scale`, has the same strokes in the same places.
 
 The strokes: bamboo stem, node, leaf and branch; orchid leaf; plum branch and petal; pine needles; axe-cut,
 hemp-fibre and raindrop texture; moss dots; a water line.
 
-- [ ] Each is a function of where it goes, a width, a tone and a seed, and returns strokes, so that a painter
-      can change one before laying it.
+- [ ] Each is a function of where it goes, a width or a size, a tone and a seed, and returns strokes, so that a
+      painter can change one before laying it. They live beside the pictures, in `ink_strokes_kit.py`, and not in the package.
+- [ ] No two of a kind are twins: no two bamboo nodes have the same shape.
 
 Ink, block, gold and seal:
 

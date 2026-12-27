@@ -4,18 +4,16 @@ Stage 1:
 
 - [x] Study the scans at full size; prototype until single strokes stand beside them
 - [x] Spec and plan
-- [ ] Plan review
+- [x] Plan review; its findings in the plan
 
-Stage 2, once 031 has merged:
+Stage 2:
 
-- [ ] `tuft.py`, `tuft_path.py`; tests
-- [ ] `tuft_hairs.py`, `tuft_marking.py`: `brush_mark`; tests; crops beside the scans
-- [ ] `lay_strokes`; tests
-- [ ] `INK_PIGMENTS`, `INK_TONES`; tests
-- [ ] `plant_strokes.py`, `rock_strokes.py`; tests
+- [ ] `tuft.py`, `tuft_path.py`, `tuft_hairs.py`, `tuft_marking.py`; tests; crops beside the scans on a real `Sheet`; 5,000 needles timed
+- [ ] `INK_TONES`; exports, surface snapshot, ADR 0116, reference page, references, glossary
+- [ ] `INK_PIGMENTS`, both schema files, the pages that count pigments; needs 031's `covers`
+- [ ] `ink_strokes_kit.py`; tests; needs 032
 - [ ] `woodblock.py`; tests
 - [ ] `gilding.py`, `sealing.py`; tests
-- [ ] Exports, surface snapshot, ADR 0116, reference page, references, glossary
 - [ ] Mutation-test the new functions
 
 Stage 3, the pictures:
