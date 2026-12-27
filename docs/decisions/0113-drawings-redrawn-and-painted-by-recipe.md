@@ -38,8 +38,13 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   down their length. `fill-opacity` under 1 is how a drawing says it is glass. `paint_drawing` still inks over every wash.
 - **Hatching follows the drawing's own lines.** `Handling.follow` is a selector: the strokes run as the lines it picks do, the
   nearest counting most. `angle_deg` takes an array for a direction that comes from a field.
-- **A fill or a stroke may be a function**, given a window of the plate. What this package does not do is then a few lines of
-  the caller's and not a fork of the painter.
+- **A recipe's wash is crisp.** `wash` is paint on damp paper: it is softened by up to 4.4 pixels wherever its sheet is damp, which
+  a sheet is unless it is told otherwise, and beside a pen line that reads as out of focus. A recipe's wash stops where the brush did,
+  wanders a pixel or two, less where the shape is narrow, and dries darker at its rim (`crisp_washing.py`). `Handling.damp`
+  softens it for a part. `wash` itself is untouched.
+- **A fill or a stroke may be a function**, given a window of the plate. A fill gets all its part's pigments at once, for
+  wet paint mixes: a simulation of water goes here. What this package does not do is then a few lines of the caller's and not
+  a fork of the painter.
 - **The reader takes what drawing programs write:** `use` and `symbol`, `style` elements, opacity, gradients on fills, dashes and
   caps. It keeps the file as a tree of elements and walks that, since a `use` may point forward and a `style` may come last. A
   selector that asks what stands round an element is still refused, as is a gradient on a stroke. Copies, style rules and stops have
