@@ -90,6 +90,10 @@ The rest of this page is about `inscribe`.
     `replace(ENGRAVED, weight=0.024)` makes a bold of the print hand, and suits a poster's capitals. The letters are set no further
     apart for it, so give the setting a `tracking` of about 0.1. `CRAYONED` has a weight of its own.
 
+    ![A small chart headed The deepest lakes, in feet, in capitals grained like lithographic crayon. Four flat bars, black, red, yellow and green, stand for Wastwater, Windermere, Ullswater and Coniston, each named and numbered in heavy dark capitals.](../images/how-to/period-poster.webp)
+
+    *Painted by `examples/period_lettering.py` (figure poster). The depths are H. R. Mill's, sounded in 1893 and 1894.*
+
 ## Result
 
 Run the script with an output directory:
@@ -104,6 +108,8 @@ It writes `out/period-notebook.png`; without `--figure` it writes the plate.
 
 - A caption is hard to read: it is too small for its face. `engraver-roman` reads down to 14 pixels and
   `notebook-cursive` to 16. `copperplate` and `quick-cursive` have hairlines, and want 30 and 34.
+- The words of a cursive run together: its last strokes reach into the space. Give the setting a `word_space` of 0.15 to
+  0.2, in place of typing each space twice.
 - `ValueError` says a face cannot write a character: the face has no such letter. Each has `½`, `°`,
   `′`, `″`, `ŵ` and `ŷ`. None has the signs for male and female, so draw those as strokes.
 - `ValueError` says the hand writes in the face it was opened with: you gave a setting with a `face` to `Hand`,

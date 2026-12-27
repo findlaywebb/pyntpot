@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from chalk_kit import body, gouache, toned_page
 from moon_kit import DATA, Lit, Relief, lit_moon, sampled
-from painting_kit import Page, blurred, filled, layer, paint_from_command, ramp
+from painting_kit import Page, layer, paint_from_command
 
 from pyntpot.ink import (
     Colour,
@@ -19,8 +19,11 @@ from pyntpot.ink import (
     PaperStyle,
     Pen,
     WashOptions,
+    blurred,
+    filled,
     ink_lines,
     misfit,
+    ramp,
     redraw_line,
     wash,
 )
@@ -215,7 +218,7 @@ def dark(page: Page, evening: Evening, light: np.ndarray) -> Page:
     turns = 7
     for n, (sky_strength, night_strength, breath, hue) in enumerate(COATS):
         rng = np.random.default_rng([SEED, 2, n])
-        shape = np.maximum(filled(sweeps(scale, n), sheet.w, sheet.h), away < 0)
+        shape = np.maximum(filled(sweeps(scale, n), w=sheet.w, h=sheet.h), away < 0)
         sky = shape * np.maximum(ramp(away, -1.2, 1.2), unlit)
         # The brush went round, and its hairs left the paint thicker here than there along its way.
         laid = rng.normal(0, 1, (RINGS, turns + 1)).astype(np.float32)

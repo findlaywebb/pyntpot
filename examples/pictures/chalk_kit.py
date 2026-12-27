@@ -10,7 +10,7 @@ It is a helper, not a picture: a picture copied elsewhere needs it beside it. It
 from collections.abc import Sequence
 
 import numpy as np
-from painting_kit import Page, blurred
+from painting_kit import Page
 
 from pyntpot.ink import (
     PAPERS,
@@ -18,6 +18,7 @@ from pyntpot.ink import (
     PaperStyle,
     PigmentLayer,
     Sheet,
+    blurred,
     edge_distance,
     paper_plate,
     pigment,

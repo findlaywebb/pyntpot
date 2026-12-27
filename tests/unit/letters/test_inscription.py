@@ -106,6 +106,22 @@ class TestPlaces:
             lettering_density([short], paper, PLAIN), lettering_density([long], paper, PLAIN)
         )
 
+    def test_text_runs_on_the_way_its_path_was_going(self, paper: Sheet) -> None:
+        """Past the end of a path that bends, it goes on along the last part of it, as if that were longer."""
+        bent = [(40, 120), (80, 120), (92, 113)]
+        short, long = (
+            lettering_density([words("HHHH", path=path)], paper, PLAIN)
+            for path in (bent, [*bent, (188, 57)])
+        )
+        np.testing.assert_allclose(short, long, atol=1e-6)
+
+    def test_each_row_of_a_block_is_its_own_text(self, paper: Sheet) -> None:
+        """A block's rows are lettered, and not its text once for each."""
+        block = words("Rydal Water", anchor=(40, 60), lines=("Rydal", "Water"))
+        rows = [words("Rydal", anchor=(40, 60)), words("Water", anchor=(40, 60 + 1.06 * 40))]
+        whole, apart = (lettering_density(them, paper, PLAIN) for them in ([block], rows))
+        np.testing.assert_allclose(whole, apart, atol=1e-6)
+
     def test_a_repeated_point_is_no_corner(self, paper: Sheet) -> None:
         """A path that gives a point twice is the path without it."""
         once, twice = (
@@ -113,6 +129,14 @@ class TestPlaces:
             for path in ([(40, 120), (390, 100)], [(40, 120), (40, 120), (390, 100), (390, 100)])
         )
         np.testing.assert_array_equal(once, twice)
+
+    def test_a_path_that_goes_nowhere_is_level(self, paper: Sheet) -> None:
+        """Text on a path of one point given twice runs level from it, as from an anchor."""
+        still, anchored = (
+            lettering_density([setting], paper, PLAIN)
+            for setting in (words(path=[(40, 120), (40, 120)]), words())
+        )
+        np.testing.assert_array_equal(still, anchored)
 
     def test_a_joined_face_is_bent_and_another_is_not(self, paper: Sheet) -> None:
         """Round an arc a long dash follows the line in a script, and is a straight chord in the roman."""
@@ -203,6 +227,18 @@ class TestPicture:
         changed = np.any(out != image, axis=2)
         np.testing.assert_array_equal(changed, lettering_density([words()], paper) > 0)
 
+    @pytest.mark.parametrize(
+        ("given", "got"),
+        [(np.float64, np.float64), (np.float16, np.float32)],
+        ids=["double", "half"],
+    )
+    def test_the_result_is_no_coarser_than_float32(
+        self, paper: Sheet, given: type[np.floating], got: type[np.floating]
+    ) -> None:
+        """A finer picture keeps its type and a coarser one is made `float32`, as the ink alone is."""
+        assert inscribe(np.ones((240, 400, 3), given), [words()], paper).dtype == got
+        assert lettering_density([words()], paper).dtype == np.float32
+
     def test_the_ink_is_the_inking_s_or_the_setting_s(self, paper: Sheet) -> None:
         """A setting is laid in the inking's colour unless it names one of its own."""
         white = np.ones((240, 400, 3), np.float32)
@@ -241,11 +277,11 @@ class TestHandsRefusal:
 
     @pytest.mark.parametrize(
         "how",
-        [{"face": "copperplate"}, {"small_caps": True}, {"rise": 0.3}],
+        [{"face": "copperplate"}, {"small_caps": True}, {"rise": 0.3}, {"word_space": 0.3}],
         ids=lambda h: next(iter(h)),
     )
     def test_a_hand_refuses_what_it_would_not_write(self, how: dict[str, object]) -> None:
-        """A face, small capitals or a rise is refused by name of the function that sets them."""
+        """A face, small capitals, a rise or a word space is refused by name of the function that sets them."""
         setting = Setting("a", 20, anchor=(0, 0), **how)  # ty: ignore[invalid-argument-type]
         with pytest.raises(ValueError, match="with inscribe"):
             Hand(FaceStyle(), HandStyle()).write(setting, keyed_rng(1))

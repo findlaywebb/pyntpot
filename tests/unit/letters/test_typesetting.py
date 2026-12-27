@@ -81,9 +81,30 @@ class TestParagraph:
         rows = paragraph(words("at Grasmere we"), 30)
         assert [row.text for row in rows] == ["at", "Grasmere", "we"]
 
+    def test_a_row_of_one_long_word_is_held_by_its_own_width(self) -> None:
+        """Words that each have a row to themselves all end at the anchor, in a paragraph under a pixel wide too."""
+        for width in (30, 0.5):
+            for row in paragraph(words("at Grasmere we", align="end"), width):
+                assert place(row)[0] + measure_setting(row)[0] == pytest.approx(50)
+
+    def test_a_row_may_be_exactly_as_wide_as_the_paragraph(self) -> None:
+        """Two words are kept on one row where they just fit."""
+        width = measure_setting(words("at Grasmere"))[0]
+        assert [row.text for row in paragraph(words("at Grasmere"), width)] == ["at Grasmere"]
+
+    def test_rows_are_1_3_of_the_size_apart_unless_told(self) -> None:
+        """With no leading given, a 20 pixel text goes down by 26."""
+        assert [place(row)[1] for row in paragraph(words("one\ntwo"), 300)] == [100, 126]
+
+    def test_a_word_space_leaves_room_for_fewer_words(self) -> None:
+        """The rows are wrapped by the width the words are written at."""
+        near, wide = (paragraph(words(word_space=w), 300) for w in (0, 1))
+        assert len(wide) > len(near)
+        assert all(measure_setting(row)[0] <= 300 for row in wide)
+
     def test_every_row_is_the_pattern_s(self) -> None:
         """All but the text and the place is carried to each."""
-        pattern = words(tracking=0.05, ink="#334455", slant=0.1)
+        pattern = words(tracking=0.05, word_space=0.2, ink="#334455", slant=0.1)
         for row in paragraph(pattern, 300):
             assert replace(row, text=pattern.text, anchor=pattern.anchor) == pattern
 
@@ -102,11 +123,15 @@ class TestParagraph:
     @pytest.mark.parametrize(
         ("pattern", "how", "says"),
         [
-            (Setting("a", 20, path=[(0, 0), (9, 0)]), {}, "on an anchor"),
+            (
+                Setting("a", 20, path=[(0, 0), (9, 0)]),
+                {},
+                "^a paragraph is wrapped from a text on an anchor, with no lines of its own$",
+            ),
             (words(lines=("a",)), {}, "no lines"),
             (words(), {"width": 0}, "over 0"),
             (words(), {"leading": 0}, "over 0"),
-            (words(align="middle"), {"hang": 1}, "flush left"),
+            (words(align="middle"), {"hang": 1}, "^a row is moved in .* flush left$"),
             (words(align="end"), {"indent": 1}, "flush left"),
         ],
         ids=["path", "lines", "width", "leading", "hang", "indent"],
@@ -145,6 +170,18 @@ class TestMixedLine:
         assert place(two)[0] - place(one)[0] == pytest.approx(measure_setting(one)[0] + 12)
         assert place(two)[0] + measure_setting(two)[0] == pytest.approx(300)
 
+    def test_only_the_first_piece_s_place_is_read(self) -> None:
+        """The anchor and the align of later pieces make no difference."""
+        astray = replace(FIRST, anchor=(7, 9), align="end")
+        assert mixed_line([FIRST, astray]) == mixed_line([FIRST, FIRST])
+
+    def test_the_last_piece_s_own_spacing_is_outside_the_line(self) -> None:
+        """A line that ends in a large, letterspaced piece still ends its ink at the anchor."""
+        first = replace(FIRST, align="end", text="ab")
+        for last in (replace(first, tracking=0.5), replace(first, size=80, tracking=0.25)):
+            *_, end = mixed_line([first, first, last])
+            assert place(end)[0] + measure_setting(end)[0] == pytest.approx(place(first)[0])
+
     def test_no_pieces_are_no_line(self) -> None:
         """Nothing given is nothing back."""
         assert mixed_line([]) == ()
@@ -152,9 +189,9 @@ class TestMixedLine:
     @pytest.mark.parametrize(
         ("pieces", "says"),
         [
-            ([FIRST, replace(FIRST, lines=("a", "b"))], "no lines"),
-            ([replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "from an anchor"),
-            ([FIRST, replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "from an anchor"),
+            ([FIRST, replace(FIRST, lines=("a", "b"))], "^a piece .* no lines$"),
+            ([replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "^a mixed line is set"),
+            ([FIRST, replace(FIRST, anchor=None, path=[(0, 0), (9, 0)])], "^a mixed line is set"),
         ],
         ids=["lines", "first-on-a-path", "later-on-a-path"],
     )

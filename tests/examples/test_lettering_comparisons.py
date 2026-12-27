@@ -28,8 +28,9 @@ def test_an_unknown_figure_is_refused(stem, tmp_path) -> None:
         ("how_to_own_shapes", "more", "own-shapes-more.png"),
         ("period_lettering", "plate", "period-plate.png"),
         ("period_lettering", "notebook", "period-notebook.png"),
+        ("period_lettering", "poster", "period-poster.png"),
     ],
-    ids=["traces", "words", "title-inks", "named", "more", "plate", "notebook"],
+    ids=["traces", "words", "title-inks", "named", "more", "plate", "notebook", "poster"],
 )
 def test_a_figure_is_one_picture_at_page_width(stem, figure, name, tmp_path) -> None:
     """Each figure writes one RGB PNG, 720 pixels wide, under the name its docstring gives."""

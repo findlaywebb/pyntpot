@@ -76,6 +76,21 @@ class TestSetting:
         plain, spaced = (measure_setting(setting("ooo", tracking=t))[0] for t in (0, 0.1))
         assert spaced - plain == pytest.approx(20)
 
+    def test_a_word_space_is_put_at_each_space_and_nowhere_else(self) -> None:
+        """Two spaces take it twice, and the letters of a word lie as near as they did."""
+        plain, wide = (glyph_run(setting("of it Ayr", word_space=w)) for w in (0, 0.2))
+        assert wide.width - plain.width == pytest.approx(40)
+        moved = [b.start - a.start for a, b in zip(plain.words, wide.words, strict=True)]
+        assert moved == pytest.approx([0, 20, 40])
+        for a, b in zip(plain.words, wide.words, strict=True):
+            assert b.end - b.start == pytest.approx(a.end - a.start)
+
+    def test_a_notebooks_word_space_of_its_own_space_is_a_space_doubled(self) -> None:
+        """The face's space is 0.35 em, so that much more is what two spaces were typed for."""
+        typed = ink(glyph_run(setting("a  ragged  rim", "notebook-cursive")))
+        spaced = setting("a ragged rim", "notebook-cursive", word_space=0.35)
+        np.testing.assert_allclose(ink(glyph_run(spaced)), typed, atol=0.1)
+
     def test_a_slant_shears_the_letters(self) -> None:
         """A point leans by its height."""
         upright, leaned = ink(glyph_run(setting("l"))), ink(glyph_run(setting("l", slant=0.3)))
@@ -109,6 +124,11 @@ class TestMissingCharacters:
         got, want = (ink(glyph_run(setting(ch, "quick-cursive"))) for ch in (asked, likeness))
         np.testing.assert_array_equal(got, want)
 
+    @pytest.mark.parametrize("sign", ["\u2032", "\u2033", "\u2212", "\u2044"])
+    def test_a_face_s_own_sign_is_kept(self, sign: str) -> None:
+        """The engraver's roman has all four signs, so none is set as what looks like it."""
+        assert load(str(face_path("engraver-roman"))).likeness(sign) == sign
+
     @pytest.mark.parametrize("face", ["quick-cursive", "notebook-cursive"])
     def test_a_welsh_accent_is_built_over_its_letter(self, face: str) -> None:
         """A w with a circumflex is the face's w with the accent above it and within its width."""
@@ -119,7 +139,28 @@ class TestMissingCharacters:
         assert w[:, 0].min() < accent[:, 0].min() < accent[:, 0].max() < w[:, 0].max()
         assert built.centre == letter.centre
 
-    @pytest.mark.parametrize("ch", ["\u2640", "\u1e63"], ids=["a-sign", "an-accent-not-carried"])
+    def test_a_built_accent_is_centred_and_leans_with_its_letter(self) -> None:
+        """The accent's middle is 0.12 of the letter's height past the letter's, a twentieth of an em above it."""
+        run = glyph_run(setting("\u0175", "quick-cursive"))
+        *letter, accent = run.words[0].glyphs[0].contours
+        w = np.concatenate(letter)
+        middles = [(ring[:, 0].min() + ring[:, 0].max()) / 2 for ring in (w, accent)]
+        assert middles[1] - middles[0] == pytest.approx(0.12 * w[:, 1].max())
+        assert accent[:, 1].min() - w[:, 1].max() == pytest.approx(5)
+
+    def test_a_built_letter_is_spaced_as_its_base_letter(self) -> None:
+        """An R stands as far from a w with an accent as from a plain one, which is not its usual place."""
+        plain, accented, apart = (
+            sum(measure_setting(setting(word, "quick-cursive"))[0] for word in words)
+            for words in (["Rw"], ["R\u0175"], ["R", "w"])
+        )
+        assert accented == plain == pytest.approx(apart + 5.2, abs=0.1)
+
+    @pytest.mark.parametrize(
+        "ch",
+        ["\u2640", "\u1e63", "\u03ce"],
+        ids=["a-sign", "an-accent-not-carried", "a-letter-not-carried"],
+    )
     def test_a_character_it_cannot_set_is_refused(self, ch: str) -> None:
         """The refusal names the character and the face, and leaves no gap."""
         with pytest.raises(ValueError, match=f"HomemadeApple-Regular has no .*U\\+{ord(ch):04X}"):

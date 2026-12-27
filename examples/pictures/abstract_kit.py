@@ -12,10 +12,10 @@ import dataclasses
 from typing import Self
 
 import numpy as np
-from painting_kit import Page, resized
+from painting_kit import Page
 from PIL import Image, ImageDraw
 
-from pyntpot.ink import Canvas, Colour, PaperStyle, Sheet, paper_plate
+from pyntpot.ink import Canvas, Colour, PaperStyle, Sheet, paper_plate, resized
 
 
 @dataclasses.dataclass(frozen=True)
@@ -83,7 +83,7 @@ def clouds(
         cell = max(shape) / (across * 2**nth)
         lattice = rng.standard_normal([int(np.ceil(n / cell)) + 3 for n in shape])
         big = [max(round(n * cell), 1) for n in lattice.shape]
-        total += resized(lattice, big[1], big[0])[: shape[0], : shape[1]] * 0.5**nth
+        total += resized(lattice, w=big[1], h=big[0])[: shape[0], : shape[1]] * 0.5**nth
     return total / max(float(total.std()), 1e-6)
 
 

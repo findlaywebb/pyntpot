@@ -436,6 +436,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_dark_paper.py` (figure moon), seed 9.*
 
+### [Work a wash while it is wet](how-to/work-a-wash-while-it-is-wet.md)
+
+![Six squares of paper with a wash in each. The first is flat and grainy. The second is green with blue and rose spreading softly into it. The third is dark red with a pale middle inside a crinkled dark line. The fourth is pale at its head and dark at its foot, where it breaks out below its edge. The fifth is blue with a pale streak lifted out. The sixth is a brown band that breaks into specks at its right.](images/how-to/wet-wash-handled.webp)
+
+*Painted by `examples/how_to_wet_wash.py` (figure handled). What was done to each wash is lettered under it.*
+
+![Strokes of black ink on pale paper, all with soft feathered edges. At the upper left are two dark strokes, one above the other, with a fine paler line between them. At the upper right is a broad grey stroke with darker ink spread into it in lobes. Below are seven short upright strokes, each paler and narrower in its fringe than the one before.](images/how-to/wet-wash-ink.webp)
+
+*Painted by `examples/how_to_wet_wash.py` (figure ink), in `pine_soot` on `xuan`.*
+
 ### [Change a wash colour in your own painting](how-to/change-a-wash-colour.md)
 
 ![Three round washes on paper with their names lettered under them: a green one, sap_green; a deep pink one, #b8215e; and an ochre orange one, raw_sienna, with a small flat square of redder brick orange beside it.](images/how-to/wash-colours.webp)
@@ -457,6 +467,10 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![A page of a notebook. Rosa canina, L. is written large in a sloping pen hand, with a note on the dog rose below it in a plain brown hand whose ink pales and darkens again. Under that are two remarks in grey pencil.](images/how-to/period-notebook.webp)
 
 *Painted by `examples/period_lettering.py` (figure notebook).*
+
+![A small chart headed The deepest lakes, in feet, in capitals grained like lithographic crayon. Four flat bars, black, red, yellow and green, stand for Wastwater, Windermere, Ullswater and Coniston, each named and numbered in heavy dark capitals.](images/how-to/period-poster.webp)
+
+*Painted by `examples/period_lettering.py` (figure poster). The depths are H. R. Mill's, sounded in 1893 and 1894.*
 
 ### [Redraw and paint a drawing](how-to/redraw-and-paint-a-drawing.md)
 

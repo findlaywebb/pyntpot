@@ -15,9 +15,9 @@ from pathlib import Path
 import numpy as np
 from abstract_kit import Ground
 from dab_kit import Brush, Dabs, pencilled
-from painting_kit import blurred, layer, paint_from_command, ramp
+from painting_kit import layer, paint_from_command
 
-from pyntpot.ink import charge, rgb
+from pyntpot.ink import blurred, charge, ramp, rgb
 
 #: The picture's width in pixels, and its height as a share of that.
 SIZE, TALL = 2700, 1.06

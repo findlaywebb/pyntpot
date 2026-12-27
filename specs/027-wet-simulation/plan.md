@@ -115,7 +115,10 @@ order first laid, and leaves the wash bare: the next `lay` starts a glaze, a new
 | `paper_kinds.py` | `PaperKind`, the six kinds, `relief` |
 | `wet_film.py` | `Film`: the state on the grid, and the ground it runs over |
 | `wet_flow.py` | `flow(film, steps)`: one step, the exchange between neighbours, the boxes that are wet |
+| `wet_boxes.py` | the boxes that hold the wet parts, and the arrays a step is worked in |
+| `wet_burst.py` | the lobes a drop is drawn out into as it is let in |
 | `wet_touch.py` | what a brush touches; the edge laid across a dried wash |
+| `wet_fronts.py` | the line where a backrun stopped, from the time each cell dried |
 | `wet_drying.py` | from the two deposits back to plate densities, in strips |
 | `wet_wash.py` | `WetWash` |
 | `area_filling.py` | `fill_paths` |

@@ -111,3 +111,15 @@ data = "The heights and lengths are Wikidata's (CC0), as they stood on 27 Decemb
 reads = ["history/heights.json"]
 width = 1400
 quality = 82
+
+[[picture]]
+script = "colour_for_every_year"
+title = "A colour for every year"
+alt = "A sheet of watercolour paper with sixteen rows of small painted dabs, twenty-five to a row, one for each year from 1659 to 2025. Cold years are blue, middling ones grey-green and ochre, warm ones red. The colours are mixed up together for three centuries, with most blue in the 1680s and 1690s, and the last two full rows turn red. Pencil notes ring 1740, the coldest, and 2025, the warmest. A key of ten dabs runs along the foot."
+how = """
+A colourman's sample sheet. Every dab is one pull of a flat brush, mixed for its year from five pigments, and all of them go down in one `WetWash` on cold pressed paper, tilted a little: the colour gathers at the foot of each dab, the blues granulate, and two that touch run together. Some brushes were nearly dry, and some dabs had a drop of water or more paint let fall in them as they dried. The key is mixed and laid with the rest, so a year can be matched to it by eye. The guides and the notes are pencil.
+"""
+data = "The Central England Temperature series (HadCET), from the Met Office Hadley Centre: the mean of each year's twelve months. Contains Met Office data under the Open Government Licence v3. 2026 is left out, because its December was not yet measured. Read back off the picture by its own key, half the years come within 0.06 degrees, nine in ten within 0.13, and the worst is 0.62 out; the key's two reddest dabs are nearly alike, so the hottest years cannot be told apart that way."
+reads = ["history/cet.npz"]
+width = 1400
+quality = 82

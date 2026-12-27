@@ -45,6 +45,9 @@ CURVE_STEPS = 8
 #: A cubic arrives with three points; two is a quadratic in a pen's clothing.
 QUAD_ARGS = 2
 
+#: What a sign is set as in a face that has not got it.
+_LIKENESS = {"\u2032": "'", "\u2033": '"', "\u2212": "\u2013", "\u2044": "/"}
+
 #: A closed contour made only of control points needs at least this many.
 MIN_CONTROLS = 2
 
@@ -233,6 +236,10 @@ class OutlineFont:
         """Whether the face has a glyph for one character."""
         return self._name_of(ch) is not None
 
+    def likeness(self, ch: str) -> str | None:
+        """The character one is set as: itself, a plain sign the face has that looks like it, or None."""
+        return next((sign for sign in (ch, _LIKENESS.get(ch, ch)) if self.has(sign)), None)
+
     def kern(self, left: str, right: str) -> float:
         """What the font adds between two characters, in em units; 0 when it has not got both.
 
@@ -252,14 +259,15 @@ class OutlineFont:
             ch: The character.
 
         Returns:
-            The glyph. A character the face has not got comes back with a
-            fixed advance of 0.28 em and nothing to draw, which is what a
-            missing glyph should look like on a plate and not a box.
+            The glyph. A sign the face has not got comes back drawn as its
+            `likeness`. A character with none comes back with a fixed advance
+            of 0.28 em and nothing to draw, which is what a missing glyph
+            should look like on a plate and not a box.
         """
         got = self._cache.get(ch)
         if got is not None:
             return got
-        name = self._name_of(ch)
+        name = self._name_of(self.likeness(ch) or ch)
         if name is None:
             self._cache[ch] = Glyph(ch, 0.28, [])
             return self._cache[ch]
