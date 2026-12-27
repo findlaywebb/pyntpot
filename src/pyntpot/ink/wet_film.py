@@ -28,18 +28,29 @@ LEAST_CELL = 3
 #: How deep a film has to stand beside dry paper before it runs on, on sized paper, and how
 #: unevenly along an edge.
 _GRIP, _GRIP_SPREAD = 0.5, 0.6
+#: How much deeper it has to stand on a paper with no dark edge, where water is not drawn up into a
+#: dome and is as deep at its edge as in its middle.
+_UNDOMED = 1.6
 #: How unevenly a wash's edge dries before its middle, along it.
 _EDGE_SPREAD = 0.6
 #: How uneven the paper is in how easily water runs over it, how fast it dries and how it buckles.
-_EASE, _AIRY, _COCKLE = 0.22, 0.14, 0.08
-#: How uneven the paper is in how readily a pigment settles, from patch to patch.
-_CLUSTER = 0.45
+_EASE, _AIRY, _COCKLE = 0.22, 0.14, 0.16
+#: How uneven the paper is in how readily a pigment settles, from patch to patch, sized and raw.
+_CLUSTER, _CLUSTER_RAW = 0.45, 0.15
 #: How unevenly colour runs through a wet wash.
 _FINGER, _FINGER_MOST = 1.3, 2.6
 #: The eddies a drop makes in a wet wash: how wide, in cells, and how strong each is.
 _EDDIES = ((19.0, 0.8), (9.0, 0.5))
+#: How thin a film may be before wet paper stops passing water on, and how unevenly.
+_SHUT, _SHUT_SPREAD = 0.08, 0.9
+#: How deep water must stand to run on over paper that is damp and no longer wet, how unevenly,
+#: and the sizes of that, in cells.
+_HALTS, _HALTS_SPREAD, _HALTS_AT = 0.22, 1.1, ((18, 0.8), (7, 0.6), (3, 0.3))
+#: The most freely water passes anywhere: more, at the rate `wet_flow` runs at, and a level film
+#: would ring from cell to cell and never lie still.
+_MOST_EASE = 1.15
 #: How strongly the fibres of raw paper lead the water.
-_LED = 0.4
+_LED = 0.2
 #: How far, in cells, water laid on is rounded into a dome, and how much of it on a paper that
 #: holds the edge.
 _DOME, _DOMED = (6.0, 2.5), 0.6
@@ -88,14 +99,22 @@ class Ground:
         grain = (self.height - self.height.mean()) / max(float(self.height.std()), 1e-6)
         ease = np.exp(sizing * F32(_EASE * steady) * slow + (1 - sizing) * F32(_LED) * grain)
         root = np.sqrt(np.clip(ease, 0.05, 4.0, dtype=F32))
-        self.ease_down = root[1:] * root[:-1]
-        self.ease_across = root[:, 1:] * root[:, :-1]
-        self.grip = F32(_GRIP) * sizing * np.exp(F32(_GRIP_SPREAD) * slow)
+        self.ease_down = np.minimum(root[1:] * root[:-1], F32(_MOST_EASE))
+        self.ease_across = np.minimum(root[:, 1:] * root[:, :-1], F32(_MOST_EASE))
+        held = _GRIP * (1 + _UNDOMED * (1 - min(kind.rim, 1.0)))
+        self.grip = F32(held) * sizing * np.exp(F32(_GRIP_SPREAD) * slow)
+        self.shut = F32(_SHUT * kind.sizing) * np.exp(
+            F32(_SHUT_SPREAD) * self._bumps("shut", (13, 0.6), (5.5, 0.6), (3, 0.4))
+        )
+        self.halts = (F32(_HALTS) * sizing) * np.exp(
+            F32(_HALTS_SPREAD) * self._bumps("halts", *_HALTS_AT)
+        )
         self.airy = np.exp(F32(_AIRY * steady) * self._bumps("airy", (19, 0.7), (7, 0.7)))
         self.edge = F32(kind.rim) * np.exp(F32(_EDGE_SPREAD) * self._bumps("edge", (24, 1.0)))
         buckle = self._bumps("cockle", (46, 0.7), (17, 0.5))
         self.cockle = F32(_COCKLE * kind.sizing * kind.cockle) * buckle
-        self.cluster = np.exp(F32(_CLUSTER) * self._bumps("cluster", (17, 0.75), (8, 0.65)))
+        patchy = F32(_CLUSTER_RAW + (_CLUSTER - _CLUSTER_RAW) * kind.sizing)
+        self.cluster = np.exp(patchy * self._bumps("cluster", (17, 0.75), (8, 0.65)))
         runs = np.exp(F32(_FINGER) * self._bumps("finger", (5, 0.85), (11, 0.55)) - F32(0.5))
         self.finger = np.minimum(runs, F32(_FINGER_MOST))
         # A size divided by its slope, so that its share is its speed whatever its width.
@@ -154,6 +173,9 @@ class Film:
         damp: How wet the paper under it is, 0 to 1.
         wetted: The deepest it has stood.
         laid: How much has been let down on it, in all.
+        last: When it was last wet, by `clock`.
+        clock: How long the film has run, in drying times.
+        poured: Whether water has been let down since it last ran.
         loads: The pigments laid so far, by name, in the order first laid.
     """
 
@@ -164,6 +186,9 @@ class Film:
         self.damp = np.zeros(ground.shape, F32)
         self.wetted = np.zeros(ground.shape, F32)
         self.laid = np.zeros(ground.shape, F32)
+        self.last = np.zeros(ground.shape, F32)
+        self.clock = 0.0
+        self.poured = False
         self.loads: dict[str, Load] = {}
 
     def load(self, pigment: Pigment, behaviour: Behaviour) -> Load:
@@ -189,6 +214,7 @@ class Film:
             rounded = dome * F32(float(water.sum()) / max(float(dome.sum()), 1e-6))
             water = (1 - domed) * water + domed * rounded
         self.water[at] += water
+        self.poured = True
         self.laid[at] += water
         damp = self.damp[at]
         np.maximum(damp, np.minimum(touched * F32(1.5), 1), out=damp)

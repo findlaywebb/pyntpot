@@ -63,6 +63,15 @@ The ensemble mean is a smoothed estimate from surface pressure observations: its
 in the box is 17 m/s, far short of the hurricane force reported at the time. Draw it as the shape
 of the storm, not its strength.
 
+The coast the storm is drawn over is in `coast.npz`. Sources: Natural Earth's
+[`ne_10m_coastline.zip`](https://naciscdn.org/naturalearth/10m/physical/ne_10m_coastline.zip), public
+domain; and [Wikidata](https://query.wikidata.org/), CC0, asked on 27 December 2026 for the
+coordinates (`P625`) of the towns and of the wreck, and saved as `places.json`. `make_coast.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `coast.npz` | `coast` (longitude, latitude) with `coast_start` (first indices), from 17 west to 12 east and 46 to 63 north, thinned to 0.012 degrees; `place` and `place_at` (longitude, latitude) for 26 places, `Royal Charter` among them. | The wreck's place is 0.6 km from Moelfre, where Dickens says she struck. |
+
 ## Mountains and rivers
 
 Source: [Wikidata](https://query.wikidata.org/), CC0, asked on 27 December 2026 for the

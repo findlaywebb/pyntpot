@@ -13,7 +13,7 @@ Load `paint-a-picture` first. Two of its cures are wrong here: do not add stains
 
 ## Respect
 
-This is a living tradition with a long written criticism of its own, and not a filter.
+This is a living tradition, and not a filter.
 
 - **Say after whom.** Name the painter in his own order, family name first where that is the custom, the work, its date, and where it hangs. If it is after no one, say that it is an exercise.
 - **Copy only what is long out of copyright.** The rule here is nobody who died after 1950. That leaves out Qi Baishi (1957), whose shrimps everyone reaches for.
@@ -34,36 +34,25 @@ Off centre. One mass, one answer to it, and a large emptiness that has an edge. 
 | Speed | Slow is wet and whole; quick is dry and streaked |
 | Exit | A lift to a point, a stop, or a drag that runs out of ink |
 
-Pressures, tones and dryness, in numbers: [reference/strokes.md](reference/strokes.md).
+Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a sheet of water: [reference/strokes.md](reference/strokes.md).
 
-**Order.** Bamboo: stem from the foot up, a stroke a joint; then joints, twigs, leaves; near dark, then far pale. Orchid: the long leaf, the one that crosses it, the one that breaks the crossing. Landscape: contour, texture strokes, dots, and wash last. A stroke laid later lies over one that is dry, and runs into one that is wet.
-
-**Ink on absorbent paper has no dark rim.** Water runs on into the sheet and leaves the carbon behind. Set `damp=0` on `pyntpot.ink.Sheet`, lay strokes with `pyntpot.ink.lay_strokes`, and for a wash use `pyntpot.ink.wash` at a `pool` of 0.
+**Order.** Bamboo: stem from the foot up, a stroke a joint; then joints, twigs, leaves; near dark, then far pale. Orchid: the long leaf, the one that crosses it, the one that breaks the crossing. Landscape: contour, texture strokes, dots, and wash last.
 
 ## The brush
 
-`pyntpot.ink.Tuft` is the brush, `pyntpot.ink.Dip` what it holds, `pyntpot.ink.BrushStroke` where the hand goes, and `pyntpot.ink.lay_strokes` lays a list of them as one density for a pigment: `pine_soot`, cool and matt, or `oil_soot`, warm. Take a stroke's ink from `pyntpot.ink.INK_TONES`.
+`pyntpot.ink.Tuft` is the brush, `pyntpot.ink.Dip` what is in it, and `pyntpot.ink.BrushStroke` where the hand goes, with a `press`, a `lean` and a `speed` along the way. `pyntpot.ink.lay_strokes` lays them dry over dry, or with a `run_px` wet into one another.
+- **Strokes by name** are in the gallery's kits; each function gives a list of strokes, to change or to lay. `examples/pictures/ink_plants_kit.py`: bamboo, orchid, a plum branch, pine. `examples/pictures/ink_plum_kit.py`: its flowers. `examples/pictures/ink_strokes_kit.py`: rock, moss, water.
+- **Ink** is the pigment `pine_soot`, cool and matt, or `oil_soot`, warm. One ink in the five tones of `pyntpot.ink.INK_TONES`. A seal is `cinnabar`.
+- **Paper** is a `pyntpot.ink.Sheet` with a `kind` of `xuan`, `washi` or `silk`. Ink on it has no dark rim. Mist and wide washes go in a `pyntpot.ink.WetWash`; strokes come out of one as felt.
 
-- Points are in the sheet's pixels and every length is full-size, so call `stroke.scaled(sheet.scale)` for a proof.
-- Put **all** the strokes that are dry on dry in one call: short ones are worked together, and 5,000 pine needles take some 7 seconds of processor time. Keep `width_px` times `wet` under 10 for needles.
-- `run_px` runs the strokes of one call together, wet. For ink that spreads in the paper, hand the `ink`, `water` and `box` of `pyntpot.ink.brush_mark` to `pyntpot.ink.WetWash`.
-- A stroke runs dry after `carry` of its own widths. Raise it for a line that must not break.
-
-**The strokes by name** are kits beside the pictures, to copy and retune: `examples/pictures/ink_strokes_kit.py` (rock, earth, moss, water), `examples/pictures/ink_plants_kit.py` (bamboo, orchid, plum branch, pine) and `examples/pictures/ink_plum_kit.py` (plum flowers from the front, the side, behind and in bud). No two of anything are twins, so never repeat one by hand.
-
-## Woodblock
-
-Another craft: flat colour, a cut line, no pooled edge. See [reference/woodblock.md](reference/woodblock.md) before you start one.
+**Woodblock** is another craft: flat colour, a cut line, no pooled edge. `pyntpot.ink.cut_block` cuts a mask in facets, `pyntpot.ink.print_block` prints it with a `pyntpot.ink.wood_grain`, `pyntpot.ink.bokashi` is the wiped grade, and `pyntpot.ink.emboss` presses the paper. The line's brush wants a `carry` of 900, or it dries and the knife breaks it into dashes. Read [reference/woodblock.md](reference/woodblock.md) before you start one.
 
 ## Worked example
 
-`scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in a few seconds, after no one. Its weak point is the composition, which is a specimen and not a picture.
+`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and there are too few to be a plant. In the gallery: `examples/pictures/water_studies.py`, six waters in line alone; `examples/pictures/clear_morning.py` and `examples/pictures/sudden_shower.py`, printed from blocks.
 
 ## Gotchas
 
 - **No two joints alike.** Ticks from one profile read as a machine part at once.
-- **Pine soot is the cool, matt ink and oil soot the warm one.** A brief had them the other way round.
 - **A figure in a seal of 28 px vanished.** 44 px on a sheet 460 wide, and a figure that fills it.
-- **A key line broke into dashes.** The brush had run dry, and the knife cut away what was thin. A `carry` of 900, with `split` and `grain` at 0.
-- **A flower's twig stopped short of it.** `plum_flower` draws no stalk: end the twig at the place you give it.
 - **Dry-brush speckle all of one size gave us away.** On the old sheets a dry brush breaks in soft-edged patches 4 to 8 px across, and ends in tines.

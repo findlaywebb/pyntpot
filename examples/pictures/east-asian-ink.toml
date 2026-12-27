@@ -19,6 +19,20 @@ width = 1280
 quality = 82
 
 [[picture]]
+script = "pines_in_mist"
+title = "Pines in mist, after Hasegawa Tohaku"
+alt = "A pair of six-fold screens, one above the other: groups of pines in brown-black ink on old buff paper, the near ones dark and bristling, the far ones pale and blurred, and more than half of the panels left empty as mist"
+how = """
+After the pair of screens Hasegawa Tohaku painted about 1595, now in the Tokyo National Museum. The manner is his: dry strokes, damp distance and mist that is only bare paper.
+The arrangement of the trees is our own, and so is the seal, a mountain, which is the gallery's and no artist's.
+About 17,000 needles are laid as brush strokes, thrown upward off each bough like the teeth of a comb and laid many at a time by `lay_strokes`: a pale layer, a grey one, and black on the two nearest trees alone.
+The far trees went down first and were blurred, as on damp paper; the near ones are dry over them.
+The mist is a field of noise that says how much of each tree to leave out, so a trunk stops in the air. The right screen is the upper one.
+"""
+width = 1280
+quality = 82
+
+[[picture]]
 script = "clear_morning"
 title = "Fine wind, clear morning, after Hokusai"
 alt = "A woodblock print of a red mountain with streaks of snow at its top, standing right of centre against a blue sky full of thin scalloped bands of cloud, its foot green and thick with small dark trees"

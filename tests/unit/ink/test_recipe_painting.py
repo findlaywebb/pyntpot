@@ -205,6 +205,15 @@ class TestStrokes:
             deep = (ink[:, 50:100] > ink.max() / 2).sum(axis=0).mean()
             assert 0.5 * wide < deep < 1.6 * wide
 
+    def test_strokes_of_two_kinds_are_each_drawn_as_if_alone(self, sheet: Sheet) -> None:
+        """A pen, a pencil and a wider pen in one ink are not taken for one another."""
+        lines = [dataclasses.replace(line(y, wide=2.0), name=f"at{y}") for y in (20, 50)]
+        lines.append(dataclasses.replace(line(85, wide=4.5), name="at85"))
+        parts: Parts = {"*": Handling(ink="indigo"), "#at50": Handling(brush="pencil")}
+        together = only(laid(lines, parts, sheet))
+        for one, rows in zip(lines, (slice(10, 32), slice(40, 62), slice(74, 98)), strict=True):
+            np.testing.assert_array_equal(only(laid([one], parts, sheet))[rows], together[rows])
+
     def test_an_outline_is_drawn_round_a_part_that_has_none(self, sheet: Sheet) -> None:
         """A filled box gets a line round it, and a line that is there already stays as wide."""
         shape = box(40, 30, 110, 80, fill=GREEN)

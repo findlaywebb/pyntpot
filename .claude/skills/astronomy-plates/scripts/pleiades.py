@@ -1,7 +1,7 @@
 """The Pleiades as an observer would draw them on dark paper, white on night, 640 pixels wide.
 
 Every star is where the catalogue has it and as bright; nothing else is on the sheet but the circle of the field, a
-scale and the names. The stars are read from the showpieces' `sky.npz`, which goes down to magnitude 6.
+scale, the names and a rub of chalk for the stars' glare, which is not the nebula there. The stars are read from the showpieces' `sky.npz`, which goes down to magnitude 6.
 """
 
 import argparse
@@ -20,6 +20,7 @@ from pyntpot.ink import (
     composite,
     ink_lines,
     paper_plate,
+    pastel,
     pigment,
     redraw_line,
     rgb,
@@ -76,7 +77,10 @@ def main(out_dir: Path) -> Path:
             dots,
             ink_lines([touch], Pen(width_px=0.55 * size, ragged_px=0.4), sheet, seed=int(10 * x)),
         )
-    veil = blurred(dots, 13) * 0.55
+    # The glow is chalk rubbed in with a finger: how hard it was pressed is how bright it is, and it stays small.
+    glow = blurred(dots, 13)
+    glow *= 0.34 / glow.max()
+    veil = pastel(np.ones((H, W), np.float32), sheet, pressure=glow, rub=0.9, rub_angle=0.7, seed=4)
 
     turn = np.linspace(-0.6, 2 * np.pi - 0.5, 140)
     ring = MIDDLE + RADIUS * np.column_stack([np.cos(turn), np.sin(turn)])

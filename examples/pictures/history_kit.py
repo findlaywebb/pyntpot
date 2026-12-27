@@ -3,8 +3,8 @@
 `dry_plate` is a `Plate` whose washes dry with a crisp edge. `plate_mark` is what the press leaves round an
 engraving: a step in the paper, and the film of ink that wiping left inside it. `brushed` washes a shape as someone who tints
 by the dozen does: over the line here and short of it there, one end wetter than the other. `brush_line`
-is one pull of a small loaded brush, with a hard edge where it dried. `graver` is the engraver's tool as a pen, and
-`runs_outside` cuts lines where something else stands.
+is one pull of a small loaded brush, with a hard edge where it dried. `graver` is the engraver's tool as a pen,
+`inked` draws many lines with it at once, and `runs_outside` cuts lines where something else stands.
 
 It is a helper, not a picture.
 """
@@ -25,6 +25,7 @@ from pyntpot.ink import (
     Sheet,
     WashOptions,
     filled,
+    ink_lines,
     misfit,
     paper_plate,
     ramp,
@@ -117,6 +118,24 @@ def windowed(
         dataclasses.replace(plate, sheet=part), ring - np.array([left, top]) / k
     )
     return out
+
+
+def inked(
+    plate: Plate, groups: Sequence[tuple[Sequence[np.ndarray], float]], pen: Pen, *, seed: int
+) -> np.ndarray:
+    """Lines as one density, drawn in one call over their own window: groups of them, each so many times the pen's width."""
+    lines = [np.asarray(line, float) for some, _ in groups for line in some]
+    widths = [np.full(2, times) for some, times in groups for _ in some]
+    if not lines:
+        return np.zeros(plate.shape, np.float32)
+    ends = np.cumsum([len(line) for line in lines])[:-1]
+
+    def lay(part: Plate, points: np.ndarray) -> np.ndarray:
+        return ink_lines(
+            part.scaled(np.split(points, ends)), pen, part.sheet, seed=seed, widths=widths
+        )
+
+    return windowed(plate, np.concatenate(lines), lay)
 
 
 def brushed(

@@ -13,7 +13,7 @@ Load `paint-a-picture` first.
 
 ## Compose before you paint
 
-At a third of the size, in flat tones, answer:
+At a quarter of the size, in flat tones, answer:
 
 - **Where is the event?** Not in the middle.
 - **What is the largest shape, and does it leave the sheet?** Shapes that all fit inside, with a margin round each, read as specimens.
@@ -21,25 +21,24 @@ At a third of the size, in flat tones, answer:
 - **How many sizes?** One very large, one middling, one small. Not five alike.
 - **What breaks the rule?** One hard edge among soft ones, one dry mark among wet.
 
-Two or three pigments. A staining one and a granulating one behave differently, and that difference is worth more than a fourth hue.
+Two or three pigments. One that stains beside one that settles is worth more than a fourth hue.
 
-## Let the paint decide the tone
+## Let water decide the tone
 
-- Tone follows where the water went, not the outline. Pass `body` of `pyntpot.ink.wash` as an array, from `pyntpot.ink.ramp`, and let it fall across the shape and not from its edge.
-- Where two washes are wet together, and only there, drop the third colour in: `pyntpot.ink.charge` with `wet` the product of the two masks, blurred.
-- An edge is a decision. Crisp and soft on one shape: `damp` on `pyntpot.ink.Sheet` for all of it, `bleed_px` and `rim_px` of `pyntpot.ink.WashOptions` for one.
-- Granulation is per wash: `gran` about 0.5 for a pigment that settles, 0.12 for one that stains.
-- Broken white is wax: `pyntpot.ink.resist` at a `grip` of about a half.
-- A dry stroke is one of the driest treatments from `pyntpot.ink.brush_from_id`, rows 4 and 7, at 20 px or more; a stroke of 4 hides what a treatment does.
+Work in a `pyntpot.ink.WetWash`, on a `pyntpot.ink.Sheet` with a `kind` of `hot`, `cold` or `rough`, in the order a hand works:
 
-How water, waiting and tilt behave is being rebuilt; the first numbers are in `tune-the-paint/reference/wet-simulation.md`.
+1. Wet the paper where edges are to be soft: `fill` with no pigment, then `wait(0.05)`. An edge laid on dry paper is crisp, with a dark rim. One shape can have both.
+2. `fill` each mask with pigments by name. Tone is where the water went, not a border: give an array from `pyntpot.ink.ramp`, or `tilt` the board.
+3. Drop the third colour in while both are wet, only where they meet. When it is half dry, let clean water in for a backrun, or `lift` a light out.
+4. `dry` gives layers, for one `pyntpot.ink.composite` with those of any `pyntpot.ink.wash`. What is laid after it is a glaze.
 
-## Worked example
+Lay a group of marks, then wait once. How much water, how long, how steep, and **what it does not do**: `tune-the-paint/reference/wet-simulation.md`. A backrun is a soft ring and not a sharp front, so it cannot be the event. A proof costs what the print costs, so compose in flat tones first. A dry mark is a `pyntpot.ink.BrushStroke` with a `split` of 0.85 and a `wet` of 0.4, through `pyntpot.ink.lay_strokes`. Broken white is wax: `pyntpot.ink.resist` at a `grip` of about a half.
 
-`scripts/three_pours.py OUT`, 680 pixels wide in about four seconds. It is an exercise and not a finished picture. The second try was better than the first for two reasons only: the blue was made to leave the sheet on two sides, and its tone made to fall from corner to corner. Its weak points: the blue's edge is blurred all round, where it should be crisp with a rim and soft in one place only; the ochre is too even; the dry stroke is a separate thing laid on top.
+## Worked examples
+
+`scripts/three_pours.py OUT`, 680 pixels wide in about five seconds: all four steps and a dry stroke. Weak points: the backrun is a pale hole with hardly a ring, and the blue is grained alike all over. In the gallery: `examples/pictures/magic_squares.py`, `examples/pictures/broken_discs.py`: patches, each with its own brush; `examples/pictures/marbled_endpaper.py`, `examples/pictures/ink_in_water.py`: marbling, every pixel traced back to its drop; `examples/pictures/floor_rubbing.py`, `examples/pictures/attractor_drypoint.py`: a crayon and a needle. Sizes of these marks: [reference/hand-marks.md](reference/hand-marks.md).
 
 ## Gotchas
 
-- **The first try was three blobs, each whole, each in its own space.** It passed every rule about edges and was dull. See "largest shape".
-- **Pale patches of one size turned a field into camouflage**, and dry-brush speckle of one size into noise.
-- **Living and recent artists are in copyright.** Klee (died 1940) and af Klint (1944) are out; Delaunay (1979), Martin (2004) and Rothko (1970) are not. Take a way of working from them, not a picture, and title it for what it is.
+- **The first try was three blobs, each whole, each in its own space.** It passed every rule about edges and was dull.
+- **Living and recent artists are in copyright.** Klee (died 1940) and af Klint (1944) are out; Delaunay (1979), Martin (2004) and Rothko (1970) are not. Take a way of working from them, not a picture.
