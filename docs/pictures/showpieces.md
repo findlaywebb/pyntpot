@@ -76,7 +76,7 @@ Every note of Bach's prelude, BWV 846. In all but the last three bars it is five
 
 ## The dark hours
 
-![An engraved almanac plate, tinted by hand: a year at Ambleside with the months across and the hours from noon to noon down. Day is pale straw at the top and bottom, dusk and dawn are bands of rose, and a dark blue night runs across the middle, wide in winter and narrow in June, ruled with one fine line for each night. Pale upright bars of moonlight cross it each month, and it has two steps, marked where the clocks change.](showpieces/dark-hours.webp)
+![An engraved almanac plate, tinted by hand: a year at Ambleside with the months across and the hours from noon to noon down. Day is pale straw at the top and bottom, dusk and dawn are bands of rose, and a dark blue night runs across the middle, wide in winter and narrow in June, ruled with one fine line for each night. A pale upright bar of moonlight crosses it in every month but June, long in winter and short in May and July, and it has two steps, marked where the clocks change.](showpieces/dark-hours.webp)
 
 *Painted by `examples/pictures/dark_hours.py`.*
 

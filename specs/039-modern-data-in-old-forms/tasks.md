@@ -14,10 +14,11 @@ Written after the work, as the spec was.
 - [ ] Homes by ethnic group, after Du Bois: not painted; the user asked for no more new pictures, and the data has been taken out
 - [x] Every plate checked against the spec by someone who painted none of them
 
-What the check found and nobody has mended yet:
+What the check found:
 
-- [ ] Deaths by month: say on the plate or in its entry that the thinnest rims are too thin to be measured
-- [ ] The families of other suns: print the sentence that the NASA Exoplanet Archive asks for, and the date of its figures
-- [ ] Heights: print where the numbers come from, and give HistData's licence in the entry
-- [ ] House and wages: a title that does not say the wages are England's
-- [ ] Electricity by cable: the words about the Netherlands
+- [x] Deaths by month: say on the plate or in its entry that the thinnest rims are too thin to be measured
+- [x] The families of other suns: print the date of its figures, and count only the stars that have two planets or more themselves
+- [ ] The families of other suns: print the sentence that the NASA Exoplanet Archive asks for. It is in the entry; the plate has a short credit
+- [x] Heights: print where the numbers come from, and give HistData's licence in the entry
+- [x] House and wages: a title that does not say the wages are England's
+- [x] Electricity by cable: the words about the Netherlands

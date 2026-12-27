@@ -102,7 +102,7 @@ Each swatch is one `wash` of at most three paints. Every three of a box of seven
 off the finished picture, a swatch is within 7 parts in 255 of its colour on average; the bright blues are the furthest off. The outline is three strokes of a flat brush, square where they start and uneven where they lift. The leaf is washed in the
 same mixture, its veins lifted out in white and then drawn beside with a pen.
 
-**Data.** Names, numbers and examples from Patrick Syme, *Werner's Nomenclature of Colours*, second edition, Edinburgh, 1821, in his spelling. The swatches are matched to one copy, the one scanned as [`wernersnomencla00wern`](https://archive.org/details/wernersnomencla00wern) at archive.org: the middle of each painted swatch, balanced so that its Snow White is white. Paint in a book two centuries old has changed and its paper has browned, so these are the colours of that copy today and not what Syme's painter laid down. The leaf, the egg and the crystal are drawn from no specimen; the egg's length and breadth are H. Saunders's, 1899.
+**Data.** Names, numbers and examples from Patrick Syme, *Werner's Nomenclature of Colours*, second edition, Edinburgh, 1821, in the public domain. They are in his spelling. The swatches are matched to one copy, the one scanned as [`wernersnomencla00wern`](https://archive.org/details/wernersnomencla00wern) at archive.org: the middle of each painted swatch, balanced so that its Snow White is white. Paint in a book two centuries old has changed and its paper has browned, so these are the colours of that copy today and not what Syme's painter laid down. The leaf, the egg and the crystal are drawn from no specimen; the egg's length and breadth are H. Saunders's, 1899.
 
 ## The dog rose
 

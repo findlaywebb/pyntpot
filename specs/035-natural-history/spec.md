@@ -25,9 +25,7 @@ same, and a naturalist will see at once what is drawn wrong.
 - [x] Nothing is invented: a size, a colour or a date has a source, or the entry says that it is of the kind and not of a specimen. No
       collector, place of capture or observation is made up.
 - [x] No plate carries a real artist's signature, or could pass as the original of one.
-- [ ] Each is in the gallery with its alt text, how it was painted, and the source and licence of its data.
-      Met but for `werner_colours`: its entry names Syme's book of 1821 as the source and does not say that it is in the public
-      domain. The data's README does.
+- [x] Each is in the gallery with its alt text, how it was painted, and the source and licence of its data.
 
 Of the pictures that joined the family afterwards, one line each:
 

@@ -17,5 +17,5 @@
 - [ ] A14 a year of Moons, 2027: not painted, for the same reason as A6, and the data taken out
 - [x] A15 the Milky Way unrolled
 - [x] Every data file has a reader, and the tests of the docs and the architecture are green
-- [ ] The entry of the Milky Way says what licence the map of brightness has
-- [ ] The plate of Saturn, or its entry, says that its nights are ten days apart
+- [x] The entry of the Milky Way says what licence the map of brightness has
+- [x] The plate of Saturn, or its entry, says that its nights are ten days apart

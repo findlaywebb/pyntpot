@@ -69,7 +69,7 @@ how = """
 
 A star larger than about the Sun is a dab of body colour with its own ragged edge and a darker rim, and a dwarf is a touch of crayon. The whites are Chinese white, which covers the buff paper, with a thin brown edge so that they are not lost on it. The pencil lines join stars of one size, by the law of Stefan and Boltzmann.
 """
-data = "Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), whose acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Of its 4,877 stars, 4,560 have both a heat and a brightness."
+data = "Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) as it stood on 27 December 2026. Its acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Of its 4,877 stars, 4,560 have both a heat and a brightness."
 reads = ["astronomy/exoplanet-hosts.npz"]
 width = 1100
 quality = 82
@@ -95,7 +95,7 @@ Three coats of `pastel`: blue-grey rubbed along the band, white from 3,800 short
 
 Cornelis Easton drew the Milky Way this way in 1893, by eye. This is drawn from a survey, and it copies no drawing of his. The 80 single stars are all those to magnitude 2.6 within the sheet's latitudes, and they are wider the brighter they are.
 """
-data = "Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause."
+data = "Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851), United States government work: NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause."
 reads = ["astronomy/milky-way.npz", "astronomy/bright-stars.npz"]
 width = 1400
 quality = 82
@@ -105,7 +105,7 @@ script = "saturn_years"
 title = "Saturn for thirty years"
 alt = "A sheet of blue-grey paper with thirty small studies of Saturn in six rows, each on its own patch of dark wash with a pencilled date from 1996 to 2025 under it: an ochre globe with brown belts, its white rings closed to a line at the start, wide open in 2002, closed again in 2009, wide open the other way in 2017 and a line once more at the end"
 how = """
-Each is one night, the one in its year when the globe looked broadest. The tilt of the rings, the size of the globe and the lean are computed for it, and all thirty are to one scale. They are painted together, a coat at a time as a miniaturist would: two washes of night, the far half of the rings, the globes, the belts, then the near half over them. The body colour thins and thickens by a noise, and lies thicker along its edge. Two of the patches end in a dry brush.
+Each is one night, the one in its year when the globe looked broadest. Only every tenth night was worked out, so a date can be a week from the night the planet was nearest: 2003 has 25 December, and that was the 31st. The tilt of the rings, the size of the globe and the lean are computed for the date that is written, and all thirty are to one scale. They are painted together, a coat at a time as a miniaturist would: two washes of night, the far half of the rings, the globes, the belts, then the near half over them. The body colour thins and thickens by a noise, and lies thicker along its edge. Two of the patches end in a dry brush.
 
 The belts are laid in by eye and are not that night's weather. One thing on a globe is: the white train on that of April 2011 is the great storm that broke out the December before, at 35 degrees north. The globe throws no shadow on the rings, because on these nights the Sun was behind the observer.
 """
@@ -137,9 +137,9 @@ Printed schemes of the solar system hung on walls in the eighteenth century. Thi
 
 The sheet, the pens and the tints are a `Chart` in `COPPER_ENGRAVING`, and the scale is its `Log`. The sectors, the globes and the scroll are the script's own lines, handed to it as `Drawn`.
 
-**The way of looking shapes the finding.** Of 1,084 stars with two planets or more, 738 have them all within Mercury's distance. Where the planets were found by crossing their star it is 89 in 100, and of the rest it is 30 in 100. A planet that nobody has seen cross its star has no measured width: it is a broken ring, as wide as its weight suggests, or a cross where the archive gives no width. Which way a planet stands from its star is chance. Kepler-90 is KOI-351 in the archive's table.
+**The way of looking shapes the finding.** Of 1,074 stars with two planets or more, each at a known distance, 731 have them all within Mercury's. Where the planets were found by crossing their star it is 89 in 100, and of the rest it is 29 in 100. A planet that nobody has seen cross its star has no measured width: it is a broken ring, as wide as its weight suggests, or a cross where the archive gives no width. Which way a planet stands from its star is chance. Kepler-90 is KOI-351 in the archive's table.
 """
-data = "Planets from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), whose acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Where it gives no distance, the distance is reckoned from the planet's period and the star's mass. Our own planets are from [NASA's fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html)."
+data = "Planets from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) as it stood on 27 December 2026. Its acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Where it gives no distance, the distance is reckoned from the planet's period and the star's mass. Our own planets are from [NASA's fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html)."
 reads = ["astronomy/exoplanet-systems.npz"]
 width = 1400
 quality = 82

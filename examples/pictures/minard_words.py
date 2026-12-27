@@ -1,7 +1,8 @@
 """What is written on the march on Moscow: Minard's title and caption, his places and his numbers.
 
-Every line of French is his, spelt as he spelt it. His caption is given whole but for one clause: it says a
-millimetre is ten thousand men, which is so on his plate and not at our size. Below the border the English is ours.
+Every line of French is his, spelt as he spelt it. His caption is given whole but for one clause, where three points
+stand: it says a millimetre is ten thousand men, which is so on his plate and not at our size. Below the border the
+English is ours.
 
 It is a helper, not a picture.
 """
@@ -31,7 +32,7 @@ ROMAN, ITALIC, SCRIPT = "engraver-roman", "engraver-italic", "copperplate"
 #: His caption, as it is broken here.
 CAPTION = (
     (
-        "Les nombres d'hommes présents sont représentés par les largeurs des zônes colorées ; ils sont"
+        "Les nombres d'hommes présents sont représentés par les largeurs des zônes colorées ... ; ils sont"
         " de plus écrits en travers des zônes. Le rouge"
     ),
     (

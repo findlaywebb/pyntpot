@@ -16,8 +16,8 @@ import numpy as np
 from pyntpot.charts import Log
 
 DATA = Path(__file__).parent / "data" / "astronomy" / "exoplanet-systems.npz"
-#: The fewest planets a star has to be on the plate.
-FEWEST = 6
+#: The fewest planets a star has to be on the plate, and to be a family at all.
+FEWEST, PAIR = 6, 2
 #: How many light years a parsec is, and the days in a year.
 LIGHT_YEARS, YEAR_DAYS = 3.2616, 365.25
 #: Our own, from NASA's planetary fact sheet: distance and width, both in the Earth's. The outer two are off the plate.
@@ -109,13 +109,17 @@ def families() -> tuple[Family, ...]:
 
 
 def within_mercury() -> dict[str, tuple[int, int]]:
-    """How many families lie wholly within Mercury's distance, of how many: all, those found crossing, and the rest."""
+    """How many families of two or more lie wholly within Mercury's distance, of how many: all, those found crossing, the rest.
+
+    A star with one planet in the table is there for its companion star's, and is no family. Nor is one counted that has a
+    planet at no known distance.
+    """
     data = _read()
     away = _distances(data)
     counts = {"all": [0, 0], "crossing": [0, 0], "rest": [0, 0]}
     for star in np.unique(data["hostname"]):
         rows = data["hostname"] == star
-        if np.isnan(away[rows]).any():
+        if rows.sum() < PAIR or np.isnan(away[rows]).any():
             continue
         kind = "crossing" if (data["discoverymethod"][rows] == "Transit").all() else "rest"
         for which in ("all", kind):

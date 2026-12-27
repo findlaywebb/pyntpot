@@ -93,7 +93,7 @@ quality = 82
 [[picture]]
 script = "dark_hours"
 title = "The dark hours"
-alt = "An engraved almanac plate, tinted by hand: a year at Ambleside with the months across and the hours from noon to noon down. Day is pale straw at the top and bottom, dusk and dawn are bands of rose, and a dark blue night runs across the middle, wide in winter and narrow in June, ruled with one fine line for each night. Pale upright bars of moonlight cross it each month, and it has two steps, marked where the clocks change."
+alt = "An engraved almanac plate, tinted by hand: a year at Ambleside with the months across and the hours from noon to noon down. Day is pale straw at the top and bottom, dusk and dawn are bands of rose, and a dark blue night runs across the middle, wide in winter and narrow in June, ruled with one fine line for each night. A pale upright bar of moonlight crosses it in every month but June, long in winter and short in May and July, and it has two steps, marked where the clocks change."
 how = """
 How dark it is at Ambleside through every night of 2027, worked out from the heights of the Sun and the Moon. The colour goes on in coats, as a colourist would lay it: straw for day, rose for the Sun near the horizon, and four of blue, begun when the Sun is 3, 7, 12 and 17 degrees down and laid on one another in one `WetWash`. Moonlight is left out of the later coats, so it is the paler wash under them. The engraver's part is a line for each night, ruled while the Sun is twelve degrees down and the Moon gives no light. The frame, the lines and the lettering are drawn with `pyntpot.charts`. In the script, `sky_positions.py` holds the formulas; they agree with published sunrises and sunsets to a few minutes.
 """

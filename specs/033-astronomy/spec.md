@@ -15,14 +15,9 @@ Of every picture, checked against all ten that are painted:
 
 - [x] It is painted at 2,400 to 3,600 pixels on the long side, from a file under `examples/pictures/data/astronomy/`, and fetches nothing.
 - [x] Three or more values are read back off the finished PNG, in pixels, and agree with the file. They are in the table below.
-- [ ] Nothing is invented, moved or left out unless the plate or its entry says so.
-      Met by nine of the ten. `saturn_years` says that each study is of the night the planet was nearest in its year, but its file
-      has only every tenth night, so a date can be five days out, and neither the plate nor the entry says so: 2003 is given 25
-      December, and the planet was nearest on the 31st. What is drawn is right for the date that is written.
+- [x] Nothing is invented, moved or left out unless the plate or its entry says so.
 - [x] Words given as a quotation are in the source word for word, and the entry names the source and its year.
-- [ ] Its entry names each data file it reads, whose it is and its licence, or says that none is stated.
-      Met by nine of the ten. The entry of `milky_way` gives the credit for the map of the sky's brightness and says nothing of its
-      licence. The data's README does: it is United States government work.
+- [x] Its entry names each data file it reads, whose it is and its licence, or says that none is stated.
 - [ ] `examples/pictures/README.md`'s checks pass, and the family stays within its 4,500,000 bytes.
       Met but for one check that this audit did not make. The family is 1,508,828 bytes, and the tests of the docs, of the architecture and
       of each picture painted small pass. The pins, which paint each picture at full size, are left to the job in CI that is for them.
@@ -83,7 +78,8 @@ Of each:
 | A1 | The Mare Nectaris, laid against the map of the ground's brightness | 34.6 and -15.2 | 34.7 and -15.2 |
 | A5 | How far the rings are open in 2002, 2012 and 2020, in degrees | 26.6, 13.8 and 21.6 | 26.6, 13.6 and 21.3 |
 | A5 | The same in each of the thirty years | as the file | within 0.8; half within 0.4 |
-| A5 | The globe's breadth in each year, in seconds of arc | as the file | within 0.13, but 18.8 for 19.4 in 2025, when the rings were a line |
+| A5 | The globe's breadth in each year, in seconds of arc, worked out from how far the rings reach | as the file | within 0.13, but 18.8 for 19.4 in 2025, when the rings are a line whose tips thin out to nothing |
+| A5 | The same, read at the globe's own edge in the 16 years when it stands clear of the rings | as the file | 0.2 to 0.5 over, which is a pixel or two; 19.8 for 19.4 in 2025, so that globe is as true as the rest |
 | A5 | The lean of the pole in each year, in degrees | as the file | within 0.8 |
 | A7 | The breadth of the Moon, in seconds of arc | 1,974 | 1,972 |
 | A7 | Venus on the small sketch, degrees of azimuth and of height | 282.0 and 20.8 | 282.0 and 20.9 |

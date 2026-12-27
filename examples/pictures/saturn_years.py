@@ -1,8 +1,9 @@
 """Saturn for thirty years: thirty small studies in gouache on blue-grey paper, one a year, from 1996 to 2025.
 
-Each is the planet on the night it was nearest that year. How far the rings are open, how the globe leans and how
-large it is are computed for the date; the belts are the common look of the planet, laid in by eye and never twice
-alike, and are not a record of that night.
+Each is the planet within a week of the night it was nearest that year: its places are to hand for every tenth night,
+and the nearest of those is taken. How far the rings are open, how the globe leans and how large it is are computed for
+the date; the belts are the common look of the planet, laid in by eye and never twice alike, and are not a record of
+that night.
 """
 
 import dataclasses
@@ -65,8 +66,8 @@ MONTHS = (
     "Dec.",
 )
 NOTES = (
-    "Each on the night the planet was nearest in its year, all to one scale, north at the top. The figures are the face of "
-    "the rings that is turned to us, north or south, and by how many degrees, and the breadth of the globe in seconds of "
+    "Each is within a week of the night the planet was nearest in its year, all to one scale, north at the top. The figures are "
+    "the face of the rings that is turned to us, north or south, and by how many degrees, and the breadth of the globe in seconds of "
     "arc; they are computed, and so is the lean. In 1996, 2009 and 2025 the Earth passed through the plane of the rings, "
     "and they closed to a line. The belts are laid in by eye, and the white on the globe of 2011 is the great storm of that winter."
 )
