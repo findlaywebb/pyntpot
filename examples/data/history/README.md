@@ -1,0 +1,48 @@
+# Data for the pictures after nineteenth-century data graphics
+
+Every file is derived from a public source by a `make_*.py` script beside it, and nothing in
+them is invented. The scripts fetch nothing: download the sources into one folder, then run
+`uv run python examples/data/history/make_NAME.py FOLDER`.
+
+## Minard, Nightingale, Playfair, Snow, Arbuthnot, Galton
+
+Sources: the CRAN source packages [HistData 1.1.1](https://cran.r-project.org/src/contrib/HistData_1.1.1.tar.gz)
+and [GDAdata](https://cran.r-project.org/package=GDAdata), unpacked so that `HistData/data` and
+`GDAdata/data` sit in the folder, and Natural Earth's
+[`ne_10m_rivers_lake_centerlines.zip` and `ne_10m_rivers_europe.zip`](https://naciscdn.org/naturalearth/10m/physical/),
+saved without the `ne_10m_` prefix. `make_minard.py` and `make_statistics.py` build these.
+
+Licence: the figures are facts read off works published before 1929 (Minard 1869, Nightingale
+1858, Playfair 1786 and 1821, Snow 1855, Arbuthnot 1710, Galton 1886). The transcriptions are
+from HistData and GDAdata, which are distributed under the GPL. Natural Earth is in the public
+domain.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `minard.json` | `troops`: `long`, `lat`, `survivors`, `direction` (A advance, R retreat) and `group`, 51 points. `cities`: `long`, `lat`, `city`, 20. `temperatures`: `long`, `temp` (degrees Réaumur), `days`, `date` (one missing), 9. `rivers`: 111 lines of `name` and `line` (longitude, latitude) between 23 and 39 east, 52.5 and 57 north. | The three columns set out with 340,000, 60,000 and 22,000, together the 422,000 lettered on Minard's chart. |
+| `nightingale.json` | `month`, `year`, `army`, `disease`, `wounds`, `other` (deaths) and each cause's `_rate` a year per 1,000, April 1854 to March 1856, 24. | January 1855: 2,761 deaths by disease in an army of 32,393 gives the file's rate, 1,022.8. This checks the table against itself only. |
+| `playfair.json` | `wheat`: `Year`, `Wheat` (shillings the quarter), `Wages` (shillings a week), 1565 to 1821, 53. `monarchs`: `name`, `start`, `end`, `commonwealth`, 12. `east_indies`: `Year`, `Exports`, `Imports` in thousands of pounds, 1700 to 1780, 81, estimated from Playfair's plate, so approximate. GDAdata's help page says millions; the figures are thousands. | Imports from the East Indies exceed exports to them in 1780, as Playfair's plate shows as the balance against England. |
+| `snow.npz` | `death` (578 by 2), `pump` (13 by 2), `pump_name`, `street` (1241 by 2) with `street_start` (528 first indices), in units of 100 metres from an arbitrary origin; `date`, `attacks`, `deaths` by day, 44, the last with an empty date for those undated. | `deaths` sums to 616, Snow's total; the map holds 578 of them. |
+| `arbuthnot.json` | `Year`, `Males`, `Females`, `Plague`, `Mortality`, `Ratio`, `Total` (thousands), London christenings 1629 to 1710, 82. | Males exceed females in all 82 years, Arbuthnot's argument of 1710. |
+| `galton-families.json` | `family`, `father`, `mother`, `midparentHeight`, `children`, `childNum`, `gender`, `childHeight` in inches, 934 children. | 205 families, the number Galton gives. |
+
+## Du Bois, Paris 1900
+
+Source: the tables of the #DuBoisChallenge, from
+[rfordatascience/tidytuesday, 2021-02-16](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-02-16)
+(CC0). The plates are at the Library of Congress, collection "African American photographs
+assembled for 1900 Paris Exposition", and are in the public domain. `make_dubois.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `dubois.json` | A list of eight plates (7, 10, 11, 14, 25, 27, 31, 51), each `plate`, `title`, `columns`, `rows`. Percentages, except numbers of people (11) and dollars (25; the averages of 31). Plate 7's figures are read off a ruled graph and are approximate. | Each plate's image was read beside its table. Five figures differed and the plate is followed (`CORRECTIONS` in the script). Plate 14 has no table and was read off the plate. |
+
+## Central England Temperature
+
+Source: the Met Office Hadley Centre,
+[`meantemp_monthly_totals.txt`](https://www.metoffice.gov.uk/hadobs/hadcet/data/meantemp_monthly_totals.txt).
+Contains Met Office data under the Open Government Licence v3. `make_cet.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `cet.npz` | `year` (368, 1659 to 2026), `month` (368 by 12), `annual`, degrees Celsius; a month not yet measured is NaN, December 2026 among them. | The separate daily series averages to -3.07 for January 1795, -2.11 for January 1963 and 19.83 for July 2006, agreeing with the monthly -3.1, -2.1 and 19.8. |
