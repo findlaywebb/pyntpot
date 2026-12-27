@@ -134,6 +134,9 @@ setting draws from a generator keyed by the seed, its text and its place (at ful
 `ink` of `"label"` is the inking's own colour, a `#rrggbb` is itself, and any other token is refused: those are
 the map's. `backing_wash` is not read, as in `Hand.cover`.
 
+A setting's `lines` are laid as `Hand` lays them: one row each, 1.06 of the size apart, aligned on the widest. `paragraph` does not use them,
+since it has a leading of its own.
+
 Along a path, a joined face is bent point by point, so joins hold. Any other is turned letter by letter about its
 centre, as an engraver sets it. The line is run on straight past its end when the text is longer. The prototype turned
 each contour about its own centre, which tips the dot of an `i` off its stem; the build must use the glyph's.
@@ -232,7 +235,7 @@ set: a hand writes in the face it was opened with, and ignoring the field would 
   hairline at 14 px is over half as dark as a stem; pencil on a paper of two flat heights is darker on the high one; a stroke at
   68 degrees is darker than one at 20 in pencil and equal in ink; a pen line is paler before a dip than after it.
 - **Inscribe:** the image is not written into; the seed repeats; removing one setting changes no pixel outside its window;
-  a line half off the sheet is cut, one wholly off changes nothing; refusals (sheet and image sizes, ink tokens).
+  a line half off the sheet is cut, one wholly off changes nothing; three `lines` are three rows at 1.06 of the size; refusals (sheet and image sizes, ink tokens).
 - **Scale:** one page at `scale` 1 and at 2 brought down lays the same ink within 15% for each inking, and has its letters in the same
   places within half a pixel; on a sheet of scale 1 nothing is multiplied.
 - **Setting text:** no row of a paragraph is wider than `width` unless it is one word; the words are all there in order; hang, indent and centring;
