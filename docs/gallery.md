@@ -448,6 +448,10 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/period_lettering.py` (figure notebook).*
 
+![A small chart headed The deepest lakes, in feet, in capitals grained like lithographic crayon. Four flat bars, black, red, yellow and green, stand for Wastwater, Windermere, Ullswater and Coniston, each named and numbered in heavy dark capitals.](images/how-to/period-poster.webp)
+
+*Painted by `examples/period_lettering.py` (figure poster). The depths are H. R. Mill's, sounded in 1893 and 1894.*
+
 ## Reference
 
 ### [Style fields](reference/style-fields.md)

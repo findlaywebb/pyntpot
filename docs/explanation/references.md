@@ -223,6 +223,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Read during design: Google Fonts: Patrick Hand (vendored, SIL OFL 1.1), named in the design record. [named-only: patrick-hand; 2026-10-07]
 - Read during design: Google Fonts: Old Standard, Pinyon Script, Herr Von Muellerhoff and Homemade Apple (carried, their licences beside the README's), named in ADR 0111. [named-only: period-faces; 2026-12-27]
 - Read during design: William Playfair's *Commercial and Political Atlas* (1786), Florence Nightingale's diagram of the causes of mortality (1858), Charles Joseph Minard's map of the Russian campaign (1869) and the plates of Ernst Haeckel, for how a plate is lettered; seen as pictures, named only. [named-only: engraved-plates; 2026-12-27]
+- Read during design: Hugh Robert Mill, *The English Lakes* (1895), for the depths on the crayon chart, and the charts W. E. B. Du Bois and his students drew for the Paris Exposition of 1900, for its manner. [named-only: lakes-and-exposition; 2026-12-27]
 - Read during design: Google Fonts: Caveat, considered and no longer used, named in the design record. [named-only: caveat; 2026-10-07]
 - Read during design: SVG filter effects (feTurbulence, feDisplacementMap, feGaussianBlur, feDropShadow), named in the design record. [named-only: svg-filter-effects; 2026-10-07]
 - Read during design: CSS mix-blend-mode, named in the design record. [named-only: css-mix-blend-mode; 2026-10-07]

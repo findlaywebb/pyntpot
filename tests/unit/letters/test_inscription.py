@@ -117,8 +117,8 @@ class TestPlaces:
     def test_a_path_that_goes_nowhere_is_level(self, paper: Sheet) -> None:
         """Text on a path of one point given twice runs level from it, as from an anchor."""
         still, anchored = (
-            lettering_density([words(**where)], paper, PLAIN)
-            for where in ({"path": [(40, 120), (40, 120)]}, {"anchor": (40.0, 120.0)})
+            lettering_density([setting], paper, PLAIN)
+            for setting in (words(path=[(40, 120), (40, 120)]), words())
         )
         np.testing.assert_array_equal(still, anchored)
 

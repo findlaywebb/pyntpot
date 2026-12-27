@@ -3,9 +3,12 @@
 import pytest
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
-from fontTools.ttLib import TTFont, newTable
-from fontTools.ttLib.tables import otTables
-from fontTools.ttLib.tables._k_e_r_n import KernTable_format_0
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._k_e_r_n import (
+    KernTable_format_0,
+    KernTable_format_unkown,
+    table__k_e_r_n,
+)
 
 from pyntpot.letters.kerning import Kerning
 
@@ -13,11 +16,13 @@ from pyntpot.letters.kerning import Kerning
 def font(features: str = "") -> TTFont:
     """A font of 1000 units an em with the glyphs A, V and T, and the layout features given."""
     made = FontBuilder(1000, isTTF=True)
+    built = made.font
+    assert isinstance(built, TTFont)
     made.setupGlyphOrder([".notdef", "A", "V", "T"])
     made.setupCharacterMap({ord(ch): ch for ch in "AVT"})
     if features:
-        addOpenTypeFeaturesFromString(made.font, features)
-    return made.font
+        addOpenTypeFeaturesFromString(built, features)
+    return built
 
 
 def listed(pairs: dict[tuple[str, str], int]) -> KernTable_format_0:
@@ -29,8 +34,9 @@ def listed(pairs: dict[tuple[str, str], int]) -> KernTable_format_0:
 
 def old(made: TTFont, *tables: dict[tuple[str, str], int]) -> TTFont:
     """The font with a `kern` table, as fonts kept their pairs before layout features."""
-    kern = newTable("kern")
-    kern.version, kern.kernTables = 0, [listed(pairs) for pairs in tables]
+    kern = table__k_e_r_n()
+    kern.version, kern.kernTables = 0, []
+    kern.kernTables.extend(listed(pairs) for pairs in tables)
     made["kern"] = kern
     return made
 
@@ -63,7 +69,6 @@ class TestLayoutFeatures:
         """A layout table with no list of features, or none of lookups, is a font with no pairs."""
         made = font("feature kern { pos A V -50; } kern;")
         setattr(made["GPOS"].table, lacks, None)
-        assert isinstance(made["GPOS"].table, otTables.GPOS)
         assert Kerning(made).between("A", "V") == 0
 
 
@@ -79,7 +84,7 @@ class TestOldTable:
     def test_a_table_of_another_form_is_passed_over(self) -> None:
         """A table that lists no pairs is no error."""
         made = old(font(), {("A", "V"): -80})
-        made["kern"].kernTables.insert(0, object())
+        made["kern"].kernTables.insert(0, KernTable_format_unkown(9))
         assert Kerning(made).between("A", "V") == -0.08
 
     def test_it_is_not_read_where_the_font_has_the_feature(self) -> None:
