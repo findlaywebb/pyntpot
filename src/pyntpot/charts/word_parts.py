@@ -47,7 +47,8 @@ class Note:
     Attributes:
         on: The panel or the dial.
         text: The words; a line break begins a new row.
-        to: The value the note is about, across and up, or a dial's turn and amount.
+        to: The value the note is about, across and up, or a dial's turn and amount. It may be off the panel, in
+            the margin, and is refused when it is missing.
         off: How far from there the words stand, right and down, in full-size pixels. With none they are set at the
             value and there is no line.
         size: The type size, in figures' sizes.
@@ -67,6 +68,11 @@ class Note:
         """The words, and the line from them to the value."""
         across, up = self.to
         x, y = self.on.at(across, up)[0] if isinstance(self.on, Panel) else self._on_dial()
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError(
+                f"Note: {self.text!r} is about ({across}, {up}), part of which is missing: give the value, or leave the "
+                "note out"
+            )
         rows = tuple(self.text.split("\n"))
         align: Align = "middle"
         if abs(self.off[0]) > _BESIDE * abs(self.off[1]):
@@ -101,7 +107,7 @@ class Note:
 
     def _on_dial(self) -> np.ndarray:
         """The point of a dial the note is about."""
-        turn, amount = (float(value) for value in self.to)
+        turn, amount = np.asarray(self.to, np.float64)
         assert isinstance(self.on, Dial)
         return self.on.at(turn, amount)[0]
 

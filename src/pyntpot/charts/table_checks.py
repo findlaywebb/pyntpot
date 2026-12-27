@@ -1,12 +1,12 @@
 """What a part asks of the table it is given, and how it says what is wrong with it.
 
 Key functions: `numbers`, a column as an array with NaN for a gap; `as_long_as`, columns of one length; `on_the_side`, no
-value past an end of its measure; `none_missing`, no gap in a column that says where things stand.
+value past an end of its measure; `none_missing`, no gap in a column that says where things stand; `among`, what is picked out of a column is in it.
 
 Every message names the part, the row, the value and what the value should have been.
 """
 
-from collections.abc import Sequence, Sized
+from collections.abc import Collection, Sequence, Sized
 
 import numpy as np
 import numpy.typing as npt
@@ -46,6 +46,25 @@ def none_missing(part: str, column: str, values: npt.ArrayLike, measure: Measure
         raise ValueError(
             f"{part}: row {missing[0]} of {column} is missing, and it says where the row stands: "
             "give it, or leave the row out"
+        )
+
+
+def among(part: str, how: str, picked: Collection[object], values: Collection[object]) -> None:
+    """Refuse a value picked out of some that they do not have, which would be left out.
+
+    Args:
+        part: The part's name.
+        how: What the picked ones are, such as `"large"`.
+        picked: Those picked out.
+        values: All there are.
+
+    Raises:
+        ValueError: When one is not there; the message names it.
+    """
+    strange = [value for value in picked if value not in values]
+    if strange:
+        raise ValueError(
+            f"{part}: {strange[0]} is {how}, and is not one of the values given: add it to them, written alike"
         )
 
 

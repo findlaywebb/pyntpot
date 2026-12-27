@@ -99,6 +99,47 @@ def test_long_names_along_a_foot_are_made_smaller_and_then_turned() -> None:
     assert all(word.path is not None for word in turned)
 
 
+class TestValuesThatCannotBeRuled:
+    """A grid and an axis say which of the values they are given they cannot show."""
+
+    NAN = float("nan")
+    PLATE = Panel((0, 0, 100, 200), across=Linear(0, 10), up=Linear(0, 20))
+    DAYS = Panel((0, 0, 100, 200), across=Dates("2025-01-01", "2025-12-31"))
+
+    @pytest.mark.parametrize(
+        ("part", "message"),
+        [
+            (Grid(PLATE, [2, NAN, 4], []), "Grid: row 1 of across is missing"),
+            (Grid(PLATE, [], [5, NAN]), "Grid: row 1 of up is missing"),
+            (Grid(PLATE, [2, 4], [], strong=([3], [])), "Grid: 3 is strong, and is not one of"),
+            (Axis(PLATE, "foot", [2, NAN, 4]), "Axis: row 1 of at is missing"),
+            (Axis(PLATE, "foot", [2, NAN], texts=["a", "b"]), "Axis: row 1 of at is missing"),
+            (Axis(DAYS, "foot", ["2025-03-01", ""]), "Axis: row 1 of at is missing"),
+            (Axis(PLATE, "foot", [2, 4, 4]), "Axis: row 2 of at is 4, which is there already"),
+            (Axis(PLATE, "foot", [2, 4], large=[3]), "Axis: 3 is large, and is not one of"),
+        ],
+        ids=[
+            "grid-across",
+            "grid-up",
+            "strong",
+            "axis",
+            "axis-with-texts",
+            "axis-of-dates",
+            "axis-twice",
+            "large",
+        ],
+    )
+    def test_each_is_named(self, part, message) -> None:
+        """What is missing, comes twice or is picked out of values that do not have it is refused, not left out."""
+        with pytest.raises(ValueError, match=message):
+            part.drawn(COPPER_ENGRAVING)
+
+    def test_a_line_given_twice_is_ruled_once(self) -> None:
+        """Two on one place would be darker than the rest, which means nothing."""
+        lines = Grid(self.PLATE, [2, 2, 4], []).drawn(COPPER_ENGRAVING).lines[0].lines
+        assert sorted(line[0, 0] for line in lines) == [20, 40]
+
+
 def test_a_frame_stands_round_its_panel() -> None:
     """The heavy line is 8 pixels off, so that the fine one is on the panel's edge."""
     assert Frame(PANEL).drawn(COPPER_ENGRAVING).borders == ((92, 92, 1108, 608),)
@@ -177,7 +218,7 @@ class TestSpans:
 
 def test_a_grid_may_have_a_pen_of_its_own() -> None:
     """Its lines are ruled with the one named, and its strong ones with that one a little wider."""
-    fine, strong = Grid(PANEL, strong=([1750], []), pen="outline").drawn(COPPER_ENGRAVING).lines
+    fine, strong = Grid(PANEL, strong=([1850], []), pen="outline").drawn(COPPER_ENGRAVING).lines
     assert fine.pen == "outline"
     assert isinstance(strong.pen, Pen)
     assert strong.pen.width_px > COPPER_ENGRAVING.pens.outline.width_px
@@ -215,6 +256,20 @@ class TestNote:
         """Words to the right begin at the line, and words to the left end at it."""
         note = Note(PANEL, "Peace", to=(1850, 25), off=(off, 10))
         assert note.drawn(COPPER_ENGRAVING).words[0].align == align
+
+    @pytest.mark.parametrize(
+        ("on", "to"),
+        [
+            (Panel((0, 0, 100, 100), Linear(0, 10), Linear(0, 10)), (3, None)),
+            (Panel((0, 0, 100, 100), Dates("2024", "2025"), Linear(0, 10)), ("", 5)),
+            (Dial((50, 50), 40), (0.2, float("nan"))),
+        ],
+        ids=["value", "date", "dial"],
+    )
+    def test_a_note_about_nothing_is_refused(self, on, to) -> None:
+        """Where the value is missing there is no place for it, and the message has its words."""
+        with pytest.raises(ValueError, match=r"Note: 'the peak' is about .* which is missing"):
+            Note(on, "the peak", to).drawn(COPPER_ENGRAVING)
 
     def test_a_note_may_be_about_a_wedge(self) -> None:
         """On a dial the value is a turn and an amount."""

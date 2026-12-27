@@ -76,6 +76,8 @@ def lay_colour(
             leaves the place of a stripe bare; and where solid shapes are laid is added to it.
         seed: The seed.
     """
+    for n, shape in enumerate(part.shapes):
+        _refuse_gap(f"shape {n} in {part.colour}", shape)
     window = _window(part.shapes, sheet)
     if window is None:
         return list(onto)
@@ -108,6 +110,11 @@ def lay_stripe(
     part: Striped, sheet: Sheet, how: Colouring, *, taken: np.ndarray, seed: int
 ) -> list[PigmentLayer]:
     """Lines followed with a loaded brush, which fattens and starves, with their place added to `taken`."""
+    for n, line in enumerate(part.lines):
+        name = f"stripe {n} in {part.colour}"
+        _refuse_gap(name, line)
+        if not len(line) or not np.ptp(line, axis=0).any():
+            raise ValueError(f"{name} goes nowhere: a brush follows a line of two points or more")
     edges = [_ribbon(line, part.width_px, seed + n) for n, line in enumerate(part.lines)]
     window = _window(edges, sheet)
     if window is None:
@@ -131,6 +138,12 @@ def lay_stripe(
     body = min(_STRIPE_BODY * how.body, _MOST)
     laid = wash(cover, paper, body=body * load, pool=0.7 * body, options=_LINED)
     return [_on_sheet((np.clip(laid, 0, 1), colour, 0.1), window, sheet)]
+
+
+def _refuse_gap(name: str, points: np.ndarray) -> None:
+    """Refuse points with a gap among them, for which nothing of the part would be laid."""
+    if not np.isfinite(points).all():
+        raise ValueError(f"{name} has a missing point: split it there, or leave the point out")
 
 
 def _window(shapes: Sequence[np.ndarray], sheet: Sheet) -> Window | None:
