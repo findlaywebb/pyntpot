@@ -89,6 +89,7 @@ validation:
 nav:
   - Home: index.md
   - Gallery: gallery.md
+  - Showpieces: showpieces.md
   - Tutorials:
       - tutorials/index.md
       - Paint a watercolour:

@@ -25,18 +25,20 @@ the coordinate rule reads every text file under `examples/`, and star places are
 
 **Docs**: one page, `docs/showpieces.md`, in the nav after the gallery: each picture, what it shows,
 how it was painted and which functions it leans on. `gallery.md` shows each picture under a heading for the page, as it does for every
-page. Registry entries in a new `tests/support/docs_images_026.py`: 600 to 720 px wide, lossy,
+page. Registry entries in a new `tests/support/docs_images_026.py`: 760 to 960 px wide, lossy,
 a quality for each so that it is near 100 kB, the ten under a share of 1,000,000 bytes. The 7,000,000 total is not raised
 (5,971,756 are used).
 
 ## Files to touch
 
-- `examples/*.py` (ten and the helper), `examples/data/`, `examples/README.md`
+- `examples/*.py` (ten and two helpers: `sky_positions.py`, and `painting_kit.py`, which holds the page,
+  the fields and the command line that all ten share), `examples/data/`, `examples/README.md`
 - `tests/examples/test_showpieces.py`, `tests/examples/test_sky_positions.py`
 - `tests/support/docs_images_026.py`, `docs_images.py`, `docs_budgets.py`; masters in `tests/golden/docs/`
-- `tests/architecture/test_examples.py`: `sky_positions` joins the sibling modules
+- `tests/architecture/test_examples.py`: `sky_positions` and `painting_kit` join the sibling modules
 - `docs/showpieces.md`, `docs/gallery.md`, `mkdocs.yml`, `docs/images/showpieces/`
-- `docs/features/*.md`: the gaps found, each with its GitHub issue
+- `tests/examples/test_showpiece_data.py`: what the data files hold
+- `docs/features/*.md`, `docs/issues/*.md`: the gaps found, each with its GitHub issue
 
 ## Files to leave alone
 

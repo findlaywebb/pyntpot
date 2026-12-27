@@ -16,6 +16,7 @@ for users are:
 
 - `index.md`: the landing page, one painting and four routes.
 - `gallery.md`: every picture in the docs, with the script that paints it.
+- `showpieces.md`: ten finished pictures, and how each was painted.
 - `tutorials/`: learn by painting, then `tutorials/painting-with-python/`.
 - `how-to/`: one task per guide.
 - `reference/`: the command line, style fields, cache, manifest, pigments, brushes, glossary.

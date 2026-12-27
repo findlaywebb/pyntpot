@@ -53,6 +53,25 @@ These are written to be read and copied. The page that walks through each is nam
 | `map_styles.py` | One route map in each of four packaged themes | [Write a theme](../docs/how-to/write-a-theme.md) |
 | `place_card.py` | A place's route map at a size, in a theme, with its curated landmarks from `places.toml` | [Letter your own landmarks](../docs/how-to/letter-your-own-landmarks.md) |
 
+## Showpieces
+
+Ten finished pictures, each on the [showpieces page](../docs/showpieces.md). Each takes `--size`,
+its width in pixels, and needs `painting_kit.py` beside it: the page the picture is painted on, and
+the arrays it is painted with. The ones that show data also need `data/`, whose README names every source.
+
+| Script | What it paints |
+| --- | --- |
+| `koi.py` | Five koi under lily pads |
+| `agate.py` | A sliced agate |
+| `murmuration.py` | Starlings over a marsh at dusk |
+| `dahlia.py` | A dahlia, its petals set out by the golden angle |
+| `alphabet.py` | The alphabet, each letter painted a different way |
+| `skye_poster.py` | A poster of the Cuillin from Elgol |
+| `star_chart.py` | The northern sky, with `sky_positions.py` beside it |
+| `prelude.py` | Bach's Prelude in C as five voices |
+| `dark_hours.py` | A year of night at Ambleside, with `sky_positions.py` beside it |
+| `hachures.py` | Yr Wyddfa in hachures |
+
 `themes/` holds the example theme files, with the theme page's snippets in `themes/how-to/`, and `drawings/` the SVG that `svg_drawing.py` and `how_to_svg_drawing.py` read.
 
 ## Docs build scripts
