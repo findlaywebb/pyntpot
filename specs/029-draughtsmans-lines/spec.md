@@ -41,8 +41,11 @@ And `ink_lines` takes 1.2 to 1.7 ms a stroke however short it is, so 20,000 stro
 - [x] `ink_lines` with a brush is faster for short strokes, and every pixel is the same to the bit. The target
       is a fifth of today's time for 2000 strokes of 6 px. If it is missed, #284 stays open with the new numbers.
 - [x] A line of no length is a dot of the pen's width, with every pen.
-- [x] The same picture on a sheet of another `scale` is the same strokes, dots and grain, larger or smaller.
-- [ ] No golden, docs image or pinned hash moves.
+- [ ] The same picture on a sheet of another `scale` is the same strokes, dots and grain, larger or smaller. The strokes, dots and rules
+      are: at twice the scale and brought down, a stipple goes with the full-size one at a correlation of 0.88 and ruled lines at 0.91. The
+      grain of a crayon or a mezzotint is not. It is as coarse and as dark but falls elsewhere (0.08 and 0.00), because it is noise
+      drawn a pixel of the sheet at a time.
+- [x] No golden, docs image or pinned hash moves.
 - [x] A chart drawn with these, beside a crop of Playfair's at 1:1, and what is still wrong with it said.
 
 ## Out of scope
