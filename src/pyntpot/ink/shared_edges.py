@@ -16,7 +16,7 @@ at the same point whichever line it was met in first.
 
 import itertools
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -56,12 +56,25 @@ class Cut:
 
     def first_met(self) -> list[list[np.ndarray]]:
         """For each line, the stretches no line before it has, the way the line runs them."""
+        return [
+            [self.stretches[i][::-1] if back else self.stretches[i] for i, back in new]
+            for new in self._first_runs()
+        ]
+
+    def each_first_met(self, change: Callable[[np.ndarray], np.ndarray]) -> list[np.ndarray]:
+        """Each of `stretches` changed as the line that has it first runs it, for `joined`."""
+        out = dict(enumerate(self.stretches))
+        for i, back in itertools.chain.from_iterable(self._first_runs()):
+            out[i] = change(out[i][::-1])[::-1] if back else change(out[i])
+        return list(out.values())
+
+    def _first_runs(self) -> list[list[tuple[int, bool]]]:
+        """For each line, those of its `parts` that no line before it has."""
         met: set[int] = set()
-        out: list[list[np.ndarray]] = []
+        out: list[list[tuple[int, bool]]] = []
         for part in self.parts:
-            new = [(i, back) for i, back in part if i not in met]
-            met |= {i for i, _ in new}
-            out.append([self.stretches[i][::-1] if back else self.stretches[i] for i, back in new])
+            out.append([(i, back) for i, back in part if i not in met])
+            met |= {i for i, _ in part}
         return out
 
 
