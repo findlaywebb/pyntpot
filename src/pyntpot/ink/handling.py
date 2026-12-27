@@ -75,7 +75,10 @@ class Handling:
         body: How strong the fill is, 0 to 1, or from one strength to another across the part.
         pool: How much pigment gathers at a wash's edge, as a share of its strength there.
         grain: How much a wash shows the paper's grain, as a share of its strength.
-        gap_px: How much dry paper is left between the fill and the fills in front of it.
+        gap_px: How much dry paper is left between the fill and the fills in front of it. Under 0,
+            the fill runs that far in under them, and the two are darker where they meet.
+        line_gap_px: How far short of a part in front of it the stroke stops. Under 0, it runs that
+            far in under it.
         toward_deg: The way a graded strength runs: 0 is to the right and 90 is down.
         spacing_px: How far apart hatching stands, where the tone is 1 and where it is palest.
             Until it is set, 3 and 9. The first of the two is the pitch of a stipple at its darkest
@@ -92,6 +95,8 @@ class Handling:
             `"pencil"`, `"crayon"` or a brush id, it is made as wide as the stroke, and one pixel
             wide for hatching. A `Pen` or a `Brush` has a width of its own.
         width: How many times that width it is drawn at.
+        open_width: How many times as wide again its open lines are drawn. Under 1, the veins within
+            an outline are finer than the outline, which is a closed line.
         stroke: `"ink"`, `"none"`, or a function that lays the stroke.
         outline_px: How wide a line is drawn round a part that has no stroke of its own. 0 is none.
         leave_out: Whether the part is left out: not painted, and hiding nothing.
@@ -107,6 +112,7 @@ class Handling:
     pool: float | None = None
     grain: float | None = None
     gap_px: float | None = None
+    line_gap_px: float | None = None
     toward_deg: float | None = None
     spacing_px: tuple[float, float] | None = None
     length_px: float | None = None
@@ -115,6 +121,7 @@ class Handling:
     ink: str | None = None
     brush: str | Brush | Pen | None = None
     width: float | None = None
+    open_width: float | None = None
     stroke: str | LayStroke | None = None
     outline_px: float | None = None
     leave_out: bool | None = None
@@ -135,10 +142,10 @@ class Handling:
             selector_parts(self.follow)
         for name, value in (("body", self.body), *mix.items()):
             _strengths(name, value)
-        for field in ("pool", "grain", "gap_px", "length_px", "width", "outline_px"):
-            value = getattr(self, field)
-            if value is not None and not 0 <= value < math.inf:
-                raise ValueError(f"{field} is a number of 0 or more, got {value}")
+        for field in ("pool", "grain", "length_px", "width", "open_width", "outline_px"):
+            _number(field, getattr(self, field), least=0)
+        for field in ("gap_px", "line_gap_px"):
+            _number(field, getattr(self, field), least=-math.inf)
         if self.spacing_px is not None and not 0 < self.spacing_px[0] <= self.spacing_px[1]:
             raise ValueError(f"spacing_px is (nearest, farthest), over 0, got {self.spacing_px}")
         if self.loose_colour is not None and breaks_line(self.loose_colour):
@@ -185,6 +192,7 @@ class Settled:
     pool: float = 0.4
     grain: float = 0.26
     gap_px: float = 0.0
+    line_gap_px: float = 0.0
     toward_deg: float = 90.0
     spacing_px: tuple[float, float] | None = None
     length_px: float = 34.0
@@ -193,6 +201,7 @@ class Settled:
     ink: str | None = None
     brush: str | Brush | Pen = "pointed"
     width: float = 1.0
+    open_width: float = 1.0
     stroke: str | LayStroke = "ink"
     outline_px: float = 0.0
     leave_out: bool = False
@@ -234,6 +243,13 @@ def _known(field: str, value: object, names: tuple[str, ...]) -> None:
         raise ValueError(
             f"{field} is {choices} or a function, got {value!r}{did_you_mean(value, names)}"
         )
+
+
+def _number(name: str, value: float | None, *, least: float) -> None:
+    """Refuse a number that is not finite, or is under the least there can be."""
+    if value is not None and not (math.isfinite(value) and value >= least):
+        kind = "a finite length" if least < 0 else f"a number of {least} or more"
+        raise ValueError(f"{name} is {kind}, got {value}")
 
 
 def _strengths(name: str, value: Grade | None) -> None:

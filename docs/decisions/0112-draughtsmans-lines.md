@@ -44,6 +44,8 @@ Four of the showpieces also placed their ticks and labels by hand, each with off
 
 - No golden, docs image or pinned hash moves. At a scale of 1 a brush's lines are what they were to the bit.
 - On a sheet 2000 pixels a side, 20,000 pen strokes of 6 pixels take 0.8 s and 2000 of 300 pixels 1.6 s.
+- `ink_lines` with a brush works short strokes out together. 2000 of 6 pixels take a tenth of the time they did with a pen from the brush
+  sheet, and a sixth with its widest brush; at 60 pixels it is a third and three fifths. Every pixel is the same to the bit.
 - Taking a stroke out of a pen's lines changes how full the pen is for the later ones.
 - On a proof the lines, dots and rules are where they are on the print. Ink is as dark within 5%; pencil and crayon within a quarter,
   because grain and pressure do not average. A crayon's or a mezzotint's grain falls elsewhere, and is as smooth as the print's brought down.

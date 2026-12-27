@@ -67,6 +67,13 @@ class TestGain:
         )
         assert crisp == pytest.approx(soft, abs=0.1)
 
+    @pytest.mark.parametrize("spread", [0.6, 1.2, 4.0])
+    def test_paper_the_ink_cannot_reach_stays_bare(self, spread: float) -> None:
+        """However much a large letter's ink is told to gain, none lies 3 pixels past the outline."""
+        ink = laid(bar(20, 200), sheet(), replace(PLAIN, spread_px=spread))
+        assert ink[80, 100] > 0.9
+        assert max(ink[80, :87].max(), ink[80, 113:].max()) == 0
+
     def test_no_edge_is_pushed_inside_the_outline_by_a_spread_of_none(self) -> None:
         """At a spread of 0 a bar is as wide as it is drawn."""
         assert laid(bar(10, 30), sheet(), replace(PLAIN, spread_px=0))[80].sum() == pytest.approx(

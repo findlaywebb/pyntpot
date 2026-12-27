@@ -210,8 +210,9 @@ Three ways to letter are then public, so the how-to has a table of which to use:
 - **#285.** A stamp lays `bristles * darkness` whatever the nib's width, so the ink thins as the nib widens: the core
   reads 1.0 to 39 render px, 0.95 at 57 and 0.65 at 90. `nib_brushes` multiplies `darkness` by
   `max(width / 40, 1)`. Tried: the median inked pixel of "Rydal" is 1.0 at 90, 190, 300 and 450 px; it was 1.0, 0.95, 0.75 and
-  0.59. The widest nib found by reading the examples' settings is 20 render px (the title of `dark_hours.py`), and `x * 1.0` is `x`,
-  so nothing should move. That was a reading, not a run: the lead's docs-image check after the merge is the proof.
+  0.59. Painted after the fix, the 43 docs images of the 14 scripts that letter most match their pins exactly, and their widest
+  nib is 28.2 render px (the social preview). The gallery's were worked out from its scripts' settings, not painted: the widest is
+  20 (the title of `dark_hours.py`). `x * 1.0` is `x`, so they do not move.
 - **#286.** `label_pen_width_px` and `label_leader_width_px` say "at `label_size_px`; a mark of another size is drawn in
   proportion", in the docstring, `style-fields.md` and both copies of the theme schema.
 
@@ -282,6 +283,6 @@ None but the gates.
 ## Risks
 
 - **Weight.** The source tree and the wheel both grow. The largest part, `notebook-cursive`, may be subset if that matters: its licence allows it.
-- **Names along a tight curve.** A joined face is bent, so on a tight curve its letters are seen to bend. Where that starts is not measured yet;
-  the build measures it and the docstring says it.
+- **Names along a tight curve.** A joined face is bent, so on a tight curve its letters are seen to bend. Looked at on arcs of 2, 3, 4, 6 and 10 times the
+  size: it is seen under about 4. The docstring and the how-to say so.
 - **Pencil in a fine face.** `quick-cursive` in pencil is faint below about 40 px in the prototype. `notebook-cursive` is the one for small pencil notes.

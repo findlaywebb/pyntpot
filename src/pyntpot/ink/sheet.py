@@ -203,6 +203,8 @@ class Sheet:
         self._height: np.ndarray | None = None
         if self.kind is not None:
             self._press(self.kind)
+        #: The paper and the seed that `grain.tooth` last worked from, and what came of it.
+        self._tooth: tuple[np.ndarray, int, np.ndarray | None] = (self.paper, self.seed, None)
         #: The paper each grid's carried-up copy was made from, and the copies.
         self._grown: tuple[np.ndarray, dict[tuple[int, int], np.ndarray]] = (self.paper, {})
 
@@ -286,6 +288,7 @@ class Sheet:
         part.seed = int(keyed_rng(self.seed, rows.start, columns.start).integers(1 << 31))
         part._rng = np.random.default_rng(part.seed)
         part._grown = (part.paper, {})
+        part._tooth = (part.paper, part.seed, None)
         return part
 
     def pits(self, gamma: float) -> np.ndarray:
@@ -307,14 +310,17 @@ class Sheet:
         """
         return np.clip(1.0 - self.paper, 0.0, 1.0) ** F32(max(gamma, 0.05))
 
-    def noise(self, cell: float, octaves: int = 2) -> np.ndarray:
-        """One more noise field at this scale, from the sheet's own generator.
+    def noise(
+        self, cell: float, octaves: int = 2, rng: np.random.Generator | None = None
+    ) -> np.ndarray:
+        """One more noise field at this scale, from the sheet's own generator or another.
 
         Each call draws from the generator the five fields were drawn from, so
-        a field depends on how many calls came before it.
+        a field depends on how many calls came before it, unless a generator is given.
 
         Args:
             cell: The coarsest feature size, in full-size pixels.
             octaves: How many halvings of `cell` are summed.
+            rng: A generator to draw from, which leaves the sheet's own where it is.
         """
-        return self._drawn(cell, octaves, self._rng)
+        return self._drawn(cell, octaves, self._rng if rng is None else rng)

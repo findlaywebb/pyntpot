@@ -1,7 +1,7 @@
 """Lines drawn against a straightedge, and lines broken into dashes and dots.
 
 Key functions: `ruled`, a straight line as a hand rules it; `dashes`, a line cut to a repeating
-pattern.
+pattern; `bends`, the slow noise that a ruled line strays by.
 
 They ink nothing: both take lines and give lines, for `ink_lines` or for anything else that takes
 points. They know no sheet and work at full size.
@@ -85,12 +85,12 @@ def _against_an_edge(
     stray = np.zeros(len(share))
     for bend, deep in _STRAYS:
         # No deeper than the run is long for its bends, so that a tick is straight.
-        stray += min(deep, deep * length / bend) * _bends(share * length / bend, rng)
+        stray += min(deep, deep * length / bend) * bends(share * length / bend, rng)
     return ends[0] + np.outer(share, ends[1] - ends[0]) + np.outer(stray, aside)
 
 
-def _bends(at: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Smooth noise from -1 to 1, a new value at every whole number of `at`."""
+def bends(at: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Smooth noise from -1 to 1 at ascending places from 0, a new value at every whole number."""
     values = rng.uniform(-1, 1, math.floor(at[-1]) + 2)
     cell = np.floor(at).astype(np.intp)
     share = at - cell

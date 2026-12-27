@@ -61,4 +61,4 @@ python -m fontTools.subset SOURCE.ttf --layout-features=kern --no-hinting --name
 - No golden, docs image or pinned hash moves: nothing that is painted today names a face.
 - A caption of 55 letters takes about 0.1 s and a 1400 by 1200 page of 41 lines 5 to 7 s, on a machine shared with other work.
 - None of the faces has the signs for male and female. A caller draws them.
-- On a tight curve a joined face's letters are seen to bend.
+- Along a curve whose radius is under about four times the size, a joined face's letters are seen to bend. That was judged by eye, on arcs of 2, 3, 4, 6 and 10 times it.

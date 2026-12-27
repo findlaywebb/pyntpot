@@ -24,8 +24,8 @@ Stage b
 
 Stage c
 
-- [ ] `stamp_short`, and `ink_lines` using it; property test; benchmark (#284)
-- [ ] Delete the note for #284 if the target is met, or rewrite it with its new numbers
+- [x] `stamp_many`, and `ink_lines` using it; property test; benchmark (#284)
+- [x] Delete the note for #284: the target is met
 
 Stage d
 
@@ -37,4 +37,3 @@ Stage d
 
 - The crayon's specks show paler paper between them than Nightingale's do: hers go darker than her mean, and a density stops at 1.
 - On a proof a pencil's or a crayon's line is up to a quarter darker or paler than on the print.
-- The stippled tint reaches about three quarters at its darkest, and its largest dots run together.

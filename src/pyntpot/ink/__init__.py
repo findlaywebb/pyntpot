@@ -33,8 +33,8 @@ pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the 
 `nearest` matches any colour to a pigment), the tables
 `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` built from the
 registry, `rgb`, `PigmentLayer`, and the style groups `PaperStyle`, which `composite` reads,
-and `WashStyle`, which `separated` and `fluid_modulate` read. To make and keep an image: `paper_plate` (the cream paper) and `save_image`
-(a painted array written to a file).
+and `WashStyle`, which `separated` and `fluid_modulate` read. To make and keep an image: `paper_plate` (the paper, cream unless its style
+is one of `PAPERS`, the toned and dark ones) and `save_image` (a painted array written to a file).
 To lay an effect round a line: `casing`, `glow` and `shadow` (a ring of colour, a lift
 toward the paper and a multiplying darken, set by `Casing`, `Glow` and `Shadow`) and
 `pen_casing` (a reserve between two ink edge lines, set by `PenCasing`) and `reserve` (the
@@ -107,6 +107,7 @@ from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import read_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.tinting import TintKind, tint
+from pyntpot.ink.toned_papers import PAPERS
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 from pyntpot.ink.wet_wash import WetWash
 
@@ -114,6 +115,7 @@ __all__: list[str] = [
     "BEHAVIOURS",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
+    "PAPERS",
     "PIGMENTS",
     "PIGMENT_REGISTRY",
     "TRANSPARENCY",

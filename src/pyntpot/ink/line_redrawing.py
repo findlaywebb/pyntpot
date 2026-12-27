@@ -36,13 +36,13 @@ _END_SHARE = 0.25
 _PULLS, _LAST_PULL = (0.6, 1.5), 0.35
 #: How far aside a pull starts from the end of the last, as a share of the gap along the line.
 _ASIDE = 0.35
-#: The part of a stroke a second pass covers: where it starts, at the latest, and ends, at the soonest.
-_AGAIN = (0.35, 0.65)
-#: The cell of the second pass's own stray.
-_AGAIN_CELL_PX = 60.0
+#: How much of a stroke a second pass covers, least and most, and the furthest a hand goes over at once.
+_AGAIN, _AGAIN_REACH_PX = (0.3, 0.7), 240.0
+#: The cell of the second pass's own stray, and the share of the pass it takes to leave the first.
+_AGAIN_CELL_PX, _AGAIN_LEAVES = 60.0, 0.6
 #: An open line's sway eases to nothing over this share of a cell, or of the line, at each end.
 _EASE_CELLS, _EASE_SHARE = 0.5, 1 / 3
-_FEWEST = 2
+_EVEN_CHANCE = 0.5
 _TINY = 1e-9
 
 
@@ -69,8 +69,11 @@ class Looseness:
             pull is a stroke of its own.
         pull_gap_px: How far a pull starts from the end of the last, at most: before it, after
             it and a little aside.
-        again: The share of the strokes that are gone over a second time, 0 to 1.
-        again_px: How far the second pass strays from the first, on the measure of `sway_px`.
+        again: The share of the strokes that are gone over a second time, 0 to 1; each pull is a
+            stroke. A second pass covers a part of the stroke, up to 240 pixels of it, and lies on
+            the first at one of its ends.
+        again_px: How far the second pass strays from the first by its other end, on the measure of
+            `sway_px`.
     """
 
     sway_px: float = 0.0
@@ -169,36 +172,38 @@ def strokes_redrawn(line: np.ndarray, how: Looseness, draws: Draws) -> list[np.n
         line = _begun_elsewhere(line, draws.rng("start"))
     bare = _reshaped(line, how, closed=closed)
     strokes = [_strayed(bare, how, draws, "first", held=not closed)]
-    rng = draws.rng("again")
-    if rng.random() < how.again:
-        strokes.append(_second_pass(bare, how, draws, rng))
     if how.ends_px:
         rng = draws.rng("ends")
         strokes = [_ended(stroke, how.ends_px, rng) for stroke in strokes]
     if how.pull_px:
         rng = draws.rng("pulls")
         strokes = [pull for stroke in strokes for pull in _pulls(stroke, how, rng)]
+    if how.again:
+        rng = draws.rng("again")
+        twice = [stroke for stroke in strokes if rng.random() < how.again]
+        strokes += [_second_pass(stroke, how, draws, rng) for stroke in twice]
     if how.shift_px:
         strokes = [stroke + how.shift_px * draws.shift() for stroke in strokes]
     return strokes
 
 
-def edge_redrawn(line: np.ndarray, how: Looseness, draws: Draws) -> np.ndarray:
+def edge_redrawn(
+    line: np.ndarray, how: Looseness, draws: Draws, *, held: bool = False
+) -> np.ndarray:
     """A ring, or a stretch of one, redrawn as the edge of a wash, which nothing breaks.
-
-    Its ends stray like the rest of it, so stretches that meet still do when they are redrawn in one
-    field.
 
     Args:
         line: The line, already checked.
-        how: How loosely, with nothing in it that breaks a line.
+        how: How loosely. What in it breaks a line is passed over.
         draws: The chances it is redrawn by.
+        held: Whether its ends keep their places, as a stroke's do. Until they are, they stray like
+            the rest of it, so stretches that meet still do when they are redrawn in one field.
 
     Returns:
         The line.
     """
     bare = _reshaped(line, how, closed=line_geometry.is_closed(line))
-    return _strayed(bare, how, draws, "first", held=False) + how.shift_px * draws.shift()
+    return _strayed(bare, how, draws, "first", held=held) + how.shift_px * draws.shift()
 
 
 def _begun_elsewhere(line: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -243,12 +248,17 @@ def _strayed(
 def _second_pass(
     line: np.ndarray, how: Looseness, draws: Draws, rng: np.random.Generator
 ) -> np.ndarray:
-    """Most of a line gone over again, with a sway of its own and a little off the first."""
-    line = line_geometry.dense(line)
-    first = int(rng.uniform(0.0, _AGAIN[0]) * len(line))
-    last = max(int(rng.uniform(_AGAIN[1], 1.0) * len(line)), first + _FEWEST)
-    part = _strayed(line[first:last], how, draws, "second", held=True)
-    return part + how.again_px * draws.stray(part, _AGAIN_CELL_PX, "again")
+    """A part of a stroke gone over again, on the first pass at one end and leaving it by the other."""
+    run = line_geometry.run_along(line)
+    length = min(rng.uniform(*_AGAIN) * run[-1], _AGAIN_REACH_PX)
+    start = rng.uniform(0.0, run[-1] - length)
+    inside = run[(run > start) & (run < start + length)]
+    part = line_geometry.points_at(line, run, np.array([start, *inside, start + length]))
+    part = line_geometry.dense(part)
+    gone = line_geometry.run_along(part) / max(length, _TINY)
+    away = np.clip((gone if rng.random() < _EVEN_CHANCE else 1.0 - gone) / _AGAIN_LEAVES, 0.0, 1.0)
+    push = how.again_px * draws.stray(part, _AGAIN_CELL_PX, "again")
+    return part + push * (away * away * (3 - 2 * away))[:, None]
 
 
 def _ended(line: np.ndarray, most: float, rng: np.random.Generator) -> np.ndarray:
