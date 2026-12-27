@@ -7,6 +7,7 @@ import pytest
 from PIL import Image
 
 from pyntpot.ink import PAPERS, Canvas, Colour, PaperStyle, Sheet, paper_plate, rgb
+from pyntpot.ink.paper_pulp import _dotted
 
 from support.specks import speck_extents
 
@@ -190,3 +191,12 @@ def test_noise_from_another_generator_leaves_the_sheets_own():
     own = drawn.noise(20.0, 2, np.random.default_rng(9))
     assert np.array_equal(own, untouched.noise(20.0, 2, np.random.default_rng(9)))
     assert np.array_equal(drawn.noise(20.0), untouched.noise(20.0))
+
+
+def test_a_fibre_in_the_first_column_and_row_is_kept_whole():
+    """A point at the middle of the plate's first pixel lays all its weight there, and one at its last pixel too."""
+    ends = np.array([0.5, 4.5])
+    laid = _dotted(ends, ends, np.array([1.0, 2.0]), (5, 5))
+    assert laid[0, 0] == 1.0
+    assert laid[4, 4] == 2.0
+    assert laid.sum() == 3.0
