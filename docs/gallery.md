@@ -438,6 +438,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/lettering_comparisons.py` (figure title-inks), with the title's size, place and inks as in this guide.*
 
+### [Letter a plate or a notebook page in a period face](how-to/letter-in-a-period-face.md)
+
+![A small engraved plate headed Heights of the Fells about Ambleside in metres, in roman, spaced small capitals and italic. Westmorland is lettered along an arc at the left, a note in italic is wrapped at the right, and along the foot runs a scale from 0 to 1000 with the names of five fells rising from it on a slant.](images/how-to/period-plate.webp)
+
+*Painted by `examples/period_lettering.py` (figure plate).*
+
+![A page of a notebook. Rosa canina, L. is written large in a sloping pen hand, with a note on the dog rose below it in a plain brown hand whose ink pales and darkens again. Under that are two remarks in grey pencil.](images/how-to/period-notebook.webp)
+
+*Painted by `examples/period_lettering.py` (figure notebook).*
+
 ## Reference
 
 ### [Style fields](reference/style-fields.md)

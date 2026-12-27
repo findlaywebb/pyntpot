@@ -9,6 +9,6 @@
 - [x] `inking.py` and `letter_ink.py`, following `sheet.scale`; tests
 - [x] `inscription.py`; tests
 - [x] `typesetting.py`; tests and the property test
-- [ ] `examples/period_lettering.py` and its two docs images, compared at 1:1 with the references
-- [ ] ADR 0111, public surface, reference and how-to pages, glossary
+- [x] `examples/period_lettering.py` and its two docs images, compared at 1:1 with the references
+- [x] ADR 0111, public surface, reference and how-to pages, glossary
 - [ ] Mutation-test the new functions
