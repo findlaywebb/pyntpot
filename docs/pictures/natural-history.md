@@ -68,3 +68,15 @@ misses its line, the shade in dots with `tint`, `hatch` along the veins of the l
 body colour. The petals have hardly an outline.
 
 **Data.** The plant was drawn for this picture and is under the package's licence. It shows the kind, by the characters a flora gives, and no one bush. The manner is after P. J. Redouté, *Les Roses*, 1817 to 1824, out of copyright; no plate of his is copied.
+
+## A field notebook
+
+![An open notebook. On the left page a wild daffodil in full colour, a second in pencil and a third barely begun, beside handwritten lines by Dorothy Wordsworth and four trial patches of paint. On the right page swifts, one shaded and the rest in outline or as specks, lines by Gilbert White, a pressed rose leaf and the ring left by a cup](natural-history/field-notebook.webp)
+
+*Painted by `examples/pictures/field_notebook.py`.*
+
+Each study is one drawing painted by more or fewer recipes: pencil alone, gone over twice where the eye was unsure, or pencil, a first `wash`, and a
+second with a hard edge once the first was dry. The swift's feathers are strokes of body colour over both. The patches are the very mixtures the studies are painted in. The
+notes are set in two cursive faces with `inscribe`, which lets the ink run down and dips again.
+
+**Data.** The words are from *Journals of Dorothy Wordsworth*, ed. William Knight, 1897, and Gilbert White, *The Natural History of Selborne*, both out of copyright and quoted exactly from the texts of Project Gutenberg. The daffodil, the swift and the leaf were drawn for these pictures and are under the package's licence.

@@ -15,6 +15,7 @@ what is generally known of the species, and not measured or traced.
 | --- | --- | --- |
 | `butterflies.svg` | The right wings of nine British butterflies, a group with an id for each: ground, markings, veins and fringe. A forewing is 100 units long. | `make_butterflies.py` |
 | `dog-rose.svg` | *Rosa canina* in tenths of a millimetre, in seven groups: the shoot, the fruit, a flower cut down the middle, a petal, the sepals, a cut hip and a seed. The last two are enlarged. | `make_rose.py` |
+| `notebook.svg` | Three studies of the wild daffodil and four of the swift, a group with an id for each. | `make_notebook.py`, which takes its pencil from `make_rose.py` |
 
 ## Werner's Nomenclature of Colours
 
