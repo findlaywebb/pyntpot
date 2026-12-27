@@ -7,4 +7,4 @@
 - [x] Registry, images and masters; `showpieces.md`, gallery, nav
 - [x] Notes and issues for the gaps found: #279 to #286
 - [x] The dark hours and the Prelude painted again
-- [ ] The hachures painted again: being painted, at the user's request
+- [x] The hachures painted again, at the user's request, in rows between two heights, after Dufour

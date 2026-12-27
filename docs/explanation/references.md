@@ -59,8 +59,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Lorensen, W. E.; Cline, H. E. (1987). Marching cubes: A high resolution 3D surface construction algorithm. *ACM SIGGRAPH Computer Graphics* 21(4), 163-169. https://doi.org/10.1145/37402.37422 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.maps.contours.marching_squares`, `pyntpot.ink.mask_tracing.traced`
-- Note: the 2-D case. `pyntpot.ink.mask_tracing.traced` rings what a coverage mask covers, by whole arrays; `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
+- Implemented in: `pyntpot.maps.contours.marching_squares`, `pyntpot.ink.mask_tracing.traced`, `pyntpot.ink.level_tracing.level_lines`
+- Note: the 2-D case. `pyntpot.ink.mask_tracing.traced` rings what a coverage mask covers, by whole arrays, and `pyntpot.ink.level_tracing.level_lines` follows a level of any field in the same way; `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
 
 ## `lanczos` Lanczos reduction
 
@@ -119,7 +119,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Imhof, E. (2007). Cartographic Relief Presentation. ESRI Press. ISBN 9781589480261. [verified-via-index: OpenLibrary ISBN record 9781589480261 and author record OL1273097A; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.maps.relief_strokes.hachures`
+- Implemented in: `pyntpot.maps.relief_strokes.hachures`, `pyntpot.ink.row_hatching.hatch_rows`
+- Note: `pyntpot.ink.row_hatching.hatch_rows` lays the strokes in rows, each between two heights, as the source describes; `pyntpot.maps.relief_strokes.hachures` seeds them on a grid.
 
 ## `midpoint-displacement` recursive midpoint displacement
 

@@ -12,6 +12,7 @@
 - [x] The heights of children against their parents', after Galton, with `pyntpot.charts`
 - [x] A colour for every year of central England's temperature
 - [x] The price of a house and a year's wages, after Playfair, with `pyntpot.charts`
+- [x] A geological section from Yr Wyddfa to London, after William Smith, with `pyntpot.charts`
 - [ ] A geological section from Yr Wyddfa to London: being painted, at the user's request, and its data comes back with it
 - [ ] Isotherms, after Humboldt: not painted; the user asked for no more new pictures, and the data has been taken out
 - [ ] A British mountain by its zones, after Humboldt: not painted; the user asked for no more new pictures

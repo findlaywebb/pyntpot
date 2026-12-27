@@ -574,6 +574,10 @@ pyntpot.ink.Handling.toward_deg: float | None = None
 pyntpot.ink.Handling.vary: Variation | None = None
 pyntpot.ink.Handling.wait: float | None = None
 pyntpot.ink.Handling.width: float | None = None
+pyntpot.ink.HatchedRows: class() @dataclass(frozen=True, eq=False)
+pyntpot.ink.HatchedRows.__init__(self, lines: list[np.ndarray], widths: list[np.ndarray]) -> None
+pyntpot.ink.HatchedRows.lines: list[np.ndarray]
+pyntpot.ink.HatchedRows.widths: list[np.ndarray]
 pyntpot.ink.INK_TONES: Mapping[str, float]
 pyntpot.ink.Impression: class() @dataclass(frozen=True, kw_only=True, eq=False)
 pyntpot.ink.Impression.__init__(self, *, grain: np.ndarray | None = None, grain_share: float = 0.3, baren: float = 0.12, fleck: float = 0.35, shift_px: tuple[float, float] = (0.0, 0.0)) -> None
@@ -584,6 +588,11 @@ pyntpot.ink.Impression.grain_share: float = 0.3
 pyntpot.ink.Impression.shift_px: tuple[float, float] = (0.0, 0.0)
 pyntpot.ink.LayFill = Callable[[np.ndarray, Mapping[str, np.ndarray], Sheet, int], Mapping[str, np.ndarray]]
 pyntpot.ink.LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]
+pyntpot.ink.Light: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Light.__init__(self, *, azimuth_deg: float = 315.0, lit: float = 0.34, shaded: float = 0.78) -> None
+pyntpot.ink.Light.azimuth_deg: float = 315.0
+pyntpot.ink.Light.lit: float = 0.34
+pyntpot.ink.Light.shaded: float = 0.78
 pyntpot.ink.LineChange = Callable[[Sequence[np.ndarray], int], list[np.ndarray]]
 pyntpot.ink.LineDistances: class() @dataclass(frozen=True)
 pyntpot.ink.LineDistances.__init__(self, along: np.ndarray, off: np.ndarray) -> None
@@ -841,6 +850,7 @@ pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: 
 pyntpot.ink.grid_lines(box: Box, xs: Sequence[float], ys: Sequence[float]) -> list[np.ndarray]
 pyntpot.ink.hand_colour(cover: np.ndarray, sheet: Sheet, *, body: float = 0.35, miss_px: float = 3.0, runs: float = math.pi / 2, seed: int = 0) -> np.ndarray
 pyntpot.ink.hatch(tone: np.ndarray, *, angle: float | np.ndarray, spacing_px: tuple[float, float] = (3.0, 12.0), length_px: float = 60.0, seed: int = 0) -> list[np.ndarray]
+pyntpot.ink.hatch_rows(height: np.ndarray, *, row: float, spacing_px: float = 4.5, light: Light | None = None, bare: np.ndarray | None = None, seed: int = 0) -> HatchedRows
 pyntpot.ink.ink_aux(shape: tuple[int, int], b: Brush, *, pigments: int = 1) -> dict[str, np.ndarray] | None
 pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, np.ndarray] | None = None, paper: np.ndarray | None = None, *, bleed: bool = True) -> np.ndarray
 pyntpot.ink.ink_lines(lines: Sequence[np.ndarray | Sequence[Point]], brush: Brush | Pen, sheet: Sheet, *, seed: int = 0, widths: Sequence[np.ndarray | None] | None = None) -> np.ndarray

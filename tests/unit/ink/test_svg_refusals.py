@@ -245,6 +245,14 @@ class TestUntrusted:
                 "an outline has a point too far away to hold",
             ),
             (
+                '<path transform="scale(1e10)" d="M 0 0 h 1e300"/>',
+                "an outline has a point too far away to hold",
+            ),
+            (
+                '<path transform="scale(1e10)" d="M 0 0 v -1e300"/>',
+                "an outline has a point too far away to hold",
+            ),
+            (
                 '<g transform="scale(1e200)"><path transform="scale(1e200)" d="M0 0h1"/></g>',
                 "the transforms here scale the drawing past what a number holds",
             ),
@@ -253,7 +261,7 @@ class TestUntrusted:
                 "the transforms here scale the drawing past what a number holds",
             ),
         ],
-        ids=["curve", "point", "transform", "stretch"],
+        ids=["curve", "point", "across", "up", "transform", "stretch"],
     )
     def test_numbers_past_measure_are_refused(self, tmp_path, body, found):
         """A curve, a point or a transform too large to hold is an error."""

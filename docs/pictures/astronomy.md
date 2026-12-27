@@ -110,6 +110,20 @@ The slopes take the light as if they were nearly twice as steep, or the hills wo
 
 **Data.** Relief and albedo from NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (LOLA and LROC): NASA's Scientific Visualization Studio. The Moon's place that evening from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). United States government work.
 
+## Mars from Madeira, 1877
+
+![A disc of Mars on a dark green-black field, south at the top: a ragged white cap by the upper edge, pale ochre ground with orange in three places, and soft grey-green seas, the largest coming down the middle to a blunt point; under it the whole planet unrolled as a long map with its places named in white and brown, and a title and a note in a brown hand](astronomy/mars-from-madeira.webp)
+
+*Painted by `examples/pictures/mars_from_madeira.py`.*
+
+Nathaniel Green took a telescope to Madeira in 1877 and drew the planet in chalk and soft wash. This is after his manner and copies no drawing of his. The ochre is two washes over the whole disc, left to dry. The seas are two thin coats of grey-green over it and rubbed `pastel`: blue let into wet ochre dried black. Four coats that all stopped at one shore made rings like contours, so the second coat has an outline of its own. Each edge is blurred by a different amount along its length, as a damp brush lets it out.
+
+Where the ground is light and dark is measured, and blurred by about two degrees to what an eye might have held. The heights are in the same file and are not used: from the Earth they do not show. The planet's turn, tilt and lean are computed for midnight by Greenwich on 12 September.
+
+**What it cannot say.** The survey was made from orbit more than a century later, and the dust has moved since. The colours, the cap, the haze and the clouds are by eye, and so is the straying of every shore. Read back off the sheet, the disc is true to two pixels, its lightness follows the survey at a correlation of 0.82, and Syrtis Major is about a hundredth of the disc's breadth from its place. Hellas and Sinus Sabaeus are too loose to read back. Giovanni Schiaparelli drew his canals in that same year. There are none here, because there are none in the survey.
+
+**Data.** Brightness of the ground from the Thermal Emission Spectrometer of Mars Global Surveyor: NASA, distributed by [USGS Astrogeology](https://planetarymaps.usgs.gov/mosaic/). The planet's place and turn from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). Names from the Gazetteer of Planetary Nomenclature: International Astronomical Union and USGS Astrogeology. United States government work.
+
 ## The families of other suns
 
 ![An engraved round plate of fifteen sectors round a small sun, each a star with its planets on arcs, tinted yellow, green and blue: the first families lie close about the middle, each one after reaches further, and the last, the Sun's own in red, runs nearly to the rim, with a red ring at Mercury's distance, a scale of kilometres, and a title on a yellow scroll](astronomy/other-suns.webp)
@@ -123,3 +137,19 @@ The sheet, the pens and the tints are a `Chart` in `COPPER_ENGRAVING`, and the s
 **The way of looking shapes the finding.** Of 1,074 stars with two planets or more, each at a known distance, 731 have them all within Mercury's. Where the planets were found by crossing their star it is 89 in 100, and of the rest it is 29 in 100. A planet that nobody has seen cross its star has no measured width: it is a broken ring, as wide as its weight suggests, or a cross where the archive gives no width. Which way a planet stands from its star is chance. Kepler-90 is KOI-351 in the archive's table.
 
 **Data.** Planets from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) as it stood on 27 December 2026. Its acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Where it gives no distance, the distance is reckoned from the planet's period and the star's mass. Our own planets are from [NASA's fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html).
+
+## The roads of the Moon's shadow
+
+![An engraved map of Britain and Ireland in yellow, with the bands where the Moon's shadow has crossed it since 1700 ruled in grey and those to come dotted in red. Two broad bands, 1715 and 1724, cross over the south, with the shadow itself as a dark oval on the English Midlands and London; Scotland is bare. Beside the map an upright line of years from 1700 to 2100 has a dark disc for each eclipse, and a gap of 203 years](astronomy/moon-shadow.webp)
+
+*Painted by `examples/pictures/moon_shadow.py`.*
+
+In a total eclipse the Moon's shadow goes over the ground in a band, and only there is the Sun wholly hidden. Edmond Halley published a map of the band of 1715. This is a new map in his manner, with every such band of four centuries on it. Two broad ones came nine years apart, and the next to touch the land was in 1927.
+
+**Halley ruled the road that had been, and dotted the one to come.** His map has 1715 in ruled lines and 1724 in dots, and this one keeps that rule: what is still to come is dotted, in red. Each road has one tint, laid once, so a crossing is darker by what it is and not by a choice of colour. The map is a `Panel.of_map`, and the roads, the coast and the line of years are the script's own lines, handed to a `Chart` in `COPPER_ENGRAVING` as `Drawn`.
+
+**How far to trust it.** NASA publishes the edges of the bands of 1927, 1954, 1999, 2081 and 2090, and the edges drawn here are within 250 metres of them. It has no such table for 1715 or 1724. For 1715 there are the people Halley wrote to. By his own account it was dark in London for 203 seconds, and by this reckoning for 201; at Greenwich it was 191 and 192. A man at Darrington in Yorkshire just missed it, and is a kilometre outside the band here. One at Cranbrook in Kent had it for a moment, and is five kilometres inside: the southern edge is about that much too far south.
+
+The dates are by the calendar of today. Halley's own were 22 April 1715 and 11 May 1724. The oval is as it stood at eight minutes past nine by Greenwich mean time. The map cannot say who saw anything: a cloud hides an eclipse as well as the Moon does.
+
+**Data.** Eclipse Predictions by Fred Espenak, NASA's GSFC. The bands are worked out here from the elements in [NASA's catalogue of solar eclipses](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html), and checked against [its tables of paths](https://eclipse.gsfc.nasa.gov/solar.html). The coast is [Natural Earth's](https://www.naturalearthdata.com/), in the public domain, and where the towns are is from [Wikidata](https://www.wikidata.org/), CC0. What was seen in 1715 is from Halley's account in the Philosophical Transactions, volume 29.

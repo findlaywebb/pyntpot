@@ -98,6 +98,10 @@
 
 *[Hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
 
+*[hachure]: A pen stroke straight down the fall of a hill. Old maps lay them in rows, each between two heights, thicker on the side away from the light; hatch_rows gives them.
+
+*[hachures]: A pen stroke straight down the fall of a hill. Old maps lay them in rows, each between two heights, thicker on the side away from the light; hatch_rows gives them.
+
 *[stipple]: Tone made of dots, more of them where it is darker.
 
 *[Stipple]: Tone made of dots, more of them where it is darker.

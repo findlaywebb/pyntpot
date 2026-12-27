@@ -27,6 +27,12 @@
 
 ::: pyntpot.ink.hatch
 
+::: pyntpot.ink.hatch_rows
+
+::: pyntpot.ink.HatchedRows
+
+::: pyntpot.ink.Light
+
 ::: pyntpot.ink.ink_lines
 
 ::: pyntpot.ink.wash

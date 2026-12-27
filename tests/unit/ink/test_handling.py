@@ -83,12 +83,12 @@ class TestRefusals:
             ({"follow": "vein"}, "'.vein'"),
             ({"body": 1.5}, "body is a strength of 0 to 1, or a pair of them, got 1.5"),
             ({"body": (0.1, 0.2, 0.3)}, "or a pair of them"),
-            ({"pool": -0.1}, "pool is a number of 0 or more"),
+            ({"gap_px": NAN}, "^gap_px is a finite length, got nan"),
+            ({"line_gap_px": -INF}, "^line_gap_px is a finite length, got -inf"),
             ({"width": float("inf")}, "width is a number over 0"),
             ({"width": 0}, "width is a number over 0, got 0"),
             ({"open_width": 0.0}, "open_width is a number over 0, got 0.0"),
-            ({"length_px": -1.0}, "length_px is a number of 0 or more"),
-            ({"body_varies": 40.0}, "body_varies is a number of 0 to 10, got 40.0"),
+            ({"body_varies": 10.1}, "body_varies is a number of 0 to 10, got 10.1"),
             ({"toward_deg": NAN}, "toward_deg is a finite angle, got nan"),
             ({"angle_deg": -INF}, "angle_deg is a finite angle, got -inf"),
             ({"angle_deg": np.zeros(6)}, "angle_deg is one angle or .h, w. of them, got .6,."),
@@ -118,6 +118,39 @@ class TestRefusals:
         """By the recipe's own names for it, when the recipe is made."""
         with pytest.raises(ValueError, match=fault):
             Recipe(**said)
+
+    @pytest.mark.parametrize(
+        "field", ["body_varies", "pool", "grain", "damp", "wait", "length_px", "outline_px"]
+    )
+    def test_a_share_or_a_length_starts_at_nothing(self, field: str) -> None:
+        """Each may be 0, and none may be under it or be no number."""
+        nothing: dict[str, Any] = {field: 0}
+        assert getattr(Handling(**nothing), field) == 0
+        for value in (-0.01, NAN, INF):
+            said: dict[str, Any] = {field: value}
+            with pytest.raises(ValueError, match=f"^{field} is a number of 0 or more, got"):
+                Handling(**said)
+
+    @pytest.mark.parametrize("fill", ["ruled", "crayon"])
+    def test_a_field_of_angles_with_a_hole_is_refused_for_a_tint_that_runs_one_way(
+        self, fill: str
+    ) -> None:
+        """By one entry when it is made, or by two when they come together on a shape."""
+        holed = np.zeros((9, 9))
+        holed[4, 4] = NAN
+        fault = f"angle_deg is not finite everywhere, and a '{fill}' fill runs one way"
+        with pytest.raises(ValueError, match=fault):
+            Handling(fill=fill, angle_deg=holed)
+        apart = Recipe(parts={"*": Handling(angle_deg=holed), ".blade": Handling(fill=fill)})
+        with pytest.raises(ValueError, match=fault):
+            settled(LEAF, apart)
+
+    @pytest.mark.parametrize("fill", ["hatch", "stipple", "mezzotint", None])
+    def test_a_hole_in_a_field_of_angles_is_kept_for_any_other_fill(self, fill: str | None) -> None:
+        """Hatching leaves such a place bare, and the others take no notice of the angle."""
+        holed = np.full((9, 9), NAN)
+        said = settled(LEAF, Recipe(parts={"*": Handling(fill=fill, angle_deg=holed)}))
+        assert said.angle_deg is holed
 
     def test_a_selector_that_is_not_one_is_refused(self) -> None:
         """A recipe for `leaf`, which is neither a class nor an id, says so when it is made."""

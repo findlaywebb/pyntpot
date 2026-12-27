@@ -177,6 +177,52 @@ Check: the Kirkwood gaps are there. Within 0.01 au of the 3:1, 5:2, 7:3 and 2:1 
 144 and 2 asteroids, against 516, 451, 445 and 93 in the same width beside them; 168 gather at 3:2,
 from 3.9 to 4.05 au.
 
+## Mars: `mars.npz` (`make_planets.py`)
+
+Both 720 by 1,440, longitude 0 in the middle, east to the right: `height_m`, int16, MOLA's median
+topography rounded to 10 m; `albedo`, uint8, the albedo times 500.
+
+Sources, United States government work: `megt90n000cb.img` from
+<https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/> (MGS MOLA,
+NASA Planetary Data System); `Mars_MGS_TES_Albedo_mosaic_global_7410m.tif` from
+<https://planetarymaps.usgs.gov/mosaic/> (MGS TES albedo, distributed by USGS Astrogeology). The
+albedo map's values are clipped to 0.06 to 0.32.
+
+Check: the highest cell is Olympus Mons, 21,134 m at 17.4 N, 133.1 W (published summit 21.2 km);
+Syrtis Major is dark (0.11) and Arabia Terra bright (0.28).
+
+`mars_from_madeira.py` and `mars_lettering.py` hold two more sets of values in their own code. The
+view is from <https://ssd.jpl.nasa.gov/horizons/>, for a place at 16.9 W, 32.65 N at 0h UT on 13
+September 1877: the Earth overhead at 285.94 W, 20.69 S, the Sun at 279.39 W, 25.30 S, and the pole
+at 341.95 degrees. The names and their places are the centre points of the albedo features in the
+Gazetteer of Planetary Nomenclature (International Astronomical Union, USGS Astrogeology),
+`MARS_nomenclature_center_pts.kmz` from
+<https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/>.
+
+## Total eclipses over the British Isles: `eclipses.npz` (`make_eclipses.py`)
+
+`date` (12 eclipses, 1715 to 2090, by the calendar of today), and for each a 240 by 270 grid over 49 to
+61 N, 11 W to 2.5 E (`latitude`, `longitude`, north first): `totality_s`, seconds of totality, 0 outside
+the path, and `middle_ut_h`, the Universal Time of mid totality in hours, NaN outside. The box holds sea
+and a strip of France, so some paths touch no British or Irish land. The shadow is followed every 2
+seconds: at 30, the narrow path of 1927 came out as a row of ovals. `eclipse_paths.py` finds the edges
+from how the seconds fall away toward them, which is finer than the grid.
+
+Source: `besselian.csv`, Fred Espenak and Jean Meeus, Five Millennium Catalog of Solar Eclipses,
+<https://eclipse.gsfc.nasa.gov/eclipse_besselian_from_mysqldump2.csv>. NASA's terms: reproduce
+with the acknowledgement "Eclipse Predictions by Fred Espenak, NASA's GSFC". The paths are
+computed here from the elements.
+
+Checks. NASA publishes the limits of the paths of 1927, 1954, 1999, 2081 and 2090
+(<https://eclipse.gsfc.nasa.gov/SEpath/SEpath1901/SE1927Jun29Tpath.html> and its like): the edges found
+here are within 0.25 km of all of them in the box, and the seconds on the central line within 1. It
+has no such table for 1715 or 1724. For 1715 there is Edmond Halley's own account, Philosophical
+Transactions 29, 1715. Seconds of totality here and as he reports them: the Royal Society's house in
+London 201 and 203, Greenwich 192 and 191, Upminster 188 and 188; and by letters from farther off,
+Shrewsbury 126 and 100, Haverfordwest 75 and 90. Darrington in Yorkshire just missed totality, and is
+1 km outside here. Cranbrook in Kent had it "but for a Moment", and is 5 km inside here: the southern edge
+is about that much too far south. The Moon is not a smooth ball, and these elements take it for one.
+
 ## Spectra: `spectra.npz` (`make_spectra.py`)
 
 `wavelength_angstrom` is 3,800 to 7,700 every 4. `sun` is the Sun's spectrum and `star` has one row

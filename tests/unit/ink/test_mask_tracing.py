@@ -80,6 +80,20 @@ class TestRings:
             mask[row, column] = 1.0
         assert [area(ring) for ring in traced(mask, 0.0)] == pytest.approx([0.5, 0.5])
 
+    def test_the_lower_of_two_rings_comes_first(self) -> None:
+        """The order is fixed, since a hand that redraws a shape's lines by a seed draws them in turn."""
+        mask = np.zeros((20, 20), np.float32)
+        mask[2:6, 3:7] = mask[12:16, 3:7] = 1.0
+        assert [ring[:, 1].min() for ring in traced(mask, 0.0)] == [12, 2]
+
+    def test_a_triangle_is_a_ring(self) -> None:
+        """Three corners and the first of them again are the fewest points that enclose anything."""
+        mask = Shape(lines=[[(5, 5), (35, 8), (10, 35), (5, 5)]]).mask(w=40, h=40)
+        (ring,) = traced(mask, 1.0)
+        assert len(ring) == 4
+        # A corner a pixel off, which the tolerance allows, is worth up to half the outline's length.
+        assert area(ring) == pytest.approx(442.5, abs=52)
+
     def test_a_looser_tolerance_keeps_fewer_points(self) -> None:
         """And none it leaves out stands further off than that."""
         mask = Shape(lines=[star(90)]).mask(w=300, h=260)
@@ -91,7 +105,7 @@ class TestRings:
         ("mask", "tolerance", "found"),
         [
             (np.ones(5), 0.1, "a mask is"),
-            (np.full((4, 4), np.nan), 0.1, "not finite"),
+            (np.full((4, 4), np.nan), 0.1, "^mask .*not finite"),
             (np.ones((4, 4)), -1.0, "the tolerance is"),
             (np.ones((4, 4)), math.inf, "the tolerance is"),
         ],

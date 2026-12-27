@@ -54,6 +54,7 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-treatment"></span>treatment | One row of the brush sheet, `1` to `8`: [how a brush behaves](https://findlaywebb.github.io/pyntpot/reference/brushes/), how dark, how many bristles, how dry, whatever its width and ink. | `pyntpot.ink.brush_from_id` |
 | <span id="term-dab"></span>dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. |  |
 | <span id="term-hatching"></span>hatching | Tone made of pen strokes laid side by side, closer together where it is darker; `hatch` gives the strokes and `ink_lines` inks them. | `pyntpot.ink.hatch`, `pyntpot.ink.ink_lines` |
+| <span id="term-hachure"></span>hachure | A pen stroke straight down the fall of a hill. Old maps lay them in rows, each between two heights, thicker on the side away from the light; `hatch_rows` gives them. | `pyntpot.ink.hatch_rows`, `pyntpot.ink.HatchedRows` |
 | <span id="term-looseness"></span>looseness | How far a line redrawn by hand strays from the line it was: a setting for each fault, all 0 until set. | `pyntpot.ink.Looseness` |
 | <span id="term-sway"></span>sway | The slow stray of a drawn line to either side, over some tens of pixels. | `pyntpot.ink.Looseness` |
 | <span id="term-tremor"></span>tremor | The quick shake of a drawn line, over a few pixels. | `pyntpot.ink.Looseness` |

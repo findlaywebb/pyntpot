@@ -47,6 +47,8 @@ the sheet and a seed, and returns the density it lays."""
 
 #: The fills that are tints, each with its own name for `tint`.
 TINTS: dict[str, TintKind] = {kind: kind for kind in ("crayon", "stipple", "ruled", "mezzotint")}
+#: The tints that run one way over the whole of a part, and so cannot go by a field with a hole in it.
+_ONE_WAY = ("crayon", "ruled")
 #: The fills and the strokes that are known by name.
 FILLS, STROKES = ("wash", "wet", "hatch", *TINTS, "none"), ("ink", "none")
 #: The fields that are a number of 0 or more, and those that are over it, since they multiply a width.
@@ -107,7 +109,8 @@ class Handling:
         length_px: About how long a stroke of hatching is.
         angle_deg: The way hatching and rules run, clockwise from level: one angle, or an `(h, w)`
             array of them the size of the plate, as `np.degrees(rise_angle(field))` gives. Until it is
-            set, `toward_deg`. Rules run one way over the whole of a part.
+            set, `toward_deg`. Rules run one way over the whole of a part, and so does a crayon. Where
+            an array is not finite hatching leaves the paper bare; those two refuse it.
         follow: A selector: hatching runs as the lines it picks do, the nearest line counting most,
             so that a wing's hatching goes with its veins. A part may follow its own outline.
         ink: What the stroke is laid in: a pigment's name or a `#rrggbb`. Until it is set, the
@@ -185,6 +188,7 @@ class Handling:
             raise ValueError(f"body_varies is a number of 0 to 10, got {self.body_varies}")
         _angle("toward_deg", self.toward_deg)
         _angle("angle_deg", self.angle_deg)
+        _one_way(self.fill, self.angle_deg)
         near, far = self.spacing_px or (1.0, 1.0)
         if not 0 < near <= far < math.inf:
             raise ValueError(f"spacing_px is (nearest, farthest), over 0, got {self.spacing_px}")
@@ -262,12 +266,16 @@ def settled(said: Iterable[Handling]) -> Settled:
 
     Returns:
         How the shape is painted.
+
+    Raises:
+        ValueError: When one entry gives a field of angles that the fill another gives cannot go by.
     """
     plain = Settled()
     for handling in said:
         fields = {one.name: getattr(handling, one.name) for one in dataclasses.fields(handling)}
         new = {name: value for name, value in fields.items() if value is not None}
         plain = dataclasses.replace(plain, **new)
+    _one_way(plain.fill, plain.angle_deg)
     return plain
 
 
@@ -302,6 +310,12 @@ def _angle(name: str, value: float | np.ndarray | None) -> None:
             raise ValueError(f"{name} is one angle or (h, w) of them, got {value.shape}")
     elif value is not None and not math.isfinite(value):
         raise ValueError(f"{name} is a finite angle, got {value}")
+
+
+def _one_way(fill: str | LayFill | None, angle: float | np.ndarray | None) -> None:
+    """Refuse a field of angles with a hole in it for a tint that takes one way from all of it."""
+    if fill in _ONE_WAY and isinstance(angle, np.ndarray) and not np.isfinite(angle).all():
+        raise ValueError(f"angle_deg is not finite everywhere, and a {fill!r} fill runs one way")
 
 
 def _strengths(name: str, value: Grade | None) -> None:

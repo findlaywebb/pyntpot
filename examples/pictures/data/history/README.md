@@ -86,3 +86,24 @@ A river here is the named river alone: the Factbook measures the Mississippi wit
 the Ob with the Irtysh and the Amur with the Argun, and is much longer for those three, and for
 the Yenisei with the Angara. The British heights and lengths have no second published list behind
 them but the one Ben Nevis check.
+
+## A geological section, Yr Wyddfa to London
+
+Sources: NASA's SRTM at one arc second, tiles N53W005, N53W004, N52W004, N52W003, N52W002,
+N51W002 and N51W001, from [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/)
+(public domain); and the BGS Geology 625k bedrock layer,
+[`bgsgeology625kbedrock`](https://ogcapi.bgs.ac.uk/collections/bgsgeology625kbedrock), asked for
+the box round each tenth of the line and saved as `seg00.json` to `seg09.json`; and `ends.json`,
+the Wikidata answer giving the coordinates (`P625`) of Yr Wyddfa (Q217142) and St Paul's
+Cathedral (Q173882), as `m`, `lat` and `lon`. Contains British
+Geological Survey materials, copyright UKRI 2026, under the Open Government Licence v3.
+`make_section.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `section.npz` | 801 points from the summit of Yr Wyddfa to St Paul's: `distance` (km, 0 to 321), `height` (m), `lat`, `lon`, `unit` (index of the rock under each point). For the 39 units: `unit_map_code`, `unit_lex_d` (name), `unit_rcs_d` (rock), `unit_max_period`, `unit_min_period`. | Eastward the rocks run Ordovician, Silurian, Devonian, Carboniferous, Permian, Triassic, Jurassic, Cretaceous and Palaeogene, the order William Smith shows along much the same road, in the small section on his map of 1815 and the long one of 1817; no point is without a unit. |
+
+`height` is the highest SRTM cell within 60 m or so of each point; the radar's summit is 1,064 m
+against a surveyed 1,085. The data give the rock at the surface only: the dip of the beds under
+it is for the painter to draw, and to say is drawn. A unit's `max_period` is its oldest, so a
+unit that begins in the Triassic may reach into the Jurassic.

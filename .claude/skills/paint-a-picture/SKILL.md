@@ -82,7 +82,7 @@ Regularity does, at every scale. The cures are in the engine already.
 3. **Pin**: `PYTHONPATH=tests uv run python tests/golden/make_pictures.py <script>`. It paints at full size and writes the picture, its thumbnail, the block means it is pinned by, and the gallery's pages.
 4. **Check** with the tests the README names, and commit it all together.
 
-**Pin last, on the merged engine.** A picture painted on a branch and pinned there is a picture of an engine that nobody has. One plate had to be painted again on the finished package. And **commit a picture once**: each repaint stays in every clone for good. At quality 82 a webp is 0.06 to 0.09 bytes a pixel, and dense hachures 0.19.
+**Pin last, on the merged engine.** A picture painted on a branch and pinned there is a picture of an engine that nobody has. One plate had to be painted again on the finished package. And **commit a picture once**: each repaint stays in every clone for good. At quality 82 a webp is 0.06 to 0.09 bytes a pixel, and a sheet full of fine strokes 0.31.
 The scripts there are the best worked examples. `how` in a family's `.toml` says how each was painted, and each style's skill says which to read for what.
 
 ## Gotchas

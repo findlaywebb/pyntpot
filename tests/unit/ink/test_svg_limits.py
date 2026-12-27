@@ -103,6 +103,15 @@ class TestStrokes:
         for end in ("1000200", "1e300"):
             assert refusal(tmp_path, far.format(end, STROKED)) == found
 
+    @pytest.mark.parametrize("way", ["H", "V"])
+    @pytest.mark.parametrize("end", ["-1000200", "1000300", "-1e300"])
+    def test_a_stroke_is_followed_off_every_side(self, tmp_path: Path, way: str, end: str) -> None:
+        """To the left and up as to the right and down, and as far off as it goes on to come back."""
+        body = f'<path d="M50 50{way}{end}" {STROKED}/>'
+        assert "a stroke runs more than 1000000 pixels off" in refusal(tmp_path, body)
+        body = f'<path d="M50 50{way}{"-" * end.startswith("-")}510000{way}50" {STROKED}/>'
+        assert "a stroke runs more than 1000000 pixels off" in refusal(tmp_path, body)
+
     @pytest.mark.parametrize("across", [-1, 0, 50, 100, 101])
     def test_a_line_along_an_edge_is_on_the_canvas(self, tmp_path: Path, across: int) -> None:
         """Or beside it: an upright and a level line are read wherever they lie."""

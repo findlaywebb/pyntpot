@@ -7,8 +7,9 @@ import pytest
 from fontTools.misc.transform import Transform
 
 from pyntpot.ink import read_svg
+from pyntpot.ink.flatten import MAX_POINTS
 from pyntpot.ink.polyline import foot_on
-from pyntpot.ink.svg_outline import stretch
+from pyntpot.ink.svg_outline import LinePen, stretch
 
 from support.svg import drawing, read_body, read_text
 
@@ -63,13 +64,24 @@ class TestPaths:
             ("M 0 50 C 0 50 20 90 40 50 S 80 50 80 50", (67.5, 35)),
             ("M 0 50 A 20 20 0 0 1 40 50", (20, 30)),
             ("M 0 50 a 20 20 0 0 0 40 0", (20, 70)),
+            ("M 40 40 A 20 20 0 1 0 60 60", (25.857864, 74.142136)),
+            ("M 40 40 A 20 20 0 0 0 60 60", (45.857864, 54.142136)),
         ],
-        ids=["C", "c", "Q", "T level", "T", "S", "A", "a"],
+        ids=["C", "c", "Q", "T level", "T", "S", "A", "a", "A large", "A small"],
     )
     def test_curves_pass_their_middle(self, tmp_path, d, middle):
         """Each curve command passes within its tolerance of a point worked out by hand."""
         line = one_line(tmp_path, f'<path d="{d}"/>', tolerance=1e-3)
         assert foot_on(middle, line)[0] <= 1e-3
+
+    def test_a_million_points_are_allowed_and_no_more(self):
+        """An outline is given those that the outlines before it have left."""
+        pen = LinePen(Transform(), 0.1, MAX_POINTS - 2)
+        pen.moveTo((1.0, 1.0))
+        pen.lineTo((5.0, 1.0))
+        assert pen.lines() == [[(1.0, 1.0), (5.0, 1.0)]]
+        with pytest.raises(ValueError, match="the drawing needs more than 1000000 points"):
+            pen.lineTo((9.0, 1.0))
 
     def test_a_looser_tolerance_gives_fewer_points(self, tmp_path):
         """A quarter of the tolerance doubles the pieces."""

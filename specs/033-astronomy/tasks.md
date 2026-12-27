@@ -10,9 +10,9 @@
 - [x] A5 Saturn for thirty years
 - [ ] A6 a nebula in chalk: not painted; the user asked for no more new pictures
 - [x] A7 the total eclipse of 1878
-- [ ] A9 Mars in two hemispheres: being painted, at the user's request
+- [x] A9 Mars as it was seen from Madeira in 1877, with the planet unrolled under it
 - [ ] A11 the comets of the nineteenth century: not painted, for the same reason as A6, and the data taken out
-- [ ] A12 paths of total eclipses over the British Isles: being painted, at the user's request
+- [x] A12 paths of total eclipses over the British Isles, after Halley's map of 1715
 - [x] A13 the families of other suns, as a round scheme
 - [ ] A14 a year of Moons, 2027: not painted, for the same reason as A6, and the data taken out
 - [x] A15 the Milky Way unrolled
