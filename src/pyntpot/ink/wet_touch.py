@@ -35,6 +35,8 @@ SEAM_PX = 24
 #: The share of a pixel over which it is touched, and how wet a place is under which paint on it has
 #: dried enough to keep an edge laid across it, water and damp together, and the damp that counts.
 _HALF, _DRIED, _DAMP = 0.5, 0.3, 0.35
+#: How little size a paper has for ink to creep in it, so that no edge stays where it was laid.
+CREEPS = 0.2
 #: How deep water stands to count as touching everywhere under it.
 FULL_TOUCH = 8.0
 
@@ -89,13 +91,15 @@ class Touched:
     def mark(self, at: tuple[slice, slice], touch: np.ndarray, film: Film) -> None:
         """Add a touch to the record, and the edge it leaves across paint that had dried.
 
+        On paper with no size there is no such edge: the ink creeps over it.
+
         Args:
             at: The part of the sheet it lies in, in whole cells.
             touch: How much of each pixel it touches.
             film: The water as it stood before the touch.
         """
         had = self.share[at]
-        if had.any():
+        if had.any() and self._kind.sizing > CREEPS:
             cell = film.ground.cell
             rows, columns = (slice(part.start // cell, math.ceil(part.stop / cell)) for part in at)
             wet = (

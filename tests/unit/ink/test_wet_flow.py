@@ -9,9 +9,10 @@ from pyntpot.ink import pigment
 from pyntpot.ink.noise import ranked
 from pyntpot.ink.paper_kinds import PAPER_KINDS, relief
 from pyntpot.ink.pigment_behaviour import behaviour
+from pyntpot.ink.wet_boxes import wet_boxes
 from pyntpot.ink.wet_burst import burst
 from pyntpot.ink.wet_film import Film, Ground, Load
-from pyntpot.ink.wet_flow import STEPS, _boxes, flow
+from pyntpot.ink.wet_flow import STEPS, flow
 
 F32 = np.float32
 LEVEL = (0.0, 0.0)
@@ -65,6 +66,18 @@ def test_water_only_leaves():
         amounts.append(float(film.water.sum()))
     assert amounts == sorted(amounts, reverse=True)
     assert STEPS * 0.5 < 20 * len(amounts) < STEPS * 2
+
+
+@pytest.mark.parametrize("kind", sorted(PAPER_KINDS))
+def test_a_level_film_lies_still(kind):
+    """Water on any paper stays smooth from cell to cell as it runs: no step overshoots."""
+    film = _film(kind)
+    film.water[4:36, 4:36] = 1.2
+    for _ in range(4):
+        flow(film, 5, LEVEL)
+        inner = film.water[8:32, 8:32]
+        beside = (inner[:-2, 1:-1] + inner[2:, 1:-1] + inner[1:-1, :-2] + inner[1:-1, 2:]) / 4
+        assert np.abs(inner[1:-1, 1:-1] - beside).mean() < 0.01
 
 
 def test_dry_sized_paper_holds_a_film_back():
@@ -139,7 +152,7 @@ def test_a_box_holds_each_wet_part():
     wet = np.zeros((90, 120), bool)
     wet[5:20, 10:30] = wet[60:80, 12:40] = wet[62:70, 90:110] = True
     held = np.zeros(wet.shape, int)
-    boxes = list(_boxes(wet))
+    boxes = list(wet_boxes(wet))
     for box in boxes:
         held[box] += 1
     assert len(boxes) == 3
