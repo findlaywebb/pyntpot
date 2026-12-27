@@ -9,8 +9,19 @@ Read off scans of the plates and off our own at about **1,100 px wide**. Multipl
 | Grid | 1.15 |
 | Outline of a shape | 1.6 |
 | Divisions inside it | about 0.7 |
-| Border, heavy and fine | 5.4 and 1.5, about 6 apart |
-| Stripe of colour along a data line | 6 to 7.5, straying about 2.5 from its hairline |
+| Border, heavy and fine | 4.6 and 1.3, with 3 to 4 of paper between; `engraved_border`'s own widths suit a plate 1,280 wide |
+| Stripe of colour along a data line | about 4, anywhere from 2 to 6 within one line, straying about 2.5 from its hairline |
+
+How whole a thin line is, read the same way off scans 1,280 px wide and off our own pen: the ink summed across the line, a pixel at a time along it. A gap is under half the line's mean ink, and bare is under a fifth.
+
+| | Varies by | Gaps in 1,000 px | Longest | Bare in 1,000 px |
+| --- | --- | --- | --- | --- |
+| Playfair's grid, engraved | 0.18 | 15 | 11 | 1.5 |
+| `Pen.ruling(1.15)` | 0.23 | 19 | 5 | 0 |
+| The same with `skip=0.2` | 0.19 | 0 | | 0 |
+| The same with `skip=0.1` | 0.16 | 0 | | 0 |
+
+Two cautions. The white of the Playfair scan has been clipped, which makes a pale place look barer than it is on the plate. And Minard's scale lines, lithographed, are whole on the only 800 px that could be read: three faint places in all.
 
 ## Colour
 
