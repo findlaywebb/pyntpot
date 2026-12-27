@@ -1,7 +1,7 @@
-"""What a chart on a map has under its figures: coasts, rivers and lakes in the panel's own measures, and how far is far.
+"""Lines and shapes in a panel's own measures: trains on a graph, a coast and its lakes, and a bar for how far is far.
 
-Key types: `MapLines`, lines that are only lines, each with its name along it; `MapShapes`, shapes, such as a lake; `ScaleBar`, a
-length on the panel with what it is.
+Key types: `Lines`, many lines that may turn any way, each with its name along it (`Curve` is one quantity, and runs one
+way); `Shapes`, such as a lake or a plain field of colour; `ScaleBar`, a length on the panel with what it is.
 
 They work in full-size pixels and draw nothing. They fetch nothing either: a caller brings its own coast.
 
@@ -37,8 +37,8 @@ _DEEP, _AWAY = 0.28, 0.5
 
 
 @dataclass(frozen=True, eq=False)
-class MapLines:
-    """Lines in a panel's measures that are only lines: a coast, a river, a road.
+class Lines:
+    """Many lines on a panel, running any way: trains on a graph, a coast, rivers, roads.
 
     Attributes:
         on: The panel.
@@ -71,10 +71,10 @@ class MapLines:
             stray = [n for n in self.names if not 0 <= n < len(self.lines)]
             if stray:
                 raise ValueError(
-                    f"MapLines: a name is for line {stray[0]}, and the lines are 0 to {len(self.lines) - 1}"
+                    f"Lines: a name is for line {stray[0]}, and the lines are 0 to {len(self.lines) - 1}"
                 )
         elif self.names:
-            as_long_as("MapLines", lines=self.lines, names=self.names)
+            as_long_as("Lines", lines=self.lines, names=self.names)
 
     def drawn(self, manner: Manner) -> Drawn:
         """The lines, as loosely as the hand draws them, and their names."""
@@ -113,7 +113,7 @@ def _along(line: np.ndarray, name: str, share: float, manner: Manner) -> tuple[S
     fits = _length(line) / wide
     if fits < _LEAST:
         raise ValueError(
-            f"MapLines: {name!r} is {wide:.0f} pixels long and its line {_length(line):.0f}; "
+            f"Lines: {name!r} is {wide:.0f} pixels long and its line {_length(line):.0f}; "
             "put it beside the line with a Note"
         )
     size *= min(fits, 1.0)
@@ -132,8 +132,8 @@ def _along(line: np.ndarray, name: str, share: float, manner: Manner) -> tuple[S
 
 
 @dataclass(frozen=True, eq=False)
-class MapShapes:
-    """Shapes in a panel's measures: a lake, a county, a year marked off.
+class Shapes:
+    """Shapes on a panel: a field of colour, a year marked off, a lake, a county.
 
     Attributes:
         on: The panel.

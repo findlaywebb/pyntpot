@@ -34,7 +34,7 @@ def test_a_line_has_no_level_where_it_is_not() -> None:
 
 def test_a_line_that_turns_back_is_refused() -> None:
     """A line runs one way across, and the message says what takes others."""
-    with pytest.raises(ValueError, match="MapLines takes lines that turn back"):
+    with pytest.raises(ValueError, match="Lines takes lines that turn back"):
         Curve(PANEL, [0, 2, 1], [0, 1, 2])
 
 
