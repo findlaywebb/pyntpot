@@ -203,3 +203,19 @@ These give what a draughtsman or an engraver would have drawn. Words beside them
 ::: pyntpot.ink.Variation
 
 ::: pyntpot.ink.warp
+
+## Painting it by a recipe
+
+::: pyntpot.ink.Recipe
+
+::: pyntpot.ink.Handling
+
+::: pyntpot.ink.Grade
+
+::: pyntpot.ink.LayFill
+
+::: pyntpot.ink.LayStroke
+
+::: pyntpot.ink.paint_by_recipe
+
+::: pyntpot.ink.drawing_layers

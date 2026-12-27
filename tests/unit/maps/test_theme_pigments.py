@@ -83,6 +83,13 @@ class TestRefusals:
             )
         ]
 
+    def test_a_body_colours_name_is_built_in(self, tmp_path: Path) -> None:
+        """A theme's own `lead_white` is refused, and `base: lead_white` derives one that covers."""
+        ((line, message),) = _problems(tmp_path, "pigments:\n  lead_white: {colour: '#ffffff'}\n")
+        assert (line, message.split(";")[0]) == (2, "'lead_white' is a built-in pigment")
+        derived = scope_of("pigments:\n  chalk: {base: lead_white, colour: '#ffffff'}\n")
+        assert derived.pigments["chalk"].value.covers
+
     def test_a_name_that_is_no_alias_shape_is_refused(self, tmp_path: Path) -> None:
         """A pigment name with a capital or a doubled underscore is refused."""
         problems = _problems(tmp_path, "pigments:\n  Slate: {colour: '#000000'}\n")

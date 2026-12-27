@@ -184,10 +184,11 @@ the thing's diagonal in cells of 0.75 of it, so over 0.05 is refused; so is a be
 - `colour` with `ends_px`, `pull_px` or `again` set is a `ValueError`: a fill's edge is one closed line.
 - `share_edges` cuts every line where more than two different neighbours meet a point, and at the ends
   of every open line, points being the same when equal to 0.01 pixels. Each stretch is redrawn once,
-  the way round that sorts first, with its ends held, and put back in each ring it came from. A ring
+  the way round that sorts first, in one field that all the fills share, its ends straying with it, and put back in each ring it came from. A ring
   with no such point (an island, and the hole it fills) is turned to begin at its lowest point first,
-  so that both are the same line. A stretch two strokes share stays with the first. With it, `shift_px`
-  is refused.
+  so that both are the same line. A stretch two strokes share stays with the first. `shift_px`
+  then sets all the colour down off its place as one sheet. (Built so: joints that were held stood
+  still while all between them moved, and read as pins.)
 - A `LineChange` takes a shape's lines and a seed, so 029's `ruled`, which overshoots corners, fits by a
   lambda. This spec draws no overshoot of its own.
 
