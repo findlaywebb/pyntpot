@@ -43,7 +43,7 @@ Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a 
 `pyntpot.ink.Tuft` is the brush, `pyntpot.ink.Dip` what is in it, and `pyntpot.ink.BrushStroke` where the hand goes, with a `press`, a `lean` and a `speed` along the way. `pyntpot.ink.lay_strokes` lays them dry over dry, or with a `run_px` wet into one another.
 - **Strokes by name** are in the gallery's kits; each function gives a list of strokes, to change or to lay. `examples/pictures/ink_plants_kit.py`: bamboo, orchid, a plum branch, pine. `examples/pictures/ink_plum_kit.py`: its flowers. `examples/pictures/ink_strokes_kit.py`: rock, moss, water.
 - **Ink** is the pigment `pine_soot`, cool and matt, or `oil_soot`, warm. One ink in the five tones of `pyntpot.ink.INK_TONES`. A seal is `cinnabar`.
-- **Paper** is a `pyntpot.ink.Sheet` with a `kind` of `xuan`, `washi` or `silk`. Ink on it has no dark rim. Mist and wide washes go in a `pyntpot.ink.WetWash`; strokes come out of one as felt.
+- **Paper** is a `pyntpot.ink.Sheet` with a `kind` of `xuan`, `washi` or `silk`. Ink on it has no dark rim. Mist, wide washes and wet strokes that creep go in a `pyntpot.ink.WetWash`, a stroke at a time from `pyntpot.ink.brush_mark`; a dry stroke is `pyntpot.ink.lay_strokes`. On xuan the fringe grows with `wet`; on silk keep `wet` to 0.8 or under.
 
 **Woodblock** is another craft: flat colour, a cut line, no pooled edge. `pyntpot.ink.cut_block` cuts a mask in facets, `pyntpot.ink.print_block` prints it with a `pyntpot.ink.wood_grain`, `pyntpot.ink.bokashi` is the wiped grade, and `pyntpot.ink.emboss` presses the paper. The line's brush wants a `carry` of 900, or it dries and the knife breaks it into dashes. Read [reference/woodblock.md](reference/woodblock.md) before you start one.
 

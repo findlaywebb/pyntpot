@@ -1,6 +1,6 @@
 """Rebuild `house-and-wages.json`: a house's price and a year's wages, 1968 to 2025.
 
-It fetches nothing. Give it a folder holding the five sources `README.md` beside it lists. Two are
+It fetches nothing. Give it a folder holding the seven sources `README.md` beside it lists. Three are
 workbooks, which need openpyxl:
 `uv run --with openpyxl python examples/pictures/data/modern/make_house_and_wages.py FOLDER`.
 """
@@ -18,6 +18,8 @@ import openpyxl  # ty: ignore[import-not-found]
 LAST = 2025
 #: Weeks in the year that a weekly wage is multiplied by.
 WEEKS = 52
+#: The year in which the index of consumer prices begins, and the estimates for before it end.
+JOIN = 1988
 #: The first year of the monthly survey of earnings: an earlier wage is the Bank's, scaled to it.
 SURVEY = 2000
 #: Names as the government's list of past prime ministers gives them, less titles, where Wikidata's
@@ -42,10 +44,24 @@ def bank_wages(path: Path) -> dict[int, float]:
     return {y: float(w) for y, w in rows if isinstance(y, int) and isinstance(w, float | int)}
 
 
-def survey_wages(path: Path) -> dict[int, float]:
-    """Average weekly earnings from the monthly survey, total pay, a mean for each year."""
+def yearly(path: Path) -> dict[int, float]:
+    """The figure for each year in a series saved from the Office for National Statistics."""
     with path.open(encoding="utf-8", newline="") as f:
         return {int(r[0]): float(r[1]) for r in csv.reader(f) if len(r) > 1 and r[0].isdigit()}
+
+
+def price_level(index: Path, estimates: Path) -> dict[int, float]:
+    """Consumer prices with the last year as 1: the index, and estimates of it before it began."""
+    level = yearly(index)
+    months = defaultdict(list)
+    sheet = openpyxl.load_workbook(estimates, read_only=True, data_only=True)["Table 6"]
+    for month, value in sheet.iter_rows(min_row=6, max_col=2, values_only=True):
+        if isinstance(value, int | float):
+            months[int(str(month)[-4:])].append(float(value))
+    early = {y: sum(m) / len(m) for y, m in months.items()}
+    scale = level[JOIN] / early[JOIN]
+    joined = {y: v * scale for y, v in early.items() if y < JOIN} | level
+    return {y: v / level[LAST] for y, v in joined.items()}
 
 
 def median(path: Path) -> dict[str, list[Any]]:
@@ -83,15 +99,17 @@ def main() -> None:
     folder = given.sources
     price = prices(folder / "Average-prices-2026-10.csv")
     bank = bank_wages(folder / "a-millennium-of-macroeconomic-data-for-the-uk.xlsx")
-    survey = survey_wages(folder / "kab9.csv")
+    survey = yearly(folder / "kab9.csv")
     scale = survey[SURVEY] / bank[SURVEY]
     week = {y: survey[y] if y >= SURVEY else bank[y] * scale for y in price}
+    level = price_level(folder / "d7bt.csv", folder / "publicationtablesdataset.xlsx")
     data: dict[str, Any] = {
         "year": list(price),
         "price": [round(p) for p in price.values()],
         "wage_week": [round(w, 2) for w in week.values()],
         "wage_year": [round(w * WEEKS) for w in week.values()],
         "years_of_wages": [round(p / (week[y] * WEEKS), 2) for y, p in price.items()],
+        "prices": [round(level[y], 4) for y in price],
         "median": median(folder / "aff1ratioofhousepricetoworkplacebasedearnings.xlsx"),
         "prime_ministers": ministers(folder / "prime-ministers.json"),
     }
