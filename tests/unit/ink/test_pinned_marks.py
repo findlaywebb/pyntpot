@@ -12,19 +12,24 @@ import pytest
 from pyntpot.ink import (
     BrushStroke,
     Dip,
+    Impression,
     Sheet,
     Tuft,
     WashOptions,
+    bokashi,
     brush_from_id,
     charge,
+    cut_block,
     hatch,
     ink_lines,
     lay_strokes,
+    print_block,
     resist,
     salt,
     spatter,
     wash,
     wash_cells,
+    wood_grain,
 )
 
 H, W = 90, 150
@@ -175,6 +180,15 @@ def _soft_brush_wet(sheet: Sheet) -> np.ndarray:
     return lay_strokes(0.3 * _ramp(), _SOFT, sheet, run_px=5.0)
 
 
+def _block_print(sheet: Sheet) -> np.ndarray:
+    """A block cut from the four strokes and a bar, printed with its grain, out of register."""
+    drawn = lay_strokes(np.zeros((H, W), np.float32), _SOFT, sheet)
+    drawn[H // 2 :, W // 3 :] = 1
+    how = Impression(grain=wood_grain(sheet), shift_px=(1.5, -0.5), fleck=0.6)
+    grade = bokashi(sheet, (0, 0), (W, H), low=0.3)
+    return print_block(cut_block(drawn, sheet), sheet, tone=grade, impression=how, seed=4)
+
+
 PINS: dict[str, tuple[Callable[[Sheet], np.ndarray], list[float]]] = {
     "salt": (
         _salt,
@@ -228,6 +242,10 @@ PINS: dict[str, tuple[Callable[[Sheet], np.ndarray], list[float]]] = {
     "soft-brush-wet": (
         _soft_brush_wet,
         [0.26151, 0.4039, 0.35105, 0.55063, 0.4511, 0.3352, 0.28804, 0.24404, 0.24407, 0.01734],
+    ),
+    "block-print": (
+        _block_print,
+        [0.19594, 0.20353, 0.07018, 0.37372, 0.42051, 0.29316, 0.11531, 0.50425, 0.34479, 0.03413],
     ),
     "defaults": (
         _defaults,
