@@ -4,6 +4,13 @@
 
 Finished pictures, all painted by pyntpot. Each leads to a larger one and to how it was painted.
 
+## [Data by hand](data-by-hand.md)
+
+[![The march on Moscow](data-by-hand/thumbnails/march-on-moscow.webp "The march on Moscow")](data-by-hand.md#the-march-on-moscow)
+[![The causes of mortality](data-by-hand/thumbnails/causes-of-mortality.webp "The causes of mortality")](data-by-hand.md#the-causes-of-mortality)
+
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality).
+
 ## [Showpieces](showpieces.md)
 
 [![Koi](showpieces/thumbnails/koi.webp "Koi")](showpieces.md#koi)
@@ -24,7 +31,7 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 Each picture is one script in `examples/pictures/`, written with pyntpot's public names, so you can copy it and change it. Give it an output directory:
 
 ```bash
-uv run python examples/pictures/koi.py out/
+uv run python examples/pictures/march_on_moscow.py out/
 ```
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
