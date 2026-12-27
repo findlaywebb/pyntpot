@@ -17,3 +17,31 @@ data = "The moons' places from [NASA's JPL Horizons](https://ssd.jpl.nasa.gov/ho
 reads = ["astronomy/jupiter-1610.npz", "astronomy/galileo-1610.json"]
 width = 1100
 quality = 80
+
+[[picture]]
+script = "butterflies"
+title = "Spots upon the Sun"
+alt = "An engraved plate lettered Spots upon the Sun: fourteen pairs of wings and the end of another, black and red by turns, made of thousands of dabs that start far from the Sun's equator and close in on it, one pair to every eleven years or so from 1874 to 2026, over a pencil curve of the spots' area, with a stippled yellow Sun at the upper right"
+how = """
+Each dab is all the spots of one turn of the Sun in one band of latitude. There are 27,885 of them, laid by two calls of `ink_lines`: a crayon's for the red cycles and a splayed nib's for the black. A dab's place within its band is chance, because the record says no more.
+
+The record does not number the cycles. They are divided at the years of least area, and where two meet, the spots far from the equator are given to the new one. The title says whose diagram this is: Annie and Walter Maunder drew the first in 1904.
+"""
+data = "Areas of sunspots from [D. H. Hathaway's continuation of the Royal Greenwich Observatory's record](https://solarcyclescience.com/AR_Database/bflydata.txt), with the USAF's and NOAA's observations. The observations are those of the Royal Observatory and of United States government agencies."
+reads = ["astronomy/sunspots.npz"]
+width = 1400
+quality = 76
+
+[[picture]]
+script = "asteroid_gaps"
+title = "The gaps in the belt of asteroids"
+alt = "A quarter turn of thirty thousand ink dots about a small drawn Sun, in tinted bands parted by four thin red arcs lettered 3:1, 5:2, 7:3 and 2:1, with the orbits of the planets out to Jupiter, a thin outer arc of dots marked the Hildas, and a count of the asteroids hanging under the level line like a comb"
+how = """
+Each dot is one asteroid at its mean distance from the Sun. The angle is the order they were numbered in, and no direction in the sky. The dots go to `ink_lines` patch by patch, as a stippler works, so that the ink runs low by patches. The streaks at the upper left are not the pen's: the later asteroids were numbered in batches, near and far by turns.
+
+Daniel Kirkwood saw the gaps in 1866. An asteroid there would go round in a simple share of Jupiter's year and be pulled the same way each time. The red arcs are struck where Kepler's third law puts those distances, and not where the dots are thin.
+"""
+data = "Orbits from [NASA and JPL's Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html), the first 30,000 numbered of its two classes between 2 and 4.6 times the Earth's distance. Public domain."
+reads = ["astronomy/asteroids.npz"]
+width = 1400
+quality = 72

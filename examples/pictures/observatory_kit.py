@@ -1,9 +1,10 @@
 """What the astronomy plates share: a sheet from an observer's portfolio, and what is done to it.
 
 `Folio` is a page designed in full-size pixels and painted at any scale. `ink` draws with a pen in
-an ink that is brown where it is thin and black where it pools; `chalk` rubs on a dry colour; `glaze`
+an ink that is brown where it is thin and black where it pools; `pencil` rules and sketches; `glaze`
 lays washes; `letter` writes; `aged` is what the years do once the ink is dry. `dots` are the marks of a pen
-set down and lifted, no two of them round or alike, and `noise` is soft noise at a size.
+set down and lifted, no two of them round or alike, `bowed` is the line from a note to its subject, and `noise` is
+soft noise at a size.
 
 The lettering is behind one method, `Folio.letter`, and `HANDS` is the only place a face is named.
 
@@ -87,6 +88,16 @@ def dots(
     return list(lines), [
         np.array([2 * r, 2 * r * k]) for r, k in zip(radii, rng.uniform(0.6, 1.05, n), strict=True)
     ]
+
+
+type Spot = Sequence[float] | np.ndarray
+
+
+def bowed(start: Spot, by: Spot, end: Spot) -> np.ndarray:
+    """A line from a note to what it is about, pulled in one easy bow towards the point `by`."""
+    a, b, c = (np.asarray(at, np.float64) for at in (start, by, end))
+    t = np.linspace(0, 1, 14)[:, None]
+    return (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t**2 * c
 
 
 @dataclasses.dataclass(frozen=True)

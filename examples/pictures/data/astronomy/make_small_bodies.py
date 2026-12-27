@@ -30,10 +30,15 @@ def numbers(rows: list[list[str | None]], column: int) -> np.ndarray:
 
 
 def asteroids(path: Path) -> dict[str, np.ndarray]:
-    """Semi-major axis, eccentricity, inclination and magnitude of main-belt asteroids."""
+    """Number, semi-major axis, eccentricity, inclination and magnitude of the belt's asteroids."""
     fields, rows = read(path)
     names = {"a": "semi_major_au", "e": "eccentricity", "i": "inclination_deg", "H": "magnitude"}
-    return {new: numbers(rows, fields.index(old)).astype(np.float32) for old, new in names.items()}
+    arrays = {n: numbers(rows, fields.index(o)).astype(np.float32) for o, n in names.items()}
+    number = numbers(rows, fields.index("pdes")).astype(np.int32)
+    if not (np.diff(number) > 0).all():
+        msg = f"{path.name} is not in the order of the asteroids' numbers"
+        raise ValueError(msg)
+    return {"number": number, **arrays}
 
 
 def comets(path: Path) -> dict[str, np.ndarray]:

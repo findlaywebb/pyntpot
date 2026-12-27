@@ -134,8 +134,10 @@ hostname,pl_orbper`. Check: TRAPPIST-1 has its seven planets.
 
 ## Small bodies: `asteroids.npz`, `comets.npz` (`make_small_bodies.py`)
 
-`asteroids.npz`: `semi_major_au`, `eccentricity`, `inclination_deg`, `magnitude` (H) of the first
-30,000 numbered main-belt asteroids, so it leans towards the large and bright.
+`asteroids.npz`: `number`, `semi_major_au`, `eccentricity`, `inclination_deg`, `magnitude` (H) of the
+first 30,000 numbered asteroids of the belt, in the order of their numbers, up to 31,329. It leans
+towards the large and bright. They are JPL's classes MBA, which ends at 3.2 au by definition, and OMB,
+from there to 4.6 au: 28,909 and 1,091 of them. A list of MBA alone stops short of the 2:1 gap.
 
 `comets.npz`: 210 comets whose listed perihelion falls in 1801 to 1900, oldest first: `name`,
 `perihelion_jd`, `perihelion_au`, `eccentricity`, `inclination_deg`, `node_deg`, `argument_deg`,
@@ -144,13 +146,14 @@ that still returns is listed at its latest perihelion only, so those are missing
 and `halley_jd` are 1P/Halley's perihelia, 30 of them from 240 BC (astronomical year -239).
 
 Sources, JPL (United States government work): `asteroids.json` from
-`https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=a,e,i,H&sb-kind=a&sb-ns=n&sb-class=MBA&limit=30000`;
+`https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=pdes,a,e,i,H,class&sb-kind=a&sb-ns=n&sb-class=MBA,OMB&limit=30000`;
 `comets.json` from the same with `fields=pdes,full_name,e,q,i,om,w,tp,per_y,M1&sb-kind=c`; and a
 folder `halley` of the Horizons answers for records `90000001;` to `90000030;` with
 `MAKE_EPHEM=NO&OBJ_DATA=YES`.
 
-Check: the Kirkwood gaps are there (4 asteroids in the bin at 2.50 au against 663 and 687 beside
-it; none at 3.28 au), and Halley's perihelia include 16 November 1835 and 20 April 1910.
+Check: the Kirkwood gaps are there. Within 0.01 au of the 3:1, 5:2, 7:3 and 2:1 distances are 10, 79,
+144 and 2 asteroids, against 516, 451, 445 and 93 in the same width beside them; 168 gather at 3:2,
+from 3.9 to 4.05 au. Halley's perihelia include 16 November 1835 and 20 April 1910.
 
 ## Total eclipses over the British Isles: `eclipses.npz` (`make_eclipses.py`)
 
