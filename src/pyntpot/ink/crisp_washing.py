@@ -69,7 +69,7 @@ class Drift:
     def of(cls, sheet: Sheet) -> Self:
         """The drift of a sheet, by its seed."""
         hand, water = (
-            sheet._drawn(cell, 2, keyed_rng(sheet.seed, "drift", round(cell))) - F32(0.5)
+            sheet.noise(cell, rng=keyed_rng(sheet.seed, "drift", round(cell))) - F32(0.5)
             for cell in (_HAND_PX, _WATER_PX)
         )
         slow, fine, damp = (field - F32(0.5) for field in (sheet.coarse, sheet.fine, sheet.wet))
