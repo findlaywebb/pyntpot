@@ -204,10 +204,9 @@ def _curve(page: Folio, spots: Spots) -> Folio:
         tremor_px=0.25,
         pull_px=520,
         pull_gap_px=5,
-        again=0.55,
-        again_px=1.3,
+        shift_px=0.7,
     )
-    drawn = redraw_line(line, loose, seed=7)
+    drawn = redraw_line(line, loose, seed=7) + redraw_line(line, loose, seed=17)
     # Hatched down to the foot under the curve, slanting, where the hand shaded it.
     ways = np.arange(LEFT + 6, RIGHT - 6, 8.5)
     level = np.interp(ways, x, line[:, 1])
