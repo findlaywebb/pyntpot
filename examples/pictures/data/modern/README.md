@@ -37,3 +37,35 @@ mean of what was paid; 1968 has only April to December. The wage is a mean over 
 part-time among them. From 2000 it is the monthly survey's; before that it is the Bank's long
 series, brought down by 1.5 per cent so that the two agree in 2000. The two series are for Great
 Britain, and the price for England.
+
+## Sewage spills round Windermere, after Snow
+
+Sources, in one folder:
+
+- The Environment Agency's [Event Duration Monitoring annual returns](https://environment.data.gov.uk/dataset/21e15f12-0df8-4bfc-b763-45226c16a8ac),
+  `EDM_2021_Storm_Overflow_Annual_Return.zip` to `EDM_2025_Storm_Overflow_Annual_Return.zip`.
+- The same agency's [start and stop data](https://www.data.gov.uk/dataset/39ba1e24-69ca-4031-badf-e02649b74a7b),
+  `2024 Detailed EDM Start-Stop Data.zip` and `2025 Detailed EDM Start-Stop Data.zip`.
+- [Bathing water classifications 2025](https://www.gov.uk/government/publications/bathing-waters-in-england-compliance-reports/bathing-water-classifications-2025),
+  the page saved as `bathing-water-classifications-2025.html`.
+- Ordnance Survey's [open data](https://osdatahub.os.uk/downloads/open), October 2026: OS Open Rivers
+  as a geopackage (`oprvrs_gpkg_gb.zip`), OS OpenMap Local as shapefiles for squares SD and NY
+  (`opmplc_essh_sd.zip`, `opmplc_essh_ny.zip`), and OS Open Names (`opname_csv_gb.zip`).
+
+Licence: the Open Government Licence v3 for all of them. **Credit**: "Contains Environment Agency
+information © Environment Agency and database right 2026. Contains OS data © Crown copyright and
+database right 2026. Licensed under the Open Government Licence v3.0." `make_windermere.py` builds
+it with `windermere_water.py`, and needs
+`uv run --with openpyxl --with pyshp --with shapely`.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `windermere.npz` | Places are kilometres east and north on the National Grid. The six storm overflows whose water reaches the lake: `site`, `site_permit`, `site_at`, `site_kind`, `site_water` (what each runs into). `year` (2021 to 2025) with `spills`, `hours` and `share` (per cent of the year monitored), each 5 by 6; Ambleside was not monitored in 2021 and is NaN. `day_hours_2025` (6 by 365) and `day_hours_2024` (6 by 366), the hours each ran on each day, and `starts_2025`, `starts_2024`. `river` with `river_start`, `river_name` and `river_lake` (true where the line runs through a lake): 506 reaches, all that drains to the lake. `shore` with `shore_start`, `shore_lake` (which water) and `shore_island`; `lake`, the name of each of the 25 waters, Windermere first, empty where the map gives none; Grasmere and Rydal Water are one, joined by the Rothay. `place`, `place_kind`, `place_at`, 23. `bathing` and `bathing_class`, the lake's four bathing waters. | 2023 comes to 491 spills and 8,787 hours, the figures [a law firm published](https://www.leighday.co.uk/news/blog/2024-blogs/lake-windermere-united-utilities-proposed-investment-to-tackle-sewage-pollution/) from the same returns, and 2024 to 6,327 hours, as campaigners reckoned from the company's own records. The hours of each day add up to the annual return at all six sites in both years, within a minute. |
+
+A spill is counted as the agency counts it: the first 12 hours of running are one, and each 24
+hours after that one more. So `spills` is near to the number of days on which a site ran, and
+neither is the number of times it started, which at Grasmere in 2025 is 1,260. In 2025 the six
+have 373 spills by that count, and 364 of what a map would draw as a bar each: one site, one day
+(474 in 2024). An overflow runs when rain fills the sewer, and what comes out is sewage and rain
+together. The data give the time, not the volume, and are the company's own, not verified by the
+agency. No position is given for the bathing waters.
