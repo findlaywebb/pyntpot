@@ -17,6 +17,9 @@ from pyntpot.ink.stamping_batch import stamp_many
 BRUSHES = ("MAJ6-e", "RIV1-a", "RIV5-a", "RIV7-a", "MAJ2-a")
 SHAPE = (70, 90)
 
+#: A stroke: where it starts, its length, its way, its points and its width profile.
+type Drawn = tuple[float, float, float, float, int, tuple[float, ...] | None]
+
 lengths = st.one_of(st.floats(0.0, 9.0), st.floats(9.0, 80.0))
 strokes = st.lists(
     st.tuples(
@@ -33,7 +36,7 @@ strokes = st.lists(
 )
 
 
-def _paths(drawn: Sequence[tuple]) -> tuple[list[np.ndarray], list[np.ndarray | None]]:
+def _paths(drawn: Sequence[Drawn]) -> tuple[list[np.ndarray], list[np.ndarray | None]]:
     """Curved paths and their width profiles, from what Hypothesis drew."""
     paths, widths = [], []
     for x, y, length, way, points, profile in drawn:
@@ -44,7 +47,7 @@ def _paths(drawn: Sequence[tuple]) -> tuple[list[np.ndarray], list[np.ndarray | 
     return paths, widths
 
 
-def _bits(together: bool, brush: Brush, drawn: Sequence[tuple]) -> list[bytes]:
+def _bits(together: bool, brush: Brush, drawn: Sequence[Drawn]) -> list[bytes]:
     """Every accumulator after the strokes, as bytes."""
     paths, widths = _paths(drawn)
     acc, aux = np.zeros(SHAPE, np.float32), ink_aux(SHAPE, brush)
@@ -63,7 +66,7 @@ def _bits(together: bool, brush: Brush, drawn: Sequence[tuple]) -> list[bytes]:
 @settings(max_examples=60, deadline=None)
 @given(name=st.sampled_from(BRUSHES), width=st.floats(0.6, 9.0), drawn=strokes)
 def test_strokes_stamped_together_are_those_stamped_one_by_one(
-    name: str, width: float, drawn: list[tuple]
+    name: str, width: float, drawn: list[Drawn]
 ) -> None:
     """Every brush, length, place and width profile leaves the same bits in every accumulator."""
     brush, _ = brush_from_id(name, width)
@@ -91,7 +94,7 @@ def test_strokes_stamped_together_are_those_stamped_one_by_one(
     ),
 )
 def test_any_brush_that_can_be_built_is_the_same_too(
-    drawn: list[tuple], changes: dict[str, float | bool]
+    drawn: list[Drawn], changes: dict[str, float | bool]
 ) -> None:
     """A brush with its parts turned off, or up, is stamped the same bits either way."""
     brush = replace(brush_from_id("MAJ6-e", 3.0)[0], **changes)

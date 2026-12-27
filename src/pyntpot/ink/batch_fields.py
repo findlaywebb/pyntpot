@@ -145,6 +145,9 @@ def noise_along(
 ) -> np.ndarray:
     """`pyntpot.ink.tip.fbm1` for many strokes.
 
+    Source: `value-noise` in docs/explanation/references.md.
+    Source: `fbm` in docs/explanation/references.md.
+
     Args:
         t: Arc length along each stroke, `(strokes, samples)`.
         cell: The coarsest lattice spacing.

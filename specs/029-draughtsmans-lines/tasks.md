@@ -24,8 +24,8 @@ Stage b
 
 Stage c
 
-- [ ] `stamp_short`, and `ink_lines` using it; property test; benchmark (#284)
-- [ ] Delete the note for #284 if the target is met, or rewrite it with its new numbers
+- [x] `stamp_many`, and `ink_lines` using it; property test; benchmark (#284)
+- [x] Delete the note for #284: the target is met
 
 Stage d
 

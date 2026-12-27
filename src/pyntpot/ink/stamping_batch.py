@@ -55,7 +55,7 @@ from pyntpot.ink.tip import smoothing_reach
 #: One stroke: its path in render pixels, its generator, and a width multiplier along it or None.
 type Stroke = tuple[np.ndarray, np.random.Generator, np.ndarray | None]
 
-#: About how many samples are held before they are laid.
+#: About how many samples are held before they are laid: enough to find strokes of like length.
 _WINDOW = 1 << 18
 #: Strokes share an array when the longest is at most this many times the shortest.
 _ALIKE = 1.3
@@ -98,7 +98,7 @@ def stamp_many(
             stamp(acc, points, b, rng, aux, widths)
         return
     waiting: list[_Waiting] = []
-    held = 0
+    held, tip = 0, samples_across(max(b.bristles, 2), b.width, b)
     for points, rng, widths in strokes:
         path = resampled(points, b)
         if path is None:
@@ -106,7 +106,7 @@ def stamp_many(
         times = width_times(path[0], path[3], widths)
         down = not enters(points, acc.shape, b)
         waiting.append(_Waiting(len(waiting), *path, down, rng, times))
-        held += len(path[0]) * samples_across(max(b.bristles, 2), b.width, b)
+        held += len(path[0]) * tip
         if held >= _WINDOW:
             _lay(acc, waiting, b, aux)
             waiting.clear()
@@ -119,19 +119,24 @@ def _lay(
     acc: np.ndarray, waiting: list[_Waiting], b: Brush, aux: dict[str, np.ndarray] | None
 ) -> None:
     """Work out the strokes that are waiting, a group of like length at a time, and lay them in order."""
+    laid = [part for group in _grouped(waiting) for part in _worked_out(group, b, aux, acc.shape)]
+    kept = {} if aux is None else aux
+    lay_in_order([acc, *(kept[key] for key in _CHANNELS if key in kept)], laid)
+
+
+def _grouped(waiting: list[_Waiting]) -> list[list[_Waiting]]:
+    """The strokes in groups of about the same length, all with a width profile or none with one."""
     groups: list[list[_Waiting]] = []
     for each in sorted(waiting, key=lambda s: (s.times is not None, len(s.t))):
-        first = groups[-1][0] if groups else None
+        room = groups[-1][0] if groups else None
         if (
-            first is None
-            or (first.times is None) != (each.times is None)
-            or len(each.t) > _ALIKE * len(first.t)
+            room is None
+            or (room.times is None) != (each.times is None)
+            or len(each.t) > _ALIKE * len(room.t)
         ):
             groups.append([])
         groups[-1].append(each)
-    laid = [part for group in groups for part in _worked_out(group, b, aux, acc.shape)]
-    kept = {} if aux is None else aux
-    lay_in_order([acc, *(kept[key] for key in _CHANNELS if key in kept)], laid)
+    return groups
 
 
 def _plain(acc: np.ndarray, aux: dict[str, np.ndarray] | None) -> bool:
