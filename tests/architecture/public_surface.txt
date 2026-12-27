@@ -152,6 +152,10 @@ pyntpot.ink.Glow.__init__(self, *, spread_px: float = 0.0, blur_px: float = 0.0,
 pyntpot.ink.Glow.blur_px: float = 0.0
 pyntpot.ink.Glow.spread_px: float = 0.0
 pyntpot.ink.Glow.strength: float = 0.0
+pyntpot.ink.LineDistances: class() @dataclass(frozen=True)
+pyntpot.ink.LineDistances.__init__(self, along: np.ndarray, off: np.ndarray) -> None
+pyntpot.ink.LineDistances.along: np.ndarray
+pyntpot.ink.LineDistances.off: np.ndarray
 pyntpot.ink.PAINTERS_PIGMENTS: dict[str, Colour]
 pyntpot.ink.PAINTERS_TRANSPARENCY: dict[str, float]
 pyntpot.ink.PIGMENTS: dict[str, Colour]
@@ -301,26 +305,33 @@ pyntpot.ink.WashStyle.wet_bleed_mix: float = 0.7
 pyntpot.ink.WashStyle.wet_bleed_px: float = 20.0
 pyntpot.ink.WashStyle.wet_close_px: float = 5.0
 pyntpot.ink.WashStyle.wet_rim_drop: float = 1.0
+pyntpot.ink.blurred(field: np.ndarray, radius_px: float) -> np.ndarray
 pyntpot.ink.brush_from_id(brush_id: str, width_display_px: float, *, scale: float = 1.0, style: BrushStyle | None = None, override: str | None = None) -> tuple[Brush, str]
 pyntpot.ink.brush_ids() -> tuple[str, ...]
 pyntpot.ink.casing(rgb: np.ndarray, mask: np.ndarray, effect: Casing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.charge(drops: np.ndarray, sheet: Sheet, *, reach_px: float, wet: np.ndarray | None = None, seed: int = 0, feather: float = 1.0) -> np.ndarray
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
+pyntpot.ink.edge_distance(mask: np.ndarray) -> np.ndarray
+pyntpot.ink.filled(shapes: Sequence[np.ndarray], *, w: int, h: int, holes: Sequence[np.ndarray] = ()) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.hatch(tone: np.ndarray, *, angle: float | np.ndarray, spacing_px: tuple[float, float] = (3.0, 12.0), length_px: float = 60.0, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.ink_aux(shape: tuple[int, int], b: Brush, *, pigments: int = 1) -> dict[str, np.ndarray] | None
 pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, np.ndarray] | None = None, paper: np.ndarray | None = None, *, bleed: bool = True) -> np.ndarray
 pyntpot.ink.ink_lines(lines: Sequence[np.ndarray | Sequence[Point]], brush: Brush, sheet: Sheet, *, seed: int = 0, widths: Sequence[np.ndarray | None] | None = None) -> np.ndarray
+pyntpot.ink.line_distances(line: np.ndarray, *, w: int, h: int, closed: bool = False) -> LineDistances
 pyntpot.ink.paint_drawing(shapes: Sequence[Shape], *, w: int, h: int, brushes: Mapping[str, str] | None = None, pen: str = 'MAJ6-e', seed: int = 0) -> np.ndarray
 pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
 pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]
 pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment
 pyntpot.ink.pigment_densities(dens: np.ndarray, aux: dict[str, np.ndarray] | None, b: Brush) -> list[np.ndarray]
+pyntpot.ink.ramp(field: np.ndarray, low: float, high: float) -> np.ndarray
 pyntpot.ink.read_svg(path: Path, *, w: int, h: int, margin: float = 0.0, tolerance: float = 0.1) -> list[Shape]
 pyntpot.ink.reserve(rgb: np.ndarray, mask: np.ndarray, effect: Reserve, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.resist(dens: np.ndarray, cover: np.ndarray, sheet: Sheet, *, grip: float = 1.0) -> np.ndarray
+pyntpot.ink.resized(field: np.ndarray, *, w: int, h: int) -> np.ndarray
 pyntpot.ink.rgb(hex_s: str) -> np.ndarray
+pyntpot.ink.rise_angle(field: np.ndarray, *, radius_px: float = 2.0) -> np.ndarray
 pyntpot.ink.salt(dens: np.ndarray, sheet: Sheet, *, count: int, size_px: float, seed: int = 0, lift: float = 0.75) -> np.ndarray
 pyntpot.ink.save_image(image: np.ndarray, path: Path, *, seed: int = 0) -> int
 pyntpot.ink.separated(dens: np.ndarray, key: str, pig: np.ndarray, transparency: float, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]

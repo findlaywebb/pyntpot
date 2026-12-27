@@ -53,6 +53,24 @@
 
 ::: pyntpot.ink.spatter
 
+## Masks and fields
+
+::: pyntpot.ink.filled
+
+::: pyntpot.ink.blurred
+
+::: pyntpot.ink.ramp
+
+::: pyntpot.ink.resized
+
+::: pyntpot.ink.edge_distance
+
+::: pyntpot.ink.line_distances
+
+::: pyntpot.ink.LineDistances
+
+::: pyntpot.ink.rise_angle
+
 ## Building a mark and reading it back
 
 ::: pyntpot.ink.BrushStyle

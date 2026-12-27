@@ -167,15 +167,16 @@ force on random seeds. 0.12 s at 600 square, 0.3 at 1200, 1.6 at 3000. No seeds 
 
 `field_distances.py`:
 
-- `edge_distance(mask) -> np.ndarray`: the seeds are the pixels the edge crosses (`0 < a < 1`) and both
-  sides of a hard step. Each seed's true edge point lies `a - 0.5` from its centre against the mask's
-  gradient, and the distance is measured to that. Over 0 where the mask is 0.5 or more. A mask with no edge
-  is refused. Measured: disc within 0.74, 99 in 100 within 0.27; square 0.41 and 0.34; a ten-pointed star
-  0.97 and 0.68, at its tips.
+- `edge_distance(mask) -> np.ndarray`: the seeds are the pixels on both sides of where the mask crosses one
+  half, so a blurred mask has an edge too. Each seed's true edge point lies `(a - 0.5) / slope` from its centre
+  against the mask's gradient, the slope being the steeper side's, and the distance is measured to that. Over 0
+  where the mask is 0.5 or more. A mask with no edge is refused. Measured: discs from crisp to 60 pixels soft
+  within 0.65, 99 in 100 within 0.3; a ten-pointed star 1.05 and 0.96, at its tips. 2.4 s at 3000 square.
 - `line_distances(line, *, w, h, closed=False) -> LineDistances`, a frozen record of `along` (pixels from
   the start) and `off` (over 0 to the right of the way the line runs on the plate, y down). The line is
-  sampled each half pixel, the samples are the seeds, and each pixel is then projected on its sample's
-  tangent. The part of a line off the plate counts for nothing.
+  sampled each half pixel and the samples are the seeds; each pixel then steps along the samples to the
+  nearest itself and is projected on its tangent. Within 0.25 but where two parts are as near. The part of a line
+  off the plate counts toward `along` alone.
 - `rise_angle(field, *, radius_px=2.0) -> np.ndarray`: `arctan2(down, right)` of the blurred field's
   gradient; NaN where it is flat. A quarter turn more follows the contours.
 
