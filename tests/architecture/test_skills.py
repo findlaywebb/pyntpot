@@ -51,7 +51,7 @@ def _missing_imports(code: str) -> list[str]:
     """Return each name that a script's `from ... import` lines ask of us and do not get."""
     missing: list[str] = []
     for node in ast.walk(ast.parse(code)):
-        if isinstance(node, ast.ImportFrom) and node.module:
+        if isinstance(node, ast.ImportFrom) and node.module is not None:
             offered = _offered(node.module)
             if offered is not None:
                 missing.extend(

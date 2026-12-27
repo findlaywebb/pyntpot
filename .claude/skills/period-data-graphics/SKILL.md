@@ -22,7 +22,7 @@ How whole a thin line is depends on how the plate was printed. **An engraved lin
 | Minard, 1869 | Width as number, along a journey | One flesh tint, one black; figures written across the band; a second chart hung below by thin verticals |
 | Snow, 1854 | A mark for each death, where it happened | Bars stacked back from the street; street names letterspaced; almost no colour |
 | Du Bois, 1900 | A shape that answers a plain question | Opaque gouache in crimson, gold, green and black, streaked; pencil rules still showing; capitals by hand |
-| Humboldt, 1807 to 1817 | A section or a map with scales down each side | Names written on the slope at their heights; tints that fade away from their line |
+| Humboldt, 1807 to 1817 | A section or a map with scales down each side | Names written on the slope at their heights; tints that fade away from their line; two rows of small local hills before the giants, for the scale |
 
 ## In what order
 
@@ -37,7 +37,7 @@ Widths, strays and grains, measured off the plates: [reference/lines-and-tints.m
 ## Worked examples
 
 `examples/how_to_hand_drawn_chart.py` is the one to start from: a Playfair plate 960 pixels wide, explained step by step in `docs/how-to/draw-a-chart-by-hand.md`. Then, for one technique:
-- `examples/pictures/wheat_and_wages.py`: bars whose tone is ruled line by line, closer to the right; a grid stopped short at uneven places round the title; the plate mark and the fold.
+- `examples/pictures/wheat_and_wages.py`: bars whose tone is ruled line by line, closer toward its right side; a grid stopped short at uneven places round the title; the plate mark and the fold.
 - `examples/pictures/march_on_moscow.py`: flat bands that miss their line, a narrow one by less, with crayon rubbed along them. Its places are in `examples/pictures/minard_plate.py`.
 - `examples/pictures/causes_of_mortality.py`: wedges printed from several stones, a little out of register; a title cut twice for weight.
 

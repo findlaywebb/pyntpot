@@ -1,6 +1,6 @@
 # The wet simulation: numbers and limits
 
-`pyntpot.ink.WetWash`, on a sheet with a `kind` (ADR 0110). Times are in drying times: 1 dries a full wash. The numbers are for the package at `527dc77d`; its tests are in `tests/unit/ink/test_wet_wash_looks.py`.
+`pyntpot.ink.WetWash`, on a sheet with a `kind` (ADR 0110). Times are in drying times: 1 dries a full wash. The numbers are for the package at `7efddaca`; its tests are in `tests/unit/ink/test_wet_wash_looks.py`.
 
 ## How to handle it
 

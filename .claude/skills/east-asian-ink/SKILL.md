@@ -13,7 +13,7 @@ Load `paint-a-picture` first. Two of its cures are wrong here: do not add stains
 
 ## Respect
 
-This is a living tradition with a long criticism of its own, and not a filter.
+This is a living tradition, and not a filter.
 
 - **Say after whom.** Name the painter in his own order, family name first where that is the custom, the work, its date, and where it hangs. If it is after no one, say that it is an exercise.
 - **Copy only what is long out of copyright.** The rule here is nobody who died after 1950. That leaves out Qi Baishi (1957), whose shrimps everyone reaches for.
@@ -49,7 +49,7 @@ Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a 
 
 ## Worked example
 
-`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and it has too few leaves to be a plant.
+`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and there are too few to be a plant. In the gallery: `examples/pictures/water_studies.py`, six waters in line alone.
 
 ## Gotchas
 
