@@ -106,6 +106,15 @@ class TestRamp:
         """Swapped ends run the other way."""
         assert ramp(np.array([0.0, 5.0, 10.0]), 10, 0) == pytest.approx([1, 0.5, 0])
 
+    @pytest.mark.parametrize("kind", [np.uint8, np.uint16, np.int16, np.int64])
+    def test_whole_numbers_are_eased_as_the_same_floats_are(self, kind: type[np.integer]):
+        """A byte under the low value is 0, and does not wrap round to the top."""
+        field = np.array([0, 50, 99, 150, 255], kind)
+        for low, high in ((100, 200), (200, 100)):
+            got = ramp(field, low, high)
+            assert np.array_equal(got, ramp(field.astype(np.float64), low, high))
+        assert ramp(field, 100, 200) == pytest.approx([0, 0, 0, 0.5, 1])
+
     def test_a_step_is_refused(self):
         """Two values that are the same make no ramp."""
         with pytest.raises(ValueError, match="needs two values"):

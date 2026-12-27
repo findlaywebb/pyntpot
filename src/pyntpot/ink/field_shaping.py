@@ -94,7 +94,7 @@ def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
     """A field eased from 0 at one of its values to 1 at another, level at both ends.
 
     Args:
-        field: The field.
+        field: The field, of any kind of number.
         low: The value that becomes 0, and so does everything beyond it.
         high: The value that becomes 1, and so does everything beyond it. Under `low`,
             the ramp runs the other way: near an edge is 1 and far from it 0.
@@ -107,6 +107,9 @@ def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
     """
     if low == high:
         raise ValueError(f"a ramp needs two values, got {low} twice")
+    if not np.issubdtype(np.asarray(field).dtype, np.floating):
+        # Taken from a byte, a larger number wraps round.
+        field = np.asarray(field, np.float64)
     t = np.clip((field - low) / (high - low), 0, 1)
     return (t * t * (3 - 2 * t)).astype(F32)
 
