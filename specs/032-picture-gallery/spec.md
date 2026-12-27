@@ -6,24 +6,24 @@ Decision record: ADR 0115. Follows spec 026, whose ten showpieces were added by 
 
 Ten showpieces took ten flat scripts, a table of their shapes in a test, an entry module with a
 share of the image budget, a lossless master for each, and prose in two pages that had to say the same.
-Some sixty more pictures are coming, in four families, by several hands at once. `docs/images/` holds 6.78
-of its 7.0 MB, and sixty more pins would double the golden suite's time.
+Some seventy more pictures are coming, in five new families, by several hands at once. `docs/images/` holds 6.78
+of its 7.0 MB, and seventy more pins would more than double the golden suite's time.
 
 ## Acceptance criteria
 
 - [ ] A picture is added with two files by hand: its script, and one entry in its family's file, which holds the
       title, the alt text, the paragraph on how it was painted, and the source and licence of any data.
       One command paints it, makes its thumbnail and writes the pages.
-- [ ] Two people adding pictures to two families edit no file in common by hand.
+- [ ] Two people adding pictures to two families edit no file in common by hand. Adding a family is one file.
 - [ ] The gallery's first page is a contact sheet: every picture's thumbnail, linked to it. Each family
       has a page. The pages, and their lines in the nav, are generated, and a test fails while they are stale.
-- [ ] Pictures have budgets of their own, by picture, by family and in all, sized for sixty or so at up to
+- [ ] Pictures have budgets of their own, by picture, by family and in all, sized for about eighty at up to
       twice the width a page shows them at. The budgets of `docs/images/` do not change.
-- [ ] A picture is pinned to its script with no second file: exactly on the machine that painted it, and
-      within a tolerance anywhere else that a 2% change of strength or a shift of one pixel fails.
-- [ ] The golden jobs take no longer than now. The pictures are painted whole in a job of their own.
+- [ ] A picture is pinned to its script with no second file to write by hand: exactly on the machine that painted it, and
+      within a tolerance anywhere else that every density 2% stronger, or a shift of one pixel, fails.
+- [ ] The golden jobs can leave the pictures out, and a job of their own can paint them. Without that job the ordinary suite pins them.
 - [ ] Every picture's script keeps to public names, reads no network and no clock, and draws no
-      unseeded number. A script that reads a data file has a data line in its entry.
+      unseeded number. A file of data is read by some entry, which alone gives its source and licence. No script hides a module of Python's.
 - [ ] The ten showpieces are gallery pictures, and not one of their pixels moves.
 - [ ] A command paints a picture, or takes one already painted, and writes it small and as a sheet of
       1:1 crops, beside a reference image if one is given.
