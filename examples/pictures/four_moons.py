@@ -27,7 +27,7 @@ from pyntpot.ink import Looseness, Pen, filled, misfit, redraw_line, resized, ru
 from pyntpot.letters import Align, Setting
 
 #: The picture's width and height in pixels.
-SIZE, TALL = 1900, 3600
+SIZE, TALL = 2040, 3600
 SEED = 1610
 DATA = Path(__file__).parent / "data" / "astronomy" / "jupiter-1610.npz"
 #: The first midnight and the last, and where they lie on the sheet.
@@ -37,7 +37,7 @@ THREADS, DRAWN, WIDE, SMALL = 1168, 548, 34.0, 17.0
 #: The radius of Jupiter in the drawings, where he drew it larger than its scale.
 RING = 11.0
 #: How far either side of a crossing the thread behind is broken.
-BREAK = 8.5
+BREAK = 6.5
 #: Each moon's two inks, thin and pooled, and its pen's width.
 MOONS = {
     "Io": (("#c4603f", "#8e2c1c"), 2.7),
@@ -97,7 +97,7 @@ LOOKS = """
 """
 #: The nights he could not see, and what he wrote of them.
 CLOUD = {
-    "01-09": "“the sky was covered with clouds",
+    "01-09": "“clouds in every direction”",
     "01-14": "cloudy",
     "01-28": "cloud",
     "01-29": "cloud",
@@ -111,13 +111,12 @@ CLOUD = {
 #: What stands in the margin: his words in the quotation marks, and what the threads say outside them.
 NOTES = {
     "01-07": ("“three little stars, small", "but very bright”"),
-    "01-08": ("“all west of Jupiter”. Callisto was", "10′ to the east. He did not see it"),
-    "01-09": ("“the sky was covered with clouds", "in every direction”"),
-    "01-10": ("“two only”: Io was before the planet",),
+    "01-08": ("Callisto, far to the east, he missed",),
+    "01-10": ("“two only”. Io was before the planet",),
     "01-11": ("“three stars moving about Jupiter,", "as Venus and Mercury round the Sun”"),
     "01-13": ("“For the first time four", "satellites were in view”"),
     "01-17": ("the eastern one “twice as large”:", "it was two, Europa and Ganymede"),
-    "01-27": ("“a single satellite only”", "The other three lay within 1′ of him"),
+    "01-27": ("“a single satellite only”", "The other three lay close about him"),
     "02-07": ("Europa and Callisto together,", "and taken for one"),
     "02-19": ("“Two satellites only”, Io and", "Europa too near the planet"),
     "02-26": ("“for the first time” he measures", "from a fixed star"),
@@ -125,10 +124,10 @@ NOTES = {
 }
 #: Where each moon is named, beside its own thread.
 NAMED: list[tuple[str, tuple[float, float], Align]] = [
-    ("Callisto", (824, 560), "end"),
-    ("Ganymede", (1356, 352), "start"),
-    ("Europa", (1030, 352), "end"),
-    ("Io", (1236, 372), "start"),
+    ("Callisto", (816, 452), "end"),
+    ("Ganymede", (1386, 446), "start"),
+    ("Europa", (1052, 366), "end"),
+    ("Io", (1240, 366), "start"),
 ]
 MONTHS = {"01": "Jan.", "02": "Feb.", "03": "Mar."}
 
@@ -183,7 +182,7 @@ def _pieces(moon: Moon, others: list[Moon], half: np.ndarray) -> list[tuple[np.n
     out = []
     for a, b in zip(cuts[:-1], cuts[1:], strict=True):
         if shown[a:b].all() and b - a > 3:  # noqa: PLR2004
-            widths = 0.80 + 0.44 * near[a : b + 1] / np.abs(near).max()
+            widths = 0.86 + 0.36 * near[a : b + 1] / np.abs(near).max()
             out.append((np.stack([x[a : b + 1], y[a : b + 1]], 1), widths))
     return out
 
@@ -227,7 +226,7 @@ def _star(at: tuple[float, float], reach: float, rng: np.random.Generator) -> li
 def _ring(at: tuple[float, float], rng: np.random.Generator) -> np.ndarray:
     """Jupiter as he made it: a ring drawn round once and a little more, not quite closed."""
     a = np.linspace(0, 2 * np.pi + rng.uniform(-0.25, 0.7), 40) + rng.uniform(-2.2, -1.2)
-    r = RING * (1 + 0.07 * np.sin(2 * a + rng.uniform(0, 6)) + np.linspace(0, rng.uniform(-0.12, 0.12), 40))
+    r = RING * (1 + 0.09 * np.sin(2 * a + rng.uniform(0, 6)) + np.linspace(0, rng.uniform(-0.12, 0.12), 40))
     lean = rng.uniform(0.88, 1.1)
     return np.stack([at[0] + r * lean * np.cos(a), at[1] + r * np.sin(a)], 1)
 
@@ -259,18 +258,18 @@ def _drawings(page: Folio, moons: list[Moon]) -> Folio:
         for out, size in seen:
             # He measured from the planet's edge, and east is to the left.
             x = DRAWN - np.sign(out) * (RING + abs(out) * SMALL)
-            stars += _star((x, row + rng.normal(0, 1.2)), 7.2 * size, rng)
+            stars += _star((x, row + rng.normal(0, 1.2)), 9.5 * size, rng)
         text = f"{MONTHS[month]} {int(day)}" if day == "01" or night == "01-07" else f"{int(day)}"
-        dates.append(Setting(text, 30, anchor=(236 + rng.normal(0, 2.5), row + 9 + rng.normal(0, 1.2)), align="end"))
+        dates.append(Setting(text, 37, anchor=(236 + rng.normal(0, 2.5), row + 9 + rng.normal(0, 1.2)), align="end"))
         cross.append(np.array([[THREADS - 372, y], [THREADS + 372, y]]))
         meets += [(float(np.interp(y, m.y, m.x)), y) for m in moons]
     pencil = ruled(cross, over_px=9, slack_px=0.8, seed=8)
     page = page.glaze([(0.55 * page.density(pencil, Pen.pencil(1.3), seed=9), GRAPHITE, 0.2)])
-    strokes, widths = dots(np.array(meets), rng.uniform(2.5, 3.7, len(meets)), seed=10)
+    strokes, widths = dots(np.array(meets), np.exp(rng.normal(0.95, 0.2, len(meets))), seed=10)
     page = page.ink(strokes, Pen(width_px=1, ink=0.95, ragged_px=0.5), widths=widths)
     nib = dataclasses.replace(Pen.pointed(2.3), blob=0.5, dip_px=520, drain=0.55, skip=0.35)
     page = page.ink(rings, nib, seed=11)
-    page = page.ink(stars, dataclasses.replace(nib, width_px=2.5), seed=12)
+    page = page.ink(stars, dataclasses.replace(nib, width_px=1.8, lift_px=4), seed=12)
     return page.letter(dates, "note", seed=13)
 
 
@@ -282,33 +281,32 @@ def _words(page: Folio) -> Folio:
         Setting("seen from Padua by Galileo, 7 January to 2 March 1610", 38, anchor=(154, 222)),
     ]
     heads = [
-        Setting("East", 30, anchor=(DRAWN - 250, 320)),
-        Setting("West", 30, anchor=(DRAWN + 250, 320), align="end"),
-        Setting("East", 30, anchor=(THREADS - 345, 320)),
-        Setting("West", 30, anchor=(THREADS + 345, 320), align="end"),
+        Setting("East", 38, anchor=(DRAWN - 236, 318)),
+        Setting("West", 38, anchor=(DRAWN + 236, 318), align="end"),
+        Setting("East", 38, anchor=(THREADS - 368, 318)),
+        Setting("West", 38, anchor=(THREADS + 368, 318), align="end"),
     ]
     # Each moon named beside its own thread, on the first night it stands clear of the rest.
     for name, spot, align in NAMED:
-        heads.append(Setting(name, 31, anchor=spot, align=align))
+        heads.append(Setting(name, 40, anchor=spot, align=align))
     notes = []
     for night in NOTES | CLOUD:
         month, day = map(int, night.split("-"))
         y = _depth(datetime(1610, month, day, 17))  # noqa: DTZ001
         if night in CLOUD:
-            notes.append(Setting(f"{day}", 30, anchor=(236, y + 9), align="end"))
-            text = CLOUD[night].strip("“") if night != "01-09" else "cloud"
-            notes.append(Setting(text, 27, anchor=(DRAWN - 60 + rng.normal(0, 24), y + 8)))
+            notes.append(Setting(f"{day}", 37, anchor=(236, y + 9), align="end"))
+            notes.append(Setting(CLOUD[night], 30, anchor=(DRAWN - 60 + rng.normal(0, 24), y + 8)))
         lines = NOTES.get(night, ())
         notes += [
-            Setting(line, 27, anchor=(1548 + 9 * n + rng.normal(0, 4), y + 2 + 29 * n)) for n, line in enumerate(lines)
+            Setting(line, 30, anchor=(1560 + 9 * n + rng.normal(0, 4), y + 4 + 31 * n)) for n, line in enumerate(lines)
         ]
     foot = [
-        "The threads are where the moons stood hour by hour, by JPL’s ephemeris, heavier on our side of Jupiter and broken",
+        "The threads are where the moons stood hour by hour, by a modern ephemeris, heavier on our side of Jupiter and broken",
         "where they pass behind. The stars on the left are set out from the distances Galileo wrote down at his first look",
         "each night. On the first four nights he gave none, and they are set where the moons stood.",
     ]
-    foot_words = [Setting(line, 27, anchor=(154, 3462 + 36 * n)) for n, line in enumerate(foot)]
-    page = page.letter(title, "copperplate", seed=14).letter(heads, "italic", seed=15)
+    foot_words = [Setting(line, 30, anchor=(154, 3462 + 38 * n)) for n, line in enumerate(foot)]
+    page = page.letter(title, "copperplate", seed=14).letter(heads, "copperplate", seed=15)
     return page.letter(notes, "note", seed=16).letter(foot_words, "note", seed=17)
 
 

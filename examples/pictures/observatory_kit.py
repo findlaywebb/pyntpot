@@ -42,6 +42,8 @@ SANGUINE, GRAPHITE = "#a8452c", "#55514d"
 #: What old paper browns to, and what water carries to the edge of a stain, as shares of the light left.
 TOAST = np.array([0.80, 0.67, 0.48], np.float32)
 TIDE = np.array([0.74, 0.62, 0.45], np.float32)
+#: What thumbs leave.
+SOIL = np.array([0.62, 0.58, 0.52], np.float32)
 
 type Line = np.ndarray | Sequence[tuple[float, float]]
 
@@ -110,7 +112,7 @@ class Folio:
         """
         style = PaperStyle(
             paper_hex=Colour(tint),
-            paper_tooth=0.055,
+            paper_tooth=0.085,
             paper_worn=0.0,
             paper_vignette=0.0,
             paper_foxing=0.0,
@@ -120,7 +122,9 @@ class Folio:
         )
         image = paper_plate(sheet, Canvas.pixels(w=sheet.w, h=sheet.h), style)
         page = cls(sheet, style, image.astype(np.float32))
-        return dataclasses.replace(page, image=page.image * page._mould(laid)) if laid else page
+        if laid:
+            page = dataclasses.replace(page, image=page.image * page._mould(laid))
+        return page._ragged(w, h)
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -137,6 +141,19 @@ class Folio:
         down, across = cell if isinstance(cell, tuple) else (cell, cell)
         k = self.sheet.scale
         return noise(self.shape, (down * k, across * k), seed)
+
+    def rows(self, top: float, foot: float, *, seed: int) -> tuple[Self, int]:
+        """A band of the page as a page of its own, to wash without washing the whole, and its first row."""
+        k = self.sheet.scale
+        first, last = max(round(top * k), 0), min(round(foot * k), self.sheet.h)
+        sheet = Sheet(w=self.sheet.w, h=last - first, gran_px=3.0, seed=seed, fibre=0.3, scale=k)
+        return dataclasses.replace(self, sheet=sheet, image=self.image[first:last]), first
+
+    def put_back(self, band: Self, first: int) -> Self:
+        """The page with a band taken by `rows` laid back where it was."""
+        image = self.image.copy()
+        image[first : first + band.sheet.h] = band.image
+        return dataclasses.replace(self, image=image)
 
     def density(
         self,
@@ -218,10 +235,14 @@ class Folio:
         w, h = self.sheet.w / self.sheet.scale, self.sheet.h / self.sheet.scale
         edge = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
         cloud = 0.6 * self.noise((520, 700), seed) + 0.4 * self.noise((130, 170), seed + 1)
-        brown = 0.14 * ramp(cloud, 0.25, 0.9)
-        brown += (0.06 + 0.42 * cloud**2) * np.exp(-edge / (8 + 60 * cloud**2))
+        fine = 0.5 * self.noise(34, seed + 3) + 0.5 * self.noise(9, seed + 4)
+        # Air browns the very edge, and gets further in here than there; hands grey it further in.
+        reach = 5 + 46 * ramp(cloud, 0.35, 0.95) + 10 * fine
+        brown = 0.09 * ramp(cloud, 0.25, 0.9) + 0.05 * (fine - 0.5)
+        brown += (0.18 + 0.32 * cloud) * np.exp(-((edge / reach) ** 0.8))
         brown += 0.5 * self._foxing(seed + 2)
-        image = self.image * _dyed(brown * toned, TOAST)
+        thumbed = 0.10 * ramp(self.noise((170, 230), seed + 5), 0.62, 0.95) * np.exp(-edge / 190)
+        image = self.image * _dyed(np.clip(brown, 0, 1) * toned, TOAST) * _dyed(thumbed * toned, SOIL)
         for n, (fx, fy, r) in enumerate(wet):
             ragged = 0.34 * (self.noise(r * 0.5, seed + 10 + n) - 0.5) + 0.05 * (self.noise(26, seed + 30 + n) - 0.5)
             off = (np.hypot(x - fx * w, (y - fy * h) * 1.15) / r - 1 - ragged) * r
@@ -235,14 +256,32 @@ class Folio:
         save_image(np.clip(self.image, 0, 1), path, seed=self.sheet.seed)
         return path
 
+    def _ragged(self, w: int, h: int) -> Self:
+        """The page with what was left in the vat: short hairs of rag, a few of them dark, and specks."""
+        rng = np.random.default_rng(self.sheet.seed + 5)
+        many = round(w * h / 2600)
+        middle, turn = rng.random((many, 2)) * (w, h), rng.uniform(0, np.pi, many)
+        bow, reach = rng.normal(0, 0.5, many), rng.gamma(2.0, 5.0, many) + 1
+        along = np.linspace(-1, 1, 5)
+        hairs = []
+        for at, a, b, r in zip(middle, turn, bow, reach, strict=True):
+            way = a + b * along
+            hairs.append(at + r * np.stack([along * np.cos(way), along * np.sin(way)], 1))
+        pale, dark = hairs[: many * 5 // 6], hairs[many * 5 // 6 :]
+        fine = Pen(width_px=1.0, vary=0.4, ink=0.9)
+        light = 0.055 * self.density(pale, fine)[..., None]
+        shade = 0.16 * self.density(dark, fine, seed=1) * self.noise(140, self.sheet.seed + 6)
+        image = (self.image + (1 - self.image) * light) * _dyed(shade, TIDE * TOAST)
+        return dataclasses.replace(self, image=image.astype(np.float32))
+
     def _mould(self, laid: float) -> np.ndarray:
         """What the wires and chains of a paper mould take from the light, as a share of it left."""
         x, y = self.grid()
         sway = 5 * (self.noise((900, 300), 91) - 0.5)
-        wires = 0.5 + 0.5 * np.sin(2 * np.pi * (y + sway) / 7.3)
+        wires = 0.5 + 0.5 * np.sin(2 * np.pi * (y + sway) / 9.0)
         chain = (x + 6 * (self.noise((500, 900), 92) - 0.5)) % 206 - 103
         patchy = 0.5 + 0.8 * self.noise(160, 93)
-        dark = 0.030 * wires * patchy - 0.022 * np.exp(-((chain / 2.2) ** 2)) + 0.016 * np.exp(-((chain / 12) ** 2))
+        dark = 0.019 * wires * patchy - 0.022 * np.exp(-((chain / 2.2) ** 2)) + 0.016 * np.exp(-((chain / 12) ** 2))
         return (1 - laid * dark)[..., None].astype(np.float32)
 
     def _foxing(self, seed: int) -> np.ndarray:
