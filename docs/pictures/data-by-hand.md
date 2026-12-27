@@ -23,3 +23,13 @@ A band is as wide as the men on it are many. The pink is a flat tint that `misfi
 A wedge's area is the death rate of its month, so its radius goes as the square root. Each colour is printed from its own stones: a flat tint and two crayons, the second sparser and darker, all three laid by `tint` and `misfit` a little out of register, so that a line of bare paper shows where two months should meet. The blue has no outline and stops where the crayon stops. The block capitals are single strokes as wide as a flat nib, and the title is cut twice, a hair apart, for the weight of a fat face. The ghost beside the fold is the page's own ink, set off when the book was shut.
 
 **Data.** Florence Nightingale, *Diagram of the Causes of Mortality in the Army in the East*, 1858, in the public domain. The rates are as transcribed in the R package [HistData](https://cran.r-project.org/package=HistData) (GPL). Her notes are given in her words, as they are on the plate.
+
+## The price of wheat, and wages, 1565 to 1821
+
+![An engraved chart on old folded paper. Fifty-two yellow bars, shaded with ruled lines, give the price of wheat from 1565 to 1821 and climb steeply after 1790. Below them a red line of wages rises slowly over a blue wash, and twelve tinted boxes along the top give the reigns.](data-by-hand/wheat-and-wages.webp)
+
+*Painted by `examples/pictures/wheat_and_wages.py`.*
+
+After William Playfair, 1821. Every tone in the bars is a line ruled with `ink_lines` and a `Pen` that comes to a point. No two bars are ruled alike, and the lines stop short of the wages in one and run over them in the next. The colour is `wash` on a `misfit` of each shape, on a dry sheet so that its edge dries crisp; two or three neighbouring bars at a time have a thinner yellow. The red is one pull of a small brush, laid a little above the engraved line. The copper has left its mark in the paper, and the sheet has been folded once and has set off on itself.
+
+**Data.** The price of a quarter of wheat in shillings and the week's wages of a good mechanic, as transcribed in the HistData package from Playfair's plate of 1821. He gives no wages after 1810. The figures are facts from a work long out of copyright.
