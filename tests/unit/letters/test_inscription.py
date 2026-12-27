@@ -114,6 +114,14 @@ class TestPlaces:
         )
         np.testing.assert_array_equal(once, twice)
 
+    def test_a_path_that_goes_nowhere_is_level(self, paper: Sheet) -> None:
+        """Text on a path of one point given twice runs level from it, as from an anchor."""
+        still, anchored = (
+            lettering_density([words(**where)], paper, PLAIN)
+            for where in ({"path": [(40, 120), (40, 120)]}, {"anchor": (40.0, 120.0)})
+        )
+        np.testing.assert_array_equal(still, anchored)
+
     def test_a_joined_face_is_bent_and_another_is_not(self, paper: Sheet) -> None:
         """Round an arc a long dash follows the line in a script, and is a straight chord in the roman."""
         turn = np.linspace(-1.2, 1.2, 90)
@@ -202,6 +210,18 @@ class TestPicture:
         assert out.dtype == np.float32
         changed = np.any(out != image, axis=2)
         np.testing.assert_array_equal(changed, lettering_density([words()], paper) > 0)
+
+    @pytest.mark.parametrize(
+        ("given", "got"),
+        [(np.float64, np.float64), (np.float16, np.float32)],
+        ids=["double", "half"],
+    )
+    def test_the_result_is_no_coarser_than_float32(
+        self, paper: Sheet, given: type[np.floating], got: type[np.floating]
+    ) -> None:
+        """A finer picture keeps its type and a coarser one is made `float32`, as the ink alone is."""
+        assert inscribe(np.ones((240, 400, 3), given), [words()], paper).dtype == got
+        assert lettering_density([words()], paper).dtype == np.float32
 
     def test_the_ink_is_the_inking_s_or_the_setting_s(self, paper: Sheet) -> None:
         """A setting is laid in the inking's colour unless it names one of its own."""

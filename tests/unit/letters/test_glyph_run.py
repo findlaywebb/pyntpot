@@ -119,7 +119,28 @@ class TestMissingCharacters:
         assert w[:, 0].min() < accent[:, 0].min() < accent[:, 0].max() < w[:, 0].max()
         assert built.centre == letter.centre
 
-    @pytest.mark.parametrize("ch", ["\u2640", "\u1e63"], ids=["a-sign", "an-accent-not-carried"])
+    def test_a_built_accent_is_centred_and_leans_with_its_letter(self) -> None:
+        """The accent's middle is 0.12 of the letter's height past the letter's, a twentieth of an em above it."""
+        run = glyph_run(setting("\u0175", "quick-cursive"))
+        *letter, accent = run.words[0].glyphs[0].contours
+        w = np.concatenate(letter)
+        middles = [(ring[:, 0].min() + ring[:, 0].max()) / 2 for ring in (w, accent)]
+        assert middles[1] - middles[0] == pytest.approx(0.12 * w[:, 1].max())
+        assert accent[:, 1].min() - w[:, 1].max() == pytest.approx(5)
+
+    def test_a_built_letter_is_spaced_as_its_base_letter(self) -> None:
+        """An R stands as far from a w with an accent as from a plain one, which is not its usual place."""
+        plain, accented, apart = (
+            sum(measure_setting(setting(word, "quick-cursive"))[0] for word in words)
+            for words in (["Rw"], ["R\u0175"], ["R", "w"])
+        )
+        assert accented == plain == pytest.approx(apart + 5.2, abs=0.1)
+
+    @pytest.mark.parametrize(
+        "ch",
+        ["\u2640", "\u1e63", "\u03ce"],
+        ids=["a-sign", "an-accent-not-carried", "a-letter-not-carried"],
+    )
     def test_a_character_it_cannot_set_is_refused(self, ch: str) -> None:
         """The refusal names the character and the face, and leaves no gap."""
         with pytest.raises(ValueError, match=f"HomemadeApple-Regular has no .*U\\+{ord(ch):04X}"):
