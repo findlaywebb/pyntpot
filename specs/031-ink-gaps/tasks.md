@@ -5,7 +5,7 @@
 - [x] #279 `Sheet.damp`; tests; note deleted
 - [x] #280 `Sheet.scale`: `proof_noise.py`, the sheet's fields, then each caller in the plan's table; tests; note
       deleted
-- [ ] #282 `field_shaping`, `nearest_seed`, `field_distances`; tests; note deleted
+- [x] #282 `field_shaping`, `nearest_seed`, `field_distances`; tests; note deleted
 - [ ] #281 body colours, `covers`, `nearest`, the pigment sheet, both schema files; tests
 - [ ] #281 `paper_pulp`, `paper_edge="faded"`, `PAPERS`; tests; a crop of each at 1:1 beside a real sheet
 - [ ] #281 `pastel`; tests; note deleted

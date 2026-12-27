@@ -1,50 +1,6 @@
-# Gallery
+# The pictures in these docs
 
-Every picture in these docs is painted by pyntpot from a script in `examples/`, and each is pinned to that script, so a picture here is the one the script paints. Each picture is shown under the page it illustrates; the caption names its script.
-
-## Showpieces
-
-### [Ten showpieces: art, design and data](showpieces.md)
-
-![A pond seen from above: five koi in white, orange, black and gold turning among green lily pads, with a pink water lily, rings on dark jade water and a shadow under each fish](images/showpieces/koi.webp)
-
-*Painted by `examples/koi.py`.*
-
-![A slice of agate: a brown and orange rind, then some fifty thin bands of cream, blue and white following its outline inward to a grey hollow of angular crystals](images/showpieces/agate.webp)
-
-*Painted by `examples/agate.py`.*
-
-![Thousands of small dark birds in a twisting ribbon over a marsh at dusk, the sky running from green-blue through rose to gold, with reeds in the foreground](images/showpieces/murmuration.webp)
-
-*Painted by `examples/murmuration.py`.*
-
-![A pink dahlia with 233 pointed petals in crossing spirals, on a green stem with three toothed and veined leaves, lettered Dahlia](images/showpieces/dahlia.webp)
-
-*Painted by `examples/dahlia.py`.*
-
-![The twenty-six capitals in rows of five, each painted a different way with the name of the technique under it: flat wash, graded, charged, mosaic, hatched, salt, masking fluid, wax, spatter, blooms and sixteen more, and the words Twenty-six ways to paint a letter](images/showpieces/alphabet.webp)
-
-*Painted by `examples/alphabet.py`.*
-
-![A poster in flat shapes: a cream sun in rings of gold, orange, rose and violet over dark layered mountains, the same rings broken by waves in the sea below, a small sailing boat, and SKYE in large letters that turn from rose to blue](images/showpieces/skye-poster.webp)
-
-*Painted by `examples/skye_poster.py`.*
-
-![A round chart of the northern sky in dark indigo: thousands of cream dots of different sizes, some orange, joined into constellations, the Milky Way as a violet band across it, star names in small cream letters and the months round the rim](images/showpieces/star-chart.webp)
-
-*Painted by `examples/star_chart.py`.*
-
-![Five coloured bands flowing from left to right, grey-blue at the bottom and rose at the top, rising and falling as notes do and darker in places, crossed by thin pen lines that join the notes, with bar numbers below and the octaves of C marked at the left](images/showpieces/prelude.webp)
-
-*Painted by `examples/prelude.py`.*
-
-![A chart of a year, months across and the hours from noon to noon down: gold day at the top and bottom, and a dark blue night across the middle that is wide in winter and narrow in June, with pale upright bars of moonlight each month and two steps where the clocks change](images/showpieces/dark-hours.webp)
-
-*Painted by `examples/dark_hours.py`.*
-
-![A mountain drawn in short dark pen strokes that run downhill over a pale green ground, thick and close on the steep shaded sides, with a blue lake and the names Yr Wyddfa, Garnedd Ugain, Crib Goch, Glyder Fawr and Llyn Llydaw](images/showpieces/hachures.webp)
-
-*Painted by `examples/hachures.py`.*
+Every picture in these docs is painted by pyntpot from a script in `examples/`, and each is pinned to that script, so a picture here is the one the script paints. Each picture is shown under the page it illustrates; the caption names its script. The finished pictures are in the [gallery](pictures/index.md).
 
 ## Tutorials
 

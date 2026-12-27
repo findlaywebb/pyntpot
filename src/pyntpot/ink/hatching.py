@@ -16,6 +16,7 @@ import math
 import numpy as np
 
 from pyntpot.ink.checks import checked
+from pyntpot.ink.placed_points import PlacedPoints
 from pyntpot.ink.polyline import Point
 
 #: How near a running stroke may come to another, as a share of the spacing there.
@@ -30,38 +31,6 @@ _SHORTEST = 2.5
 _PLANE = 2
 
 
-class _Placed:
-    """The points of the strokes placed so far, in cells one spacing wide.
-
-    Plain lists, because it is asked once a step for the few points near one
-    place, and an array costs more to call than to search.
-    """
-
-    def __init__(self, shape: tuple[int, int], cell: float) -> None:
-        """An empty plate."""
-        self.cell = cell
-        self.rows, self.columns = (int(n / cell) + 1 for n in shape)
-        self.cells: list[list[Point]] = [[] for _ in range(self.rows * self.columns)]
-
-    def add(self, line: list[Point]) -> None:
-        """Place a stroke."""
-        for x, y in line:
-            self.cells[int(y / self.cell) * self.columns + int(x / self.cell)].append((x, y))
-
-    def near(self, x: float, y: float, gap: float) -> bool:
-        """Whether a placed point lies within `gap` of here."""
-        first = max(int((x - gap) / self.cell), 0)
-        last = min(int((x + gap) / self.cell), self.columns - 1)
-        top = max(int((y - gap) / self.cell), 0)
-        bottom = min(int((y + gap) / self.cell), self.rows - 1)
-        for row in range(top * self.columns, bottom * self.columns + 1, self.columns):
-            for cell in self.cells[row + first : row + last + 1]:
-                for px, py in cell:
-                    if (px - x) ** 2 + (py - y) ** 2 < gap * gap:
-                        return True
-        return False
-
-
 class _Field:
     """What a pen reads off the plate as it runs: the way to go and the spacing to keep."""
 
@@ -72,7 +41,7 @@ class _Field:
         self.cos, self.sin = np.cos(angle).tolist(), np.sin(angle).tolist()
         self.step = step
 
-    def run(self, start: Point, sense: float, limit: float, placed: _Placed) -> list[Point]:
+    def run(self, start: Point, sense: float, limit: float, placed: PlacedPoints) -> list[Point]:
         """The points of a stroke from its start, one way, until something ends it."""
         x, y = start
         i, j = int(y), int(x)
@@ -150,7 +119,7 @@ def hatch(
     starts = (rng.random((count, 2)) * (w, h)).tolist()
     halves = (rng.uniform(*_LENGTHS, count) * length_px / 2).tolist()
     step = near / 2
-    field, placed = _Field(gap, way, step), _Placed((h, w), near)
+    field, placed = _Field(gap, way, step), PlacedPoints((h, w), near)
     lines = []
     for (x, y), half in zip(starts, halves, strict=True):
         here = field.gap[int(y)][int(x)]

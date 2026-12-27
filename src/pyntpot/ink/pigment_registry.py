@@ -68,8 +68,10 @@ class PigmentRegistry:
     def nearest(self, colour: str) -> Pigment:
         """The pigment whose colour is closest to `colour`: a choice for a drawing's own colour.
 
-        Close is the smallest sum of the differences in red, green and blue. It compares the
-        colour a full-strength wash transmits, and takes no account of transparency.
+        Close is the smallest sum of the differences in red, green and blue, in the colour a
+        full-strength wash transmits. A pigment that covers is passed over, whoever added
+        it: a drawing's pale fill is a thin wash with the paper showing, and body colour would
+        hide the paper. It is chosen only from a registry where every pigment covers.
 
         Args:
             colour: A `#rrggbb` string, in either case.
@@ -82,8 +84,9 @@ class PigmentRegistry:
                 is empty.
         """
         want = Colour.parse(colour).rgb8
+        washes = tuple(p for p in self.pigments if not p.covers)
         return min(
-            self.pigments,
+            washes or self.pigments,
             key=lambda p: sum(abs(a - b) for a, b in zip(p.colour.rgb8, want, strict=True)),
         )
 

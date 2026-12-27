@@ -21,16 +21,19 @@ from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY
+from pyntpot.ink.shapes import Shape
 from pyntpot.ink.sheet import Canvas, Sheet
 from pyntpot.ink.stamping import stamp
 from pyntpot.ink.style import PaperStyle
-from pyntpot.ink.svg import Shape
 from pyntpot.ink.washing import wash
+from pyntpot.ink.windowing import window_round
 
 #: The size of the paper's grain, in pixels.
 _GRAN_PX = 6.0
 #: The strength of a fill's wash and of the pigment pooled at its edge.
 _BODY, _POOL = 0.85, 0.35
+#: How far round a mask its wash is worked. A wash reaches less than 20 pixels.
+_REACH_PX = 40
 
 
 def paint_drawing(
@@ -91,10 +94,19 @@ def _washes(shapes: Sequence[Shape], sheet: Sheet) -> list[PigmentLayer]:
         if shape.fill is None:
             continue
         mask = shape.mask(w=sheet.w, h=sheet.h)
-        density = wash(np.clip(mask - in_front, 0, 1), sheet, body=_BODY, pool=_POOL)
-        layers.append(_layer(density, shape.fill))
+        layers.append(_layer(_wash_round(mask, in_front, sheet), shape.fill))
         in_front = np.maximum(in_front, mask)
     return layers[::-1]
+
+
+def _wash_round(mask: np.ndarray, in_front: np.ndarray, sheet: Sheet) -> np.ndarray:
+    """A wash of what a mask leaves showing, worked only as far round it as it reaches."""
+    density = np.zeros_like(mask)
+    window = window_round(mask, _REACH_PX)
+    if window is not None:
+        cover = np.clip(mask[window] - in_front[window], 0, 1)
+        density[window] = wash(cover, sheet._window(*window), body=_BODY, pool=_POOL)
+    return density
 
 
 def _inks(

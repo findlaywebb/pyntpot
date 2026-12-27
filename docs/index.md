@@ -27,5 +27,5 @@ and not the whole of it. Choose the route that fits what you want to do.
 
 [What's new in 0.3.0](releases/0.3.0.md) shows the latest release and how to upgrade.
 
-Every picture in these docs is in the [gallery](gallery.md), with the script that paints
-it. The [glossary](reference/glossary.md) gives the name of each thing in the studio.
+Finished pictures are in the [gallery](pictures/index.md), and [the pictures in these docs](gallery.md)
+are each shown with the script that paints them. The [glossary](reference/glossary.md) gives the name of each thing in the studio.

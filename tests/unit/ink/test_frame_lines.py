@@ -1,0 +1,94 @@
+"""A chart's grid, box, brace, arrow and engraved border."""
+
+import math
+
+import numpy as np
+import pytest
+
+from pyntpot.ink.frame_lines import arrow, box_lines, brace, engraved_border, grid_lines
+from pyntpot.ink.sheet import Sheet
+
+BOX = (10.0, 20.0, 110.0, 80.0)
+
+
+class TestLines:
+    """Plain geometry, pinned."""
+
+    def test_a_grid_runs_from_side_to_side(self) -> None:
+        """The upright lines come first, drawn down, then the level ones from the left."""
+        assert [line.tolist() for line in grid_lines(BOX, [30], [40, 60])] == [
+            [[30, 20], [30, 80]],
+            [[10, 40], [110, 40]],
+            [[10, 60], [110, 60]],
+        ]
+
+    def test_a_box_is_four_lines(self) -> None:
+        """Top, bottom, left and right, each its own, and an inset draws them inside."""
+        assert [line.tolist() for line in box_lines(BOX, 5)] == [
+            [[15, 25], [105, 25]],
+            [[15, 75], [105, 75]],
+            [[15, 25], [15, 75]],
+            [[105, 25], [105, 75]],
+        ]
+
+    @pytest.mark.parametrize("depth", [12.0, -12.0], ids=["right", "left"])
+    def test_a_brace_meets_at_its_point(self, depth: float) -> None:
+        """Two strokes run from the ends to one point, off the middle by the depth, never past either."""
+        first, second = brace((0, 0), (100, 0), depth)
+        assert first[0] == pytest.approx([0, 0])
+        assert second[0] == pytest.approx([100, 0])
+        assert first[-1] == pytest.approx([50, depth])
+        assert second[-1] == pytest.approx([50, depth])
+        assert (np.diff(first[:, 0]) >= -1e-9).all()
+        assert (np.diff(first[:, 1] * np.sign(depth)) >= -1e-9).all()
+        assert first[9, 1] == pytest.approx(depth / 2, abs=1.0)
+
+    def test_a_brace_too_deep_for_its_length_does_not_double_back(self) -> None:
+        """Its turns shrink to fit, and it still reaches its depth."""
+        first, _ = brace((0, 0), (0, 20), 30)
+        assert (np.diff(first[:, 1]) >= -1e-9).all()
+        assert first[-1] == pytest.approx([-30, 10])
+
+    def test_an_arrows_barbs_end_at_its_tip(self) -> None:
+        """Each is as long as asked, comes back either side of the shaft and is drawn to the tip."""
+        shaft, *barbs = arrow([(0, 0), (30, 0), (50, 0)], 10)
+        assert shaft.tolist() == [[0, 0], [30, 0], [50, 0]]
+        for barb, side in zip(barbs, (1, -1), strict=True):
+            assert barb[1].tolist() == [50, 0]
+            assert math.dist(*barb) == pytest.approx(10)
+            assert barb[0] == pytest.approx([40.86, side * 4.07], abs=0.01)
+
+    def test_what_points_nowhere_is_refused(self) -> None:
+        """A brace between one point and itself, and an arrow with no last step."""
+        with pytest.raises(ValueError, match="two ends"):
+            brace((3, 3), (3, 3), 5)
+        for line in ([(1, 1)], [(0, 0), (1, 1), (1, 1)]):
+            with pytest.raises(ValueError, match="apart"):
+                arrow(line)
+
+
+class TestBorder:
+    """The heavy line and the fine one round a plate."""
+
+    @pytest.mark.parametrize("scale", [1.0, 2.0])
+    def test_it_is_a_heavy_line_paper_and_a_fine_one(self, scale: float) -> None:
+        """Down through the top edge: 5.4 pixels of ink, about 6 of paper and 1.5 of ink, at any scale."""
+        w, h = int(300 * scale), int(200 * scale)
+        sheet = Sheet(w=w, h=h, gran_px=4.0, seed=3, scale=scale)
+        box = (20 * scale, 20 * scale, 280 * scale, 180 * scale)
+        laid = engraved_border(box, sheet)
+        run = laid[:, w // 3 : w // 2].mean(1) / scale
+        heavy, gap, fine = (
+            run[int(a * scale) : int(b * scale)].sum() for a, b in ((14, 24), (24, 27), (27, 33))
+        )
+        assert heavy == pytest.approx(5.4, rel=0.15)
+        assert gap < 0.05
+        assert 0.9 < fine < 1.8
+        assert laid[h // 2, w // 2] == 0
+
+    def test_the_fine_line_can_be_left_out(self) -> None:
+        """A width of 0 is one line alone."""
+        sheet = Sheet(w=200, h=120, gran_px=4.0, seed=3)
+        laid = engraved_border((20, 20, 180, 100), sheet, fine_px=0)
+        assert not laid[27:93, 27:173].any()
+        assert laid[20, 60:140].min() > 0.5

@@ -63,7 +63,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Lewis, J. P. (1989). Algorithms for solid noise synthesis. *ACM SIGGRAPH Computer Graphics* 23(3), 263-270. https://doi.org/10.1145/74334.74360 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.ink.noise.value_noise`, `pyntpot.ink.noise._value_noise_at`, `pyntpot.ink.tip.fbm1`
+- Implemented in: `pyntpot.ink.noise.value_noise`, `pyntpot.ink.noise._value_noise_at`, `pyntpot.ink.tip.fbm1`, `pyntpot.ink.displacement.displacement`
 
 ## `fbm` fractional Brownian motion
 
@@ -77,6 +77,20 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: original design reading not recorded; the canonical source stands in.
 - Implemented in: `pyntpot.ink.noise.chamfer_distance`
 - Note: the code's two-pass mask uses weights 1 and 1.41421356 (`pyntpot.ink.noise.chamfer_distance`), one sweep down the rows and one back up.
+
+## `distance-transform` exact distance by the lowest parabola
+
+- Canonical source: Felzenszwalb, P. F.; Huttenlocher, D. P. (2012). Distance Transforms of Sampled Functions. *Theory of Computing* 8, 415-428. https://doi.org/10.4086/toc.2012.v008a019 [verified: the journal's page 200, authors, title, volume and pages in its citation tags; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.nearest_seed.nearest_seed`, `pyntpot.ink.field_distances.edge_distance`, `pyntpot.ink.field_distances.line_distances`
+- Note: the source finds the least distance along each row in turn. Here the parabolas of every row are worked through together, a column at a time, and what comes back is the place of the nearest seed.
+
+## `antialiased-distance` distance to an edge between pixels
+
+- Canonical source: Gustavson, S.; Strand, R. (2011). Anti-aliased Euclidean distance transform. *Pattern Recognition Letters* 32(2), 252-257. https://doi.org/10.1016/j.patrec.2010.08.010 [verified-via-index: Crossref record by bibliographic search; the paper itself not read; 2026-12-27]
+- Design input: the canonical source above, its title and record only.
+- Implemented in: `pyntpot.ink.field_distances.edge_distance`
+- Note: the idea taken is that a pixel's coverage and the mask's slope say where in it the edge lies. The slope here is the steeper side's, held to one pixel, which is this library's own choice.
 
 ## `box-blur` Gaussian by three box passes
 
@@ -187,6 +201,13 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: the canonical source above.
 - Implemented in: `pyntpot.ink.hatching.hatch`
 - Note: the code starts strokes at random over the plate, not from the sides of the last one, and its spacing varies with the tone.
+
+## `poisson-disc` dots kept apart
+
+- Canonical source: Cook, R. L. (1986). Stochastic Sampling in Computer Graphics. *ACM Transactions on Graphics*, 5(1), 51-72. https://doi.org/10.1145/7529.8927 [verified-via-index: Crossref record; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.stippling.stipple`
+- Note: the code throws darts, as the source does, at places drawn once at random, and the distance kept grows as the tone pales.
 
 ## Read during design, no technique here
 

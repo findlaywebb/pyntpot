@@ -141,7 +141,7 @@ class TestNames:
     def test_a_shape_is_frozen_and_built_by_keyword(self):
         """A shape needs only its lines, by name, and refuses assignment."""
         shape = Shape(lines=[[(0, 0), (1, 1)]])
-        assert dataclasses.astuple(shape)[1:] == (None, None, 0.0, False, "", ())
+        assert dataclasses.astuple(shape)[1:] == (None, None, 0.0, False, "", (), ())
         with pytest.raises(dataclasses.FrozenInstanceError):
             shape.name = "tarn"  # ty: ignore[invalid-assignment]
 

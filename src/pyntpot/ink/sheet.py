@@ -14,6 +14,7 @@ of them; a sheet of another scale holds the full-size sheet's fields, seen at it
 canvas projects with north up.
 """
 
+import copy
 import math
 from dataclasses import dataclass, field
 from typing import Self
@@ -23,15 +24,16 @@ import numpy.typing as npt
 from PIL import Image
 
 from pyntpot.ink.colour import channels
-from pyntpot.ink.noise import F32, blur, fbm, fbm_aniso
+from pyntpot.ink.keyed import keyed_rng
+from pyntpot.ink.noise import F32, blur, fbm, fbm_aniso, ranked
 from pyntpot.ink.proof_noise import proof_fbm, proof_fbm_aniso
 
 #: The paper's own cream, before anything is laid on it.
 PAPER = "#f3ead6"
 
-#: The size of the hills taken out of the tooth a soft brush reads, in full-size pixels, the
-#: weight of the fine noise beside it, and how many steps its ranks are read in.
-_HILLS_PX, _FINE_SHARE, _RANKS = 24.0, 0.8, 257
+#: The size of the hills taken out of the tooth a soft brush reads, in full-size pixels, and the
+#: weight of the fine noise beside it.
+_HILLS_PX, _FINE_SHARE = 24.0, 0.8
 
 
 def rgb(hex_s: str) -> np.ndarray:
@@ -247,11 +249,28 @@ class Sheet:
         if source is not self.paper or kept is None:
             near = self.paper - blur(self.paper, _HILLS_PX * self.scale)
             height = _over_spread(near) + F32(_FINE_SHARE) * _over_spread(self.fine)
-            steps = np.linspace(0.0, 1.0, _RANKS)
-            kept = np.interp(height, np.quantile(height, steps), steps).astype(F32)
+            kept = ranked(height).astype(F32)
             kept.flags.writeable = False
             self._toothed = self.paper, kept
         return kept
+
+    def _window(self, rows: slice, columns: slice) -> Self:
+        """A part of the sheet as a sheet of its own size, under the same paper, damp and scale.
+
+        A wash laid in a window is the wash the whole sheet would have there, to the last bit, as
+        long as the window is 20 full-size pixels wider than its cover on every side. The window
+        has a seed of its own, from the sheet's and where it lies, so that what is drawn afresh
+        in it is not drawn alike in the next.
+        """
+        part = copy.copy(self)
+        for name in ("paper", "coarse", "fine", "wet", "gran"):
+            setattr(part, name, getattr(self, name)[rows, columns])
+        part.h, part.w = part.paper.shape
+        part.seed = int(keyed_rng(self.seed, rows.start, columns.start).integers(1 << 31))
+        part._rng = np.random.default_rng(part.seed)
+        part._grown = (part.paper, {})
+        part._toothed = (part.paper, None)
+        return part
 
     def pits(self, gamma: float) -> np.ndarray:
         """How readily pigment settles, from the paper's own height.
