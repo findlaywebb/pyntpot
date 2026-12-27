@@ -90,8 +90,8 @@ class Variation:
 
 def redraw(shapes: Sequence[Shape], *, line: Looseness | LineChange | None = None,
            colour: Looseness | None = None, seed: int = 0, share_edges: bool = False) -> list[Shape]
-def vary[T: (Shape, np.ndarray)](things: Sequence[T], how: Variation, *, seed: int = 0) -> list[T]
-def warp[T: (Shape, np.ndarray)](things: Sequence[T], *, by_px: float, cell_px: float,
+def vary[T: Shape | np.ndarray](things: Sequence[T], how: Variation, *, seed: int = 0) -> list[T]
+def warp[T: Shape | np.ndarray](things: Sequence[T], *, by_px: float, cell_px: float,
                                  seed: int = 0) -> list[T]
 LineChange = Callable[[Sequence[np.ndarray], int], list[np.ndarray]]      # lines, seed
 

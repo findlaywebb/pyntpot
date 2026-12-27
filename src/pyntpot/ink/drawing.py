@@ -21,10 +21,10 @@ from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY
+from pyntpot.ink.shapes import Shape
 from pyntpot.ink.sheet import Canvas, Sheet
 from pyntpot.ink.stamping import stamp
 from pyntpot.ink.style import PaperStyle
-from pyntpot.ink.svg import Shape
 from pyntpot.ink.washing import wash
 
 #: The size of the paper's grain, in pixels.
