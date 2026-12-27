@@ -33,14 +33,13 @@ def test_by_angle_a_wedge_s_turn_is_its_share() -> None:
     assert _area(wedges.wedge(0, 1)) == pytest.approx(math.pi * 150**2 / 4, rel=1e-3)
 
 
-def test_a_cause_shows_only_past_the_next_smaller() -> None:
-    """The painted areas of three causes in one wedge are their differences, and none lies on another."""
+def test_a_cause_is_painted_past_the_next_smaller_and_5_pixels_under_it() -> None:
+    """Of radii 150, 100 and 50 the first is laid from 95 out and the second from 45, so that no paper shows between."""
     drawn = Wedges(DIAL, [[900], [400], [100]], ["#112233", "#445566", "#778899"]).drawn(LITHOGRAPH)
     masks = [filled(each.shapes, w=400, h=400, holes=each.holes) for each in drawn.colours]
     whole = math.pi * 150**2
     shares = [float(mask.sum()) / whole for mask in masks]
-    assert shares == pytest.approx([5 / 9, 3 / 9, 1 / 9], abs=0.01)
-    assert np.sum(masks, axis=0).max() <= 1.01
+    assert shares == pytest.approx([0.599, 0.354, 0.111], abs=0.004)
 
 
 def test_of_two_causes_that_are_the_same_the_later_shows() -> None:
@@ -95,14 +94,23 @@ def test_a_ring_has_a_bare_middle() -> None:
     assert min(np.hypot(*(line - 200).T).min() for line in points) == pytest.approx(50)
 
 
-def test_a_name_too_long_for_its_wedge_is_set_outwards() -> None:
-    """Beside a wedge a hundredth of the way round the name runs out from the centre, clear of the dial."""
+def test_names_too_long_for_their_wedges_are_outside_with_a_line() -> None:
+    """Beside two narrow wedges the names are level, clear of the dial and of one another, each at its line's end."""
     fan = Dial((200, 200), 150, start_deg=0, sweep_deg=90)
-    names = ["Farming", "Professions"]
-    last = Wedges(fan, [99, 1], names=names, by="angle").drawn(LITHOGRAPH).words[1]
-    off = np.asarray(last.path) - 200
-    assert np.hypot(*off.T).min() > 150
-    assert np.ptp(np.degrees(np.arctan2(off[:, 1], off[:, 0]))) < 3
+    names = ["Farming", "Professions", "Business"]
+    drawn = Wedges(fan, [96, 2, 2], names=names, by="angle").drawn(LITHOGRAPH)
+    outside, leaders = drawn.words[1:], drawn.lines[-1].lines
+    assert [word.path for word in outside] == [None, None]
+    places = np.array([word.anchor for word in outside])
+    assert np.hypot(*(places - 200).T).min() > 150
+    assert abs(places[0, 1] - places[1, 1]) >= outside[0].size
+    assert [
+        float(np.hypot(*(line[1] - place))) < outside[0].size
+        for line, place in zip(leaders, places, strict=True)
+    ] == [
+        True,
+        True,
+    ]
 
 
 def test_wedges_of_one_amount_are_laid_as_one_tone() -> None:

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from pyntpot.charts.colour_laying import lay_colour, lay_stripe
-from pyntpot.charts.drawn import ChartPart, Drawn, Inked
+from pyntpot.charts.drawn import ChartPart, Coloured, Drawn, Inked
 from pyntpot.charts.giving_way import giving_way
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.page_words import credit_rows, note_rows, set_over
@@ -192,7 +192,8 @@ def _colours(drawn: Sequence[Drawn], sheet: Sheet, manner: Manner, seed: int) ->
     """Every shape's colour, then every stripe's, none on another where either is solid.
 
     The place of each is kept from those that lie under it: the stripes' first, then the solid shapes', the last
-    of them on top, and then the rest, which may lie on one another as thin colour does.
+    of them on top, and then the rest, which may lie on one another as thin colour does. Shapes of one colour that
+    follow one another share their layers.
     """
     taken = np.zeros((sheet.h, sheet.w), np.float32)
     shapes = [each for part in drawn for each in part.colours]
@@ -205,8 +206,15 @@ def _colours(drawn: Sequence[Drawn], sheet: Sheet, manner: Manner, seed: int) ->
     order = sorted(range(len(shapes)), key=lambda n: (not shapes[n].solid, -n))
     for n in order:
         how, own = manner.colouring, seed + 31 * n
-        under[n] = lay_colour(shapes[n], sheet, how, taken=taken, seed=own)
+        shared = n + 1 in under and _alike(shapes[n + 1], shapes[n])
+        onto = under.pop(n + 1) if shared else ()
+        under[n] = lay_colour(shapes[n], sheet, how, onto, taken=taken, seed=own)
     return [layer for group in (under, over) for n in sorted(group) for layer in group[n]]
+
+
+def _alike(one: Coloured, other: Coloured) -> bool:
+    """Whether two sets of shapes can be laid as one layer: the same pot, and both solid or neither."""
+    return (one.colour, one.solid) == (other.colour, other.solid)
 
 
 def _inks(

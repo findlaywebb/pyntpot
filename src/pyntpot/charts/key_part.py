@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from pyntpot.charts.band_part import Band
+from pyntpot.charts.band_part import FlowBand
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.tally_part import Tallies
@@ -42,7 +42,7 @@ class Key:
             leaves both to the pots takes the next one, which is not its part's: name the colour on the part.
     """
 
-    part: Band | Wedges | Tallies
+    part: FlowBand | Wedges | Tallies
     amount: float
     text: str
     at: Point
@@ -51,7 +51,7 @@ class Key:
     def drawn(self, manner: Manner) -> Drawn:
         """The sample and its words."""
         match self.part:
-            case Band():
+            case FlowBand():
                 sample, right = self._stretch(self.part, manner)
             case Wedges():
                 sample, right = self._wedge(self.part, manner)
@@ -63,7 +63,7 @@ class Key:
             sample, words=[Setting(self.text, size, anchor=foot, face=manner.faces.words)]
         )
 
-    def _stretch(self, band: Band, manner: Manner) -> tuple[Drawn, float]:
+    def _stretch(self, band: FlowBand, manner: Manner) -> tuple[Drawn, float]:
         """A stretch of the band as it draws itself, and a brace across its width."""
         size, (x, y) = manner.type_size(), self.at
         wide, right = band.width_px(self.amount), x + _LONG * size

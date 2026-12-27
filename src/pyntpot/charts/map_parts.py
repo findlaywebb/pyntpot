@@ -1,6 +1,6 @@
 """What a chart on a map has under its figures: coasts, rivers and lakes in the panel's own measures, and how far is far.
 
-Key types: `Paths`, lines that are only lines, each with its name along it; `Areas`, shapes, such as a lake; `ScaleBar`, a
+Key types: `MapLines`, lines that are only lines, each with its name along it; `MapShapes`, shapes, such as a lake; `ScaleBar`, a
 length on the panel with what it is.
 
 They work in full-size pixels and draw nothing. They fetch nothing either: a caller brings its own coast.
@@ -35,7 +35,7 @@ _DEEP, _AWAY = 0.28, 0.5
 
 
 @dataclass(frozen=True, eq=False)
-class Paths:
+class MapLines:
     """Lines in a panel's measures that are only lines: a coast, a river, a road.
 
     Attributes:
@@ -64,7 +64,7 @@ class Paths:
     def __post_init__(self) -> None:
         """Refuse names that are not the lines' own."""
         if self.names:
-            as_long_as("Paths", lines=self.lines, names=self.names)
+            as_long_as("MapLines", lines=self.lines, names=self.names)
 
     def drawn(self, manner: Manner) -> Drawn:
         """The lines, as loosely as the hand draws them, and their names."""
@@ -113,7 +113,7 @@ def _along(line: np.ndarray, name: str, share: float, manner: Manner) -> tuple[S
 
 
 @dataclass(frozen=True, eq=False)
-class Areas:
+class MapShapes:
     """Shapes in a panel's measures: a lake, a county, a year marked off.
 
     Attributes:
