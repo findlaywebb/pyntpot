@@ -6,6 +6,9 @@ drawn per bristle; `Sampled`, the tip sampled across at sub-pixel spacing; `Lay`
 those with each sample's sideways offset, which is everything the weights and the deposit
 read.
 
+Many strokes with as many samples each can share one record: each array then has the strokes
+before its own axes, and `total` and `mean_w` are arrays, one a stroke.
+
 They hold arrays and compute nothing. They are frozen, so a step that moves the path
 returns a new `Trace` instead of changing the one it was given.
 """
@@ -24,7 +27,7 @@ class Trace:
     nx: np.ndarray
     ny: np.ndarray
     t: np.ndarray
-    total: float
+    total: float | np.ndarray
 
 
 @dataclass(frozen=True)
@@ -65,7 +68,7 @@ class Sampled:
     fq: np.ndarray
     res0: np.ndarray | None
     prof: np.ndarray
-    mean_w: float
+    mean_w: float | np.ndarray
 
 
 @dataclass(frozen=True)

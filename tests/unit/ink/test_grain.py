@@ -75,3 +75,22 @@ class TestTooth:
         brought_down = full.reshape(150, 2, 150, 2).mean((1, 3))
         assert np.corrcoef(brought_down.ravel(), half.ravel())[0, 1] > 0.98
         assert half.std() == pytest.approx(brought_down.std(), rel=0.05)
+
+    def test_it_is_worked_out_once_for_a_paper_and_again_for_another(self) -> None:
+        """It is kept on the sheet, not to be written to, until the paper or the seed is changed."""
+        sheet = Sheet(w=80, h=60, gran_px=4.0, seed=3)
+        first = tooth(sheet)
+        assert tooth(sheet) is first
+        assert not first.flags.writeable
+        sheet.paper = 1 - sheet.paper
+        turned = tooth(sheet)
+        assert not np.allclose(turned, first)
+        sheet.seed = 4
+        assert not np.allclose(tooth(sheet), turned)
+
+    def test_a_window_of_a_sheet_has_a_tooth_of_its_own_size(self) -> None:
+        """And making it leaves the sheet's as it was."""
+        sheet = Sheet(w=80, h=60, gran_px=4.0, seed=3)
+        whole = tooth(sheet)
+        assert tooth(sheet._window(slice(10, 40), slice(20, 70))).shape == (30, 50)
+        assert tooth(sheet) is whole

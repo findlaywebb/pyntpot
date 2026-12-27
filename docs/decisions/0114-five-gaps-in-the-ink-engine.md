@@ -35,6 +35,11 @@ pass failed on a plate under 32 pixels a side.
   against the Color of Art Pigment Database (artiscreation.com) on 2026-12-27; their colours and transparencies are chosen by eye, as no source
   gives them. The pigment sheet leaves them out unless they are named, and lays them on indigo, because pale paint on cream paper shows nothing.
 
+- **A toned paper is a `PaperStyle`.** `paper_pulp` shows flecks, blotches and fibres, and `paper_edge="aged"` is an old sheet's edge: tan in
+  patches, more at some corners and where it was held, with a rim rubbed paler in places. Toward tan is darker on a cream sheet and paler on a dark one, so
+  one edge does for both. An even vignette reads as a photo filter at full size. Both are off unless asked for. `PAPERS` names six: `buff`, `brown`, `blue_grey`, `night`, `black` and `cyanotype`. The pulp has a generator of its own, so no
+  field drawn after it moves. `Sheet.noise` takes a generator, which is how a mark draws a field at the sheet's scale without moving the sheet's own.
+
 ## Alternatives
 
 - **A length in pixels, multiplied by the caller.** What the showpieces do. It cannot reach a length the caller is not asked for.

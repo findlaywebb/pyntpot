@@ -12,7 +12,7 @@ the nearest pixel, is told apart by its count; on a sheet of another `scale` the
 """
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 import numpy as np
 
@@ -24,7 +24,7 @@ from pyntpot.ink.pen import Pen
 from pyntpot.ink.pen_inking import pen_density
 from pyntpot.ink.polyline import Point
 from pyntpot.ink.sheet import Sheet
-from pyntpot.ink.stamping import stamp
+from pyntpot.ink.stamping_batch import Stroke, stamp_many
 
 #: A line is named for its generator by its points rounded to this many full-size pixels.
 _KEY_GRID_PX = 1.0
@@ -43,6 +43,10 @@ def ink_lines(
     Strokes in ink that cross are no blacker than one heavy stroke, because the ink is
     saturated once, over all of them. A `Pen` that is `dry` is a pencil or a crayon, and
     goes darker where it goes over itself.
+
+    On a proof, a sheet with a `scale` under 1, ink is as dark as on the print. A pencil's or a
+    crayon's line may be up to a quarter darker or paler, because what it leaves is not in
+    proportion to its width.
 
     A line of no length is a dot as wide as the pen. A brush lays nothing for a line
     under 2.5 render pixels long.
@@ -79,10 +83,20 @@ def ink_lines(
     brush = scaled_brush(brush, sheet.scale)
     acc = np.zeros((sheet.h, sheet.w), F32)
     aux = ink_aux((sheet.h, sheet.w), brush)
+    stamp_many(acc, _strokes(lines, profiles, sheet.scale, seed), brush, aux)
+    return ink_density(acc, brush, sheet, aux)
+
+
+def _strokes(
+    lines: Sequence[np.ndarray | Sequence[Point]],
+    profiles: Sequence[np.ndarray | None],
+    scale: float,
+    seed: int,
+) -> Iterator[Stroke]:
+    """Each line with a generator named by its own points, and by how many like it came before."""
     seen: Counter[tuple[int, int]] = Counter()
     for line, profile in zip(lines, profiles, strict=True):
         points = np.asarray(line, np.float64)
-        key = line_key(points / sheet.scale, _KEY_GRID_PX)
-        stamp(acc, points, brush, keyed_rng(seed, *key, seen[key]), aux, profile)
+        key = line_key(points / scale, _KEY_GRID_PX)
+        yield points, keyed_rng(seed, *key, seen[key]), profile
         seen[key] += 1
-    return ink_density(acc, brush, sheet, aux)

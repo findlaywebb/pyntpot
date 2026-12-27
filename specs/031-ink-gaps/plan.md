@@ -115,13 +115,15 @@ whose green is 45, its densities of 0.05, 0.15, 0.4 and 0.9 show 72, 109, 157 an
 `PaperStyle` gains one field and one value, both inert by default:
 
 - `paper_pulp: float = 0.0`: how strongly a sheet's pulp shows.
-- `paper_edge: Literal["classic", "faded", "warm"]`: `"faded"` lays the worn border and the vignette
-  *toward* a tan (`#a08a6c`), as light pales a dyed sheet, where `"warm"` multiplies. It has no foxing: rust
-  does not show on dark paper.
+- `paper_edge: Literal["aged", "classic", "warm"]`: `"aged"` is an old sheet's, new `paper_ageing.py`,
+  `age_edge(img, sheet, *, worn, tone)`. Patches move toward one tan (`#a08a6c`), so a cream sheet browns and a
+  dark one fades: deeper in some stretches of the edge than others, at each corner by its own draw, and at three places
+  the sheet was held by. The outermost few millimetres are rubbed paler in places. An even vignette reads as a photo filter at
+  full size. Every length is a share of the shorter side. It has no foxing: rust does not show on dark paper.
 
 `paper_pulp.py`: `lay_pulp(img, sheet, amount)`, in place, called before the edge when `paper_pulp > 0`. It
 draws from `keyed_rng(sheet.seed, "pulp")`, so the sheet's generator is where it was. Its cells are
-full-size pixels like any noise cell, and the fields come through `Sheet._drawn`.
+full-size pixels like any noise cell, and the fields come through `Sheet.noise(cell, octaves, rng)`.
 
 - `grain = 0.45 (paper - 0.5) + 0.75 (speck - 0.5) + 0.45 (mottle - 0.5)`, `speck = fbm(1.7, 2)`, `mottle =
   fbm(9, 3)`. The image is multiplied by `1 + amount * grain` and has `0.05 * max(amount * grain, -0.1)`
@@ -134,7 +136,8 @@ full-size pixels like any noise cell, and the fields come through `Sheet._drawn`
 
 `toned_papers.py`: `PAPERS: dict[str, PaperStyle]`, exported. Keys and `paper_hex`: `buff #cdb995`, `brown
 #806a5b`, `blue_grey #8b979c`, `night #262d42`, `black #23211f`, `cyanotype #1d4266`. Pulp 0.18 for `buff`,
-0.30 for the middle two, 0.34 for the dark three; `paper_edge="faded"`, worn 0.15, vignette 0.12.
+0.30 for the middle two, 0.34 for the dark three; `paper_edge="aged"`, worn 0.30, vignette 0.34 for `buff`, 0.26
+for the middle two and 0.17 for the dark three.
 
 ### 5. Pastel (#281), new `pastel_marks.py`
 
@@ -248,7 +251,7 @@ with each option, `wash_cells`, `charge`, `salt`, `resist`, a sheet's five field
   registry still answers; each body colour over indigo; the default pigment sheet's names and pixels equal
   today's pin, a named body colour's row is lighter with strength; each paper's texture by standard
   deviation, fibres by count of outliers, its mean within 4 levels of its hex; `paper_pulp=0` draws nothing;
-  `faded` lightens a dark sheet's edge; the covered share of `pastel` at pressures 0, 0.25, 0.5, 0.75 and 1;
+  `aged` pales a dark sheet and browns a cream one, unevenly, at the edge; the covered share of `pastel` at pressures 0, 0.25, 0.5, 0.75 and 1;
   it catches high paper first; a pressure field; refusals.
 - **#282**: the four against pins from the kit; a hole; opposite windings; `edge_distance` against the exact
   disc, square and an empty corner; its sign; `nearest_seed` against brute force (Hypothesis, small grids);

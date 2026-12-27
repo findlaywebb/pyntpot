@@ -1,6 +1,6 @@
 """The tip: the bristle fields a stamp samples across and along a stroke.
 
-Key names: `tip_band`, bandlimiting the tip's weights; `tip_drift`, each bristle's drift
+Key names: `tip_band`, bandlimiting the tip's weights, and `band_each`, by each stroke's width; `tip_drift`, each bristle's drift
 phase; `unfold`, scaling a drift back until the tip stops crossing itself; `fbm1`, fractal
 noise along a stroke with no period; `spread`, carrying a per-bristle field onto the
 sampled tip; `smooth_path`, rounding a path's corners to the brush's width.
@@ -17,6 +17,8 @@ import numpy as np
 from pyntpot.ink.brush import Brush
 from pyntpot.ink.noise import F32
 
+#: Half the width of each of the three boxes that stand for a Gaussian, in its sigmas.
+_BOX = 0.95
 #: Fewest samples across a tip that can be smoothed.
 _MIN_TIP = 3
 #: Fewest samples across a tip that has a neighbour to cross.
@@ -50,7 +52,7 @@ def tip_band(w: np.ndarray, sigma: float) -> np.ndarray:
         The smoothed weights, or `w` itself when the smoothing rounds to under
         one sample or the tip is too narrow to smooth.
     """
-    r = round(sigma * 0.95)
+    r = round(sigma * _BOX)
     if r < 1 or w.shape[1] < _MIN_TIP:
         return w
     r = min(r, (w.shape[1] - 1) // 2)
@@ -59,6 +61,24 @@ def tip_band(w: np.ndarray, sigma: float) -> np.ndarray:
     if len(w) >= _ROW_SUM_MIN_SAMPLES:
         return _boxes_down(w, r)
     return _boxes_along(w, r)
+
+
+def band_each(lane: np.ndarray, reach: float, width: float | np.ndarray) -> np.ndarray:
+    """`tip_band` over `reach` divided by a stroke's mean width, for one stroke or for many at once.
+
+    A stroke whose width is 0 is left as it was.
+    """
+    if np.ndim(width) == 0:
+        return tip_band(lane, reach / float(width)) if width > 0 else lane
+    out = lane.copy()
+    # Strokes that are smoothed over the same number of samples go through together.
+    sigmas = [reach / each if each > 0 else 0.0 for each in np.asarray(width, np.float64).tolist()]
+    samples = np.array([round(sigma * _BOX) for sigma in sigmas])
+    for count in np.unique(samples):
+        same = np.flatnonzero(samples == count)
+        rows = lane[same].reshape(-1, lane.shape[-1])
+        out[same] = tip_band(rows, sigmas[same[0]]).reshape(len(same), *lane.shape[1:])
+    return out
 
 
 def _boxes_along(w: np.ndarray, r: int) -> np.ndarray:
@@ -137,7 +157,8 @@ def unfold(off: np.ndarray, base: np.ndarray, jitter: np.ndarray, keep: float = 
     would have folded it.
 
     Args:
-        off: The offsets across the tip, `(samples, tip)`.
+        off: The offsets across the tip, `(samples, tip)`, or many strokes of them with the strokes
+            first, each then scaled by a number of its own.
         base: The same without the drift.
         jitter: The drift alone.
         keep: The share of the nominal bristle spacing that has to survive.
@@ -145,18 +166,19 @@ def unfold(off: np.ndarray, base: np.ndarray, jitter: np.ndarray, keep: float = 
     Returns:
         The offsets, with the drift scaled back if it had to be.
     """
-    if off.shape[1] < _MIN_PAIR:
+    if off.shape[-1] < _MIN_PAIR:
         return off
-    dbase = np.diff(base, axis=1)
-    djit = np.diff(jitter, axis=1)
+    dbase = np.diff(base, axis=-1)
+    djit = np.diff(jitter, axis=-1)
     close = djit < 0
     if not close.any():
         return off
-    room = (dbase * F32(1.0 - keep))[close] / -djit[close]
-    k = float(room.min())
-    if k >= 1.0:
+    room = np.full(djit.shape, np.inf, np.result_type(dbase, djit))
+    room[close] = (dbase * F32(1.0 - keep))[close] / -djit[close]
+    k = room.min(axis=(-2, -1), keepdims=True)
+    if (k >= 1.0).all():
         return off
-    return base + jitter * F32(k)
+    return np.where(k >= 1.0, off, base + jitter * k.astype(F32))
 
 
 def fbm1(
@@ -218,17 +240,17 @@ def spread(vals: np.ndarray, u_log: np.ndarray, u: np.ndarray) -> np.ndarray:
     one bristle to the next instead of running continuously across the mark.
 
     Args:
-        vals: The field, `(samples, logical bristles)`.
+        vals: The field, `(samples, logical bristles)`, or many strokes of it, `(strokes, samples, logical bristles)`.
         u_log: The logical bristles' positions across the tip, ascending.
         u: The sampled positions across the tip.
 
     Returns:
-        The field at `(samples, len(u))`.
+        The field at `(samples, len(u))`, with the strokes before them if there were any.
     """
     idx = np.clip(np.searchsorted(u_log, u) - 1, 0, len(u_log) - 2)
     span = u_log[idx + 1] - u_log[idx]
     f = ((u - u_log[idx]) / np.where(span == 0, 1.0, span)).astype(F32)
-    return vals[:, idx] * (1.0 - f) + vals[:, idx + 1] * f
+    return vals[..., idx] * (1.0 - f) + vals[..., idx + 1] * f
 
 
 def smooth_path(
@@ -261,7 +283,7 @@ def smooth_path(
     Returns:
         `x` and `y`, smoothed in place.
     """
-    r = int(min(max(round(radius / max(step, 1e-3)), 1), max(len(x) // 3, 1)))
+    r = smoothing_reach(len(x), radius, step)
     n, k = len(x), 2 * r + 1
     pad = np.zeros(n + k, F32)
     cs = np.empty(n + k, F32)
@@ -281,3 +303,8 @@ def smooth_path(
                 # The mean there is the end already, but for the running sum's rounding.
                 arr[0], arr[-1] = first, last
     return x, y
+
+
+def smoothing_reach(count: int, radius: float, step: float) -> int:
+    """How many samples each way `smooth_path` takes a mean over, on a path of `count`."""
+    return int(min(max(round(radius / max(step, 1e-3)), 1), max(count // 3, 1)))
