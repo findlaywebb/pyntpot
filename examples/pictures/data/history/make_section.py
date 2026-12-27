@@ -1,7 +1,7 @@
 """Rebuild `section.npz`: the land and the rock under a line from Yr Wyddfa to London.
 
 It fetches nothing. Give it a folder holding the SRTM one arc second tiles the line crosses, as
-`TILE.SRTMGL1.hgt.zip`, and the answers of the BGS 625k bedrock service, `seg00.json` onward,
+`TILE.SRTMGL1.hgt.zip`, `ends.json` (where the line's two ends are, from Wikidata), and the answers of the BGS 625k bedrock service, `seg00.json` onward,
 that `README.md` beside it describes.
 """
 
@@ -14,13 +14,25 @@ from typing import Any
 
 import numpy as np
 
-#: The ends of the line: the summit of Yr Wyddfa and St Paul's Cathedral.
-WYDDFA, LONDON = (53.0685, -4.0763), (51.5138, -0.0984)
+#: The Wikidata items at the line's ends: Yr Wyddfa and St Paul's Cathedral.
+ENDS = ("Q217142", "Q173882")
 #: Points along the line, about 0.4 km apart.
 POINTS = 801
 #: The fields of a unit the file keeps, as the service names them.
 FIELDS = ("map_code", "lex_d", "rcs_d", "max_period", "min_period")
 EARTH_KM = 6371.0
+
+
+def ends(path: Path) -> list[tuple[float, float]]:
+    """Where each of `ENDS` is, as latitude and longitude, from the saved answer."""
+    found = {
+        row["m"]["value"].rsplit("/", 1)[-1]: (
+            float(row["lat"]["value"]),
+            float(row["lon"]["value"]),
+        )
+        for row in json.loads(path.read_text(encoding="utf-8"))["results"]["bindings"]
+    }
+    return [found[item] for item in ENDS]
 
 
 def heights(folder: Path, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
@@ -75,8 +87,9 @@ def main() -> None:
     ask.add_argument("sources", type=Path, help="the folder of downloaded sources")
     ask.add_argument("--out", type=Path, default=Path(__file__).parent, help="where to write")
     given = ask.parse_args()
-    lat = np.linspace(WYDDFA[0], LONDON[0], POINTS)
-    lon = np.linspace(WYDDFA[1], LONDON[1], POINTS)
+    first, last = ends(given.sources / "ends.json")
+    lat = np.linspace(first[0], last[0], POINTS)
+    lon = np.linspace(first[1], last[1], POINTS)
     mid = np.radians((lat[1:] + lat[:-1]) / 2)
     step = np.hypot(np.radians(np.diff(lat)), np.radians(np.diff(lon)) * np.cos(mid))
     under, table = units(given.sources, lat, lon)

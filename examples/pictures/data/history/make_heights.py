@@ -64,7 +64,6 @@ def entry(q: str, cells: dict[str, Any], *, river: bool) -> dict[str, Any]:
         out["length_km"] = round(float(cells["v"]) / 1000)
         return out
     out["height_m"] = round(float(cells["v"]))
-    out["lat"], out["lon"] = round(float(cells["lat"]), 3), round(float(cells["lon"]), 3)
     return out
 
 

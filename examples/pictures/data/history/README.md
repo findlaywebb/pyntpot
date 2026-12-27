@@ -67,12 +67,12 @@ of the storm, not its strength.
 
 Source: [Wikidata](https://query.wikidata.org/), CC0, asked on 27 December 2026 for the
 best-ranked height (`P2044`) or length (`P2043`) of each thing, normalised to metres, with its
-English and Welsh labels and summit (`P625`), by English label or English Wikipedia title.
+English and Welsh labels, by English label or English Wikipedia title.
 `make_heights.py` builds it from the saved JSON answers and lists what it keeps.
 
 | File | What it holds | Check |
 | --- | --- | --- |
-| `heights.json` | `british mountains` (30), `world mountains` (19): `name`, `wikidata`, `height_m`, `lat`, `lon`. `british rivers` (18), `world rivers` (19): `name`, `wikidata`, `length_km`. Each greatest first. | The CIA World Factbook's lists (public domain) give Everest 8,849 m, K2 8,611, Aconcagua 6,960, Kilimanjaro 5,895, the Nile 6,650 km, the Amazon 6,436 and the Yangtze 6,300: each within 1% here. SRTM's highest cell at Ben Nevis is 1,338 m against 1,345. |
+| `heights.json` | `british mountains` (30), `world mountains` (19): `name`, `wikidata`, `height_m`. `british rivers` (18), `world rivers` (19): `name`, `wikidata`, `length_km`. Each greatest first. | The CIA World Factbook's lists (public domain) give Everest 8,849 m, K2 8,611, Aconcagua 6,960, Kilimanjaro 5,895, the Nile 6,650 km, the Amazon 6,436 and the Yangtze 6,300: each within 1% here. SRTM's highest cell at Ben Nevis is 1,338 m against 1,345. |
 
 A river here is the named river alone: the Factbook measures the Mississippi with the Missouri,
 the Ob with the Irtysh and the Amur with the Argun, and is much longer for those three, and for
@@ -105,7 +105,9 @@ Sources: NASA's SRTM at one arc second, tiles N53W005, N53W004, N52W004, N52W003
 N51W002 and N51W001, from [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/)
 (public domain); and the BGS Geology 625k bedrock layer,
 [`bgsgeology625kbedrock`](https://ogcapi.bgs.ac.uk/collections/bgsgeology625kbedrock), asked for
-the box round each tenth of the line and saved as `seg00.json` to `seg09.json`. Contains British
+the box round each tenth of the line and saved as `seg00.json` to `seg09.json`; and `ends.json`,
+the Wikidata answer giving the coordinates (`P625`) of Yr Wyddfa (Q217142) and St Paul's
+Cathedral (Q173882), as `m`, `lat` and `lon`. Contains British
 Geological Survey materials, copyright UKRI 2026, under the Open Government Licence v3.
 `make_section.py` builds it.
 
