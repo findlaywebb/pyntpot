@@ -12,6 +12,7 @@ import dataclasses
 from collections.abc import Callable, Sequence
 
 import numpy as np
+from form_kit import as_one_wash
 from nature_kit import Patch, Plate, paint, soft_noise
 
 from pyntpot.ink import (
@@ -80,7 +81,11 @@ def _washes(ground: str, shapes: Sequence[Shape]) -> Recipe:
     """Every part washed in its own colour, thicker towards the shade, its edge never quite the drawing's."""
     parts: dict[Selector, Handling] = {
         "*": Handling(
-            fill=_laid, stroke="none", body=(0.72, 1.0), toward_deg=LIGHT, loose_colour=EDGE
+            fill=as_one_wash(_laid),
+            stroke="none",
+            body=(0.72, 1.0),
+            toward_deg=LIGHT,
+            loose_colour=EDGE,
         )
     }
     for colour in {shape.fill for shape in shapes if shape.fill is not None}:

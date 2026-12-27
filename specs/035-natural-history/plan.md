@@ -18,8 +18,9 @@ colour where the light falls, then the few lines. The light is from the top left
 ## Files to touch
 
 - `examples/pictures/`: `nature_kit.py`; `birds_eggs.py`, `egg_kit.py`, `egg_table.py`; `butterfly_drawer.py`, `butterfly_kit.py`;
-  `dog_rose.py`; `field_notebook.py`; `natural-history.toml`
-- `examples/pictures/data/nature/`: `make_butterflies.py` and `butterflies.svg`; `make_rose.py` and `dog-rose.svg`; `README.md`
+  `form_kit.py`; `dog_rose.py`; `field_notebook.py`; `natural-history.toml`
+- `examples/pictures/data/nature/`: `make_butterflies.py` and `butterflies.svg`; `make_rose.py` and `dog-rose.svg`;
+  `make_notebook.py` and `notebook.svg`; `README.md`
 - Written by `make_pictures.py`: `docs/pictures/natural-history/`, `docs/pictures/natural-history.md`, `docs/pictures/index.md`, the
   nav in `mkdocs.yml`, `tests/golden/pictures/natural-history/`
 

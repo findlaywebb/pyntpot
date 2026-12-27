@@ -1,12 +1,12 @@
 """What turns a flat part of a drawing into a round one, for the plates painted from drawings of our own.
 
-`crescent` is the side of a part that faces one way, as wide as the part is thick; `with_lines` picks the shapes a pass needs, so
+`as_one_wash` makes a recipe's fill of what lays one pigment; `crescent` is the side of a part that faces one way, as wide as the part is thick; `with_lines` picks the shapes a pass needs, so
 that it does not redraw every line of the drawing; `weakened` changes a layer's strength, or lays it as body colour.
 
 It is a helper, not a picture.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
 
@@ -18,6 +18,23 @@ HALF = 0.5
 _PLAIN = 2
 #: The thickest a part is taken to be, in full-size pixels: its shade is no wider than suits that.
 _THICK = 60
+
+
+type OneLaid = Callable[[np.ndarray, np.ndarray, Sheet, int], np.ndarray]
+type AllLaid = Callable[
+    [np.ndarray, Mapping[str, np.ndarray], Sheet, int], Mapping[str, np.ndarray]
+]
+
+
+def as_one_wash(lay: OneLaid) -> AllLaid:
+    """A fill for a recipe from what lays one pigment: a mixture is one wash, so every pigment in it takes the same edge and dots."""
+
+    def fill(
+        cover: np.ndarray, strengths: Mapping[str, np.ndarray], sheet: Sheet, seed: int
+    ) -> Mapping[str, np.ndarray]:
+        return {name: lay(cover, strength, sheet, seed) for name, strength in strengths.items()}
+
+    return fill
 
 
 def has_edge(cover: np.ndarray) -> bool:

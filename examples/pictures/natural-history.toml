@@ -33,6 +33,7 @@ data = "After the manner of Anna Atkins, *Photographs of British Algae*, begun i
 width = 1100
 quality = 88
 
+[[picture]]
 script = "butterfly_drawer"
 title = "A drawer of British butterflies"
 alt = "A mahogany drawer lined with stained cream paper, holding nine pinned butterflies above small handwritten labels: swallowtail, peacock, red admiral, brimstone, marbled white, a worn small tortoiseshell, small copper, orange-tip and common blue. A tenth label, for a purple emperor, has only a pin above it"

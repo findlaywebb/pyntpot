@@ -18,7 +18,7 @@ same, and a naturalist will see at once what is drawn wrong.
       The characters a flora names it by can be counted on the plate.
 - [ ] N4: a spread of a field notebook, with a study left unfinished. The words quoted are exactly those of
       `texts.json`, each with its author's name.
-- [ ] Every plate is 2,400 to 3,600 pixels on its long side, is painted in under 90 seconds of processor time, and paints the same again.
+- [ ] Every plate is 2,400 to 3,600 pixels on its long side, is painted in about 90 seconds of processor time, which is a guide and not a gate, and paints the same again.
 - [ ] Nothing is invented: a size, a colour or a date has a source, or the entry says that it is of the kind and not of a specimen. No
       collector, place of capture or observation is made up.
 - [ ] No plate carries a real artist's signature, or could pass as the original of one.

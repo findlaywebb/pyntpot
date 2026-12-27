@@ -2,7 +2,7 @@
 
 - [x] The family's helper
 - [x] N1 eggs: draw, colour, letter, look, enter
-- [ ] N9 butterflies: draw, colour, letter, look, enter
+- [x] N9 butterflies: draw, colour, letter, look, enter
 - [ ] N7 dog rose: draw, colour, letter, look, enter
 - [ ] N4 notebook spread: draw, colour, letter, look, enter
 - [ ] The data's README

@@ -7,15 +7,13 @@ scripts that draw them take no folder.
 
 ## Drawings
 
-Three SVG files, each written by a script beside it, with a class on every kind of part so that a
+SVG files, each written by a script beside it, with a class on every kind of part so that a
 recipe can paint it. They are under the package's own licence. Each is of the kind and of no one specimen: it was drawn from
 what is generally known of the species, and not measured or traced.
 
 | File | What it holds | Written by |
 | --- | --- | --- |
 | `butterflies.svg` | The right wings of nine British butterflies, a group with an id for each: ground, markings, veins and fringe. A forewing is 100 units long. | `make_butterflies.py` |
-| `dog-rose.svg` | *Rosa canina* in millimetres, in seven groups: the shoot, the fruit, a flower cut down the middle, a petal, the sepals, a cut hip and a seed. The last two are enlarged. | `make_rose.py` |
-| `notebook.svg` | Three studies of the wild daffodil and four of the swift, a group with an id for each. | `make_notebook.py`, which takes its pencil from `make_rose.py` |
 
 ## Werner's Nomenclature of Colours
 
