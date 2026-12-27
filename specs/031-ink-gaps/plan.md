@@ -141,18 +141,24 @@ for the middle two and 0.17 for the dark three.
 
 ### 5. Pastel (#281), new `pastel_marks.py`
 
-`pastel(cover, sheet, *, pressure: float | np.ndarray, dust: float = 0.12) -> np.ndarray`, a density for any
-pigment.
+`pastel(cover, sheet, *, pressure: float | np.ndarray, rub: float | np.ndarray = 0.0, rub_angle: float =
+0.5, seed: int = 0) -> np.ndarray`, a density for any pigment.
 
 ```
-low, slow = blur(paper, 2 k), blur(paper, 24 k)
-t = ranked(2.6 (paper - low) + 0.9 (low - slow) + 0.15 slow)          # 0 to 1, evenly spread
-caught = smoothstep(t - (1.275 - 1.55 pressure), 0.55)                # nothing at 0, all at 1
-dens = cover * (caught ** 1.6 * (0.15 + 0.85 pressure) * (0.35 + 0.65 t) + dust * pressure * (0.6 + 0.8 ranked(low)))
+lie = even(tooth + 0.8 speck + 1.1 lump + 0.5 felt)                   # each about 0 with a spread of 1
+touch = cover * pressure;  spread = 1.0 - 0.3 touch
+thick = 2.2 touch ** 1.5 * exp(spread * lie - 0.3 spread ** 2)          # one hump of dust, a tail of full grains
+thick = thick toward (smeared along rub_angle, into the hollows) by rub, less where the finger missed
+thick = thick + 0.5 blur(thick, 3 px)                                 # dust
+dens = (1 - exp(-thick)) ** 2.2                                       # a pigment that covers hides that share
 ```
+
+The first design set a threshold on the tooth. Beside the Whistler it was a stencil: 31% of a middling tone in its
+middle half, where the scan has 58 to 76%. This one has 53 to 56% at pressures of 0.2 to 0.5. `seed` takes the place of `dust`, so that two
+colours laid over each other do not share their lumps.
 
 `ranked(field)`, the share of a field lying under each value, comes out of `resist` into `noise.py` with the
-same arithmetic. `pressure` is checked by `checks.checked` and must not pass 1; `dust` is a share. A tone is
+same arithmetic. `pressure` and `rub` are checked by `checks.checked` and must not pass 1. A tone is
 given by how much paper is covered, so a nebula or a moon handed in as `pressure` comes out in grains and
 not as an airbrushed veil.
 

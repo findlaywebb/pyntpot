@@ -466,6 +466,7 @@ pyntpot.ink.misfit(cover: np.ndarray, *, miss_px: float = 3.0, shift_px: tuple[f
 pyntpot.ink.paint_by_recipe(shapes: Sequence[Shape], recipe: Recipe, *, w: int, h: int, seed: int = 0, scale: float = 1.0) -> np.ndarray
 pyntpot.ink.paint_drawing(shapes: Sequence[Shape], *, w: int, h: int, brushes: Mapping[str, str] | None = None, pen: str = 'MAJ6-e', seed: int = 0) -> np.ndarray
 pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
+pyntpot.ink.pastel(cover: np.ndarray, sheet: Sheet, *, pressure: float | np.ndarray, rub: float | np.ndarray = 0.0, rub_angle: float = 0.5, seed: int = 0) -> np.ndarray
 pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]
 pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment
 pyntpot.ink.pigment_densities(dens: np.ndarray, aux: dict[str, np.ndarray] | None, b: Brush) -> list[np.ndarray]
