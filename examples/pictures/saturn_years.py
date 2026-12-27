@@ -10,15 +10,17 @@ from pathlib import Path
 
 import numpy as np
 from chalk_kit import body, gouache, toned_page
-from painting_kit import Page, filled, layer, paint_from_command, ramp
+from painting_kit import Page, layer, paint_from_command
 from saturn_kit import FLAT, PITCH, STEP, Places, Study, band, ribbon, studies
 
 from pyntpot.ink import (
     Looseness,
     Pen,
     WashOptions,
+    filled,
     ink_lines,
     misfit,
+    ramp,
     redraw_line,
     wash,
 )
@@ -80,7 +82,7 @@ class Table:
     def mask(self, shapes: list[np.ndarray], *, miss: float = 1.5, seed: int = 0) -> np.ndarray:
         """Shapes filled as a hand fills them."""
         sheet = self.page.sheet
-        cover = filled([shape * sheet.scale for shape in shapes], sheet.w, sheet.h)
+        cover = filled([shape * sheet.scale for shape in shapes], w=sheet.w, h=sheet.h)
         return misfit(cover, miss_px=miss, scale=sheet.scale, seed=seed)
 
     def opaque(self, cover: np.ndarray, colour: str, thick: float, seed: int) -> "Table":

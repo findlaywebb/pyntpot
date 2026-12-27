@@ -15,7 +15,7 @@ from typing import Literal, Self
 
 import numpy as np
 from ink_strokes_kit import to_scale
-from painting_kit import blurred, filled, layer, ramp
+from painting_kit import layer
 
 from pyntpot.ink import (
     BrushStroke,
@@ -24,10 +24,13 @@ from pyntpot.ink import (
     PaperStyle,
     Sheet,
     WetWash,
+    blurred,
     brush_mark,
     composite,
+    filled,
     lay_strokes,
     paper_plate,
+    ramp,
     rgb,
     save_image,
 )
@@ -197,11 +200,11 @@ def seal(page: InkPage, at: tuple[float, float], side_px: float, figure: Figure)
         return placed(np.array(corners) + rng.normal(0, 0.008, (len(corners), 2)))
 
     w, h = sheet.w, sheet.h
-    paste = filled([square(_FRAME)], w, h) - filled([square(_FRAME + _THICK)], w, h)
-    paste += filled([placed(shape) for shape in _figure(figure)], w, h)
+    paste = filled([square(_FRAME)], w=w, h=h) - filled([square(_FRAME + _THICK)], w=w, h=h)
+    paste += filled([placed(shape) for shape in _figure(figure)], w=w, h=h)
     if figure == "leaf":
         vein = [(0.485, 0.24), (0.515, 0.24), (0.51, 0.80), (0.49, 0.80)]
-        paste -= filled([placed(vein)], w, h)
+        paste -= filled([placed(vein)], w=w, h=h)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32) / (side_px * sheet.scale)
     x, y = x - at[0] / side_px, y - at[1] / side_px
     # Pressed harder down one side, starved at the far corner, and one speck of the stone missing.
