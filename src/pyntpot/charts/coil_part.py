@@ -70,13 +70,13 @@ class Coil:
     def __post_init__(self) -> None:
         """Refuse a table that no coil can stand for."""
         amounts = numbers(self.amounts)
-        wrong = np.flatnonzero(~(amounts >= 0))
+        wrong = np.flatnonzero(~((amounts >= 0) & np.isfinite(amounts)))
         if len(wrong):
             raise ValueError(
                 f"Coil: amount {wrong[0]} is {amounts[wrong[0]]}, and a length is 0 or more"
             )
-        sizes = (self.radius, self.px_each, self.thick_px)
-        if min(sizes) <= 0 or min(self.gap_px, self.lead_px) < 0:
+        sizes, rooms = (self.radius, self.px_each, self.thick_px), (self.gap_px, self.lead_px)
+        if not (all(size > 0 for size in sizes) and all(room >= 0 for room in rooms)):
             raise ValueError(
                 "Coil: radius, px_each and thick_px are over 0, and gap_px and lead_px 0 or more"
             )

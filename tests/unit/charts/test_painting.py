@@ -1,5 +1,6 @@
 """The painter: the order things are laid in, the grid that stops, a proof, and values read back off the paint."""
 
+import logging
 from dataclasses import replace
 
 import numpy as np
@@ -99,6 +100,26 @@ def test_the_title_is_over_the_chart_and_the_note_under_it() -> None:
     assert 240 < feet[1] < 300
 
 
+def test_a_title_keeps_off_the_page_s_edge_and_off_the_chart() -> None:
+    """Its capitals are under a margin of 13.5 pixels, a share of the page's height, and over the grid at 40."""
+    (title,) = Chart((400, 300), [Grid(PANEL)], title="Trade", manner=PLAIN).drawn()[-1].words
+    assert title.anchor is not None
+    foot = title.anchor[1]
+    assert foot - measure_setting(title)[1] - 13.5 > 3
+    assert 40 - foot > 3
+
+
+def test_a_note_of_many_rows_is_made_to_fit_under_the_chart() -> None:
+    """Three rows in the 46 pixels from the grid to the margin are set smaller, tails and all."""
+    text = "In tons.\nBy sea.\nBy land."
+    rows = Chart((400, 300), [Grid(PANEL)], note=text, manner=PLAIN).drawn()[-1].words
+    first, last = rows[0], rows[-1]
+    assert first.anchor is not None
+    assert last.anchor is not None
+    assert first.anchor[1] - 0.72 * first.size > 240
+    assert last.anchor[1] + 0.22 * last.size < 300 - 13.5
+
+
 def test_layers_take_ink_of_the_caller_s_own() -> None:
     """What is added to the ink is over the colour and under the letters."""
     shape = Drawn(colours=[Coloured([_box(20, 20, 180, 180)], "#e0a838")])
@@ -196,6 +217,22 @@ class TestDrawingBoard:
             pytest.approx(100, abs=3),
         )
 
+    @pytest.mark.parametrize("size", [17.0, 20.0, 25.0, 30.3])
+    def test_a_character_alone_is_ruled_in_its_place(self, size) -> None:
+        """One figure or letter has nothing to be spread between, and stands with its middle where it was set."""
+        letters = "0258EHOX"
+        words = [
+            Setting(char, size, anchor=(50 + 50 * n, 60), align="middle", face="engraver-roman")
+            for n, char in enumerate(letters)
+        ]
+        layers = chart_layers(Chart((450, 100), [Drawn(words=words)], manner=GOUACHE))
+        ink = layers.words[-1][0] > 0.1
+        middles = []
+        for n in range(len(letters)):
+            columns = np.flatnonzero(ink[:, 25 + 50 * n : 75 + 50 * n].any(axis=0))
+            middles.append((columns.min() + columns.max() + 1) / 2)
+        assert middles == pytest.approx([25] * len(letters), abs=1.5)
+
     def test_a_character_with_no_strokes_is_left_to_the_face(self) -> None:
         """The word is lettered all the same, and by the other way."""
         words = [Setting(text, 24, anchor=(60, 100)) for text in ("Work", "Wörk")]
@@ -214,6 +251,61 @@ class TestDrawingBoard:
         assert image[40:160, 40:360].mean(axis=(0, 1)) == pytest.approx(
             rgb(Colour("#596aa1")), rel=0.1
         )
+
+
+class TestWhatCannotBePainted:
+    """Shapes and lines with a hole in their points, and words off the page, are not left out in silence."""
+
+    GOOD = np.array([(50.0, 50), (150, 50), (150, 150)])
+    BROKEN = np.array([(50.0, 50), (150, np.nan), (150, 150)])
+
+    @pytest.mark.parametrize(
+        ("drawn", "message"),
+        [
+            (
+                Drawn(colours=[Coloured([GOOD, BROKEN], "#b0182f")]),
+                "shape 1 in #b0182f has a missing point",
+            ),
+            (
+                Drawn(stripes=[Striped([GOOD, BROKEN], "#b0182f")]),
+                "stripe 1 in #b0182f has a missing point",
+            ),
+            (Drawn(stripes=[Striped([GOOD[:1]], "#b0182f")]), "stripe 0 in #b0182f goes nowhere"),
+            (Drawn(stripes=[Striped([GOOD[:0]], "#b0182f")]), "stripe 0 in #b0182f goes nowhere"),
+            (
+                Drawn(stripes=[Striped([GOOD[[0, 0]]], "#b0182f")]),
+                "stripe 0 in #b0182f goes nowhere",
+            ),
+            (Drawn(lines=[Inked([GOOD, BROKEN], "fine")]), "line 1 .* has a missing point"),
+        ],
+        ids=["shape", "stripe", "stripe-of-a-point", "empty-stripe", "stripe-in-place", "line"],
+    )
+    def test_a_hole_in_the_points_is_refused(self, drawn, message) -> None:
+        """The message says which, where all of the part used to go unpainted."""
+        with pytest.raises(ValueError, match=message):
+            paint_chart(Chart((200, 200), [drawn], manner=PLAIN))
+
+    def test_a_thing_off_the_page_is_told_of(self, caplog) -> None:
+        """Words and colour that no part of the page has are named in the log, and what is half on it is not."""
+        far = np.array([1000.0, 0])
+        words = [
+            Setting("Kendal", 20, anchor=(1000, 50)),
+            Setting("Keswick", 20, anchor=(-10, 50)),
+            Setting("Penrith", 20, path=[(0, 900), (100, 900)]),
+        ]
+        off = Drawn(
+            colours=[Coloured([self.GOOD, self.GOOD + far], "#b0182f")],
+            stripes=[Striped([self.GOOD + far], "#e0a838")],
+            words=words,
+        )
+        with caplog.at_level(logging.WARNING, logger="pyntpot.charts"):
+            Chart((200, 200), [off], manner=PLAIN).drawn()
+        assert [message.split(":")[0] for message in caplog.messages] == [
+            "1 of 2 shapes in #b0182f",
+            "1 of 1 stripes in #e0a838",
+            "'Kendal'",
+            "'Penrith'",
+        ]
 
 
 def test_shapes_of_one_colour_share_their_layers() -> None:

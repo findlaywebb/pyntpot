@@ -44,6 +44,14 @@ def test_the_lead_comes_in_level_to_the_top() -> None:
     assert off[0] == pytest.approx((0, -1))
 
 
+def test_the_brush_goes_along_the_ribbon() -> None:
+    """The way its streaks follow is the ribbon's own middle, a thickness and a gap nearer the centre each turn."""
+    (colour,) = Coil((500, 500), 300, [1000], 1, thick_px=30, gap_px=10).drawn(LITHOGRAPH).colours
+    assert isinstance(colour.brushed, np.ndarray)
+    reach = np.hypot(*(colour.brushed - 500).T)
+    assert (reach[0], reach.min() > 270) == (pytest.approx(300), True)
+
+
 def test_nothing_is_no_length() -> None:
     """An amount of nought takes no colour and no line, and its neighbours meet."""
     drawn = Coil((500, 500), 300, [100, 0, 100], 1, colours=["#111111", "#222222", "#333333"])
@@ -57,9 +65,21 @@ def test_nothing_is_no_length() -> None:
         ({"amounts": [1, None]}, "amount 1 is nan"),
         ({"amounts": [1, 2], "colours": ["#111111"]}, "amounts has 2, colours has 1"),
         ({"amounts": [1], "thick_px": 0}, "thick_px are over 0"),
+        ({"amounts": [1], "px_each": float("nan")}, "px_each and thick_px are over 0"),
+        ({"amounts": [1], "gap_px": float("nan")}, "gap_px and lead_px 0 or more"),
         ({"amounts": [1000000]}, "px_each may be up to 0.0"),
+        ({"amounts": [1, float("inf")]}, "amount 1 is inf"),
     ],
-    ids=["under-nought", "missing", "colours", "no-width", "too-long"],
+    ids=[
+        "under-nought",
+        "missing",
+        "colours",
+        "no-width",
+        "no-length-known",
+        "no-gap-known",
+        "too-long",
+        "without-end",
+    ],
 )
 def test_a_table_that_is_no_coil_is_refused(given, message) -> None:
     """The message says which amount, or how long the ribbon may be."""
