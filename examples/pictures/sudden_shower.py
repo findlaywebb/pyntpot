@@ -161,7 +161,7 @@ def rain(slant: float, count: int, rng: np.random.Generator) -> list[np.ndarray]
             line = start + np.linspace(0, long, 5)[:, None] * np.array(
                 [slant + rng.normal(0, 0.0025), 1.0]
             )
-            cuts.append(ribbon(line, rng.uniform(1.9, 3.3) * np.array([0.5, 1.0, 1.1, 0.9, 0.5])))
+            cuts.append(ribbon(line, rng.uniform(1.5, 2.8) * np.array([0.5, 1.0, 1.1, 0.9, 0.5])))
             y += long + rng.gamma(1.6, 70)
     return cuts
 
@@ -203,33 +203,28 @@ def main(out_dir: Path, size: int = W) -> Path:
         [np.array([(LEFT, TOP), (RIGHT, TOP), (RIGHT, BOTTOM), (LEFT, BOTTOM)], float)]
     )
     block = {name: press.cut(drawn.mask(name) * frame) for name in COLOURS}
-    whole = press.cut(frame)
     air = press.cut(frame * press.mask([np.array([(0, 0), (W, 0), (W, 950), (0, 1150)], float)]))
     press.pull(air, "paynes_grey", 0.13, grain=0.5, baren=0.2)
     press.pull(block["water"], "azurite", 0.30 + 0.38 * press.wiped(BOTTOM, 1500), grain=0.4)
     press.pull(block["water"], "indigo", 0.5 * press.wiped(BOTTOM + 60, 2300), grain=0.4)
     press.pull(block["far"], "paynes_grey", 0.34)
     press.pull(block["bank"], "indigo", 0.62)
-    press.pull(block["deck"], "yellow_ochre", 0.62, grain=0.35)
+    press.pull(block["deck"], "yellow_ochre", 0.47, grain=0.35)
     press.pull(block["timber"], "burnt_sienna", 0.46, grain=0.35)
     press.pull(block["straw"], "naples_yellow", 0.8)
     press.pull(block["robe"], "indigo", 0.66)
-    press.pull(block["wear"], "cinnabar", 0.5)
-    press.pull(whole, "pine_soot", 0.88 * cloud(press, rng), grain=0.45, baren=0.2)
+    press.pull(block["wear"], "cinnabar", 0.36)
+    press.pull(frame, "pine_soot", 0.88 * cloud(press, rng), grain=0.45, baren=0.2)
     line = np.maximum(
         drawn.mask("key") * frame,
         press.mask(bars((LEFT, TOP, RIGHT, BOTTOM), wide=5.0, seed=SEED)),
     )
-    press.line(press.cut(line, finest_px=1.2), "indigo", 0.82)
-    for slant, count, tone in ((-0.16, 150, 0.52), (-0.095, 105, 0.42)):
-        press.pull(
-            press.cut(press.mask(rain(slant, count, rng)) * frame, finest_px=1.1),
-            "indigo",
-            tone,
-            grain=0.1,
-            baren=0.0,
-        )
-    return press.finish(whole).write(out_dir / "sudden-shower.png")
+    press.line(press.cut(line, finest_px=1.2), "indigo", 0.7)
+    for slant, count, tone in ((-0.16, 150, 0.47), (-0.095, 105, 0.38)):
+        # A rule and one long pull of the knife: straight already, so it is not cut again.
+        lines = press.mask(rain(slant, count, rng)) * frame
+        press.pull(lines, "indigo", tone, grain=0.1, baren=0.0)
+    return press.finish(frame).write(out_dir / "sudden-shower.png")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Fine wind, clear morning: a red mountain under bands of cloud, printed from eight blocks, after Hokusai.
+"""Fine wind, clear morning: a red mountain under bands of cloud, printed from five blocks, after Hokusai.
 
 It is our own cutting, from memory, of the composition of about 1830; nothing in it is copied from a scan, and it has
 no cartouche, no signature and no seal, since those would be his.

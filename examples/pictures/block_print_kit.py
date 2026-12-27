@@ -52,7 +52,7 @@ class Drawing:
         self._pens = {name: ImageDraw.Draw(block) for name, block in self._blocks.items()}
         self._rng = np.random.default_rng([seed, 11])
 
-    def lay(self, colour: str, outline: np.ndarray, *, line: float = 3.6) -> None:
+    def lay(self, colour: str, outline: np.ndarray, *, line: float = 2.8) -> None:
         """Lay a closed shape over what is there, in one colour, with a line round it unless that is 0."""
         shape = self._points(outline)
         for name, pen in self._pens.items():
