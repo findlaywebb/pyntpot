@@ -29,11 +29,15 @@ Stage c
 
 Stage d
 
-- [ ] After spec 028 is merged: `measure_setting` in place of 0.7 of the size in `axis`; the pinned label places still within 2 px
-- [ ] After spec 030 is merged: `examples/hand_drawn_chart.py`, its docs image, the how-to, with white lines shown once
+- [x] After spec 028 is merged: `measure_setting` in place of 0.7 of the size in `axis`; the pinned label places still within 2 px
+- [x] After spec 030 is merged: `examples/how_to_hand_drawn_chart.py`, its docs image, the how-to, with white lines shown once
 - [ ] Mutation-test the new functions
 
 ## Known weak
 
 - The crayon's specks show paler paper between them than Nightingale's do: hers go darker than her mean, and a density stops at 1.
 - On a proof a pencil's or a crayon's line is up to a quarter darker or paler than on the print.
+- The chart of the how-to beside Playfair's at 1:1: his stripes of colour swell from 4 to 10 px within a line and ours stay near 5,
+  and he letters large words on the washes. Our ruled lines break and vary as his do.
+- `hand_colour` takes its edge from the sheet: on one of the usual damp, 1, it fades over 6 px. On a dry print the painter has to say
+  `damp=0.15`.
