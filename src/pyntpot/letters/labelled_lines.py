@@ -9,8 +9,9 @@ where its label sits, and hand back lines for `ruled` and `ink_lines` and settin
 the pen, the ink and the face are the caller's. They choose no values to label. They know no sheet
 and work at full size: `LabelledLines.scaled` is for a larger one.
 
-Invariants: nothing is measured in a face, so a label's place does not depend on how wide it is; a
-turned label is never upside down; the setting given as a pattern is never changed.
+Invariants: a label's place does not depend on how wide it is; the labels of one axis stand on one
+baseline, by the tallest of them in the face they name, or by 0.7 of the type size when they name
+none, because a `Hand` writes those in a face of its own; a turned label is never upside down; the setting given as a pattern is never changed.
 """
 
 import dataclasses
@@ -23,12 +24,13 @@ from typing import Literal, Self
 import numpy as np
 
 from pyntpot.ink.polyline import Point
+from pyntpot.letters.glyph_run import measure_setting
 from pyntpot.letters.setting import Align, Setting
 
 Turned = Literal["level", "along", "across"]
 """Which way a label reads: `"level"` with the page, `"along"` its axis or `"across"` it."""
 
-#: The height of a figure or a capital, as a share of the type size.
+#: The height of a figure or a capital in the print hand, as a share of the type size.
 _CAPITAL = 0.7
 #: The gap from a tick's end to its label, as a share of the type size, when none is asked for.
 _GAP = 0.35
@@ -135,7 +137,8 @@ def axis(
         The axis as one rule, its ticks and its words.
 
     Raises:
-        ValueError: When the path is not two points or more with a length, or a distance is off it.
+        ValueError: When the path is not two points or more with a length, a distance is off it, or the
+            face that `words` names cannot set a label.
     """
     stand = TickStyle() if style is None else style
     path = _Path(along)
@@ -147,7 +150,8 @@ def axis(
         foot, out = path.foot(at, stand.side)
         if stand.tick_px:
             ticks.append(np.stack([foot, foot + out * stand.tick_px * share]))
-    written = [_label(text, path, at, pattern, stand) for at, text in labels if text]
+    tall = _tall(pattern, [text for _, text in labels if text])
+    written = [_label(text, path, at, pattern, stand, tall) for at, text in labels if text]
     return LabelledLines([path.points.copy()], ticks, [], written)
 
 
@@ -222,7 +226,7 @@ def leader(
     if words.anchor is None:
         raise ValueError("a leader starts from words set from an anchor, and these follow a path")
     x, y = words.anchor
-    capital = _CAPITAL * words.size
+    capital = _tall(words, words.lines[:1] or (words.text,))
     match words.align:
         case "start":
             start = np.array([x - gap_px, y - capital / 2])
@@ -296,12 +300,21 @@ def _reads(way: np.ndarray) -> bool:
     return bool(way[1] < 0) if abs(way[0]) < _UPRIGHT else bool(way[0] > 0)
 
 
-def _label(text: str, path: _Path, at: float, pattern: Setting, stand: TickStyle) -> Setting:
-    """One label at its tick."""
+def _tall(pattern: Setting, texts: Sequence[str]) -> float:
+    """How tall the tallest of some texts stands in the pattern's face."""
+    if not pattern.face or not texts:
+        return _CAPITAL * pattern.size
+    settings = [dataclasses.replace(pattern, text=text, lines=()) for text in texts]
+    return max(measure_setting(setting)[1] for setting in settings)
+
+
+def _label(
+    text: str, path: _Path, at: float, pattern: Setting, stand: TickStyle, capital: float
+) -> Setting:
+    """One label at its tick, by the height of the axis's tallest."""
     foot, out = path.foot(at, stand.side)
     size = pattern.size
     off = stand.tick_px + (_GAP * size if stand.gap_px is None else stand.gap_px)
-    capital = _CAPITAL * size
     if stand.turned == "level":
         # Under its tick a label hangs by its capitals, over it it stands on its baseline, and beside it
         # it is halfway: the way the tick points gives all three and everything between.

@@ -54,7 +54,9 @@ def _whole(rgb: np.ndarray | Sequence[float]) -> tuple[int, int, int]:
     return red, green, blue
 
 
-def flat_fill(cover: np.ndarray, body: np.ndarray, sheet: Sheet, seed: int) -> np.ndarray:
+def flat_fill(
+    cover: np.ndarray, mix: Mapping[str, np.ndarray], sheet: Sheet, seed: int
+) -> dict[str, np.ndarray]:
     """A fill with no edge of its own."""
     del sheet, seed
-    return cover * body
+    return {name: cover * body for name, body in mix.items()}

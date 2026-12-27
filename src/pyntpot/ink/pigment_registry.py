@@ -1,7 +1,7 @@
 """The pigment registry and the one lookup, `pigment`.
 
 Key types: `PigmentRegistry`, a read-only set of pigments keyed by canonical name; `PIGMENT_REGISTRY`,
-the shared registry of the 31 shipped pigments; `pigment`, which turns a `Pigment`, a name or a
+the shared registry of the shipped pigments; `pigment`, which turns a `Pigment`, a name or a
 `#rrggbb` into a `Pigment`.
 
 It holds no aliases and reads no theme: adding pigments returns a new registry and never changes
@@ -15,7 +15,13 @@ from functools import cached_property
 
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.naming import did_you_mean
-from pyntpot.ink.pigment_table import BODY_PIGMENTS, ROLE_PIGMENTS, TUBE_PIGMENTS, Pigment
+from pyntpot.ink.pigment_table import (
+    BODY_PIGMENTS,
+    INK_PIGMENTS,
+    ROLE_PIGMENTS,
+    TUBE_PIGMENTS,
+    Pigment,
+)
 
 
 @dataclass(frozen=True)
@@ -116,9 +122,9 @@ class PigmentRegistry:
         return PigmentRegistry((*self.pigments, *added))
 
 
-PIGMENT_REGISTRY = PigmentRegistry((*ROLE_PIGMENTS, *TUBE_PIGMENTS, *BODY_PIGMENTS))
-"""The 31 shipped pigments: the fifteen a map names by role, the ten a painter names by tube, then the
-six body colours, which cover."""
+PIGMENT_REGISTRY = PigmentRegistry((*ROLE_PIGMENTS, *TUBE_PIGMENTS, *BODY_PIGMENTS, *INK_PIGMENTS))
+"""The shipped pigments: the fifteen a map names by role, the ten a painter names by tube, the six
+body colours, then the five of Chinese and Japanese ink painting. The last eleven cover."""
 
 
 def pigment(ref: str | Pigment, registry: PigmentRegistry | None = None) -> Pigment:

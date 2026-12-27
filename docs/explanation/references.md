@@ -31,7 +31,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: DOUGLAS, D. H.; PEUCKER, T. K. (1973). ALGORITHMS FOR THE REDUCTION OF THE NUMBER OF POINTS REQUIRED TO REPRESENT A DIGITIZED LINE OR ITS CARICATURE. *Cartographica* 10(2), 112-122. https://doi.org/10.3138/FM57-6770-U75U-7727 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.polyline.simplify`
+- Implemented in: `pyntpot.ink.polyline.simplify`, `pyntpot.ink.line_geometry.thinned`
 
 ## `chaikin` Chaikin corner cutting
 
@@ -45,12 +45,22 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: original design reading not recorded; the canonical source stands in.
 - Implemented in: `pyntpot.ink.curves.spline`
 
+## `centripetal-catmull-rom` centripetal Catmull-Rom curve
+
+- Canonical source: Yuksel, C.; Schaefer, S.; Keyser, J. (2011). Parameterization and applications of Catmull-Rom curves. *Computer-Aided Design* 43(7), 747-755. https://doi.org/10.1016/j.cad.2010.08.008 [verified-via-index: Crossref record; 2026-12-27]
+- Implemented in: `pyntpot.ink.tuft_path._curve`
+
+## `monotone-cubic` monotone piecewise cubic interpolation
+
+- Canonical source: Fritsch, F. N.; Butland, J. (1984). A Method for Constructing Local Monotone Piecewise Cubic Interpolants. *SIAM Journal on Scientific and Statistical Computing* 5(2), 300-304. https://doi.org/10.1137/0905021 [verified-via-index: Crossref record; 2026-12-27]
+- Implemented in: `pyntpot.ink.tuft_path.values_at`
+
 ## `marching-squares` marching squares contours
 
 - Canonical source: Lorensen, W. E.; Cline, H. E. (1987). Marching cubes: A high resolution 3D surface construction algorithm. *ACM SIGGRAPH Computer Graphics* 21(4), 163-169. https://doi.org/10.1145/37402.37422 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.maps.contours.marching_squares`
-- Note: the 2-D case: `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
+- Implemented in: `pyntpot.maps.contours.marching_squares`, `pyntpot.ink.mask_tracing.traced`
+- Note: the 2-D case. `pyntpot.ink.mask_tracing.traced` rings what a coverage mask covers, by whole arrays; `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
 
 ## `lanczos` Lanczos reduction
 
@@ -124,7 +134,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: the canonical source above.
 - Design input: Bousseau, A.; Kaplan, M.; Thollot, J.; Sillion, F. X. (2006). Interactive watercolor rendering with temporal coherence and abstraction. *Proceedings of the 4th international symposium on Non-photorealistic animation and rendering*, 141-149. https://doi.org/10.1145/1124728.1124751 [verified-via-index: Crossref record by bibliographic search, publisher page 403 challenge; 2026-10-07]
 - Design input: Watson, Z. (Stamen Design) (2012). Watercolor Process. https://stamen.com/watercolor-process-3dd5135861fe/ [verified: page 200 with its pinned words, published 2012-03-26; 2026-10-07]
-- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`
+- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`, `pyntpot.ink.crisp_washing.lay_crisp`
 
 ## `backruns` backruns (blooms)
 
@@ -138,7 +148,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Curtis, C. J.; Anderson, S. E.; Seims, J. E.; Fleischer, K. W.; Salesin, D. H. (1997). Computer-generated watercolor. *Proceedings of the 24th annual conference on Computer graphics and interactive techniques - SIGGRAPH '97*, 421-430. https://doi.org/10.1145/258734.258896 [verified-via-index: Crossref record, publisher page 403 Cloudflare block; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.sheet.Sheet.pits`, `pyntpot.ink.washing.wash`, `pyntpot.ink.washing.settle`
+- Implemented in: `pyntpot.ink.sheet.Sheet.pits`, `pyntpot.ink.washing.wash`, `pyntpot.ink.washing.settle`, `pyntpot.ink.wet_drying`
 
 ## `shallow-water` the shallow-water pass
 
@@ -160,7 +170,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Canonical source: Strassmann, S. (1986). Hairy brushes. *ACM SIGGRAPH Computer Graphics* 20(4), 225-232. https://doi.org/10.1145/15886.15911 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: Chu, N. S.-H.; Tai, C.-L. (2005). MoXi: real-time ink dispersion in absorbent paper. *ACM SIGGRAPH 2005 Papers*, 504-511. https://doi.org/10.1145/1186822.1073221 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: Baxter, W. V.; Lin, M. C. (2004). A versatile interactive 3D brush model. *12th Pacific Conference on Computer Graphics and Applications, 2004. PG 2004. Proceedings.*, 316-325. https://doi.org/10.1109/pccga.2004.1348363 [verified-via-index: Crossref record by bibliographic search, issued null, year from the container title PG 2004, publisher page 202 with an empty body; 2026-10-07]
-- Implemented in: `pyntpot.ink.stamping.stamp`, `pyntpot.ink.stamping.stamp_along`, `pyntpot.ink.stamping_batch.stamp_many`
+- Implemented in: `pyntpot.ink.stamping.stamp`, `pyntpot.ink.stamping.stamp_along`, `pyntpot.ink.stamping_batch.stamp_many`, `pyntpot.ink.tuft_marking.brush_mark`
 
 ## `nib` pen nib stroke
 
@@ -209,6 +219,27 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Implemented in: `pyntpot.ink.stippling.stipple`
 - Note: the code throws darts, as the source does, at places drawn once at random, and the distance kept grows as the tone pales.
 
+## `thin-film` a film of water run over a held bed
+
+- Canonical source: Curtis, C. J.; Anderson, S. E.; Seims, J. E.; Fleischer, K. W.; Salesin, D. H. (1997). Computer-generated watercolor. *Proceedings of the 24th annual conference on Computer graphics and interactive techniques - SIGGRAPH '97*, 421-430. https://doi.org/10.1145/258734.258896 [verified-via-index: Crossref record, publisher page 403 Cloudflare block; 2026-10-07]
+- Design input: Chu, N. S.-H.; Tai, C.-L. (2005). MoXi: real-time ink dispersion in absorbent paper. *ACM Transactions on Graphics*, 24(3), 504-511. https://doi.org/10.1145/1073204.1073221 [verified-via-index: Crossref record, which gives the title as MoXi alone; 2026-12-27]
+- Implemented in: `pyntpot.ink.wet_flow`, `pyntpot.ink.wet_burst`, `pyntpot.ink.wet_wash.WetWash`
+- Note: the code moves water by the slope of its surface and keeps no velocity, so it does not solve the shallow-water equations of the first source; on absorbent paper it lets the same film into the sheet, and does not solve the lattice equations of the second. The eddies that draw a drop out are a look, and no source gives them.
+
+## `edge-pinning` pigment carried to a held edge as it dries
+
+- Canonical source: Deegan, R. D.; Bakajin, O.; Dupont, T. F.; Huber, G.; Nagel, S. R.; Witten, T. A. (1997). Capillary flow as the cause of ring stains from dried liquid drops. *Nature*, 389, 827-829. https://doi.org/10.1038/39827 [verified-via-index: Crossref record; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.wet_flow`, `pyntpot.ink.wet_drying`
+- Note: the code dries a film faster near its edge by a set factor, where the source derives the rate.
+
+## `pigment-behaviour` how each pigment granulates, stains, blossoms and spreads
+
+- Canonical source: MacEvoy, B. (2015). handprint: colormaking attributes. https://www.handprint.com/HP/WCL/waterb.html, and its sister pages `watere`, `waterg`, `waterr`, `waterw` and `watery` [verified: pages 200, revised 07.I.2015, the key defines each rating from 0 to 4; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.pigment_behaviour`
+- Note: a rating is the source's over 4, averaged over the paints rated. Rows that were not rated say so in the table.
+
 ## Read during design, no technique here
 
 - Read during design: Stadia Maps (n.d.). Stamen Watercolor. https://docs.stadiamaps.com/map-styles/stamen-watercolor/ [verified: page 200 with its pinned words; 2026-10-07]
@@ -221,6 +252,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Read during design: OpenTopoData SRTM 30 m, named in the design record. [named-only: opentopodata-srtm; 2026-10-07]
 - Read during design: Open-Elevation, named in the design record as a fallback. [named-only: open-elevation; 2026-10-07]
 - Read during design: Google Fonts: Patrick Hand (vendored, SIL OFL 1.1), named in the design record. [named-only: patrick-hand; 2026-10-07]
+- Read during design: Google Fonts: Old Standard, Pinyon Script, Herr Von Muellerhoff and Homemade Apple (carried, their licences beside the README's), named in ADR 0111. [named-only: period-faces; 2026-12-27]
+- Read during design: William Playfair's *Commercial and Political Atlas* (1786), Florence Nightingale's diagram of the causes of mortality (1858), Charles Joseph Minard's map of the Russian campaign (1869) and the plates of Ernst Haeckel, for how a plate is lettered; seen as pictures, named only. [named-only: engraved-plates; 2026-12-27]
 - Read during design: Google Fonts: Caveat, considered and no longer used, named in the design record. [named-only: caveat; 2026-10-07]
 - Read during design: SVG filter effects (feTurbulence, feDisplacementMap, feGaussianBlur, feDropShadow), named in the design record. [named-only: svg-filter-effects; 2026-10-07]
 - Read during design: CSS mix-blend-mode, named in the design record. [named-only: css-mix-blend-mode; 2026-10-07]

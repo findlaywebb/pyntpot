@@ -1,0 +1,218 @@
+# Astronomy data
+
+Small files for the astronomy pictures. Each is derived from a public source by a `make_*.py`
+script beside it, and nothing in them is invented. The scripts fetch nothing: download the sources
+named below into one folder under the file names given, then run
+`uv run python examples/pictures/data/astronomy/make_NAME.py FOLDER`.
+
+Maps are equirectangular, row 0 at the north.
+
+## The Sun: `sunspots.npz` (`make_sun.py`)
+
+| Key | What it holds |
+| --- | --- |
+| `area` | Sunspot area in millionths of a hemisphere: one row a Carrington rotation, 50 bands of latitude, south first. This is Maunder's butterfly diagram. |
+| `sine_edge` | The 51 edges of the bands, as the sine of latitude. |
+| `rotation`, `rotation_start` | Each row's rotation number, and the decimal year it began, worked out from a mean rotation of 27.2753 days and rotation 1 on 9 November 1853. |
+| `year`, `yearly` | Group sunspot number, 1610 to 1995, by year. |
+| `month`, `monthly` | The same by month, NaN where there was no observation. |
+
+Sources:
+
+- `bflydata.txt`: <https://solarcyclescience.com/AR_Database/bflydata.txt>, D. H. Hathaway's
+  continuation of the Royal Greenwich Observatory record with USAF and NOAA observations (areas
+  after 1976 multiplied by 1.4 by the compiler). The site states no licence; the observations are
+  those of the Royal Observatory and of United States government agencies.
+- `yearrg.txt`, `monthrg.txt`: Hoyt and Schatten's group sunspot numbers, the files
+  `group-sunspot-numbers_yearly-means(yearrg).txt` and
+  `group-sunspot-numbers_monthly-means(monthrg).txt` under
+  <https://www.ngdc.noaa.gov/stp/space-weather/solar-data/solar-indices/sunspot-numbers/group/daily-values-and-means/>.
+  United States government data service (NOAA).
+
+SILSO's sunspot numbers were left out: they are licensed CC BY-NC.
+
+Check: against NASA Marshall's own copy, <https://solarscience.msfc.nasa.gov/greenwch/bflydata.txt>
+(rotations 275 to 2181), the summed area agrees to 0.02 per cent; single cells differ by up to
+223 where the record has been revised. The largest yearly group number is 1958, the peak of
+cycle 19.
+
+## The Moon: `moon-albedo.jpg` and `moon.npz` (`make_moon.py`)
+
+`moon-albedo.jpg` is a grey 2,880 by 1,440 map and `height_m` in `moon.npz` is 720 by 1,440,
+int16, metres above the 1,737.4 km sphere rounded to 10 m. Longitude 0 is in the middle.
+
+Sources, NASA's Scientific Visualization Studio, CGI Moon Kit, <https://svs.gsfc.nasa.gov/4720>
+(LROC colour and LOLA elevation, United States government work):
+`lroc_color_poles_4k.tif` and `ldem_16_uint.tif`.
+
+Check: the highest cell is at 5.4 N, 158.6 W, where LOLA's published highest point is
+(5.44 N, 158.63 W).
+
+## JPL Horizons
+
+The next three sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
+(United States government work). Every request has `format=text`, `CSV_FORMAT=YES`,
+`ANG_FORMAT=DEG`; the other parameters are given with each file.
+
+### Jupiter's moons in 1610: `jupiter-1610.npz`, `galileo-1610.json` (`make_horizons.py`)
+
+`east_arcsec` and `north_arcsec` are 4 by 2,161: each moon's offset from Jupiter's centre, one a
+moon in `moon` and one an hour in `time` (UT, 1 January to 1 April 1610, Gregorian calendar).
+`jupiter_diameter_arcsec` and `jupiter_pole_angle_deg` are by `day`. A moon within half a
+diameter of the centre is behind or before the planet.
+
+`galileo-1610.json` is a list of `date` and `text`: Galileo's dated notes, 7 January to 2 March,
+in E. S. Carlos's translation of 1880. Galileo gives hours from sunset; in Padua in January the
+first hour of the night is about 17:00 UT. The diagrams are not transcribed.
+
+Sources: `j501.txt` to `j504.txt` (`EPHEM_TYPE=OBSERVER`, `COMMAND` 501 to 504,
+`CENTER=coord@399`, `SITE_COORD=11.877,45.407,0.012` for Padua, `STEP_SIZE=1h`, `QUANTITIES=6`);
+`j599.txt` (the same for 599, `STEP_SIZE=1d`, `QUANTITIES=13,17`); `pg46036.txt`, Project
+Gutenberg eBook 46036, <https://www.gutenberg.org/cache/epub/46036/pg46036.txt> (public domain).
+
+Check against Galileo's own words at 17:00 UT: 7 January, "two stars on the east side and a
+single one towards the west" (computed: Io and Europa together and Callisto east, Ganymede west);
+8 January, "three little stars all west" (computed: the same three west, Callisto far off east);
+1 March, "four satellites, all on the east" (computed: all four east).
+
+### Saturn's rings: `saturn.npz` (`make_saturn.py`)
+
+Two spans, their keys ending `_1655` (1655 to 1686) and `_1995` (1995 to 2026), every ten days:
+`jd`, `opening_deg` (the Earth's latitude above the ring plane, north face positive),
+`pole_angle_deg` (position angle of the north pole), `distance_au` and `diameter_arcsec` (of the
+globe's equator). Horizons has no body-centre Saturn before 1749, so these are computed here from
+the positions of Saturn's system centre and the Earth and from Saturn's pole, without light time.
+
+Sources: `saturn-1655.txt`, `saturn-1995.txt`, `earth-1655.txt`, `earth-1995.txt`
+(`EPHEM_TYPE=VECTORS`, `COMMAND` 6 or 399, `CENTER=500@10`, `REF_PLANE=FRAME`,
+`OUT_UNITS=KM-S`, `VEC_TABLE=1`, `STEP_SIZE=10d`); `pck00011.tpc` from
+<https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc>.
+
+Check: over 1995 to 2025 the computed angles agree with Horizons' own sub-observer latitude
+(made planetocentric), pole angle and diameter to 0.001, 0.12 and 0.001 (degrees, degrees,
+arcseconds). The rings turn edge on between the samples at May and August 1995, February 1996,
+September 2009 and March 2025, the published ring plane crossings.
+
+### The Moon through 2027: `moon-2027.npz` (`make_horizons.py`)
+
+One value a day at 00 UT, geocentric: `illuminated_percent`, `waxing`, `diameter_arcsec`,
+`libration_longitude_deg` and `libration_latitude_deg` (the point of the Moon under the Earth,
+east and north positive), `subsolar_longitude_deg`, `subsolar_latitude_deg`, `pole_angle_deg`,
+`distance_au`, `elongation_deg`, `phase_angle_deg` and `day`.
+
+Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 December 2027,
+`STEP_SIZE=1d`, `QUANTITIES=10,13,14,15,17,20,23,24`).
+
+## Stars: `exoplanet-hosts.npz` (`make_exoplanets.py`)
+
+This is a table of **the stars that are known to have planets**, 4,877 of them, not a sample of
+the sky. It has 6,488 rows, because a star has one for each of its planets: count a star once, by
+its `hostname`. 4,560 of the stars have both a heat and a brightness. They are mostly near, Sun-like
+or red dwarfs and orange giants, with very few hot stars and no white dwarf sequence worth the name.
+A colour and brightness diagram painted from it must say so in its caption. Columns under the
+archive's names: `hostname`, `st_teff` (K), `st_lum` (log of the Sun's), `st_rad`, `st_logg`,
+`st_spectype`, `sy_vmag`, `sy_bmag`, `sy_dist` (parsecs), NaN where the archive has no value.
+
+Source: `hosts.csv`, <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
+`select hostname,st_teff,st_lum,st_rad,st_logg,st_spectype,sy_vmag,sy_bmag,sy_dist from pscomppars`
+(NASA Exoplanet Archive, United States government funded service).
+
+Why no true Hertzsprung-Russell sample: the Hipparcos and Gaia catalogues are CC BY-NC 3.0 IGO.
+NASA HEASARC says of the Bright Star Catalogue that it offers it "solely for the purposes of
+scientific research" and "does not own the copyright". The Gliese and Jahreiss catalogue of nearby
+stars (CNS3) is served there and at CDS with no terms stated at all, so no freedom to use it can
+be shown. All were left out.
+
+## Exoplanet systems: `exoplanet-systems.npz` (`make_exoplanets.py`)
+
+Every planet of every star with two or more, one row a planet: `hostname`, `pl_name`, `sy_pnum`,
+`pl_orbper` (days), `pl_orbsmax` (au), `pl_rade`, `pl_radj`, `pl_bmasse`, `st_teff`, `st_rad`,
+`st_mass`, `sy_dist`, `disc_year`, `discoverymethod`.
+
+Source: `systems.csv`, the same service, those columns `from pscomppars where sy_pnum>1 order by
+hostname,pl_orbper`. Check: TRAPPIST-1 has its seven planets.
+
+## Small bodies: `asteroids.npz`, `comets.npz` (`make_small_bodies.py`)
+
+`asteroids.npz`: `number`, `semi_major_au`, `eccentricity`, `inclination_deg`, `magnitude` (H) of the
+first 30,000 numbered asteroids of the belt, in the order of their numbers, up to 31,329. It leans
+towards the large and bright. They are JPL's classes MBA, which ends at 3.2 au by definition, and OMB,
+from there to 4.6 au: 28,909 and 1,091 of them. A list of MBA alone stops short of the 2:1 gap.
+
+`comets.npz`: 210 comets whose listed perihelion falls in 1801 to 1900, oldest first: `name`,
+`perihelion_jd`, `perihelion_au`, `eccentricity`, `inclination_deg`, `node_deg`, `argument_deg`,
+`magnitude` (only five have one, so pick the bright comets by name: "Great", "Donati"). A comet
+that still returns is listed at its latest perihelion only, so those are missing. `halley_date`
+and `halley_jd` are 1P/Halley's perihelia, 30 of them from 240 BC (astronomical year -239).
+
+Sources, JPL (United States government work): `asteroids.json` from
+`https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=pdes,a,e,i,H,class&sb-kind=a&sb-ns=n&sb-class=MBA,OMB&limit=30000`;
+`comets.json` from the same with `fields=pdes,full_name,e,q,i,om,w,tp,per_y,M1&sb-kind=c`; and a
+folder `halley` of the Horizons answers for records `90000001;` to `90000030;` with
+`MAKE_EPHEM=NO&OBJ_DATA=YES`.
+
+Check: the Kirkwood gaps are there. Within 0.01 au of the 3:1, 5:2, 7:3 and 2:1 distances are 10, 79,
+144 and 2 asteroids, against 516, 451, 445 and 93 in the same width beside them; 168 gather at 3:2,
+from 3.9 to 4.05 au. Halley's perihelia include 16 November 1835 and 20 April 1910.
+
+## Total eclipses over the British Isles: `eclipses.npz` (`make_eclipses.py`)
+
+`date` (12 eclipses, 1715 to 2090), and for each a 240 by 270 grid over 49 to 61 N, 11 W to
+2.5 E (`latitude`, `longitude`, north first): `totality_s`, seconds of totality, 0 outside the path,
+and `middle_ut_h`, the Universal Time of mid totality in hours, NaN outside. A path's edge is the
+contour of `totality_s` at 0.5. The box holds sea and a strip of France, so some paths touch no
+British land.
+
+Source: `besselian.csv`, Fred Espenak and Jean Meeus, Five Millennium Catalog of Solar Eclipses,
+<https://eclipse.gsfc.nasa.gov/eclipse_besselian_from_mysqldump2.csv>. NASA's terms: reproduce
+with the acknowledgement "Eclipse Predictions by Fred Espenak, NASA's GSFC". The paths are
+computed here from the elements.
+
+Check: in London on 3 May 1715 the computed totality is 201 seconds; Halley timed 3 minutes 23
+seconds. The eclipses of 1724, 1927, 1954, 1999 and 2090 over British land are all found.
+
+## Mars: `mars.npz` (`make_planets.py`)
+
+Both 720 by 1,440, longitude 0 in the middle, east to the right: `height_m`, int16, MOLA's median
+topography rounded to 10 m; `albedo`, uint8, the albedo times 500.
+
+Sources, United States government work: `megt90n000cb.img` from
+<https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/> (MGS MOLA,
+NASA Planetary Data System); `Mars_MGS_TES_Albedo_mosaic_global_7410m.tif` from
+<https://planetarymaps.usgs.gov/mosaic/> (MGS TES albedo, distributed by USGS Astrogeology). The
+albedo map's values are clipped to 0.06 to 0.32.
+
+Check: the highest cell is Olympus Mons, 21,134 m at 17.4 N, 133.1 W (published summit 21.2 km);
+Syrtis Major is dark (0.11) and Arabia Terra bright (0.28).
+
+## Spectra: `spectra.npz` (`make_spectra.py`)
+
+`wavelength_angstrom` is 3,800 to 7,700 every 4. `sun` is the Sun's spectrum and `star` has one row
+for each type in `star_type`, O5V to M5V and K5III, each scaled to 1 at its median. `line_angstrom`
+(in air), `line_element` and `line_strength` (1 for the strongest of its element and charge) are 157
+laboratory lines of H, He, Na, Mg, Ca and iron. Strengths do not compare between elements, and they
+are emission strengths in a laboratory, not depths in the Sun. Fraunhofer's letters are not in the
+file: no licence-clear table of them was found.
+
+Sources: `sun_reference_stis_002.fits` from
+<https://archive.stsci.edu/hlsps/reference-atlases/cdbs/current_calspec/> and
+`pickles_uk_N.fits` from `.../cdbs/grid/pickles/dat_uvk/` (Pickles 1998, PASP 110, 863), both CC
+BY 4.0, STScI reference atlases, <https://doi.org/10.17909/t9-khb7-4049>. `nist-lines.tsv`: NIST
+Atomic Spectra Database, <https://physics.nist.gov/cgi-bin/ASD/lines1.pl> (United States government
+work), tab-delimited, H I, He I, Na I, Mg I, Ca I, Ca II and Fe I, 380 to 770 nm, air wavelengths.
+
+Check: the Sun dips at Ca K (3934), and the A0 star at H beta (4861) and H alpha (6563); NIST's
+sodium pair is 5889.95 and 5895.92.
+
+## The Milky Way: `milky-way.npz` (`make_milkyway.py`)
+
+`celestial` and `galactic`, each 512 by 1,024 uint8: the brightness of the sky without its bright
+stars, tone mapped, so a shade to paint from and not a measurement. Right ascension 0 (or galactic
+longitude 0) is in the middle and increases to the left, as the sky is seen.
+
+Source: NASA's Scientific Visualization Studio, Deep Star Maps 2020,
+<https://svs.gsfc.nasa.gov/4851>, `milkyway_2020_4k_print.jpg` and `milkyway_2020_4k_gal_print.jpg`
+(United States government work; credit NASA/Goddard Space Flight Center Scientific Visualization
+Studio, Gaia DR2: ESA/Gaia/DPAC).
+
+Check: the galactic map is seven times brighter at the centre of the Galaxy than near its pole.
