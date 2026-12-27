@@ -91,15 +91,15 @@ source_modules = ["pyntpot"]
 forbidden_modules = ["matplotlib", "pandas", "jinja2", "yaml"]
 
 [[tool.importlinter.contracts]]
-name = "Layers: maps -> letters -> ink"
+name = "Layers: maps | charts -> letters -> ink"
 type = "layers"
-layers = ["pyntpot.maps", "pyntpot.letters", "pyntpot.ink"]
+layers = ["pyntpot.maps | pyntpot.charts", "pyntpot.letters", "pyntpot.ink"]
 
 # ruamel.yaml reads theme files in maps only (ADR 0069), as pydantic (ADR 0015).
 [[tool.importlinter.contracts]]
-name = "ink and letters stay free of httpx, pydantic and ruamel"
+name = "ink, letters and charts stay free of httpx, pydantic and ruamel"
 type = "forbidden"
-source_modules = ["pyntpot.ink", "pyntpot.letters"]
+source_modules = ["pyntpot.ink", "pyntpot.letters", "pyntpot.charts"]
 forbidden_modules = ["httpx", "pydantic", "ruamel"]
 
 # ---------------------------------------------------------------------------

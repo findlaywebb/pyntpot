@@ -1,0 +1,133 @@
+"""The painter: the order things are laid in, the grid that stops, a proof, and values read back off the paint."""
+
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from pyntpot.charts import (
+    COPPER_ENGRAVING,
+    LITHOGRAPH,
+    Bars,
+    Chart,
+    Coloured,
+    Drawn,
+    Grid,
+    Inked,
+    Line,
+    Linear,
+    Panel,
+    chart_layers,
+    paint_chart,
+)
+from pyntpot.ink import resized
+from pyntpot.letters import Setting
+
+PANEL = Panel((40, 40, 360, 240), across=Linear(0, 10), up=Linear(0, 20))
+#: A manner with no plate mark, for charts a few hundred pixels across.
+PLAIN = replace(COPPER_ENGRAVING, plate_mark=False)
+
+
+def _box(left: float, top: float, right: float, bottom: float) -> np.ndarray:
+    return np.array([(left, top), (right, top), (right, bottom), (left, bottom)], float)
+
+
+def test_ink_is_over_colour_whatever_the_order_of_the_parts() -> None:
+    """A line given before the shape that covers it is as black as one given after."""
+    line = Drawn(lines=[Inked([np.array([[50, 100], [150, 100]])], "heavy")])
+    shape = Drawn(colours=[Coloured([_box(40, 60, 160, 140)], "#e0a838")])
+    first, last = (
+        paint_chart(Chart((200, 200), parts, manner=PLAIN))
+        for parts in ((line, shape), (shape, line))
+    )
+    assert np.array_equal(first, last)
+    assert first[100, 100].max() < 0.35
+    assert first[80, 100, 2] < first[20, 100, 2] - 0.1
+
+
+@pytest.mark.parametrize("manner", [COPPER_ENGRAVING, LITHOGRAPH], ids=["engraving", "lithograph"])
+def test_a_value_is_read_back_off_the_painted_line(manner) -> None:
+    """In every column the line's middle is within the hand's stated stray of the value it stands for."""
+    values = [3, 11, 7, 18, 12, 14]
+    line = Line(PANEL, range(0, 11, 2), values, colour="")
+    layers = chart_layers(Chart((400, 300), [line], manner=manner), seed=3)
+    density = layers.ink[0][0]
+    columns = np.arange(45, 355, 5)
+    middle = (density[:, columns] * (np.arange(300)[:, None] + 0.5)).sum(axis=0) / density[
+        :, columns
+    ].sum(axis=0)
+    _, read = PANEL.read(np.stack([columns + 0.5, middle], axis=1))
+    exact = np.interp((columns + 0.5 - 40) / 32, range(0, 11, 2), values)
+    per_px = 20 / 200
+    slope = np.hypot(1, np.gradient(exact) / per_px / 5)
+    assert np.abs(read - exact).max() <= manner.stray_px * per_px * slope.max()
+
+
+def test_a_grid_stops_at_a_bar_and_round_a_word() -> None:
+    """A level line has no ink inside the bar or about the word, and has some between them."""
+    parts = [
+        Grid(PANEL, across=(), up=[10]),
+        Bars(PANEL, [1], [15], wide=2, shaded=False),
+        Drawn(words=[Setting("Trade", 24, anchor=(260, 146), align="middle")]),
+    ]
+    layers = chart_layers(Chart((400, 300), parts, manner=PLAIN))
+    row = layers.ink[0][0][138:143].max(axis=0)
+    assert row[80:128].max() < 0.05
+    assert row[235:285].max() < 0.05
+    assert row[150:210].min() > 0.2
+
+
+def test_parts_with_no_colour_take_the_pots_in_turn() -> None:
+    """Two lines have different stripes, and a colour asked for is not given to the next."""
+    lines = [
+        Line(PANEL, [0, 10], [1, 2]),
+        Line(PANEL, [0, 10], [2, 3], colour=PLAIN.pots[1]),
+        Line(PANEL, [0, 10], [3, 4]),
+    ]
+    drawn = Chart((400, 300), lines, manner=PLAIN).drawn()
+    assert [part.stripes[0].colour for part in drawn] == list(PLAIN.pots[:3])
+
+
+def test_the_title_is_over_the_chart_and_the_note_under_it() -> None:
+    """Both are in the clear, whatever the panel's box."""
+    chart = Chart((400, 300), [Grid(PANEL)], title="Trade", note="In tons.", manner=PLAIN)
+    title, note = chart.drawn()[-2:]
+    feet = [word.anchor[1] for part in (title, note) for word in part.words if word.anchor]
+    assert 0 < feet[0] < 40
+    assert 240 < feet[1] < 300
+
+
+def test_layers_take_ink_of_the_caller_s_own() -> None:
+    """What is added to the ink is over the colour and under the letters."""
+    shape = Drawn(colours=[Coloured([_box(20, 20, 180, 180)], "#e0a838")])
+    layers = chart_layers(Chart((200, 200), [shape], manner=PLAIN))
+    before = layers.composited()
+    mine = np.zeros((200, 200), np.float32)
+    mine[90:110, 90:110] = 1
+    layers.ink.append((mine, np.array([0.0, 0.0, 1.0], np.float32)))
+    after = layers.composited()
+    assert after[100, 100].tolist() == [0, 0, 1]
+    assert np.array_equal(after[:80], before[:80])
+
+
+def test_a_proof_is_the_picture_made_smaller() -> None:
+    """At half the size every line and shape is where the picture has it."""
+    parts = [
+        Grid(PANEL),
+        Bars(PANEL, range(6), [4, 9, 14, 6, 12, 0]),
+        Line(PANEL, [0, 10], [18, 2]),
+    ]
+    chart = Chart((400, 300), parts, manner=PLAIN)
+    whole, proof = (paint_chart(chart, scale=scale, seed=5).mean(axis=2) for scale in (1, 0.5))
+    brought_down = resized(whole.astype(np.float32), w=200, h=150)
+    assert np.corrcoef(brought_down.ravel(), proof.ravel())[0, 1] > 0.95
+
+
+def test_the_same_seed_paints_the_same_chart() -> None:
+    """Twice over it is the same to the bit, and another seed is another hand."""
+    chart = Chart(
+        (200, 200), [Line(Panel((20, 20, 180, 180), Linear(0, 1)), [0, 1], [0, 1])], manner=PLAIN
+    )
+    first, again, other = (paint_chart(chart, seed=seed) for seed in (1, 1, 2))
+    assert np.array_equal(first, again)
+    assert not np.array_equal(first, other)
