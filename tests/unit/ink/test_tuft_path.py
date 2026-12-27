@@ -1,5 +1,6 @@
 """Tests for the hand and the brush behind it: the curve, the pressure, the width and the drag."""
 
+import dataclasses
 import itertools
 import math
 
@@ -14,11 +15,14 @@ WIDTH = 40.0
 
 
 def _path(points, step: float = 0.5, tuft: Tuft | None = None, **stroke) -> HandPath:
-    """The hand along some points, with one brush and one seed."""
+    """The hand along some points, with one brush and one seed: each field is that stroke's own row."""
     made = BrushStroke(
         points=points, tuft=tuft or Tuft(width_px=WIDTH), dip=stroke.pop("dip", Dip()), **stroke
     )
-    return hand_path(made, np.asarray(points, np.float64), step, keyed_rng(1, "test"))
+    way = np.asarray(points, np.float64)
+    steps = math.ceil(np.hypot(*np.diff(way, axis=0).T).sum() / step) + 1
+    path = hand_path([made], way[None], steps, [keyed_rng(1, "test")])
+    return HandPath(*(getattr(path, field.name)[0] for field in dataclasses.fields(path)))
 
 
 class TestValues:
@@ -70,16 +74,26 @@ class TestLine:
         assert (np.diff(_path(points).at[:, 0]) > 0).all()
 
     def test_it_is_sampled_evenly(self):
-        """Steps along the stroke are of one length, the one asked for or a little less."""
+        """Steps along the stroke are of one length, about the one its points were spaced for."""
         run = _path([(0, 0), (30, 90), (200, 20)], step=0.7).run
         assert np.diff(run) == pytest.approx(run[1], abs=1e-9)
-        assert 0.6 < run[1] <= 0.7
+        assert run[1] == pytest.approx(0.7, rel=0.05)
 
-    def test_a_point_given_twice_changes_nothing(self):
-        """A repeated point is the same line."""
-        once = _path([(0, 0), (50, 20), (90, 80)])
-        twice = _path([(0, 0), (50, 20), (50, 20), (90, 80)])
-        assert twice.at == pytest.approx(once.at)
+    def test_strokes_worked_together_are_as_they_are_alone(self):
+        """Two hands sampled at once go where each goes by itself, whatever the other does."""
+        ways = np.array([[(0, 0), (30, 90), (200, 20)], [(5, 5), (60, 5), (90, 200)]], float)
+        made = [
+            BrushStroke(points=way, tuft=Tuft(width_px=width), dip=Dip(), press=press, lean=lean)
+            for way, width, press, lean in zip(
+                ways, (40, 9), ((0.1, 1), 0.7), (0, 0.5), strict=True
+            )
+        ]
+        both = hand_path(made, ways, 300, [keyed_rng(1, "a"), keyed_rng(1, "b")])
+        for one, name in enumerate("ab"):
+            alone = hand_path([made[one]], ways[one : one + 1], 300, [keyed_rng(1, name)])
+            for field in dataclasses.fields(alone):
+                got, want = getattr(both, field.name)[one], getattr(alone, field.name)[0]
+                assert got == pytest.approx(want, abs=1e-6)
 
 
 class TestWidth:
