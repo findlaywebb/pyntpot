@@ -13,37 +13,39 @@ Load `paint-a-picture` first: the look loop, true data and the gallery are there
 
 ## The package, or by hand
 
-`pyntpot.charts` is the way to draw a chart. The script is a list of what the chart shows, and the manner does the rest: the colour misses, the grid stops at a bar and round a word, ink goes over colour. Start from `examples/how_to_chart_from_a_table.py`, five steps and three manners.
+`pyntpot.charts` is the way to draw a chart. The script is a list of what the chart shows, and a manner does the rest: the colour misses, the grid stops at a bar and round a word, ink goes over colour. Read `docs/how-to/draw-a-chart-by-hand.md` before you write one: a chart in five steps, and **which parts make which old chart**. Every part is on `docs/reference/charts.md`. A script takes this one package whole:
 
 ```python
 from pyntpot import charts
 ```
 
-A script may take this one package whole. Every name is on `docs/reference/charts.md`; the docstrings say what each part refuses.
-
 | The picture | Draw it |
 | --- | --- |
-| Values on a side, on a map, round a dial or along a ribbon | With the parts below |
+| Values on a side, on a map, round a dial or along a ribbon | With the parts |
 | The same, and one thing no part does | The parts, and a `Drawn` for that thing |
 | A landscape or an object that carries measures | By hand, on a `charts.Panel`: [reference/by-hand.md](reference/by-hand.md) |
 
-It sums, bins and sorts nothing. Give it columns that are ready.
+It sums, bins and sorts nothing: give it columns that are ready. Give `Bars` and `Curve` the same `Panel`, and a second panel with the same `across` hangs a chart under another, as Minard's cold hangs under his march.
 
-## Which parts make which chart
+## The manner is one word
 
-| After | The idea | Parts |
+| Manner | After | What it does |
 | --- | --- | --- |
-| Playfair, trade, 1786 | A line, and the space between two lines | two `Curve`, `Between` with a colour for each side, `Title` inside the grid |
-| Playfair, wheat, 1821 | Amounts over a slower amount | `Bars` with a `Curve` for `foot`, `Between(curve, 0)`, `Spans` for the reigns |
-| Nightingale, 1858 | Area as deaths, wedge by wedge | `Dial`, `Wedges`, `Key`, `Paragraph` with a `hang` |
-| Minard, 1869 | Width as number, along a journey | `FlowBand` on a `Panel.of_map`, and a second `Panel` under it with the same `across` |
-| Snow, 1854 | A mark for each one, where it happened | `Shapes`, `Lines`, `Tallies` with `away` along a street |
-| Marey, 1885 | A train is a line and its slope is its speed | `Lines` on a `Panel` whose `up` is kilometres, and a `Grid` in each of two pens |
-| Du Bois, 1900 | A shape that answers a plain question | `Coil`; `Wedges` with `by="angle"` on a `Dial` with a `sweep_deg`; `Bars` on `Categories` |
+| `COPPER_ENGRAVING` | Playfair | A burin's flickering line, bars shaded with ruled lines, thin washes, a plate mark |
+| `LITHOGRAPH` | Nightingale, Minard, Marey | A whole line, and tints with a stone's grain |
+| `GOUACHE` | Du Bois | Streaked body colour, pencil rules, capitals ruled with a set square |
 
-Ruled round any of them: `Frame`, `Grid`, `Axis`. A measure is `Linear`, `Log`, `Dates` or `Categories`, and `every` gives its round values: `years.every(10)`.
+`dataclasses.replace` changes any of it: `replace(charts.LITHOGRAPH, type_px=34)`. What the manner cannot know is what each maker did with the form:
 
-**The manner is one word.** `COPPER_ENGRAVING`: a burin's flickering line, bars shaded with ruled lines, thin washes, a plate mark. `LITHOGRAPH`: a whole line and tints with a stone's grain. `GOUACHE`: streaked body colour, pencil rules, capitals ruled with a set square. `dataclasses.replace` changes any of it: `replace(charts.LITHOGRAPH, type_px=34)`.
+| After | The idea | What makes it his or hers at 1:1 |
+| --- | --- | --- |
+| Playfair, 1786 | A line, and the space between two lines | A stripe of colour laid beside a hairline by another movement; the title in the emptiest part of the grid, roman capitals and italic by turns |
+| Nightingale, 1858 | Area as deaths, wedge by wedge | No outline on the blue; months set round the arc; a note in italic with a hanging indent. Before any chart of areas: [reference/areas.md](reference/areas.md) |
+| Minard, 1869 | Width as number, along a journey | One flesh tint, one black; figures written across the band |
+| Snow, 1854 | A mark for each death, where it happened | Bars piled back from the street; street names letterspaced; almost no colour |
+| Marey, 1885 | A train is a line, and its slope is its speed | Hours along, stations down at their true distances, two weights of grid |
+| Du Bois, 1900 | A shape that answers a plain question | Crimson, gold, green and black; figures lettered on the colour |
+| Humboldt, 1807 to 1817 | A section or a map with scales down each side | Names written on the slope at their heights; tints that fade away from their line. By hand |
 
 ## In what order
 
@@ -77,14 +79,14 @@ It takes `Coloured` shapes, `Striped` lines, `Inked` lines, `words` as `pyntpot.
 - **One idea a plate.** The rest of the table is another plate, or is left out and said to be.
 - **Keep the old graphics, and not the old words for people.** Say it in today's language, or the source's own where that is today's, and letter a note that it is reworded, as `examples/pictures/du_bois_kit.py` does.
 - **Letter the source's credit line as its licence gives it**, word for word, in `credit`. The README beside each table has it.
-- **Read values back off the finished plate**, and give the worst error in the units of the table and how many were read. Take the column of pixels at `panel.at`, find the thing in it by its colour, and turn the row into a value with `panel.read`. A bar is read at its end. A curve is read at its ink, since the stripe strays, and only where it is not steep: `read_back` in the example does it.
+- **Read values back off the finished plate**, and give the worst error in the units of the table and how many were read. Take the column of pixels at `panel.at`, find the thing in it by its colour, and turn the row into a value with `panel.read`. A bar is read at its end, a wedge along rays. A curve is read at its ink, since the stripe strays, and only where it is not steep: `read_back` in the example does it.
 - **Say what the figures cannot say**: whom they leave out, what was estimated, what is our choice. On the plate if a reader would be misled without it, else in the `data` of its entry.
-- **Nothing overlaid that adds up.** `Wedges` measures every row from the centre, as Nightingale did. In one month of two years of deaths drawn so, 975 a day would have covered more than half of 1,793 and passed for a part of them. Where causes add to a whole, give it running sums, so that they stand end to end.
 
 ## Worked examples
 
-`scripts/boys_and_girls.py OUT`, a third of a print, 800 pixels wide in about five seconds of processor time: two curves, the space between them, and the values read back. Of 164 values 82 lie where a curve is level enough to read; half of those are within 35 christenings and the worst is 137 off, where a pixel is 24. Weak points: the lines are ragged, so Playfair's calm is not in it, and at this size the credit can hardly be read. In the gallery:
+`scripts/boys_and_girls.py OUT`, a third of a print, 800 pixels wide in about five seconds of processor time: two curves, the space between them, and the values read back. Of 164 values 82 lie where a curve is level enough to read; half of the boys' are within 18 christenings, half of the girls' within 35, and the worst is 137 off, where a pixel is 24. Weak points: the lines are ragged, so Playfair's calm is not in it, and at this size the credit can hardly be read. In the gallery:
 - `examples/pictures/house_and_wages.py`: Playfair's wheat with houses for it, bars in two colours by `np.where`, and the credit of an open licence.
+- `examples/pictures/deaths_by_month.py`: 24 months once round a dial, two causes end to end, a line for the usual.
 - `examples/pictures/paris_lyon_trains.py`: 308 trains, and a grid in pens of its own.
 - `examples/pictures/other_suns.py`: a round scheme almost all of its own parts, on a `Log`.
 
