@@ -20,36 +20,29 @@ A prototype of all of it exists and was measured; the numbers below are its numb
 tuned while building only to meet a criterion of the spec, and the ADR then says so.
 
 **Units.** Water: a depth, 1 being a full watercolour wash. Pigment: density. Time: drying times,
-1 being how long a depth of 1 takes to dry, 340 steps. Grid lengths below are in cells.
+1 being how long a depth of 1 takes to dry, 170 steps. Grid lengths below are in cells.
 
 **Scale (the ruling for every engine slice).** Handed a sheet, positions and arrays are render pixels,
 lengths are full-size, and the function multiplies them by `sheet.scale`. With no sheet, work at full
-size, then multiply the points by the scale. (Also in the `Sheet` docstring and ADR 0114.) Here `Paper` is the sheet. Its relief is drawn at full
-size and carried to render pixels, so a feature keeps its size on the print. The grid's cells are
-full-size too, so a wash is solved on the same cells at any scale and resampled: criterion 11. The prototype ran at a scale of 1 only, so this is designed and **not yet shown**.
+size, then multiply the points by the scale. (Also in the `Sheet` docstring and ADR 0114.) Here too. The relief is drawn at full size, brought down to the
+sheet, and **evened again**: averaging alone breaks the even spread (at a fifth, a pressure of 0.3 touched 0.20). `WetWash` always
+works at full size: what is laid is carried up, and the dried densities are averaged down, so a proof is the print made
+smaller. **A proof therefore costs as much as the print** (review, 6).
 
 ## Public names (ADR 0110)
 
-`Paper`, `WetWash`, `Behaviour`, `BEHAVIOURS`, `fill_paths`.
+`Sheet` gains `kind` and `height`. New: `WetWash`, `Behaviour`, `BEHAVIOURS`, `fill_paths`.
 
 ```python
-@dataclass(kw_only=True)
-class Paper:                                    # paper_stock.py
-    w: int; h: int                              # render pixels
-    kind: str = "cold"                          # hot, cold, rough, xuan, washi, silk
-    tooth_px: float = 9.0                       # the cold-pressed tooth, full size; other kinds scale it
-    seed: int = 11
-    scale: float = 1.0
-    height: np.ndarray = field(init=False)      # (h, w) float32, evenly spread over 0 to 1
-    sizing: float = field(init=False)           # 1 hard sized, 0 raw
-    def touched(self, cover: np.ndarray, *, pressure: float = 1.4) -> np.ndarray: ...
-    def light(self, image: np.ndarray, *, amount: float = 0.026) -> np.ndarray: ...
-    def sheet(self, *, gran_px: float = 4.0) -> Sheet: ...
+Sheet(w=, h=, gran_px=, kind=None, ...)         # hot, cold, rough, xuan, washi, silk; None is today's sheet
+    height: np.ndarray                          # (h, w) float32, evenly spread over 0 to 1; refused without a kind
 
 class WetWash:                                  # wet_wash.py
-    def __init__(self, paper: Paper, *, tilt: tuple[float, float] = (0.0, 0.0), seed: int = 0) -> None: ...
+    def __init__(self, sheet: Sheet, *, tilt: tuple[float, float] = (0.0, 0.0), seed: int = 0) -> None: ...
     def lay(self, *, water: np.ndarray, pigments: Mapping[str | Pigment, float | np.ndarray],
             box: tuple[int, int, int, int] | None = None) -> None: ...
+    def fill(self, cover: np.ndarray, pigments: Mapping[str | Pigment, float | np.ndarray], *,
+             water: float = 1.0, dryness: float | np.ndarray = 0.0) -> None: ...
     def wait(self, drying_times: float) -> None: ...
     def tilt(self, x: float, y: float) -> None: ...
     def lift(self, cover: np.ndarray, *, strength: float = 0.9) -> None: ...
@@ -66,21 +59,33 @@ def fill_paths(cover: np.ndarray, *, width_px: float, angle: float = 0.0, overla
     # each (n, 2) render pixels, y down, in the order painted
 ```
 
+**The paper is a `Sheet`, not a type of its own** (review, 5). With no `kind` a sheet draws what it draws today, to the
+bit. With one, its height comes from a generator of its own, and `paper` is that height at today's spread (0.115), so
+pens, brushes and `paper_plate` land on the same relief.
+
+**Mixing with the old washes.** `wash`, `charge` and `WetWash.dry()` all give layers. They go into one list in
+painting order, over one `paper_plate`, and are composited once. An old wash neither wets the solver nor feels it.
+
+`fill` is `lay` for a mask: what a wide brush pressed over an area touches of the paper, smooth where it was loaded, caught
+here and there, broken where it was dry.
+
 ### `WetWash.lay`: the entry point others build on
 
 A brush hands over one mark at a time, in order, with a `wait` between: a box in the sheet and two named arrays
 of the box's shape. With spec 037's `BrushMark` (`box`, `ink`, `water`):
 
 ```python
-paper = Paper(w=2400, h=3600, kind="xuan")
-wet = WetWash(paper)
-for stroke in strokes:
-    mark = brush_mark(stroke, sheet, height=paper.height)
-    wet.lay(water=mark.water, pigments={"pine_soot": mark.ink}, box=mark.box)
+sheet = Sheet(w=2400, h=3600, gran_px=4, kind="xuan")
+wet = WetWash(sheet)
+for group in passages:                          # strokes made in one go
+    for stroke in group:
+        mark = brush_mark(stroke, sheet)
+        wet.lay(water=mark.water, pigments={"pine_soot": mark.ink}, box=mark.box)
     wet.wait(0.03)
 ```
 
-Both arrays are passed by name, so they cannot be swapped.
+Both arrays are passed by name, so they cannot be swapped. **Lay a group of marks, then wait once**: `wait` moves everything that is
+wet on the sheet, so a wait after each of a hundred strokes costs a hundred passes over the sheet (review, 3).
 
 - `box`: `(x0, y0, x1, y1)` in render pixels, inside the sheet, as `BrushMark.box`. `None` is the whole sheet.
 - `water`, the box's shape, not negative: the depth left at each pixel. **0 means the brush did not touch
@@ -91,7 +96,8 @@ Both arrays are passed by name, so they cannot be swapped.
   refused. An empty mapping is clean water.
 - **A mark costs its box, not the sheet.** The box is padded out to whole cells and only those cells, and those pixels of the
   one full-size mask of where a brush has touched, are read or written. Whole-sheet arrays of 2,400 by 3,600 are 69 MB a pair, so
-  none is made. The dome and the edge laid across a dried wash are worked in the same box with 8 cells of room.
+  none is made. A whole-sheet call is cropped to where its water is and takes the same path, with 18 cells of room, which is how far the
+  dome's blur reaches (review, 7). An empty box does nothing.
 - A stroke that is meant to stay dry does not come here: the solver would blur its hairs. Spec 037 lays those over the dried wash.
 - A name needs no registry entry to be solved. Only `dry` looks it up, with `pigment`, or uses the
   `Pigment` it was given: keys may be a `str` or a `Pigment`.
@@ -105,17 +111,14 @@ order first laid, and leaves the wash bare: the next `lay` starts a glaze, a new
 
 | Module | Holds |
 | --- | --- |
-| `pigment_behaviour.py` | `Behaviour`, `BEHAVIOURS`, `DEFAULT`, `behaviour(name)` |
-| `paper_fields.py` | `bumps(shape, across, rng)`, `fibres(...)`, `weave(...)`, `evenly(field)` |
-| `paper_stock.py` | `PaperKind` and the six kinds, `Paper` |
-| `wet_grid.py` | `Grid`: cell size, `down`, `up`, `up_frayed`; `Film`: the state, the noise it runs over |
-| `wet_flow.py` | `run(film, steps)`: one step, the flux along an axis, the boxes that are wet |
-| `wet_drying.py` | `layers(film, paper)`: from the two deposits back to plate densities |
+| `pigment_behaviour.py` | `Behaviour`, `BEHAVIOURS`, `behaviour(name)` |
+| `paper_kinds.py` | `PaperKind`, the six kinds, `relief` |
+| `wet_film.py` | `Film`: the state on the grid, and the ground it runs over |
+| `wet_flow.py` | `flow(film, steps)`: one step, the exchange between neighbours, the boxes that are wet |
+| `wet_touch.py` | what a brush touches; the edge laid across a dried wash |
+| `wet_drying.py` | from the two deposits back to plate densities, in strips |
 | `wet_wash.py` | `WetWash` |
 | `area_filling.py` | `fill_paths` |
-
-`wet_flow` and `wet_drying` import `wet_grid`; `wet_wash` imports all three. `area_filling` imports none of them, and
-none is imported by an existing module but `__init__`.
 
 ## Numbers
 
@@ -140,8 +143,14 @@ edge as `clip((c - 0.5) * 2.2 + 0.62, -0.2, 2) * pressure`; under 1 it is the pr
 `c` is the cover blurred between 0.13 and 0.53 of the tooth, by a slow field, so an edge is clean in
 one place and lacy in another. `light` is the slope of the relief blurred by 1.3, through `tanh`.
 
-**Grid.** `cell = max(round(tooth / 3), 1)` full-size pixels. `down` is Pillow's box resize over whole cells of
+**Grid.** `cell = max(round(tooth / 3), 3)` full-size pixels. `down` is Pillow's box resize over whole cells of
 `cell * scale` render pixels.
+
+**Steps.** 170 to a drying time, not the prototype's 340, with every rate below doubled and the cap on a flow at 0.42 of the giving cell:
+half the time (review, 1). It shifts the look, so it was fixed first and the looks tuned after. **A cell is 3 px at the least**, or
+xuan's 6 px tooth would solve at 2 px and take over twice as long (review, 2). The rates below are the prototype's, at 340.
+
+**The sheet dries.** Damp falls over the whole sheet, wet boxes or not, and `wait` runs on when the water is gone (review, 4).
 
 **One step**, on each box of wet cells, along y then x:
 - level: `water + 0.008 * depth * sizing * height + cockle * damp`. The cockle is the sheet buckling as it wets: two sizes
@@ -213,10 +222,10 @@ table is written, and a test pins them.
 
 ## Files to touch
 
-- The eight new modules; `src/pyntpot/ink/__init__.py` (five exports and a paragraph of the docstring)
+- The eight new modules; `sheet.py` (`kind`, `height`) and `paper.py` (a sheet of a kind is lit from one side); `__init__.py` (four exports)
 - `tests/unit/ink/test_pigment_behaviour.py`, `test_paper_stock.py`, `test_wet_flow.py`, `test_wet_wash.py`,
   `test_wet_wash_looks.py`, `test_wet_wash_refusals.py`, `test_area_filling.py`; `tests/unit/test_public_api.py`
-- `tests/architecture/public_surface.txt`; `docs/reference/ink.md` (five directives, under a heading "Wet washes")
+- `tests/architecture/public_surface.txt`; `docs/reference/ink.md` (four directives, under a heading "Wet washes")
 - `docs/explanation/references.md`: `thin-film` (Curtis 1997; Chu and Tai 2005 for absorbent paper),
   `edge-pinning` (Deegan et al. 1997, *Nature* 389, 827-829), `pigment-behaviour` (MacEvoy 2015)
 - `docs/decisions/0110-wet-simulation.md` and its row; `GLOSSARY.md` (paper kind, sizing, wet wash, drying time, cockle)
@@ -224,8 +233,7 @@ table is written, and a test pins them.
 
 ## Files to leave alone
 
-- `washing.py`, `charging.py`, `cell_washing.py`, `bloom.py`, `shallow_water.py`, `sheet.py`, `noise.py`, `compositing.py`,
-  `paper.py`: every picture made today is made by these.
+- `washing.py`, `charging.py`, `cell_washing.py`, `bloom.py`, `shallow_water.py`, `noise.py`, `compositing.py`: every picture made today is made by these.
 - `pigment_table.py`, `pigment_registry.py`: pigments are added elsewhere. A test checks that every row of `BEHAVIOURS`
   names a registered pigment, or is on a short list of names that are not registered yet.
 - `maps/`, `letters/`, `examples/`, `docs/images/`, `tests/golden/`, `docs/explanation/how-the-wash-works.md`.
@@ -276,9 +284,8 @@ None. The solver and the way back to the plate are tuned against each other, by 
 
 - **`WetWash` is an object with verbs**, not a list of stage records. A painter decides the next stage by looking at the last,
   and a loop over strokes reads as a loop. The cost is that a wash cannot be serialised.
-- **`Paper` is a new type beside `Sheet`**, not a mode of it. A `Sheet`'s five fields are drawn in an order that every pinned
-  picture depends on, and its tooth is noise under 4 pixels. `Paper.sheet()` gives a `Sheet` with this relief for its tooth, so a pen
-  line lands on the same paper.
+- **The paper stays one type.** The first plan had a `Paper` beside `Sheet`; review showed it was one concept too many for a caller, and
+  that a `kind` could be added without moving a draw.
 - **Behaviours sit in their own table.** `Pigment` says what a colour is, and is public and frozen; how it moves is asked only here.
-- **The decision that will age worst** is the time unit. A drying time is 340 steps whatever the tooth, so
+- **The decision that will age worst** is the time unit. A drying time is 170 steps whatever the tooth, so
   a wash on a coarse tooth spreads further in pixels in the same time. It was kept because it makes the cost the same at any size.

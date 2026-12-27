@@ -24,7 +24,7 @@ scans of ink painting. What they show at full size, and ours did not:
 
 ## What this adds
 
-1. `Paper`: a sheet as water meets it, with a relief, a sizing and fibres, in six kinds.
+1. `Sheet(kind=)`: a sheet as water meets it, with a relief, a sizing and fibres, in six kinds.
 2. `WetWash`: a wash worked in stages while it is wet. Lay, wait, drop in, tilt, lift, let dry.
 3. `Behaviour`: how each pigment granulates, stains, blossoms and spreads, by pigment name.
 4. `fill_paths`: the overlapping, directional paths a hand fills an area with. A brush (spec 037) turns each
@@ -34,10 +34,10 @@ scans of ink painting. What they show at full size, and ours did not:
 
 The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn on.
 
-- [ ] 1. **Paper.** A `Paper`'s height is spread evenly over 0 to 1, so a brush of pressure `p`
-      touches a share `p` of it. On hot, cold and rough paper half the relief's variance lies in features
-      wider than 1.1 to 1.8 teeth. A dry stroke catches the peaks. `light` shows the relief and leaves the
-      mean colour within 1 in 255.
+- [ ] 1. **Paper.** A sheet of a kind has a height that is spread evenly over 0 to 1, so a brush of pressure `p`
+      touches a share `p` of it, on a proof too. With no kind a sheet is today's, to the bit. On hot, cold and rough paper half the relief's variance lies in features
+      wider than 1.1 to 1.8 teeth. A dry stroke catches the peaks. `paper_plate` lights the relief from
+      one side and leaves the mean colour within 1 in 255.
 - [ ] 2. **Edges.** On cold and rough paper a wash dries darker in the 3 pixels inside its edge than in
       its middle, by a tenth or more. On silk, washi and xuan it does not dry darker at all.
 - [ ] 3. **Soft and hard.** The same edge laid on wet paper is at least five times as wide as on dry.
@@ -55,12 +55,13 @@ The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn
 - [ ] 9. **Brushwork.** Paths follow the direction given, stay in the area, and sweep all but 10 per cent
       of it at the width they were made for, leaving more bare as the overlap falls. Strokes laid
       close in time merge; strokes laid after the last has dried show their overlap.
-- [ ] 10. No pigment is made or lost while the water moves (to 1 part in 1,000), and no field is ever
+- [ ] 10. The paper dries: a stroke laid long after a wash has gone has a hard edge again. No pigment is made or lost while the water moves (to 1 part in 1,000), and no field is ever
       negative or not finite.
-- [ ] 11. The same calls give the same picture. A picture painted at twice the scale, averaged
-      down, is the picture painted at one (mean difference under 0.03 in density).
-- [ ] 12. A plate of 2,000 by 1,400 under one wash in two pigments takes under 30 seconds and under 2 GB. A
-      mark laid as a box costs its box: on a sheet four times the area it takes no more than 1.5 times as long.
+- [ ] 11. The same calls give the same picture. A proof at a third and at a fifth is the print averaged down
+      (mean difference under 0.03 in density).
+- [ ] 12. A plate of 3,000 by 2,200 under a wash in four pigments takes under 40 seconds of processor time and under
+      2 GB. 200 brush marks laid in groups on a 2,400 by 3,600 xuan sheet take under 60. A mark laid as a
+      box costs its box, not the sheet, and dries as it would in whole-sheet arrays.
 - [ ] 13. A wrong shape, a negative, a value that is not finite, an unknown kind or pigment, or a pigment
       laid where there is no water raises `ValueError` that names the argument.
 - [ ] 14. No golden, docs image or pinned hash moves.
