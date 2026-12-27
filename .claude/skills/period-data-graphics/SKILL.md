@@ -11,7 +11,7 @@ Load `paint-a-picture` first: the look loop, true data and the gallery are there
 
 **A period plate is two crafts that miss each other.** An engraver ruled lines that are nearly perfect; a colourist, paid by the sheet, filled them afterwards and strayed. Loosen the colour. Leave the line almost alone.
 
-How whole a thin line is depends on how the plate was printed. **An engraved line flickers**: Playfair's grid thins to under half its ink about 15 times in 1,000 px, for a pixel each time, and is bare once or twice. `Pen.ruling` as it comes does the same, 12 to 19 times. **A lithographed line is whole**: Minard's is, but for a pixel here and there, and a `skip` of 0.1 gives that. Neither is ever dashed. The figures are in the reference below.
+How whole a thin line is depends on how the plate was printed. **An engraved line flickers** (Playfair): `Pen.ruling` as it comes. **A lithographed line is whole** but for a pixel here and there (Minard): the same pen with a `skip` of 0.1. Neither is ever dashed. The counts are in the reference below.
 
 ## Who did what
 
@@ -34,17 +34,17 @@ How whole a thin line is depends on how the plate was printed. **An engraved lin
 
 Widths, strays and grains, measured off the plates: [reference/lines-and-tints.md](reference/lines-and-tints.md). Letter sizes: `paint-a-picture/reference/lettering.md`.
 
-## Worked example
+## Worked examples
 
-`examples/how_to_hand_drawn_chart.py` paints a Playfair plate 960 pixels wide, the hours of day and of dark at Ambleside, from numbers it works out itself. Run it with `uv run python` and a directory, look at it at 1:1, and start from it. `docs/how-to/draw-a-chart-by-hand.md` explains each step. Its weak points: nothing is lettered on the washes, where Playfair put his largest words, and one line matters most but is ruled once where he ruled it three times.
+`examples/how_to_hand_drawn_chart.py` is the one to start from: a Playfair plate 960 pixels wide, explained step by step in `docs/how-to/draw-a-chart-by-hand.md`. Then, for one technique:
+- `examples/pictures/wheat_and_wages.py`: bars whose tone is ruled line by line, closer to the right; a grid stopped short at uneven places round the title; the plate mark and the fold.
+- `examples/pictures/march_on_moscow.py`: flat bands that miss their line, a narrow one by less, with crayon rubbed along them. Its places are in `examples/pictures/minard_plate.py`.
+- `examples/pictures/causes_of_mortality.py`: wedges printed from several stones, a little out of register; a title cut twice for weight.
 
 ## Gotchas
 
-- **Minard's places are where his plate has them, not at their true latitudes.** Plotted truly, the retreat lies over the advance and the picture is unreadable. Say in the caption whose places they are.
-- **Spelling follows the source**: his `Moscou`, not ours. A corrected name on an "after" plate is an error.
-- **Lattice noise at 2 px shows as blocks in a crayon tint.** Grain has to come from blurred white noise at 1.1 to 1.3 px, which is what `pyntpot.ink.tint` does. Do not make your own.
-- **Nightingale's tint has two grains, not one**: dots of a pixel inside clouds of 15 to 40, thinning to one side.
+- **Minard's places are where his plate has them, not at their true latitudes.** Plotted truly, the retreat lies over the advance and the picture is unreadable. Say in the caption whose places they are, and spell them as he does: `Moscou`.
 - **A band's width is the datum, and a loose edge changes it.** Read widths back off the PNG: eight of Minard's came within 6%.
 - **Hand colouring over an engraving wants a nearly dry sheet.** At the usual `damp` of 1 the edge of `pyntpot.ink.hand_colour` fades over 5.7 px and looks sprayed. At `damp=0.15` it takes 1.7 px, as a brush on a dry print leaves it.
-- **A pencil guide line can read as dashes.** `Pen.pencil` at 1.4 px and a strength of 0.34 had pale gaps of 1 to 8 px in one picture. On a plain level line it has about one in 1,000 px, a tenth as many at 2 px, and none at a strength of 0.5.
+- **Lochs showed slivers of paper** where the tint of a coast was let miss its line. Under about 12 px of width, a tint does not miss.
 - **A tint at the strength that looks right in the code is too strong.** 0.62 of ochre was heavy enough to take over the plate; 0.45 was not. In blue, 0.33 is Nightingale's. A brushed wash is paler still: a `body` of 0.26 in ochre, 0.32 in indigo.

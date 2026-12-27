@@ -13,7 +13,7 @@ Load `paint-a-picture` first. Two of its cures are wrong here: do not add stains
 
 ## Respect
 
-This is a living tradition with a long written criticism of its own, and not a filter.
+This is a living tradition with a long criticism of its own, and not a filter.
 
 - **Say after whom.** Name the painter in his own order, family name first where that is the custom, the work, its date, and where it hangs. If it is after no one, say that it is an exercise.
 - **Copy only what is long out of copyright.** The rule here is nobody who died after 1950. That leaves out Qi Baishi (1957), whose shrimps everyone reaches for.
@@ -34,25 +34,25 @@ Off centre. One mass, one answer to it, and a large emptiness that has an edge. 
 | Speed | Slow is wet and whole; quick is dry and streaked |
 | Exit | A lift to a point, a stop, or a drag that runs out of ink |
 
-Pressures, tones and dryness, in numbers: [reference/strokes.md](reference/strokes.md).
+Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a sheet of water: [reference/strokes.md](reference/strokes.md).
 
-**Order.** Bamboo: stem from the foot up, a stroke a joint; then joints, twigs, leaves; near dark, then far pale. Orchid: the long leaf, the one that crosses it, the one that breaks the crossing. Landscape: contour, texture strokes, dots, and wash last. A stroke laid later lies over one that is dry, and runs into one that is wet.
+**Order.** Bamboo: stem from the foot up, a stroke a joint; then joints, twigs, leaves; near dark, then far pale. Orchid: the long leaf, the one that crosses it, the one that breaks the crossing. Landscape: contour, texture strokes, dots, and wash last.
 
-**Ink on absorbent paper has no dark rim.** Water runs on into the sheet and leaves the carbon behind. Set `damp=0` on `pyntpot.ink.Sheet`, and lay ink with `pyntpot.ink.ink_lines`, or with `pyntpot.ink.wash` at a `pool` of 0.
+## The brush
 
-## What to use today
-
-The brush for this, which comes to a point, splays, leans and runs dry, is being built: see `paint-a-picture/reference/still-to-come.md`. Look there first, as it may have landed. Until then a leaf is one line through a `pyntpot.ink.Pen` as wide as the leaf at its widest, with a profile for each stroke in `widths`; a streak is a few thin lines laid beside its middle.
+`pyntpot.ink.Tuft` is the brush, `pyntpot.ink.Dip` what is in it, and `pyntpot.ink.BrushStroke` where the hand goes, with a `press`, a `lean` and a `speed` along the way. `pyntpot.ink.lay_strokes` lays them dry over dry, or with a `run_px` wet into one another.
+- **Strokes by name** are in the gallery's kits; each function gives a list of strokes, to change or to lay. `examples/pictures/ink_plants_kit.py`: bamboo, orchid, a plum branch, pine. `examples/pictures/ink_plum_kit.py`: its flowers. `examples/pictures/ink_strokes_kit.py`: rock, moss, water.
+- **Ink** is the pigment `pine_soot`, cool and matt, or `oil_soot`, warm. One ink in the five tones of `pyntpot.ink.INK_TONES`. A seal is `cinnabar`.
+- **Paper** is a `pyntpot.ink.Sheet` with a `kind` of `xuan`, `washi` or `silk`. Ink on it has no dark rim. Mist and wide washes go in a `pyntpot.ink.WetWash`; strokes come out of one as felt.
 
 **Woodblock** is another craft: flat colour, a cut line, no pooled edge. Colour and key line lie 1 to 4 px out of register, bare fibre 2 to 3 px across shows through, and a graded sky is streaked by the wiping. `pyntpot.ink.misfit` with `shift_px`, one shift a block, gives the register.
 
 ## Worked example
 
-`scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about four seconds, after no one. Its weak points are the ones the coming brush is for: every edge is as crisp as the next, no leaf runs dry, and the stem's streaks are parallel.
+`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and it has too few leaves to be a plant.
 
 ## Gotchas
 
 - **No two joints alike.** Ticks from one profile read as a machine part at once.
-- **Pine soot is the cool, matt ink and oil soot the warm one.** A brief had them the other way round.
 - **A figure in a seal of 28 px vanished.** 44 px on a sheet 460 wide, and a figure that fills it.
 - **Dry-brush speckle all of one size gave us away.** On the old sheets a dry brush breaks in soft-edged patches 4 to 8 px across, and ends in tines.

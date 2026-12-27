@@ -5,6 +5,7 @@ The strokes are those of the gallery's ink kits, so `examples/pictures` has to b
 """
 
 import argparse
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -46,11 +47,13 @@ FAR_LEAVES = [((362, 446), 16, PALE), ((318, 508), 20, PALE), ((256, 506), 6, PA
 
 
 def cluster(
-    root: tuple[float, float], leaves: list[tuple[tuple[float, float], float, float]], seed: int
+    root: tuple[float, float],
+    leaves: Sequence[tuple[tuple[float, float], float, float]],
+    seed: int,
 ) -> list[BrushStroke]:
     """Leaves from one twig, each from a place a little way off the last."""
     rng = np.random.default_rng(seed)
-    strokes = []
+    strokes: list[BrushStroke] = []
     for tip, width, tone in leaves:
         x, y = np.add(root, rng.normal(0, 3.5, 2))
         strokes += bamboo_leaf(
