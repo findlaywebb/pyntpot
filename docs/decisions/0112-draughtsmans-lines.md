@@ -49,7 +49,9 @@ Four of the showpieces also placed their ticks and labels by hand, each with off
 
 ## Consequences
 
-- No golden, docs image or pinned hash moves. At a scale of 1 a brush's lines are what they were to the bit.
+- No golden, docs image or pinned hash moves. At a scale of 1 a brush's lines are what they were to the bit,
+  save one with an end or its middle within a millionth of halfway between two pixels, which may be drawn with other bristles: its place is
+  rounded to that millionth before it names a generator, so that a proof and the print name it alike.
 - Reading a dot's size from the tone about it moves four finished pictures, `radiolaria`, `oak_slice`, `shells_by_number` and `werner_colours`, by less
   than was seen in windows side by side at 1:1. Every dot is where it was. In the worst of them 6% of 16-pixel blocks changed by over a level of 255.
 - On a sheet 2000 pixels a side, 20,000 pen strokes of 6 pixels take 0.8 s and 2000 of 300 pixels 1.6 s.
