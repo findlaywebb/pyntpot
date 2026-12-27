@@ -33,6 +33,10 @@ with the hairs, 5 to 10 pixels wide and 40 to 80 long, where the hairs led, and 
 - **Five pigments and five tones.** `pine_soot`, `oil_soot`, `cinnabar`, `azurite` and `malachite` join `PIGMENT_REGISTRY`, last. All five cover, so
   `nearest` answers as it did, and the pigment sheet named no pigments holds those that do not cover, as it did. `INK_TONES` are densities whose lightness steps evenly under the default glazing.
 
+- **Short strokes are worked many at a time.** Taken one by one, a needle spent its time in a thousand calls on small arrays. Now every step takes an axis of strokes: those with as many points,
+  steps and hairs go through together, their parts of the fine grid set out like tiles on one. A large stroke is a batch of one, so there is one way of working and not two, and a test holds a crowd to
+  the same strokes laid singly. `stamp_many` (0112) has the same plan, and could not be used: it adds up the tracks of a `Brush`, and this mark is the most that any hair reaches.
+
 ## Alternatives
 
 - **Vocabulary in the engine.** `bamboo_leaf`, `axe_cut` and their kind were planned as public functions. They are a painter's habits, and are retuned with every picture, so they
@@ -43,6 +47,6 @@ with the hairs, 5 to 10 pixels wide and 40 to 80 long, where the hairs led, and 
 ## Consequences
 
 - No golden, pinned hash or docs image moves. `pigment-gallery-inks.webp` is new.
-- On a shared machine a needle of 60 by 4 pixels takes 5 ms, a leaf of 90 by 600 a tenth of a second and a ring 175 wide and 2,600 long 3 seconds. The box is worked whole, so a
-  long stroke that runs corner to corner costs more than one that runs along an edge.
+- In processor time, on a busy machine, a needle of 60 by 4 pixels takes 1.5 ms and 5,000 of them 7 seconds; one of 130 by 7 takes 3 ms, a leaf of 90 by 600 a sixth of a
+  second and a ring 175 wide and 2,500 long 0.8. The box is worked whole, so a long stroke that runs corner to corner costs more than one that runs along an edge.
 - A theme's own pigment can no longer be named as one of the five.
