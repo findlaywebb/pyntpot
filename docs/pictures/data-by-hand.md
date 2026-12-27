@@ -53,3 +53,13 @@ After the first weather charts, FitzRoy's and Galton's. The storm's grey is six 
 After the comparative plates that atlases carried from the 1820s to the 1850s. Each mountain is a small solid of crests and faces, lit from the left and seen level, so that a summit stands at its own height by the scale. Its colour is one flat `wash` and two of shadow, with the snow left as paper and the foot lost in mist; `hatch` then runs lines down the slopes the way water would go, and stops short of the names. The rivers are one pull of a brush each, tinted by continent, with their banks and streams drawn over it.
 
 **Data.** The heights and lengths are Wikidata's (CC0), as they stood on 27 December 2026. The length of a river depends on who measures it, and on which stream is called its source: here the Nile has 6,650 km and the Amazon 6,400, the CIA World Factbook gives the Amazon 6,436, and some surveys make it the longer of the two. Each river is the named river alone, so the Mississippi is without the Missouri. The shapes of the mountains, their snow and the bends of the rivers are made up, and a length is measured straight down the plate.
+
+## A colour for every year
+
+![A sheet of watercolour paper with sixteen rows of small painted dabs, twenty-five to a row, one for each year from 1659 to 2025. Cold years are blue, middling ones grey-green and ochre, warm ones red. The colours are mixed up together for three centuries, with most blue in the 1680s and 1690s, and the last two full rows turn red. Pencil notes ring 1740, the coldest, and 2025, the warmest. A key of ten dabs runs along the foot.](data-by-hand/colour-for-every-year.webp)
+
+*Painted by `examples/pictures/colour_for_every_year.py`.*
+
+A colourman's sample sheet. Every dab is one pull of a flat brush, mixed for its year from five pigments, and all of them go down in one `WetWash` on cold pressed paper, tilted a little: the colour gathers at the foot of each dab, the blues granulate, and two that touch run together. Some brushes were nearly dry, and some dabs had a drop of water or more paint let fall in them as they dried. The key is mixed and laid with the rest, so a year can be matched to it by eye. The guides and the notes are pencil.
+
+**Data.** The Central England Temperature series (HadCET), from the Met Office Hadley Centre: the mean of each year's twelve months. Contains Met Office data under the Open Government Licence v3. 2026 is left out, because its December was not yet measured. Read back off the picture by its own key, half the years come within 0.06 degrees, nine in ten within 0.13, and the worst is 0.62 out; the key's two reddest dabs are nearly alike, so the hottest years cannot be told apart that way.
