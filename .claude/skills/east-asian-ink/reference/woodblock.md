@@ -4,20 +4,20 @@ Six functions of `pyntpot.ink`: `cut_block`, `print_block`, `Impression`, `wood_
 
 1. **Draw each shape as a mask**, with `pyntpot.ink.filled` or, for the line, `pyntpot.ink.lay_strokes`. Shapes meet edge to edge; leave out of a colour what is to stay bare, such as cloud or snow. Do not overlap them to hide the joins: the slivers are the point.
 2. **Cut every one** with `pyntpot.ink.cut_block`. The line's brush wants `carry=900`, `split=0`, `grain=0`.
-3. **Print each** with `pyntpot.ink.print_block` and an `pyntpot.ink.Impression` and `seed` of its own.
+3. **Print each** with `pyntpot.ink.print_block` with a `pyntpot.ink.Impression` and a `seed` of its own.
 4. **Composite pale to dark, the line last**, then `pyntpot.ink.emboss` with the large blocks.
 
 | Setting | Number |
 | --- | --- |
-| `shift_px` | 1 to 2 px each way, a different way for each block; the line at (0, 0) |
+| `shift_px` | Up to 2.6 px each way, a different way for each block; the line at (0, 0) |
 | `grain_share` | 0.3 in a shape, 0.4 to 0.5 in a sky; none on the line |
 | `baren` | 0.12; it shows in dark flats alone. 0 on the line |
-| `fleck` | 0.35; 0.2 on the line. Near 1 it reads as a distressed filter |
-| `tone` | Sky 0.3, a strong flat 0.6 to 0.75, the line 0.95 |
+| `fleck` | 0.28; 0.22 on the line. Near 1 it reads as a distressed filter |
+| `tone` | A blue sky 0.46, a strong flat 0.6 to 0.7, the line 0.55 to 0.7, a black cloud 0.88 |
 
 **Bokashi** is a second printing of the same block in a darker colour: `print_block(sky, sheet, tone=0.85 * bokashi(sheet, dark, pale))`. Blocks cut from one plank take one `wood_grain`.
 
-**Colours**: `indigo` for the line and the dark of everything, `cerulean`, `malachite`, `burnt_sienna` and `yellow_ochre` thin, `cinnabar` for a sun or a seal.
+**Colours**: `indigo` for the line and the dark of everything, `azurite` for a Prussian blue sky or river (`cerulean` on buff paper turned turquoise), `malachite`, `burnt_sienna` and `yellow_ochre` thin, `cinnabar` for a sun or a seal.
 
 **Things in front of things.** Colours print clear, so whatever stands in front is cut out of every block behind it. `Drawing` in `examples/pictures/block_print_kit.py` does that, and draws the line at the same time; `Press` there gives each block its own register.
 
