@@ -3,6 +3,7 @@
 import math
 from collections.abc import Callable
 from dataclasses import replace
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -213,6 +214,15 @@ class TestEdges:
         pen = Pen.pointed(2.0)
         for lines in ([], [np.zeros((0, 2))], [level(900)], [LEVEL - 900]):
             assert not ink_lines(lines, pen, sheet).any()
+
+    def test_a_line_along_an_edge_covers_it(self, sheet: Sheet) -> None:
+        """Half a line drawn down the middle of the outermost pixels is on the sheet, on all four sides."""
+        right, foot = W - 1.0, H - 1.0
+        box = [(0.0, 0.0), (right, 0.0), (right, foot), (0.0, foot), (0.0, 0.0)]
+        laid = ink_lines([np.array(side) for side in pairwise(box)], Pen(width_px=3.0), sheet)
+        for edge in (laid[0], laid[-1], laid[:, 0], laid[:, -1]):
+            assert edge.min() > 0.85
+        assert laid[3:-3, 3:-3].max() == 0
 
     def test_a_line_across_the_edge_is_cut_there(self, sheet: Sheet) -> None:
         """What is on the sheet is what a wider one would have in the same place."""

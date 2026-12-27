@@ -63,6 +63,19 @@ class TestMisfit:
         assert np.array_equal(moved[48:148, 63:243], np.ones((100, 180), np.float32))
         assert moved.sum() == block().sum()
 
+    @pytest.mark.parametrize("shift", [(3.0, -2.0), (-3.0, 2.0)], ids=["right-up", "left-down"])
+    def test_a_mask_to_the_edges_of_the_page_leaves_bare_what_it_moves_off(
+        self, shift: tuple[float, float]
+    ) -> None:
+        """A full page moved over is full up to its far edges, and bare for its shift times the scale at the others."""
+        page = np.ones((H, W), np.float32)
+        assert np.array_equal(misfit(page, miss_px=0), page)
+        moved = misfit(page, miss_px=0, shift_px=shift, scale=2.0)
+        across, down = (int(2 * by) for by in shift)
+        page[:, slice(0, across) if across > 0 else slice(across, None)] = 0
+        page[slice(0, down) if down > 0 else slice(down, None)] = 0
+        assert np.array_equal(moved, page)
+
     def test_a_scale_is_the_same_misses_larger(self) -> None:
         """At twice the scale the edge lies where it did, doubled, to a pixel."""
         small = misfit(block(), miss_px=6, seed=4)
