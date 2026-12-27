@@ -1,4 +1,4 @@
-"""The price of a house in England against a year's wages, 1968 to 2025, as a plate after William Playfair.
+"""The price of a house in England against a year's wages in Great Britain, 1968 to 2025, after William Playfair.
 
 Playfair's chart of 1821 set the price of wheat, as bars, over a workman's wages, as a line, under the reigns of the
 monarchs. This is his plan with a house for the wheat and prime ministers for the monarchs, and one thing he did not
@@ -28,7 +28,7 @@ FAIR, TOLD = 4, {1973: "5.6 years' wages", 1989: "5.8", 2007: "8.2", 2022: "8.8"
 WHEAT, RED, BLUE, DEEP = "#e0a838", "#b3243c", "#4f86a0", "#27506e"
 #: The ministers' tints, which are no party's.
 MINISTERS = ("#6f9d6b", "#e0a838", "#8a6aa0")
-TITLE = "The Price of a House\nset against\na Year's Wages\nin England, from 1968 to 2025"
+TITLE = "The Price of a House\nin England, set against\na Year's Wages\nin Great Britain, from 1968 to 2025"
 NOTE = (
     "Each Bar is the average Price of a House, yellow up to four Years' Wages and red beyond them. The blue is one Year's. "
     "Playfair drew Wheat this way in 1821, to show it had never been so cheap beside a Workman's Wages: "

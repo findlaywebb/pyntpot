@@ -15,5 +15,5 @@
 - [ ] A geological section from Yr Wyddfa to London: being painted, at the user's request, and its data comes back with it
 - [ ] Isotherms, after Humboldt: not painted; the user asked for no more new pictures, and the data has been taken out
 - [ ] A British mountain by its zones, after Humboldt: not painted; the user asked for no more new pictures
-- [ ] HistData's licence in the entries of the wheat and of the children's heights
+- [x] HistData's licence in the entries of the wheat and of the children's heights
 - [ ] The narrowest wedge and the two shortest strips after Du Bois read back within 2%

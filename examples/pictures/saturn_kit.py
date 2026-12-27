@@ -1,4 +1,4 @@
-"""Saturn as he stood on the best night of each of thirty years, as shapes to be painted: his globe, his rings, his belts.
+"""Saturn as he stood on one night of each of thirty years, as shapes to be painted: his globe, his rings, his belts.
 
 `studies` reads the nights from the file and sets them out on the sheet; `Study` turns a place on the planet into
 one on the page, with the tilt, the size and the lean he had that night; `Places` says for every pixel where on the
@@ -65,7 +65,7 @@ class Study:
 
 
 def studies() -> list[Study]:
-    """The thirty nights, from the file."""
+    """The thirty nights: of those in the file, ten days apart, the one in each year when the globe looked broadest."""
     data = np.load(DATA)
     days = [
         dt.date(1995, 1, 1) + dt.timedelta(days=float(jd) - 2449718.5) for jd in data["jd_1995"]

@@ -27,9 +27,7 @@ Others have joined them since: `tasks.md` lists them, and spec 039 has those tha
 - [x] Names and titles are spelt as the source spells them. What is ours and not the source's is said to be.
       The three plates after Du Bois are the exception: their wording about people is in today's language, and each entry says so.
 - [x] At 1:1 no line is ruler-straight at one weight, no fill is flat, and no fill meets its outline all the way round.
-- [ ] Each picture is in the gallery within its budgets, and its entry gives the data's source and licence.
-      Met but for two of those that joined the family afterwards. The entries of `wheat_and_wages` and `hereditary_stature` take their
-      figures from the package HistData and do not give its licence, the GPL, as the entries of the plates above do.
+- [x] Each picture is in the gallery within its budgets, and its entry gives the data's source and licence.
 
 ## Out of scope
 

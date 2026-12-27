@@ -37,7 +37,10 @@ RIGHT, FOOT = LEFT + SQUARE * len(ACROSS), TOP + SQUARE * len(UP)
 RED, TINT = "#a8322a", "#7ba3b4"
 #: The face of the counts, and the paper left round one, in pixels.
 FIGURES, AIR = "engraver-italic", 7.0
-CREDIT = "After plates IX and X of Francis Galton's Regression towards Mediocrity in Hereditary Stature, 1886."
+CREDIT = (
+    "The Heights are from Francis Galton's own notebook of Families, as the package HistData has them. "
+    "After plates IX and X of his Regression towards Mediocrity in Hereditary Stature, 1886."
+)
 
 
 @dataclass(frozen=True)

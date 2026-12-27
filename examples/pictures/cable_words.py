@@ -41,8 +41,8 @@ The quantities of electricity are represented by the widths of the coloured band
 gigawatt-hours. The red is what came into Great Britain, the blue what went out of it; the two ways of one \
 cable lie side by side, each keeping to its left.
 Nearly all of it came in by the south and the east, and half from France. Of what went out, near half went \
-west, to the two parts of Ireland, and the rest went back by the cables that had brought it. With the \
-Netherlands the year was all but a draw. In every month more came in than went out.
+west, to the two parts of Ireland, and the rest went back by the cables that had brought it. The \
+Netherlands came nearest to even, with 2.9 in and 2.5 out. In every month more came in than went out.
 The three French cables lie so close together that they had to be set apart, and the Strait of Dover \
 is drawn at twice the scale of the rest. The bands do not follow the cables on the sea bed, and they run on a \
 little way inland. A band too thin to be seen has a fine line along it, which stands for no quantity."""
