@@ -29,6 +29,12 @@ PUBLIC: tuple[str, ...] = (
 
 INK_PUBLIC: tuple[str, ...] = (
     "INK_TONES",
+    "Impression",
+    "bokashi",
+    "cut_block",
+    "emboss",
+    "print_block",
+    "wood_grain",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
     "PAPERS",
