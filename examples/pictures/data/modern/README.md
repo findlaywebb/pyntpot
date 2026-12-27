@@ -108,3 +108,24 @@ except these: Auchencrosh and Ballycronan More are the stations at the ends of M
 kilometres from the shore; ElecLink goes through the Channel Tunnel between its two stations; and
 Kvilldal is the power station at the end of the fjord. The coast to draw them on is in
 [`../history/coast.npz`](../history/README.md), which ends at 12 degrees east.
+
+## Deaths by month, England and Wales, March 2020 to February 2022, after Nightingale
+
+Source: the Office for National Statistics' [Monthly mortality analysis, December 2022](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/monthlymortalityanalysisenglandandwales),
+`monthlymortalityanalysisdec2022.xlsx`, sheets 16a and 16b, which give every day's deaths in
+England and in Wales.
+
+Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics
+licensed under the Open Government Licence v3.0." `make_deaths.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `deaths-by-month.json` | 24 months: `month`, `year`, `days` (in the month), `covid` (deaths of which COVID-19 was the underlying cause), `other` (all others) and `usual` (the mean of the same month in 2015 to 2019). | The same workbook counts deaths by the day they were registered too, and for 2020 has 73,681 due to COVID-19 of 607,099; the office's [article on that year](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/articles/deathsregisteredduetocovid19/2020) has 73,766 of 607,922. Over the 24 months the two ways of counting give 148,529 and 147,446 due to COVID-19. |
+
+A death is put in the month in which the person died, not that in which it was registered. People
+who lived elsewhere are left out. The usual figure is that of 2015 to 2019 in every month, as the
+office gives it for 2020 and 2021; for 2022 the office itself changed to a mean that takes in
+2021, whose January was far from usual, so for January and February 2022 the earlier mean is kept.
+The figures are numbers and not rates. A wedge drawn with its area as the deaths in a day (the
+month's deaths over `days`) keeps February from looking slight. Nightingale's wedges all start at
+the middle and lie one over another; a reader must be told whether these do.
