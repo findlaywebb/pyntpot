@@ -150,3 +150,22 @@ and then in three parts, so the five main groups are the rows with no colon, and
 to be added up. A household is put under the ethnic group of one person in it, the household
 reference person. The groups differ in age and in where they live, and both bear on who owns a
 home; the table does not allow for either.
+
+## Wealth by race, the United States, 1989 to 2026, after Du Bois
+
+Source: the Board of Governors of the Federal Reserve System's
+[Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html),
+[`dfa.zip`](https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip), the table
+`dfa-race-levels.csv`.
+
+Licence: public domain, with a request to cite the Board. **Credit**: "Source: Board of Governors
+of the Federal Reserve System, Distributional Financial Accounts." `make_wealth.py` builds it and
+needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `wealth-by-race.json` | `quarter`, 149, from 1989 Q3 to 2026 Q3. For each of `net_worth`, `real_estate`, `shares` (corporate equities and mutual funds), `business`, `consumer_durables`, `mortgages` and `consumer_credit`: the part held by `White`, `Black`, `Hispanic` and `Other` households, per cent, and `total_billions`, the whole in billions of dollars of the day. | The Board's own table of shares, printed to one place, agrees with these in every quarter for the net worth and the consumer credit of Black households. This checks the table against its own source only. |
+
+The names of the groups are the Board's own. The file does not say how many households are in each,
+so a picture can show how the whole is shared but not what a household has. The last quarters are
+revised from time to time.
