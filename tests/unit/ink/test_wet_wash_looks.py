@@ -179,3 +179,18 @@ def test_raw_paper_lets_the_water_run_ahead_of_the_ink():
     ran = plate[(past > 8) & (past < 11)]
     assert (ran > 0.01).mean() > 0.6
     assert ran.mean() < 0.5 * plate[middle(stroke, deep=12)].mean()
+
+
+def test_a_large_wash_has_quiet_stretches_and_rough_ones():
+    """Over a large sheet some of a wash dries smooth and some mottled, not all of it alike."""
+    side, across = 480, 68
+    large = Sheet(w=side, h=side, gran_px=4, seed=1, kind="cold", scale=0.4)
+    cover = np.zeros((side, side), np.float32)
+    cover[12:-12, 12:-12] = 1
+    wash = WetWash(large)
+    wash.fill(cover, {"quinacridone_rose": 0.3})
+    plate = density(wash)
+    mottle = (blurred(plate, 2) - blurred(plate, 10))[36:444, 36:444]
+    patches = mottle.reshape(6, across, 6, across).std((1, 3))
+    quiet, rough = np.percentile(patches, [10, 90])
+    assert rough > 1.5 * quiet

@@ -43,6 +43,9 @@ _FINGER, _FINGER_MOST = 1.3, 2.6
 _EDDIES = ((19.0, 0.8), (9.0, 0.5))
 #: How thin a film may be before wet paper stops passing water on, and how unevenly.
 _SHUT, _SHUT_SPREAD = 0.08, 0.9
+#: How rough a wash dries: about what, how much that comes and goes over a large sheet, its least and
+#: most, and over how many cells it does. Without it a large wash is mottled alike everywhere.
+_ROUGH, _ROUGH_SPREAD, _ROUGHS, _ROUGH_AT = 0.45, 0.5, (0.08, 1.3), ((130, 0.8), (60, 0.5))
 #: How deep water must stand to run on over paper that is damp and no longer wet, how unevenly,
 #: and the sizes of that, in cells.
 _HALTS, _HALTS_SPREAD, _HALTS_AT = 0.22, 1.1, ((18, 0.8), (7, 0.6), (3, 0.3))
@@ -103,8 +106,11 @@ class Ground:
         self.ease_across = np.minimum(root[:, 1:] * root[:, :-1], F32(_MOST_EASE))
         held = _GRIP * (1 + _UNDOMED * (1 - min(kind.rim, 1.0)))
         self.grip = F32(held) * sizing * np.exp(F32(_GRIP_SPREAD) * slow)
+        rough = np.clip(
+            F32(_ROUGH) + F32(_ROUGH_SPREAD) * self._bumps("rough", *_ROUGH_AT), *_ROUGHS
+        )
         self.shut = F32(_SHUT * kind.sizing) * np.exp(
-            F32(_SHUT_SPREAD) * self._bumps("shut", (13, 0.6), (5.5, 0.6), (3, 0.4))
+            F32(_SHUT_SPREAD) * rough * self._bumps("shut", (13, 0.6), (5.5, 0.6), (3, 0.4))
         )
         self.halts = (F32(_HALTS) * sizing) * np.exp(
             F32(_HALTS_SPREAD) * self._bumps("halts", *_HALTS_AT)
@@ -112,7 +118,7 @@ class Ground:
         self.airy = np.exp(F32(_AIRY * steady) * self._bumps("airy", (19, 0.7), (7, 0.7)))
         self.edge = F32(kind.rim) * np.exp(F32(_EDGE_SPREAD) * self._bumps("edge", (24, 1.0)))
         buckle = self._bumps("cockle", (46, 0.7), (17, 0.5))
-        self.cockle = F32(_COCKLE * kind.sizing * kind.cockle) * buckle
+        self.cockle = F32(_COCKLE * kind.sizing * kind.cockle) * rough * buckle
         patchy = F32(_CLUSTER_RAW + (_CLUSTER - _CLUSTER_RAW) * kind.sizing)
         self.cluster = np.exp(patchy * self._bumps("cluster", (17, 0.75), (8, 0.65)))
         runs = np.exp(F32(_FINGER) * self._bumps("finger", (5, 0.85), (11, 0.55)) - F32(0.5))
