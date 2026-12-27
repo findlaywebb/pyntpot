@@ -31,7 +31,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: DOUGLAS, D. H.; PEUCKER, T. K. (1973). ALGORITHMS FOR THE REDUCTION OF THE NUMBER OF POINTS REQUIRED TO REPRESENT A DIGITIZED LINE OR ITS CARICATURE. *Cartographica* 10(2), 112-122. https://doi.org/10.3138/FM57-6770-U75U-7727 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.polyline.simplify`
+- Implemented in: `pyntpot.ink.polyline.simplify`, `pyntpot.ink.line_geometry.thinned`
 
 ## `chaikin` Chaikin corner cutting
 
@@ -45,12 +45,22 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: original design reading not recorded; the canonical source stands in.
 - Implemented in: `pyntpot.ink.curves.spline`
 
+## `centripetal-catmull-rom` centripetal Catmull-Rom curve
+
+- Canonical source: Yuksel, C.; Schaefer, S.; Keyser, J. (2011). Parameterization and applications of Catmull-Rom curves. *Computer-Aided Design* 43(7), 747-755. https://doi.org/10.1016/j.cad.2010.08.008 [verified-via-index: Crossref record; 2026-12-27]
+- Implemented in: `pyntpot.ink.tuft_path._curve`
+
+## `monotone-cubic` monotone piecewise cubic interpolation
+
+- Canonical source: Fritsch, F. N.; Butland, J. (1984). A Method for Constructing Local Monotone Piecewise Cubic Interpolants. *SIAM Journal on Scientific and Statistical Computing* 5(2), 300-304. https://doi.org/10.1137/0905021 [verified-via-index: Crossref record; 2026-12-27]
+- Implemented in: `pyntpot.ink.tuft_path.values_at`
+
 ## `marching-squares` marching squares contours
 
 - Canonical source: Lorensen, W. E.; Cline, H. E. (1987). Marching cubes: A high resolution 3D surface construction algorithm. *ACM SIGGRAPH Computer Graphics* 21(4), 163-169. https://doi.org/10.1145/37402.37422 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.maps.contours.marching_squares`
-- Note: the 2-D case: `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
+- Implemented in: `pyntpot.maps.contours.marching_squares`, `pyntpot.ink.mask_tracing.traced`
+- Note: the 2-D case. `pyntpot.ink.mask_tracing.traced` rings what a coverage mask covers, by whole arrays; `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
 
 ## `lanczos` Lanczos reduction
 
@@ -124,7 +134,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: the canonical source above.
 - Design input: Bousseau, A.; Kaplan, M.; Thollot, J.; Sillion, F. X. (2006). Interactive watercolor rendering with temporal coherence and abstraction. *Proceedings of the 4th international symposium on Non-photorealistic animation and rendering*, 141-149. https://doi.org/10.1145/1124728.1124751 [verified-via-index: Crossref record by bibliographic search, publisher page 403 challenge; 2026-10-07]
 - Design input: Watson, Z. (Stamen Design) (2012). Watercolor Process. https://stamen.com/watercolor-process-3dd5135861fe/ [verified: page 200 with its pinned words, published 2012-03-26; 2026-10-07]
-- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`
+- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`, `pyntpot.ink.crisp_washing.lay_crisp`
 
 ## `backruns` backruns (blooms)
 
@@ -160,7 +170,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Canonical source: Strassmann, S. (1986). Hairy brushes. *ACM SIGGRAPH Computer Graphics* 20(4), 225-232. https://doi.org/10.1145/15886.15911 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: Chu, N. S.-H.; Tai, C.-L. (2005). MoXi: real-time ink dispersion in absorbent paper. *ACM SIGGRAPH 2005 Papers*, 504-511. https://doi.org/10.1145/1186822.1073221 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: Baxter, W. V.; Lin, M. C. (2004). A versatile interactive 3D brush model. *12th Pacific Conference on Computer Graphics and Applications, 2004. PG 2004. Proceedings.*, 316-325. https://doi.org/10.1109/pccga.2004.1348363 [verified-via-index: Crossref record by bibliographic search, issued null, year from the container title PG 2004, publisher page 202 with an empty body; 2026-10-07]
-- Implemented in: `pyntpot.ink.stamping.stamp`, `pyntpot.ink.stamping.stamp_along`, `pyntpot.ink.stamping_batch.stamp_many`
+- Implemented in: `pyntpot.ink.stamping.stamp`, `pyntpot.ink.stamping.stamp_along`, `pyntpot.ink.stamping_batch.stamp_many`, `pyntpot.ink.tuft_marking.brush_mark`
 
 ## `nib` pen nib stroke
 

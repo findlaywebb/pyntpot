@@ -6,6 +6,7 @@ import math
 import numpy as np
 import pytest
 
+from pyntpot.letters.glyph_run import measure_setting
 from pyntpot.letters.labelled_lines import LabelledLines, TickStyle, axis, leader, scale_bar
 from pyntpot.letters.setting import Align, Setting
 
@@ -181,6 +182,39 @@ class TestShowpieces:
         assert middle(lower) == pytest.approx((1462.5, 1801.1), abs=2)
 
 
+class TestNamedFaces:
+    """A setting that names its face is stood by how tall that face is."""
+
+    @pytest.mark.parametrize("face", ["quick-cursive", "engraver-roman"], ids=str)
+    def test_figures_beside_an_axis_are_level_with_their_tick(self, face: str) -> None:
+        """Half the figures' own height is under the tick, though one face's are a third shorter."""
+        pattern = Setting("", 40, anchor=(0, 0), face=face)
+        (word,) = axis([(50, "1786")], [(100, 0), (100, 200)], pattern).words
+        assert word.anchor is not None
+        assert word.anchor[1] - measure_setting(word)[1] / 2 == pytest.approx(50)
+
+    def test_labels_along_an_axis_share_a_baseline(self) -> None:
+        """May has no letter as tall as July's, and is not hung higher for it."""
+        pattern = Setting("", 40, anchor=(0, 0), face="quick-cursive")
+        july, may = axis([(20, "July"), (90, "may")], LEVEL, pattern).words
+        assert july.anchor is not None and may.anchor is not None
+        assert july.anchor[1] == may.anchor[1]
+        tall = measure_setting(july)[1]
+        assert july.anchor[1] - tall == pytest.approx(LEVEL[0][1] + 8 + 0.35 * 40)
+
+    def test_a_note_is_led_off_from_halfway_up_its_letters(self) -> None:
+        """The leader starts at half the height of the note as its face sets it."""
+        note = Setting("may", 40, anchor=(100, 100), face="quick-cursive")
+        (line,) = leader(note, (0, 80)).rules
+        assert line[0, 1] == pytest.approx(100 - measure_setting(note)[1] / 2)
+
+    def test_a_note_of_two_lines_is_led_off_from_its_first(self) -> None:
+        """The second line's taller letters do not lift the leader."""
+        note = Setting("may", 40, anchor=(100, 100), face="quick-cursive")
+        two = dataclasses.replace(note, lines=("may", "July"))
+        assert leader(two, (0, 80)).rules[0].tolist() == leader(note, (0, 80)).rules[0].tolist()
+
+
 class TestPattern:
     """What the labels are written in is the caller's."""
 
@@ -245,8 +279,10 @@ class TestLeader:
             ("end", (300, 20), (105, 93)),
             ("middle", (100, 0), (100, 81)),
             ("middle", (100, 200), (100, 112)),
+            ("middle", (180, 92), (100, 81)),
+            ("middle", (180, 94), (100, 112)),
         ],
-        ids=["left", "right", "above", "below"],
+        ids=["left", "right", "above", "below", "just-above-the-middle", "just-below-it"],
     )
     def test_it_leaves_the_side_the_words_are_aligned_on(
         self, align: Align, to: tuple[float, float], start: tuple[float, float]
@@ -258,6 +294,7 @@ class TestLeader:
         assert made.rules[0][0] == pytest.approx(start)
         assert made.rules[0][-1] == pytest.approx(to)
         assert len(made.rules[0]) == 2
+        assert made.lines == made.rules
 
     def test_it_can_bow(self) -> None:
         """Its middle is off the straight by the bend, to the right of its way."""
@@ -299,6 +336,12 @@ class TestWhole:
                 one, other = getattr(large.words[0], name), getattr(double.words[0], name)
                 assert (one is None) == (other is None)
                 assert one is None or np.array(one) == pytest.approx(np.array(other))
+
+    def test_a_bar_at_twice_the_size_is_filled_as_far(self) -> None:
+        """The strokes that fill a cell double with its outline."""
+        made = scale_bar([(0, "0"), (40, "1")], (10, 90), 20)
+        for one, other in zip(made.scaled(2).fill, made.fill, strict=True):
+            assert one == pytest.approx(2 * other)
 
 
 class TestRefusals:

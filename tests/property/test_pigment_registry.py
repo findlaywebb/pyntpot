@@ -53,11 +53,11 @@ def test_an_extension_naming_a_built_in_raises(clash: Pigment):
 def test_a_non_colliding_extension_leaves_built_ins_and_the_base_alone(
     added: list[Pigment], name: str
 ):
-    """Every built-in lookup is equal in the extension, and the base keeps its 31."""
+    """Every built-in lookup is equal in the extension, and the base keeps its 36."""
     bigger = PIGMENT_REGISTRY.extended(tuple(added))
     assert bigger.get(name) == PIGMENT_REGISTRY.get(name)
     assert all(bigger.get(p.name) == p for p in added)
-    assert len(PIGMENT_REGISTRY.names()) == 31
+    assert len(PIGMENT_REGISTRY.names()) == 36
 
 
 @SLOW_DRAWS

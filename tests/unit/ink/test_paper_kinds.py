@@ -5,7 +5,17 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from pyntpot.ink import Canvas, PaperStyle, Sheet, paper_plate, resized
+from pyntpot.ink import (
+    BrushStroke,
+    Canvas,
+    Dip,
+    PaperStyle,
+    Sheet,
+    Tuft,
+    brush_mark,
+    paper_plate,
+    resized,
+)
 from pyntpot.ink.paper_kinds import PAPER_KINDS, relief
 
 KINDS = pytest.mark.parametrize("kind", sorted(PAPER_KINDS))
@@ -76,6 +86,19 @@ def test_the_seed_makes_the_relief():
     first = relief("washi", (80, 90), 4)
     assert np.array_equal(first, relief("washi", (80, 90), 4))
     assert abs(np.corrcoef(first.ravel(), relief("washi", (80, 90), 5).ravel())[0, 1]) < 0.2
+
+
+def test_a_soft_brush_breaks_on_the_kinds_own_hills():
+    """A dry stroke of a soft brush leaves ink where a sheet of a kind stands up, not elsewhere."""
+    sheet = _sheet("rough")
+    way = np.array([[40.0, 150.0], [410.0, 150.0]])
+    dry = BrushStroke(points=way, tuft=Tuft(width_px=60, grain=1), dip=Dip(wet=0.1), speed=1)
+    mark = brush_mark(dry, sheet)
+    x0, y0, x1, y1 = mark.box
+    height = sheet.height[y0:y1, x0:x1]
+    given = brush_mark(dry, sheet, height=sheet.height)
+    assert np.array_equal(mark.ink, given.ink)
+    assert height[mark.ink > 0.1].mean() > 0.55
 
 
 def test_a_sheet_with_no_kind_has_no_height():

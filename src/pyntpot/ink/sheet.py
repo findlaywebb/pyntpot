@@ -25,7 +25,7 @@ from PIL import Image
 
 from pyntpot.ink.colour import channels
 from pyntpot.ink.keyed import keyed_rng
-from pyntpot.ink.noise import F32, fbm, fbm_aniso, ranked
+from pyntpot.ink.noise import F32, blur, fbm, fbm_aniso, ranked
 from pyntpot.ink.paper_kinds import paper_kind, relief
 from pyntpot.ink.proof_noise import proof_fbm, proof_fbm_aniso
 
@@ -34,6 +34,10 @@ _TOOTH_SPREAD = 0.115
 
 #: The paper's own cream, before anything is laid on it.
 PAPER = "#f3ead6"
+
+#: The size of the hills taken out of the tooth a soft brush reads, in full-size pixels, and the
+#: weight of the fine noise beside it.
+_HILLS_PX, _FINE_SHARE = 24.0, 0.8
 
 
 def rgb(hex_s: str) -> np.ndarray:
@@ -209,6 +213,8 @@ class Sheet:
         self._tooth: tuple[np.ndarray, int, np.ndarray | None] = (self.paper, self.seed, None)
         #: The paper each grid's carried-up copy was made from, and the copies.
         self._grown: tuple[np.ndarray, dict[tuple[int, int], np.ndarray]] = (self.paper, {})
+        #: The paper the ranked tooth was made from, and the tooth.
+        self._toothed: tuple[np.ndarray, np.ndarray | None] = (self.paper, None)
 
     def _press(self, name: str) -> None:
         """Give the sheet a kind's relief, from a generator of its own: no other field moves."""
@@ -276,6 +282,24 @@ class Sheet:
             grown[(h, w)] = got
         return got
 
+    def _ranked_tooth(self) -> np.ndarray:
+        """The share of the sheet that lies lower than each pixel, its broad hills taken out.
+
+        What a soft brush skips over is the paper's height nearby. `paper` is half clouds as
+        broad as a hand, which would turn a dry stroke on and off; `fine` gives the low places the
+        size of a few pixels that a brush leaves. Made once, on the same promise as `_paper_on`.
+        """
+        if self._height is not None:
+            return self._height
+        source, kept = self._toothed
+        if source is not self.paper or kept is None:
+            near = self.paper - blur(self.paper, _HILLS_PX * self.scale)
+            height = _over_spread(near) + F32(_FINE_SHARE) * _over_spread(self.fine)
+            kept = ranked(height).astype(F32)
+            kept.flags.writeable = False
+            self._toothed = self.paper, kept
+        return kept
+
     def _window(self, rows: slice, columns: slice) -> Self:
         """A part of the sheet as a sheet of its own size, under the same paper, damp and scale.
 
@@ -299,6 +323,7 @@ class Sheet:
         part._rng = np.random.default_rng(part.seed)
         part._grown = (part.paper, {})
         part._tooth = (part.paper, part.seed, None)
+        part._toothed = (part.paper, None)
         return part
 
     def pits(self, gamma: float) -> np.ndarray:
@@ -334,3 +359,8 @@ class Sheet:
             rng: A generator to draw from, which leaves the sheet's own where it is.
         """
         return self._drawn(cell, octaves, self._rng if rng is None else rng)
+
+
+def _over_spread(field: np.ndarray) -> np.ndarray:
+    """A field about 0, over its own spread; a flat one is all 0."""
+    return (field - field.mean()) / F32(max(float(field.std()), 1e-6))

@@ -1,6 +1,6 @@
 """Each built-in pigment's hex is written once in `src/`, in the module that holds the registry.
 
-A second literal of any of the 25 hexes is a copy that can drift from the registry. The check
+A second literal of any of the hexes is a copy that can drift from the registry. The check
 reads the AST of every module under `src/pyntpot` and lists, for each built-in hex, the
 modules that hold it as a string constant.
 """

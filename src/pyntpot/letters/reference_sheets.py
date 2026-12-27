@@ -40,8 +40,10 @@ STRENGTHS: tuple[float, ...] = (0.3, 0.6, 0.9)
 PIGMENT_SHEET_W = 720
 #: The pooled-edge share of a pigment's wash.
 _POOL = 0.25
-#: What a pigment that covers is laid on, at full strength: pale paint on cream paper shows nothing.
+#: What pale paint that covers is laid on, at full strength: on cream paper it shows nothing.
 _GROUND = PIGMENT_REGISTRY.get("indigo")
+#: The mean of its red, green and blue, 0 to 255, over which a pigment is pale.
+_PALE = 128
 #: The seed of the pigment sheet's paper, and its grain at the design width, in pixels.
 _PIGMENT_SEED, _PIGMENT_GRAN_PX = 7, 40.0
 #: How a sheet's names are lettered, and the size of the pigment sheet's headings and values.
@@ -113,7 +115,7 @@ def wash_rows(
             x, y, w, h = row[column]
             crop = (slice(y, y + h), slice(x, x + w))
             layers = [_layer(density[crop], pigment)]
-            if pigment.covers:
+            if pigment.covers and np.mean(pigment.colour.rgb8) > _PALE:
                 layers.insert(0, _layer(np.ones((h, w), np.float32), _GROUND))
             image[crop] = composite(layers, image[crop], PaperStyle(km_glazing=True))
     return WashRows(image, boxes, tuple(pigment.name for pigment in found))
@@ -128,8 +130,8 @@ def paint_pigment_sheet(
     """Paint each pigment as a row of washes, with its name and numbers lettered.
 
     A row holds the pigment's name, its washes glazed at its own transparency,
-    with their strengths above them, and that transparency. A pigment that covers is laid on a
-    ground of full-strength indigo. When any of the pigments has a Colour Index code, a
+    with their strengths above them, and that transparency. A pale pigment that covers is laid on
+    a ground of full-strength indigo. When any of the pigments has a Colour Index code, a
     last column letters the codes.
 
     Args:
