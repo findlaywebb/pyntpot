@@ -35,7 +35,7 @@ assembled for 1900 Paris Exposition", and are in the public domain. `make_dubois
 
 | File | What it holds | Check |
 | --- | --- | --- |
-| `dubois.json` | A list of eight plates (7, 10, 11, 14, 25, 27, 31, 51), each `plate`, `title`, `columns`, `rows`. Percentages, except numbers of people (11) and dollars (25; the averages of 31). Plate 7's figures are read off a ruled graph and are approximate. | Each plate's image was read beside its table. Five figures differed and the plate is followed (`CORRECTIONS` in the script). Plate 14 has no table and was read off the plate. |
+| `dubois.json` | A list of eight plates (7, 10, 11, 14, 25, 27, 31, 51), each `plate`, `title`, `columns`, `rows`. Percentages, except numbers of people (11) and dollars (25; the averages of 31). Plate 7's figures are read off a ruled graph and are approximate. | Each plate's image was read beside its table. Five figures differed and the plate is followed (`CORRECTIONS` in the script). Plate 14 has no table and was read off the plate. The titles and the names of people are in today's words and not the plates'; the figures are untouched. |
 
 ## Central England Temperature
 
