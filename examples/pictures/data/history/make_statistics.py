@@ -73,7 +73,6 @@ def main() -> None:
     write(out / "nightingale.json", nightingale(folder))
     write(out / "playfair.json", playfair(folder))
     np.savez_compressed(out / "snow.npz", allow_pickle=False, **snow(folder))
-    write(out / "arbuthnot.json", frame(folder, "HistData", "Arbuthnot"))
     write(out / "galton-families.json", frame(folder, "HistData", "GaltonFamilies"))
 
 

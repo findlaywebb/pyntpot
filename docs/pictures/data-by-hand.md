@@ -64,6 +64,16 @@ One scale for the whole ribbon, a hundred people to a full-size pixel, near enou
 
 **Data.** Plate 11 of the charts W. E. B. Du Bois and his students at Atlanta University drew for the Paris Exposition of 1900, in the public domain. The plate is at the [Library of Congress](https://www.loc.gov/), among the photographs and charts assembled for the Paris Exposition. The numbers are the tables of the [#DuBoisChallenge](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-02-16) (CC0), checked against the plate. The wording about people is ours, in today's language; the figures, the forms and the colours are theirs.
 
+## The part of all household wealth held by Black households, the United States, 1989 to 2026
+
+![A tall gold field on a worn buff board, headed in heavy square capitals, with a thin black band along its foot that is as thin in 2026 as it was in 1989](data-by-hand/wealth-by-race.webp)
+
+*Painted by `examples/pictures/wealth_by_race.py`.*
+
+`pyntpot.charts` lays the two colours, in its `GOUACHE` manner, and rules the years; the capitals and the broken board are the helper's. The field is all the wealth there is at every date, so the height of the band is a share: 4.0 per cent at the left, 3.7 at the right, and between 3.3 and 4.7 at every date. The whole is written along the foot, and it grew ninefold.
+
+**Data.** The [Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html) of the Board of Governors of the Federal Reserve System, from September 1989 to September 2026, in the public domain. The names of the groups are the Board's. The dollars are those of each date, with nothing taken off for the rise in prices. The Board's file gives no number of households, so this is a share of wealth and says nothing of how many people share it. At the last date Black households held 1.5 per cent of the shares and mutual funds and 13 per cent of the consumer debt. The manner is that of the charts W. E. B. Du Bois and his students at Atlanta University drew for Paris in 1900; the plate is ours, and copies none of theirs.
+
 ## The price of wheat, and wages, 1565 to 1821
 
 ![An engraved chart on old folded paper. Fifty-two yellow bars, shaded with ruled lines, give the price of wheat from 1565 to 1821 and climb steeply after 1790. Below them a red line of wages rises slowly over a blue wash, and twelve tinted boxes along the top give the reigns.](data-by-hand/wheat-and-wages.webp)
@@ -123,3 +133,33 @@ After the plate of 1821 in which William Playfair set the price of wheat over a 
 A train is one line of `Paths` in `pyntpot.charts`, across a `Panel` that measures minutes one way and the old line's kilometres the other. Its slope is its speed, and a level step is a stop. The pen lands a little heavily and lifts away, so the dark end of a line is where the train starts. The grid is ruled in two pens, a pale one for every ten minutes and a firmer one for the hours and the stations, and stops short of the lettering. The folds were put in last, and have rubbed the ink a little.
 
 **Data.** SNCF's [timetable](https://transport.data.gouv.fr/datasets/horaires-sncf) for its TGV, Intercités and TER trains, version of 26 December 2026, and its [list of stations](https://ressources.data.sncf.com/explore/dataset/liste-des-gares/). Contains timetable information from SNCF, made available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL). The day is Tuesday 12 January 2027. The thirteen stations are our choice, not Marey's. A line is straight from one call to the next, though most of the high-speed trains leave the old line soon after Paris for a shorter one of their own. Lyon's two stations share a line, and so do Paris's. Two trains coupled together are one line. Trains that are not in SNCF's timetable are missing.
+
+## Deaths by month, March 2020 to February 2022
+
+![A round diagram on old cream paper, after Florence Nightingale: twenty-four wedges, a month each, once round from the top. A broad pale tint is the deaths from other causes, and a dark blue-grey rim outside it those from COVID-19, deepest in April 2020 and from November 2020 to February 2021. A broken line marks the usual number of deaths. A column of italic at the left says how to read it.](data-by-hand/deaths-by-month.webp)
+
+*Painted by `examples/pictures/deaths_by_month.py`.*
+
+Drawn with `pyntpot.charts`: `Wedges` on a `Dial`, in a `LITHOGRAPH` manner. Nightingale's causes all start at the centre and lie over one another. Here they stand end to end, the other causes from the centre and COVID-19 outside them, so that what is seen of each tint is its number and the outer edge is every death. Laid over one another, 975 deaths a day would hide more than half of 1,793 and seem to be a part of them. The cost is that the outer tint is a band and not a wedge, so a wedge of 500 stands beside it for the eye to measure with. One turn of 24 months, where she has two circles of twelve, puts each month opposite the same month a year later. The broken line is bare paper where it crosses the dark tint.
+
+**Data.** Source: Office for National Statistics licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The figures are from its [Monthly mortality analysis, December 2022](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/monthlymortalityanalysisenglandandwales): every death in England and in Wales by the day it happened, and those of which COVID-19 was the underlying cause. The usual number is the mean of the same month in 2015 to 2019. They are numbers and not rates, and say nothing of why the other causes rose or fell.
+
+## Windermere, and the days on which its sewage overflows ran
+
+![A tall lithographed plan of Windermere on old folded paper, the lakes in pale blue with fine lines round the inside of their shores. Beside six places stand piles of short black bars, one bar for each day of 2025 on which a sewage overflow ran. The thickest pile, 115 bars, is at Hawkshead. Down the right side the same bars stand against their days: only seven from March to May, and a solid black in November and December.](data-by-hand/windermere-overflows.webp)
+
+*Painted by `examples/pictures/windermere_overflows.py`.*
+
+After the plan that John Snow had lithographed of the cholera round Broad Street in 1854, on which each death is a bar at its own door. The piles are `Tallies` of `pyntpot.charts`, five to a row, and each bar is then blacked in with three pulls of a narrow pen, because one pull of a broad one has round ends. The lines in the water are drawn at eight distances from the shore, wider apart and paler as they go out, and they stop where the lake's name stands. The blue is hand colour on a nearly dry sheet; it follows each beck from an overflow down to the lake, and misses its line a little.
+
+**Data.** The days are counted from the start and stop times that the water company returns to the Environment Agency (https://www.data.gov.uk/dataset/39ba1e24-69ca-4031-badf-e02649b74a7b) and the overflows' places are from the annual returns (https://environment.data.gov.uk/dataset/21e15f12-0df8-4bfc-b763-45226c16a8ac). A bar is a day on which an overflow ran, for a minute or for all of it, and not an amount; what runs out is rain and sewage together. The bars were counted back off the finished picture: 53, 36, 54, 115, 32 and 74, which is 364 both on the map and by the day. The waters and the places are from the Ordnance Survey's open data. Contains Environment Agency information © Environment Agency and database right 2026. Contains OS data © Crown copyright and database right 2026. Licensed under the Open Government Licence v3.0.
+
+## Electricity by cable, 2025
+
+![A map of the British Isles and the coasts across the sea from them, on folded cream paper, after Minard. Broad red bands bring electricity into Great Britain: three from France, and one each from Norway, Denmark, Belgium and the Netherlands. Narrow blue bands beside them take some back, and three blue bands go west to Ireland and Northern Ireland. Each band has its figure on it, and a table in the corner adds them up.](data-by-hand/electricity-by-cable.webp)
+
+*Painted by `examples/pictures/electricity_by_cable.py`.*
+
+After the flow maps that Charles-Joseph Minard drew in the 1860s, and his map of English coal sent abroad in 1864 above all. It is one chart of `pyntpot.charts` in its `LITHOGRAPH` manner: a `FlowBand` for each way of each cable, as wide as its number and laid side by side on one path, with a `Key` drawn by the same rule. The land gives way, as his did. The Strait of Dover is at twice the scale of the rest and eases back to its true shape around it, the two cables that land at Folkestone are set apart, and the note on the map says so. The coast breaks off under a band and nowhere else, and the shallows are level lines, each as long as a hand had patience for. Read back off the full-size picture, the thirteen wide bands are within a pixel of their numbers, which is 3 per cent at the worst, and four of the narrow ones within half a pixel. The other three are too thin to read, and the note says what stands for them.
+
+**Data.** The flow in each cable for every half-hour of 2025, added up, from the National Energy System Operator's [historic demand data](https://www.neso.energy/data-portal/historic-demand-data/historic_demand_data_2025), under the [NESO Open Data Licence](https://www.neso.energy/data-portal/ngeso-open-licence). Supported by National Energy SO Open Data. The flows are measured at the British end. The coast is Natural Earth's, in the public domain, and the ends of the cables are placed by Wikidata (CC0).

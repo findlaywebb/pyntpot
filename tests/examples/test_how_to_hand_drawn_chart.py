@@ -62,6 +62,6 @@ def test_the_guide_quotes_its_scripts():
     blocks = [block for block in fenced_blocks(page.read_text()) if block.lang == "python"]
     assert {block.marker for block in blocks} == set(sources)
     for block in blocks:
-        assert block.code in sources[block.marker], (
+        assert block.code in sources[block.marker or ""], (
             f"{page.name}:{block.line} is not the script's text"
         )

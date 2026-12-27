@@ -186,7 +186,7 @@ def shown(plate: Plate, mix: Mixture) -> list[Setting]:
         (row["mineral"], 42, 1606, 2700),
     )
     return [
-        Setting(text.replace(" ", "  "), size, anchor=(left, base), face="notebook-cursive")
+        Setting(text, size, anchor=(left, base), face="notebook-cursive", word_space=0.28)
         for text, size, left, base in said
     ]
 

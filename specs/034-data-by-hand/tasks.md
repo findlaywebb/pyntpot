@@ -5,6 +5,7 @@
 - [x] The causes of mortality
 - [x] The deaths about Broad Street
 - [x] Du Bois's plates
+- [x] Household wealth by race in the United States, 1989 to 2026, in Du Bois's manner
 - [x] The price of wheat and wages (Playfair 1821)
 - [x] The storm of the Royal Charter, 1859
 - [x] The heights of mountains and the lengths of rivers

@@ -21,9 +21,9 @@ from pyntpot.ink.tuft_path import HandPath
 
 #: How many hairs are set down in one go, at most.
 _BATCH = 1_000_000
-#: How far a tip swings in a step, in pixels, before the way between is filled in, and how many
-#: steps apart.
-_SWING_PX, _SWING_STEPS = 0.5, 3
+#: How far a tip swings in a step, in cells of the grid, before the way between is filled in, and
+#: how many steps apart. A step is a number of cells too, so a proof fills in what the print does.
+_SWING_CELLS, _SWING_STEPS = 1.0, 3
 #: The brush in front of the hand, as a share of its half width: the round side of a footprint.
 _NOSE = 0.75
 #: How round the shoulders of an open end are, as a share of a round end's.
@@ -84,7 +84,7 @@ def _swing(
     `where` is the first of the steps the rows are at, and which hairs touch at each of them.
     """
     low, touching = where
-    swings = path.swing[:, low : low + touching.shape[1]] > _SWING_PX
+    swings = path.swing[:, low : low + touching.shape[1]] * ground.grid > _SWING_CELLS
     if not swings.any():
         return
     # Every third of the steps at which a stroke swings.

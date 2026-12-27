@@ -130,27 +130,6 @@ The figures are numbers and not rates. A wedge drawn with its area as the deaths
 month's deaths over `days`) keeps February from looking slight. Nightingale's wedges all start at
 the middle and lie one over another; a reader must be told whether these do.
 
-## Homes by ethnic group, England and Wales, 2021, after Du Bois
-
-Source: the Office for National Statistics' Census 2021, table
-[RM134, tenure by ethnic group, household reference persons](https://www.nomisweb.co.uk/datasets/c2021rm134),
-for England and Wales as a whole, from Nomis and saved as
-[`rm134.csv`](https://www.nomisweb.co.uk/api/v01/dataset/NM_2234_1.data.csv?geography=2092957703&measures=20100).
-
-Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics,
-Census 2021, licensed under the Open Government Licence v3.0." `make_homes.py` builds it and needs
-nothing beyond this project.
-
-| File | What it holds | Check |
-| --- | --- | --- |
-| `homes.json` | Nine rows, the total first: `group`, `households`, and of those `owned_outright`, `owned_with_mortgage` (shared ownership with them), `social_rented` and `private_rented` (the few who live rent free with them). | The office's [bulletin on housing](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/housingenglandandwales/census2021) says 62.5 per cent of households, 15.5 million, owned their home: here 15,499,216 of 24,783,198. |
-
-`group` is in the census's own words, and a picture uses them as they stand. White is given whole
-and then in three parts, so the five main groups are the rows with no colon, and the rows are not
-to be added up. A household is put under the ethnic group of one person in it, the household
-reference person. The groups differ in age and in where they live, and both bear on who owns a
-home; the table does not allow for either.
-
 ## Wealth by race, the United States, 1989 to 2026, after Du Bois
 
 Source: the Board of Governors of the Federal Reserve System's
