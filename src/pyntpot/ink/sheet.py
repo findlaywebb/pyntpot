@@ -194,6 +194,8 @@ class Sheet:
             grain = self._fibres(rng)
             self.paper = np.clip((1.0 - self.fibre) * self.paper + self.fibre * grain, 0, 1)
         self._rng = rng
+        #: The paper and the seed that `grain.tooth` last worked from, and what came of it.
+        self._tooth: tuple[np.ndarray, int, np.ndarray | None] = (self.paper, self.seed, None)
         #: The paper each grid's carried-up copy was made from, and the copies.
         self._grown: tuple[np.ndarray, dict[tuple[int, int], np.ndarray]] = (self.paper, {})
         #: The paper the ranked tooth was made from, and the tooth.
@@ -269,6 +271,7 @@ class Sheet:
         part.seed = int(keyed_rng(self.seed, rows.start, columns.start).integers(1 << 31))
         part._rng = np.random.default_rng(part.seed)
         part._grown = (part.paper, {})
+        part._tooth = (part.paper, part.seed, None)
         part._toothed = (part.paper, None)
         return part
 

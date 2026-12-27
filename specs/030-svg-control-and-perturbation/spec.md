@@ -55,6 +55,9 @@ Control
       that may follow the drawing's own lines, stipple or nothing, an outline of its own, brush and
       width, a dry gap, or left out. Two recipes on the same shapes and seed lay the same geometry,
       so one may be laid over the other.
+- [ ] 9a. No fill or stroke shows through an opaque fill in front of it. A stroke stops at the
+      outline of what is in front as that was redrawn, short of it or under it by a length the
+      caller gives. An outline may be heavier than the open lines within it.
 - [ ] 10. A fill or a stroke may be any function of the caller's, with the signature the
       reference states. Neither this spec nor 027 or 029 imports the other for it.
 - [ ] 11. A recipe in TOML and the same recipe in Python paint the same bytes. A key it does not
