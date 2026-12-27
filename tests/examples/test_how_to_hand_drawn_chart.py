@@ -52,12 +52,16 @@ def test_the_curves_cross_twice():
     assert [59 <= turns[0] < 90, 243 <= turns[1] < 273, len(turns)] == [True, True, 2]
 
 
-def test_the_guide_quotes_its_script():
-    """Every Python block of the guide is marked as from the script and is its own text."""
+def test_the_guide_quotes_its_scripts():
+    """Every Python block of the guide is marked as from one of its two scripts and is that script's own text."""
     page = REPO_ROOT / "docs" / "how-to" / "draw-a-chart-by-hand.md"
-    source = (EXAMPLES_DIR / f"{STEM}.py").read_text()
+    sources = {
+        f"<!-- from examples/{stem}.py -->": (EXAMPLES_DIR / f"{stem}.py").read_text()
+        for stem in (STEM, "how_to_chart_from_a_table")
+    }
     blocks = [block for block in fenced_blocks(page.read_text()) if block.lang == "python"]
-    assert blocks, f"{page.name} quotes nothing"
+    assert {block.marker for block in blocks} == set(sources)
     for block in blocks:
-        assert block.marker == f"<!-- from examples/{STEM}.py -->", f"{page.name}:{block.line}"
-        assert block.code in source, f"{page.name}:{block.line} is not the script's text"
+        assert block.code in sources[block.marker or ""], (
+            f"{page.name}:{block.line} is not the script's text"
+        )

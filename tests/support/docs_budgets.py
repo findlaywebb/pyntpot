@@ -24,6 +24,7 @@ from support.docs_images_028 import SHARES_028
 from support.docs_images_029 import SHARES_029
 from support.docs_images_030 import SHARES_030
 from support.docs_images_031 import SHARES_031
+from support.docs_images_038 import SHARES_038
 from support.docs_images_release import SHARES_RELEASE
 
 #: The most one file may weigh, by kind. The social preview stays under GitHub's 1 MB limit.
@@ -66,6 +67,7 @@ SLICE_SHARE_BYTES: dict[str, int] = {
     **SHARES_030,
     **SHARES_031,
     **SHARES_028,
+    **SHARES_038,
 }
 
 #: The most all of `docs/images/` may weigh.

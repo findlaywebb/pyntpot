@@ -1,16 +1,166 @@
 # Draw a chart by hand
 
-Rule, colour and letter a chart so that it looks drawn and not plotted. The lines are your own data, as points
-in pixels. The same steps suit a diagram, a table or the frame of any picture.
+Make a chart that looks engraved, printed from stone or painted on a board, from a table of figures. You say what is on
+it, as a list of parts, and `pyntpot.charts` draws the parts as a hand would. The figures stay true: a line passes within
+three pixels of its values.
 
-**Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first. This guide
-does not teach `Sheet`, `composite` or washes again.
+To rule, colour and letter each line yourself, go to
+[When you want to draw it yourself](#when-you-want-to-draw-it-yourself).
+
+![A chart in the manner of 1786, on cream paper in a heavy black border. An ochre line for imports rises, dips in 1755 and climbs steeply; a red line for exports stays low until 1733, almost meets it in 1755, then rises above 1,400 and falls away. The space between them is tinted rose and lettered as the balance against England. A fine grid, years along the foot, thousands of pounds down the right side, and a title in spaced capitals and a running hand.](../images/how-to/chart-from-a-table-finished.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py`, seed 1786: England's trade with the East Indies, 1700 to 1780, after William Playfair.*
+
+## Steps
+
+The table is three columns: `Year`, `Imports` and `Exports`.
+
+1. Say where a value goes. A measure runs along each side, and a `Panel` is a box of the page, in pixels, with one measure
+    across it and another up it. Then rule it. Each part takes the panel first:
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+    years, pounds = charts.Linear(1700, 1780), charts.Linear(0, 2000)
+    plate = charts.Panel((70, 60, 850, 520), across=years, up=pounds)
+    RULED = [
+        charts.Frame(plate, room_px=12),
+        charts.Grid(plate, up=pounds.every(200)),
+        charts.Axis(plate, "foot", gap_px=26),
+        charts.Axis(plate, "right", pounds.every(200), gap_px=26),
+    ]
+    ```
+
+    `Log`, `Categories` and `Dates` are the other measures. A grid or an axis with no values of its own takes round ones.
+
+    ![The empty chart: a heavy border with a fine line inside it, a grid, years along the foot and figures from 0 to 2000 down the right side.](../images/how-to/chart-from-a-table-ruled.webp)
+
+    *Painted by `examples/how_to_chart_from_a_table.py` with `--step 1`, seed 1786.*
+
+2. Draw the figures. A `Curve` takes the two columns, a colour for the stripe that runs beside its line, and a name, which is
+    lettered along it:
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+    imports = charts.Curve(
+        plate, TABLE["Year"], TABLE["Imports"], "#c98f1f", name="Line of Imports", name_at=0.45
+    )
+    exports = charts.Curve(
+        plate, TABLE["Year"], TABLE["Exports"], "#b3243c", name="Line of Exports", name_at=0.2
+    )
+    CURVES = [imports, exports]
+    ```
+
+    ![The same chart with an ochre line and a red one, each with a broad stripe of colour on its upper side and its name along it. The grid stops round the names.](../images/how-to/chart-from-a-table-curves.webp)
+
+    *Painted by `examples/how_to_chart_from_a_table.py` with `--step 2`, seed 1786.*
+
+3. Colour what matters. `Between` fills the space between two curves, in one colour where the first is on top and in another
+    where the second is. Here the second colour never shows: imports are always the larger.
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+    AGAINST = [charts.Between(imports, exports, "#d98f8a", "#8fae7a")]
+    ```
+
+    ![The same chart with a rose tint between the two lines and the grid ruled over it.](../images/how-to/chart-from-a-table-coloured.webp)
+
+    *Painted by `examples/how_to_chart_from_a_table.py` with `--step 3`, seed 1786.*
+
+4. Letter it. A `Title` stands on clear paper, and a `Note` says something about one value. Give a note an `off` to set it to
+    one side, with a line to what it is about:
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+    WORDS = [
+        charts.Title(
+            "Imports & Exports\nto and from the East Indies\nfrom 1700 to 1780", (300, 96), size=0.85
+        ),
+        charts.Note(plate, "The Balance\nagainst England", to=(1735, 640)),
+    ]
+    ```
+
+    A `Chart` puts the parts on a page. Their order does not matter: colour goes under ink, and ink under words. Its `note` and
+    `credit` are set under everything:
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+        return charts.Chart(
+            size=(960, 660),
+            parts=[part for parts in STEPS[:step] for part in parts],
+            note=NOTE if done else "",
+            credit=CREDIT if done else "",
+            manner=MANNERS[manner],
+        )
+    ```
+
+    `paint_chart` gives an RGB array. This is the chart at the top of the page:
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+        save_image(charts.paint_chart(chart(step, manner), seed=1786), path, seed=1786)
+    ```
+
+5. Choose how it is made. A manner is the paper, the pens, the way colour goes on and the faces. Three are ready:
+
+    <!-- from examples/how_to_chart_from_a_table.py -->
+    ```python
+    MANNERS = {
+        "engraving": charts.COPPER_ENGRAVING,
+        "lithograph": charts.LITHOGRAPH,
+        "gouache": charts.GOUACHE,
+    }
+    ```
+
+    `dataclasses.replace` changes one: another paper, a wider pen, other colours. A part with no colour of its own takes the
+    manner's next one.
+
+    ![The same chart as if painted on a drawing board: opaque rose between the lines, streaked by the brush, square-cornered capitals, and a title between ruled pencil lines on a grey-cream board.](../images/how-to/chart-from-a-table-gouache.webp)
+
+    *Painted by `examples/how_to_chart_from_a_table.py` with `--manner gouache`, seed 1786.*
+
+## Result
+
+```bash
+uv run python examples/how_to_chart_from_a_table.py out/
+```
+
+It writes `out/chart.png`, 960 by 660 pixels. For a quick look at a large chart, give `paint_chart` a `scale` of 0.3: it is the
+same chart, smaller. [`wheat_from_a_table.py`](https://github.com/findlaywebb/pyntpot/blob/main/examples/wheat_from_a_table.py)
+makes the whole of Playfair's plate of wheat and wages in under 80 lines.
+
+## Which parts make which chart
+
+| An old chart | Its parts |
+| --- | --- |
+| William Playfair's imports and exports, 1786 | two `Curve`s and `Between` |
+| His price of wheat and wages of labour, 1821 | `Bars` with a `Curve` for their `foot`, `Between`, and `Spans` for the reigns |
+| Joseph Priestley's chart of lives, 1765 | `Spans` |
+| John Snow's deaths about Broad Street, 1855 | `Tallies` over streets drawn with `Lines`, on `Panel.to_scale`, with a `ScaleBar` |
+| Florence Nightingale's causes of mortality, 1858 | `Wedges` on a `Dial`, in `LITHOGRAPH` |
+| Charles Minard's march on Moscow, 1869 | `FlowBand` over rivers drawn with `Lines`, on `Panel.of_map`, and a `Key` |
+| Étienne-Jules Marey's train graph, 1885 | `Lines` over two `Grid`s, with the stations as an `Axis`'s `texts` |
+| W. E. B. Du Bois's spirals and fans, 1900 | `Coil`, and `Wedges` with `by="angle"`, in `GOUACHE` |
+
+What no part does, draw in a `Drawn`: shapes, lines and words of your own, placed with the panel's `at`. It goes in the list
+with the others, and the grid stops at it too.
+
+## When it goes wrong
+
+- A `ValueError` names a part and a row: a value is missing, or is off the end of its measure. The message says which.
+- Two names lie on each other: words are never moved for you. Change `name_at`, or a note's `off`.
+- Lines look too heavy on a small copy: the chart was painted large and then shrunk. Paint it at the `scale` you want.
+
+## When you want to draw it yourself
+
+Rule, colour and letter the chart line by line. The lines are your own data, as points in pixels. The same steps suit a
+diagram, a table or the frame of any picture.
+
+Work through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first. This part does not teach `Sheet`,
+`composite` or washes again.
 
 ![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. A broad stripe of colour runs beside each, red-brown for the day and blue for the dark. Between them the paper is ochre in summer and grey-blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](../images/how-to/hand-drawn-chart.webp)
 
 *Painted by `examples/how_to_hand_drawn_chart.py`: the hours of day and of dark at Ambleside through a year.*
-
-## Steps
 
 1. Rule the grid. `grid_lines` places the lines, `ruled` draws each as a hand draws it along a straight edge, a
     little off true and a little past its ends, and `ink_lines` inks them with a `Pen`:
@@ -143,8 +293,6 @@ does not teach `Sheet`, `composite` or washes again.
 
     `black` is every density of ink combined with `np.maximum`, so lines that cross are no darker where they meet.
 
-## Result
-
 ```bash
 uv run python examples/how_to_hand_drawn_chart.py out/
 ```
@@ -152,7 +300,7 @@ uv run python examples/how_to_hand_drawn_chart.py out/
 It writes `out/chart.png`, 960 by 720 pixels. Look at it at its full size: shrunk to fit a window, a line of
 0.7 pixels looks far more broken than it is.
 
-## When it goes wrong
+When a line or a colour looks wrong:
 
 - A line is dashed when you wanted it whole: look for a `dashes` in your own code. A ruling pen or a pointed pen
   1 pixel wide or more shows paper for a pixel here and there, but does not break. At 0.7 pixels it breaks about once in
