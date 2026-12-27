@@ -78,3 +78,33 @@ have 373 spills by that count, and 364 of what a map would draw as a bar each: o
 (474 in 2024). An overflow runs when rain fills the sewer, and what comes out is sewage and rain
 together. The data give the time, not the volume, and are the company's own, not verified by the
 agency. No position is given for the bathing waters.
+
+## Electricity by cable, in and out of Great Britain, 2025, after Minard
+
+Sources, in one folder:
+
+- The National Energy System Operator's [historic demand data for 2025](https://www.neso.energy/data-portal/historic-demand-data/historic_demand_data_2025),
+  `demanddata_2025.csv`: the flow in each cable for every half-hour, in megawatts, positive when it
+  comes in.
+- [Wikidata](https://query.wikidata.org/), CC0: the coordinates (`P625`) of the 21 things numbered in
+  the script, as `i` and `c`, saved as `landings.json`.
+
+Which places those are is from the articles on each cable in the English Wikipedia, and for the
+Danish cable from [its owners](https://www.viking-link.com/cables/onshore-work) and
+[its installers](https://afry.com/en/project/viking-link-world%27s-longest-electrical-connection).
+
+Licence: the [NESO Open Data Licence](https://www.neso.energy/data-portal/ngeso-open-licence).
+**Credit**, in these words: "Supported by National Energy SO Open Data". `make_cables.py` builds it
+and needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `cables.npz` | Ten cables: `cable`, `country` (at the far end), `gb_end`, `gb_at`, `far_end`, `far_at` (longitude, latitude); `imports` and `exports`, gigawatt-hours in the year, and `month_imports` and `month_exports`, 10 by 12; `greatest_import` and `greatest_export` in megawatts; `share_importing`, the part of the year in which it brought electricity in. `fjord_at`, a point in the Hylsfjord, up which the cable to Norway goes to reach Kvilldal. | The government's [Digest of UK Energy Statistics, table 5.13](https://www.gov.uk/government/statistics/electricity-chapter-5-digest-of-united-kingdom-energy-statistics-dukes) has the same figures for 2025 by country, to the gigawatt-hour: France 22,620 in and 684 out, Ireland 345 in and 4,845 out, Norway 9,430 in and 469 out. It is reckoned from the same half-hours. |
+
+In all 43,943 gigawatt-hours came in and 14,804 went out. The flows are at the British end and take
+in both ways within the year, so a cable can have much of each. Moyle joins two parts of the
+United Kingdom. A place is where the cable meets the sea, or the town or headland nearest to it,
+except these: Auchencrosh and Ballycronan More are the stations at the ends of Moyle, a few
+kilometres from the shore; ElecLink goes through the Channel Tunnel between its two stations; and
+Kvilldal is the power station at the end of the fjord. The coast to draw them on is in
+[`../history/coast.npz`](../history/README.md), which ends at 12 degrees east.
