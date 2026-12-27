@@ -34,6 +34,36 @@ Snow's map has no colour. The wash is ours, and it is worked out and not drawn b
 
 **Data.** John Snow, *On the Mode of Communication of Cholera*, second edition, 1855, in the public domain. The places of the deaths, the pumps and the streets are as transcribed in the R package [HistData](https://cran.r-project.org/package=HistData) (GPL). The kerbs, the names and the parish line were read off the [Wellcome Collection's](https://wellcomecollection.org/) scan of the map, and names are spelt as he spells them: CARSLISLE STREET, SAVILLE ROW and SHERRARD STREET are his. Where the file and the map disagree the map is followed: the pump in Hanover Square, which the file lacks, the place of the Broad Street pump, and the five deaths in the workhouse. The smallest yards, which the file has no streets for, are left out.
 
+## Occupations of Black and white workers in Georgia
+
+![Two fans on a worn buff board, one opening up for Black workers and one down for white workers from a single point, after W. E. B. Du Bois: crimson for farming fills most of both, with gold, blue, cream and brown wedges, streaked by the brush, and a key of five discs at the sides](data-by-hand/occupations.webp)
+
+*Painted by `examples/pictures/occupations.py`.*
+
+A per cent is 1.12 degrees in both fans. `brush_marks` in the family's kit lays each colour from the point outwards, in broad strokes and in the marks of single hairs, so the streaks crowd together at the point; thin paint is paler because the board shows through. `misfit` lets it miss its outline by a pixel or two. The title is in capitals whose corners are cut off straight, filled solid between two pencil lines that are still there. The figure for the thinnest wedge stands outside the arc, where the plate squeezes it in, and the pencil note at the foot is ours.
+
+**Data.** Plate 27 of the charts W. E. B. Du Bois and his students at Atlanta University drew for the Paris Exposition of 1900, in the public domain. The plate is at the [Library of Congress](https://www.loc.gov/), among the photographs and charts assembled for the Paris Exposition. The numbers are the tables of the [#DuBoisChallenge](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-02-16) (CC0), checked against the plate. The wording about people is ours, in today's language; the figures, the forms and the colours are theirs.
+
+## Household and kitchen furniture owned by Black Georgians
+
+![Six bars in pink, blue, brown, gold, cream and crimson on a worn buff board, after W. E. B. Du Bois. They start side by side at the top and are wound round clockwise, the longest nearly twice about, with the years and the dollars lettered at their start](data-by-hand/household-furniture.webp)
+
+*Painted by `examples/pictures/household_furniture.py`.*
+
+Each bar is as long as its dollars, measured along its middle, and too long for the board, so it is wound up: half circles on two centres in turn, as a draughtsman makes a spiral with a pair of compasses. The two centre lines are in pencil and nobody rubbed them out. `line_distances` gives every pixel its place along the bar and across it, so the brush runs the way the bar runs. The empty foot of the sheet is the plate's, and the pencil note there is ours.
+
+**Data.** Plate 25 of the charts W. E. B. Du Bois and his students at Atlanta University drew for the Paris Exposition of 1900, in the public domain. The plate is at the [Library of Congress](https://www.loc.gov/), among the photographs and charts assembled for the Paris Exposition. The numbers are the tables of the [#DuBoisChallenge](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-02-16) (CC0), checked against the plate. The wording about people is ours, in today's language; the figures, the forms and the colours are theirs.
+
+## Black Georgians in the city and the country, 1890
+
+![One long ribbon on a worn buff board, after W. E. B. Du Bois: a green bar, a short blue and a longer gold strip bend back and forth, and then a crimson strip many times as long runs down and rolls up into a coil](data-by-hand/city-and-rural.webp)
+
+*Painted by `examples/pictures/city_and_rural.py`.*
+
+One scale for the whole ribbon, a hundred people to a full-size pixel, near enough. The crimson has to be rolled up to fit, and how close its turns lie is worked out so that it ends when its length is spent. Each strip is cut off level at a bend and sits flat on the next. The colour is brushed along the ribbon, with `ruled` pencil lines through the middle of the coil. The pencil note at the foot is ours.
+
+**Data.** Plate 11 of the charts W. E. B. Du Bois and his students at Atlanta University drew for the Paris Exposition of 1900, in the public domain. The plate is at the [Library of Congress](https://www.loc.gov/), among the photographs and charts assembled for the Paris Exposition. The numbers are the tables of the [#DuBoisChallenge](https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-02-16) (CC0), checked against the plate. The wording about people is ours, in today's language; the figures, the forms and the colours are theirs.
+
 ## The price of wheat, and wages, 1565 to 1821
 
 ![An engraved chart on old folded paper. Fifty-two yellow bars, shaded with ruled lines, give the price of wheat from 1565 to 1821 and climb steeply after 1790. Below them a red line of wages rises slowly over a blue wash, and twelve tinted boxes along the top give the reigns.](data-by-hand/wheat-and-wages.webp)
