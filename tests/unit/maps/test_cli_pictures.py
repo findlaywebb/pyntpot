@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from pyntpot.ink import paint_drawing, read_svg, save_image
+from pyntpot.ink import paint_by_recipe, paint_drawing, read_recipe, read_svg, save_image
 from pyntpot.letters import FaceStyle, paint_brush_sheet, paint_pigment_sheet, paint_word
 from pyntpot.letters.font import DEFAULT_FONT
 from pyntpot.maps.cli import main
@@ -99,6 +99,37 @@ class TestDrawing:
         brushes = {"track": "TRK4-d", "beck": "RIV1-a"}
         painted = paint_drawing(shapes, w=720, h=480, brushes=brushes, seed=5)
         assert _same(out, painted, tmp_path, seed=5)
+
+    def test_a_recipe_paints_it(self, tmp_path):
+        """`--recipe` gives the library's own picture of the drawing by that file."""
+        out, paint = tmp_path / "fell.png", tmp_path / "fell.toml"
+        paint.write_text('[part.".fell"]\npigment = "sap_green"\n[part."*"]\nwidth = 0.5\n')
+        argv = ["drawing", str(FELL), "-o", str(out), "--width", "180", "--height", "120"]
+        assert main([*argv, "--recipe", str(paint), "--seed", "3"]) == 0
+        shapes = read_svg(FELL, w=180, h=120, margin=10)
+        painted = paint_by_recipe(shapes, read_recipe(paint), w=180, h=120, seed=3)
+        assert _same(out, painted, tmp_path, seed=3)
+
+    @pytest.mark.parametrize(
+        ("text", "options", "status", "message"),
+        [
+            ("widht = 2", [], 1, "own.toml: there is no 'widht'"),
+            (None, [], 1, "own.toml: No such file or directory"),
+            ("", ["--brush", "beck=RIV1-a"], 2, "--recipe takes no --brush"),
+        ],
+        ids=["wrong key", "missing", "with a brush"],
+    )
+    def test_a_refused_recipe_is_one_line(self, tmp_path, caplog, text, options, status, message):
+        """A recipe that cannot be read is status 1; one beside `--brush` is status 2."""
+        paint, out = tmp_path / "own.toml", tmp_path / "own.png"
+        if text is not None:
+            paint.write_text(text)
+        argv = ["drawing", str(FELL), "-o", str(out), "--recipe", str(paint), *options]
+        assert main(argv) == status
+        assert "pyntpot drawing: error: " in caplog.text
+        assert message in caplog.text
+        assert caplog.text.count("\n") == 1
+        assert not out.exists()
 
     def test_the_size_is_the_one_given(self, tmp_path):
         """`--width` and `--height` are the picture's, however small."""

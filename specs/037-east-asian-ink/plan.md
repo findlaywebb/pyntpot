@@ -104,7 +104,7 @@ stroke is dry before the next, `1 - (1 - a)(1 - b)`. Over 0 they are wet togethe
 Where sections 1 to 4 and the code differ, the code is right, and these are the differences. `Tuft.grain` is 0.35 by default, since 0.55 broke a stroke into specks and the scrolls break in slivers.
 A hidden end shows 0.35 of its trail and is round. A brush leaves less in front of the hand as it lifts, and lays less of its length as it leans, which took away a tick and a hook. `Dip.ends` is
 measured from each hair's own mark. A proof's grid is 2, 3 or 4 cells to a pixel by its scale. The hairs are set down in `tuft_setting.py` on a `tuft_ground.py`, for many strokes at once. The plants are
-in `ink_plants_kit.py`, beside `ink_strokes_kit.py`, to keep each under 400 lines.
+in `ink_plants_kit.py` and the plum's flowers in `ink_plum_kit.py`, beside `ink_strokes_kit.py`, to keep each under 400 lines.
 
 ### 5. The strokes, `examples/pictures/ink_strokes_kit.py`
 
@@ -119,13 +119,14 @@ Each returns `list[BrushStroke]` at full size. Its random choices are keyed on t
 | `bamboo_branch(points, *, width_px, tone, seed=0)` | A stroke between each two points, pressed at both ends |
 | `orchid_leaf(points, *, width_px, tone, seed=0)` | Pressed and lifted twice, so the blade turns over |
 | `plum_branch(points, *, width_px, tone, seed=0)` | Leaning 0.3, half dry, pressed at each turn |
-| `plum_petal(base, tip, *, width_px, tone, seed=0)` | An outline in two strokes, thin and thick |
+| `plum_flower(at, toward, *, size_px, tone, view="front", seed=0)` | Five petals in space, turned to the eye; each a stroke or two, hidden behind the nearer ones; `view` is front, side, back or bud |
 | `pine_needles(at, toward, *, count, width_px, tone, seed=0)` | A fan from one point, each needle pressed at its root |
 | `axe_cut(start, end, *, width_px, tone, seed=0)` | A slab off the side of the brush, `lean=0.8`, `split=0.85`, `wet=0.55` |
 | `hemp_fibre(points, *, width_px, tone, seed=0)` | One slack line, half dry |
 | `raindrops(places, toward, *, size_px, tone, seed=0)` | A short stab at each place, pressed at its foot |
 | `moss_dots(places, *, size_px, tone, seed=0)` | A dot at each place, wet or dry |
-| `water_line(points, *, rise_px, length_px, tone, seed=0)` | One line along the points that rises and falls, pressed at each crest |
+| `water_lines(box, *, rise_px, width_px, tone, gap_px, seed=0)` | Lines gathered into swells, with bare paper between |
+| `water_line(points, *, rise_px, length_px, width_px, tone, seed=0)` | One line along the points that rises and falls, pressed at each crest |
 
 ### 6. Ink, `pigment_table.py`
 
