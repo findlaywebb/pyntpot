@@ -16,21 +16,7 @@ from pathlib import Path
 import numpy as np
 from painting_kit import paint_from_command
 
-from pyntpot.charts import (
-    Axis,
-    Bars,
-    Between,
-    Chart,
-    Frame,
-    Grid,
-    Line,
-    Linear,
-    Note,
-    Panel,
-    Spans,
-    Title,
-    paint_chart,
-)
+from pyntpot import charts
 from pyntpot.ink import save_image
 
 SIZE, HIGH = 3200, 2080
@@ -61,11 +47,11 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     house, wage = np.array(held["price"]) / level, np.array(held["wage_year"]) / level
     fair, told = FAIR * wage, year[-1] + 1
     beyond = np.where(house > fair, house, np.nan)
-    years, pounds = Linear(FIRST, LAST), Linear(0, 360)
-    plate = Panel((200, 400, 2860, 1690), across=years, up=pounds)
+    years, pounds = charts.Linear(FIRST, LAST), charts.Linear(0, 360)
+    plate = charts.Panel((200, 400, 2860, 1690), across=years, up=pounds)
     # A year's wages stand at the middle of its bar, and the line runs on level to the first bar's side and the last's.
     middles, ends = [FIRST, *year + 0.5, told], [wage[0], *wage, wage[-1]]
-    wages = Line(plate, middles, ends, colour=DEEP)
+    wages = charts.Curve(plate, middles, ends, colour=DEEP)
     fives, tens, twenties, hundreds = (
         years.every(5),
         years.every(10),
@@ -76,27 +62,27 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     names = [each["name"].split()[-1] for each in ministers]
     starts, stops = ([_when(each[side]) for each in ministers] for side in ("start", "end"))
     # The strip stops with the last bar, and a term that began before it or is not over is left open there.
-    strip = Panel((200, 190, plate.at(told, 0)[0, 0], 350), Linear(FIRST, told))
+    strip = charts.Panel((200, 190, plate.at(told, 0)[0, 0], 350), charts.Linear(FIRST, told))
     parts = [
-        Frame((160, 150, 3040, 1722)),
-        Grid(plate, across=fives, up=twenties, strong=(tens, hundreds)),
-        Bars(plate, year, np.minimum(house, fair), wide=1, foot=wages, colour=WHEAT),
-        Bars(plate, year, beyond, wide=1, foot=fair, colour=RED),
-        Between(wages, 0, BLUE),
+        charts.Frame((160, 150, 3040, 1722)),
+        charts.Grid(plate, across=fives, up=twenties, strong=(tens, hundreds)),
+        charts.Bars(plate, year, np.minimum(house, fair), wide=1, foot=wages, colour=WHEAT),
+        charts.Bars(plate, year, beyond, wide=1, foot=fair, colour=RED),
+        charts.Between(wages, 0, BLUE),
         wages,
-        Spans(strip, names, starts, stops, MINISTERS),
-        Axis(plate, "foot", at=fives, large=tens, gap_px=50, ruled=False),
-        Axis(plate, "right", at=twenties, large=hundreds, name="£1,000", ruled=False),
-        Title(TITLE, (960, 570), size=1.3),
+        charts.Spans(strip, names, starts, stops, MINISTERS),
+        charts.Axis(plate, "foot", at=fives, large=tens, gap_px=50, ruled=False),
+        charts.Axis(plate, "right", at=twenties, large=hundreds, name="£1,000", ruled=False),
+        charts.Title(TITLE, (960, 570), size=1.3),
         *(
-            Note(plate, text, (y + 0.5, house[y - FIRST]), off=(0, -64), size=1.3)
+            charts.Note(plate, text, (y + 0.5, house[y - FIRST]), off=(0, -64), size=1.3)
             for y, text in TOLD.items()
         ),
-        Note(plate, "a year's wages", (2011.5, 13), size=1.3),
+        charts.Note(plate, "a year's wages", (2011.5, 13), size=1.3),
     ]
     path = out_dir / "house-and-wages.png"
-    chart = Chart((SIZE, HIGH), parts, note=NOTE, credit=CREDIT)
-    save_image(paint_chart(chart, scale=size / SIZE, seed=SEED), path, seed=SEED)
+    chart = charts.Chart((SIZE, HIGH), parts, note=NOTE, credit=CREDIT)
+    save_image(charts.paint_chart(chart, scale=size / SIZE, seed=SEED), path, seed=SEED)
     return path
 
 

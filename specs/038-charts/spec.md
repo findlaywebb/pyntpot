@@ -15,7 +15,7 @@ A **chart** is a value: a size, a list of parts, a title and a **manner**. One f
 ```python
 years, shillings = Linear(1565, 1825), Linear(0, 100)
 plate = Panel((222, 392, 2886, 1620), across=years, up=shillings)
-wages = Line(plate, table.years, table.wages, stripe="#b3243c")
+wages = Curve(plate, table.years, table.wages, stripe="#b3243c")
 chart = Chart(
     size=(3200, 1980),
     parts=[
@@ -66,11 +66,11 @@ cold = Panel((90, 1320, 3130, 1500), across=road.across, up=Linear(-30, 0))
 chart = Chart(
     size=(3400, 1760),
     parts=[
-        Band(road, going, men_going, "#cf8a70", px_each=0.0016, figures=True),
-        Band(road, coming, men_coming, "#231c18", px_each=0.0016, figures=True),
+        FlowBand(road, going, men_going, "#cf8a70", px_each=0.0016, figures=True),
+        FlowBand(road, coming, men_coming, "#231c18", px_each=0.0016, figures=True),
         *(Note(road, name, at=place) for name, place in towns.items()),
         Grid(cold, across=(), up=(0, -10, -20, -30)),
-        Line(cold, longitudes, degrees),
+        Curve(cold, longitudes, degrees),
         Axis(cold, "right", at=(0, -10, -20, -30)),
     ],
     title="Carte Figurative des pertes successives en hommes de l'Armée Française",
@@ -81,13 +81,13 @@ chart = Chart(
 ## Words
 
 `pyntpot.letters.Mark` is a stroke of the nib, `pyntpot.ink.Flow` is a wash's rim, `scale` is a proof's size and a `field` in `ink` is an array
-of values over the paper. So a thing a chart shows is a **part**, a band whose width is a number is a `Band`, what maps numbers to a side is a **measure**
+of values over the paper. So a thing a chart shows is a **part**, a band whose width is a number is a `FlowBand`, what maps numbers to a side is a **measure**
 (`Linear`, `Log`, `Dates`, `Categories`), and a box with two measures is a **panel**.
 
 ## Acceptance criteria
 
 - [ ] The measures map both ways, give round ticks, and refuse what they cannot hold. A `Panel` and a `Dial` give points as arrays and take them back.
-- [ ] `Grid`, `Axis`, `Line`, `Between`, `Bars`, `Spans`, `Note`, `Title`, `Frame`; `Wedges`, `Band`, `Tallies`, `Coil`, `Dabs`. Each is a frozen
+- [ ] `Grid`, `Axis`, `Curve`, `Between`, `Bars`, `Spans`, `Note`, `Title`, `Frame`; `Wedges`, `FlowBand`, `Tallies`, `Coil`, `Dabs`. Each is a frozen
       dataclass that gives what it wants drawn as shapes, lines and words, in full-size pixels, without a sheet. A caller's own object with the same one method is a part too.
 - [ ] Four manners: a copper engraving, a lithograph, a gouache drawing board and an observer's notebook. `dataclasses.replace` changes any field.
 - [ ] `paint_chart` lays colour, then ink, then words; stops a grid at a bar and round words; and a proof at a `scale` is the same picture.
