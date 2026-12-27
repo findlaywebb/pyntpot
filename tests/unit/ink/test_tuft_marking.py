@@ -276,6 +276,10 @@ class TestTogether:
         assert out is not under
         assert (out == under).all()
 
+    def test_a_density_in_double_precision_comes_back_single(self, sheet):
+        """Whatever it is handed in, the density that comes back is 32-bit, as every field of the ink is."""
+        assert lay_strokes(np.zeros((H, W)), self.CROSS[:1], sheet).dtype == np.float32
+
     @pytest.mark.parametrize("run_px", [-1.0, float("nan")])
     def test_a_run_that_is_no_length_is_refused(self, sheet, run_px):
         """A length under 0 or not a number is refused."""

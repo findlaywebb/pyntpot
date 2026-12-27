@@ -1,6 +1,6 @@
-"""Rebuild `werner.json`: Syme's 110 colours, their examples and their swatches.
+"""Rebuild the swatches in `werner.json`, Syme's 110 colours and their examples.
 
-The words are in `werner-transcription.txt`, read off the table plates of the 1821 edition. It
+The words in it were read off the table plates of the 1821 edition by eye, and are kept. It
 fetches nothing: give it a folder of those plates' page images, saved as `nPAGE.jpg`, at the
 addresses `README.md` beside it gives, and it takes each swatch's colour from its scan.
 """
@@ -8,7 +8,6 @@ addresses `README.md` beside it gives, and it takes each swatch's colour from it
 import argparse
 import json
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 from PIL import Image
@@ -58,17 +57,6 @@ def swatches(folder: Path) -> dict[int, dict[str, list[int]]]:
     return out
 
 
-def words(path: Path) -> list[dict[str, Any]]:
-    """The transcription as one entry a colour."""
-    head, *lines = path.read_text(encoding="utf-8").splitlines()
-    out: list[dict[str, Any]] = [
-        dict(zip(head.split("|"), ln.split("|"), strict=True)) for ln in lines
-    ]
-    for entry in out:
-        entry["no"] = int(entry["no"])
-    return out
-
-
 def main() -> None:
     """Write `werner.json` from the folder of page images named on the command line."""
     ask = argparse.ArgumentParser(description=__doc__)
@@ -76,9 +64,8 @@ def main() -> None:
     ask.add_argument("--out", type=Path, default=Path(__file__).parent, help="where to write")
     given = ask.parse_args()
     colour = swatches(given.sources)
-    rows = [
-        e | colour[e["no"]] for e in words(Path(__file__).with_name("werner-transcription.txt"))
-    ]
+    words = json.loads(Path(__file__).with_name("werner.json").read_text(encoding="utf-8"))
+    rows = [entry | colour[entry["no"]] for entry in words]
     text = json.dumps(rows, indent=0, ensure_ascii=False)
     (given.out / "werner.json").write_text(text + "\n", encoding="utf-8")
 

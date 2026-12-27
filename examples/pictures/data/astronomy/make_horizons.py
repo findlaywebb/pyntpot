@@ -1,4 +1,4 @@
-"""Rebuild `jupiter-1610.npz`, `galileo-1610.json` and `moon-2027.npz` from the sources.
+"""Rebuild `jupiter-1610.npz` and `galileo-1610.json` from the sources.
 
 It fetches nothing: give it the folder of JPL Horizons answers and the Project Gutenberg text that
 `README.md` lists.
@@ -13,19 +13,6 @@ import numpy as np
 
 #: Jupiter's four large moons by their JPL numbers, inner first.
 MOONS = {"501": "Io", "502": "Europa", "503": "Ganymede", "504": "Callisto"}
-#: The columns of the Moon's table, after its time, under the names they are kept by.
-MOON_COLUMNS = {
-    "illuminated_percent": 0,
-    "diameter_arcsec": 1,
-    "libration_longitude_deg": 2,
-    "libration_latitude_deg": 3,
-    "subsolar_longitude_deg": 4,
-    "subsolar_latitude_deg": 5,
-    "pole_angle_deg": 6,
-    "distance_au": 8,
-    "elongation_deg": 10,
-    "phase_angle_deg": 12,
-}
 #: The months as Horizons writes them.
 MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 #: The months Galileo's notes run through, by the start of their names.
@@ -67,17 +54,6 @@ def jupiter(folder: Path) -> dict[str, np.ndarray]:
     }
 
 
-def moon_year(path: Path) -> dict[str, np.ndarray]:
-    """The Moon's phase, libration and size at 00 UT on each day of the table."""
-    days, rows = table(path)
-    values = np.array([[row[i] for i in MOON_COLUMNS.values()] for row in rows], np.float64)
-    arrays = {name: values[:, i].astype(np.float32) for i, name in enumerate(MOON_COLUMNS)}
-    for name in ("libration_longitude_deg", "libration_latitude_deg"):
-        arrays[name] = (arrays[name] + 180) % 360 - 180
-    arrays["waxing"] = np.array([row[11] == "/T" for row in rows])
-    return arrays | {"day": days.astype("datetime64[D]").astype(str)}
-
-
 def galileo(path: Path) -> list[dict[str, str]]:
     """Galileo's dated notes of January to March 1610, in Carlos's English of 1880."""
     text = path.read_text(encoding="utf-8").replace("\r", "")
@@ -102,15 +78,13 @@ def galileo(path: Path) -> list[dict[str, str]]:
 
 
 def main() -> None:
-    """Write the three files beside this script from the folder of sources named."""
+    """Write the two files beside this script from the folder of sources named."""
     ask = argparse.ArgumentParser(description=__doc__)
     ask.add_argument("sources", type=Path, help="the folder of downloaded sources")
     ask.add_argument("--out", type=Path, default=Path(__file__).parent, help="where to write")
     given = ask.parse_args()
     folder, out = given.sources, given.out
     np.savez_compressed(out / "jupiter-1610.npz", allow_pickle=False, **jupiter(folder))
-    moon = moon_year(folder / "moon2027.txt")
-    np.savez_compressed(out / "moon-2027.npz", allow_pickle=False, **moon)
     notes = json.dumps(galileo(folder / "pg46036.txt"), ensure_ascii=False, indent=1)
     (out / "galileo-1610.json").write_text(notes + "\n", encoding="utf-8")
 
