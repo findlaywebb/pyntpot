@@ -12,6 +12,7 @@ from pyntpot.ink.brush import brush_from_id, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.effect_distance import contour_distance
+from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.noise import chamfer_distance
 from pyntpot.ink.raster import deform_rings, fill_cov
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
@@ -64,6 +65,24 @@ def test_stamp_a_2000_point_path(benchmark: BenchmarkFixture) -> None:
     benchmark(
         lambda: stamp(np.zeros((400, 1200), np.float32), path, brush, np.random.default_rng(7))
     )
+
+
+def test_a_thousand_short_strokes(benchmark: BenchmarkFixture, sheet: Sheet) -> None:
+    """Times `ink_lines` over 1000 strokes of 6 pixels with an organic pen, which are worked out together."""
+    rng = np.random.default_rng(3)
+    starts, ways = rng.uniform(8, SIDE - 8, (1000, 2)), rng.uniform(0, math.tau, 1000)
+    ends = starts + 6 * np.stack([np.cos(ways), np.sin(ways)], axis=1)
+    style = flags_off(
+        BrushStyle,
+        brush_organic=True,
+        stroke_smooth=True,
+        pen_starve=True,
+        ink_starve=True,
+        dry_directional=True,
+    )
+    pen, _ = brush_from_id("MAJ6-e", 2.0, style=style)
+    assert pen.organic
+    benchmark(ink_lines, list(np.stack([starts, ends], axis=1)), pen, sheet)
 
 
 def test_building_a_sheet(benchmark: BenchmarkFixture) -> None:
