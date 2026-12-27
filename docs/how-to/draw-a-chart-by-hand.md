@@ -6,7 +6,7 @@ in pixels. The same steps suit a diagram, a table or the frame of any picture.
 **Before you start:** work through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first. This guide
 does not teach `Sheet`, `composite` or washes again.
 
-![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. Between them the paper is ochre in summer and blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](../images/how-to/hand-drawn-chart.webp)
+![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. A broad stripe of colour runs beside each, red-brown for the day and blue for the dark. Between them the paper is ochre in summer and grey-blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](../images/how-to/hand-drawn-chart.webp)
 
 *Painted by `examples/how_to_hand_drawn_chart.py`: the hours of day and of dark at Ambleside through a year.*
 
@@ -60,19 +60,38 @@ does not teach `Sheet`, `composite` or washes again.
     A pencil line 1.4 pixels wide, laid at a strength of 0.34, has places 1 to 8 pixels long that are so pale they
     read as gaps. Use a pencil of 2 pixels, or a strength of about 0.5.
 
-4. Colour the shapes by hand. `hand_colour` lays a flat wash that misses the outline by up to `miss_px`, as a
-    colourist's did:
+4. Colour the shapes by hand. A colourist worked on a dry print, so make the sheet nearly dry. At the usual `damp` of 1
+    the edge of a wash fades over 6 pixels and looks sprayed; at 0.15 it stops within 2:
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
     ```python
-        light = hand_colour(summer, sheet, body=0.4, miss_px=4, seed=1)
-        dark = hand_colour(np.maximum(winter, autumn), sheet, body=0.42, miss_px=3, seed=2)
+        sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED, damp=0.15)
+    ```
+
+    `hand_colour` lays a flat, pale wash that misses the outline by up to `miss_px`:
+
+    <!-- from examples/how_to_hand_drawn_chart.py -->
+    ```python
+        light = hand_colour(summer, sheet, body=0.26, miss_px=3, seed=1)
+        dark = hand_colour(np.maximum(winter, autumn), sheet, body=0.32, miss_px=3, seed=2)
     ```
 
     `summer`, `winter` and `autumn` are masks of the space between the curves, from `filled`. For a printed tint in place
     of a wash, give the mask to `tint`, which has a crayon's grain, dots, ruled lines and a mezzotint.
 
-5. Leave white lines in a wash, if you want them. Ink the lines as you would in black, then give them to `resist`,
+5. Lay a broad line of colour beside each curve, as Playfair did, so that a reader can follow it past the place
+    where the two cross. It is the same points drawn again by a looser hand with a wide pen, 2 pixels off the ink:
+
+    <!-- from examples/how_to_hand_drawn_chart.py -->
+    ```python
+        broad = replace(Pen.ruling(5), skip=0.05, vary=0.18)
+        day, night = (
+            ink_lines(redraw_line(line - (2, 2), LOOSE, seed=n), broad, sheet, seed=n)
+            for n, line in enumerate((drawn.day, drawn.dark))
+        )
+    ```
+
+6. Leave white lines in a wash, if you want them. Ink the lines as you would in black, then give them to `resist`,
     which keeps the wash off them:
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
@@ -81,14 +100,14 @@ does not teach `Sheet`, `composite` or washes again.
         dark = resist(dark, white, sheet)
     ```
 
-6. Frame it. `engraved_border` rules a heavy line with a fine one inside it, and neither is even:
+7. Frame it. `engraved_border` rules a heavy line with a fine one inside it, and neither is even:
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
     ```python
         frame = engraved_border(BORDER, sheet, seed=8)
     ```
 
-7. Add the axes and a note. `axis` gives the ticks as lines to ink and the labels as settings to letter. Labels come
+8. Add the axes and a note. `axis` gives the ticks as lines to ink and the labels as settings to letter. Labels come
     at distances along the axis, and `ticks_at` puts the ticks elsewhere, here at the ends of the months:
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
@@ -106,7 +125,7 @@ does not teach `Sheet`, `composite` or washes again.
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
     ```python
-        led = leader(note, (x, y + 10), bend_px=9)
+        led = leader(note, (x, y + 14), bend_px=9)
     ```
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
@@ -114,7 +133,7 @@ does not teach `Sheet`, `composite` or washes again.
         pointer = ink_lines(arrow(led.rules[0], 9), Pen.pointed(1.2), sheet, seed=10)
     ```
 
-8. Put the washes on the paper first and the ink over them, then letter it. `inscribe` sets each label in the face it
+9. Put the washes on the paper first and the ink over them, then letter it. `inscribe` sets each label in the face it
     names:
 
     <!-- from examples/how_to_hand_drawn_chart.py -->
@@ -142,4 +161,5 @@ It writes `out/chart.png`, 960 by 720 pixels. Look at it at its full size: shrun
   in step 3.
 - The lines look right on the picture and too heavy on a small proof: give the `Sheet` a `scale` and multiply your points
   by it. Pens follow the sheet's scale by themselves.
+- The colour looks sprayed on: the sheet is wet. Lower its `damp`, as in step 4.
 - The colour runs over a neighbour: lower `miss_px`, or give each shape a different `seed`.

@@ -67,6 +67,8 @@ LEAST, MOST = 6, 18
 INK = "#2e2621"
 #: Outlines are drawn with a pen of the first width, and what divides them with one of the second.
 OUTLINE_PX, DIVISION_PX = 1.6, 0.7
+#: How far a brush of colour strays from the line it follows: more than the pen did.
+LOOSE = Looseness(sway_px=1.5, sway_cell_px=70, shift_px=0.8)
 
 
 @dataclass(frozen=True)
@@ -117,7 +119,7 @@ def lines() -> Lines:
 
 
 def coloured(drawn: Lines, sheet: Sheet) -> list[tuple[np.ndarray, np.ndarray]]:
-    """The washes between the curves: ochre where the day is longer and blue where the dark is."""
+    """The colour between the curves, for the longer of the two, and a broad line of it beside each."""
     longer = drawn.day[:, 1] < drawn.dark[:, 1]
     first, last = np.flatnonzero(longer)[[0, -1]]
     parts = [slice(0, first), slice(first, last + 1), slice(last + 1, None)]
@@ -125,14 +127,21 @@ def coloured(drawn: Lines, sheet: Sheet) -> list[tuple[np.ndarray, np.ndarray]]:
         filled([np.concatenate([drawn.day[part], drawn.dark[part][::-1]])], w=W, h=H)
         for part in parts
     )
-    light = hand_colour(summer, sheet, body=0.4, miss_px=4, seed=1)
-    dark = hand_colour(np.maximum(winter, autumn), sheet, body=0.42, miss_px=3, seed=2)
+    light = hand_colour(summer, sheet, body=0.26, miss_px=3, seed=1)
+    dark = hand_colour(np.maximum(winter, autumn), sheet, body=0.32, miss_px=3, seed=2)
     slant = [[(x, 0), (x - 0.6 * H, H)] for x in range(0, W + H, 11)]
     white = ink_lines(ruled(slant, slack_px=0.4, seed=3), Pen.ruling(1.8), sheet, seed=3)
     dark = resist(dark, white, sheet)
+    broad = replace(Pen.ruling(5), skip=0.05, vary=0.18)
+    day, night = (
+        ink_lines(redraw_line(line - (2, 2), LOOSE, seed=n), broad, sheet, seed=n)
+        for n, line in enumerate((drawn.day, drawn.dark))
+    )
     return [
         (light, rgb(PAINTERS_PIGMENTS["yellow_ochre"])),
         (dark, rgb(PAINTERS_PIGMENTS["indigo"])),
+        (0.75 * day, rgb(PAINTERS_PIGMENTS["burnt_sienna"])),
+        (0.6 * night, rgb(PAINTERS_PIGMENTS["ultramarine"])),
     ]
 
 
@@ -165,7 +174,7 @@ def main(out_dir: Path) -> Path:
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     style = PaperStyle()
-    sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED)
+    sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED, damp=0.15)
     paper = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
     drawn = lines()
 
@@ -187,8 +196,8 @@ def main(out_dir: Path) -> Path:
     )
     x, y = drawn.day[np.argmin(np.abs(drawn.day[:100, 1] - down(12)))]
     note = replace(words, text="Day & dark are equal", anchor=(x - 8, y + 246), align="middle")
-    led = leader(note, (x, y + 10), bend_px=9)
-    beside = TickStyle(side=-1, tick_px=0, gap_px=6, turned="along")
+    led = leader(note, (x, y + 14), bend_px=9)
+    beside = TickStyle(side=-1, tick_px=0, gap_px=8, turned="along")
     names = [
         *axis([(170, "Line of the Day")], drawn.day[90:], words, style=beside).words,
         *axis([(170, "Line of the Dark")], drawn.dark[270:], words, style=beside).words,
