@@ -229,7 +229,7 @@ class _Back:
         # A bead can hold more than the paper can show: what is over goes to the cells round it.
         for far in (_BACK, 2 * _BACK, 4 * _BACK):
             if over.any():
-                stranded += blur(over, far) / np.maximum(blur(cover, far), F32(0.05)) * cover
+                stranded += _spread(over, cover, far)
             over = np.clip(stranded + held + load.settled - F32(_FULL) * cover, 0, stranded)
             stranded -= over
         return load.settled, stranded + over, held
@@ -277,6 +277,17 @@ def _clear_of(seam: np.ndarray, rows: slice, cell: int) -> tuple[np.ndarray, np.
     )
     short /= np.maximum(np.hypot(down, across), F32(0.5))
     return down * short, across * short
+
+
+def _spread(over: np.ndarray, cover: np.ndarray, far: float) -> np.ndarray:
+    """What is over, gone to the wet cells round it: no more of it than there was.
+
+    `blur` repeats the row at the grid's edge, so a bead that lies along it is counted again for
+    every row it is repeated.
+    """
+    went = blur(over, far) / np.maximum(blur(cover, far), F32(0.05)) * cover
+    most, total = float(over.sum(dtype=float)), float(went.sum(dtype=float))
+    return went * F32(most / total) if total > most else went
 
 
 def _shared(mass: np.ndarray, means: np.ndarray) -> np.ndarray:

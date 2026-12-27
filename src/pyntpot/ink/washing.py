@@ -151,7 +151,8 @@ def wash(
     cheaper than a signed distance field and, at this resolution, the same
     picture. Pooling is the mask minus its own blur, or `flow_edge` when
     `WashOptions.flow` is given, so pigment sits just inside the edge instead
-    of fading out of it.
+    of fading out of it. Being blurred, a line of one or two pixels gets no paint and one of four about
+    half: it is for areas.
 
     Everything from `WashOptions.wet` on is inert when it is not given.
 

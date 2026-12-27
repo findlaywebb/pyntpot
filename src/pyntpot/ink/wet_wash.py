@@ -151,6 +151,9 @@ class WetWash:
         A mask has a cut edge and a brush does not. A loaded brush leaves an edge that runs smooth and
         catches on the paper here and there; a dry one touches the paper's peaks alone.
 
+        It is for areas. A line one pixel wide gets no paint, and one of two pixels about half; draw a line
+        with a brush, or `lay` it.
+
         Args:
             cover: The area, `(h, w)`, 0 to 1.
             pigments: How much of each pigment, as `lay` takes it.

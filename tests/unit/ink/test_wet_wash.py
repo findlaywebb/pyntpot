@@ -139,6 +139,21 @@ def test_a_sheet_a_pixel_across_can_be_laid_twice(w, h):
     assert second.max() > 0.1
 
 
+@pytest.mark.parametrize("top", [0, 60], ids=["whole-sheet", "lower-half"])
+@pytest.mark.parametrize("lean", [0.4, 0.9])
+def test_a_wash_that_runs_to_the_foot_dries_with_no_more_than_was_laid(top, lean):
+    """A bead along the sheet's edge is counted once: a tilted wash has no more pigment than a level one."""
+    cover = np.zeros((120, 120), np.float32)
+    cover[top:] = 1
+    dried = []
+    for tilt in (0.0, lean):
+        wash = WetWash(Sheet(w=120, h=120, gran_px=4, seed=3, kind="rough"))
+        wash.fill(cover, {"ultramarine": 0.3})
+        wash.tilt(0, tilt)
+        dried.append(density(wash).sum())
+    assert 0.85 < dried[1] / dried[0] < 1.0
+
+
 def test_a_wash_laid_across_a_dry_one_keeps_its_edge():
     """A second passage over one that has dried has a dark line along its own edge."""
     half = block(20)
