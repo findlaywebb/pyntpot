@@ -78,3 +78,94 @@ have 373 spills by that count, and 364 of what a map would draw as a bar each: o
 (474 in 2024). An overflow runs when rain fills the sewer, and what comes out is sewage and rain
 together. The data give the time, not the volume, and are the company's own, not verified by the
 agency. No position is given for the bathing waters.
+
+## Electricity by cable, in and out of Great Britain, 2025, after Minard
+
+Sources, in one folder:
+
+- The National Energy System Operator's [historic demand data for 2025](https://www.neso.energy/data-portal/historic-demand-data/historic_demand_data_2025),
+  `demanddata_2025.csv`: the flow in each cable for every half-hour, in megawatts, positive when it
+  comes in.
+- [Wikidata](https://query.wikidata.org/), CC0: the coordinates (`P625`) of the 21 things numbered in
+  the script, as `i` and `c`, saved as `landings.json`.
+
+Which places those are is from the articles on each cable in the English Wikipedia, and for the
+Danish cable from [its owners](https://www.viking-link.com/cables/onshore-work) and
+[its installers](https://afry.com/en/project/viking-link-world%27s-longest-electrical-connection).
+
+Licence: the [NESO Open Data Licence](https://www.neso.energy/data-portal/ngeso-open-licence).
+**Credit**, in these words: "Supported by National Energy SO Open Data". `make_cables.py` builds it
+and needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `cables.npz` | Ten cables: `cable`, `country` (at the far end), `gb_end`, `gb_at`, `far_end`, `far_at` (longitude, latitude); `imports` and `exports`, gigawatt-hours in the year, and `month_imports` and `month_exports`, 10 by 12; `greatest_import` and `greatest_export` in megawatts; `share_importing`, the part of the year in which it brought electricity in. `fjord_at`, a point in the Hylsfjord, up which the cable to Norway goes to reach Kvilldal. | The government's [Digest of UK Energy Statistics, table 5.13](https://www.gov.uk/government/statistics/electricity-chapter-5-digest-of-united-kingdom-energy-statistics-dukes) has the same figures for 2025 by country, to the gigawatt-hour: France 22,620 in and 684 out, Ireland 345 in and 4,845 out, Norway 9,430 in and 469 out. It is reckoned from the same half-hours. |
+
+In all 43,943 gigawatt-hours came in and 14,804 went out. The flows are at the British end and take
+in both ways within the year, so a cable can have much of each. Moyle joins two parts of the
+United Kingdom. A place is where the cable meets the sea, or the town or headland nearest to it,
+except these: Auchencrosh and Ballycronan More are the stations at the ends of Moyle, a few
+kilometres from the shore; ElecLink goes through the Channel Tunnel between its two stations; and
+Kvilldal is the power station at the end of the fjord. The coast to draw them on is in
+[`../history/coast.npz`](../history/README.md), which ends at 12 degrees east.
+
+## Deaths by month, England and Wales, March 2020 to February 2022, after Nightingale
+
+Source: the Office for National Statistics' [Monthly mortality analysis, December 2022](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/monthlymortalityanalysisenglandandwales),
+`monthlymortalityanalysisdec2022.xlsx`, sheets 16a and 16b, which give every day's deaths in
+England and in Wales.
+
+Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics
+licensed under the Open Government Licence v3.0." `make_deaths.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `deaths-by-month.json` | 24 months: `month`, `year`, `days` (in the month), `covid` (deaths of which COVID-19 was the underlying cause), `other` (all others) and `usual` (the mean of the same month in 2015 to 2019). | The same workbook counts deaths by the day they were registered too, and for 2020 has 73,681 due to COVID-19 of 607,099; the office's [article on that year](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/articles/deathsregisteredduetocovid19/2020) has 73,766 of 607,922. Over the 24 months the two ways of counting give 148,529 and 147,446 due to COVID-19. |
+
+A death is put in the month in which the person died, not that in which it was registered. People
+who lived elsewhere are left out. The usual figure is that of 2015 to 2019 in every month, as the
+office gives it for 2020 and 2021; for 2022 the office itself changed to a mean that takes in
+2021, whose January was far from usual, so for January and February 2022 the earlier mean is kept.
+The figures are numbers and not rates. A wedge drawn with its area as the deaths in a day (the
+month's deaths over `days`) keeps February from looking slight. Nightingale's wedges all start at
+the middle and lie one over another; a reader must be told whether these do.
+
+## Homes by ethnic group, England and Wales, 2021, after Du Bois
+
+Source: the Office for National Statistics' Census 2021, table
+[RM134, tenure by ethnic group, household reference persons](https://www.nomisweb.co.uk/datasets/c2021rm134),
+for England and Wales as a whole, from Nomis and saved as
+[`rm134.csv`](https://www.nomisweb.co.uk/api/v01/dataset/NM_2234_1.data.csv?geography=2092957703&measures=20100).
+
+Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics,
+Census 2021, licensed under the Open Government Licence v3.0." `make_homes.py` builds it and needs
+nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `homes.json` | Nine rows, the total first: `group`, `households`, and of those `owned_outright`, `owned_with_mortgage` (shared ownership with them), `social_rented` and `private_rented` (the few who live rent free with them). | The office's [bulletin on housing](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/housingenglandandwales/census2021) says 62.5 per cent of households, 15.5 million, owned their home: here 15,499,216 of 24,783,198. |
+
+`group` is in the census's own words, and a picture uses them as they stand. White is given whole
+and then in three parts, so the five main groups are the rows with no colon, and the rows are not
+to be added up. A household is put under the ethnic group of one person in it, the household
+reference person. The groups differ in age and in where they live, and both bear on who owns a
+home; the table does not allow for either.
+
+## Wealth by race, the United States, 1989 to 2026, after Du Bois
+
+Source: the Board of Governors of the Federal Reserve System's
+[Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html),
+[`dfa.zip`](https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip), the table
+`dfa-race-levels.csv`.
+
+Licence: public domain, with a request to cite the Board. **Credit**: "Source: Board of Governors
+of the Federal Reserve System, Distributional Financial Accounts." `make_wealth.py` builds it and
+needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `wealth-by-race.json` | `quarter`, 149, from 1989 Q3 to 2026 Q3. For each of `net_worth`, `real_estate`, `shares` (corporate equities and mutual funds), `business`, `consumer_durables`, `mortgages` and `consumer_credit`: the part held by `White`, `Black`, `Hispanic` and `Other` households, per cent, and `total_billions`, the whole in billions of dollars of the day. | The Board's own table of shares, printed to one place, agrees with these in every quarter for the net worth and the consumer credit of Black households. This checks the table against its own source only. |
+
+The names of the groups are the Board's own. The file does not say how many households are in each,
+so a picture can show how the whole is shared but not what a household has. The last quarters are
+revised from time to time.

@@ -67,7 +67,7 @@ pyntpot placement compare [-h] -o OUTPUT before after
 ### `letter`
 
 - Help text: write a word in the hand on paper
-- Description: writes one line of text with `pyntpot.letters.paint_word`, on a piece of paper cut to fit it. A character the font lacks is left as a gap.
+- Description: writes one line of text with `pyntpot.letters.paint_word`, on a piece of paper cut to fit it. A sign the font lacks is set as a plain likeness where it has one; any other character it lacks is left as a gap, with a warning.
 
 ### `drawing`
 

@@ -15,6 +15,7 @@ from pyntpot.charts import (
     Panel,
     Spans,
     Title,
+    Words,
 )
 from pyntpot.ink import Pen
 from pyntpot.letters import Setting, measure_setting
@@ -123,10 +124,18 @@ class TestSpans:
         assert _place(outside)[0] - wide / 2 > 620
         assert outside.size < inside.size
 
-    def test_a_span_off_the_panel_is_refused(self) -> None:
+    def test_a_span_is_cut_at_the_panel_and_left_open(self) -> None:
+        """One that began before it has no line down its left, and one that goes on after it none down its right."""
+        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
+        part = Spans(strip, ["", ""], [-20, 60], [30, 140])
+        assert [(box[0], box[2]) for box in part.boxes()] == [(0, 300), (600, 1000)]
+        lines = [line for each in part.drawn(COPPER_ENGRAVING).lines for line in each.lines]
+        assert sorted(line[0, 0] for line in lines if line[0, 0] == line[1, 0]) == [300, 600]
+
+    def test_a_span_wholly_off_the_panel_is_refused(self) -> None:
         """The message names the row and the panel's ends."""
-        with pytest.raises(ValueError, match="row 1 of ends is 120, and the panel runs from"):
-            Spans(Panel((0, 0, 10, 10), across=Linear(0, 100)), ["a", "b"], [0, 50], [50, 120])
+        with pytest.raises(ValueError, match="row 1 runs from 120 to 130, and the panel from"):
+            Spans(Panel((0, 0, 10, 10), across=Linear(0, 100)), ["a", "b"], [0, 120], [50, 130])
 
 
 class TestNote:
@@ -137,6 +146,18 @@ class TestNote:
         drawn = Note(PANEL, "Peace", to=(1850, 25), off=(0, -200)).drawn(COPPER_ENGRAVING)
         assert drawn.lines[0].lines[0][-1] == pytest.approx((600, 338))
         assert drawn.words[0].anchor == (600, 150)
+
+    @pytest.mark.parametrize(
+        ("down", "rows"), [(-200, 2), (200, 0)], ids=["words-over", "words-under"]
+    )
+    def test_a_note_s_line_crosses_none_of_its_own_rows(self, down, rows) -> None:
+        """From words over its value it leaves under the last row, and from words under it over the first."""
+        drawn = Note(PANEL, "The\nPeace of\nAmiens", to=(1850, 25), off=(0, down)).drawn(
+            COPPER_ENGRAVING
+        )
+        foot = 350 + down + rows * 1.06 * drawn.words[0].size
+        begins = drawn.lines[0].lines[0][0, 1]
+        assert (begins > foot) == (down < 0)
 
     def test_a_note_with_nowhere_to_go_is_at_its_value(self) -> None:
         """It has no line."""
@@ -187,3 +208,37 @@ def test_an_upright_axis_is_named_over_its_figures() -> None:
         _place(figure)[0] + measure_setting(figure)[0] / 2, abs=1
     )
     assert _place(name)[1] < _place(figure)[1] - figure.size
+
+
+def test_a_title_s_rows_may_be_of_different_sizes() -> None:
+    """The first row is made half as large again, and the others are as they were."""
+    usual, first = (
+        Title("Windermere\nin 2024", (500, 300), rows=rows).drawn(COPPER_ENGRAVING).words
+        for rows in ((), (1.5,))
+    )
+    assert first[0].size == pytest.approx(1.5 * usual[0].size)
+    assert first[1].size == usual[1].size
+
+
+def test_words_are_wrapped_at_their_width() -> None:
+    """Every row is in the manner's face and no wider than was asked, and the later ones are moved in."""
+    text = "Each bar is one spill of an hour or more from the works beside the lake"
+    rows = Words(text, (100, 200), 300, hang=1).drawn(COPPER_ENGRAVING).words
+    assert len(rows) > 2
+    assert all(measure_setting(row)[0] <= 300 for row in rows)
+    assert {row.face for row in rows} == {COPPER_ENGRAVING.faces.words}
+    assert _place(rows[1])[0] == _place(rows[0])[0] + rows[0].size
+
+
+def test_a_note_s_line_has_clear_paper_beside_it() -> None:
+    """A grid's line 5 pixels off the note's stops, so that the two are not taken for one."""
+    (clear,) = Note(PANEL, "Peace", to=(1850, 25), off=(0, -200)).drawn(COPPER_ENGRAVING).clear
+    assert np.ptp(clear[:, 0]) == pytest.approx(18)
+
+
+def test_figures_told_to_turn_keep_their_size() -> None:
+    """Over narrow columns names read up the page, as large as they would be over wide ones."""
+    panel = Panel(PANEL.box, across=Categories([f"Threlkeld {n}" for n in range(40)]))
+    words = Axis(panel, "head", turned="across").drawn(COPPER_ENGRAVING).words
+    assert {word.size for word in words} == {COPPER_ENGRAVING.type_size()}
+    assert all(word.path is not None for word in words)

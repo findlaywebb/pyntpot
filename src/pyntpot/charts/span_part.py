@@ -17,7 +17,7 @@ import numpy.typing as npt
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import as_long_as, on_the_side
+from pyntpot.charts.table_checks import as_long_as
 from pyntpot.ink import Box
 from pyntpot.letters import Setting, measure_setting
 
@@ -27,6 +27,8 @@ _NAME, _LEAST = 1.15, 0.68
 _ROW_FULL = 0.70
 #: The paper at each end of a name in its box, and between a box and a name outside it, in type sizes.
 _ROOM, _AWAY = 0.25, 0.35
+#: How far past the panel's edge a span is taken to go on, as a share of the panel.
+_CUT = 1e-6
 #: The largest name a box holds, as a share of the box's height.
 _TALLEST = 0.70
 
@@ -34,6 +36,8 @@ _TALLEST = 0.70
 @dataclass(frozen=True, eq=False)
 class Spans:
     """Stretches of the measure across a panel, each a box with a name, on two levels by turns.
+
+    One that began before the panel or goes on after it is cut at the panel's edge, and left open there.
 
     Attributes:
         on: The panel. Its measure up is not read: the levels share out its height.
@@ -44,7 +48,7 @@ class Spans:
         levels: How many rows the boxes stand on by turns, the first at the top.
 
     Raises:
-        ValueError: When the columns are not of one length, or a start or an end is off the panel.
+        ValueError: When the columns are not of one length, or a span is wholly off the panel.
     """
 
     on: Panel
@@ -58,13 +62,20 @@ class Spans:
         """Refuse a table that is not of spans on this panel."""
         starts, ends = np.atleast_1d(np.asarray(self.starts)), np.atleast_1d(np.asarray(self.ends))
         as_long_as("Spans", names=self.names, starts=starts, ends=ends)
-        on_the_side("Spans", "starts", starts, self.on.across)
-        on_the_side("Spans", "ends", ends, self.on.across)
+        shares = np.sort([self.on.across.share(side) for side in (starts, ends)], axis=0)
+        off = np.flatnonzero((shares[1] <= 0) | (shares[0] >= 1))
+        if len(off):
+            row, (first, last) = int(off[0]), self.on.across.value([0.0, 1.0])
+            raise ValueError(
+                f"Spans: row {row} runs from {starts[row]} to {ends[row]}, and the panel from {first} to {last}"
+            )
 
     def boxes(self) -> list[Box]:
-        """Each span's box: left, top, right and bottom, in full-size pixels."""
+        """Each span's box as far as the panel goes: left, top, right and bottom, in full-size pixels."""
         left, top, right, bottom = self.on.box
-        shares = [np.atleast_1d(self.on.across.share(side)) for side in (self.starts, self.ends)]
+        shares = np.clip(
+            [np.atleast_1d(self.on.across.share(side)) for side in (self.starts, self.ends)], 0, 1
+        )
         begin, end = (left + share * (right - left) for share in shares)
         row = (bottom - top) / (self.levels - 1 + _ROW_FULL)
         tops = [top + row * (n % self.levels) for n in range(len(begin))]
@@ -83,8 +94,14 @@ class Spans:
             Coloured([r for r, own in zip(rings, used, strict=True) if own == pot], pot, solid=True)
             for pot in dict.fromkeys(used)
         ]
-        light = [side for ring in rings for side in (ring[[0, 1]], ring[[0, 3]])]
-        heavy = [side for ring in rings for side in (ring[[3, 2]], ring[[1, 2]])]
+        shares = np.sort(
+            [np.atleast_1d(self.on.across.share(side)) for side in (self.starts, self.ends)], axis=0
+        )
+        begins, ends = shares[0] >= -_CUT, shares[1] <= 1 + _CUT
+        light = [ring[[0, 1]] for ring in rings]
+        light += [ring[[0, 3]] for ring, there in zip(rings, begins, strict=True) if there]
+        heavy = [ring[[3, 2]] for ring in rings]
+        heavy += [ring[[1, 2]] for ring, there in zip(rings, ends, strict=True) if there]
         lines = (Inked(light, "fine"), Inked(heavy, "heavy"))
         return Drawn(colours=colours, lines=lines, words=self._words(boxes, manner))
 
