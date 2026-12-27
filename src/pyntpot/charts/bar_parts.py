@@ -25,7 +25,7 @@ from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import Categories, Measure
 from pyntpot.charts.places import Panel
 from pyntpot.charts.shading import shaded_side, shading_lines, thinned_strengths
-from pyntpot.charts.table_checks import as_long_as, none_missing, numbers, on_the_side
+from pyntpot.charts.table_checks import as_long_as, none_missing, not_empty, numbers, on_the_side
 
 log = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ class Bars:
         shaded: Whether the bars are ruled with lines, in a manner that does so.
 
     Raises:
-        ValueError: When the columns are not of one length, a place or a bar's foot is missing, an amount or a foot is off
+        ValueError: When the columns are empty or not of one length, a place or a bar's foot is missing, an amount or a foot is off
             the panel, `wide` is not over 0 or is under half a day, a place comes twice, bars overlap, or one is half a
             pixel wide or less.
     """
@@ -78,6 +78,7 @@ class Bars:
         """Refuse a table that no bars can stand for."""
         at, amounts = np.atleast_1d(np.asarray(self.at)), numbers(self.amounts)
         as_long_as("Bars", at=at, amounts=amounts)
+        not_empty("Bars", "at", at)
         base, tall = (self.on.up, self.on.across) if self.lying else (self.on.across, self.on.up)
         none_missing("Bars", "at", at, base)
         on_the_side("Bars", "at", at, base)

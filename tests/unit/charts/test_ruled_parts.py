@@ -1,4 +1,6 @@
-"""The grid, the axes, the border, the spans and the notes: where each line and each word is."""
+"""The grid, the axes, the border and the notes: where each line and each word is."""
+
+import dataclasses
 
 import numpy as np
 import pytest
@@ -15,7 +17,6 @@ from pyntpot.charts import (
     Note,
     Panel,
     Paragraph,
-    Spans,
     Title,
 )
 from pyntpot.ink import Pen
@@ -70,6 +71,14 @@ def test_a_tick_stands_out_from_its_side(side, tick) -> None:
     at = [1850] if side in {"foot", "head"} else [25]
     drawn = Axis(PANEL, side, at=at).drawn(COPPER_ENGRAVING)
     assert drawn.lines[0].lines[0] == pytest.approx(np.array(tick))
+
+
+def test_the_line_down_an_axis_is_the_outline_s() -> None:
+    """It is wider than a tick, as the edge of a plate is, and an axis that is not ruled has none."""
+    ticks, edge = Axis(PANEL, "foot", at=[1850]).drawn(COPPER_ENGRAVING).lines
+    assert (ticks.pen, edge.pen) == ("fine", "outline")
+    assert np.ptp(edge.lines[0], axis=0) == pytest.approx([1000, 0])
+    assert len(Axis(PANEL, "foot", at=[1850], ruled=False).drawn(COPPER_ENGRAVING).lines) == 1
 
 
 def test_the_figures_are_the_values() -> None:
@@ -161,107 +170,17 @@ def test_the_name_of_an_upright_axis_is_off_its_own_side(side, edge, away) -> No
     assert 150 < y < 200
 
 
-class TestSpans:
-    """Boxes with names."""
-
-    def test_a_box_runs_from_its_start_to_its_end_on_a_level_by_turns(self) -> None:
-        """The first is at the top, the second under it, and the third level with the first."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        boxes = Spans(strip, ["", "", ""], [0, 10, 20], [10, 20, 90]).boxes()
-        assert [(box[0], box[2]) for box in boxes] == [(0, 100), (100, 200), (200, 900)]
-        assert [box[1] for box in boxes] == pytest.approx([0, 100, 0])
-        assert [box[3] for box in boxes] == pytest.approx([70, 170, 70])
-
-    def test_a_name_that_does_not_fit_stands_clear(self) -> None:
-        """A long name is in a long box and outside a short one, with no box under it."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        part = Spans(strip, ["Rockingham", "Rockingham"], [0, 60], [40, 62])
-        inside, outside = part.drawn(COPPER_ENGRAVING).words
-        assert _place(inside)[0] == pytest.approx(200)
-        wide = measure_setting(outside)[0]
-        assert _place(outside)[0] - wide / 2 > 620
-        assert outside.size < inside.size
-
-    def test_a_name_with_no_room_beside_it_is_close_under_its_box(self) -> None:
-        """Between two boxes with names of their own, the short one's is within its own height of the foot."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        part = Spans(strip, ["Pitt", "Rockingham", "Fox"], [0, 49, 51], [49, 51, 100], levels=1)
-        name = part.drawn(COPPER_ENGRAVING).words[1]
-        top = _place(name)[1] - measure_setting(name)[1]
-        assert _place(name)[0] == 500
-        assert 170 < top < 170 + name.size
-
-    def test_a_name_is_no_larger_in_a_longer_box(self) -> None:
-        """Room to spare is left as room, so that a row of names is all of one size."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        part = Spans(strip, ["Rockingham", "Rockingham"], [0, 35], [30, 100])
-        shorter, longer = part.drawn(COPPER_ENGRAVING).words
-        assert shorter.size == longer.size
-
-    def test_a_span_is_cut_at_the_panel_and_left_open(self) -> None:
-        """One that began before it has no line down its left, and one that goes on after it none down its right."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        part = Spans(strip, ["", ""], [-20, 60], [30, 140])
-        assert [(box[0], box[2]) for box in part.boxes()] == [(0, 300), (600, 1000)]
-        lines = [line for each in part.drawn(COPPER_ENGRAVING).lines for line in each.lines]
-        assert sorted(line[0, 0] for line in lines if line[0, 0] == line[1, 0]) == [300, 600]
-
-    @pytest.mark.parametrize(
-        ("across", "starts", "ends", "box", "open_side"),
-        [
-            (Linear(0, 100), [10, 60], [30, None], (60, 100), 100),
-            (Dates("2000-01-01", "2000-04-10"), ["2000-02-20"], [""], (50, 100), 100),
-            (Dates("2000-04-10", "2000-01-01"), ["2000-02-20"], [None], (0, 50), 0),
-            (Linear(100, 0), [90, 40], [70, None], (60, 100), 100),
-        ],
-        ids=["numbers", "dates", "dates-counting-down", "years-ago"],
-    )
-    def test_a_span_with_no_end_still_runs(self, across, starts, ends, box, open_side) -> None:
-        """It goes to the edge of the panel, the way time goes there, and is left open as one that runs past it is."""
-        part = Spans(Panel((0, 0, 100, 100), across=across), [""] * len(starts), starts, ends)
-        left, _, right, _ = part.boxes()[-1]
-        assert (left, right) == pytest.approx(box)
-        upright = [
-            line[0, 0]
-            for each in part.drawn(COPPER_ENGRAVING).lines
-            for line in each.lines
-            if line[0, 0] == line[1, 0]
-        ]
-        assert open_side not in upright
-        assert len(upright) == 2 * len(starts) - 1
-
-    @pytest.mark.parametrize("ends", [[30, 20, 40], [30, 20, None]], ids=["ended", "still-running"])
-    def test_a_span_over_another_on_its_level_is_refused(self, ends) -> None:
-        """One would hide the other, so the message names both; a level more and each has its own."""
-        strip = Panel((0, 0, 100, 100), across=Linear(0, 100))
-        with pytest.raises(ValueError, match="Spans: rows 0 and 2 are on one level"):
-            Spans(strip, ["a", "b", "c"], [0, 10, 25], ends)
-        assert len(Spans(strip, ["a", "b", "c"], [0, 10, 25], ends, levels=3).boxes()) == 3
-
-    def test_a_span_with_no_start_is_refused(self) -> None:
-        """Nothing says where it stands, so the message names its row."""
-        strip = Panel((0, 0, 100, 100), across=Linear(0, 100))
-        with pytest.raises(ValueError, match="Spans: row 1 of starts is missing"):
-            Spans(strip, ["a", "b"], [0, None], [10, 20])
-
-    def test_a_span_with_no_end_that_starts_past_the_panel_is_refused(self) -> None:
-        """It still runs, but nowhere on the panel."""
-        strip = Panel((0, 0, 100, 100), across=Linear(0, 100))
-        with pytest.raises(ValueError, match=r"row 1 runs from 120\.0 with no end"):
-            Spans(strip, ["a", "b"], [0, 120.0], [10, None])
-
-    def test_a_span_wholly_off_the_panel_is_refused(self) -> None:
-        """The message names the row and the panel's ends."""
-        with pytest.raises(ValueError, match="row 1 runs from 120 to 130, and the panel from"):
-            Spans(Panel((0, 0, 10, 10), across=Linear(0, 100)), ["a", "b"], [0, 120], [50, 130])
-
-
 def test_a_grid_may_have_a_pen_of_its_own() -> None:
-    """Its lines are ruled with the one named, and its strong ones with that one a little wider."""
+    """Its lines are ruled with the one named, and its strong ones with that one a little wider and darker."""
     fine, strong = Grid(PANEL, strong=([1850], []), pen="outline").drawn(COPPER_ENGRAVING).lines
     assert fine.pen == "outline"
     assert isinstance(strong.pen, Pen)
     assert strong.pen.width_px > COPPER_ENGRAVING.pens.outline.width_px
+
+    pale = dataclasses.replace(COPPER_ENGRAVING.pens.outline, ink=0.5)
+    _, strong = Grid(PANEL, strong=([1850], []), pen=pale).drawn(COPPER_ENGRAVING).lines
+    assert isinstance(strong.pen, Pen)
+    assert strong.pen.ink == pytest.approx(0.6)
 
 
 class TestNote:
@@ -272,6 +191,19 @@ class TestNote:
         drawn = Note(PANEL, "Peace", to=(1850, 25), off=(0, -200)).drawn(COPPER_ENGRAVING)
         assert drawn.lines[0].lines[0][-1] == pytest.approx((600, 338))
         assert drawn.words[0].anchor == (600, 150)
+
+    def test_an_arrow_s_head_is_at_the_value_s_end(self) -> None:
+        """Its strokes meet where the line ends, and are under half the words' size long; without one there is a line alone."""
+        plain, headed = (
+            Note(PANEL, "Peace", to=(1850, 25), off=(0, -200), head=head).drawn(COPPER_ENGRAVING)
+            for head in (False, True)
+        )
+        assert len(plain.lines[0].lines) == 1
+        line, *strokes = headed.lines[0].lines
+        points = np.concatenate(strokes)
+        assert line[-1] == pytest.approx((600, 338))
+        assert np.hypot(*(points - (600, 338)).T).min() < 1
+        assert 5 < np.ptp(points[:, 1]) < 0.5 * headed.words[0].size
 
     @pytest.mark.parametrize(
         ("down", "rows"), [(-200, 2), (200, 0)], ids=["words-over", "words-under"]

@@ -19,7 +19,7 @@ import numpy.typing as npt
 from pyntpot.charts.drawn import Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import all_there, as_long_as, numbers
+from pyntpot.charts.table_checks import all_there, as_long_as, not_empty, numbers, on_the_side
 from pyntpot.ink import Pen
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.letters import Align, Setting, measure_setting
@@ -76,8 +76,8 @@ class Tallies:
             where a bar is over about 5 pixels thick.
 
     Raises:
-        ValueError: When there is not one count for each place, one is under 0 or missing, a place or a way has a
-            value missing, or what is one for each is not as many as the places.
+        ValueError: When there are no places or not one count for each, a count is under 0 or missing, a place is off the
+            panel, a place or a way has a value missing, or what is one for each is not as many as the places.
     """
 
     on: Panel
@@ -100,9 +100,12 @@ class Tallies:
         """Refuse a table that no piles stand for."""
         at, counts = np.asarray(self.at, np.float64), numbers(self.counts)
         as_long_as("Tallies", at=at, counts=counts)
+        not_empty("Tallies", "at", at)
         if at.ndim != 2 or at.shape[1] != 2:  # noqa: PLR2004 - across and up
             raise ValueError("Tallies: at is a value across and one up for each count")
         all_there("Tallies", "at", at)
+        on_the_side("Tallies", "at, across,", at[:, 0], self.on.across)
+        on_the_side("Tallies", "at, up,", at[:, 1], self.on.up)
         if self.names:
             as_long_as("Tallies", at=at, names=self.names)
         each_one = {"away": self.away, "off_px": self.off_px, "slide_px": self.slide_px}

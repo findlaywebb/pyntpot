@@ -8,6 +8,7 @@ They work in full-size pixels and draw nothing. They fetch nothing either: a cal
 Invariants: what runs past the panel is cut off at its edge, and no line is drawn along the cut.
 """
 
+import logging
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -18,12 +19,15 @@ import numpy.typing as npt
 from pyntpot.charts.clipping import lines_within, shape_within
 from pyntpot.charts.drawn import Coloured, Drawn, Inked, PenName
 from pyntpot.charts.manner import Manner
-from pyntpot.charts.measures import figure_text
+from pyntpot.charts.measures import Linear, figure_text
+from pyntpot.charts.off_the_page import told_of_what_is_cut
 from pyntpot.charts.places import Panel
 from pyntpot.charts.table_checks import all_there, as_long_as
 from pyntpot.charts.water_lines import water_lines
 from pyntpot.ink import Pen, Point
 from pyntpot.letters import Setting, TickStyle, axis, measure_setting, scale_bar
+
+log = logging.getLogger(__name__)
 
 #: The fewest points of a line, and of a shape.
 _LINE, _SHAPE = 2, 3
@@ -37,6 +41,8 @@ _STEP_PX, _SLOWED = 3.0, 0.35
 #: The pen water is lined with: how wide it is, in pixels, how much ink it has at the shore, how much less for each line
 #: further out, and the least.
 _LINING_PX, _INK, _PALER, _PALEST = 1.35, 0.72, 0.045, 0.3
+#: How much longer than its panel a scale bar may be, as a share of it: a rounding error's worth.
+_SLACK = 1e-9
 #: How deep a scale bar is, and the paper before its unit, in type sizes.
 _DEEP, _AWAY = 0.28, 0.5
 
@@ -50,7 +56,7 @@ class Lines:
         lines: The lines, `(n, 2)` values each, across and up: longitude first on a map.
         names: What is lettered along each, on its upper side and from left to right; or along a few, by the line's
             number, as `{4: "the first train"}`. A name longer than its line is set smaller, and a line that is all off
-            the panel is not named.
+            the panel is not drawn or named, and the log has a warning.
         name_at: How far along its line the middle of each name is, 0 to 1.
         pen: What they are drawn with.
         colour: A `#rrggbb`, or empty for the manner's black.
@@ -98,6 +104,7 @@ class Lines:
             colour=self.colour,
         )
         given = self.names if isinstance(self.names, Mapping) else dict(enumerate(self.names))
+        self._told_of(given, [n for n, pieces in enumerate(cut) if not pieces])
         words = [
             word
             for n, name in given.items()
@@ -105,6 +112,15 @@ class Lines:
             for word in _along(max(cut[n], key=_length), name, self.name_at, manner)
         ]
         return Drawn(lines=[inked], words=words)
+
+    def _told_of(self, names: Mapping[int, str], gone: Sequence[int]) -> None:
+        """Warn of the lines that are all off the panel: of each that has a name, and of the rest together."""
+        for n in gone:
+            if names.get(n, ""):
+                msg = "Lines: line %d, %r, is off the panel, and neither is drawn"
+                log.warning(msg, n, names[n])
+        nameless = [n for n in gone if not names.get(n, "")]
+        told_of_what_is_cut("Lines", "line", nameless, len(self.lines))
 
 
 def _whole(part: str, what: str, lines: Sequence[npt.ArrayLike], least: int) -> None:
@@ -154,7 +170,8 @@ class Shapes:
 
     Attributes:
         on: The panel.
-        shapes: Each shape's outline, `(n, 2)` values, across and up: longitude first on a map.
+        shapes: Each shape's outline, `(n, 2)` values, across and up: longitude first on a map. The log has a warning of
+            those that are all off the panel.
         colour: A `#rrggbb`, a pigment's name, None for the manner's next pot, or empty for no colour.
         holes: Shapes left bare, an island in a lake.
         pen: What the outlines are drawn with; None draws none.
@@ -195,10 +212,12 @@ class Shapes:
             [self.on.at(*np.asarray(ring, np.float64).T) for ring in rings]
             for rings in (self.shapes, self.holes)
         )
-        kept, bare = (
-            [ring for ring in (shape_within(r, self.on.box) for r in rings) if len(ring) >= _SHAPE]
-            for rings in (shapes, holes)
+        within, bare = (
+            [shape_within(ring, self.on.box) for ring in rings] for rings in (shapes, holes)
         )
+        gone = [n for n, ring in enumerate(within) if len(ring) < _SHAPE]
+        told_of_what_is_cut("Shapes", "shape", gone, len(shapes))
+        kept, bare = ([ring for ring in rings if len(ring) >= _SHAPE] for rings in (within, bare))
         colours = [Coloured(kept, colour, holes=bare, strength=self.strength)]
         edges = lines_within(
             [np.concatenate([ring, ring[:1]]) for ring in shapes + holes], self.on.box
@@ -226,13 +245,15 @@ class ScaleBar:
 
     Attributes:
         on: The panel.
-        length: How long the bar is, in the panel's measure across.
+        length: How long the bar is, in the panel's measure across, which is `Linear`: on any other a length is not as
+            long in one place as in the next.
         unit: What that is, such as "kilometres", lettered after the last figure.
         at: The bar's left end, on the edge its figures stand over, in full-size pixels.
         cells: How many cells it is cut into.
 
     Raises:
-        ValueError: When the length is not over 0, or there are no cells.
+        ValueError: When the length is not over 0 or is longer than the panel, there are no cells, or the panel's measure
+            across is not `Linear`.
     """
 
     on: Panel
@@ -242,9 +263,20 @@ class ScaleBar:
     cells: int = 2
 
     def __post_init__(self) -> None:
-        """Refuse a bar with no length."""
+        """Refuse a bar with no length, or one that is true nowhere."""
         if not (0 < self.length < math.inf and self.cells > 0):
             raise ValueError("ScaleBar: length is over 0, and there is a cell or more")
+        across = self.on.across
+        if not isinstance(across, Linear):
+            raise ValueError(  # noqa: TRY004 - a Panel is right and its measure is not
+                "ScaleBar: a length is the same all along a Linear measure across the panel, and this one is "
+                f"{type(across).__name__}: leave the bar out, and let an Axis say what is where"
+            )
+        whole = abs(across.last - across.first)
+        if self.length > whole * (1 + _SLACK):
+            raise ValueError(
+                f"ScaleBar: length is {figure_text(self.length)}, and the panel is {figure_text(whole)} across"
+            )
 
     def drawn(self, manner: Manner) -> Drawn:
         """The bar, its figures and its unit."""

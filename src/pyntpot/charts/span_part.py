@@ -18,7 +18,7 @@ import numpy.typing as npt
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import as_long_as, none_missing
+from pyntpot.charts.table_checks import as_long_as, none_missing, not_empty
 from pyntpot.ink import Box
 from pyntpot.letters import Setting, measure_setting
 
@@ -53,7 +53,7 @@ class Spans:
             go on at once.
 
     Raises:
-        ValueError: When the columns are not of one length, a start is missing, a span is wholly off the panel, or one
+        ValueError: When the columns are empty or not of one length, a start is missing, a span is wholly off the panel, or one
             lies over another on its level.
     """
 
@@ -68,6 +68,7 @@ class Spans:
         """Refuse a table that is not of spans on this panel."""
         starts, ends = np.atleast_1d(np.asarray(self.starts)), np.atleast_1d(np.asarray(self.ends))
         as_long_as("Spans", names=self.names, starts=starts, ends=ends)
+        not_empty("Spans", "starts", starts)
         none_missing("Spans", "starts", starts, self.on.across)
         shares = np.sort(self._shares(), axis=0)
         off = np.flatnonzero((shares[1] <= 0) | (shares[0] >= 1))

@@ -81,6 +81,23 @@ def test_no_amount_is_no_wedge() -> None:
     assert sum(len(each.shapes) for each in drawn.colours) == 2
 
 
+@pytest.mark.parametrize(("amount", "told"), [(0, "0"), (None, "nan")], ids=["nought", "missing"])
+def test_by_angle_a_name_with_no_wedge_is_told_of(amount, told, caplog) -> None:
+    """There is nowhere to letter it, so the log says whose it is; a wedge with no name to lose is let by."""
+    shares = Wedges(DIAL, [3, amount, 1, 0], names=["Hay", "Oats", "Rye", ""], by="angle")
+    assert [word.text for word in shares.drawn(LITHOGRAPH).words] == ["Hay", "Rye"]
+    assert [record.getMessage() for record in caplog.records] == [
+        f"Wedges: 'Oats' is not lettered: its amount is {told}, and by angle that is no wedge"
+    ]
+
+
+def test_by_area_a_name_with_no_wedge_is_lettered(caplog) -> None:
+    """It has its own part of the round, so it is in its place and the log is silent."""
+    months = Wedges(DIAL, [300, 0, None], names=["May", "June", "July"]).drawn(LITHOGRAPH)
+    assert [word.text for word in months.words] == ["May", "June", "July"]
+    assert not caplog.records
+
+
 def test_a_name_reads_the_right_way_up_all_round() -> None:
     """Every name runs from left to right, over the dial and under it, and is outside its wedge."""
     words = (

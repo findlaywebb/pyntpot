@@ -69,6 +69,7 @@ def test_nothing_is_no_length() -> None:
         ({"amounts": [1], "gap_px": float("nan")}, "gap_px and lead_px 0 or more"),
         ({"amounts": [1000000]}, "px_each may be up to 0.0"),
         ({"amounts": [1, float("inf")]}, "amount 1 is inf"),
+        ({"amounts": []}, "Coil: amounts is empty"),
     ],
     ids=[
         "under-nought",
@@ -79,6 +80,7 @@ def test_nothing_is_no_length() -> None:
         "no-gap-known",
         "too-long",
         "without-end",
+        "no-rows",
     ],
 )
 def test_a_table_that_is_no_coil_is_refused(given, message) -> None:
