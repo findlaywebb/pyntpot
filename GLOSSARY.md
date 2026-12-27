@@ -16,6 +16,7 @@ every page are generated from this file: after an edit, run
 | sheet | The paper's noise fields, seeded; never the map. | `pyntpot.ink.Sheet` | no |
 | toned paper | Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light. | `pyntpot.ink.PAPERS` | toned paper, toned papers |
 | pulp | What a toned paper shows it is made of: flecks, blotches and fibres lighter and darker than the sheet. | `pyntpot.ink.PaperStyle` | no |
+| pastel | Powder rubbed off a stick by the paper's tooth, in grains with dust between them, and smeared with a finger; chalk is the same mark. | `pyntpot.ink.pastel` | pastel |
 | body colour | A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing. | `pyntpot.ink.Pigment` | body colour, body colours |
 | damp | How wet a sheet is, from 0, on which a wash dries as crisp as it was laid, through the usual 1 to a soaked 3; it moves how soft the edges are and not how strong the wash is. | `pyntpot.ink.Sheet` | no |
 | proof | A picture painted small to see how it will look, on the same paper, before it is painted at full size: a sheet with a `scale` under 1. | `pyntpot.ink.Sheet` | no |
@@ -41,6 +42,10 @@ every page are generated from this file: after an edit, run
 | pigment layer | One layer of the pigment stack `composite` lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers. | `pyntpot.ink.PigmentLayer` | pigment layer, pigment layers |
 | density | How much pigment or ink lies at a pixel, 0 to 1: what `wash` and `ink_density` return and a pigment layer carries. | `pyntpot.ink.ink_density` | no |
 | brush | One mark-making tool, in render pixels: a tip of bristles stamped along a path. | `pyntpot.ink.Brush` | no |
+| soft brush | A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a `Tuft`, as against a `Brush`, whose bristles are a row of one width. | `pyntpot.ink.Tuft`, `pyntpot.ink.lay_strokes` | soft brush, soft brushes |
+| dip | The ink and the water a soft brush holds as a stroke begins: how dark, how wet, and how far it goes before it is dry. | `pyntpot.ink.Dip` | no |
+| reach | The share of the paper's tooth a hair of a soft brush touches. Over 1 it floods the paper; as it falls, the low places are left bare. | `pyntpot.ink.tuft_hairs.Hairs` | no |
+| ink tones | The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced. | `pyntpot.ink.INK_TONES` | ink tones |
 | tip | The brush's bristles, sampled across and along a stroke as it is stamped. | `pyntpot.ink.Brush` | no |
 | brush sheet | [The catalogue of brush cells](https://findlaywebb.github.io/pyntpot/reference/brushes/): stroke treatments by row `"1"` to `"8"`, the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id `<PREFIX><row>-<column>` such as `MAJ2-a` is an opaque cell name; `ink` never reads the prefix as a feature class. | `pyntpot.ink.brush_from_id`, `pyntpot.ink.brush_sheet` | brush sheet |
 | reference sheet | One picture of everything there is to choose from, each named: the pigment sheet, every pigment as three washes, and the brush sheet painted, every brush id stroked once. Not the paper's `Sheet`. | `pyntpot.letters.paint_pigment_sheet`, `pyntpot.letters.paint_brush_sheet` | no |

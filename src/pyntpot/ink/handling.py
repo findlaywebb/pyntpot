@@ -36,9 +36,11 @@ from pyntpot.ink.tinting import TintKind
 Grade = float | tuple[float, float]
 """One strength, or the strength a part starts from and the one it comes to across itself."""
 
-LayFill = Callable[[np.ndarray, np.ndarray, Sheet, int], np.ndarray]
-"""A caller's own fill. It is given the part's cover, its strength at each pixel, the sheet and a seed,
-and returns the density it lays. The arrays and the sheet are a window of the plate, not all of it."""
+LayFill = Callable[[np.ndarray, Mapping[str, np.ndarray], Sheet, int], Mapping[str, np.ndarray]]
+"""A caller's own fill. It is given the part's cover, the strength of each of its pigments at each pixel,
+the sheet and a seed, and returns the density it lays in each pigment. It has them all at once, so that
+they may run into each other. The arrays and the sheet are a window of the plate, not all of it, and the
+sheet's `damp` is the part's."""
 
 LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]
 """A caller's own stroke. It is given a part's lines in render pixels, its width in full-size pixels,
@@ -68,15 +70,19 @@ class Handling:
         pigment: What the fill is laid in: a pigment's name or a `#rrggbb`, or several with the
             strength of each. Until it is set, the pigment nearest to the shape's own colour, or to
             each colour of its gradient. A shape with no colours of its own is filled only once this is set.
-        fill: `"wash"`; `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
+        fill: `"wash"`, with a crisp edge that dries darker; `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
             tint, `"crayon"`, `"stipple"`, `"ruled"` or `"mezzotint"`, as `tint` makes it; or
             `"none"`, which lets what is behind show; or a function that lays the fill. For bare
             paper that hides what is behind, set `body` to 0.
         body: How strong the fill is, 0 to 1, or from one strength to another across the part.
         pool: How much pigment gathers at a wash's edge, as a share of its strength there.
         grain: How much a wash shows the paper's grain, as a share of its strength.
+        damp: How wet the paper was under the wash, on the measure of `Sheet.damp`, which a recipe
+            does not go by. At 0 its edge is crisp; at 1 it is soft wherever the sheet is wettest,
+            and at 3 nearly everywhere.
         gap_px: How much dry paper is left between the fill and the fills in front of it. Under 0,
-            the fill runs that far in under them, and the two are darker where they meet.
+            the fill runs that far in under them, and the two are darker where they meet. Until it
+            is set, it runs in by 1, so that not every edge shows a thread of white.
         line_gap_px: How far short of a part in front of it the stroke stops. Under 0, it runs that
             far in under it.
         toward_deg: The way a graded strength runs: 0 is to the right and 90 is down.
@@ -111,6 +117,7 @@ class Handling:
     body: Grade | None = None
     pool: float | None = None
     grain: float | None = None
+    damp: float | None = None
     gap_px: float | None = None
     line_gap_px: float | None = None
     toward_deg: float | None = None
@@ -142,7 +149,7 @@ class Handling:
             selector_parts(self.follow)
         for name, value in (("body", self.body), *mix.items()):
             _strengths(name, value)
-        for field in ("pool", "grain", "length_px", "width", "open_width", "outline_px"):
+        for field in ("pool", "grain", "damp", "length_px", "width", "open_width", "outline_px"):
             _number(field, getattr(self, field), least=0)
         for field in ("gap_px", "line_gap_px"):
             _number(field, getattr(self, field), least=-math.inf)
@@ -191,7 +198,8 @@ class Settled:
     body: Grade = 0.85
     pool: float = 0.4
     grain: float = 0.26
-    gap_px: float = 0.0
+    damp: float = 0.0
+    gap_px: float = -1.0
     line_gap_px: float = 0.0
     toward_deg: float = 90.0
     spacing_px: tuple[float, float] | None = None

@@ -58,6 +58,14 @@ class TestLines:
             assert math.dist(*barb) == pytest.approx(10)
             assert barb[0] == pytest.approx([40.86, side * 4.07], abs=0.01)
 
+    def test_an_arrow_points_along_its_last_step(self) -> None:
+        """A shaft that bends has the head of its last step alone, which is a shaft of two points."""
+        straight, bent = arrow([(30, 0), (30, 40)], 10), arrow([(0, 0), (30, 0), (30, 40)], 10)
+        assert straight[0].tolist() == [[30, 0], [30, 40]]
+        for one, other in zip(straight[1:], bent[1:], strict=True):
+            assert one == pytest.approx(other)
+            assert one[0, 1] == pytest.approx(30.86, abs=0.01)
+
     def test_what_points_nowhere_is_refused(self) -> None:
         """A brace between one point and itself, and an arrow with no last step."""
         with pytest.raises(ValueError, match="two ends"):

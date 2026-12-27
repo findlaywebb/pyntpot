@@ -1,8 +1,8 @@
 """A polyline as an array: how long it is, what lies along it, where it turns, and how it is smoothed.
 
 Key functions: `checked_line`, anything a caller hands over as `(n, 2)` numbers; `run_along`,
-`points_at` and `dense`, a line by length; `corners`, where it turns sharply; `curve_through` and
-`rounded`, the same line with less in it.
+`points_at` and `dense`, a line by length; `corners`, where it turns sharply; `thinned`, `simplified`
+and `rounded`, the same line with less in it.
 
 `polyline` measures and reshapes lists of points for maps. These work on whole arrays, and know a closed
 line, one that ends on the point it began at, from an open one.
@@ -18,8 +18,6 @@ import math
 
 import numpy as np
 import numpy.typing as npt
-
-from pyntpot.ink.polyline import simplify
 
 #: Points are set this near each other, in pixels, where a line is to be bent.
 STEP_PX = 1.5
@@ -122,6 +120,39 @@ def corners(line: np.ndarray, *, closed: bool) -> list[int]:
     return sorted(out)
 
 
+def thinned(line: np.ndarray, tolerance: float) -> np.ndarray:
+    """A line without the points that say nothing, and its straight pieces where they were.
+
+    A point is left out where the piece drawn in its place comes near enough to it. `simplify` holds
+    points against the piece carried on for ever, and so loses the tip of a line that turns back on
+    itself.
+
+    Source: `douglas-peucker` in docs/explanation/references.md.
+
+    Args:
+        line: The line.
+        tolerance: The furthest a point that is left out may be from the line.
+
+    Returns:
+        Some of its points, the first and the last among them.
+    """
+    keep = np.zeros(len(line), bool)
+    keep[[0, -1]] = True
+    stack = [(0, len(line) - 1)]
+    while stack:
+        first, last = stack.pop()
+        if last <= first + 1:
+            continue
+        away, step = line[first + 1 : last] - line[first], line[last] - line[first]
+        along = np.clip(away @ step / max(float(step @ step), _TINY), 0.0, 1.0)
+        off = np.hypot(*(away - along[:, None] * step).T)
+        most = int(off.argmax())
+        if off[most] > tolerance:
+            keep[first + 1 + most] = True
+            stack += [(first, first + 1 + most), (first + 1 + most, last)]
+    return line[keep]
+
+
 def simplified(line: np.ndarray, tolerance: float, *, closed: bool) -> np.ndarray:
     """A line without its details, and curves drawn through what is left, from corner to corner.
 
@@ -144,11 +175,11 @@ def simplified(line: np.ndarray, tolerance: float, *, closed: bool) -> np.ndarra
 
 
 def _curve_through(line: np.ndarray, tolerance: float, *, closed: bool) -> np.ndarray:
-    """A curve through the points `simplify` keeps, at each the slope its two neighbours give.
+    """A curve through the points `thinned` keeps, at each the slope its two neighbours give.
 
     The slope is weighed by distance, so a short piece beside a long one does not loop.
     """
-    kept = np.array(simplify([(x, y) for x, y in line.tolist()], tolerance))
+    kept = thinned(line, tolerance)
     if len(kept) < _FEWEST_CLOSED - 1:
         return line if closed else kept
     step = np.diff(kept, axis=0)

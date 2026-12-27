@@ -41,8 +41,9 @@ class TestAsTheDrawingHasIt:
         """Blue to white is one wash of blue, strong on the left; a named pigment is laid flat."""
         faded = only(laid([self.GRADED], {}, sheet))
         assert faded[45:65, 44:54].mean() > 3 * faded[45:65, 96:106].mean() > 0
-        flat = laid([self.GRADED], {"*": Handling(pigment="indigo")}, sheet)[levels("indigo")]
-        assert flat[45:65, 44:54].mean() == pytest.approx(flat[45:65, 96:106].mean(), rel=0.2)
+        named = Handling(pigment="indigo", fill=flat_fill)
+        flat = laid([self.GRADED], {"*": named}, sheet)[levels("indigo")]
+        assert flat[45:65, 44:54].mean() == pytest.approx(flat[45:65, 96:106].mean())
 
     def test_a_translucent_fill_is_paler_and_shows_what_is_behind(self, sheet: Sheet) -> None:
         """At half its opacity it is half as strong, and the far box is whole under it."""

@@ -53,6 +53,16 @@ class TestPigmentSheet:
         assert middle < thin - 0.15
         assert thick < middle - 0.08
 
+    def test_a_dark_pigment_that_covers_is_laid_on_the_paper(self):
+        """An ink covers too, and is darker the thicker it is laid; over indigo it would begin at 0.7."""
+        painted = wash_rows(["pine_soot"], strengths=(0.05, 0.4, 1.0), width=SMALL)
+        thin, middle, thick = (
+            _darkness(painted.image[y + 3 : y + h - 3, x + 3 : x + w - 3])
+            for x, y, w, h in painted.boxes[0]
+        )
+        assert thin < 0.5
+        assert thin + 0.2 < middle < thick - 0.05
+
     def test_the_layout_at_the_design_width(self):
         """The boxes and the size are the pinned roles figure's."""
         painted = wash_rows(tuple(PIGMENTS))
