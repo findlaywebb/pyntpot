@@ -46,3 +46,18 @@ curve at every half turn.
 data = "The model is David M. Raup's: “Geometric analysis of shell coiling: general problems”, *Journal of Paleontology* 40 (5), 1966, pages 1178 to 1190. None of the numbers is his. All twelve sets were chosen by eye, to look like the kind they are named for, and no specimen was measured."
 width = 1280
 quality = 80
+
+[[picture]]
+script = "butterfly_drawer"
+title = "A drawer of British butterflies"
+alt = "A mahogany drawer lined with stained cream paper, holding nine pinned butterflies above small handwritten labels: swallowtail, peacock, red admiral, brimstone, marbled white, a worn small tortoiseshell, small copper, orange-tip and common blue. A tenth label, for a purple emperor, has only a pin above it"
+how = """
+Only the right wings were drawn, as an SVG file of our own; `placed` turns them over for the left, and `vary` alters each wing a
+little, so that no two match. Three recipes paint every wing in turn: a `wash` of thick colour, `hatch` in a darker one that follows the
+veins, and fine strokes of body colour where the light from the top left catches the scales. The fringes and the fur are
+drawn a hair at a time.
+"""
+data = "The wings were drawn for this picture and are under the package's licence. They show the kinds, at their usual spans, and no real specimens; the labels say when and where each flies in Britain, and record no capture."
+reads = ["nature/butterflies.svg"]
+width = 1400
+quality = 86
