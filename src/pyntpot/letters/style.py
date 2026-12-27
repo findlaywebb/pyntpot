@@ -39,7 +39,8 @@ class FaceStyle:
             `outline` draws round the contour itself. They are two different
             letters, not a choice and a fallback: nothing falls back from one to
             the other.
-        label_face: The path of the `.ttf` to open. Empty is the vendored one.
+        label_face: The face to open: a name `face_names` lists, or the path of a `.ttf`. Empty is the
+            print hand.
     """
 
     label_trace: Literal["centreline", "outline"] = "centreline"
@@ -76,7 +77,8 @@ class NibStyle:
         label_brush: The nib the lettering is written with. A nib, not a brush:
             a letter at fourteen pixels breaks up if the mark can break, and a
             broken letter is a wrong letter rather than a textured one.
-        label_pen_width_px: The nib's width, in display pixels.
+        label_pen_width_px: The nib's width, in display pixels, at
+            `label_size_px`; a mark of another size is drawn in proportion.
         label_outline_width_frac: The outline trace draws two strokes where the
             centreline draws one, a stroke's width apart, so the same nib fills
             the counters and the letter comes out a bolder thing than the face
@@ -84,7 +86,8 @@ class NibStyle:
         label_leader_brush: The nib every mark that is not a glyph (a leader, a
             span line, a tick, an underline, a pin) is written with, one step
             lighter, so the line recedes behind the name.
-        label_leader_width_px: The width of that lighter nib, in display pixels.
+        label_leader_width_px: The width of that lighter nib, in display pixels, at
+            `label_size_px`; a mark of another size is drawn in proportion.
         label_pen_angle_deg: The pen's angle in degrees from the page's
             horizontal, in display pixels with y down, so a negative angle turns
             anticlockwise on the page. Without it the letters come out one

@@ -7,7 +7,8 @@ style group's field types.
 Every key at every level is checked: a group's fields, a dict field's entries against its
 vocabulary in `theme_vocab`, and a `brush_overrides` entry's keys. Each leaf is validated by
 pydantic in strict mode against its field's type, a brush id must name a cell on the
-brush sheet, a number must lie in its field's range in `theme_ranges`, when it has one, and
+brush sheet, a face must be a path or one the package carries, a number must lie in its field's
+range in `theme_ranges`, when it has one, and
 `cover.cover_order` must name every cover class once.
 
 Does not read files, resolve `extends`, merge themes or raise, and
@@ -29,6 +30,7 @@ from pydantic import BeforeValidator
 from pyntpot.ink.brush import brush_id_known, brush_ids
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.naming import did_you_mean
+from pyntpot.letters.faces import face_path
 from pyntpot.maps.cover import cover_order_problems
 from pyntpot.maps.cover_pigment import CoverPigment
 from pyntpot.maps.theme_bindings import TABLE_HINTS, resolve_cover_pigment
@@ -36,7 +38,7 @@ from pyntpot.maps.theme_errors import ThemeProblem
 from pyntpot.maps.theme_ranges import range_at
 from pyntpot.maps.theme_read import ThemeFile
 from pyntpot.maps.theme_scope import ThemeScope, resolve_colour
-from pyntpot.maps.theme_vocab import BRUSH_ID_FIELDS, COVER_ORDER_FIELD, VOCABULARIES
+from pyntpot.maps.theme_vocab import BRUSH_ID_FIELDS, COVER_ORDER_FIELD, FACE_FIELD, VOCABULARIES
 
 #: The message for a value that should be a mapping.
 _TABLE = "is a table of keys"
@@ -217,16 +219,21 @@ def _refusals(value: object, path: _Path) -> tuple[str, ...]:
     """What is wrong with the converted `value` for the field at `path`, beyond its type."""
     if path == COVER_ORDER_FIELD and isinstance(value, tuple):
         return cover_order_problems(value)
-    message = _sheet_and_colour(value, path) or _out_of_range(value, path)
+    message = _unknown_name(value, path) or _out_of_range(value, path)
     return () if message is None else (message,)
 
 
-def _sheet_and_colour(value: object, path: _Path) -> str | None:
-    """What is wrong with `value` at `path` as a brush id or a colour, when its path is one."""
+def _unknown_name(value: object, path: _Path) -> str | None:
+    """What is wrong with `value` at `path` as a brush id or a face, when its path is one."""
     if not isinstance(value, str):
         return None
     if any(_matches(path, pattern) for pattern in BRUSH_ID_FIELDS) and not brush_id_known(value):
         return f"{value!r} is not a brush on the sheet{did_you_mean(value, brush_ids())}"
+    if path == FACE_FIELD:
+        try:
+            face_path(value)
+        except ValueError as exc:
+            return str(exc)
     return None
 
 

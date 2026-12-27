@@ -8,8 +8,8 @@ from support.examples import run_example
 
 @pytest.mark.parametrize(
     "stem",
-    ["lettering_comparisons", "how_to_wash_colour", "how_to_own_shapes"],
-    ids=["lettering", "wash-colour", "own-shapes"],
+    ["lettering_comparisons", "how_to_wash_colour", "how_to_own_shapes", "period_lettering"],
+    ids=["lettering", "wash-colour", "own-shapes", "period"],
 )
 def test_an_unknown_figure_is_refused(stem, tmp_path) -> None:
     """A figure the script does not have is a ValueError before anything is painted."""
@@ -26,8 +26,10 @@ def test_an_unknown_figure_is_refused(stem, tmp_path) -> None:
         ("lettering_comparisons", "title-inks", "lettering-title-inks.png"),
         ("how_to_wash_colour", "named", "wash_colours_named.png"),
         ("how_to_own_shapes", "more", "own-shapes-more.png"),
+        ("period_lettering", "plate", "period-plate.png"),
+        ("period_lettering", "notebook", "period-notebook.png"),
     ],
-    ids=["traces", "words", "title-inks", "named", "more"],
+    ids=["traces", "words", "title-inks", "named", "more", "plate", "notebook"],
 )
 def test_a_figure_is_one_picture_at_page_width(stem, figure, name, tmp_path) -> None:
     """Each figure writes one RGB PNG, 720 pixels wide, under the name its docstring gives."""

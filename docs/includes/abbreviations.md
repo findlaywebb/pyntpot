@@ -1,5 +1,13 @@
 <!-- Generated from GLOSSARY.md by tests/support/glossary.py. Edit GLOSSARY.md, then run: PYTHONPATH=tests uv run python -m support.glossary -->
 
+*[toned paper]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
+
+*[toned papers]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
+
+*[body colour]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
+
+*[body colours]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
+
 *[full-size pixels]: The pixels of the picture at the size it is designed for, which is a scale of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels.
 
 *[tooth]: The paper's height, high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's paper field.
@@ -59,6 +67,12 @@
 *[pigment layer]: One layer of the pigment stack composite lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers.
 
 *[pigment layers]: One layer of the pigment stack composite lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers.
+
+*[soft brush]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[soft brushes]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[ink tones]: The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced.
 
 *[brush sheet]: The catalogue of brush cells: stroke treatments by row "1" to "8", the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id <PREFIX><row>-<column> such as MAJ2-a is an opaque cell name; ink never reads the prefix as a feature class.
 
@@ -129,6 +143,8 @@
 *[backing washes]: A pale patch of the paper's own colour lifted under a name, not under its pin or leader, so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
 
 *[Backing wash]: A pale patch of the paper's own colour lifted under a name, not under its pin or leader, so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
+
+*[small capitals]: Capitals at 0.78 of the type size, set for the small letters of a text.
 
 *[nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 

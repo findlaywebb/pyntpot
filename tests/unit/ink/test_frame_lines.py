@@ -72,19 +72,35 @@ class TestBorder:
 
     @pytest.mark.parametrize("scale", [1.0, 2.0])
     def test_it_is_a_heavy_line_paper_and_a_fine_one(self, scale: float) -> None:
-        """Down through the top edge: 5.4 pixels of ink, about 6 of paper and 1.5 of ink, at any scale."""
+        """Down through the top edge: 5.4 pixels of ink, about 4.5 of paper and 1.5 of ink, at any scale."""
         w, h = int(300 * scale), int(200 * scale)
         sheet = Sheet(w=w, h=h, gran_px=4.0, seed=3, scale=scale)
         box = (20 * scale, 20 * scale, 280 * scale, 180 * scale)
         laid = engraved_border(box, sheet)
         run = laid[:, w // 3 : w // 2].mean(1) / scale
         heavy, gap, fine = (
-            run[int(a * scale) : int(b * scale)].sum() for a, b in ((14, 24), (24, 27), (27, 33))
+            run[int(a * scale) : int(b * scale)].sum()
+            for a, b in ((14, 24), (24, 25.5), (25.5, 31))
         )
-        assert heavy == pytest.approx(5.4, rel=0.15)
-        assert gap < 0.05
-        assert 0.9 < fine < 1.8
+        assert heavy == pytest.approx(5.4, rel=0.2)
+        assert gap < 0.2
+        assert 0.9 < fine < 1.9
         assert laid[h // 2, w // 2] == 0
+
+    def test_its_weight_and_its_place_wander(self) -> None:
+        """Over a hand's breadth the heavy line swells by a fifth and the fine one strays by over a pixel."""
+        sheet = Sheet(w=1400, h=120, gran_px=4.0, seed=3)
+        swells, strays, rows = [], [], np.arange(25, 32)
+        for seed in range(4):
+            laid = engraved_border((20, 20, 1380, 100), sheet, seed=seed)
+            blocks = laid[:, 40:1360].reshape(120, 22, 60).mean(2)
+            heavy, fine = blocks[14:24].sum(0), blocks[25:32]
+            swells.append(np.ptp(heavy) / heavy.mean())
+            strays.append(np.ptp((fine * rows[:, None]).sum(0) / fine.sum(0)))
+            assert heavy.min() > 0.75 * heavy.mean()
+        # Without the wander these are 0.15 and 0.8: a pen is never quite even.
+        assert 0.2 < np.mean(swells) < 0.33
+        assert 1.2 < np.mean(strays) < 2.5
 
     def test_the_fine_line_can_be_left_out(self) -> None:
         """A width of 0 is one line alone."""

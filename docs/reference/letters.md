@@ -49,10 +49,49 @@
 
 ::: pyntpot.letters.LabelStyle
 
+## Period lettering
+
+The letters of a plate or a notebook: a face's outlines, strayed from as a hand strays and filled with
+ink that has let into the paper. A setting names its face:
+
+| Name | Letters | Joined | Good for |
+| --- | --- | --- | --- |
+| `print-hand` | A modern print hand | no | What the nib writes; the default |
+| `engraver-roman` | An engraver's upright | no | Titles, spaced capitals, captions down to 14 px |
+| `engraver-italic` | Its italic | no | Notes, names, figures on an axis |
+| `copperplate` | A writing master's script | yes | Titles of 30 px and more |
+| `quick-cursive` | A quick, sloping pen hand | yes | A naturalist's notes of 34 px and more |
+| `notebook-cursive` | A plain, round hand | yes | The same, read down to 16 px; its `&` is a small cross |
+
+Each has figures, `½`, `°`, `′`, `″`, `ŵ` and `ŷ`. None has the signs for male and female.
+Lengths in an inking are full-size pixels and follow the sheet's `scale`; a setting's size and place are
+in the picture's own.
+
+::: pyntpot.letters.inscribe
+
+::: pyntpot.letters.lettering_density
+
+::: pyntpot.letters.InkingStyle
+
+::: pyntpot.letters.ENGRAVED
+
+::: pyntpot.letters.PENNED
+
+::: pyntpot.letters.PENCILLED
+
+::: pyntpot.letters.face_names
+
+::: pyntpot.letters.measure_setting
+
+::: pyntpot.letters.paragraph
+
+::: pyntpot.letters.mixed_line
+
 ## Lines with words on them
 
 They give strokes and settings, and paint neither: `ink_lines` inks the first, with a
-[pen](ink.md#a-charts-lines-tints-and-borders), and `write_over` writes the second.
+[pen](ink.md#a-charts-lines-tints-and-borders), and `write_over` writes the second, or `inscribe` lays them in
+the face their pattern names.
 
 ::: pyntpot.letters.axis
 

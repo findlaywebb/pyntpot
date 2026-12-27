@@ -1,15 +1,18 @@
 """The shipped pigments as frozen entries, and the four tables projected from them.
 
 Key types: `Pigment`, one pigment with its colour, transparency and Colour Index code;
-`ROLE_PIGMENTS`, the fifteen a map names by role, and `TUBE_PIGMENTS`, the ten a painter names by
-tube, each in the order the registry holds them. `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS`
-and `PAINTERS_TRANSPARENCY` are the exported tables, built from those two tuples;
+`ROLE_PIGMENTS`, the fifteen a map names by role, `TUBE_PIGMENTS`, the ten a painter names by
+tube, `BODY_PIGMENTS`, the six pale ones that cover, and `INK_PIGMENTS`, the five of Chinese and
+Japanese ink painting, each in the order the registry holds them. `PIGMENTS`, `TRANSPARENCY`,
+`PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` are the exported tables, built from the first two
+tuples; the body colours and the inks are in the registry alone;
 `role_transparencies` is a fresh copy of the role transparencies, the source of `TRANSPARENCY`.
 
 It looks nothing up and reads no style; `pigment_registry.py` holds the lookup.
 
 Invariants: every hex in `ink` that names a shipped pigment is written here and nowhere else; a
-name appears once across the two tuples; the tables keep the order of the tuples.
+name appears once across the four tuples; the tables keep the order of the tuples; every body
+colour and every ink covers, and no other shipped pigment does.
 """
 
 from dataclasses import dataclass
@@ -95,6 +98,31 @@ TUBE_PIGMENTS: tuple[Pigment, ...] = (
 """A painter's pigments, named by the tube a painter buys rather than by map role. Ultramarine,
 cerulean and the sienna earths sit nearer a covering body; the quinacridone, the maroon and the
 indigo stain."""
+
+BODY_PIGMENTS: tuple[Pigment, ...] = (
+    _entry("chinese_white", "#f4f5f2", 0.80, "PW4"),
+    _entry("lead_white", "#f3ecdd", 0.90, "PW1"),
+    _entry("titanium_white", "#fbfaf6", 0.95, "PW6"),
+    _entry("naples_yellow", "#ecd08c", 0.92, "PY41"),
+    _entry("blue_verditer", "#a6cbd9", 0.92, "PB30"),
+    _entry("potters_pink", "#dcaea6", 0.92, "PR233"),
+)
+"""Body colours: pale paints that cover, for light over dark. Laid thin they are a veil, and laid thick
+they hide what is under them. Chinese white covers least, so that its thin washes keep apart:
+at 0.95 a density of a tenth already hides more than half."""
+
+INK_PIGMENTS: tuple[Pigment, ...] = (
+    _entry("pine_soot", "#23262b", 0.50, "PBk6"),
+    _entry("oil_soot", "#231d19", 0.50, "PBk6"),
+    _entry("cinnabar", "#b5321f", 0.70),
+    _entry("azurite", "#2f5c94", 0.60),
+    _entry("malachite", "#4a8f72", 0.65),
+)
+"""The ink stick's two blacks and three ground minerals. The soot of burnt pine is matt and turns
+bluish when it is thin; the soot of an oil lamp is warm and turns brown. Cinnabar in oil is the
+paste a seal is pressed in; azurite and malachite are laid thick, over ink. All five cover. Their
+colours were chosen by eye beside scans of old paintings, and are not measured. A mineral as it is
+dug has no Colour Index name."""
 
 
 def _colours(pigments: tuple[Pigment, ...]) -> dict[str, Colour]:

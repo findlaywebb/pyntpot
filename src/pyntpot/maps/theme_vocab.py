@@ -2,7 +2,7 @@
 
 Key names: `VOCABULARIES`, the keys a theme may give each dict-valued field, by key path,
 computed from the group defaults so a new class or pigment needs no edit here;
-`BRUSH_ID_FIELDS`, the key paths whose values are brush ids; `LOADER_FIELDS`, the group fields
+`BRUSH_ID_FIELDS`, the key paths whose values are brush ids; `FACE_FIELD`, the face's; `LOADER_FIELDS`, the group fields
 only the top-level `line_effects` and `casing_unions` tables set, each with the key that sets it;
 `COVER_ORDER_FIELD`, the key path of the list that names every cover class once;
 `COLOUR_PATTERN` and `ALIAS_PATTERN`, the shapes of a hex colour and of a colour alias. A `*` in a key path stands
@@ -54,6 +54,9 @@ BRUSH_ID_FIELDS: tuple[tuple[str, ...], ...] = (
     ("nib", "label_leader_brush"),
     ("basemap", "water_line_brush"),
 )
+
+#: The key path of the face, a name the package carries or the path of a font file.
+FACE_FIELD: tuple[str, str] = ("face", "label_face")
 
 #: The key path of the painting order, a list that names every cover class exactly once.
 COVER_ORDER_FIELD: tuple[str, str] = ("cover", "cover_order")

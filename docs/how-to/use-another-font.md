@@ -1,8 +1,9 @@
 # Use another font for the lettering
 
 Letter the names on your map in a typeface of your own. The hand reads one `.ttf` file, and
-the style's `face.label_face` says which. Left empty, it opens Patrick Hand, which the
-package carries.
+the style's `face.label_face` says which. Left empty, it opens Patrick Hand. The package carries
+five more, which you name without a path: `label_face: engraver-italic`.
+[Period lettering](../reference/letters.md#period-lettering) lists them.
 
 **Before you start:** you need a `.ttf` file you may use, and a track you can already map
 with [`pyntpot map`](map-from-the-command-line.md) or a script that calls `fetch`, `paint`,
@@ -53,7 +54,7 @@ with [`pyntpot map`](map-from-the-command-line.md) or a script that calls `fetch
 
     ![The name Rydal Water traced two ways, large and then small. By centreline each letter is one written line. By outline each large letter is a hollow shape with a line round it, and the small ones close up into heavy black letters.](../images/how-to/font-traces.webp)
 
-    *Painted by `examples/lettering_comparisons.py` (figure traces). Both are Patrick Hand, the hand's own face, because the package carries no other. Your font is traced the same two ways.*
+    *Painted by `examples/lettering_comparisons.py` (figure traces). Both are Patrick Hand, the hand's own face. Your font is traced the same two ways.*
 
 ## Result
 

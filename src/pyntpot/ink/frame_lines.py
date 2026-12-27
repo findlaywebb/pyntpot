@@ -16,7 +16,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from pyntpot.ink.drawn_lines import ruled
+from pyntpot.ink.drawn_lines import bends, ruled
+from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.pen import Pen
 from pyntpot.ink.pen_inking import pen_density
 from pyntpot.ink.polyline import Box, Point
@@ -24,6 +25,11 @@ from pyntpot.ink.sheet import Sheet
 
 #: How far each barb of an arrow turns from its shaft, in radians.
 _BARB = math.radians(24)
+#: How a border's lines wander along their length: in weight, as a share, and to one side, in
+#: pixels, each with how far apart its changes are.
+_WEIGHT, _WEIGHT_PX, _ASIDE, _ASIDE_PX = 0.10, 130.0, 0.9, 190.0
+#: How far past a corner the heavy line's ends run, in its own widths, so that the corner is full.
+_FILLS_CORNER = 0.2
 #: Points on each quarter turn of a brace.
 _TURN_POINTS = 9
 #: The most of half a brace that each of its quarter turns takes.
@@ -119,17 +125,21 @@ def engraved_border(
     *,
     heavy_px: float = 5.4,
     fine_px: float = 1.5,
-    gap_px: float = 6.0,
+    gap_px: float = 4.5,
     seed: int = 0,
 ) -> np.ndarray:
     """The border of an engraved plate: a heavy line, a strip of paper and a fine line inside it.
+
+    Neither line is even. Each swells and thins by up to a tenth of its width over a hand's breadth, and
+    wanders up to a pixel to one side, so the paper between them widens and narrows; a corner is
+    now and then overshot by a pixel or two.
 
     Args:
         box: The middle of the heavy line, `(left, top, right, bottom)` in render pixels.
         sheet: The paper. Its `scale` is what the three widths are multiplied by.
         heavy_px: The heavy line's width.
         fine_px: The fine line's width; 0 leaves it out.
-        gap_px: The paper between them.
+        gap_px: The paper between them. Under about 2 the lines touch in places.
         seed: The seed.
 
     Returns:
@@ -140,18 +150,37 @@ def engraved_border(
     """
     left, top, right, bottom = (side / sheet.scale for side in box)
     # A line this heavy is cut in several strokes of the burin, and is steady for it.
-    heavy = replace(Pen.ruling(heavy_px), vary=0.05, blob=0.12, skip=0.1)
+    # A plate is inked all at once, so no line on it runs dry.
+    heavy = replace(Pen.ruling(heavy_px), vary=0.05, blob=0.05, lift_to=0.9, skip=0.1, dip_px=0.0)
     inset = heavy_px / 2 + gap_px + fine_px / 2
-    lines = [(heavy, box_lines((left, top, right, bottom)))]
-    if fine_px:
-        lines.append((Pen.ruling(fine_px), box_lines((left, top, right, bottom), inset)))
-    inked = [
-        pen_density(
-            [stroke * sheet.scale for stroke in ruled(sides, slack_px=0.5, seed=seed + nth)],
-            pen,
-            sheet,
-            seed=seed + nth,
-        )
-        for nth, (pen, sides) in enumerate(lines)
-    ]
+    full = _FILLS_CORNER * heavy_px
+    lines = [(heavy, 0.0, full)] + (
+        [(replace(Pen.ruling(fine_px), dip_px=0.0), inset, 0.0)] if fine_px else []
+    )
+    inked = []
+    for nth, (pen, inside, past) in enumerate(lines):
+        sides = [_past(side, past) for side in box_lines((left, top, right, bottom), inside)]
+        strokes = ruled(sides, over_px=1.3, slack_px=0.5, seed=seed + nth)
+        rng = keyed_rng(seed, "border", nth)
+        strayed = [_wandering(stroke, rng) for stroke in strokes]
+        drawn = [stroke * sheet.scale for stroke, _ in strayed]
+        weights = [weight for _, weight in strayed]
+        inked.append(pen_density(drawn, pen, sheet, seed=seed + nth, widths=weights))
     return np.max(inked, axis=0)
+
+
+def _past(line: np.ndarray, by_px: float) -> np.ndarray:
+    """A straight line made longer at both ends."""
+    way = (line[1] - line[0]) / max(math.dist(*line), 1.0)
+    return line + np.outer([-by_px, by_px], way)
+
+
+def _wandering(stroke: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """A ruled stroke led slowly to one side and back, and its weight along it."""
+    run = np.append(0.0, np.cumsum(np.hypot(*np.diff(stroke, axis=0).T)))
+    way = (stroke[-1] - stroke[0]) / max(run[-1], 1.0)
+    # Its ends stay where they were ruled, so the corners do.
+    held = np.clip(np.minimum(run, run[-1] - run) / _ASIDE_PX, 0, 1)
+    aside = _ASIDE * held * bends(run / _ASIDE_PX, rng)
+    weight = 1 + _WEIGHT * bends(run / _WEIGHT_PX, rng)
+    return stroke + np.outer(aside, [-way[1], way[0]]), weight
