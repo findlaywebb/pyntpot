@@ -38,6 +38,16 @@ def test_a_wash_that_dried_evenly_has_no_front(wetted):
     assert fronts(last, all_wet if wetted else last > 0) is None
 
 
+def test_a_short_jump_is_no_front():
+    """A jump that is steep for a few cells only leaves no line; as steep along its length it does."""
+    last, wetted = np.ones((80, 80), np.float32), np.ones((80, 80), bool)
+    last[:, :40] = 1.2
+    last[37:43, :40] = 1.42
+    assert fronts(last, wetted) is None
+    last[:, :40] = 1.42
+    assert fronts(last, wetted) is not None
+
+
 def _dropped(after: float) -> np.ndarray:
     """A wash with clean water let into its middle after some drying."""
     wash = WetWash(sheet())

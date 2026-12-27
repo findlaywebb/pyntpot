@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from pyntpot.ink import BEHAVIOURS, WetWash, blurred
+from pyntpot.ink import BEHAVIOURS, Sheet, WetWash, blurred
 
 from support.wet_plates import SIDE, block, density, dried_one, inside, middle, sheet, spot
 
