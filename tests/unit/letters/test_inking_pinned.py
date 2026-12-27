@@ -219,6 +219,12 @@ AT_SCALE: dict[str, tuple[InkingStyle, float, list[Setting], list[float]]] = {
         SETTINGS,
         [0.05456, 0.05254, 0.06053, 0.02799, 0.17, 0.16723, 0.17497, 0.12125],
     ),
+    "pencilled-print": (
+        PENCILLED,
+        2.0,
+        SETTINGS,
+        [0.05742, 0.05482, 0.06365, 0.03, 0.1917, 0.18558, 0.19916, 0.1397],
+    ),
     "penned-print": (
         PENNED,
         2.0,
