@@ -26,6 +26,14 @@
 
 *[Backruns]: A second front of water pushing deposited pigment ahead of it, leaving a pale centre and a dark, crenellated ridge where it dries.
 
+*[resist]: Marks laid on the paper before a wash to keep it off: masking fluid at a full grip, a wax candle at about half.
+
+*[Resist]: Marks laid on the paper before a wash to keep it off: masking fluid at a full grip, a wax candle at about half.
+
+*[spatter]: Drops of paint flicked from a brush, most of them small, as a coverage mask.
+
+*[Spatter]: Drops of paint flicked from a brush, most of them small, as a coverage mask.
+
 *[glaze]: Laying one pigment layer over another so the light passes through both and the colours mix as transparent films, by the Kubelka-Munk model, rather than multiplying; PaperStyle.km_glazing turns it on.
 
 *[glazes]: Laying one pigment layer over another so the light passes through both and the colours mix as transparent films, by the Kubelka-Munk model, rather than multiplying; PaperStyle.km_glazing turns it on.

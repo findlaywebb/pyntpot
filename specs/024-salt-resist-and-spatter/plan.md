@@ -11,7 +11,8 @@
   `s = r * (0.25 + 0.75 * max(len_k * max(cos(a - a_k), 0) ** 14)) * (1 + 1.6 * (fine - 0.5))`. With
   `t = distance / s` the density is multiplied by `1 - lift * exp(-1.6 * t ** 2)`, and by
   `1 + 0.35 * lift * exp(-((distance / r - 1) / 0.3) ** 2)`, the pigment pushed out as a soft ring round the
-  crystal (a fringe that followed each ray was tried, and looked drawn). Both multiply, so
+  crystal (a fringe that followed each ray was tried, and looked drawn). Where crystals crowd, the strongest ring
+  counts, not their product: multiplied, thirty of them darkened the wash they should lift. The box is `3 * r` each way. Both multiply, so
   bare paper stays bare. Worked on a copy, in the crystal's own box, as `bloom` is. Clipped to 0 to 1.
 - `resist(dens, cover, sheet, *, grip=1.0) -> np.ndarray`. `dens * (1 - cover * hold)`, a new array, with
   `hold = smoothstep(grip * 1.15 - 0.075 - (1 - rank), 0.15)` and `rank` the share of the whole sheet's

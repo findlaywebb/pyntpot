@@ -47,6 +47,12 @@
 
 ::: pyntpot.ink.fluid_modulate
 
+::: pyntpot.ink.salt
+
+::: pyntpot.ink.resist
+
+::: pyntpot.ink.spatter
+
 ## Building a mark and reading it back
 
 ::: pyntpot.ink.BrushStyle

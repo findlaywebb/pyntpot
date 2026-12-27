@@ -316,10 +316,13 @@ pyntpot.ink.pigment(ref: str | Pigment, registry: PigmentRegistry | None = None)
 pyntpot.ink.pigment_densities(dens: np.ndarray, aux: dict[str, np.ndarray] | None, b: Brush) -> list[np.ndarray]
 pyntpot.ink.read_svg(path: Path, *, w: int, h: int, margin: float = 0.0, tolerance: float = 0.1) -> list[Shape]
 pyntpot.ink.reserve(rgb: np.ndarray, mask: np.ndarray, effect: Reserve, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
+pyntpot.ink.resist(dens: np.ndarray, cover: np.ndarray, sheet: Sheet, *, grip: float = 1.0) -> np.ndarray
 pyntpot.ink.rgb(hex_s: str) -> np.ndarray
+pyntpot.ink.salt(dens: np.ndarray, sheet: Sheet, *, count: int, size_px: float, seed: int = 0, lift: float = 0.75) -> np.ndarray
 pyntpot.ink.save_image(image: np.ndarray, path: Path, *, seed: int = 0) -> int
 pyntpot.ink.separated(dens: np.ndarray, key: str, pig: np.ndarray, transparency: float, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.shadow(rgb: np.ndarray, mask: np.ndarray, effect: Shadow, *, azimuth_deg: float, threshold: float = LINE_THRESHOLD) -> np.ndarray
+pyntpot.ink.spatter(*, w: int, h: int, count: int, size_px: tuple[float, float], seed: int = 0, at: np.ndarray | None = None) -> np.ndarray
 pyntpot.ink.stamp(acc: np.ndarray, pts: np.ndarray, b: Brush, rng: np.random.Generator, aux: dict[str, np.ndarray] | None = None, wprof: np.ndarray | None = None) -> None
 pyntpot.ink.stamp_along(acc: np.ndarray, pts: np.ndarray, b: Brush, rng: np.random.Generator, along: Along, aux: dict[str, np.ndarray] | None = None) -> None
 pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float | np.ndarray, pool: float | np.ndarray, options: WashOptions | None = None) -> np.ndarray

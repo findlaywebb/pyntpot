@@ -9,6 +9,8 @@ takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backru
 `Blooms`; `charge` lets drops of a second pigment run through a wet wash, and `wash_cells`
 paints shapes that touch, each with its own edge; `separated` turns one wash into the one or two pigments it is mixed from, and
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
+To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
+drops, as a mask for `wash`).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
@@ -65,6 +67,7 @@ from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.stamping import stamp, stamp_along
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import Shape, read_svg
+from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 
 __all__: list[str] = [
@@ -113,10 +116,13 @@ __all__: list[str] = [
     "pigment_densities",
     "read_svg",
     "reserve",
+    "resist",
     "rgb",
+    "salt",
     "save_image",
     "separated",
     "shadow",
+    "spatter",
     "stamp",
     "stamp_along",
     "wash",

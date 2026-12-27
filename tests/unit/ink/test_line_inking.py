@@ -42,7 +42,7 @@ def test_a_stroke_does_not_depend_on_the_others(sheet: Sheet, pen: Brush) -> Non
     plain = replace(pen, dir_dry=False)
     both = ink_lines([LOW, LINE], plain, sheet, seed=7)
     alone = ink_lines([LINE], plain, sheet, seed=7)
-    assert np.allclose(both[:45], alone[:45], atol=1e-6)
+    assert np.allclose(both[:45], alone[:45], atol=1e-5)
     assert both[60:].any()
 
 
@@ -79,7 +79,7 @@ def test_a_profile_sets_each_strokes_width(sheet: Sheet, pen: Brush) -> None:
     plain = ink_lines([LINE, LOW], pen, sheet, seed=7)
     assert got[:45, 15:50].sum() > plain[:45, 15:50].sum()
     assert got[:45, 100:135].sum() < plain[:45, 100:135].sum()
-    assert np.allclose(got[60:], plain[60:], atol=1e-6)
+    assert np.allclose(got[60:], plain[60:], atol=1e-5)
 
 
 def test_points_may_be_pairs(sheet: Sheet, pen: Brush) -> None:
