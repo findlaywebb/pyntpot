@@ -16,5 +16,7 @@
 - [x] The guide "Work a wash while it is wet", its script and its two images
 - [ ] Mutation-test the new functions. Sampled only: 32 of 534 places, 25 killed. Of the 7 that lived 3 have a test now; 3 are
       equivalent, and 1, in how much a pixel counts as wet where water ran, is nearly so
-- [ ] Criterion 6: the foot of a wash at a slope of 0.4 is 1.95 times its head, not 2
-- [ ] Criterion 12: a large plate is under its memory limit and over its time
+- [ ] Criterion 5: a quinacridone wash follows the hollows at -0.38 to -0.46, where the most allowed is -0.3, and no test holds it
+- [ ] Criterion 6: the foot of a wash at a slope of 0.4 is 1.95 times its head, not 2, and a little less where the test reads it
+- [ ] Criterion 12: a large plate is under its memory limit and over its time, 85 seconds against 40
+- [ ] Criterion 12: time 200 brush marks on a xuan sheet of 2,400 by 3,600

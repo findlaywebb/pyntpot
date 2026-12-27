@@ -26,38 +26,44 @@ Public-domain scans, read at full size; the numbers are pixels of the museum's f
 
 The brush:
 
-- [ ] A stroke is a path with pressure, lean and speed along it, a tuft and what the tuft was dipped in. The
+- [x] A stroke is a path with pressure, lean and speed along it, a tuft and what the tuft was dipped in. The
       same stroke gives the same mark whatever is painted before it.
-- [ ] The mark is as wide as the pressure says and comes to a point as the pressure goes to nothing. The tip
+- [x] The mark is as wide as the pressure says and comes to a point as the pressure goes to nothing. The tip
       trails behind the hand and swings round after a turn, over the tuft's own length.
-- [ ] With the lean at 0 the tip runs down the middle. At 1 or -1 it runs along one edge, and the belly breaks first.
-- [ ] A loaded short stroke has no gap inside its edge. A stroke that runs dry breaks along the hairs, the
+- [x] With the lean at 0 the tip runs down the middle. At 1 or -1 it runs along one edge, and the belly breaks first.
+- [x] A loaded short stroke has no gap inside its edge. A stroke that runs dry breaks along the hairs, the
       gaps longer than they are wide, and with the tuft's `grain` turned up it breaks on the paper's tooth.
-- [ ] The tone can differ between tip and belly and from one edge to the other within one stroke.
-- [ ] An entry or an exit may be hidden: the tip is tucked back, and the end is round.
-- [ ] A mark hands over its ink, an amount, and its water, a depth, for a wet solver, and also paints alone.
-- [ ] Strokes laid wet into one another keep no line where they overlap.
-- [ ] A proof at a third of the size, by `Sheet.scale`, has the same strokes in the same places.
+- [x] The tone can differ between tip and belly and from one edge to the other within one stroke.
+- [x] An entry or an exit may be hidden: the tip is tucked back, and the end is round.
+- [x] A mark hands over its ink, an amount, and its water, a depth, for a wet solver, and also paints alone.
+- [x] Strokes laid wet into one another keep no line where they overlap.
+- [x] A proof at a third of the size, by `Sheet.scale`, has the same strokes in the same places.
 
 The strokes: bamboo stem, node, leaf and branch; orchid leaf; plum branch and petal; pine needles; axe-cut,
 hemp-fibre and raindrop texture; moss dots; a water line.
 
-- [ ] Each is a function of where it goes, a width or a size, a tone and a seed, and returns strokes, so that a
-      painter can change one before laying it. They live beside the pictures, in `ink_strokes_kit.py`, and not in the package.
-- [ ] No two of a kind are twins: no two bamboo nodes have the same shape.
+- [x] Each is a function of where it goes, a width or a size, a tone and a seed, and returns strokes, so that a
+      painter can change one before laying it. They live beside the pictures, in `ink_strokes_kit.py`, `ink_plants_kit.py` and
+      `ink_plum_kit.py`, and not in the package.
+- [x] No two of a kind are twins: no two bamboo nodes have the same shape.
 
 Ink, block, gold and seal:
 
-- [ ] Two soots: pine soot, which is cool and matt, and oil soot, which is warm. Five named tones step evenly in
+- [x] Two soots: pine soot, which is cool and matt, and oil soot, which is warm. Five named tones step evenly in
       lightness under the default glazing.
-- [ ] A block prints flat with bare fibre showing, its grain, the marks of the baren, a shift off register and a
+- [x] A block prints flat with bare fibre showing, its grain, the marks of the baren, a shift off register and a
       graded tone; a drawn line can be made to look cut; a block with no ink on it presses the paper.
-- [ ] A ground of gold leaf in squares, darker where they overlap and rubbed through in places.
-- [ ] A seal in cinnabar paste, unevenly pressed, from any figure, cut in relief or sunk.
-- [ ] No golden, docs image or pinned hash moves, and no font or dependency is added to the package.
+- [ ] A ground of gold leaf in squares, darker where they overlap and rubbed through in places. There is none: it was dropped for time, and
+      the skill `paint-a-picture` says so.
+- [ ] A seal in cinnabar paste, unevenly pressed, from any figure, cut in relief or sunk. The package has none. `seal` in the pictures'
+      `ink_page_kit.py` presses one of two figures, a leaf or a mountain, in relief, and none sunk.
+- [x] No golden, docs image or pinned hash moves, and no font or dependency is added to the package.
 
-The pictures, stage 3, one script each: at least ten of C1 to C13 in the art direction, each judged at 1:1
-beside the work it is after.
+The pictures:
+
+- [ ] The pictures, stage 3, one script each: at least ten of C1 to C13 in the art direction, each judged at 1:1
+      beside the work it is after. There are seven. The other three were dropped for time, and `clear_morning` and `sudden_shower` were
+      painted from memory with no scan beside them.
 
 ## A correction
 

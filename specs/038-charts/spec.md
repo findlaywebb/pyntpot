@@ -60,8 +60,8 @@ cold = Panel((90, 1320, 3130, 1500), across=road.across, up=Linear(-30, 0))
 chart = Chart(
     size=(3400, 1760),
     parts=[
-        FlowBand(road, going, men_going, "#cf8a70", px_each=0.0016, figures=True),
-        FlowBand(road, coming, men_coming, "#231c18", px_each=0.0016, figures=True),
+        FlowBand(road, going, men_going, colour="#cf8a70", px_each=0.0016, figures=True),
+        FlowBand(road, coming, men_coming, colour="#231c18", px_each=0.0016, figures=True),
         *(Note(road, name, to=place) for name, place in towns.items()),
         Grid(cold, across=(), up=(0, -10, -20, -30)),
         Curve(cold, longitudes, degrees),
@@ -81,17 +81,18 @@ of values over the paper. So a thing a chart shows is a **part**, a band whose w
 ## Acceptance criteria
 
 - [x] The measures map both ways, give round ticks, and refuse what they cannot hold. A `Panel` and a `Dial` give points as arrays and take them back.
-- [x] `Grid`, `Axis`, `Curve`, `Between`, `Bars`, `Spans`, `Note`, `Title`, `Frame`; `Wedges`, `FlowBand`, `Tallies`, `Coil`; `Lines`, `Shapes`, `ScaleBar`, `Paragraph`, `Key`. Each is a frozen
+- [ ] `Grid`, `Axis`, `Curve`, `Between`, `Bars`, `Spans`, `Note`, `Title`, `Frame`; `Wedges`, `FlowBand`, `Tallies`, `Coil`, `Dabs`. Each is a frozen
       dataclass that gives what it wants drawn as shapes, lines and words, in full-size pixels, without a sheet. A caller's own object with the same one method is a part too.
-- [x] Three manners: a copper engraving, a lithograph and a gouache drawing board. `dataclasses.replace` changes any field.
-- [ ] A fourth, an observer's notebook in pencil and wash, and `Dabs`, one dab of colour for each cell of a table. Neither is built.
+      All of them are built but `Dabs`, one dab of colour for each cell of a table. Built besides: `Lines`, `Shapes`, `ScaleBar`, `Paragraph` and `Key`.
+- [ ] Four manners: a copper engraving, a lithograph, a gouache drawing board and an observer's notebook. `dataclasses.replace` changes any field.
+      There are three, `COPPER_ENGRAVING`, `LITHOGRAPH` and `GOUACHE`, and `replace` changes any field of them. The notebook was not made.
 - [x] `paint_chart` lays colour, then ink, then words; stops a grid at a bar and round words; and a proof at a `scale` is the same picture.
 - [x] `chart_layers` gives the same colour, ink and words as pigment layers, to add to before they are composited.
 - [x] A value read back off a painted line is within the manner's `stray_px`. A wedge's area, a band's width and a coil's length are the numbers.
 - [x] A chart in 25 to 40 lines looks like a sibling of the gallery's plates at 1:1.
 - [x] One finished picture is ported to it as a script in `examples/` of half its length or less, from the same data file. The gallery's own is unchanged.
 - [x] The how-to begins with the short way.
-- [x] No runtime dependency is added. No golden, docs image or pin moves; five docs images are new.
+- [x] No runtime dependency is added. No golden, docs image or pin moves. Five docs images are new.
 
 ## Out of scope
 
