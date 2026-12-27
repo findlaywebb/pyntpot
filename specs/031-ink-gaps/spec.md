@@ -29,15 +29,15 @@ golden, docs image and pinned hash is as it was.
 
 **#280, a proof and its print**
 
-- [ ] `Sheet(scale=)`, 1.0 unless given: how many render pixels a pixel of the picture's full size is. Every
-      length a wash, `wash_cells`, `charge`, `salt`, `pastel` or `paper_plate` has is multiplied by it,
-      `gran_px` and the two blurs of `soften` among them, and so are the sheet's own noise fields.
+- [ ] `Sheet(scale=)`, 1.0 unless given: render pixels to one full-size pixel. Handed a sheet, positions and
+      arrays are render pixels, lengths are full-size, and the function multiplies them by `sheet.scale`. It
+      holds for `wash`, `wash_cells`, `charge`, `salt`, `pastel`, `paper_plate` and the sheet's own noise.
 - [ ] A wash proofed at a scale of a half, a quarter and a fifth has its edge in the place the full-size
       one's has once brought down to that size, and as soft, within 1 render pixel; its rim is as wide
       within 2.
-- [ ] The slow fields (`coarse`, `wet`) of a proof and of its print correlate at over 0.99 at each of those
-      scales, so the blotches fall in the same places. The grain (`paper`, `fine`, `gran`) does at over 0.95
-      at a half and 0.7 at a fifth, where a pixel holds several of its grains.
+- [ ] Each noise field of a proof correlates with the print's, brought down to its size, at over 0.99, and
+      its standard deviation is within a fifth of it, so the paper's blotches and its grain are the print's.
+- [ ] `charge`, `salt` and blooms, which another scale puts in other places, say so in their docstrings.
 
 **#281, body colour, toned paper and pastel**
 
@@ -73,7 +73,8 @@ golden, docs image and pinned hash is as it was.
   `agate` and `alphabet` use, and the old way of drying a sheet, under a name of its own (`wet_share`). The
   star chart keeps its bare colours. Whoever repaints one of them moves it to the engine's own.
 - Raking light on the paper, the wet solver and how each pigment behaves in water (spec 027).
-- Pen widths, and tints made of strokes (spec 029): a pen's width is the caller's, in render pixels.
-- `spatter`, `hatch` and brushes know no sheet, so they take no scale. `Blooms` and `salt` scale in size but
-  fall in other places at another scale.
+- Pen widths, and tints made of strokes. `ink_lines` is handed a sheet, and its brush is in render pixels
+  all the same: spec 029 closes that gap.
+- `spatter`, `hatch` and `stamp` are handed no sheet, so they take no scale: work at full size, then multiply
+  the points.
 - A Prussian blue in the registry. It stains and does not cover; `cyanotype` is a paper.

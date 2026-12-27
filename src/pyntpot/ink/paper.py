@@ -50,7 +50,7 @@ def paper_plate(
         style: The paper's colour, tooth, wear, vignette, foxing and grid.
         display_px: The width, in pixels, the style's `grid_spacing_px` is
             measured against; `None` is the canvas width, which gives a line
-            every `grid_spacing_px` canvas pixels. Read only when the style
+            every `grid_spacing_px` full-size pixels. Read only when the style
             asks for a grid.
 
     Returns:
@@ -67,7 +67,7 @@ def paper_plate(
     xx = np.minimum(np.arange(w)[None, :], w - 1 - np.arange(w)[None, :])
     edge_px = np.minimum(yy, xx).astype(F32)
     n26 = sheet.noise(26.0, 2)
-    worn = np.exp(-edge_px / F32(max(w * 0.012, 8.0)))
+    worn = np.exp(-edge_px / F32(max(w * 0.012, 8.0 * sheet.scale)))
     worn = worn * (0.55 + 0.9 * n26)
     n120 = sheet.noise(120.0, 2)
     if style.paper_edge == "warm":
@@ -84,10 +84,12 @@ def paper_plate(
         fox = np.clip((n120 - 0.80) * 5.0, 0, 1)
         img *= (1.0 - style.paper_foxing * fox)[..., None]
     if style.grid:
-        width = canvas.w if display_px is None else display_px
-        step = max(style.grid_spacing_px * canvas.w / max(width, 1), 4.0)
-        rows = (np.arange(h) % step < 1.0)[:, None]
-        cols = (np.arange(w) % step < 1.0)[None, :]
-        line = np.clip(rows * 1.0 + cols * 0.55, 0, 1).astype(F32)
+        width = canvas.w / sheet.scale if display_px is None else display_px
+        step = max(style.grid_spacing_px * canvas.w / max(width, 1), 4.0 * sheet.scale)
+        # A line is one full-size pixel wide; on a proof it is a fainter line of one of its own.
+        broad = max(sheet.scale, 1.0)
+        rows = (np.arange(h) % step < broad)[:, None]
+        cols = (np.arange(w) % step < broad)[None, :]
+        line = np.clip(rows * 1.0 + cols * 0.55, 0, 1).astype(F32) * min(sheet.scale, 1.0)
         img *= (1.0 - style.grid_opacity * 0.30 * line)[..., None]
     return np.clip(img, 0, 1)

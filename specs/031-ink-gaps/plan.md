@@ -31,19 +31,22 @@ over 0.
   with no blur. `settle` goes on reading `wet` as drawn, so the wash keeps its strength. Over 1 is allowed:
   `soften` clips.
 - **`scale`.** 1.0 is the picture at full size; a proof is under 1. The full size is `(round(h / scale),
-  round(w / scale))`. Lengths handed to a function stay in full-size pixels and it multiplies them.
-- **The fields.** `noise.py`: `value_noise(h, w, cell, rng, full=None)` and `fbm(h, w, cell, octaves, rng,
-  full=None)`. `full`, a `(rows, columns)` pair, draws the lattice for that size and samples it at
-  `np.linspace(0, rows - 1, h)`; when it is `None` the code path is today's. So a proof's fields are the
-  print's, sampled. A lattice drawn for the proof's own size would shift every later draw of the one
-  generator. `fbm_aniso` is at six arguments, so its body splits into `fibre_axes(shape, stretch, angle,
-  full=None) -> (u, v)` and `fbm_at(u, v, cell, octaves, rng)`, and calls both. `Sheet.noise` passes `full`
-  too. `Sheet` passes `None` at a scale of 1.
-- Measured on a prototype, 1200 by 800 against its proofs. At 1/2, 1/4 and 1/5 the slow fields correlate
-  with the box-reduced original at 1.00; `paper` at 0.98, 0.89, 0.86, `fine` at 0.98, 0.88, 0.73, `gran` at
-  0.97, 0.75, 0.74. A wash's edge lies within 0.4 px of its place and is within 0.5 px as soft; its rim is
-  within 1.8 px as wide, which is `blur` rounding its radius to whole pixels. A blur of a fraction of a
-  pixel was tried for the proofs and was no nearer.
+  round(w / scale))`.
+- **The rule**, which ADR 0114 and the `Sheet` docstring state for every spec that adds a mark: *Handed a
+  sheet, positions and arrays are render pixels, lengths are full-size, and the function multiplies them by
+  `sheet.scale`. With no sheet, work at full size, then multiply the points by the scale.* `ink_lines` is
+  handed a sheet and breaks it: its brush is in render pixels. Spec 029 closes that gap.
+- **The fields.** A noise cell is never multiplied: it stays in full-size pixels, and the lattice is drawn for
+  the full size. New `proof_noise.py` holds `proof_fbm(shape, full, cell, octaves, rng)` and
+  `proof_fbm_aniso(shape, full, fibre, octaves, rng)`. They make the draws `fbm` and `fbm_aniso` make for the
+  full-size plate, so every later field is the print's too, and give each pixel of the proof the mean of
+  what it covers: enough samples to see the finest lattice, read row by row and column by column, which costs
+  what drawing the lattice does. The mean is put on the scale of the field it averages by the range of its
+  single pixels, so a proof's grain is as faint as the reduced print's. `Sheet` calls `fbm` at a scale of 1, so today's
+  path is not touched. `Sheet._drawn(cell, octaves, rng)` is the one door to both, for `noise` and the pulp.
+- Measured at 1500 by 1000 against 1/2, 1/4 and 1/5: all five fields and `noise()` correlate with the
+  box-reduced originals at 1.00. Standard deviations at 1/5, proof and reduced print: `gran` 0.111 and 0.109,
+  `fine` 0.126 and 0.107, `paper` 0.073 and 0.071. The proof's sheet takes 0.15 s, the full one 0.62.
 - `w / scale` and `h / scale` should be whole: they are rounded, and a proof whose size rounds to another
   full size is painted on another sheet. The docstring says so.
 
@@ -51,18 +54,23 @@ What each caller multiplies by `k = sheet.scale`:
 
 | Where | Lengths |
 | --- | --- |
-| `wash` | the edge's blur of 2.4, `rim_px`, `bleed_px` (its floor of 0.4 is a blur's and stays) |
-| `flow_edge` | `rim_px` and the least width, 0.8; the area is a share already |
+| `wash` | the edge's blur of 2.4, `rim_px`, `bleed_px` (the floor of 0.4 is a blur's and stays) |
+| `flow_edge` | the width, its floor of 0.8 with it; the area is a share already |
 | `soften` | 1.6 and 4.4 |
-| `wash_cells` | the distance is divided by `k` (`d * F32(1 / k) - F32(gap / 2)`), the half pixel becomes `0.5 / k`, the last blur `1.0 * k`; the rest is then in full-size pixels |
+| `bloom` | the floors of 5.0 and 1.6; the radius is a share of the wash's area already |
+| `wash_cells` | the distance is divided by `k`, the half pixel becomes `0.5 / k`, the last blur `1.0 * k`; the rest is then in full-size pixels |
 | `charge` | `reach_px`, before anything reads it |
-| `salt` | `size_px` |
+| `salt` | each crystal's radius |
 | `pastel` | both blurs |
-| `paper_plate` | the least worn width, 8.0, the pulp's cells and its fibres |
+| `paper_plate` | the least worn width, 8.0; the grid's spacing when `display_px` is not given, its floor of 4 and its line, which under 1 pixel is fainter instead of narrower; the pulp's fibres, drawn in full-size pixels and then multiplied |
 
-Each is written so that `k = 1.0` multiplies by one or adds what it added, in today's order. `Blooms` sizes
-itself from the wash's area; its two pixel floors stay. `fluid_grid` stays: the solver's cells are the
-map's.
+Each is written so that `k = 1.0` multiplies by one or adds what it added, in today's order. `fluid_grid`
+stays: the solver's cells are the map's.
+
+**Not the same on a proof:** `charge`, `salt` and `Blooms`. `charge` runs on a grid set by its reach in render pixels, so its fingers fall
+elsewhere and a drop covers less: 0.5 to 1.1 of what it covers in the print is all that is claimed, at 1/5. A
+crystal of salt and a bloom pick among the painted pixels, which a proof has others of; their number and size
+hold. Each docstring says so.
 
 ### 3. Body colours (#281), `pigment_table.py`, `pigment_registry.py`
 
@@ -106,14 +114,16 @@ whose green is 45, its densities of 0.05, 0.15, 0.4 and 0.9 show 72, 109, 157 an
   does not show on dark paper.
 
 `paper_pulp.py`: `lay_pulp(img, sheet, amount)`, in place, called before the edge when `paper_pulp > 0`. It
-draws from `keyed_rng(sheet.seed, "pulp")`, so the sheet's generator is where it was.
+draws from `keyed_rng(sheet.seed, "pulp")`, so the sheet's generator is where it was. Its cells are
+full-size pixels like any noise cell, and the fields come through `Sheet._drawn`.
 
 - `grain = 0.45 (paper - 0.5) + 0.75 (speck - 0.5) + 0.45 (mottle - 0.5)`, `speck = fbm(1.7, 2)`, `mottle =
   fbm(9, 3)`. The image is multiplied by `1 + amount * grain` and has `0.05 * max(amount * grain, -0.1)`
   added, so a near-black sheet still shows its surface.
 - Colour: red and blue are pushed apart by `amount / 3 * (fbm(3, 2) - 0.5)`.
 - Fibres: 5,200 a full-size megapixel, length `3 + gamma(1.6, 3.2)` px, bent, half lighter and half darker,
-  drawn with bilinear weights through `np.bincount`, all at once. Lighter ones go toward `min(paper + 0.3,
+  worked out in full-size pixels and then multiplied by the scale, drawn with bilinear weights through
+  `np.bincount`, all at once. Lighter ones go toward `min(paper + 0.3,
   1)`, both by `amount`.
 
 `toned_papers.py`: `PAPERS: dict[str, PaperStyle]`, exported. Keys and `paper_hex`: `buff #cdb995`, `brown
@@ -243,7 +253,7 @@ Then `tests/architecture`, `tests/docs`, and mutation tests on the new and chang
 
 ## Delegation
 
-None but the gates. Order of commits: fluid; damp; scale; fields; body colours; paper; pastel; kit and
+None but the gates. Order of commits: fluid; damp and scale; fields; body colours; paper; pastel; kit and
 examples; docs. Each is green on its own.
 
 ## Decisions
