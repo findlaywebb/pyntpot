@@ -343,3 +343,16 @@ class TestMarkWidth:
         """At scale 2 a 20 px mark's brush is twice its `mark_width_px`, narrowed only on an outline glyph."""
         brush = nib_brushes(NibStyle(), FaceStyle(label_trace=route), BrushStyle(), 2.0)
         assert brush(role, 20.0).width == pytest.approx(width)
+
+    @pytest.mark.parametrize(("size", "times"), [(20.0, 1.0), (200.0, 1.0), (400.0, 2.0)])
+    def test_a_nib_past_forty_pixels_lays_more_ink(self, size: float, times: float) -> None:
+        """To 40 render pixels a stamp's ink is the brush sheet's own to the bit, and at 80 twice that."""
+        brush = nib_brushes(NibStyle(label_pen_width_px=2.0), FaceStyle(), BrushStyle(), 2.0)
+        assert brush("glyph", size).darkness == 6.0 * times
+
+    def test_a_pen_s_width_is_its_width_at_the_label_size(self) -> None:
+        """A mark at `label_size_px` is as wide as its field says, one twice the size twice as wide."""
+        nib = NibStyle(label_pen_width_px=3.0, label_leader_width_px=2.0, label_size_px=26.0)
+        for role, width in (("glyph", 3.0), ("home", 2.0)):
+            assert mark_width_px(nib, role, 26.0) == pytest.approx(width)
+            assert mark_width_px(nib, role, 52.0) == pytest.approx(2 * width)
