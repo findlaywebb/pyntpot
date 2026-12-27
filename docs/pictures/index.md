@@ -4,6 +4,17 @@
 
 Finished pictures, all painted by pyntpot. Each leads to a larger one and to how it was painted.
 
+## [Abstracts](abstracts.md)
+
+[![Marbled endpaper](abstracts/thumbnails/marbled-endpaper.webp "Marbled endpaper")](abstracts.md#marbled-endpaper)
+[![Broken discs](abstracts/thumbnails/broken-discs.webp "Broken discs")](abstracts.md#broken-discs)
+[![Magic squares, after Klee](abstracts/thumbnails/magic-squares.webp "Magic squares, after Klee")](abstracts.md#magic-squares-after-klee)
+[![An attractor in drypoint](abstracts/thumbnails/attractor-drypoint.webp "An attractor in drypoint")](abstracts.md#an-attractor-in-drypoint)
+[![Ink dropped in water](abstracts/thumbnails/ink-in-water.webp "Ink dropped in water")](abstracts.md#ink-dropped-in-water)
+[![Rubbing of a floor](abstracts/thumbnails/floor-rubbing.webp "Rubbing of a floor")](abstracts.md#rubbing-of-a-floor)
+
+[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor).
+
 ## [Showpieces](showpieces.md)
 
 [![Koi](showpieces/thumbnails/koi.webp "Koi")](showpieces.md#koi)
@@ -24,7 +35,7 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 Each picture is one script in `examples/pictures/`, written with pyntpot's public names, so you can copy it and change it. Give it an output directory:
 
 ```bash
-uv run python examples/pictures/koi.py out/
+uv run python examples/pictures/marbled_endpaper.py out/
 ```
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.

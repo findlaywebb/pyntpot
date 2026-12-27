@@ -1,6 +1,6 @@
-# 036: Five abstracts
+# 036: Six abstracts
 
-The first five pictures of the gallery's `abstracts` family (spec 032). They show data to nobody, so colour, tone and
+The first six pictures of the gallery's `abstracts` family (spec 032). They show data to nobody, so colour, tone and
 placing have to carry them.
 
 ## Problem
@@ -8,15 +8,16 @@ placing have to carry them.
 The showpieces of spec 026 were too clean: edges cut by a knife, flat tone, and compositions that sit in the middle of the
 sheet and fill it. An abstract has no subject to hide that behind.
 
-## The five
+## The six
 
 | Script | Picture | Where the hand shows |
 |---|---|---|
 | `marbled_endpaper.py` | A marbled endpaper: stone, comb and curl, and its ghost on the facing leaf | a comb set unevenly, a sheet that stuttered, a bubble, a corner that did not take |
-| `broken_discs.py` | Wheels of colour in quarters that do not meet | each quarter from a centre of its own, dry ends, backruns, a run of wet blue |
+| `broken_discs.py` | Wheels of colour in quarters that do not meet | each quarter from a centre of its own, corners as a brush leaves them, streaks, backruns, a run of wet blue |
 | `magic_squares.py` | A mosaic of squares drifting from dark to light, after Klee (died 1940) | squares miss their pencil lines, some are laid twice, one bled |
 | `attractor_drypoint.py` | A strange attractor as a drypoint | burr on one side of each line, a wiped plate, a slip, a corner scraped down |
-| `ink_in_water.py` | Floating ink: rings blown out of shape | uneven rings, a doubled print, a drip |
+| `ink_in_water.py` | Floating ink: rings blown out of shape | uneven rings, a doubled print, a place where a sleeve dragged it |
+| `floor_rubbing.py` | Floorboards, string and sacking brought up by rubbing with crayon | only where the arm went, the sheet moved before the red |
 
 ## Acceptance criteria
 
@@ -30,4 +31,4 @@ sheet and fill it. An abstract has no subject to hide that behind.
 
 ## Out of scope
 
-- Any change to `src/`. The entries of the picture list that wait for the wet simulation or the new pens.
+- Any change to `src/`. The entries of the picture list that wait for the wet simulation or a drypoint needle.

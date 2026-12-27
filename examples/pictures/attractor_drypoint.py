@@ -216,7 +216,7 @@ def _pressed(
     out = np.where(np.maximum(dx, dy) < -corner, np.maximum(dx, dy), out) + wave
     inside = ramp(-out, -0.0002, 0.0004)
     held = np.exp(-(((out + 0.0011) / 0.0007) ** 2)) * np.clip(
-        0.34 + 0.32 * ground.clouds(12), 0.0, 0.9
+        0.42 + 0.34 * ground.clouds(12), 0.03, 1
     )
     step = np.exp(-np.abs(out - 0.0016) / 0.0018) * (out > -_LIP)
     facing = np.where(dy > dx, np.sign(y - 0.39), np.sign(x - 0.50))

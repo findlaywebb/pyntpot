@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from abstract_kit import Ground
 from dab_kit import Brush, Dabs, pencilled
-from painting_kit import layer, paint_from_command
+from painting_kit import layer, paint_from_command, ramp
 
 from pyntpot.ink import rgb
 
@@ -24,6 +24,10 @@ SIZE, TALL = 3000, 0.80
 SEED = 1912
 #: How many of the pieces had water dropped in them while they dried, as a share.
 BLOOMED = 0.22
+#: How many were laid with a brush dry enough to part into hairs.
+PARTED = 0.24
+#: Where the blue ran, across, and how far down it got; and the density of paint that counts as an edge.
+RUN, WET_EDGE = (0.703, 0.757), 0.3
 #: Colours no tube here holds: red lead, and a green mixed from two blues and a yellow.
 MIXED = {"vermilion": ("#cf4526", 0.18), "viridian": ("#1f6f60", 0.10)}
 #: The mixtures, each by the letter the wheels are written in. A dot is bare paper.
@@ -115,49 +119,63 @@ def _turned(hand: np.random.Generator, dabs: Dabs, wheel: Wheel, size: int) -> N
                 pull=start + np.pi / 4,
                 loose=float(hand.uniform(4, 10)),
                 about=(x * SIZE, y * SIZE),
-                bloom=float(hand.uniform(0.3, 0.6)) if hand.random() < BLOOMED else 0.0,
             )
+            lot = hand.random()
+            if lot < BLOOMED:
+                brush = dataclasses.replace(brush, bloom=float(hand.uniform(0.3, 0.6)))
+            elif lot > 1 - PARTED:
+                brush = dataclasses.replace(
+                    brush, streaks=float(hand.uniform(0.7, 1)), wet=0.3, load=0.84
+                )
             dabs.lay(shape * size, brush)
 
 
-def _spoiled(dabs: Dabs, size: int) -> None:
-    """The two mistakes: a glaze over the wrong ring, and a run of wet blue down the sheet."""
+def _glazed_wrong(dabs: Dabs, size: int) -> None:
+    """A blue glaze that went over the ring beside the one it was mixed for."""
     big = WHEELS[0]
-    ends = 0.46 * big.radius, 0.64 * big.radius
-    wrong = np.concatenate(
-        [_arc(big.x, big.y, ends[1], 1.75, 2.62), _arc(big.x, big.y, ends[0], 2.62, 1.75)]
-    )
-    dabs.lay(
-        wrong * size, Brush({"cerulean": 0.50}, 0.95, 0.7, 2.2, 8, (big.x * SIZE, big.y * SIZE))
-    )
-    t = np.linspace(0, 1, 40)
-    for x, top, foot, wide in ((0.704, 0.596, 0.752, 0.0028), (0.722, 0.590, 0.664, 0.0024)):
-        middle = x + 0.0016 * np.sin(5 * t + 60 * x) + 0.002 * t
-        half = wide * (0.75 + 0.5 * np.sin(3 * t + 1) ** 2) + 0.0030 * np.exp(
-            -(((t - 0.965) / 0.028) ** 2)
-        )
-        half *= np.clip((1 - t) / 0.012, 0, 1) ** 0.5
-        y = top + (foot - top) * t
-        run = np.concatenate(
-            [np.stack([middle - half, y], 1), np.stack([middle + half, y], 1)[::-1]]
-        )
-        dabs.lay(run * size, Brush({"ultramarine": 0.70}, 1.3, 1.0, np.pi / 2, 2))
+    near, far = 0.46 * big.radius, 0.64 * big.radius
+    wrong = [_arc(big.x, big.y, far, 1.75, 2.62), _arc(big.x, big.y, near, 2.62, 1.75)]
+    brush = Brush({"cerulean": 0.50}, 0.95, 0.7, 2.2, 8, (big.x * SIZE, big.y * SIZE))
+    dabs.lay(np.concatenate(wrong) * size, brush)
 
 
-def _compassed(hand: np.random.Generator, size: int) -> list[np.ndarray]:
-    """The circles and cuts as they were first set out, in pencil."""
-    lines = []
+def _run_down(dabs: Dabs, size: int) -> None:
+    """The blue ring was laid so wet that its foot gave way, and one run went down the sheet to a bead."""
+    across, foot = RUN
+    k, blue = dabs.ground.scale, dabs.laid["ultramarine"]
+    x, y = dabs.ground.page.grid()
+    column = blue[: round(0.68 * size), round(across * size)]
+    top = float(np.flatnonzero(column > WET_EDGE)[-1])
+    # The paint had gathered there: a heavy edge, which is what ran.
+    gathered = np.exp(-(((x - across * size) / (120 * k)) ** 2) - ((y - top) / (34 * k)) ** 2)
+    blue += 0.55 * gathered * (blue > WET_EDGE)
+    t = np.clip((y - top) / (foot * size - top), -0.2, 1.2)
+    sway = 5 * np.sin(6.0 * t + 0.6) + 2.2 * np.sin(17 * t) + 7 * t**2
+    half = 5.2 - 3.0 * t + 0.7 * np.sin(23 * t) + 11 * np.exp(-np.clip(t, 0, 2) / 0.05)
+    half += 2.4 * np.exp(-(((t - 0.93) / 0.05) ** 2))
+    aside = x / k - across * SIZE - sway
+    # The run ends in a round bead, a little longer than it is wide.
+    bead = np.hypot(aside, 0.78 * (y / k - foot * SIZE)) - 10.5
+    off = np.minimum(np.where(y < foot * size, np.abs(aside) - half, np.inf), bead)
+    body = ramp(off, 0.9, -0.9) * ramp(t, -0.035, -0.025)
+    rim = np.exp(-(((off + 1.6) / 1.4) ** 2))
+    blue += body * (0.34 + 0.30 * rim + 0.42 * ramp(t, 0.86, 0.99)) * (1 - 0.10 * dabs.ground.tooth)
+
+
+def _compassed(hand: np.random.Generator) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """The pencil, as shares of the width: the circles as drawn, and the lines and circles only measured by."""
+    drawn, measured = [], []
     for wheel in WHEELS:
-        for ring in (*wheel.rings, 1.06 * wheel.rings[-1]):
+        for ring in wheel.rings:
             start = hand.uniform(0, 2 * np.pi)
-            lines.append(
-                _arc(wheel.x, wheel.y, ring * wheel.radius, start, start + hand.uniform(2.5, 6.6))
-            )
+            turn = start + hand.uniform(3.2, 6.7)
+            drawn.append(_arc(wheel.x, wheel.y, ring * wheel.radius, start, turn))
+        measured.append(_arc(wheel.x, wheel.y, 1.06 * wheel.radius, 2.4, 2.4 + hand.uniform(3, 5)))
         for nth in range(2):
             way = wheel.turn + nth * np.pi / 2
             reach = np.array([[-1], [1]]) * wheel.radius * hand.uniform(1.05, 1.3, (2, 1))
-            lines.append(np.array([wheel.x, wheel.y]) + reach * (np.cos(way), np.sin(way)))
-    return [line * size for line in lines]
+            measured.append(np.array([wheel.x, wheel.y]) + reach * (np.cos(way), np.sin(way)))
+    return drawn, measured
 
 
 def main(out_dir: Path, size: int = SIZE) -> Path:
@@ -174,15 +192,18 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         size, round(size * TALL), seed=SEED, scale=size / SIZE, tint="#f2e9d6", rough=1.25
     )
     hand = np.random.default_rng(SEED)
-    drawn = pencilled(ground, hand, _compassed(hand, size))
+    circles, measured = _compassed(hand)
+    drawn = pencilled(ground, hand, [line * size for line in circles], 0.38)
+    drawn = np.maximum(drawn, pencilled(ground, hand, [line * size for line in measured], 0.20))
     dabs = Dabs(ground, np.random.default_rng(SEED + 1))
     for wheel in WHEELS:
         _turned(hand, dabs, wheel, size)
     for corners, letter in BARS:
         brush = Brush(PAINTS[letter], float(hand.uniform(0.75, 1.1)), 0.55, np.pi / 2, 7)
         dabs.lay(np.array(corners) * size, brush)
-    _spoiled(dabs, size)
-    layers = [(drawn, rgb("#4a4845"), 0.1)]
+    _glazed_wrong(dabs, size)
+    _run_down(dabs, size)
+    layers = [(drawn, rgb("#3f3d3b"), 0.1)]
     for name, laid in dabs.laid.items():
         if name in MIXED:
             colour, clear = MIXED[name]

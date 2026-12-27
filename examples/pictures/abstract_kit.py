@@ -35,7 +35,11 @@ class Ground:
     def of(cls, w: int, h: int, *, seed: int, scale: float, tint: str, rough: float = 1.0) -> Self:
         """Bare paper, `w` by `h` pixels, lit from the upper left. `rough` is the size of its tooth."""
         style = PaperStyle(
-            paper_hex=Colour(tint), paper_foxing=0.05, paper_worn=0.12, paper_tooth=0.05
+            paper_hex=Colour(tint),
+            paper_foxing=0.05,
+            paper_worn=0.12,
+            paper_tooth=0.05,
+            paper_vignette=0.0,
         )
         sheet = Sheet(w=w, h=h, gran_px=4.0, seed=seed, fibre=0.25, scale=scale)
         rng = np.random.default_rng(seed)
@@ -46,6 +50,7 @@ class Ground:
         lit = np.zeros_like(tooth)
         lit[1:, 1:] = tooth[1:, 1:] - tooth[:-1, :-1]
         paper *= (1 + 0.016 * np.clip(lit, -2.5, 2.5))[..., None]
+        paper *= _browned(np.random.default_rng(seed + 1), (h, w))
         return cls(Page(sheet, style, np.clip(paper, 0, 1)), tooth, rng, scale)
 
     @property
@@ -56,6 +61,17 @@ class Ground:
     def clouds(self, across: float, octaves: int = 3) -> np.ndarray:
         """Smooth noise on this page, `across` lumps to its longer side."""
         return clouds(self.rng, self.shape, across, octaves)
+
+
+def _browned(rng: np.random.Generator, shape: tuple[int, int]) -> np.ndarray:
+    """What age leaves of the paper's light, for each of red, green and blue: it browns from the edge, in patches."""
+    h, w = shape
+    y, x = np.mgrid[:h, :w].astype(np.float32)
+    inward = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y)) / max(shape)
+    reach = 0.022 * np.clip(1 + 0.8 * clouds(rng, shape, 5), 0.12, None)
+    brown = np.exp(-inward / reach) * np.clip(0.45 + 0.65 * clouds(rng, shape, 3), 0, 1.5)
+    brown += 0.10 * np.clip(clouds(rng, shape, 2) - 0.4, 0, None)
+    return 1 - brown[..., None] * np.array((0.050, 0.095, 0.165), np.float32)
 
 
 def clouds(

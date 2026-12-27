@@ -27,6 +27,8 @@ ACROSS, DOWN = 15, 15
 RULED = (0.070, 0.080, 0.900, 0.920)
 #: How wet a square is laid before the last drop off the brush blooms in it.
 SOAKED = 0.80
+#: How dry it is laid before the hairs of the brush part into streaks.
+PARTED = 0.34
 #: How often a square is laid a second time.
 TWICE = 0.34
 #: The vermilion of the few loud squares.
@@ -111,6 +113,8 @@ def _squares(hand: np.random.Generator, dabs: Dabs, corners: np.ndarray, size: i
         brush = Brush(mix, load, wet, pull, hand.uniform(3, 8))
         if wet > SOAKED:
             brush = dataclasses.replace(brush, bloom=hand.uniform(0.25, 0.6))
+        elif wet < PARTED:
+            brush = dataclasses.replace(brush, streaks=hand.uniform(0.6, 1), load=min(load, 0.86))
         dabs.lay(_patch(hand, ring, hand.normal(1.0, 0.03)) * size, brush)
         if hand.random() < TWICE:
             again = {name: 0.55 * much for name, much in _mixed(hand, u, v).items()}
@@ -173,12 +177,16 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     dabs = Dabs(ground, np.random.default_rng(SEED + 1))
     _squares(hand, dabs, corners, size)
     _run_over(dabs, corners, size)
-    ruled = pencilled(ground, hand, _ruled(hand, corners, size))
+    ruled = _ruled(hand, corners, size)
+    drawn = pencilled(ground, hand, ruled, 0.22)
+    # Some of the lines were gone over once the grid looked right.
+    again = [ruled[nth] for nth in hand.choice(len(ruled), len(ruled) // 3, replace=False)]
+    drawn = np.maximum(drawn, pencilled(ground, hand, again, 0.44))
     layers = [
         (np.clip(laid, 0, 1), rgb(VERMILION), 0.15) if name == "vermilion" else layer(laid, name)
         for name, laid in dabs.laid.items()
     ]
-    page = ground.page.glaze([(ruled, rgb("#4a4845"), 0.1), *layers])
+    page = ground.page.glaze([(drawn, rgb("#3f3d3b"), 0.1), *layers])
     return page.write(out_dir / "magic-squares.png")
 
 
