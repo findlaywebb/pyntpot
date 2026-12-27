@@ -1,5 +1,7 @@
 """The measures: where a value falls along a side, the way back, and the round values between."""
 
+from datetime import date, datetime, timedelta, timezone
+
 import numpy as np
 import pytest
 
@@ -142,6 +144,51 @@ class TestDates:
     def test_a_day_is_lettered_as_what_it_begins(self, day, text) -> None:
         """New Year's Day is the year, a first is its month, and another day is itself."""
         assert Dates("1854-04-01", "1856-03-31").text(day) == text
+
+    @pytest.mark.parametrize(
+        "years",
+        [[1910, 1950], np.array([1910.0, 1950.0]), 1910, [date(1950, 1, 1), 1910]],
+        ids=["whole", "floats", "one", "among-dates"],
+    )
+    def test_a_number_is_no_date(self, years) -> None:
+        """A year given as a number would be read as days since 1970, so it is refused and shown as it is written."""
+        with pytest.raises(ValueError, match=r"1910(\.0)? is a number.*write a year as '1910'"):
+            Dates("1900", "2000").share(years)
+
+    def test_a_year_is_its_first_day(self) -> None:
+        """Years written as text stand where their first of January does."""
+        measure = Dates("1900", "2000")
+        assert measure.share(["1910", "1950"]).tolist() == measure.share(
+            [date(1910, 1, 1), date(1950, 1, 1)]
+        ).tolist()
+
+    def test_an_end_is_no_number_either(self) -> None:
+        """A side from 1900 to 2000 given as numbers would run for a hundred days of 1975."""
+        with pytest.raises(ValueError, match="1900 is a number"):
+            Dates(1900, 2000)  # ty: ignore[invalid-argument-type]
+
+    @pytest.mark.parametrize(
+        "moment",
+        [
+            datetime(2025, 7, 1, 0, 30, tzinfo=timezone(timedelta(hours=1))),
+            "2025-07-01T00:30+01:00",
+            "2025-07-01 00:30:00Z",
+        ],
+        ids=["datetime", "text", "universal"],
+    )
+    def test_a_moment_is_on_its_own_day(self, moment) -> None:
+        """Half past midnight in a British summer is that day and not the one before it in universal time."""
+        measure = Dates("2025-06-01", "2025-08-01")
+        assert measure.value(measure.share([moment])).tolist() == [date(2025, 7, 1)]
+        assert measure.text(moment) == "July"
+
+    def test_a_missing_date_is_a_gap(self) -> None:
+        """None, not-a-time and an empty cell have no share, and nothing is asked of an empty column."""
+        measure = Dates("2025-01-01", "2025-12-31")
+        gaps = np.isnan(measure.share([None, float("nan"), date(2025, 2, 1)]))
+        assert gaps.tolist() == [True, True, False]
+        assert np.isnan(measure.share(["", "NaT", "2025-02-01"])).tolist() == [True, True, False]
+        assert measure.share([]).tolist() == []
 
 
 @pytest.mark.parametrize(

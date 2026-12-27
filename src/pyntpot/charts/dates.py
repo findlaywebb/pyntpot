@@ -1,14 +1,16 @@
 """Dates along a side of a chart: a `Measure` that counts days.
 
-Key type: `Dates`. A date is written `"1854-04-01"`; a list of them, of `datetime.date` or a `datetime64` array is
-taken wherever values are.
+Key type: `Dates`. A date is written `"1854-04-01"`, or `"1854"` for the first day of a year; a list of them, of
+`datetime.date` or a `datetime64` array is taken wherever values are. Key function: `days`, any of those as days.
 
-It reads no clock and knows no time of day.
+It reads no clock and knows no time of day: a moment is its own day, by the clock it was written from. It takes no number.
 
 Invariants: a day is as long as the next, so a month is as wide as its days are many.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
+from numbers import Number
 from typing import Literal
 
 import numpy as np
@@ -42,16 +44,54 @@ _MONTHS = (
 )
 
 
+def days(values: npt.ArrayLike) -> np.ndarray:
+    """Dates of any kind as `datetime64` days, with not-a-time for None and for an empty text.
+
+    Raises:
+        ValueError: When one is a number, which would be read as days since 1970, or is not a date.
+    """
+    given = np.asarray(values)
+    if given.size and given.dtype.kind in "biufcm":
+        _refuse_number(given.flat[0])
+    if given.dtype.kind in "OUT":
+        read = [_own_day(each) for each in given.flat]
+        given = np.array(read, _DAY).reshape(given.shape)
+    return given.astype(_DAY)
+
+
+def _own_day(value: object) -> object:
+    """A date as it is, or the day a moment falls on where it was written: numpy would move it to universal time."""
+    if value != value:  # noqa: PLR0124 - only a gap is not itself
+        return None
+    if isinstance(value, str) and ":" in value:
+        value = datetime.fromisoformat(value)
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, Number):
+        _refuse_number(value)
+    return value
+
+
+def _refuse_number(value: object) -> None:
+    """Say what a number would have been taken for."""
+    raise ValueError(
+        f"Dates: {value} is a number and not a date; write a year as '1910' and a day as '1910-04-01'"
+    )
+
+
 @dataclass(frozen=True)
 class Dates:
     """The days from one date to another.
+
+    A year is written `"1910"`, in quotes: a number is refused, since it would be counted in days from 1970. A
+    `datetime` is the day it falls on by its own clock, whatever its time zone.
 
     Attributes:
         first: The date at the left or the foot of a panel, such as `"1854-04-01"`.
         last: The date at the right or the head.
 
     Raises:
-        ValueError: When either is not a date, or they are the same.
+        ValueError: When either is a number or not a date, or they are the same.
     """
 
     first: str
@@ -65,12 +105,17 @@ class Dates:
 
     def _ends(self) -> tuple[np.datetime64, np.datetime64]:
         """The two ends as days."""
-        return np.datetime64(self.first, "D"), np.datetime64(self.last, "D")
+        first, last = days([self.first, self.last])
+        return first, last
 
     def share(self, values: npt.ArrayLike) -> np.ndarray:
-        """How far along the side each date is."""
+        """How far along the side each date is.
+
+        Raises:
+            ValueError: When a value is a number or not a date.
+        """
         first, last = self._ends()
-        return (np.asarray(values, _DAY) - first) / (last - first)
+        return (days(values) - first) / (last - first)
 
     def value(self, shares: npt.ArrayLike) -> np.ndarray:
         """The day at each share of the side, as `datetime64`."""
@@ -102,7 +147,7 @@ class Dates:
 
         Where the side is of a year or less the first of January is a month like the others.
         """
-        year, month, day = str(np.datetime64(str(value), "D")).rsplit("-", 2)
+        year, month, day = str(days(value)).rsplit("-", 2)
         if day != "01":
             return f"{int(day)} {_MONTHS[int(month) - 1]}"
         first, last = self._ends()
