@@ -49,8 +49,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![The Earth from above the Sahara](atlas/thumbnails/earth-above-sahara.webp "The Earth from above the Sahara")](atlas.md#the-earth-from-above-the-sahara)
 [![Iceland, wet in wet](atlas/thumbnails/iceland-wet.webp "Iceland, wet in wet")](atlas.md#iceland-wet-in-wet)
 [![Antarctica in white on blue paper](atlas/thumbnails/antarctica-ice.webp "Antarctica in white on blue paper")](atlas.md#antarctica-in-white-on-blue-paper)
+[![The godwits' year](atlas/thumbnails/godwits-year.webp "The godwits' year")](atlas.md#the-godwits-year)
+[![Fifty years of earthquakes](atlas/thumbnails/earthquakes.webp "Fifty years of earthquakes")](atlas.md#fifty-years-of-earthquakes)
 
-[The Earth from above the Sahara](atlas.md#the-earth-from-above-the-sahara), [Iceland, wet in wet](atlas.md#iceland-wet-in-wet), [Antarctica in white on blue paper](atlas.md#antarctica-in-white-on-blue-paper).
+[The Earth from above the Sahara](atlas.md#the-earth-from-above-the-sahara), [Iceland, wet in wet](atlas.md#iceland-wet-in-wet), [Antarctica in white on blue paper](atlas.md#antarctica-in-white-on-blue-paper), [The godwits' year](atlas.md#the-godwits-year), [Fifty years of earthquakes](atlas.md#fifty-years-of-earthquakes).
 
 ## [Natural history](natural-history.md)
 

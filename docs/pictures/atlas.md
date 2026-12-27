@@ -39,3 +39,27 @@ The glaciers are the paper. Their lee edge is masked, so each tongue of Vatnajö
 The mountains are `pastel`, pressed where the ground turns from the light. Inland the ice falls only a few metres in a kilometre, so for the light its slopes are made 240 times steeper than they are for its small swells and 520 times for its domes, and the mountains' 67 times. The heights themselves are true.
 
 **Data.** The top of the ice and the ground under it from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The ice shelves are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain. No sea ice is shown.
+
+## The godwits' year
+
+![A naturalist's page: the whole Pacific as one pale blue wash with ragged edges on cream paper, the lands round it bare, over a pencilled net of degrees. Fine lines show the flights of eighteen bar-tailed godwits: brown from New Zealand to the Yellow Sea in March, red on to Alaska in May, dark blue straight down the ocean home in September, one of them by way of Sydney. A godwit with a long bill, dark at the tip, and a brick-red breast stands in the bottom right corner. The story is handwritten below the map, and says that each line is drawn the shortest way because the road between two stops was not recorded](atlas/godwits-year.webp)
+
+*Painted by `examples/pictures/godwits_year.py`.*
+
+The sea is one `WetWash`: a pale coat, more colour let into it in clouds, and water run back in three places as it dried. `MapPanel` with an `Azimuthal` projection says where the land is, and the brush goes round it. Its `lines` give each flight as the shortest way over the Earth, and `redraw_line` and a pointed pen draw them.
+
+Every feather of the bird is a shape of its own, laid out in order so that those nearer the head lie over the rest: a touch of dark in each, the paper left for its edge, and a pen line only where the edge shows. Its form was studied from many photographs and copied from none. The days and kilometres lettered beside single birds are filled in from the table as the picture is painted.
+
+**Data.** Battley PF, Lisovski S, Conklin JR. 2024. Data from: Study "Bar-tailed Godwit geolocator tracking New Zealand 2013-2014". Movebank Data Repository, [doi:10.5441/001/1.327](https://doi.org/10.5441/001/1.327), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); joined here into flights. The stops are known to about 50 km in the Yellow Sea. The coasts are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain.
+
+## Fifty years of earthquakes
+
+![The whole Earth on night-blue paper with no coast and no border, the Pacific in the middle, drawn by 23,557 dabs of paint, one for each earthquake. They crowd into a bright ring round the Pacific and run in thin beaded lines down the middle of the other oceans, with a looser scatter from the Mediterranean to China. Most are cream; orange and then blue ones lie behind the edge of the ring, where the earthquakes are deeper, most of all by Tonga and the Andes. Japan, the Andes and Iceland are named in pale pencil. Below are the title, a short account and a key to depth and magnitude](atlas/earthquakes.webp)
+
+*Painted by `examples/pictures/earthquakes.py`.*
+
+Every speck is an earthquake, so nothing is spattered for its looks. The small ones are 22,861 short touches in nine calls of `ink_lines`, each band of depth in three mixings of its colour, so that one dab shows against the next. They are laid a patch of the sheet at a time, and the paint thins as a brush does.
+
+Those of magnitude 7 and over are drops of thin paint, a `wash` with little body and a strong rim. Where drops would touch they are laid in another coat, and each dries with an edge of its own. The deeper earthquakes are painted over the pale, and hide some of them where both lie together. The ground is one wash of near-black on the `night` paper, which stops short of its edges.
+
+**Data.** The [catalogue](https://earthquake.usgs.gov/earthquakes/search/) of the U.S. Geological Survey, magnitude 5.5 and more, 1976 to 2025, public domain in the United States. Two rows that it lists as earthquakes are left out, because they are nuclear tests in Nevada: Hermosa on 2 April 1985 and Darwin on 25 June 1986. The Department of Energy's [list of its tests](https://www.osti.gov/servlets/purl/1351809) has both within a hundredth of a second of the catalogue's times and at the same places. Six test grounds of other countries were looked at too, and no test was found among the rows there, which is not a full search. More than a third of the depths are given as exactly 10 or 33 km, which is often a set figure and not a measured one.
