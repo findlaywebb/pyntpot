@@ -130,8 +130,17 @@ def bathing(page: Path) -> tuple[list[str], list[str]]:
     return list(found), list(found.values())
 
 
-def places(archive: Path) -> dict[tuple[str, str], tuple[float, float]]:
-    """Where each place of `PLACES` near the lake is, and after them every water with a name."""
+def longest(row: list[str]) -> float:
+    """The longer side of the box round a named thing, in metres, nought where none is given."""
+    west, south, east, north = (float(c or 0) for c in row[12:16])
+    return max(east - west, north - south)
+
+
+def places(archive: Path) -> dict[tuple[str, str], tuple[float, ...]]:
+    """Where each place of `PLACES` near the lake is, and after them every water with a name.
+
+    Each is east and north in kilometres, and how long it is in metres.
+    """
     west, south, east, north = water.BOX
     found = {}
     with zipfile.ZipFile(archive) as z:
@@ -140,10 +149,9 @@ def places(archive: Path) -> dict[tuple[str, str], tuple[float, float]]:
             for row in csv.reader(text):
                 e, n = float(row[8]), float(row[9])
                 inside = west < e < east and south < n < north
-                size = max(float(row[14]) - float(row[12]), float(row[15]) - float(row[13]))
-                lake = row[7] == WATER and size > LONG
+                lake = row[7] == WATER and longest(row) > LONG
                 if inside and (lake or row[2] in PLACES.get(row[7], ())):
-                    found[row[7], row[2]] = (e / 1000, n / 1000)
+                    found[row[7], row[2]] = (e / 1000, n / 1000, longest(row))
     first = {(k, n): found[k, n] for k, names in PLACES.items() for n in names}
     return first | {key: at for key, at in found.items() if key[0] == WATER}
 
@@ -177,7 +185,7 @@ def main() -> None:
     towns = {key: at for key, at in named.items() if key[0] != WATER}
     waters = {name: at for (kind, name), at in named.items() if kind == WATER}
     data["place"], data["place_kind"] = [n for _, n in towns], [k for k, _ in towns]
-    data["place_at"] = np.array(list(towns.values()), np.float32)
+    data["place_at"] = np.array([at[:2] for at in towns.values()], np.float32)
     data |= water.rivers(folder / "oprvrs_gpkg_gb.zip")
     maps = [folder / f"opmplc_essh_{square}.zip" for square in ("sd", "ny")]
     data |= water.lakes(maps, data["river"], waters)
