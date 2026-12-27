@@ -48,6 +48,10 @@ def drops(cover: np.ndarray) -> list[int]:
 class TestSalt:
     """Crystals that lift the pigment under them and push it out."""
 
+    def test_a_crystal_may_be_smaller_than_a_pixel(self, sheet: Sheet) -> None:
+        """Salt as fine as half a pixel still marks the wash."""
+        assert salt(flat(), sheet, count=40, size_px=0.5).min() < 0.5
+
     def test_a_crystal_lifts_its_middle_and_darkens_round_it(self, sheet: Sheet) -> None:
         """One crystal leaves its share of the pigment at its centre, and more than there was in a ring."""
         got = salt(flat(), sheet, count=1, size_px=20.0, seed=4, lift=0.75)
@@ -147,6 +151,10 @@ class TestResist:
         """The marks' own coverage scales what they hold, so their edges stay soft."""
         assert np.allclose(resist(flat(), band() * 0.5, sheet)[50:90], 0.3)
 
+    def test_marks_thicker_than_full_are_full(self, sheet: Sheet) -> None:
+        """Cover that adds up to more than 1 leaves bare paper, not less than none."""
+        assert np.array_equal(resist(flat(), band() * 3, sheet), resist(flat(), band(), sheet))
+
 
 class TestSpatter:
     """Drops flicked from a brush."""
@@ -175,6 +183,20 @@ class TestSpatter:
         got = spatter(w=W, h=H, count=150, size_px=(1.0, 1.0), at=at)
         assert got[:, 100:].sum() > 2 * got[:, :100].sum()
 
+    def test_a_drop_may_fall_on_one_pixel_alone(self) -> None:
+        """A field that is over 0 at its last pixel only sends every drop there."""
+        at = np.zeros((H, W))
+        at[-1, -1] = 1.0
+        got = spatter(w=W, h=H, count=5, size_px=(2.0, 3.0), at=at)
+        assert got[-1, -1] == 1.0
+        assert not got[: H - 9].any()
+
+    def test_only_the_shares_of_the_field_matter(self) -> None:
+        """A field a million times fainter lets the same drops fall in the same places."""
+        at = np.linspace(0.1, 1.0, W) * np.ones((H, 1))
+        first = spatter(w=W, h=H, count=20, size_px=(1.0, 4.0), at=at)
+        assert np.array_equal(first, spatter(w=W, h=H, count=20, size_px=(1.0, 4.0), at=at / 2**20))
+
     def test_the_drops_repeat_for_a_seed(self) -> None:
         """One seed flicks one set of drops, another seed another, and none is a bare mask."""
         first = spatter(w=W, h=H, count=9, size_px=(1.0, 4.0), seed=1)
@@ -193,10 +215,11 @@ class TestRefusals:
         [
             ({"count": -1}, "count has a value under 0"),
             ({"size_px": 0.0}, "size_px is over 0, got 0.0"),
+            ({"size_px": np.inf}, "size_px is over 0, got inf"),
             ({"lift": 1.5}, "lift is 0 to 1, got 1.5"),
             ({"dens": np.zeros((3, 4))}, r"dens has shape \(3, 4\), and the sheet is \(140, 200\)"),
         ],
-        ids=["count", "size", "lift", "shape"],
+        ids=["count", "size", "endless", "lift", "shape"],
     )
     def test_salt_refuses(self, sheet: Sheet, given: dict[str, object], message: str) -> None:
         """A negative count, no size, a lift over 1 and another shape each raise."""
@@ -210,16 +233,20 @@ class TestRefusals:
             resist(flat(), band(), sheet, grip=-0.1)
         with pytest.raises(ValueError, match=r"^cover has shape \(3, 4\), and the sheet is"):
             resist(flat(), np.zeros((3, 4)), sheet)
+        with pytest.raises(ValueError, match=r"^dens has shape \(3, 4\), and the sheet is"):
+            resist(np.zeros((3, 4)), band(), sheet)
 
     @pytest.mark.parametrize(
         ("given", "message"),
         [
             ({"size_px": (4.0, 2.0)}, r"size_px is \(smallest, largest\), both over 0, got"),
+            ({"size_px": (0.0, 2.0)}, r"size_px is \(smallest, largest\), both over 0, got"),
+            ({"size_px": (1.0, np.inf)}, r"size_px is \(smallest, largest\), both over 0, got"),
             ({"at": np.zeros((H, W))}, "at is 0 everywhere, so no drop can fall"),
             ({"at": np.ones((3, 4))}, r"at has shape \(3, 4\), and the sheet is \(140, 200\)"),
             ({"count": -2}, "count has a value under 0"),
         ],
-        ids=["order", "nowhere", "shape", "count"],
+        ids=["order", "zero", "endless", "nowhere", "shape", "count"],
     )
     def test_spatter_refuses(self, given: dict[str, object], message: str) -> None:
         """Sizes out of order, a field with nowhere to fall, another shape and a negative count each raise."""

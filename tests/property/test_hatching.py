@@ -10,7 +10,7 @@ from pyntpot.ink.hatching import hatch
 @settings(max_examples=25, deadline=None)
 @given(
     seed=st.integers(0, 2**31),
-    near=st.floats(2.0, 6.0),
+    near=st.floats(0.5, 6.0),
     spread=st.floats(1.0, 4.0),
     swirl=st.floats(-3.0, 3.0),
 )

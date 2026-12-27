@@ -1,7 +1,10 @@
 """Letters as a coverage mask: filled, varied whole, and where the pen would write them."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+from fontTools.ttLib import TTFont
 
 from pyntpot.ink.sheet import Sheet
 from pyntpot.ink.washing import wash
@@ -41,6 +44,17 @@ def patches(mask: np.ndarray) -> list[np.ndarray]:
             patch += beside
         found.append(np.array(patch))
     return sorted(found, key=len, reverse=True)
+
+
+def test_the_face_filled_is_the_one_the_style_names(hand: Hand, tmp_path: Path) -> None:
+    """A face whose O is drawn as an l fills an l, not the vendored face's O."""
+    with TTFont(hand.font.path) as face:
+        for table in face["cmap"].tables:
+            table.cmap[ord("O")] = table.cmap[ord("l")]
+        face.save(tmp_path / "altered.ttf")
+    altered = Hand(FaceStyle(label_face=str(tmp_path / "altered.ttf")), HandStyle())
+    wide, narrow = (np.ptp(np.nonzero(cover(who, "O"))[1]) for who in (hand, altered))
+    assert narrow < wide / 2
 
 
 def test_a_letter_is_filled_and_its_counter_is_open(hand: Hand) -> None:

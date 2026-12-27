@@ -4,4 +4,21 @@
 - [x] `charge`; tests
 - [x] `wash_cells`; tests
 - [x] Exports, surface snapshot, ADR 0106, references, glossary
-- [ ] Mutation-test the changed functions
+- [x] Mutation-test the changed functions
+
+## Mutants left alive
+
+`tests/unit/ink/test_pinned_marks.py` pins what each mark paints on a small sheet, and kills most
+of what the first run left. The rest change nothing that a caller can see:
+
+- `strict=` on lists built side by side, and a `dtype` of a result that is cast afterwards
+  (`charge`, `_spread`, `_run`, `_take_up`, `_table`, `wash_cells`, `checked`).
+- A `np.clip` bound that its input never reaches, or an `out=` that only saves a copy (`charge`,
+  `soften`, the rim in `wash`).
+- `blur` at 2.6 for 1.6 in `soften`: both round to a box of 2 pixels.
+- `round(reach_px / q, 7)` for 6 in `_spread`, and one pixel more of room in `_reachable`, which
+  the front never crosses.
+- `=` rather than `|=` in `_borders`, whose array is still empty there.
+- `None` for the sheet that `bloom` is handed: `bloom` does not read it.
+- `>=` for `>` against `_RIM_PEAK`, and `<=` for `<` against `_MIN_REACH`: they part at one exact
+  number, which means nothing on its own.

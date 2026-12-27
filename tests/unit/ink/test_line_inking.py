@@ -55,13 +55,16 @@ def test_a_break_measured_over_all_the_ink_shifts_it_a_little(sheet: Sheet, pen:
 
 
 def test_a_line_drawn_twice_is_two_strokes(sheet: Sheet, pen: Brush) -> None:
-    """A repeated line is told apart by its count, so it lays more than the first alone did."""
-    once, twice = (ink_lines([LINE] * n, pen, sheet, seed=7) for n in (1, 2))
-    acc = np.zeros((H, W), np.float32)
-    for _ in range(2):
-        stamp(acc, LINE, pen, keyed_rng(7, *line_key(LINE, 1.0), 0), None)
-    assert twice.sum() > once.sum()
-    assert not np.array_equal(twice, ink_density(acc, pen, sheet))
+    """A repeated line is told apart by its count: its second stroke has bristles of its own."""
+    lay = {}
+    for counts in ((0, 1), (0, 0)):
+        acc, aux = np.zeros((H, W), np.float32), ink_aux((H, W), pen)
+        for count in counts:
+            stamp(acc, LINE, pen, keyed_rng(7, *line_key(LINE, 1.0), count), aux)
+        lay[counts] = ink_density(acc, pen, sheet, aux)
+    twice = ink_lines([LINE, LINE], pen, sheet, seed=7)
+    assert np.array_equal(twice, lay[0, 1])
+    assert not np.array_equal(twice, lay[0, 0])
 
 
 def test_a_seed_is_another_hand(sheet: Sheet, pen: Brush) -> None:

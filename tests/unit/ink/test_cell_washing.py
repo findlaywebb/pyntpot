@@ -50,6 +50,21 @@ class TestEdges:
                 heart = plane[run, line - SIDE + 14 : line - 14]
                 assert min(west.mean(), east.mean()) > 1.15 * heart.mean(), (row, seam)
 
+    @pytest.mark.parametrize(
+        ("share", "low", "high"),
+        [(1.0, 1.35, 1.6), (0.35, 1.05, 1.2), (0.0, 0.9, 1.0)],
+        ids=["all", "a-third", "none"],
+    )
+    def test_the_softening_takes_back_half_the_pool(
+        self, sheet: Sheet, share: float, low: float, high: float
+    ) -> None:
+        """The line two cells share is as much denser than their middles as the docstring says."""
+        labels = np.where(np.arange(S) < S // 2, 1, 2) * np.ones((S, 1), int)
+        body = np.array([0.5, 0.5])
+        (dens,) = wash_cells(labels, sheet, body=body, pool_share=share, options=SMOOTH)
+        seam = dens[20:-20, S // 2 - 2 : S // 2 + 2].max(axis=1).mean()
+        assert low < seam / dens[20:-20, 30:50].mean() < high
+
     def test_the_pool_is_a_share_of_the_cells_own_body(self, sheet: Sheet) -> None:
         """A cell of half the body has an edge of half the density, beside it or not."""
         labels = np.where(np.arange(S) < S // 2, 1, 2) * np.ones((S, 1), int)
@@ -120,6 +135,15 @@ class TestBodies:
         assert gapped[seam].max() == 0.0
         assert joined[seam].min() > 0.5
         assert gapped[middle(6)] == pytest.approx(joined[middle(6)], abs=0.01)
+
+
+def test_no_cells_are_bare_paper(sheet: Sheet) -> None:
+    """A raster of nothing but paper, with a table of no rows, is a bare density and no error."""
+    labels = np.zeros((S, S), int)
+    for body, planes in ((np.zeros(0), 1), (np.zeros((0, 2)), 2)):
+        got = wash_cells(labels, sheet, body=body, pool_share=0.5)
+        assert len(got) == planes
+        assert not np.any(got)
 
 
 class TestRefusals:

@@ -6,7 +6,8 @@ of its own, and reads the ink back.
 It joins no lines end to end and mixes no brushes: a drawing in two pens is two calls.
 
 Invariants: a stroke's bristles depend only on the seed and the stroke, never on the other
-strokes laid with it, save that a line repeating an earlier one is told apart by its count.
+strokes laid with it, save that a line repeating an earlier one, to the nearest pixel, is told
+apart by its count.
 """
 
 from collections import Counter
@@ -39,7 +40,8 @@ def ink_lines(
     Strokes that cross are no blacker than one heavy stroke, because the ink is
     saturated once, over all of them.
 
-    Taking a stroke out moves no bristle of the others. Their density may still
+    Taking a stroke out moves no bristle of the others, unless one of them was
+    the same line to the nearest pixel. Their density may still
     shift, by a few hundredths: every brush of the brush sheet breaks along its
     stroke (`dir_dry`), and how hard it breaks is measured over all the ink laid.
     A brush with that turned off leaves the others as they were.

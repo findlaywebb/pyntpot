@@ -105,7 +105,7 @@ def resist(dens: np.ndarray, cover: np.ndarray, sheet: Sheet, *, grip: float = 1
 
     Args:
         dens: The wash's density, `(h, w)`.
-        cover: The marks, `(h, w)` in 0 to 1.
+        cover: The marks, `(h, w)` in 0 to 1; more than 1 counts as 1.
         sheet: The paper's noise fields, whose tooth the wax catches on.
         grip: How much of the paper the marks hold, highest first: 1 is masking
             fluid, about a half is a candle, and 0 holds nothing.
@@ -118,7 +118,7 @@ def resist(dens: np.ndarray, cover: np.ndarray, sheet: Sheet, *, grip: float = 1
             in 0 to 1.
     """
     checked("dens", dens, (sheet.h, sheet.w))
-    checked("cover", cover, (sheet.h, sheet.w))
+    cover = np.minimum(checked("cover", cover, (sheet.h, sheet.w)), F32(1.0))
     _share("grip", grip)
     steps = np.linspace(0.0, 1.0, _RANKS)
     # The share of the sheet that lies lower than each pixel, so a grip means the same on any paper.

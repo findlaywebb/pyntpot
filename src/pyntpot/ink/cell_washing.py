@@ -54,8 +54,11 @@ def wash_cells(
         sheet: The paper's noise fields.
         body: The density of each cell's body: `(n,)` for one pigment or
             `(n, pigments)`. Row 0 is label 1's.
-        pool_share: How much denser a cell is at its edge, as a share of its
-            own body, so a pale cell has a pale edge.
+        pool_share: How much pigment is added at a cell's edge, as a share of
+            its own body, so a pale cell has a pale edge. The wash softens once
+            it is laid, which takes half of that back or more: at 1 the line two
+            cells share is about half as dense again as their middles, at 0.35 a
+            tenth denser, and under 0.15 it does not show.
         gap_px: The width of the line of dry paper left between two cells, in
             render pixels.
         options: The cells' edge, grain and evenness. `wet`, `flow` and
@@ -103,7 +106,7 @@ def _table(labels: np.ndarray, body: np.ndarray, shape: tuple[int, int]) -> np.n
         )
     if int(labels.max()) > len(rows):
         raise ValueError(f"labels goes up to {int(labels.max())}, and body has {len(rows)} rows")
-    rows = rows.reshape(len(rows), -1)
+    rows = rows.reshape(len(rows), rows.shape[1] if rows.ndim == _TABLE else 1)
     return np.concatenate([np.zeros((1, rows.shape[1]), F32), rows])
 
 

@@ -1,5 +1,7 @@
 """Colour dropped into a wet wash: where it goes, how far, and what it never does."""
 
+import math
+
 import numpy as np
 import pytest
 
@@ -48,6 +50,22 @@ class TestReach:
         strong = charge(drop(8.0, 0.6), sheet, reach_px=20.0, seed=2)
         assert np.allclose(weak * 3, strong, atol=1e-5)
 
+    def test_a_weak_drop_goes_as_far_beside_a_strong_one(self, sheet: Sheet) -> None:
+        """A drop runs the same with a drop five times as dense laid in the same call."""
+        weak, strong = drop(8.0, 0.2, at=(50, 110)), drop(8.0, 1.0, at=(165, 110))
+        alone = charge(weak, sheet, reach_px=30.0)
+        both = charge(np.maximum(weak, strong), sheet, reach_px=30.0)
+        assert np.allclose(alone[:, :100], both[:, :100], atol=1e-6)
+
+    def test_a_longer_reach_covers_more_whatever_the_front(self, sheet: Sheet) -> None:
+        """Over eight seeds an uneven front covers more with each reach, past every change of grid."""
+        dropped = drop(5.0)
+        areas = [
+            sum(reached(charge(dropped, sheet, reach_px=r, seed=k)) for k in range(8))
+            for r in (10.0, 14.0, 17.0, 28.0, 34.0)
+        ]
+        assert areas == sorted(areas)
+
     def test_no_reach_leaves_the_drop_where_it_fell(self, sheet: Sheet) -> None:
         """A reach under a pixel settles the drop on the paper and spreads nothing."""
         dropped = drop(8.0)
@@ -72,6 +90,15 @@ class TestBounds:
         got = charge(drop(10.0), sheet, reach_px=40.0, wet=wet)
         assert got[:, :112].any()
         assert not got[:, 112:].any()
+
+    @pytest.mark.parametrize("reach", [12.0, 30.0, 60.0], ids=["12", "30", "60"])
+    def test_a_dry_line_a_seventh_of_the_reach_wide_holds(self, sheet: Sheet, reach: float) -> None:
+        """Pigment stops at a line of dry paper that wide, though the paper beyond it is wet."""
+        wet = np.ones((S, S), np.float32)
+        wet[:, 130 : 130 + math.ceil(reach / 7)] = 0.0
+        got = charge(drop(8.0, 0.8), sheet, reach_px=reach, wet=wet, feather=0.0)
+        assert got[:, 125:130].max() > 0.1
+        assert not got[:, 130:].any()
 
     def test_it_is_never_denser_than_what_was_dropped(self, sheet: Sheet) -> None:
         """Spreading thins: nothing is darker than the drop, but for the paper's own grain."""
@@ -112,6 +139,17 @@ class TestFront:
         fingered = self.unevenness(charge(dropped, sheet, reach_px=40.0, feather=1.0))
         assert even < 0.08
         assert fingered > 2 * even
+
+    def test_a_drop_one_pixel_wide_runs(self, sheet: Sheet) -> None:
+        """The least a brush can touch still spreads."""
+        dropped = np.zeros((S, S), np.float32)
+        dropped[90, 130] = 1.0
+        assert (charge(dropped, sheet, reach_px=30.0) > 0.01).sum() > 1
+
+    def test_a_drop_denser_than_paint_can_be_is_brought_to_1(self, sheet: Sheet) -> None:
+        """However much is put down, the density stays in 0 to 1."""
+        got = charge(3.0 * drop(20.0), sheet, reach_px=12.0)
+        assert got.max() == 1.0
 
     def test_the_front_repeats_for_a_seed(self, sheet: Sheet) -> None:
         """One seed gives one front, and another seed another."""

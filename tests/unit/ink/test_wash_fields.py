@@ -5,6 +5,7 @@ import hashlib
 import numpy as np
 import pytest
 
+from pyntpot.ink.checks import checked
 from pyntpot.ink.sheet import Sheet
 from pyntpot.ink.washing import WashOptions, wash
 
@@ -73,6 +74,17 @@ class TestFields:
         wash(cover, sheet, body=body, pool=pool)
         assert (body == np.float32(0.4)).all()
         assert (pool == np.float32(0.2)).all()
+
+
+class TestChecked:
+    """What the check gives back."""
+
+    def test_a_number_comes_back_as_it_was_and_a_field_as_float32(self) -> None:
+        """A number is not made an array, and an array of whole numbers is made one of floats."""
+        assert type(checked("body", 0.5)) is float
+        got = checked("body", np.ones((2, 3), int))
+        assert got.dtype == np.float32
+        assert got.shape == (2, 3)
 
 
 class TestRefusals:

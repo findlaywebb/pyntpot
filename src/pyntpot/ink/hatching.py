@@ -126,7 +126,9 @@ def hatch(
         spacing_px: How far apart the strokes start, in render pixels, at a
             tone of 1 and at the palest tone there is.
         length_px: About how long a stroke is, in render pixels: from half to
-            1.4 times this, where nothing stops it.
+            1.4 times this, where nothing stops it. A stroke that comes out
+            shorter than 2.5 times the nearest spacing is left out, so a length
+            well under that, or a dark patch narrower than it, gets none.
         seed: The seed the starts and lengths are drawn from.
 
     Returns:
@@ -147,7 +149,7 @@ def hatch(
     count = math.ceil(_STARTS * h * w / near**2)
     starts = (rng.random((count, 2)) * (w, h)).tolist()
     halves = (rng.uniform(*_LENGTHS, count) * length_px / 2).tolist()
-    step = max(near / 2, 1.0)
+    step = near / 2
     field, placed = _Field(gap, way, step), _Placed((h, w), near)
     lines = []
     for (x, y), half in zip(starts, halves, strict=True):
