@@ -60,7 +60,7 @@ def wash_cells(
             cells share is about half as dense again as their middles, at 0.35 a
             tenth denser, and under 0.15 it does not show.
         gap_px: The width of the line of dry paper left between two cells, in
-            render pixels.
+            full-size pixels.
         options: The cells' edge, grain and evenness. `wet`, `flow` and
             `blooms` act on one wash and are refused.
 
@@ -78,15 +78,17 @@ def wash_cells(
         raise ValueError("wash_cells takes no wet, flow or blooms: each acts on one wash")
     table = _table(labels, body, (sheet.h, sheet.w))
     checked("pool_share", pool_share)
-    d = chamfer_distance(_borders(labels)) - F32(checked("gap_px", gap_px) / 2)
+    k = sheet.scale
+    # In full-size pixels from here on, so that every length below is as it is written.
+    d = chamfer_distance(_borders(labels)) * F32(1 / k) - F32(checked("gap_px", gap_px) / 2)
     shift = _EDGE_PX * (o.wobble * (sheet.coarse - 0.5) + o.dry * (sheet.fine - 0.5))
-    alpha = np.clip((d + 0.5 + shift) / _EDGE_WIDTH + 0.5, 0.0, 1.0) * (labels > 0)
+    alpha = np.clip((d + 0.5 / k + shift) / _EDGE_WIDTH + 0.5, 0.0, 1.0) * (labels > 0)
     decay = max(o.rim_px * _RIM_DECAY, _MIN_DECAY)
     rim = np.exp(-np.maximum(d, 0.0) / F32(decay)) * (0.6 + 0.8 * sheet.coarse)
     lift = (alpha * (1.0 + rim * pool_share)).astype(F32)
     out = []
     for column in table.T:
-        dens = blur(column[labels] * lift, 1.0)
+        dens = blur(column[labels] * lift, 1.0 * k)
         settle(dens, sheet, o)
         dens = soften(dens, sheet)
         # The softening runs into the gap, which is dry paper.

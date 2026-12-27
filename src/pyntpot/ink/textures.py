@@ -45,11 +45,14 @@ def salt(
 ) -> np.ndarray:
     """A wash with salt dropped on it: pale, ragged stars, each in a faint dark ring.
 
+    The stars keep their number and their size at another `Sheet.scale`, but not
+    their places: a crystal picks one of the painted pixels, and a proof has others.
+
     Args:
         dens: The wash's density, `(h, w)`.
         sheet: The paper's noise fields, whose fine one frays the stars.
         count: How many crystals fall, each on a painted pixel.
-        size_px: A crystal's radius in render pixels, more or less: from 0.6 to
+        size_px: A crystal's radius in full-size pixels, more or less: from 0.6 to
             1.4 times this.
         seed: The seed the crystals are scattered from.
         lift: The share of the pigment gone from the middle of a star.
@@ -73,7 +76,7 @@ def salt(
     ring = np.zeros_like(out)
     for nth, pick in enumerate(keyed_rng(seed, "salt").integers(0, len(ys), count)):
         own = keyed_rng(seed, nth)
-        radius = size_px * own.uniform(*_CRYSTAL)
+        radius = size_px * own.uniform(*_CRYSTAL) * sheet.scale
         box, dx, dy = _around((xs[pick], ys[pick]), math.ceil(_CRYSTAL_ROOM * radius), out.shape)
         away = np.hypot(dx, dy)
         star = _star(np.arctan2(dy, dx), radius, own) * (1.0 + 1.6 * (sheet.fine[box] - 0.5))

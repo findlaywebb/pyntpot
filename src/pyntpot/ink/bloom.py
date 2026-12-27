@@ -40,6 +40,9 @@ _RADIUS_STEPS = 4
 class Blooms:
     """What one wash's blooms are laid by.
 
+    At another `Sheet.scale` they keep their number and their size, but not their places:
+    each is seated on one of the painted pixels, and a proof has others.
+
     Attributes:
         seed: The wash's own seed, which the lots and each bloom's generator are keyed
             from.
@@ -144,7 +147,7 @@ def bloom(dens: np.ndarray, a: np.ndarray, sheet: Sheet, blooms: Blooms) -> None
     Args:
         dens: The wash's density, changed in place.
         a: The wash's alpha, so a bloom stops at the wash's edge.
-        sheet: The paper's noise fields.
+        sheet: The paper, whose scale the least sizes follow.
         blooms: What the blooms are laid by; `Blooms`' `Attributes:` give each setting.
     """
     seed, count, radius_frac = blooms.seed, blooms.count, blooms.radius_frac
@@ -154,7 +157,8 @@ def bloom(dens: np.ndarray, a: np.ndarray, sheet: Sheet, blooms: Blooms) -> None
     if count < 1 or inside.size < _MIN_BLOOM_PIXELS:
         return
     h, w = dens.shape
-    radius = float(np.clip(bloom_radius(radius_frac, inside.size), 5.0, 0.22 * min(h, w)))
+    k = sheet.scale
+    radius = float(np.clip(bloom_radius(radius_frac, inside.size), 5.0 * k, 0.22 * min(h, w)))
     if blooms.edge_clear > 0:
         clear = chamfer_distance(~thick) >= blooms.edge_clear * radius
         inside = np.flatnonzero((thick & clear).ravel())
@@ -176,7 +180,7 @@ def bloom(dens: np.ndarray, a: np.ndarray, sheet: Sheet, blooms: Blooms) -> None
         yy = (np.arange(y0, y1, dtype=F32) - cy)[:, None]
         xx = (np.arange(x0, x1, dtype=F32) - cx)[None, :]
         d = np.hypot(yy, xx) + warp * (fbm(bh, bw, r * 0.55, 3, rng) - 0.5) * r
-        front = np.exp(-(((d - r) / F32(max(r * 0.09, 1.6))) ** 2))
+        front = np.exp(-(((d - r) / F32(max(r * 0.09, 1.6 * k))) ** 2))
         box_a = a[y0:y1, x0:x1]
         box = dens[y0:y1, x0:x1]
         core = (d < r) * box_a
