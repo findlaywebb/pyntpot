@@ -46,3 +46,19 @@ Contains Met Office data under the Open Government Licence v3. `make_cet.py` bui
 | File | What it holds | Check |
 | --- | --- | --- |
 | `cet.npz` | `year` (368, 1659 to 2026), `month` (368 by 12), `annual`, degrees Celsius; a month not yet measured is NaN, December 2026 among them. | The separate daily series averages to -3.07 for January 1795, -2.11 for January 1963 and 19.83 for July 2006, agreeing with the monthly -3.1, -2.1 and 19.8. |
+
+## The Royal Charter storm, 1859
+
+Source: the NOAA/CIRES/DOE 20th Century Reanalysis, version 3, ensemble means:
+[`miscSI/prmsl.1859.nc`](https://downloads.psl.noaa.gov/Datasets/20thC_ReanV3/miscSI/prmsl.1859.nc)
+and `10mSI/uwnd.10m.1859.nc`, `10mSI/vwnd.10m.1859.nc` beside it, from NOAA PSL. A US government
+data set; the project was supported by the US Department of Energy and NOAA. `make_storm.py`
+builds it, and needs h5py: `uv run --with h5py python examples/data/history/make_storm.py FOLDER`.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `royal-charter.npz` | `time` (9, six-hourly from 25 to 27 October 1859, UTC), `lat` (29, 40 to 68 north, south first), `lon` (43, 30 west to 12 east), `pressure` in hPa, `u` and `v` (10 m wind, m/s), each 9 by 29 by 43. | Dickens dates the wreck off Anglesey to the morning of 26 October (The Uncommercial Traveller). At 53 north, 4 west, the wind that morning is from the north-east turning north, and pressure falls to 992 hPa. |
+
+The ensemble mean is a smoothed estimate from surface pressure observations: its strongest wind
+in the box is 17 m/s, far short of the hurricane force reported at the time. Draw it as the shape
+of the storm, not its strength.
