@@ -3,7 +3,7 @@
 `Plate` is the paper and what is painted on it so far. `Plate.patch` gives a `Patch`, a window of it: a plate
 holds many small things on a large sheet, and one egg or one wing is worked over its own window. Everything
 is said in full-size pixels, and a patch turns them into the pixels it is painted in, so one script paints both the
-picture and its proof. `word` and `lettered` are the only places a plate's words are set. `loose_ring` is an
+picture and its proof. `write` letters it. `loose_ring` is an
 outline a colourist's brush went round, and `soft_noise` a slow unevenness for a wash.
 
 It is a helper, not a picture. A picture copied elsewhere needs it, and `painting_kit.py`, beside it.
@@ -19,7 +19,6 @@ import numpy as np
 
 from pyntpot.ink import (
     Canvas,
-    Colour,
     PaperStyle,
     Pen,
     PigmentLayer,
@@ -32,14 +31,12 @@ from pyntpot.ink import (
     resized,
     rgb,
 )
-from pyntpot.letters import NibGroups, NibStyle, Setting, write_over
+from pyntpot.letters import InkingStyle, Setting, inscribe
 
 #: A sheet's noise fields, which a window of it takes its part of.
 _FIELDS = ("paper", "coarse", "fine", "wet", "gran")
 #: The room left round what is painted in a window, in full-size pixels: how far a wash's edge reaches.
 ROOM = 24.0
-#: The ink the plates are lettered in, a printer's brown black.
-INK = "#3a3029"
 
 
 @dataclasses.dataclass
@@ -54,7 +51,7 @@ class Plate:
     def blank(cls, w: float, h: float, *, scale: float, seed: int, style: PaperStyle) -> Self:
         """Bare paper, `w` by `h` full-size pixels, painted at a scale."""
         wide, high = round(w * scale), round(h * scale)
-        sheet = Sheet(w=wide, h=high, gran_px=4.0, seed=seed, fibre=0.25, scale=scale, damp=0.6)
+        sheet = Sheet(w=wide, h=high, gran_px=4.0, seed=seed, fibre=0.25, scale=scale, damp=0.25)
         return cls(sheet, style, paper_plate(sheet, Canvas.pixels(w=wide, h=high), style))
 
     def patch(self, left: float, top: float, right: float, bottom: float) -> "Patch":
@@ -144,39 +141,16 @@ def loose_ring(ring: np.ndarray, by_px: float, seed: int) -> np.ndarray:
     return out
 
 
-@dataclasses.dataclass(frozen=True, kw_only=True)
-class Words:
-    """How a plate's words are set: how large, how far they lean, their pen and their ink."""
-
-    size: float = 30.0
-    slant: float = 0.0
-    pen: float = 1.7
-    ink: str = INK
-    tracking: float = 0.0
-
-
-def word(text: str, at: tuple[float, float], how: Words, align: str = "middle") -> tuple[Setting, Words]:
-    """A text to letter at a place, in full-size pixels, with how it is set."""
-    lean = how.slant
-    return Setting(text, how.size, anchor=at, align=align, slant=lean, tracking=how.tracking), how
-
-
-def lettered(plate: Plate, words: Sequence[tuple[Setting, Words]], *, seed: int) -> None:
-    """Write the words on the plate, each kind with its own pen."""
+def write(plate: Plate, words: Sequence[Setting], how: InkingStyle, *, seed: int) -> None:
+    """Letter the plate. Each setting is said in full-size pixels, and set in the pixels it is painted in."""
     scale = plate.sheet.scale
-    for kind in dict.fromkeys(how for _, how in words):
-        put = [
-            dataclasses.replace(
-                one, size=one.size * scale, anchor=(one.anchor[0] * scale, one.anchor[1] * scale)
-            )
-            for one, how in words
-            if how == kind and one.anchor is not None
-        ]
-        nib = NibStyle(
-            label_ink=Colour(kind.ink),
-            label_pen_width_px=kind.pen * scale,
-            label_backing_wash=False,
+    put = [
+        dataclasses.replace(
+            one,
+            size=one.size * scale,
+            anchor=None if one.anchor is None else (one.anchor[0] * scale, one.anchor[1] * scale),
+            path=None if one.path is None else np.asarray(one.path) * scale,
         )
-        plate.image = write_over(
-            plate.image, put, NibGroups(nib=nib), gran_px=4.0 * scale, seed=seed
-        )
+        for one in words
+    ]
+    plate.image = inscribe(plate.image, put, plate.sheet, how, seed=seed)

@@ -78,6 +78,12 @@ class Shell:
         dx, dy = x - self.x, y - self.y
         return (dx * ax[0] + dy * ax[1]) * 2 / self.length, dx * side[0] + dy * side[1]
 
+    def round_it(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """The way a stroke runs that goes round the egg, bowed as the far side of a hoop is, in radians."""
+        t, off = self.own(x, y)
+        across = np.clip(off / (self.breadth / 2), -1, 1)
+        return (math.radians(self.turn_deg) + np.pi / 2 + 0.75 * across - 0.3 * t).astype(np.float32)
+
     def shade(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """How far from the light each pixel of the shell is turned, 0 to 1, and how bright a gleam it gives back."""
         t, off = self.own(x, y)
