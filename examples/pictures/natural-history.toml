@@ -3,3 +3,46 @@ place = 30
 intro = """
 Plates and journal pages after the naturalists': a plant, an animal or a stone, observed closely, drawn in pen, washed and named.
 """
+
+[[picture]]
+script = "birds_eggs"
+title = "Eggs of British birds"
+alt = "Thirty-four birds' eggs on a pale printed plate, from a guillemot's as long as a finger to a goldcrest's, each with its own colour, spots and shadow, named and numbered"
+how = """
+Every egg is drawn at one scale from its real length and breadth, by the curve F. W. Preston fitted to birds' eggs in 1953;
+how pointed each is, is the painter's own judgement. The ground is one thin `wash` that strays over the outline here and stops short of it there. The spots and scrawls are laid
+on the egg as a solid thing, so they crowd and narrow towards its edge, and the roundness and the shadow are
+`tint` in crayon grain with a few strokes of `hatch` round the form, as a lithographer would work them.
+"""
+data = "Lengths, breadths and colours: Howard Saunders, *An Illustrated Manual of British Birds*, second edition, [1899](https://archive.org/details/cu31924000047815), out of copyright. The scan has no sentence on the colours of the guillemot's egg, so those are painted from general knowledge. The arrangement is after W. C. Hewitson's coloured plates of 1846; no plate of his is copied."
+reads = ["nature/eggs.json"]
+width = 1400
+quality = 93
+
+[[picture]]
+script = "seaweed_cyanotype"
+title = "Three seaweeds, printed by the sun"
+alt = "A blue sheet with three seaweeds in white and pale blue, a forked ribbon weed, a feathery comb and a small banded thread weed, each named in white handwriting on a slip, the blue ending in brush marks"
+how = """
+The light is worked out, not the picture. Each seaweed is grown by a rule that forks or combs it, with every length, turn and width drawn afresh, so no plant here is a real
+specimen and no two branches match. Each branch has a thickness; where two cross the light is stopped twice, and where one stood off the paper its edge is
+`blurred`. What is left of the light turns the coat blue, and the coat is laid lap by lap as a flat brush would, wet at one end and dry at the other. The names are
+`lettering_density` in thick ink on slips of oiled paper, which is how Anna Atkins named hers.
+"""
+data = "After the manner of Anna Atkins, *Photographs of British Algae*, begun in 1843 and long out of copyright; no plate of hers is copied. The three names are of real British seaweeds, two of them as they were called in her day."
+width = 1100
+quality = 88
+
+[[picture]]
+script = "shells_by_number"
+title = "Twelve shells, from four numbers each"
+alt = "An engraved plate of twelve shells tinted by hand, a large nautilus with red-brown flames, a tower, a ribbed ammonite, snails, a cockle and an ormer, each named with its four numbers and a small section of its coil"
+how = """
+Every shell is the same surface: one closed curve carried round an axis, growing as it goes. W says how much it grows in a turn, D how far it stands from the axis, T how fast it slides along it and S how
+long the mouth is for its breadth. The surface is worked out in three dimensions and lit from the upper left. Its own lines of growth are cut with a `Pen` where the form
+turns hard, with a stipple from `tint` elsewhere, and each wash goes through `misfit`, so that the colour strays off the line as a colourist's did. The small section beside each name is the
+curve at every half turn.
+"""
+data = "The model is David M. Raup's: “Geometric analysis of shell coiling: general problems”, *Journal of Paleontology* 40 (5), 1966, pages 1178 to 1190. None of the numbers is his. All twelve sets were chosen by eye, to look like the kind they are named for, and no specimen was measured."
+width = 1280
+quality = 80

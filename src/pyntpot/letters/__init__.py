@@ -13,7 +13,7 @@ a grid of cells.
 
 Period lettering fills a face's outlines rather than running a nib along them: `inscribe` lays
 settings on a picture in the faces they name, `lettering_density` gives the ink alone, `InkingStyle` is
-what the hand and the ink do, with `ENGRAVED`, `PENNED` and `PENCILLED` made ready, `face_names` lists
+what the hand and the ink do, with `ENGRAVED`, `PENNED`, `PENCILLED` and `CRAYONED` made ready, `face_names` lists
 the faces the package carries, and `measure_setting` is how wide and tall a setting is. `paragraph`
 wraps a text to a width, and `mixed_line` sets pieces in several faces and sizes as one line.
 
@@ -29,7 +29,7 @@ from pyntpot.letters.glyph_run import measure_setting
 from pyntpot.letters.grid_labels import LabelStyle, label_grid, write_over
 from pyntpot.letters.hand import Hand
 from pyntpot.letters.image_lettering import letter_over
-from pyntpot.letters.inking import ENGRAVED, PENCILLED, PENNED, InkingStyle
+from pyntpot.letters.inking import CRAYONED, ENGRAVED, PENCILLED, PENNED, InkingStyle
 from pyntpot.letters.inscription import inscribe, lettering_density
 from pyntpot.letters.labelled_lines import LabelledLines, TickStyle, Turned, axis, leader, scale_bar
 from pyntpot.letters.nib import NibSurface, nib_plate, nib_rgba
@@ -40,6 +40,7 @@ from pyntpot.letters.typesetting import mixed_line, paragraph
 from pyntpot.letters.word import paint_word
 
 __all__: list[str] = [
+    "CRAYONED",
     "ENGRAVED",
     "PENCILLED",
     "PENNED",

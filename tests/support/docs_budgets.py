@@ -19,6 +19,8 @@ from support.docs_images_021a import SHARES_021A
 from support.docs_images_021b import SHARES_021B
 from support.docs_images_021c import SHARES_021C
 from support.docs_images_021d import SHARES_021D
+from support.docs_images_028 import SHARES_028
+from support.docs_images_029 import SHARES_029
 from support.docs_images_031 import SHARES_031
 from support.docs_images_release import SHARES_RELEASE
 
@@ -57,7 +59,9 @@ SLICE_SHARE_BYTES: dict[str, int] = {
     **SHARES_021B,
     **SHARES_021C,
     **SHARES_021D,
+    **SHARES_029,
     **SHARES_031,
+    **SHARES_028,
 }
 
 #: The most all of `docs/images/` may weigh.

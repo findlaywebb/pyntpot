@@ -76,7 +76,8 @@ def lettering_density(
             print hand. Each of its `lines` is a row, 1.06 of the size below the last. Its `ink` and
             `backing_wash` are not read.
         sheet: The paper it is written on, whose tooth a pencil shows and whose `scale` the inking follows.
-        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED` or one made from them.
+        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED`, `CRAYONED` or one
+            made from them.
         seed: Which hand, among all that would write it.
 
     Returns:
@@ -107,9 +108,12 @@ def inscribe(
         settings: What is written and where, in the image's pixels. A setting with no `face` is filled
             in the print hand. Each of its `lines` is a row, 1.06 of the size below the last. An `ink`
             of `"label"` is the inking's own; any other is a `#rrggbb`. `backing_wash` is not read.
+            A joined face is bent along its `path`, and is seen to be where the curve's radius is
+            under four times the size.
         sheet: The paper the picture was painted on, whose tooth a pencil shows and whose `scale` the
             inking follows.
-        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED` or one made from them.
+        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED`, `CRAYONED` or one
+            made from them.
         seed: Which hand, among all that would write it.
 
     Returns:

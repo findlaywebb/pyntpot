@@ -14,6 +14,33 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The dark lines in the light of the Sun](astronomy.md#the-dark-lines-in-the-light-of-the-sun), [Stars known to have planets](astronomy.md#stars-known-to-have-planets).
 
+## [Data by hand](data-by-hand.md)
+
+[![The march on Moscow](data-by-hand/thumbnails/march-on-moscow.webp "The march on Moscow")](data-by-hand.md#the-march-on-moscow)
+[![The causes of mortality](data-by-hand/thumbnails/causes-of-mortality.webp "The causes of mortality")](data-by-hand.md#the-causes-of-mortality)
+[![The price of wheat, and wages, 1565 to 1821](data-by-hand/thumbnails/wheat-and-wages.webp "The price of wheat, and wages, 1565 to 1821")](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821)
+
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821).
+
+## [Natural history](natural-history.md)
+
+[![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
+[![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
+[![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
+
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each).
+
+## [Abstracts](abstracts.md)
+
+[![Marbled endpaper](abstracts/thumbnails/marbled-endpaper.webp "Marbled endpaper")](abstracts.md#marbled-endpaper)
+[![Broken discs](abstracts/thumbnails/broken-discs.webp "Broken discs")](abstracts.md#broken-discs)
+[![Magic squares, after Klee](abstracts/thumbnails/magic-squares.webp "Magic squares, after Klee")](abstracts.md#magic-squares-after-klee)
+[![An attractor in drypoint](abstracts/thumbnails/attractor-drypoint.webp "An attractor in drypoint")](abstracts.md#an-attractor-in-drypoint)
+[![Ink dropped in water](abstracts/thumbnails/ink-in-water.webp "Ink dropped in water")](abstracts.md#ink-dropped-in-water)
+[![Rubbing of a floor](abstracts/thumbnails/floor-rubbing.webp "Rubbing of a floor")](abstracts.md#rubbing-of-a-floor)
+
+[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor).
+
 ## [Showpieces](showpieces.md)
 
 [![Koi](showpieces/thumbnails/koi.webp "Koi")](showpieces.md#koi)

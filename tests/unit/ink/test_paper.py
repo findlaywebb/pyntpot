@@ -10,6 +10,7 @@ from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.style import PaperStyle
 
 from support.paths import CLASSIC_PLATE
+from support.specks import speck_extents
 
 
 def _paper(style: PaperStyle, display_px: int = 90) -> np.ndarray:
@@ -69,28 +70,6 @@ def _big(style: PaperStyle, gran_px: float = 3.0) -> np.ndarray:
     """The paper plate of a 360 by 240 canvas on a fresh sheet."""
     sheet = Sheet(w=360, h=240, gran_px=gran_px, seed=11)
     return paper_plate(sheet, Canvas(0, 0, 360, 240, 360, 240), style, 360)
-
-
-def _speck_extents(mask: np.ndarray) -> list[int]:
-    """The longer side of each 4-connected component's bounding box in `mask`."""
-    seen = np.zeros_like(mask)
-    extents = []
-    for y, x in zip(*np.nonzero(mask), strict=True):
-        if seen[y, x]:
-            continue
-        seen[y, x] = True
-        stack, ys, xs = [(y, x)], [y], [x]
-        while stack:
-            cy, cx = stack.pop()
-            for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
-                inside = 0 <= ny < mask.shape[0] and 0 <= nx < mask.shape[1]
-                if inside and mask[ny, nx] and not seen[ny, nx]:
-                    seen[ny, nx] = True
-                    stack.append((ny, nx))
-                    ys.append(ny)
-                    xs.append(nx)
-        extents.append(int(max(max(ys) - min(ys), max(xs) - min(xs))) + 1)
-    return extents
 
 
 class TestClassicEdge:
@@ -159,7 +138,7 @@ class TestWarmEdge:
         clean = _big(PaperStyle(paper_foxing=0.0))
         hit = np.abs(_big(PaperStyle()) - clean).max(axis=2) > 0
         assert 0.0 < hit.mean() < 0.01
-        assert max(_speck_extents(hit)) <= 2 * 3.0
+        assert max(speck_extents(hit)) <= 2 * 3.0
 
     def test_the_share_of_foxed_paper_does_not_follow_the_grain(self):
         """A coarser grain touches the same share of the sheet."""

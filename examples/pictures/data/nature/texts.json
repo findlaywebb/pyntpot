@@ -1,0 +1,34 @@
+{
+ "grasmere_daffodils": {
+  "from": "Dorothy Wordsworth, Grasmere journal, Thursday 15 April 1802, ed. Knight, 1897, vol. 1",
+  "text": "When we were in the woods beyond Gowbarrow Park we saw a few daffodils close to the water-side. We fancied that the sea had floated the seeds ashore, and that the little colony had so sprung up. But as we went along there were more and yet more; and at last, under the boughs of the trees, we saw that there was a long belt of them along the shore, about the breadth of a country turnpike road. I never saw daffodils so beautiful. They grew among the mossy stones about and above them; some rested their heads upon these stones, as on a pillow, for weariness; and the rest tossed and reeled and danced, and seemed as if they verily laughed with the wind, that blew upon them over the lake; they looked so gay, ever glancing, ever changing. This wind blew directly over the lake to them. There was here and there a little knot, and a few stragglers higher up; but they were so few as not to disturb the simplicity, unity, and life of that one busy highway."
+ },
+ "selborne_swifts": {
+  "from": "Gilbert White, The Natural History of Selborne, to Thomas Pennant, Letter X",
+  "text": "How strange is it that the swift, which seems to live exactly the same life with the swallow and house-martin, should leave us before the middle of August invariably! while the latter stay often till the middle of October; and once I saw numbers of house-martins on the seventh of November. The martins and red-wing fieldfares were flying in sight together; an uncommon assemblage of summer and winter birds."
+ },
+ "selborne_tortoise": {
+  "from": "Gilbert White, The Natural History of Selborne, to Daines Barrington, Letter L",
+  "text": "While I was writing this letter, a moist and warm afternoon, with the thermometer at 50, brought forth troupe of shell-snails; and, at the same juncture, the tortoise heaved up the mould and put out its head; and the next morning came forth, as it were raised from the dead; and walked about till four in the afternoon. This was a curious coincidence! a very amusing occurrence!"
+ },
+ "darwin_beetles": {
+  "from": "Charles Darwin, Autobiography, ed. Francis Darwin",
+  "text": "I will give a proof of my zeal: one day, on tearing off some old bark, I saw two rare beetles, and seized one in each hand; then I saw a third and new kind, which I could not bear to lose, so that I popped the one which I held in my right hand into my mouth. Alas! it ejected some intensely acrid fluid, which burnt my tongue so that I was forced to spit the beetle out, which was lost, as was the third one."
+ },
+ "dickens_royal_charter": {
+  "from": "Charles Dickens, The Uncommercial Traveller, The Shipwreck",
+  "text": "O reader, haply turning this page by the fireside at Home, and hearing the night wind rumble in the chimney, that slight obstruction was the uppermost fragment of the Wreck of the Royal Charter, Australian trader and passenger ship, Homeward bound, that struck here on the terrible morning of the twenty-sixth of this October, broke into three parts, went down with her treasure of at least five hundred human lives, and has never stirred since!"
+ },
+ "howard_cirrus": {
+  "from": "Luke Howard, On the Modifications of Clouds, 3rd ed., 1865",
+  "text": "Parallel, flexuous, or diverging fibres, extensible by increase in any or in all directions."
+ },
+ "howard_cumulus": {
+  "from": "Luke Howard, On the Modifications of Clouds, 3rd ed., 1865",
+  "text": "Convex or conical heaps, increasing upward from a horizontal base."
+ },
+ "howard_stratus": {
+  "from": "Luke Howard, On the Modifications of Clouds, 3rd ed., 1865",
+  "text": "A widely extended, continuous, horizontal sheet, increasing from below upward."
+ }
+}

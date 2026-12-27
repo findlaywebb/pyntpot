@@ -15,6 +15,7 @@ from collections.abc import Callable, Sequence
 import numpy as np
 
 from pyntpot.ink.keyed import line_key
+from pyntpot.ink.line_geometry import is_closed
 from pyntpot.ink.line_redrawing import (
     Draws,
     Looseness,
@@ -48,7 +49,7 @@ def redraw(
     Args:
         shapes: The drawing, back to front.
         line: How loosely each stroke is redrawn, or a function that redraws a shape's lines. None
-            leaves the strokes as they are.
+            leaves the strokes as they are. One with dashes is gone over once, whatever `again` is.
         colour: How loosely the edge of each fill is redrawn. A shape's rings stray together, so a
             hole keeps its place in its outline. None leaves the fills as they are.
         seed: Another seed is another try.
@@ -77,11 +78,15 @@ class Part:
         shape: The part, with the colour of what it is and no other.
         fill: Whether it is a fill.
         of: Where the shape it is part of stands in the drawing.
+        inner: Whether it is lines that end, and not the edge of a fill: veins, not the outline.
+        rings: Its lines as redrawn, but unbroken by the pulls they are drawn in, and gone over once.
     """
 
     shape: Shape
     fill: bool
     of: int
+    inner: bool = False
+    rings: list[np.ndarray] = dataclasses.field(default_factory=list)
 
 
 def redrawn_parts(
@@ -91,8 +96,13 @@ def redrawn_parts(
     *,
     seed: int,
     share_edges: bool,
+    open_apart: bool = False,
 ) -> list[Part]:
-    """`redraw`, with every fill and stroke apart and told where it came from."""
+    """`redraw`, with every fill and stroke apart and told where it came from.
+
+    With `open_apart`, a stroke that has both closed lines and open ones is two parts, in that order,
+    and `Part.inner` is told.
+    """
     if colour is not None and breaks_line(colour):
         raise ValueError("the edge of a fill takes no ends_px, pull_px or again: it is one line")
     parts = [
@@ -100,18 +110,28 @@ def redrawn_parts(
         for i, shape in enumerate(shapes)
         for part in _parts(shape, i, plain_is_fill=colour is not None)
     ]
+    if open_apart:
+        parts = [
+            half
+            for part in parts
+            for half in _by_ends(part, edges=shapes[part.of].fill is not None)
+        ]
     drawn = [line_arrays(part.shape) for part in parts]
     fills = [i for i, part in enumerate(parts) if part.fill]
     strokes = [i for i, part in enumerate(parts) if not part.fill]
     if colour is not None and colour != Looseness():
         edges = _edges([drawn[i] for i in fills], colour, seed, share=share_edges)
         drawn = _put_back(drawn, fills, edges)
+    rings = drawn
     if line is not None:
-        pulls = _strokes([drawn[i] for i in strokes], line, seed, share=share_edges)
-        drawn = _put_back(drawn, strokes, pulls)
+        before = [drawn[i] for i in strokes]
+        hows = [_for_dashes(parts[i].shape, line) for i in strokes]
+        drawn = _put_back(drawn, strokes, _strokes(before, hows, seed, share=share_edges))
+        if isinstance(line, Looseness):
+            rings = _put_back(rings, strokes, _rings(before, line, seed, share=share_edges))
     return [
-        dataclasses.replace(part, shape=with_lines(part.shape, lines))
-        for part, lines in zip(parts, drawn, strict=True)
+        dataclasses.replace(part, shape=with_lines(part.shape, lines), rings=whole)
+        for part, lines, whole in zip(parts, drawn, rings, strict=True)
         if lines
     ]
 
@@ -126,6 +146,21 @@ def _parts(shape: Shape, of: int, *, plain_is_fill: bool) -> list[Part]:
     return [
         Part(fill, fill=True, of=of),
         Part(dataclasses.replace(shape, fill=None), fill=False, of=of),
+    ]
+
+
+def _by_ends(part: Part, *, edges: bool) -> list[Part]:
+    """A stroke's closed lines and its open ones; the open ones are inner unless they edge a fill."""
+    if part.fill:
+        return [part]
+    lines = line_arrays(part.shape)
+    closed = [line for line in lines if is_closed(line)]
+    rest = [line for line in lines if not is_closed(line)]
+    halves = ((closed, False), (rest, bool(closed) or not edges))
+    return [
+        dataclasses.replace(part, shape=with_lines(part.shape, half), inner=inner)
+        for half, inner in halves
+        if half
     ]
 
 
@@ -169,15 +204,47 @@ def _as_ring(line: np.ndarray) -> np.ndarray:
 
 
 def _strokes(
-    shapes: list[list[np.ndarray]], how: Looseness | LineChange, seed: int, *, share: bool
+    shapes: list[list[np.ndarray]],
+    hows: Sequence[Looseness | LineChange],
+    seed: int,
+    *,
+    share: bool,
 ) -> list[list[np.ndarray]]:
     """The strokes each shape's lines become; with `share`, none along a stretch already drawn."""
     if share:
         new = iter(cut_at_meetings([line for shape in shapes for line in shape]).first_met())
         shapes = [[stretch for _ in shape for stretch in next(new)] for shape in shapes]
+    return [
+        _by_hand(shape, how, seed) if shape else [] for shape, how in zip(shapes, hows, strict=True)
+    ]
+
+
+def _by_hand(lines: list[np.ndarray], how: Looseness | LineChange, seed: int) -> list[np.ndarray]:
+    """One shape's lines as the strokes they become."""
     if isinstance(how, Looseness):
-        return [
-            [pull for line in shape for pull in strokes_redrawn(line, how, Draws.of(line, seed))]
-            for shape in shapes
-        ]
-    return [how(shape, seed) if shape else [] for shape in shapes]
+        return [pull for line in lines for pull in strokes_redrawn(line, how, Draws.of(line, seed))]
+    return how(lines, seed)
+
+
+def _for_dashes(shape: Shape, how: Looseness | LineChange) -> Looseness | LineChange:
+    """How a shape is redrawn: once over where it has dashes, for a second would fill their gaps."""
+    if shape.dashes and isinstance(how, Looseness):
+        return dataclasses.replace(how, again=0.0)
+    return how
+
+
+def _rings(
+    shapes: list[list[np.ndarray]], how: Looseness, seed: int, *, share: bool
+) -> list[list[np.ndarray]]:
+    """The lines `_strokes` redraws, by the same draws, with nothing in them broken or repeated."""
+
+    def unbroken(line: np.ndarray) -> np.ndarray:
+        """One of them."""
+        return edge_redrawn(line, how, Draws.of(line, seed), held=not is_closed(line))
+
+    if not share:
+        return [[unbroken(line) for line in shape] for shape in shapes]
+    cut = cut_at_meetings([line for shape in shapes for line in shape])
+    redrawn = cut.each_first_met(unbroken)
+    joined = iter([cut.joined(i, redrawn) for i in range(len(cut.parts))])
+    return [[next(joined) for _ in shape] for shape in shapes]

@@ -18,6 +18,7 @@ import numpy.typing as npt
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.gradient import Gradient
 from pyntpot.ink.line_geometry import checked_line
+from pyntpot.ink.mask_tracing import traced
 from pyntpot.ink.polyline import Point
 from pyntpot.ink.raster import fill_cov
 from pyntpot.ink.sheet import Canvas
@@ -131,6 +132,42 @@ class Shape:
             stroke=stroke,
             stroke_width=stroke_width,
             classes=classes,
+        )
+
+    @classmethod
+    def from_mask(
+        cls,
+        mask: np.ndarray,
+        *,
+        tolerance: float = 0.1,
+        fill: Colour | None = None,
+        stroke: Colour | None = None,
+        stroke_width: float = 0.0,
+        classes: tuple[str, ...] = (),
+    ) -> "Shape":
+        """A shape from what a mask covers, so that what a program painted can be redrawn by hand.
+
+        Args:
+            mask: The coverage, `(h, w)` in 0 to 1. The outline runs where it is a half.
+            tolerance: The furthest, in pixels, a point left out may stand off the outline.
+            fill: The fill colour, if it is filled.
+            stroke: The stroke colour, if it is stroked.
+            stroke_width: The stroke's width.
+            classes: What to find it by.
+
+        Returns:
+            One shape, with a closed line for each edge and each hole. Its `mask` is this mask,
+            near enough.
+
+        Raises:
+            ValueError: When the mask covers nothing, is not `(h, w)` or is not finite, or the
+                tolerance is under 0.
+        """
+        lines = traced(mask, tolerance)
+        if not lines:
+            raise ValueError("the mask covers nothing")
+        return cls.from_points(
+            lines, fill=fill, stroke=stroke, stroke_width=stroke_width, classes=classes
         )
 
     def mask(self, *, w: int, h: int) -> np.ndarray:

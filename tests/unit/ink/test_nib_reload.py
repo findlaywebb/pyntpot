@@ -9,7 +9,8 @@ from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.sheet import Sheet
-from pyntpot.ink.stamping import _nib_spent, stamp
+from pyntpot.ink.stamping import stamp
+from pyntpot.ink.stroke_path import nib_spent
 
 #: Just either side of a dip, in pressure-weighted render pixels.
 EPSILON = 1e-6
@@ -31,11 +32,11 @@ def repro_pen(pen_reservoir: float = 22.0, pen_starve: bool = True) -> Brush:
 def either_side_of_dips(pen: Brush, count: int) -> tuple[np.ndarray, np.ndarray]:
     """The spent share just before and just after each of the first `count` dips."""
     dips = pen.dip_px * np.arange(1, count + 1)
-    return _nib_spent(dips - EPSILON, pen), _nib_spent(dips + EPSILON, pen)
+    return nib_spent(dips - EPSILON, pen), nib_spent(dips + EPSILON, pen)
 
 
 class TestTheSpentShare:
-    """`_nib_spent` itself: no step at any dip, whatever the reservoir."""
+    """`nib_spent` itself: no step at any dip, whatever the reservoir."""
 
     def test_the_spent_share_is_continuous_at_the_dip(self) -> None:
         """On the repro nib the share spent just before the first dip is the share just after it."""
@@ -52,7 +53,7 @@ class TestTheSpentShare:
     def test_a_small_reservoir_never_spends_the_whole_load(self) -> None:
         """The carried share approaches a limit below 1, so the line never reaches no width."""
         pen = repro_pen(pen_reservoir=0.5)
-        spent = _nib_spent(np.linspace(0.0, 40 * pen.dip_px, 4001), pen)
+        spent = nib_spent(np.linspace(0.0, 40 * pen.dip_px, 4001), pen)
         assert float(spent.min()) == 0.0
         assert float(spent.max()) == pytest.approx(0.9119, abs=1e-4)
 
@@ -60,12 +61,12 @@ class TestTheSpentShare:
         """A stroke shorter than one dip spends as a single load, `1 - exp(-run / run_px)`."""
         pen = repro_pen()
         run = np.array([0.0, 50.0, 110.0])
-        np.testing.assert_allclose(_nib_spent(run, pen), [0.0, 0.3653, 0.6321], atol=1e-4)
+        np.testing.assert_allclose(nib_spent(run, pen), [0.0, 0.3653, 0.6321], atol=1e-4)
 
     def test_the_refill_eases_over_two_nib_widths(self) -> None:
         """Two nib widths past a dip, the carried share has fallen by `e` on top of the fresh run."""
         pen = repro_pen()
-        spent = _nib_spent(np.array([pen.dip_px + 2.0 * pen.width]), pen)
+        spent = nib_spent(np.array([pen.dip_px + 2.0 * pen.width]), pen)
         assert float(spent[0]) == pytest.approx(0.3400, abs=1e-4)
 
 

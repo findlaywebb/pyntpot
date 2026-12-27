@@ -35,6 +35,18 @@ pass failed on a plate under 32 pixels a side.
   against the Color of Art Pigment Database (artiscreation.com) on 2026-12-27; their colours and transparencies are chosen by eye, as no source
   gives them. The pigment sheet leaves them out unless they are named, and lays them on indigo, because pale paint on cream paper shows nothing.
 
+- **A toned paper is a `PaperStyle`.** `paper_pulp` shows flecks, blotches and fibres, and `paper_edge="aged"` is an old sheet's edge: tan in
+  patches, more at some corners and where it was held, with a rim rubbed paler in places. Toward tan is darker on a cream sheet and paler on a dark one, so
+  one edge does for both. An even vignette reads as a photo filter at full size. Both are off unless asked for. `PAPERS` names six: `buff`, `brown`, `blue_grey`, `night`, `black` and `cyanotype`. The pulp has a generator of its own, so no
+  field drawn after it moves. `Sheet.noise` takes a generator, which is how a mark draws a field at the sheet's scale without moving the sheet's own.
+
+- **Pastel is a thickness of powder, and the share it hides is `1 - exp(-thickness)`.** `pastel(cover, sheet, *, pressure, rub, rub_angle, seed)`. The
+  thickness's logarithm follows the tooth, the powder's own specks, lumps of 14 pixels and the felt, so a tone has one hump of thin dust and a long tail
+  of full grains. A threshold on the tooth, the first attempt, came out in two values like a stencil. A finger's smear is an average along one line that is
+  pressed into the hollows and misses in places. Dust has no argument: a pastel without it is the stencil again.
+  A pigment that covers hides far more of the paper than its density says, so the density handed back is that share to the power 2.2, fitted to the body
+  colours; without it the paper was grey between the grains.
+
 ## Alternatives
 
 - **A length in pixels, multiplied by the caller.** What the showpieces do. It cannot reach a length the caller is not asked for.

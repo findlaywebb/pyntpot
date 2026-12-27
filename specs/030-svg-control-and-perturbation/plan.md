@@ -127,12 +127,14 @@ def write_svg(shapes: Sequence[Shape], path: Path, *, w: int, h: int, tolerance:
 
 # handling.py
 Grade = float | tuple[float, float]                         # one strength, or from one to another
-LayFill = Callable[[np.ndarray, np.ndarray, Sheet, int], np.ndarray]     # cover, body, sheet, seed
+LayFill = Callable[[np.ndarray, Mapping[str, np.ndarray], Sheet, int], Mapping[str, np.ndarray]]
+                                             # cover, the strength of each pigment, sheet, seed
 LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]  # lines, width, sheet, seed
 class Handling:                                             # None: as an earlier entry says
     pigment: str | Mapping[str, Grade] | None
     fill: str | LayFill | None                              # "wash", "hatch", "stipple", "none"
     body: Grade | None; pool: float | None; grain: float | None; gap_px: float | None
+    line_gap_px: float | None; open_width: float | None
     toward_deg: float | None                                # the way a Grade runs: 0 right, 90 down
     spacing_px: tuple[float, float] | None; length_px: float | None      # hatching, stipple
     angle_deg: float | np.ndarray | None; follow: str | None             # the way hatching runs
@@ -153,7 +155,7 @@ def paint_by_recipe(shapes, recipe: Recipe, *, w: int, h: int, seed: int = 0,
                     scale: float = 1.0) -> np.ndarray
 ```
 
-Private: `displacement.py` (the field), `shared_edges.py`, `contouring.py` (mask to rings),
+Private: `displacement.py` (the field), `shared_edges.py`, `mask_tracing.py` (mask to rings),
 `part_laying.py` (one part's densities), `svg_tree.py`, `svg_style_sheet.py`, `svg_gradient.py`.
 
 ## Prescribed decisions
@@ -216,6 +218,13 @@ gives that look, not the same pixels.
 - Geometry first: `leave_out`, `outline_px`, `warp`, `vary`, `redraw`. Then fills, then strokes.
 - A fill is painted round the shapes in front of it, less `gap_px`. One with opacity under 1 is glazed
   over and reserves nothing.
+- A stroke is inked whole, then taken away where a later opaque shape is: within the outline that shape's
+  stroke was redrawn as, unbroken, or its fill where it has none; less or more by `line_gap_px`. A line no
+  deeper in than half its width is left, so a shared border keeps its width. Strokes that stop at
+  different things in one place are inked in different batches.
+- A wash is laid by `crisp_washing.lay_crisp`: a distance from the edge, moved by the sheet's own noise,
+  less than a pixel from paint to none, then softened by `Handling.damp`, 0 until it is set.
+- `open_width` is a further width for lines that end, unless they are the edge of a fill.
 - Hatching runs along `follow`, a selector: the direction of the drawing's own lines that it picks, the
   nearest counting most, so a wing's strokes run with its veins. Without it, along `angle_deg`, a number
   or an `(h, w)` array; without either, along `toward_deg`.
@@ -275,7 +284,7 @@ file and the key, with `did_you_mean`.
   (`_window`), `__init__.py`; `src/pyntpot/maps/cli_drawing.py` (`--recipe FILE`, refused beside
   `--brush`).
 - Tests, one file a module: `tests/unit/ink/test_displacement.py`, `test_line_redrawing.py`,
-  `test_shape_redrawing.py`, `test_shared_edges.py`, `test_placing.py`, `test_contouring.py`,
+  `test_shape_redrawing.py`, `test_shared_edges.py`, `test_placing.py`, `test_mask_tracing.py`,
   `test_svg_writing.py`, `test_handling.py`, `test_recipe_file.py`, `test_recipe_painting.py`,
   `test_svg_use.py`, `test_svg_style_sheet.py`, `test_svg_gradient.py`;
   `tests/property/test_redrawing.py`, `test_svg_round_trip.py`. Cases in `test_svg_refusals.py`,

@@ -79,6 +79,8 @@ in the picture's own.
 
 ::: pyntpot.letters.PENCILLED
 
+::: pyntpot.letters.CRAYONED
+
 ::: pyntpot.letters.face_names
 
 ::: pyntpot.letters.measure_setting

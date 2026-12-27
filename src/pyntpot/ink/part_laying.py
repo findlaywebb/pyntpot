@@ -17,16 +17,18 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from pyntpot.ink.brush import Brush, brush_from_id
+from pyntpot.ink.crisp_washing import Drift, lay_crisp
 from pyntpot.ink.handling import PENS, TINTS, Grade, Settled
 from pyntpot.ink.hatching import hatch
+from pyntpot.ink.keyed import keyed_rng, line_key
 from pyntpot.ink.line_directions import directions_along
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.noise import F32
 from pyntpot.ink.pen import Pen
+from pyntpot.ink.shapes import Shape
 from pyntpot.ink.sheet import Sheet
 from pyntpot.ink.tinting import tint
-from pyntpot.ink.washing import WashOptions, wash
 from pyntpot.ink.windowing import Window
 
 #: The width of the line hatching is drawn with, in full-size pixels.
@@ -53,6 +55,7 @@ class Ground:
         whole: The part's whole shape, which its strength is graded across.
         sheet: The paper under it, as large as the cover.
         window: Where on the plate that is.
+        drift: What the paper does to a wash there.
         guides: The lines its hatching follows, in the plate's render pixels.
     """
 
@@ -60,6 +63,7 @@ class Ground:
     whole: np.ndarray
     sheet: Sheet
     window: Window
+    drift: Drift
     guides: Sequence[np.ndarray] = ()
 
 
@@ -79,23 +83,22 @@ def lay_fill(
     """
     toward = math.radians(how.toward_deg)
     body = graded(ground.whole, how.body, toward)
-    out = {}
-    for number, (name, strength) in enumerate(mix.items()):
-        local = body * graded(ground.whole, strength, toward)
-        if not local.any():
-            continue  # bare paper
-        if not isinstance(how.fill, str):
-            out[name] = how.fill(ground.cover, local, ground.sheet, seed)
-        elif how.fill == "hatch":
-            # A set of strokes of its own for each pigment, so that two lie side by side.
-            out[name] = _hatched(how, local, ground, seed=seed + number)
-        elif how.fill in TINTS:
-            out[name] = _tinted(how, local, ground, seed=seed + number)
-        else:
-            options = WashOptions(gran=how.grain)
-            pool = local * F32(how.pool)
-            out[name] = wash(ground.cover, ground.sheet, body=local, pool=pool, options=options)
-    return out
+    strengths = {
+        name: body * graded(ground.whole, strength, toward) for name, strength in mix.items()
+    }
+    # One of no strength is bare paper.
+    strengths = {name: strength for name, strength in strengths.items() if strength.any()}
+    cover, sheet = ground.cover, ground.sheet
+    if not isinstance(how.fill, str):
+        return dict(how.fill(cover, strengths, sheet, seed))
+    if how.fill == "wash":
+        return lay_crisp(cover, strengths, sheet, ground.drift, pool=how.pool, grain=how.grain)
+    # Marks of its own for each pigment, so that two lie side by side.
+    lay = _hatched if how.fill == "hatch" else _tinted
+    return {
+        name: lay(how, strength, ground, seed=seed + number)
+        for number, (name, strength) in enumerate(strengths.items())
+    }
 
 
 def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np.ndarray:
@@ -123,6 +126,12 @@ def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np
     first, last = float(inside.min()), float(inside.max())
     share = np.clip((along - F32(first)) / F32(max(last - first, 1.0)), 0.0, 1.0)
     return F32(strength[0]) + F32(strength[1] - strength[0]) * share
+
+
+def part_seed(shape: Shape, sheet: Sheet, seed: int) -> int:
+    """A seed of the part's own, from its first line at full size."""
+    first = np.array(shape.lines[0]) / sheet.scale
+    return int(keyed_rng(seed, "part", *line_key(first, 1.0)).integers(1 << 31))
 
 
 def point_of(how: Settled, width: float) -> Brush | Pen:

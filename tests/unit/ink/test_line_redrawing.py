@@ -192,13 +192,34 @@ class TestStrokes:
         assert starts == {(50.0, 50.0), (250.0, 50.0), (250.0, 250.0), (50.0, 250.0)}
 
     def test_some_strokes_are_gone_over_twice(self) -> None:
-        """At a share of 0.3 about that many lines get a second pass, most of the line long."""
+        """At a share of 0.3 about that many lines get a second pass over a part of them."""
         drawn = [redraw_line(STRAIGHT, Looseness(again=0.3), seed=seed) for seed in range(200)]
         twice = [strokes[1] for strokes in drawn if len(strokes) > 1]
         assert len(twice) / 200 == pytest.approx(0.3, abs=0.08)
-        assert all(0.25 * 400 < length(second) < 1.05 * 400 for second in twice)
-        apart = np.concatenate([second[:, 1] - 40 for second in twice])
-        assert np.sqrt((apart**2).mean()) == pytest.approx(1.2, rel=0.2)
+        assert all(0.3 * 400 < length(second) < 1.05 * 240 for second in twice)
+
+    def test_a_second_pass_lies_on_the_first_at_one_end_and_leaves_it_by_the_other(self) -> None:
+        """Which end that is is a matter of chance; it is off by `again_px` once it has left."""
+        ends = []
+        for seed in range(200):
+            _, second = redraw_line(STRAIGHT, Looseness(again=1.0, again_px=2.0), seed=seed)
+            ends.append(np.abs(second[[0, -1], 1] - 40))
+        on = np.array(ends) < 1e-9
+        assert (on.any(axis=1) & ~on.all(axis=1)).all()
+        assert 70 < on[:, 0].sum() < 130
+        assert np.sqrt((np.max(ends, axis=1) ** 2).mean()) == pytest.approx(2.0, rel=0.2)
+
+    def test_each_pull_may_be_gone_over(self) -> None:
+        """A long line made in pulls has some of them gone over, not a second pass of its own."""
+        how = Looseness(pull_px=60.0, pull_gap_px=0.0, again=0.5)
+        once = [
+            len(redraw_line(STRAIGHT, Looseness(pull_px=60.0, pull_gap_px=0.0), seed=seed))
+            for seed in range(60)
+        ]
+        twice = [redraw_line(STRAIGHT, how, seed=seed) for seed in range(60)]
+        extra = [stroke for strokes, n in zip(twice, once, strict=True) for stroke in strokes[n:]]
+        assert len(extra) / sum(once) == pytest.approx(0.5, abs=0.1)
+        assert max(length(stroke) for stroke in extra) < 0.75 * 1.85 * 60
 
 
 class TestDraws:

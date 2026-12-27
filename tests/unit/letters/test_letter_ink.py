@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from pyntpot.ink.sheet import Sheet
-from pyntpot.letters import ENGRAVED, PENCILLED, PENNED, InkingStyle
+from pyntpot.letters import CRAYONED, ENGRAVED, PENCILLED, PENNED, InkingStyle
 from pyntpot.letters.letter_ink import LaidWord, word_density
 
 #: Ink that only gains: nothing uneven, at full strength.
@@ -67,11 +67,69 @@ class TestGain:
         )
         assert crisp == pytest.approx(soft, abs=0.1)
 
+    @pytest.mark.parametrize("spread", [0.6, 1.2, 4.0])
+    def test_paper_the_ink_cannot_reach_stays_bare(self, spread: float) -> None:
+        """However much a large letter's ink is told to gain, none lies 3 pixels past the outline."""
+        ink = laid(bar(20, 200), sheet(), replace(PLAIN, spread_px=spread))
+        assert ink[80, 100] > 0.9
+        assert max(ink[80, :87].max(), ink[80, 113:].max()) == 0
+
+    def test_the_middle_of_a_broad_stroke_stays_solid(self) -> None:
+        """However far a large letter's edge is told to draw back, a stroke 40 pixels wide is solid within."""
+        inks = [laid(bar(40, 200), sheet(), replace(PLAIN, swell=0.03), seed) for seed in range(5)]
+        assert min(ink[50:110, 80:120].sum() for ink in inks) < 40 * 60 - 100
+        assert min(ink[60:100, 92:108].min() for ink in inks) > 0.99
+
     def test_no_edge_is_pushed_inside_the_outline_by_a_spread_of_none(self) -> None:
         """At a spread of 0 a bar is as wide as it is drawn."""
         assert laid(bar(10, 30), sheet(), replace(PLAIN, spread_px=0))[80].sum() == pytest.approx(
             10, abs=0.05
         )
+
+
+class TestWeight:
+    """A face made heavier."""
+
+    @pytest.mark.parametrize("scale", [1.0, 0.5], ids=["print", "half"])
+    @pytest.mark.parametrize("size", [40, 160])
+    def test_a_stroke_is_wider_by_a_share_of_the_size(self, size: int, scale: float) -> None:
+        """A weight of 0.02 puts a fiftieth of the type size on each side of a stroke, at any scale."""
+        plain, heavy = (
+            laid(bar(10, size, scale=scale), sheet(scale), replace(PLAIN, weight=weight))
+            for weight in (0.0, 0.02)
+        )
+        across = [
+            ink[round(60 * scale) : round(100 * scale)].mean(0).sum() for ink in (plain, heavy)
+        ]
+        assert (across[1] - across[0]) / scale == pytest.approx(0.04 * size, abs=0.1)
+
+    def test_a_heavy_word_is_not_cut_off(self) -> None:
+        """The part of the sheet worked on grows with the weight: nothing touches its border."""
+        found = word_density(bar(10, 100), sheet(), replace(PLAIN, weight=0.2), 1)
+        assert found is not None
+        ink = found[1]
+        assert max(ink[0].max(), ink[-1].max(), ink[:, 0].max(), ink[:, -1].max()) == 0
+
+    def test_a_hairline_is_thickened_as_much(self) -> None:
+        """A line a third of a pixel wide is given the weight a broad stroke is."""
+        ink = laid(bar(0.35, 60), sheet(), replace(PLAIN, weight=0.05))
+        assert ink[80].sum() == pytest.approx(0.35 + 2 * (3 + 0.259), abs=0.4)
+
+    def test_a_line_that_fills_nothing_is_left(self) -> None:
+        """A line too fine to be filled at all lays no ink, however heavy it is told to be."""
+        assert laid(bar(0.001, 60), sheet(), replace(PLAIN, weight=0.05)).max() == 0
+
+
+class TestCrayon:
+    """A lithographer's crayon."""
+
+    def test_the_paper_shows_all_through_a_broad_stroke(self) -> None:
+        """A crayon's stroke is speckled in its middle, where an engraver's is solid."""
+        crayon, plate = (
+            laid(bar(30, 120), sheet(), inking)[50:110, 92:108] for inking in (CRAYONED, ENGRAVED)
+        )
+        assert crayon.std() > 4 * plate.std()
+        assert 0.4 < crayon.mean() < 0.85
 
 
 class TestScale:

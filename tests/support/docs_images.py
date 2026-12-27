@@ -2,8 +2,8 @@
 
 Key types: `IMAGES`, the registry, in slice order: every `DocsImage` of the entry modules
 (`support.docs_images_p7`, `support.docs_images_p7v`, `support.docs_images_009a`,
-`support.docs_images_release`, `support.docs_images_020`, the four `support.docs_images_021*` and
-`support.docs_images_031`), put together here.
+`support.docs_images_release`, `support.docs_images_020`, the four `support.docs_images_021*`,
+`support.docs_images_028`, `support.docs_images_029` and `support.docs_images_031`), put together here.
 `support.docs_image` describes one entry and `support.docs_budgets` holds the byte budgets the files keep to.
 
 The script contract. An image script lives in `examples/`, imports only public names
@@ -51,6 +51,8 @@ from support.docs_images_021a import IMAGES_021A
 from support.docs_images_021b import IMAGES_021B
 from support.docs_images_021c import IMAGES_021C
 from support.docs_images_021d import IMAGES_021D
+from support.docs_images_028 import IMAGES_028
+from support.docs_images_029 import IMAGES_029
 from support.docs_images_031 import IMAGES_031
 from support.docs_images_p7 import IMAGES_P7
 from support.docs_images_p7v import IMAGES_P7V
@@ -67,5 +69,7 @@ IMAGES: tuple[DocsImage, ...] = (
     *IMAGES_021B,
     *IMAGES_021C,
     *IMAGES_021D,
+    *IMAGES_029,
     *IMAGES_031,
+    *IMAGES_028,
 )

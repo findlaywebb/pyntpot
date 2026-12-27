@@ -15,7 +15,7 @@ pyntpot sheet [-h] {pigments,brushes} ...
 pyntpot sheet pigments [-h] -o OUTPUT
 pyntpot sheet brushes [-h] -o OUTPUT
 pyntpot letter [-h] -o OUTPUT [--type-size PX] [--ink COLOUR] [--font FACE] [--seed N] text
-pyntpot drawing [-h] -o OUTPUT [--width PX] [--height PX] [--brush CLASS=ID] [--seed N] drawing
+pyntpot drawing [-h] -o OUTPUT [--width PX] [--height PX] [--brush CLASS=ID] [--recipe FILE] [--seed N] drawing
 pyntpot placement [-h] {compare} ...
 pyntpot placement compare [-h] -o OUTPUT before after
 ```
@@ -72,7 +72,7 @@ pyntpot placement compare [-h] -o OUTPUT before after
 ### `drawing`
 
 - Help text: paint an SVG drawing
-- Description: reads an SVG file with `pyntpot.ink.read_svg` and paints it with `pyntpot.ink.paint_drawing`: each fill a wash in the nearest pigment, each stroke inked with a brush. The drawing keeps its proportions, is centred, and has a twelfth of the picture's shorter side left bare round it.
+- Description: reads an SVG file with `pyntpot.ink.read_svg` and paints it with `pyntpot.ink.paint_drawing`: each fill a wash in the nearest pigment, each stroke inked with a brush. Given `--recipe`, it paints it with `pyntpot.ink.paint_by_recipe`. The drawing keeps its proportions, is centred, and has a twelfth of the picture's shorter side left bare round it.
 
 ### `placement`
 
@@ -304,6 +304,13 @@ It takes `-o` as the sheets do, and:
 - Help text: ink the strokes of a class with a brush id, as beck=RIV1-a; give it once a class
 - Description: a stroke whose `class` holds a name given here takes that brush, in the stroke's own nearest pigment. Any other stroke takes `MAJ6-e`, a pen. An id the brush sheet lacks is refused with status 2.
 
+### `--recipe`
+
+- Argument: `FILE`, a path to a TOML file
+- Required: no
+- Help text: paint each class as a TOML recipe says; it names the brushes, so it takes no --brush
+- Description: `pyntpot.ink.read_recipe` reads it: a table for each class or id, with the settings of [`Handling`](ink.md#drawings) by their own names. [Redraw and paint a drawing](../how-to/redraw-and-paint-a-drawing.md) has one. A file that is no recipe ends the command with status 1, and the message names the file, the part and the key. Beside `--brush` it is refused with status 2.
+
 ### `--seed` of `drawing`
 
 - Argument: `N`, a whole number, 0 or more
@@ -341,7 +348,7 @@ It takes `-o` as the sheets do, and:
 | Status | Meaning |
 | --- | --- |
 | 0 | The command did its work: the picture or the theme file was written, the names were listed, the theme loads, or the two maps were compared. |
-| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a font or an SVG file cannot be read as one, a picture of `sheet`, `letter` or `drawing` cannot be written, a provider could not answer or `--offline` refused a fetch, the file `theme new` would write exists, or a map or its report for `placement compare` is missing, unreadable or of another size. One line says why, after the command's name and `error: `, such as `pyntpot map: error: `. |
+| 1 | The run failed on a file or a fetch: the GPX file or the landmarks file is missing or cannot be read as what it should be, a journal note has no seat on the card, a font, an SVG file or a recipe cannot be read as one, a picture of `sheet`, `letter` or `drawing` cannot be written, a provider could not answer or `--offline` refused a fetch, the file `theme new` would write exists, or a map or its report for `placement compare` is missing, unreadable or of another size. One line says why, after the command's name and `error: `, such as `pyntpot map: error: `. |
 | 2 | A required argument is missing or an argument is not understood, as `argparse` exits; an option's value is refused, a road the map does not draw and a text the font draws nothing for among them; or a theme does not load, and each of its problems is printed on its own line, after `pyntpot map: `, `pyntpot theme check: ` or `pyntpot theme new: `. |
 
 An error raised while painting or composing is a defect, not one of these. It ends in a Python traceback and status 1.

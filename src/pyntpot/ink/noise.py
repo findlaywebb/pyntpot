@@ -217,6 +217,9 @@ def blur(a: np.ndarray, sigma: float) -> np.ndarray:
     sequential float32 sums, so they give the same field bit for bit: the row adds are
     faster on a large plate, the `cumsum` passes on a small one.
 
+    A box is a whole number of cells across, so the widths come in steps and there is a
+    least one: any `sigma` over `_BLUR_FLOOR` and under about 1.58 blurs by 1.41 cells.
+
     Source: `box-blur` in docs/explanation/references.md.
     """
     if sigma <= _BLUR_FLOOR:
