@@ -9,15 +9,17 @@ writes; `FaceStyle`, `HandStyle` and `NibStyle`, its style groups, with
 stroke marks onto one RGBA plate and return it as arrays or write it; and `letter_over`,
 which letters marks over an image and returns the result. `write_over` writes settings with
 one hand and letters them over an image; `label_grid`, in a `LabelStyle`, letters the names round
-a grid of cells. For a chart: `axis`, `scale_bar` and
-`leader` give `LabelledLines`, strokes for a pen and settings for the hand, with ticks and labels set as a
-`TickStyle` and `Turned` say. Whole pictures: `paint_word`, a text on paper cut to fit it, and the reference
-sheets `paint_pigment_sheet` and `paint_brush_sheet`, every pigment and every brush named.
+a grid of cells.
 
 Period lettering fills a face's outlines rather than running a nib along them: `inscribe` lays
 settings on a picture in the faces they name, `lettering_density` gives the ink alone, `InkingStyle` is
 what the hand and the ink do, with `ENGRAVED`, `PENNED` and `PENCILLED` made ready, `face_names` lists
 the faces the package carries, and `measure_setting` is how wide and tall a setting is.
+
+For a chart: `axis`, `scale_bar` and
+`leader` give `LabelledLines`, strokes for a pen and settings for the hand, with ticks and labels set as a
+`TickStyle` and `Turned` say. Whole pictures: `paint_word`, a text on paper cut to fit it, and the reference
+sheets `paint_pigment_sheet` and `paint_brush_sheet`, every pigment and every brush named.
 It does not choose or place names: that is the caller's job.
 """
 

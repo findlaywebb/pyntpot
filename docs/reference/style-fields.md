@@ -227,7 +227,7 @@ Besides these keys, a theme may give a brush-id prefix in lower case (`riv`, `st
 | Field | Type | Default | Sets |
 | --- | --- | --- | --- |
 | `label_trace` | one of `centreline`, `outline` | `"centreline"` | How a glyph becomes a pen path: `centreline` thins the face's outline to a written skeleton, `outline` draws round the contour. Neither falls back to the other. |
-| `label_face` | string | `""` | Path of the `.ttf` to open. Empty opens the vendored face. |
+| `label_face` | string | `""` | The face to open: a name `face_names` lists, such as `engraver-roman`, or the path of a `.ttf`. Empty opens the print hand. |
 
 ## `nib`
 

@@ -1581,7 +1581,7 @@
         "label_face": {
           "type": "string",
           "default": "",
-          "description": "The path of the `.ttf` to open. Empty is the vendored one."
+          "description": "The face to open: a name `face_names` lists, or the path of a `.ttf`. Empty is the print hand."
         }
       }
     },

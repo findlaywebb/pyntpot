@@ -154,7 +154,7 @@ def _edged(word: LaidWord, window: _Window, inking: InkingStyle, seed: int) -> n
     sigma = _blur_sigma(size) / fill / scale
     cut = np.interp(-gain / sigma, _SIGMAS, _NORMAL).astype(F32)
     soft = blur(filled, _blur_radius(size) / _BLUR_REACH)
-    ramp = F32(0.3 if inking.grain else 0.18)
+    ramp = F32(max(0.3 if inking.grain else 0.18, 0.26 / _blur_radius(size)))
     return _block_mean(np.clip((soft - cut) / ramp + F32(0.5), 0, 1), fill // window.tone)
 
 
@@ -175,7 +175,8 @@ def _gain(
         gain += inking.rough_px * min(size / 60, 1.0) * stray
     large = min(max(size / 40 - 1, 0.0), 1.0)
     if large and (inking.swell or inking.breaks):
-        broad = _broad(letters, size, window).repeat(window.fill // window.tone, 0)
+        broad = np.clip(_body(letters, size, window) / F32(0.75), 0, 1)
+        broad = broad.repeat(window.fill // window.tone, 0)
         broad = broad.repeat(window.fill // window.tone, 1)
         gain += inking.swell * size * large * broad * noise_grid(seed + 13, *places, 0.45 * size)
         thin = noise_grid(seed + 14, *places, 0.3 * size) - F32(1 - inking.breaks)
@@ -183,10 +184,9 @@ def _gain(
     return gain
 
 
-def _broad(laid: np.ndarray, size: float, window: _Window) -> np.ndarray:
-    """How far each place is inside a broad stroke, 0 to 1: 0 on a hairline."""
-    near = max(size * 0.03, 0.7) * window.scale * window.tone
-    return np.clip(blur(laid, near) / F32(0.75), 0, 1)
+def _body(laid: np.ndarray, size: float, window: _Window) -> np.ndarray:
+    """How much ink there is about each place: near 1 well inside a broad stroke, little on a hairline."""
+    return blur(laid, max(size * 0.03, 0.7) * window.scale * window.tone)
 
 
 def _tone(
@@ -200,12 +200,12 @@ def _tone(
     )
     slow += _speckle(seed + 25, places) * F32(0.25)
     tone = 1 - inking.mottle * 2 * np.clip(F32(0.15) + slow * F32(0.55), 0, 1)
-    broad = _broad(laid, size, window)
+    body = _body(laid, size, window)
+    broad = np.clip(body / F32(0.75), 0, 1)
     if inking.hairline_fade:
         tone *= 1 - inking.hairline_fade * min(size / 40, 1.0) * (1 - broad)
     large = min(max(size / 30 - 1, 0.0), 1.0)
     if inking.rim and large:
-        body = broad * F32(0.75)
         edge = (1 - body) * np.clip((laid - F32(0.6)) * 3, 0, 1)
         tone *= 1 + inking.rim * (edge - F32(0.35) * np.clip(body * F32(1.6) - 1, 0, 1))
     if inking.starve and large:
@@ -213,7 +213,7 @@ def _tone(
         # Fields much taller than wide: a plate's ink fails along a stem, not in spots.
         streak = noise_grid(seed + 23, rows, columns * 7, max(size * 0.35, 9.0))
         streak += noise_grid(seed + 24, rows, columns * 5, max(size * 0.12, 5.0)) * F32(0.7)
-        edge = F32(0.3) + F32(0.7) * np.clip((1 - broad) * 3, 0, 1)
+        edge = F32(0.3) + F32(0.7) * np.clip((1 - body) * 3, 0, 1)
         tone *= 1 - inking.starve * large * edge * np.clip(streak * F32(1.3) - F32(0.25), 0, 1)
     return tone
 
@@ -263,7 +263,7 @@ def _grained(
     down, across = np.gradient(blur(laid, near))
     side = np.clip((down * F32(0.8) + across * F32(0.6)) * F32(2.2 * near), -1, 1)
     pressed = min(max(0.25 + size / 110, 0.3), 1.0)
-    held = dens * (F32(1.12) - F32(0.22) * side)
+    held = dens * (F32(1.12) - F32(0.3) * side)
     return np.clip(held - grain * pressed * (F32(0.33) - F32(0.42) * high), 0, 1)
 
 

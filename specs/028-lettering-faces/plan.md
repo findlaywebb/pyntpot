@@ -83,12 +83,13 @@ first cut to steps of 0.05 em, so a straight stem can bend. `noise_along(seed, a
 | `ink` | `#2b211a` | `#4a2f1a` | `#46464a` | the colour, unless the setting names its own |
 | `strength` | 0.95 | 0.88 | 0.92 | the most ink a pixel takes |
 | `wander` | 0.22 | 1.0 | 1.0 | how unsteady the line is |
-| `spread_px` | 0.21 | 0.27 | 0.25 | how far ink gains past a large letter's edge |
+| `spread_px` | 0.21 | 0.30 | 0.28 | how far ink gains past a large letter's edge |
 | `soft_px` | 0.50 | 0.60 | 0.60 | the blur of that edge |
-| `rough_px` | how far the edge strays, in the build's tuning | | | |
-| `swell_px`, `breaks` | the broad strokes' variation and the hairlines' gaps, likewise | | | |
+| `rough_px` | 0.28 | 0.25 | 0.20 | how far the edge strays, less under 60 px |
+| `swell` | 0.004 | 0.004 | 0.004 | how far a broad stroke's edge strays, in type sizes, over 40 px |
+| `breaks` | 0.25 | 0.15 | 0 | how readily a large letter's hairline gives out |
 | `mottle` | 0.16 | 0.14 | 0.10 | unevenness across a line |
-| `starve` | tuned | 0 | 0 | ink thinning along a stem and at its edges |
+| `starve` | 0.24 | 0 | 0 | ink thinning along a stem and at its edges, over 30 px |
 | `dip_em` | 16 | 16 | 16 | how far a dip carries |
 | `fade` | 0 | 0.42 | 0 | the share gone by the end of it |
 | `rim` | 0 | 0.35 | 0 | the darker edge of a broad stroke |
@@ -96,8 +97,9 @@ first cut to steps of 0.05 em, so a straight stem can bend. `noise_along(seed, a
 | `grain` | 0 | 0 | 0.80 | how far the paper's tooth gates it |
 | `upstroke_lift` | 0 | 0 | 0.42 | how much lighter an upstroke is |
 
-The weight of the specimen is approved. `spread_px` is set so that the ink laid on each of its lines is what the prototype laid: the prototype
-claimed 0.12, but its blur was wider than it said, and what it did was near `0.21 * (1 + 19 / size)`.
+The weight of the specimen is approved. `spread_px` is set so that each of its lines lays the ink the prototype laid: the engraver's
+captions within 5%, its paragraph within 3%, its titles within 9%, the pencil within 6%. The penned lines differ by up to 25%, since their dips fall
+elsewhere. The whole specimen on a sheet at 1/5 lays the ink of the one at 1 within 0.3% a line.
 
 `__post_init__` refuses a value outside its range. The copperplate title of the specimen is `PENNED` with
 `wander=0.35`, `fade=0.2` and a black ink; the docs show that with `dataclasses.replace`.
@@ -113,7 +115,7 @@ start and its seed.
    `sqrt(r * (r + 1)) / (soft_px * scale)`, 1 at the least, and the sigma used from there on is the blur's real one,
    `sqrt(r * (r + 1)) / samples`. At 1/5 that is 20 samples a pixel, on a window a 25th of the size: the work is the full-size work.
 2. **The edge.** The filled letters are blurred and cut at a threshold that puts a straight edge `gain` pixels out,
-   `gain = spread_px * (1 + 19 / size)`. The `19 / size` keeps a hairline of the engraver's roman on the paper at 14 px, where it is
+   `gain = spread_px * (1 + 14 / size)`. The `14 / size` keeps a hairline of the engraver's roman on the paper at 14 px, where it is
    a third of a pixel wide. The gain is not one number over a line: a broad stroke's swells by `swell_px`, the edge moves by `rough_px`, and a
    hairline's gives out here and there by `breaks`, which leaves it ending in points.
 3. **The tone**, on a grid near one sample a full-size pixel, then averaged down: rim, hairlines, mottle, dips, `starve`, and the
@@ -162,7 +164,7 @@ multiplies them by `sheet.scale`. With no sheet, work at full size, then multipl
   scaled the page it is placing words on. `slant`, `tracking` and `rise` are shares of the size and need nothing.
 - **An `InkingStyle` is full-size.** `spread_px`, `soft_px`, and every pixel constant in `letter_ink.py` (the grain of flecks and
   pencil, the least cell of the ragged edge, the blur that finds a rim or an upstroke) are multiplied by `sheet.scale`.
-- **What depends on how small the type is reads the full-size type, `size / sheet.scale`:** the `19 / size` of the gain, the blur's radius, and
+- **What depends on how small the type is reads the full-size type, `size / sheet.scale`:** the `14 / size` of the gain, the blur's radius, and
   the sizes at which the rim, the starving and the grain come in.
 - **`dip_em` is in type sizes, so it follows `size`** and is not multiplied again.
 - **A setting's generator is keyed by its place at full size**, `floor(anchor / sheet.scale + 0.25)`, so one page is the same
@@ -251,7 +253,7 @@ Three ways to letter are then public, so the how-to has a table of which to use:
 - **Wander:** amount 0 returns the points it was given; two "e"s in one line differ; adding a word at the end moves no point before it;
   "minimum", "hollow" and "canina" in each joined face have no more pieces of ink wandered than as the font sets them, and no more along
   an arc. Counted on the outlines at 500 px, where a hairline is wider than a pixel; at 90 px hairlines break in the count and it proves nothing.
-- **Ink:** the inked width of a straight 10 px bar, with the roughness off, grows by twice `spread_px * (1 + 19 / size)`, within 0.1 px, at 14 and 60 px and at a
+- **Ink:** the inked width of a straight 10 px bar, with the roughness off, grows by twice `spread_px * (1 + 14 / size)`, within 0.1 px, at 14 and 60 px and at a
   scale of 1, 1/2 and 1/5; a 0.35 px
   hairline at 14 px is over half as dark as a stem; pencil on a paper of two flat heights is darker on the high one; a stroke at
   68 degrees is darker than one at 20 in pencil and equal in ink; a pen line is paler before a dip than after it.

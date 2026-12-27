@@ -55,7 +55,7 @@ class InkingStyle:
     swell: float = 0.004
     breaks: float = 0.25
     mottle: float = 0.16
-    starve: float = 0.35
+    starve: float = 0.24
     dip_em: float = 16.0
     fade: float = 0.0
     rim: float = 0.0
@@ -92,10 +92,9 @@ _SHARES = frozenset(
     }
 )
 
-#: A plate's letters: crisp, black, nearly alike.
 ENGRAVED = InkingStyle()
+"""A plate's letters: crisp, black, nearly alike."""
 
-#: A quick hand in brown ink that runs down and is dipped again.
 PENNED = InkingStyle(
     ink=Colour("#4a2f1a"),
     strength=0.88,
@@ -110,8 +109,8 @@ PENNED = InkingStyle(
     rim=0.35,
     hairline_fade=0.35,
 )
+"""A quick hand in brown ink that runs down and is dipped again."""
 
-#: A quick hand in pencil.
 PENCILLED = InkingStyle(
     ink=Colour("#46464a"),
     strength=0.92,
@@ -125,3 +124,4 @@ PENCILLED = InkingStyle(
     grain=0.8,
     upstroke_lift=0.42,
 )
+"""A quick hand in pencil."""

@@ -135,7 +135,7 @@ def _laid(setting: Setting, sheet: Sheet, inking: InkingStyle, seed: int) -> Ite
     width = max(run.width for run in runs)
     x, y = setting.path[0] if setting.path is not None else (setting.anchor or (0.0, 0.0))
     start = (float(x), float(y))
-    key = [math.floor(value / sheet.scale + _KEY_NUDGE) for value in start]
+    key = _place_key(start, sheet.scale)
     for row, run in enumerate(runs):
         own = int(keyed_rng(seed, setting.text, *key, row).integers(_SEEDS))
         line, before = _line(setting, start, row, width)
@@ -146,6 +146,12 @@ def _laid(setting: Setting, sheet: Sheet, inking: InkingStyle, seed: int) -> Ite
             laid = word_density(_on_line(word, dipped, setting, line, before), sheet, inking, own)
             if laid is not None:
                 yield laid
+
+
+def _place_key(place: Point, scale: float) -> tuple[int, int]:
+    """The full-size pixel a place is in, which names the setting there whatever the scale."""
+    x, y = (math.floor(value / scale + _KEY_NUDGE) for value in place)
+    return x, y
 
 
 def _line(setting: Setting, start: Point, row: int, width: float) -> tuple[_Line, float]:
