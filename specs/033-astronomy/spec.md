@@ -15,10 +15,7 @@ Of every picture, checked against all ten that are painted:
 
 - [x] It is painted at 2,400 to 3,600 pixels on the long side, from a file under `examples/pictures/data/astronomy/`, and fetches nothing.
 - [x] Three or more values are read back off the finished PNG, in pixels, and agree with the file. They are in the table below.
-- [ ] Nothing is invented, moved or left out unless the plate or its entry says so.
-      Met by nine of the ten. `saturn_years` says that each study is of the night the planet was nearest in its year, but its file
-      has only every tenth night, so a date can be five days out, and neither the plate nor the entry says so: 2003 is given 25
-      December, and the planet was nearest on the 31st. What is drawn is right for the date that is written.
+- [x] Nothing is invented, moved or left out unless the plate or its entry says so.
 - [x] Words given as a quotation are in the source word for word, and the entry names the source and its year.
 - [x] Its entry names each data file it reads, whose it is and its licence, or says that none is stated.
 - [ ] `examples/pictures/README.md`'s checks pass, and the family stays within its 4,500,000 bytes.

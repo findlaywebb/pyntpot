@@ -18,4 +18,4 @@
 - [x] A15 the Milky Way unrolled
 - [x] Every data file has a reader, and the tests of the docs and the architecture are green
 - [x] The entry of the Milky Way says what licence the map of brightness has
-- [ ] The plate of Saturn, or its entry, says that its nights are ten days apart
+- [x] The plate of Saturn, or its entry, says that its nights are ten days apart

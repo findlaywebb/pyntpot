@@ -33,22 +33,16 @@ rest are in `data-by-hand`.
 - [x] The figures of the first seven are of our own time, and come from the body that keeps them.
 - [x] Every number drawn or written is the source's, or is worked out from it in a way that the plate or its entry gives.
 - [x] Marks are read back off the finished plate and agree with the file, and the errors are in the table below, the worst included.
-- [ ] Where a mark is too thin to be measured, the plate gives its figure or says so.
-      Met by seven. `deaths_by_month` has six rims of COVID-19 under 10 pixels wide, July to September 2020 and April to June 2021, and the worst
-      of them reads 11 deaths a day where the file has 23. Neither the plate nor the entry says that they are too thin.
+- [x] Where a mark is too thin to be measured, the plate gives its figure or says so.
+      `deaths_by_month` has six rims of COVID-19 under 10 pixels wide, July to September 2020 and April to June 2021. The plate says that
+      in six months the dark is too thin to measure, and the entry says which.
 - [ ] The credit that the source asks for is printed on the plate in its own words, and the entry names the licence or says that there is none.
-      Met by six. `other_suns` prints the archive's name and leaves the sentence that the archive asks for to its entry.
-      `hereditary_stature` prints Galton's paper and not where the numbers come from, and its entry names the package HistData without its
-      licence, the GPL, which the entries of the older plates after Minard, Nightingale and Snow do give.
-- [ ] What the plate says in words is true of the figures.
-      Met by six. The title of `house_and_wages` says "a Year's Wages in England", and the wage is Great Britain's, as its entry says.
-      `electricity_by_cable` says that with the Netherlands "the year was all but a draw", and 2,910 gigawatt-hours came in where 2,469
-      went out, which is 15% fewer.
+      Met by seven. `other_suns` prints the archive's name and the day its figures are of, and leaves the sentence that the archive asks for
+      to its entry, where the gallery shows it under the plate.
+- [x] What the plate says in words is true of the figures.
 - [x] What the figures cannot say is said, on the plate or in its entry: that deaths are numbers and not rates, that a day of overflow is not an
       amount, that a share of wealth does not say how many share it, that families of planets are found where they are easiest to see.
-- [ ] The plate says of what date its figures are.
-      Met by seven. `other_suns` counts 1,074 stars and fourteen families in an archive that keeps growing, and neither the plate nor its
-      entry says on what day they were counted.
+- [x] The plate says of what date its figures are.
 - [x] One idea a plate. A reader can say in a sentence what it shows, and nothing is on it that belongs to another chart.
 - [x] The plate or its entry names the old work that it is after, and says where it departs from it.
 - [x] It is drawn with `pyntpot.charts`. What the package lacks is the script's own.
@@ -65,7 +59,7 @@ rest are in `data-by-hand`.
 | Paris to Lyon | 171 places where a train's line crosses a level alone, on the committed file | half within 0.4 of a minute, nine in ten within 1.1, the worst 2.0 |
 | Deaths by month | all deaths and all other causes, 24 months | within 1% in 22; the other two could not be read |
 | Deaths by month | COVID-19, the 18 months whose rim is 10 pixels or more | within 7 deaths a day; the worst share is 6.3%, 83 for 78, in February 2022 |
-| Deaths by month | COVID-19, the six months whose rim is less | the worst is 11 for 23, in April 2021 |
+| Deaths by month | COVID-19, the six months whose rim is less | too thin for it: April 2021 comes to 11 or to 22, by the way it is read, and the figure is 23 |
 | Windermere | every bar, on the map and by the day | 53, 36, 54, 115, 32 and 74: 364, exactly |
 | Electricity by cable | thirteen wide bands and four narrow ones | the wide within 3%, the narrow within half a pixel; three more are too thin, and the plate says so |
 | Wealth by race | the band at all 149 dates | within 0.11 of a point |
