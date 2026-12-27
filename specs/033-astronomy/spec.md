@@ -26,6 +26,7 @@ Of each:
 - [x] A10, `asteroid_gaps`: 30,000 asteroids. The arcs are struck where Kepler's third law puts them, and the asteroids are thin there.
 - [x] A8, `solar_spectrum`: a letter stands only over a dip in the measured light. Those that are not confirmed are left out, and the plate says which.
 - [x] A4, `planet_hosts`: each star once. The title and the caption say that these are stars known to have planets and not typical of the sky.
+- [x] A13, `other_suns`: every star to which the archive gives six planets or more, and the Sun, on one scale. A planet whose width nobody has measured is drawn otherwise than one that has, and the plate says how the way of looking shapes what is found.
 - [ ] A1, A5 to A7, A9 and A11 to A15: for the painters who follow, one line each here.
 
 ## Values read back
@@ -52,6 +53,11 @@ Of each:
 | A4 | HR 8799 | 7,204 and 0.69 | 7,196 and 0.69 |
 | A4 | TRAPPIST-1 | 2,566 and -3.26 | 2,568 and -3.25 |
 | A4 | WD 1856+534, a white dwarf | 4,710 and -4.12 | 4,709 and -4.12 |
+| A13 | Kepler-90 h, in millions of kilometres by the printed scale, and its width in Earths | 145.2 and 11.25 | 144.7 and 11.27 |
+| A13 | HD 191939 e | 60.9 and 13.00 | 60.7 and 13.04 |
+| A13 | HIP 41378 f | 208.5 and 9.47 | 207.6 and 9.49 |
+| A13 | Kepler-11 f | 37.4 and 2.49 | 37.2 and 2.45 |
+| A13 | The ring at Mercury's distance | 57.9 | 57.7 |
 
 ## Out of scope
 

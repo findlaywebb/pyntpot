@@ -109,3 +109,17 @@ Galileo's means at the end of 1609: brown ink, water and the paper. The light on
 The slopes take the light as if they were nearly twice as steep, or the hills would hardly show; the shadows are cast by the true ones. The sky is two coats of short strokes taken round the disc. The peaks past the line are touches of `gouache`.
 
 **Data.** Relief and albedo from NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (LOLA and LROC): NASA's Scientific Visualization Studio. The Moon's place that evening from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). United States government work.
+
+## The families of other suns
+
+![An engraved round plate of fifteen sectors round a small sun, each a star with its planets on arcs, tinted yellow, green and blue: the first families lie close about the middle, each one after reaches further, and the last, the Sun's own in red, runs nearly to the rim, with a red ring at Mercury's distance, a scale of kilometres, and a title on a yellow scroll](astronomy/other-suns.webp)
+
+*Painted by `examples/pictures/other_suns.py`.*
+
+Printed schemes of the solar system hung on walls in the eighteenth century. This is a new one in their manner, for the fourteen stars to which the archive gives six planets or more, and for the Sun. They run clockwise from the closest family to the widest, and the widest is ours. TRAPPIST-1's seven planets are all within ten million kilometres of it.
+
+The sheet, the pens and the tints are a `Chart` in `COPPER_ENGRAVING`, and the scale is its `Log`. The sectors, the globes and the scroll are the script's own lines, handed to it as `Drawn`.
+
+**The way of looking shapes the finding.** Of 1,084 stars with two planets or more, 738 have them all within Mercury's distance. Where the planets were found by crossing their star it is 89 in 100, and of the rest it is 30 in 100. A planet that nobody has seen cross its star has no measured width: it is a broken ring, as wide as its weight suggests, or a cross where the archive gives no width. Which way a planet stands from its star is chance. Kepler-90 is KOI-351 in the archive's table.
+
+**Data.** Planets from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), whose acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Where it gives no distance, the distance is reckoned from the planet's period and the star's mass. Our own planets are from [NASA's fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html).

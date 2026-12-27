@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 from observatory_kit import GRAPHITE, Folio, bowed, dots
 from painting_kit import paint_from_command
+from star_colours import COLOURS, star_paint
 
 from pyntpot.ink import (
     Looseness,
@@ -44,19 +45,6 @@ DATA = Path(__file__).parent / "data" / "astronomy" / "exoplanet-hosts.npz"
 LEFT, TOP, RIGHT, FOOT = 372, 740, 2590, 3066
 HOTTEST, COOLEST, FAINTEST, BRIGHTEST = 12_000.0, 2_250.0, -4.4, 3.6
 SUN_HEAT = 5772.0
-#: The colour of a star of each heat, and how far that paint hides what is under it. White is body colour.
-COLOURS = (
-    (12_000, "#466fa6", 0.35),
-    (9_000, "#7f9fc4", 0.45),
-    (7_400, "#dfe5e6", 0.90),
-    (6_500, "#f6f0d6", 0.88),
-    (5_900, "#f4d968", 0.78),
-    (5_300, "#e8b030", 0.55),
-    (4_700, "#d98431", 0.40),
-    (4_000, "#c3532c", 0.35),
-    (3_400, "#9a3324", 0.30),
-    (2_700, "#6b211d", 0.25),
-)
 #: How many colours are mixed for the stars, from the coolest to the hottest.
 SHADES = 18
 #: Which stars are rubbed in crayon, by their widths in widths of the Sun. A white dwarf is under them all, and is brushed.
@@ -143,14 +131,6 @@ def _stars() -> Stars:
     return Stars(name[shown], *kept, int(known.sum()))
 
 
-def _paint(heat: float) -> tuple[str, float]:
-    """The paint mixed for a heat, between the two colours nearest it, and how far it hides."""
-    hot = np.log([h for h, _, _ in COLOURS])[::-1]
-    mixes = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] + [255 * v] for _, c, v in COLOURS]
-    mixed = [float(np.interp(math.log(heat), hot, column)) for column in np.array(mixes)[::-1].T]
-    return "#" + "".join(f"{round(v):02x}" for v in mixed[:3]), mixed[3] / 255
-
-
 def _one_size(size: float) -> np.ndarray:
     """The line of the stars of one size across the plot, from hot to cool."""
     heats = np.geomspace(HOTTEST, COOLEST, 90)
@@ -224,7 +204,7 @@ def _brushed(page: Folio, stars: Stars, shade: np.ndarray, colours: np.ndarray) 
                 place, thickness, rim = _dab(float(reach[star]), places[star], rng)
                 laid[place] = np.maximum(laid[place], thickness)
                 rims[place] = np.maximum(rims[place], rim)
-            colour, hides = _paint(float(heat))
+            colour, hides = star_paint(float(heat))
             # White on buff paper is lost without an edge, so the pale ones are drawn round.
             pale = float(np.clip((hides - 0.79) / 0.09, 0, 1))
             drawn = ((0.12 + 0.40 * pale) * rims, "#8a6f42", 0.2)
@@ -243,7 +223,9 @@ def _rubbed(page: Folio, stars: Stars, shade: np.ndarray, colours: np.ndarray) -
             continue
         reach = np.maximum(5.2 * stars.radius[own] ** 0.40, 4.0)
         marks, widths = dots(stars.places[own], reach * rng.lognormal(0, 0.15, len(own)), seed=n)
-        colour, hides = _paint(float(np.sqrt(colours[n] * colours[min(n + 1, len(colours) - 1)])))
+        colour, hides = star_paint(
+            float(np.sqrt(colours[n] * colours[min(n + 1, len(colours) - 1)]))
+        )
         rubbed = page.density(marks, crayon, seed=n, widths=widths)
         page = page.glaze([(0.95 * rubbed, colour, hides)])
     return page
