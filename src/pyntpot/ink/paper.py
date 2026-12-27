@@ -19,7 +19,8 @@ specks touch is fixed (`FOX_SPECK_AREA`), whatever the grain.
 
 import numpy as np
 
-from pyntpot.ink.noise import F32
+from pyntpot.ink.noise import F32, blur
+from pyntpot.ink.paper_kinds import paper_kind
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.style import PaperStyle
 
@@ -29,6 +30,10 @@ PAPER_EDGE_TINT = np.array([0.690, 0.541, 0.353], dtype=F32)
 #: The foxing speck's tint, near rust `#9a5a32`, as 0 to 1 channels.
 PAPER_FOX_TINT = np.array([0.604, 0.353, 0.196], dtype=F32)
 
+#: How strongly a relief is lit from one side, beside noise of the same spread, and how steep a rise
+#: is as bright as it gets.
+_LIGHT, _STEEP = 0.26, 9.0
+
 #: The share of a warm sheet its foxing specks touch, whatever the sheet's grain.
 FOX_SPECK_AREA = 0.003
 
@@ -36,6 +41,16 @@ FOX_SPECK_AREA = 0.003
 def _tinted(img: np.ndarray, strength: np.ndarray, tint: np.ndarray) -> None:
     """Darken `img` in place through `tint`: each channel times `1 - strength * (1 - tint)`."""
     img *= 1.0 - strength[..., None] * (1.0 - tint)
+
+
+def _lit(sheet: Sheet) -> np.ndarray:
+    """How a sheet of a kind catches a light from its upper left: about 0, over it on a rise."""
+    smooth = blur(sheet.paper, max(1.1 * sheet.scale, 0.5))
+    rise = np.zeros_like(smooth)
+    rise[1:-1, 1:-1] = smooth[2:, 1:-1] - smooth[:-2, 1:-1] + smooth[1:-1, 2:] - smooth[1:-1, :-2]
+    steep = F32(_LIGHT * min(paper_kind(sheet.kind or "").depth, 1.0))
+    lit = np.tanh(rise * F32(_STEEP)) * steep
+    return lit - lit.mean()
 
 
 def paper_plate(
@@ -62,7 +77,8 @@ def paper_plate(
     h, w = canvas.h, canvas.w
     base = rgb(style.paper_hex)
     img = np.repeat(base[None, None, :], h, 0).repeat(w, 1).copy()
-    img *= (1.0 + style.paper_tooth * (sheet.paper - 0.5))[..., None]
+    tooth = sheet.paper - 0.5 if sheet.kind is None else _lit(sheet)
+    img *= (1.0 + style.paper_tooth * tooth)[..., None]
     yy = np.minimum(np.arange(h)[:, None], h - 1 - np.arange(h)[:, None])
     xx = np.minimum(np.arange(w)[None, :], w - 1 - np.arange(w)[None, :])
     edge_px = np.minimum(yy, xx).astype(F32)

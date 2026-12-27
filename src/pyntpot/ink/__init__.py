@@ -9,6 +9,9 @@ takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backru
 `Blooms`; `charge` lets drops of a second pigment run through a wet wash, and `wash_cells`
 paints shapes that touch, each with its own edge; `separated` turns one wash into the one or two pigments it is mixed from, and
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
+To work a wash while it is wet: a `Sheet` of a `kind` and a `WetWash` on it, which is laid, left,
+dropped into, tilted, lifted and let dry into layers for `composite`; `BEHAVIOURS` says how each
+pigment behaves in it, a `Behaviour` each, and `fill_paths` gives the strokes that fill an area.
 To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
 drops, as a mask for `wash`).
 To make the masks and fields these take: `filled` (a mask from outlines), `blurred`, `ramp` and
@@ -51,6 +54,7 @@ caller's; `paint_by_recipe` paints the picture and `drawing_layers` gives its la
 It does not letter, read geographic data or touch the network.
 """
 
+from pyntpot.ink.area_filling import fill_paths
 from pyntpot.ink.bloom import Blooms
 from pyntpot.ink.brush import Brush, brush_from_id, brush_ids, ink_aux
 from pyntpot.ink.brush_style import BrushStyle
@@ -79,6 +83,7 @@ from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pen import Pen
+from pyntpot.ink.pigment_behaviour import BEHAVIOURS, Behaviour
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
 from pyntpot.ink.pigment_table import (
     PAINTERS_PIGMENTS,
@@ -103,14 +108,17 @@ from pyntpot.ink.svg import read_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.tinting import TintKind, tint
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
+from pyntpot.ink.wet_wash import WetWash
 
 __all__: list[str] = [
+    "BEHAVIOURS",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
     "PIGMENTS",
     "PIGMENT_REGISTRY",
     "TRANSPARENCY",
     "Along",
+    "Behaviour",
     "Blooms",
     "Box",
     "Brush",
@@ -146,6 +154,7 @@ __all__: list[str] = [
     "Variation",
     "WashOptions",
     "WashStyle",
+    "WetWash",
     "arrow",
     "blurred",
     "box_lines",
@@ -159,6 +168,7 @@ __all__: list[str] = [
     "drawing_layers",
     "edge_distance",
     "engraved_border",
+    "fill_paths",
     "filled",
     "fluid_modulate",
     "glow",
