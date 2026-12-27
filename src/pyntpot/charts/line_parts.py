@@ -1,7 +1,7 @@
 """Lines and the space between them: the parts of a chart that follow a quantity along its panel.
 
 Key types: `Curve`, a quantity as a line, with a stripe of colour along it; `Between`, the space between two lines,
-coloured for which of them is on top. Lines that are only lines, such as a coast, are in `map_parts`.
+coloured for which of them is on top. Lines that are only lines, such as a coast, are in `lines_and_shapes`.
 
 They work in full-size pixels and draw nothing.
 
@@ -67,9 +67,7 @@ class Curve:
         on_the_side("Curve", "up", up, self.on.up)
         steps = np.diff(self.on.across.share(across))
         if not ((steps > 0).all() or (steps < 0).all()):
-            raise ValueError(
-                "Curve: across has to run one way; MapLines takes lines that turn back"
-            )
+            raise ValueError("Curve: across has to run one way; Lines takes lines that turn back")
 
     def runs(self) -> list[np.ndarray]:
         """The line in full-size pixels, a piece for each run of values with no gap in it."""
