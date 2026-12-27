@@ -1,0 +1,273 @@
+"""What the astronomy plates share: a sheet from an observer's portfolio, and what is done to it.
+
+`Folio` is a page designed in full-size pixels and painted at any scale. `ink` draws with a pen in
+an ink that is brown where it is thin and black where it pools; `chalk` rubs on a dry colour; `glaze`
+lays washes; `letter` writes; `aged` is what the years do once the ink is dry. `dots` are the marks of a pen
+set down and lifted, no two of them round or alike, and `noise` is soft noise at a size.
+
+The lettering is behind one method, `Folio.letter`, and `HANDS` is the only place a face is named.
+
+It is a helper, not a picture.
+"""
+
+import dataclasses
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Self
+
+import numpy as np
+
+from pyntpot.ink import (
+    Canvas,
+    Colour,
+    PaperStyle,
+    Pen,
+    Sheet,
+    composite,
+    ink_lines,
+    paper_plate,
+    ramp,
+    resized,
+    rgb,
+    save_image,
+)
+from pyntpot.letters import NibGroups, NibStyle, Setting, write_over
+
+#: An iron-gall ink where it lies thin, and where it pools.
+THIN_INK, POOLED_INK = "#7a4a22", "#1d1613"
+#: A printer's black, thin and thick: it is warm, and hardly browns.
+THIN_PRINT, THICK_PRINT = "#4a3f36", "#1c1815"
+#: Sanguine, the red chalk, and graphite.
+SANGUINE, GRAPHITE = "#a8452c", "#55514d"
+#: What old paper browns to, and what water carries to the edge of a stain, as shares of the light left.
+TOAST = np.array([0.80, 0.67, 0.48], np.float32)
+TIDE = np.array([0.74, 0.62, 0.45], np.float32)
+
+type Line = np.ndarray | Sequence[tuple[float, float]]
+
+
+@dataclasses.dataclass(frozen=True)
+class Lettering:
+    """How one of the hands writes: its pen for words 20 pixels high, its lean and its ink."""
+
+    pen_px: float
+    slant: float = 0.0
+    ink: str = POOLED_INK
+
+
+#: The hands a plate is lettered in, by what they are for.
+HANDS = {
+    "engraved": Lettering(1.35),
+    "italic": Lettering(1.2, slant=0.22),
+    "copperplate": Lettering(1.1, slant=0.35),
+    "note": Lettering(1.0, slant=0.18, ink="#3a281b"),
+    "pencil": Lettering(0.9, slant=0.12, ink=GRAPHITE),
+}
+
+
+def noise(shape: tuple[int, int], cell: tuple[float, float], seed: int) -> np.ndarray:
+    """Soft noise from 0 to 1, its lumps about `cell` pixels down and across."""
+    rng = np.random.default_rng(seed)
+    rows, columns = (max(round(n / c), 1) + 3 for n, c in zip(shape, cell, strict=True))
+    small = rng.random((rows, columns)).astype(np.float32)
+    tall, wide = (round(n * max(c, 1)) + 1 for n, c in zip(small.shape, cell, strict=True))
+    big = resized(small, w=wide, h=tall)
+    down, across = (int(rng.integers(max(a - b, 1))) for a, b in zip(big.shape, shape, strict=True))
+    return np.clip(big[down : down + shape[0], across : across + shape[1]], 0, 1)
+
+
+def dots(
+    places: np.ndarray, radii: np.ndarray, *, seed: int
+) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """Marks of a pen set down at each place: short strokes, and each one's width, for `Folio.ink`.
+
+    A dot is dragged by up to half its own width as the pen lifts, most of them down and to the
+    right, so it is longer one way than the other.
+    """
+    rng = np.random.default_rng(seed)
+    n = len(places)
+    way = rng.normal(0.9, 0.9, n)
+    drag = np.asarray(radii) * rng.uniform(0.05, 0.75, n)
+    step = np.stack([np.cos(way), np.sin(way)], 1) * drag[:, None]
+    lines = np.stack([places - step / 2, places + step / 2], 1)
+    return list(lines), [np.array([2 * r, 2 * r * k]) for r, k in zip(radii, rng.uniform(0.6, 1.05, n), strict=True)]
+
+
+@dataclasses.dataclass(frozen=True)
+class Folio:
+    """A sheet of paper and what is on it so far, every length in full-size pixels."""
+
+    sheet: Sheet
+    style: PaperStyle
+    image: np.ndarray
+
+    @classmethod
+    def blank(cls, w: int, h: int, *, scale: float, seed: int, tint: str, laid: float = 0.0) -> Self:
+        """Clean paper, `w` by `h` full-size pixels, painted at a scale.
+
+        `laid` over 0 is paper made on a wire mould, before about 1800: it shows its close wires as a fine
+        level ribbing and its chains as a pale upright line every inch or so.
+        """
+        style = PaperStyle(
+            paper_hex=Colour(tint),
+            paper_tooth=0.055,
+            paper_worn=0.0,
+            paper_vignette=0.0,
+            paper_foxing=0.0,
+        )
+        sheet = Sheet(
+            w=round(w * scale), h=round(h * scale), gran_px=3.0, seed=seed, fibre=0.3, scale=scale
+        )
+        image = paper_plate(sheet, Canvas.pixels(w=sheet.w, h=sheet.h), style)
+        page = cls(sheet, style, image.astype(np.float32))
+        return dataclasses.replace(page, image=page.image * page._mould(laid)) if laid else page
+
+    @property
+    def shape(self) -> tuple[int, int]:
+        """Its height and width in render pixels."""
+        return self.sheet.h, self.sheet.w
+
+    def grid(self) -> tuple[np.ndarray, np.ndarray]:
+        """Each pixel's x and y, in full-size pixels."""
+        y, x = np.mgrid[0 : self.sheet.h, 0 : self.sheet.w].astype(np.float32)
+        return x / self.sheet.scale, y / self.sheet.scale
+
+    def noise(self, cell: float | tuple[float, float], seed: int) -> np.ndarray:
+        """Soft noise over the sheet, its lumps about `cell` full-size pixels down and across."""
+        down, across = cell if isinstance(cell, tuple) else (cell, cell)
+        k = self.sheet.scale
+        return noise(self.shape, (down * k, across * k), seed)
+
+    def density(
+        self,
+        lines: Sequence[Line],
+        pen: Pen,
+        *,
+        seed: int = 0,
+        widths: Sequence[np.ndarray | None] | None = None,
+    ) -> np.ndarray:
+        """Lines drawn with a pen, as a density for `glaze`."""
+        placed = [np.asarray(line, np.float64) * self.sheet.scale for line in lines]
+        return ink_lines(placed, pen, self.sheet, seed=seed, widths=widths)
+
+    def glaze(self, layers: Sequence[tuple[np.ndarray, str, float]]) -> Self:
+        """The page with colours over it: each a density, a colour, and how far it hides what is under."""
+        stack = [
+            (np.clip(d, 0, 1).astype(np.float32), rgb(Colour(c)), hides) for d, c, hides in layers
+        ]
+        return dataclasses.replace(self, image=composite(list(stack), self.image, self.style))
+
+    def inked(
+        self, laid: np.ndarray, *, ink: tuple[str, str] = (THIN_INK, POOLED_INK), body: float = 1.0
+    ) -> Self:
+        """The page with a density of ink on it, brown where it is thin and black where it pools.
+
+        How strong the ink is drifts over the sheet, as the pot is stirred and the pen refilled.
+        """
+        drift = 0.72 + 0.42 * self.noise((230, 310), 71) + 0.16 * (self.noise(23, 72) - 0.5)
+        full = np.clip(laid * body * drift, 0, 1)
+        thin, pooled = ink
+        return self.glaze([(0.9 * np.sqrt(full) * full**0.25, thin, 0.05), (0.96 * full**2, pooled, 0.3)])
+
+    def ink(
+        self,
+        lines: Sequence[Line],
+        pen: Pen,
+        *,
+        ink: tuple[str, str] = (THIN_INK, POOLED_INK),
+        body: float = 1.0,
+        seed: int = 0,
+        widths: Sequence[np.ndarray | None] | None = None,
+    ) -> Self:
+        """The page with lines drawn on it."""
+        if not lines:
+            return self
+        return self.inked(self.density(lines, pen, seed=seed, widths=widths), ink=ink, body=body)
+
+    def letter(
+        self, words: Sequence[Setting], hand: str, *, ink: str = "", seed: int = 0
+    ) -> Self:
+        """The page with words written on it in one of the `HANDS`, placed in full-size pixels."""
+        how, k = HANDS[hand], self.sheet.scale
+        placed = [
+            dataclasses.replace(
+                each,
+                size=each.size * k,
+                slant=how.slant,
+                anchor=None if each.anchor is None else (each.anchor[0] * k, each.anchor[1] * k),
+                path=None if each.path is None else np.asarray(each.path) * k,
+            )
+            for each in words
+        ]
+        nib = NibStyle(
+            label_ink=Colour(ink or how.ink),
+            label_pen_width_px=how.pen_px * k,
+            label_backing_wash=False,
+        )
+        written = write_over(
+            self.image, placed, NibGroups(nib=nib), gran_px=self.sheet.gran_px * k, seed=seed
+        )
+        return dataclasses.replace(self, image=written.astype(np.float32))
+
+    def aged(self, *, seed: int, toned: float = 1.0, wet: Sequence[tuple[float, float, float]] = ()) -> Self:
+        """The page after its years in a portfolio: toned from the edges, spotted, and stained by water.
+
+        `wet` is the stains: each the middle, as shares of the width and the height, and a radius in pixels.
+        """
+        x, y = self.grid()
+        w, h = self.sheet.w / self.sheet.scale, self.sheet.h / self.sheet.scale
+        edge = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
+        cloud = 0.6 * self.noise((520, 700), seed) + 0.4 * self.noise((130, 170), seed + 1)
+        brown = 0.14 * ramp(cloud, 0.25, 0.9)
+        brown += (0.06 + 0.42 * cloud**2) * np.exp(-edge / (8 + 60 * cloud**2))
+        brown += 0.5 * self._foxing(seed + 2)
+        image = self.image * _dyed(brown * toned, TOAST)
+        for n, (fx, fy, r) in enumerate(wet):
+            ragged = 0.34 * (self.noise(r * 0.5, seed + 10 + n) - 0.5) + 0.05 * (self.noise(26, seed + 30 + n) - 0.5)
+            off = (np.hypot(x - fx * w, (y - fy * h) * 1.15) / r - 1 - ragged) * r
+            tide = np.exp(-np.abs(off) / np.where(off > 0, 1.6, 11)) * (0.25 + 0.6 * self.noise(90, seed + 50 + n))
+            image *= _dyed(0.07 * ramp(-off, 0, 30) + 0.55 * tide, TIDE)
+        return dataclasses.replace(self, image=np.clip(image, 0, 1).astype(np.float32))
+
+    def write(self, path: Path) -> Path:
+        """Save the page as a picture, and return where."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        save_image(np.clip(self.image, 0, 1), path, seed=self.sheet.seed)
+        return path
+
+    def _mould(self, laid: float) -> np.ndarray:
+        """What the wires and chains of a paper mould take from the light, as a share of it left."""
+        x, y = self.grid()
+        sway = 5 * (self.noise((900, 300), 91) - 0.5)
+        wires = 0.5 + 0.5 * np.sin(2 * np.pi * (y + sway) / 7.3)
+        chain = (x + 6 * (self.noise((500, 900), 92) - 0.5)) % 206 - 103
+        patchy = 0.5 + 0.8 * self.noise(160, 93)
+        dark = 0.030 * wires * patchy - 0.022 * np.exp(-((chain / 2.2) ** 2)) + 0.016 * np.exp(-((chain / 12) ** 2))
+        return (1 - laid * dark)[..., None].astype(np.float32)
+
+    def _foxing(self, seed: int) -> np.ndarray:
+        """Small brown spots with a soft edge, in loose company."""
+        rng, k = np.random.default_rng(seed), self.sheet.scale
+        h, w = self.shape
+        out = np.zeros((h, w), np.float32)
+        homes = rng.random((6, 2)) * (h, w)
+        for _ in range(max(round(h * w / k**2 / 48_000), 4)):
+            home = homes[rng.integers(len(homes))]
+            cy, cx = rng.random(2) * (h, w) if rng.random() < 0.6 else rng.normal(home, 190 * k)  # noqa: PLR2004
+            r, strength = k * (1.1 + 6 * rng.random() ** 5), rng.uniform(0.12, 0.8)
+            far = int(r * 4) + 2
+            top, left = max(int(cy) - far, 0), max(int(cx) - far, 0)
+            foot, right = min(int(cy) + far, h), min(int(cx) + far, w)
+            if foot <= top or right <= left:
+                continue
+            row, column = np.mgrid[top:foot, left:right]
+            d = np.hypot(row - cy, column - cx) / r
+            spot = strength * (0.7 * np.exp(-((d / 0.8) ** 4)) + 0.3 * np.exp(-((d / 1.9) ** 2)))
+            part = out[top:foot, left:right]
+            np.maximum(part, spot, out=part)
+        return out
+
+
+def _dyed(amount: np.ndarray, colour: np.ndarray) -> np.ndarray:
+    """What to multiply a picture by to stain it, by amount, towards a colour."""
+    return 1 - np.clip(amount, 0, 1)[..., None] * (1 - colour)
