@@ -135,7 +135,9 @@ class Band:
         if self.outlined:
             lines.append(Inked([edge for pair in there for edge in pair], "outline", "exact"))
         return Drawn(
-            colours=[Coloured([whole], colour, solid=True)] if there else [],
+            colours=[Coloured([whole], colour, solid=True, brushed=self._way()[0])]
+            if there
+            else [],
             lines=lines,
             words=self._words(manner, edges) if self.figures else [],
         )

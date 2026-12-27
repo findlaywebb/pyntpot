@@ -14,6 +14,7 @@ from functools import partial
 
 import numpy as np
 
+from pyntpot.charts.brushing import brushed
 from pyntpot.charts.drawn import Coloured, Striped
 from pyntpot.charts.manner import Colouring
 from pyntpot.charts.unevenness import Window, slow_noise, wander
@@ -44,8 +45,8 @@ _STEP_PX = 3.0
 _STRIPE_BODY, _MOST = 2.6, 0.92
 #: How clear each kind of colour is: thin wash, printed tint and grain, gouache.
 _CLEAR, _TINT_CLEAR, _GRAIN_CLEAR, _COVERS = 0.14, 0.5, 0.35, 0.95
-#: How wide a gouache brush is, and how far it goes before it is dry, in full-size pixels.
-_BRUSH_PX, _BRUSH_GOES_PX = 26.0, 520.0
+#: How much darker body colour is where it is thickest, as the colour laid there.
+_DARKER = 0.6
 #: How many members a layer has that says how clear it is.
 _WITH_CLEARNESS = 3
 _WHITE, _DEEP = np.ones(3, np.float32), np.array([0.13, 0.11, 0.10], np.float32)
@@ -83,8 +84,7 @@ def lay_colour(
         case "crayon":
             layers = _printed(strength, paper, window, (colour, how.body), seed)
         case "gouache":
-            thick = how.body * _streaked(part, window, seed)
-            layers = [(np.clip(strength * thick, 0, 0.99), colour, _COVERS)]
+            layers = _gouache(part, strength, window, how.body, seed)
     return [_on_sheet(layer, window, sheet) for layer in layers]
 
 
@@ -205,20 +205,25 @@ def _printed(
     ]
 
 
-def _streaked(part: Coloured, window: Window, seed: int) -> np.ndarray:
-    """How thick gouache lies: laid in strokes along the first shape's long side, with the bristles' lines in it."""
-    ring = np.asarray(part.shapes[0], np.float64)
-    sides = np.diff(np.concatenate([ring, ring[:1]]), axis=0)
-    way = sides[np.argmax(np.hypot(*sides.T))]
-    upright = abs(way[1]) > abs(way[0])
-
-    def streaks(across: float, along: float, name: str) -> np.ndarray:
-        cell = (along, across) if upright else (across, along)
-        return slow_noise(window, cell, seed, name)
-
-    thick = 0.97 + 0.07 * (streaks(_BRUSH_PX, _BRUSH_GOES_PX, "stroke") - 0.5)
-    thick += 0.05 * (streaks(5.0, 190.0, "hairs") - 0.5) + 0.04 * (streaks(2.2, 90.0, "fine") - 0.5)
-    return thick * (0.985 + 0.03 * slow_noise(window, (150, 150), seed, "puddle"))
+def _gouache(
+    part: Coloured, cover: np.ndarray, window: Window, body: float, seed: int
+) -> list[PigmentLayer]:
+    """Body colour in strokes that follow the shapes: opaque, but darker where it is thick and the brush was full."""
+    way = None if part.brushed is None else np.asarray(part.brushed, np.float64)
+    ring = np.concatenate([np.asarray(shape, np.float64) for shape in part.shapes])
+    thick, full = brushed(ring, way, window, seed)
+    thick = thick - 1
+    colour = rgb(pigment(part.colour).colour)
+    deep = np.clip(
+        0.05 + 0.12 * thick + 0.10 * full + 0.06 * slow_noise(window, (260, 260), seed, "puddle"),
+        0,
+        0.5,
+    )
+    laid = cover * np.clip(body + 0.30 * thick, 0, 0.98)
+    return [
+        (laid.astype(np.float32), colour, _COVERS),
+        ((cover * deep / _DARKER).astype(np.float32), colour * (1 - _DARKER), _COVERS),
+    ]
 
 
 def _mixed(colour: np.ndarray, other: np.ndarray, share: float) -> np.ndarray:

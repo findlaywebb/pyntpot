@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Literal, Protocol, Self
 
 import numpy as np
 
-from pyntpot.ink import Box, Pen
+from pyntpot.ink import Box, Pen, Point
 from pyntpot.letters import LabelledLines, Setting
 
 if TYPE_CHECKING:
@@ -26,7 +26,7 @@ PenName = Literal["hair", "fine", "outline", "heavy"]
 """One of a manner's four pens, from a grid's to a border's."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Coloured:
     """Shapes filled with one colour.
 
@@ -37,6 +37,8 @@ class Coloured:
         strength: How strong the colour is beside the manner's own, one for all or one for each shape.
         solid: Whether the shapes stand in front: hairlines stop at them, as a grid does at a bar, and no other
             colour is laid where they are.
+        brushed: Which way body colour is brushed on: out from a point, `(x, y)`; along a line, `(n, 2)`; or None
+            along the shape's longest side. Only gouache shows it.
     """
 
     shapes: Sequence[np.ndarray]
@@ -44,6 +46,7 @@ class Coloured:
     holes: Sequence[np.ndarray] = ()
     strength: float | Sequence[float] = 1.0
     solid: bool = False
+    brushed: Point | np.ndarray | None = None
 
 
 @dataclass(frozen=True)

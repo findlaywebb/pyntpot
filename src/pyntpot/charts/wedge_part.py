@@ -130,14 +130,15 @@ class Wedges:
                         hidden.append(self.wedge(inner, place))
                 if shown:
                     pot = pots[cause % len(pots)]
-                    out.append(Coloured(shown, pot, hidden, strength=_BY_TURNS[odd]))
+                    shade = _BY_TURNS[odd]
+                    out.append(Coloured(shown, pot, hidden, strength=shade, brushed=self.on.centre))
         return out
 
     def _by_angle(self, pots: Sequence[str]) -> list[Coloured]:
         """Each wedge in its own colour."""
         amounts = np.nan_to_num(self._table()[0])
         return [
-            Coloured([self.wedge(0, place)], pots[place % len(pots)])
+            Coloured([self.wedge(0, place)], pots[place % len(pots)], brushed=self.on.centre)
             for place in np.flatnonzero(amounts).tolist()
         ]
 
