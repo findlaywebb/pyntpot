@@ -61,3 +61,27 @@ Three coats of `pastel`: blue-grey rubbed along the band, white from 3,800 short
 Cornelis Easton drew the Milky Way this way in 1893, by eye. This is drawn from a survey, and it copies no drawing of his. The 80 single stars are all those to magnitude 2.6 within the sheet's latitudes, and they are wider the brighter they are.
 
 **Data.** Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio, Gaia DR2: ESA/Gaia/DPAC. Stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause.
+
+## Saturn for thirty years
+
+![A sheet of blue-grey paper with thirty small studies of Saturn in six rows, each on its own patch of dark wash with a pencilled date from 1996 to 2025 under it: an ochre globe with brown belts, its white rings closed to a line at the start, wide open in 2002, closed again in 2009, wide open the other way in 2017 and a line once more at the end](astronomy/saturn-years.webp)
+
+*Painted by `examples/pictures/saturn_years.py`.*
+
+Each is one night, the one in its year when the globe looked broadest. The tilt of the rings, the size of the globe and the lean are computed for it, and all thirty are to one scale. They are painted together, a coat at a time as a miniaturist would: two washes of night, the far half of the rings, the globes, the belts, then the near half over them. The body colour thins and thickens by a noise, and lies thicker along its edge. Two of the patches end in a dry brush.
+
+The belts are laid in by eye and are not that night's weather. One thing on a globe is: the white train on that of April 2011 is the great storm that broke out the December before, at 35 degrees north. The globe throws no shadow on the rings, because on these nights the Sun was behind the observer.
+
+**Data.** Tilt, size and lean computed from places by [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) and Saturn's pole in [NAIF's planetary constants](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). United States government work.
+
+## The Moon at first quarter
+
+![A large half-lit Moon in brown ink wash on cream paper: the right half is bare paper with pale grey seas, the line down the middle breaks up into brown washes, black shadows and craters, with specks of white beyond it, and the left half sinks into a dark wash brushed loosely round the whole disc](astronomy/moon-quarter.webp)
+
+*Painted by `examples/pictures/moon_quarter.py`.*
+
+Galileo's means at the end of 1609: brown ink, water and the paper. The light on the relief is worked out first, with every cast shadow, for the evening of 4 December 1609 over Padua. It is not painted as a tone. Each `wash` is laid where the light is under one level, on a smaller and a darker patch than the one before, so the shading is a few hard edges and no gradient. The paper is hardly damp, a `damp` of 0.12: at 1 the shadows ran into soft spots.
+
+The slopes take the light as if they were nearly twice as steep, or the hills would hardly show; the shadows are cast by the true ones. The sky is two coats of short strokes taken round the disc. The peaks past the line are touches of `gouache`.
+
+**Data.** Relief and albedo from NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (LOLA and LROC): NASA's Scientific Visualization Studio. The Moon's place that evening from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). United States government work.

@@ -50,7 +50,7 @@ Check: the highest cell is at 5.4 N, 158.6 W, where LOLA's published highest poi
 
 ## JPL Horizons
 
-The next four sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
+The next five sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
 (United States government work). Every request has `format=text`, `CSV_FORMAT=YES`,
 `ANG_FORMAT=DEG`; the other parameters are given with each file.
 
@@ -102,6 +102,22 @@ east and north positive), `subsolar_longitude_deg`, `subsolar_latitude_deg`, `po
 
 Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 December 2027,
 `STEP_SIZE=1d`, `QUANTITIES=10,13,14,15,17,20,23,24`).
+
+### The Moon over Padua on 4 December 1609: `moon-1609.npz` (`make_moon_1609.py`)
+
+One hour, 17:00 UT (Gregorian), seen from Padua: `illuminated_percent`, `diameter_arcsec`,
+`observer_longitude_deg` and `observer_latitude_deg` (the point of the Moon under the observer, east
+and north positive), `sun_longitude_deg`, `sun_latitude_deg` (the point under the Sun),
+`pole_angle_deg` (position angle of the north pole), `azimuth_deg`, `height_deg` and `hour`. With it
+`height_m`, relief finer than `moon.npz` has it, for the ground where the light ends: int16 metres
+rounded to 20 m, eight cells to a degree, between the two longitudes of `west_east_deg`.
+
+Sources: `moon1609.txt` (`COMMAND=301`, `CENTER=coord@399`, `SITE_COORD=11.877,45.407,0.012`, 29
+November to 8 December 1609, `STEP_SIZE=1h`, `QUANTITIES=4,10,13,14,15,17,20,23,24`), and
+`ldem_16_uint.tif`, as for `moon.npz`.
+
+Check: the Sun stands on the horizon at 10.9 W, and Plato (9.4 W), Eratosthenes (11.3 W) and Tycho
+(11.2 W) are on the line where the light ends.
 
 ### The total eclipse of 29 July 1878: `eclipse-1878.npz` (`make_eclipse_1878.py`)
 

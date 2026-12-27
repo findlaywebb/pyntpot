@@ -11,8 +11,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![The gaps in the belt of asteroids](astronomy/thumbnails/asteroid-gaps.webp "The gaps in the belt of asteroids")](astronomy.md#the-gaps-in-the-belt-of-asteroids)
 [![The total eclipse of 1878](astronomy/thumbnails/eclipse-1878.webp "The total eclipse of 1878")](astronomy.md#the-total-eclipse-of-1878)
 [![The Milky Way unrolled](astronomy/thumbnails/milky-way.webp "The Milky Way unrolled")](astronomy.md#the-milky-way-unrolled)
+[![Saturn for thirty years](astronomy/thumbnails/saturn-years.webp "Saturn for thirty years")](astronomy.md#saturn-for-thirty-years)
+[![The Moon at first quarter](astronomy/thumbnails/moon-quarter.webp "The Moon at first quarter")](astronomy.md#the-moon-at-first-quarter)
 
-[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled).
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled), [Saturn for thirty years](astronomy.md#saturn-for-thirty-years), [The Moon at first quarter](astronomy.md#the-moon-at-first-quarter).
 
 ## [Data by hand](data-by-hand.md)
 
