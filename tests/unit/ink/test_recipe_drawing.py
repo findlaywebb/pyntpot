@@ -18,7 +18,7 @@ from pyntpot.ink import (
     paint_by_recipe,
     placed,
 )
-from pyntpot.ink.recipe_geometry import moved_by_recipe
+from pyntpot.ink.recipe_geometry import moved_by_recipe, things_by_entry
 from pyntpot.ink.shapes import line_arrays
 
 from support.recipes import GREEN, RED, H, Parts, W, box, flat_fill, laid, levels, line, only
@@ -126,6 +126,24 @@ class TestGeometry:
         leaf = placed([self.BLADE], to=(50, 50))
         assert np.array_equal(only(laid(leaf, said, sheet)), only(laid(leaf, {}, sheet)))
 
+    @pytest.mark.parametrize("scale", [1.0, 0.5, 0.2])
+    def test_a_test_of_a_shape_is_asked_once_at_full_size(self, scale: float) -> None:
+        """At any scale a function sees each shape as the print has it, before it is warped, and only once."""
+        shapes = [box(30, 20, 90, 80, fill=GREEN), line(95)]
+        asked: list[tuple[float, float]] = []
+
+        def wide(shape: Shape) -> bool:
+            """Whether it is over 70 pixels across."""
+            across, down = np.ptp(line_arrays(shape)[0], axis=0).tolist()
+            asked.append((round(across, 6), round(down, 6)))
+            return bool(across > 70)
+
+        said: Parts = {wide: Handling(vary=Variation(shift_px=3.0), ink="indigo", width=2.0)}
+        small = Sheet(w=round(W * scale), h=round(H * scale), gran_px=4.0, seed=3, scale=scale)
+        layers = laid([_times(one, scale) for one in shapes], said, small, warp_px=8.0)
+        assert asked == [(60.0, 60.0), (120.0, 0.0)]
+        assert set(layers) == {levels("sap_green"), levels("indigo")}
+
     def test_looseness_goes_to_the_part_it_is_said_of(self, sheet: Sheet) -> None:
         """A loose line leaves the colour alone, and loose colour the line."""
         shape = box(40, 30, 110, 80, fill=GREEN, stroke=RED, stroke_width=2.0)
@@ -162,8 +180,9 @@ class TestGeometry:
             Recipe(parts={"*": Handling(vary=Variation(shift_px=6))}),
         )
         for recipe in (bent, varied):
+            things = things_by_entry([line(50)], recipe)
             first, again, other = (
-                line_arrays(moved_by_recipe([line(50)], recipe, seed=seed)[0])[0]
+                line_arrays(moved_by_recipe([line(50)], recipe, things, seed=seed)[0])[0]
                 for seed in (1, 1, 2)
             )
             np.testing.assert_array_equal(first, again)

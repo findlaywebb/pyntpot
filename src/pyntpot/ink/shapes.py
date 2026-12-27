@@ -106,7 +106,7 @@ class Shape:
             fill: The fill colour, if it is filled. A shape given no fill and no stroke is still
                 painted by a recipe that names a pigment for it.
             stroke: The stroke colour, if it is stroked.
-            stroke_width: The stroke's width.
+            stroke_width: The stroke's width. A stroke of none is painted as the finest line there is.
             classes: What to find it by.
 
         Returns:

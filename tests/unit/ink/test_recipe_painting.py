@@ -16,6 +16,7 @@ from pyntpot.ink import (
     Sheet,
     brush_from_id,
     paint_by_recipe,
+    paint_drawing,
 )
 
 from support.recipes import GREEN, RED, H, Parts, W, box, flat_fill, laid, levels, line, only
@@ -213,6 +214,17 @@ class TestStrokes:
         together = only(laid(lines, parts, sheet))
         for one, rows in zip(lines, (slice(10, 32), slice(40, 62), slice(74, 98)), strict=True):
             np.testing.assert_array_equal(only(laid([one], parts, sheet))[rows], together[rows])
+
+    @pytest.mark.parametrize("brush", ["pointed", "pencil", "MAJ6-e"])
+    def test_a_stroke_of_no_width_is_the_finest_line(self, brush: str, sheet: Sheet) -> None:
+        """A colour with no width is drawn, as `paint_drawing` draws it: as it does a line of 0.8 pixels."""
+        none, fine = line(50, wide=0.0), line(50, wide=0.8)
+        said: Parts = {"*": Handling(brush=brush, ink="indigo")}
+        drawn = only(laid([none], said, sheet))
+        assert (drawn[48:53, 30:120].max(axis=0) > 0.1).mean() > 0.9
+        assert np.array_equal(drawn, only(laid([fine], said, sheet)))
+        by_colour, by_width = (paint_drawing([one], w=W, h=H) for one in (none, fine))
+        assert np.array_equal(by_colour, by_width)
 
     def test_an_outline_is_drawn_round_a_part_that_has_none(self, sheet: Sheet) -> None:
         """A filled box gets a line round it, and a line that is there already stays as wide."""
