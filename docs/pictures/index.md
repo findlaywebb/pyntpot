@@ -28,6 +28,12 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each).
 
+## [East Asian ink](east-asian-ink.md)
+
+[![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
+
+[Studies of water](east-asian-ink.md#studies-of-water).
+
 ## [Abstracts](abstracts.md)
 
 [![Marbled endpaper](abstracts/thumbnails/marbled-endpaper.webp "Marbled endpaper")](abstracts.md#marbled-endpaper)
