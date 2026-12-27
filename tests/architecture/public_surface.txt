@@ -292,11 +292,12 @@ pyntpot.charts.ScaleBar.length: float
 pyntpot.charts.ScaleBar.on: Panel
 pyntpot.charts.ScaleBar.unit: str
 pyntpot.charts.Shapes: class() @dataclass(frozen=True, eq=False)
-pyntpot.charts.Shapes.__init__(self, on: Panel, shapes: Sequence[npt.ArrayLike], colour: str | None = None, holes: Sequence[npt.ArrayLike] = (), pen: PenName | Pen | None = 'fine', strength: float = 1.0, gives_way: bool = True) -> None
+pyntpot.charts.Shapes.__init__(self, on: Panel, shapes: Sequence[npt.ArrayLike], colour: str | None = None, holes: Sequence[npt.ArrayLike] = (), pen: PenName | Pen | None = 'fine', strength: float = 1.0, gives_way: bool = True, lined: int = 0) -> None
 pyntpot.charts.Shapes.colour: str | None = None
 pyntpot.charts.Shapes.drawn(self, manner: Manner) -> Drawn
 pyntpot.charts.Shapes.gives_way: bool = True
 pyntpot.charts.Shapes.holes: Sequence[npt.ArrayLike] = ()
+pyntpot.charts.Shapes.lined: int = 0
 pyntpot.charts.Shapes.on: Panel
 pyntpot.charts.Shapes.pen: PenName | Pen | None = 'fine'
 pyntpot.charts.Shapes.shapes: Sequence[npt.ArrayLike]
@@ -317,7 +318,7 @@ pyntpot.charts.Striped.colour: str
 pyntpot.charts.Striped.lines: Sequence[np.ndarray]
 pyntpot.charts.Striped.width_px: float = 9.0
 pyntpot.charts.Tallies: class() @dataclass(frozen=True, eq=False)
-pyntpot.charts.Tallies.__init__(self, on: Panel, at: npt.ArrayLike, counts: npt.ArrayLike, away: float | npt.ArrayLike = -90.0, each: float = 1.0, long_px: float = 22.0, thick_px: float = 5.0, gap_px: float = 2.5, row: int = 1, off_px: float | None = None, slide_px: float | npt.ArrayLike = 0.0, colour: str = '') -> None
+pyntpot.charts.Tallies.__init__(self, on: Panel, at: npt.ArrayLike, counts: npt.ArrayLike, away: float | npt.ArrayLike = -90.0, each: float = 1.0, long_px: float = 22.0, thick_px: float = 5.0, gap_px: float = 2.5, row: int = 1, off_px: float | npt.ArrayLike | None = None, slide_px: float | npt.ArrayLike = 0.0, colour: str = '', names: Sequence[str] = (), led: bool = False, square_ends: bool = False) -> None
 pyntpot.charts.Tallies.at: npt.ArrayLike
 pyntpot.charts.Tallies.away: float | npt.ArrayLike = -90.0
 pyntpot.charts.Tallies.colour: str = ''
@@ -325,12 +326,15 @@ pyntpot.charts.Tallies.counts: npt.ArrayLike
 pyntpot.charts.Tallies.drawn(self, manner: Manner) -> Drawn
 pyntpot.charts.Tallies.each: float = 1.0
 pyntpot.charts.Tallies.gap_px: float = 2.5
+pyntpot.charts.Tallies.led: bool = False
 pyntpot.charts.Tallies.long_px: float = 22.0
-pyntpot.charts.Tallies.off_px: float | None = None
+pyntpot.charts.Tallies.names: Sequence[str] = ()
+pyntpot.charts.Tallies.off_px: float | npt.ArrayLike | None = None
 pyntpot.charts.Tallies.on: Panel
 pyntpot.charts.Tallies.piles(self) -> list[list[np.ndarray]]
 pyntpot.charts.Tallies.row: int = 1
 pyntpot.charts.Tallies.slide_px: float | npt.ArrayLike = 0.0
+pyntpot.charts.Tallies.square_ends: bool = False
 pyntpot.charts.Tallies.thick_px: float = 5.0
 pyntpot.charts.Title: class() @dataclass(frozen=True)
 pyntpot.charts.Title.__init__(self, text: str, at: Point, size: float = 1.0, rows: Sequence[float] = (), clearing: Literal['oval', 'rows'] = 'oval') -> None
@@ -341,7 +345,7 @@ pyntpot.charts.Title.rows: Sequence[float] = ()
 pyntpot.charts.Title.size: float = 1.0
 pyntpot.charts.Title.text: str
 pyntpot.charts.Wedges: class() @dataclass(frozen=True, eq=False)
-pyntpot.charts.Wedges.__init__(self, on: Dial, amounts: npt.ArrayLike | Sequence[Sequence[float | None]], colours: Sequence[str] | None = None, names: Sequence[str] = (), by: Literal['angle', 'area'] = 'area', hole: float = 0.0) -> None
+pyntpot.charts.Wedges.__init__(self, on: Dial, amounts: npt.ArrayLike | Sequence[Sequence[float | None]], colours: Sequence[str] | None = None, names: Sequence[str] = (), by: Literal['angle', 'area'] = 'area', hole: float = 0.0, stacked: bool = False) -> None
 pyntpot.charts.Wedges.amounts: npt.ArrayLike | Sequence[Sequence[float | None]]
 pyntpot.charts.Wedges.by: Literal['angle', 'area'] = 'area'
 pyntpot.charts.Wedges.colours: Sequence[str] | None = None
@@ -349,6 +353,7 @@ pyntpot.charts.Wedges.drawn(self, manner: Manner) -> Drawn
 pyntpot.charts.Wedges.hole: float = 0.0
 pyntpot.charts.Wedges.names: Sequence[str] = ()
 pyntpot.charts.Wedges.on: Dial
+pyntpot.charts.Wedges.stacked: bool = False
 pyntpot.charts.Wedges.turns(self) -> np.ndarray
 pyntpot.charts.Wedges.wedge(self, cause: int, place: int) -> np.ndarray
 pyntpot.charts.chart_layers(chart: Chart, *, scale: float = 1.0, seed: int = 0) -> ChartLayers

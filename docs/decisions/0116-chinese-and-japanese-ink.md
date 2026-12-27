@@ -42,7 +42,7 @@ with the hairs, 5 to 10 pixels wide and 40 to 80 long, where the hairs led, and 
 - **A block is cut in straight facets, each fitted to the outline it replaces.** `traced` and `thinned` alone keep points of the outline, so a facet lay inside the curve and a thin bar came out tapered. Fitted, a line
   keeps its width.
 - **The fibres that stay bare are the sheet's and not the block's**, so every colour misses the same places, as on a real sheet. What the baren did is the block's own, by its seed.
-- **Register is a shift on the impression**, a number the painter picks for each block. `misfit` (0114) lets an edge stray by the inch, as a colourist does, and a block cannot.
+- **Register is a shift on the impression**, a number the painter picks for each block. `misfit` (0112) lets an edge stray by the inch, as a colourist does, and a block cannot.
 
 ## Alternatives
 

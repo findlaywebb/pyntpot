@@ -25,6 +25,7 @@ of its 7.0 MB, and seventy more pins would more than double the golden suite's t
 - [x] Every picture's script keeps to public names, reads no network and no clock, and draws no
       unseeded number. A file of data is read by some entry, which alone gives its source and licence. No script hides a module of Python's.
 - [x] The ten showpieces are gallery pictures, and not one of their pixels moves.
+      That was so of the move. The dark hours and the Prelude were painted again afterwards, on purpose (026).
 - [x] A command paints a picture, or takes one already painted, and writes it small and as a sheet of
       1:1 crops, beside a reference image if one is given.
 - [x] Adding a picture is proved whole in a test, on a tiny family that is not in the gallery.

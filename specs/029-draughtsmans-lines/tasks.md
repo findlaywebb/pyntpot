@@ -35,6 +35,7 @@ Stage d
 
 ## Known weak
 
+- The grain of a crayon's or a mezzotint's tint falls elsewhere on a sheet of another scale, so that criterion of the spec is met in part.
 - The crayon's specks show paler paper between them than Nightingale's do: hers go darker than her mean, and a density stops at 1.
 - On a proof a pencil's or a crayon's line is up to a quarter darker or paler than on the print.
 - The chart of the how-to beside Playfair's at 1:1: he letters large words on the washes, and rules the line that matters most three

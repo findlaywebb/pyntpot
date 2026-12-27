@@ -21,13 +21,18 @@ sheet and fill it. An abstract has no subject to hide that behind.
 
 ## Acceptance criteria
 
-- [x] Each script takes `size=`, is 2,400 to 3,000 px on its long side by default, and paints in under 90 s on a machine to itself.
+- [ ] Each script takes `size=`, is 2,400 to 3,000 px on its long side by default, and paints in under 90 s on a machine to itself.
+      The first two are so: the long sides are 2,860 to 3,000 px. The third is not shown: no time was kept from a machine to itself, and on
+      one shared with other work the six took 154 to 252 s each by the clock.
 - [x] Each has its entry in `examples/pictures/abstracts.toml` and its picture in the gallery, inside the budgets of ADR 0115.
 - [x] No picture fills its sheet: at least a fifth of each is bare paper or a bare plate, tested.
 - [x] No picture is centred: the middle of its darkness lies at least 3 per cent of the sheet from the sheet's own middle, tested.
 - [x] A small proof is of the same picture as the print, tested: what composes a picture is drawn from a generator of its own.
 - [x] The marbling is right: a drop keeps its area as others push it, tested.
 - [x] No title says "after" of a painter in copyright, no picture copies a composition, and none has words on it.
+
+Two more have joined the family since, both painted with `WetWash`: `colour_beginning.py`, a weather in the manner of Turner's colour
+beginnings, and `crackled_glaze.py`, a dish of crackled ware. The tests of the bare paper, the balance and the proof cover them too.
 
 ## Out of scope
 

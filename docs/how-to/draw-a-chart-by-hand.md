@@ -135,18 +135,22 @@ makes the whole of Playfair's plate of wheat and wages in under 80 lines.
 | William Playfair's imports and exports, 1786 | two `Curve`s and `Between` |
 | His price of wheat and wages of labour, 1821 | `Bars` with a `Curve` for their `foot`, `Between`, and `Spans` for the reigns |
 | Joseph Priestley's chart of lives, 1765 | `Spans` |
-| John Snow's deaths about Broad Street, 1855 | `Tallies` over streets drawn with `Lines`, on `Panel.to_scale`, with a `ScaleBar` |
-| Florence Nightingale's causes of mortality, 1858 | `Wedges` on a `Dial`, in `LITHOGRAPH` |
+| John Snow's deaths about Broad Street, 1855 | `Tallies` over streets drawn with `Lines`, on `Panel.to_scale`, with a `ScaleBar`. Lakes and coasts are `Shapes`, with `lined=8` for water |
+| Florence Nightingale's causes of mortality, 1858 | `Wedges` on a `Dial`, in `LITHOGRAPH`. Hers are each measured from the centre; `stacked=True` lays them end to end |
 | Charles Minard's march on Moscow, 1869 | `FlowBand` over rivers drawn with `Lines`, on `Panel.of_map`, and a `Key` |
 | Étienne-Jules Marey's train graph, 1885 | `Lines` over two `Grid`s, with the stations as an `Axis`'s `texts` |
 | W. E. B. Du Bois's spirals and fans, 1900 | `Coil`, and `Wedges` with `by="angle"`, in `GOUACHE` |
 
 What no part does, draw in a `Drawn`: shapes, lines and words of your own, placed with the panel's `at`. It goes in the list
-with the others, and the grid stops at it too.
+with the others, and the grid stops at its words and its solid shapes. The [reference](../reference/charts.md#what-no-part-does) says how
+for the things that are asked for most.
 
 ## When it goes wrong
 
 - A `ValueError` names a part and a row: a value is missing, or is off the end of its measure. The message says which.
+- `Bars` says that a bar is under half a pixel wide: there are more rows than the panel has room for. Add them up into weeks or years, or draw a `Curve`.
+- `Dates` says that 1910 is a number: write a year in quotes, `"1910"`.
+- A warning in the log says that the last row of `Bars` is not drawn: with no `wide` each bar runs to the next row, so the last only ends the one before it.
 - Two names lie on each other: words are never moved for you. Change `name_at`, or a note's `off`.
 - Lines look too heavy on a small copy: the chart was painted large and then shrunk. Paint it at the `scale` you want.
 

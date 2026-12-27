@@ -25,6 +25,8 @@ from pyntpot import charts
 | The same, and one thing no part does | The parts, and a `Drawn` for that thing |
 | A landscape or an object that carries measures | By hand, on a `charts.Panel`: [reference/by-hand.md](reference/by-hand.md) |
 
+Before you draw a thing yourself, look for the option: `Wedges(stacked=True)` lays causes end to end, `Tallies(names=, led=True, square_ends=True)` names each pile, leads a line to it and squares its bars, and `Shapes(lined=8)` has water-lines. "What no part does" on the reference page says how to draw the rest.
+
 It sums, bins and sorts nothing: give it columns that are ready. Give `Bars` and `Curve` the same `Panel`, and a second panel with the same `across` hangs a chart under another, as Minard's cold hangs under his march.
 
 ## The manner is one word
