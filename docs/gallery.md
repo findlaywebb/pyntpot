@@ -484,6 +484,26 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 ### [Draw a chart by hand](how-to/draw-a-chart-by-hand.md)
 
+![The empty chart: a heavy border with a fine line inside it, a grid, years along the foot and figures from 0 to 2000 down the right side.](images/how-to/chart-from-a-table-ruled.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, step 1): the first step.*
+
+![The same chart with an ochre line and a red one, each with a broad stripe of colour on its upper side and its name along it. The grid stops round the names.](images/how-to/chart-from-a-table-curves.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, step 2): the second.*
+
+![The same chart with a rose tint between the two lines and the grid ruled over it.](images/how-to/chart-from-a-table-coloured.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, step 3): the third.*
+
+![A chart in the manner of 1786, on cream paper in a heavy black border. An ochre line for imports rises, dips in 1755 and climbs steeply; a red line for exports stays low until 1733, almost meets it in 1755, then rises above 1,400 and falls away. The space between them is tinted rose and lettered as the balance against England. A fine grid, years along the foot, thousands of pounds down the right side, and a title in spaced capitals and a running hand.](images/how-to/chart-from-a-table-finished.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786): England's trade with the East Indies, 1700 to 1780, after William Playfair.*
+
+![The same chart as if painted on a drawing board: opaque rose between the lines, streaked by the brush, square-cornered capitals, and a title between ruled pencil lines on a grey-cream board.](images/how-to/chart-from-a-table-gouache.webp)
+
+*Painted by `examples/how_to_chart_from_a_table.py` (seed 1786, manner gouache): the same chart as if on a drawing board.*
+
 ![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. A broad stripe of colour runs beside each, red-brown for the day and blue for the dark. Between them the paper is ochre in summer and grey-blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](images/how-to/hand-drawn-chart.webp)
 
 *Painted by `examples/how_to_hand_drawn_chart.py` (seed 4): the hours of day and of dark at Ambleside through a year.*
