@@ -39,6 +39,8 @@ _BLEED_FLOOR = 0.4
 _NO_PIGMENT = 1e-9
 #: A coarse cell wetter than this is wet.
 _WET_FLOOR = 0.05
+#: The fewest coarse cells a side of the fluid pass has, on a plate with as many pixels.
+_FEWEST_CELLS = 8
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -299,9 +301,10 @@ def fluid_modulate(
 
     The rule this holds to is that the pass modulates the painter and never
     becomes it: the water is run on a grid `fluid_grid` times coarser than the
-    plate each way, against the densities the painter has already laid, and
-    what comes back multiplies them. A pass that produced nothing leaves the
-    plate it was given.
+    plate each way, or finer where a small plate would have under eight cells a
+    side, against the densities the painter has already laid, and what comes
+    back multiplies them. A pass that produced nothing leaves the plate it was
+    given.
 
     The densities are modulated in place, so a plate carrying fourteen layers
     needs no second copy of every one.
@@ -315,9 +318,10 @@ def fluid_modulate(
     Returns:
         The same layers, for a caller that would rather read it that way.
     """
-    q = max(int(style.fluid_grid), 1)
     h, w = wet.shape
-    qh, qw = max(h // q, 8), max(w // q, 8)
+    # A small plate takes finer cells, so that it has the fewest the pass is run on.
+    q = max(min(int(style.fluid_grid), min(h, w) // _FEWEST_CELLS), 1)
+    qh, qw = h // q, w // q
 
     def down(a: np.ndarray) -> np.ndarray:
         """Average `a` over `q` by `q` cells onto the coarse grid."""
