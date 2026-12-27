@@ -9,5 +9,6 @@
 - [x] The price of wheat and wages (Playfair 1821)
 - [x] The storm of the Royal Charter, 1859
 - [x] The heights of mountains and the lengths of rivers
+- [x] The heights of children against their parents', after Galton, with `pyntpot.charts`
 - [x] A colour for every year of central England's temperature
 - [x] The price of a house and a year's wages, after Playfair, with `pyntpot.charts`

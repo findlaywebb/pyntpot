@@ -21,6 +21,10 @@ PALE = "#958a7b"
 WATER = "#7b8078"
 #: How far a letter's feet are from the middle of its height, in type sizes.
 FEET = 0.33
+#: How far the letters that hang under their feet do so, in type sizes; and which those are.
+DEEP, HANGING = 0.22, frozenset("gjpqy,")
+#: The clear paper left round a word, in pixels.
+CLEAR_PX = 5.0
 
 TITLE = (
     ("Figurative Map ", 88.0),
@@ -63,27 +67,27 @@ WATERS = (
 )
 #: A place, where its name begins or ends, and which of the two.
 PLACES: tuple[tuple[str, tuple[float, float], Align], ...] = (
-    ("Folkestone", (1896.0, 2152.0), "end"),
+    ("Folkestone", (1896.0, 2118.0), "end"),
     ("Sangatte", (2348.0, 2222.0), "start"),
-    ("Folkestone,", (1820.0, 2222.0), "end"),
-    ("by the Tunnel", (1820.0, 2255.0), "end"),
-    ("Peuplingues", (2116.0, 2446.0), "end"),
+    ("Folkestone,", (1820.0, 2186.0), "end"),
+    ("by the Tunnel", (1820.0, 2219.0), "end"),
+    ("Peuplingues", (2050.0, 2446.0), "end"),
     ("Lee-on-the-Solent", (1486.0, 2212.0), "end"),
     ("Merville-Franceville-Plage", (1568.0, 2782.0), "start"),
     ("Pegwell Bay", (2128.0, 2077.0), "start"),
     ("Zeebrugge", (2392.0, 2172.0), "start"),
-    ("Isle of Grain", (1816.0, 2026.0), "end"),
+    ("Isle of Grain", (1808.0, 2026.0), "end"),
     ("Maasvlakte", (2510.0, 1974.0), "start"),
     ("Sandilands", (1754.0, 1610.0), "end"),
     ("Houstrup Strand", (2762.0, 1212.0), "end"),
-    ("Cambois", (1588.0, 1452.0), "end"),
+    ("Cambois", (1594.0, 1478.0), "end"),
     ("Kvilldal", (2726.0, 498.0), "start"),
     ("Auchencrosh", (1428.0, 1362.0), "start"),
-    ("Ballycronan More", (1154.0, 1552.0), "start"),
+    ("Ballycronan More", (1245.0, 1552.0), "end"),
     ("Prestatyn", (1568.0, 1730.0), "start"),
-    ("Rush", (1220.0, 1682.0), "start"),
-    ("Freshwater West", (1386.0, 2072.0), "start"),
-    ("Baginbun", (1080.0, 1992.0), "end"),
+    ("Rush", (1230.0, 1682.0), "start"),
+    ("Freshwater West", (1352.0, 2122.0), "end"),
+    ("Baginbun", (1135.0, 2050.0), "end"),
 )
 
 
@@ -135,6 +139,26 @@ def on_band(
         clear = np.hypot(*(left - right)[near]) / 2 + (0.62 * size if along else half + 0.1 * size)
         line = line + aside / np.hypot(*aside) * clear
     return Setting(text, size, path=line, align="middle", face=ITALIC)
+
+
+def clearing(word: Setting) -> np.ndarray:
+    """The shape round one row of words that a fine line is left out of: their own box, and a little more."""
+    wide, tall = measure_setting(word)
+    begins = {"start": 0.0, "middle": 0.5, "end": 1.0}[word.align]
+    if word.anchor is None:
+        path = np.asarray(word.path, np.float64)
+        gone = np.append(0, np.cumsum(np.hypot(*np.diff(path, axis=0).T)))
+        first = begins * max(gone[-1] - wide, 0)
+        run = np.linspace(first, min(first + wide, gone[-1]), 24)
+        feet = np.stack([np.interp(run, gone, path[:, axis]) for axis in (0, 1)], axis=1)
+    else:
+        feet = np.asarray(word.anchor) + np.array([(-begins * wide, 0), ((1 - begins) * wide, 0)])
+    way = np.gradient(feet, axis=0)
+    way /= np.hypot(*way.T)[:, None]
+    feet[[0, -1]] += way[[0, -1]] * np.array([[-CLEAR_PX], [CLEAR_PX]])
+    down = np.stack([-way[:, 1], way[:, 0]], axis=1)
+    under = CLEAR_PX + DEEP * word.size * bool(HANGING & set(word.text))
+    return np.concatenate([feet - down * (CLEAR_PX + tall), (feet + down * under)[::-1]])
 
 
 def figure(amount: float) -> str:

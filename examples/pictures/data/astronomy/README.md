@@ -176,36 +176,6 @@ Check: the Kirkwood gaps are there. Within 0.01 au of the 3:1, 5:2, 7:3 and 2:1 
 144 and 2 asteroids, against 516, 451, 445 and 93 in the same width beside them; 168 gather at 3:2,
 from 3.9 to 4.05 au.
 
-## Total eclipses over the British Isles: `eclipses.npz` (`make_eclipses.py`)
-
-`date` (12 eclipses, 1715 to 2090), and for each a 240 by 270 grid over 49 to 61 N, 11 W to
-2.5 E (`latitude`, `longitude`, north first): `totality_s`, seconds of totality, 0 outside the path,
-and `middle_ut_h`, the Universal Time of mid totality in hours, NaN outside. A path's edge is the
-contour of `totality_s` at 0.5. The box holds sea and a strip of France, so some paths touch no
-British land.
-
-Source: `besselian.csv`, Fred Espenak and Jean Meeus, Five Millennium Catalog of Solar Eclipses,
-<https://eclipse.gsfc.nasa.gov/eclipse_besselian_from_mysqldump2.csv>. NASA's terms: reproduce
-with the acknowledgement "Eclipse Predictions by Fred Espenak, NASA's GSFC". The paths are
-computed here from the elements.
-
-Check: in London on 3 May 1715 the computed totality is 201 seconds; Halley timed 3 minutes 23
-seconds. The eclipses of 1724, 1927, 1954, 1999 and 2090 over British land are all found.
-
-## Mars: `mars.npz` (`make_planets.py`)
-
-Both 720 by 1,440, longitude 0 in the middle, east to the right: `height_m`, int16, MOLA's median
-topography rounded to 10 m; `albedo`, uint8, the albedo times 500.
-
-Sources, United States government work: `megt90n000cb.img` from
-<https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/> (MGS MOLA,
-NASA Planetary Data System); `Mars_MGS_TES_Albedo_mosaic_global_7410m.tif` from
-<https://planetarymaps.usgs.gov/mosaic/> (MGS TES albedo, distributed by USGS Astrogeology). The
-albedo map's values are clipped to 0.06 to 0.32.
-
-Check: the highest cell is Olympus Mons, 21,134 m at 17.4 N, 133.1 W (published summit 21.2 km);
-Syrtis Major is dark (0.11) and Arabia Terra bright (0.28).
-
 ## Spectra: `spectra.npz` (`make_spectra.py`)
 
 `wavelength_angstrom` is 3,800 to 7,700 every 4. `sun` is the Sun's spectrum and `star` has one row
