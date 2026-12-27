@@ -1,10 +1,10 @@
 # Brush and ink: the numbers
 
-At about **900 px across a crop**. Widths are shares of the stroke's own widest unless they say px. The words in brackets are the fields of the brush that spec 037 is building; without it, use them as profiles.
+At about **900 px across a crop**. Widths are shares of the stroke's own widest unless they say px. The words in brackets are fields of `pyntpot.ink.BrushStroke`, `pyntpot.ink.Tuft` and `pyntpot.ink.Dip`.
 
 ## Tones
 
-One ink, five tones, even to the eye. As densities: **0.08, 0.19, 0.32, 0.52, 0.93**.
+One ink, five tones, even to the eye. As densities: **0.08, 0.19, 0.32, 0.52, 0.93**, which are `pyntpot.ink.INK_TONES`.
 
 ## Strokes
 

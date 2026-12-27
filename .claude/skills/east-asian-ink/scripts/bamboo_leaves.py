@@ -1,25 +1,27 @@
 """One stem of bamboo and nine leaves in one ink, 460 by 680 pixels, with a seal of our own: a leaf.
 
-It is painted with what the package has: a pen of the leaf's own width, whose `widths` say how the hand pressed.
+Every mark but the seal is one stroke of a soft brush: where the hand goes, and how hard it presses on the way.
 """
 
 import argparse
-from collections.abc import Sequence
 from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 
 from pyntpot.ink import (
+    INK_TONES,
+    BrushStroke,
     Canvas,
     Colour,
+    Dip,
     PaperStyle,
-    Pen,
     Sheet,
+    Tuft,
     WashOptions,
     composite,
     filled,
-    ink_lines,
+    lay_strokes,
     paper_plate,
     pigment,
     rgb,
@@ -28,28 +30,67 @@ from pyntpot.ink import (
 )
 
 W, H, SEED = 460, 680, 5
-#: Ink in the bowl, from water with a drop in it to black.
-PALE, MIDDLE, DARK, BLACK = 0.19, 0.32, 0.52, 0.93
-#: A press and a lift, as shares of the widest: set down, spread by four tenths of the way, drawn out to nothing.
-LEAF = np.array([0.08, 0.55, 0.88, 1.0, 0.95, 0.8, 0.62, 0.42, 0.22, 0.07])
+#: A leaf: set down on the point, spread by four tenths of the way, and lifted to nothing.
+LEAF = ((0, 0.16), (0.2, 0.75), (0.42, 1), (0.7, 0.8), (0.9, 0.35), (1, 0.05))
+#: A joint of the stem: pressed where the brush lands and where it stops.
+JOINT = ((0, 1.04), (0.12, 0.97), (0.5, 0.91), (0.88, 0.97), (1, 1.05))
 
 
 def leaf(root: tuple[float, float], toward: float, length: float, bend: float) -> np.ndarray:
     """The path of one leaf: from the twig outward, falling a little as it goes."""
-    t = np.linspace(0, 1, 24)
+    t = np.linspace(0, 1, 8)
     turn = np.radians(toward) + bend * t
-    step = length / 23 * np.column_stack([np.cos(turn), np.sin(turn)])
-    return np.asarray(root) + np.cumsum(step, axis=0)
+    step = length / 7 * np.column_stack([np.cos(turn), np.sin(turn)])
+    return np.asarray(root) + np.cumsum(step, axis=0) - step[0]
 
 
-def strokes(
-    paths: Sequence[np.ndarray], width: float, press: np.ndarray, sheet: Sheet, seed: int
-) -> np.ndarray:
-    """Some strokes of one loading, each pressed a little differently, with no rim."""
-    rng = np.random.default_rng(seed)
-    each = [press * rng.uniform(0.75, 1.2) for _ in paths]
-    brush = Pen(width_px=width, ragged_px=0.5, vary=0.05)
-    return ink_lines(paths, brush, sheet, seed=seed, widths=each)
+def leaves(
+    ways: list[tuple[tuple[float, float], float, float, float]], tone: str, width: float
+) -> list[BrushStroke]:
+    """Some leaves in one ink, no two pressed as wide or as wet."""
+    rng = np.random.default_rng(len(ways))
+    return [
+        BrushStroke(
+            points=leaf(*way),
+            tuft=Tuft(width_px=width * rng.uniform(0.8, 1.15), split=0.4),
+            dip=Dip(ink=INK_TONES[tone], wet=rng.uniform(0.75, 1), carry=14),
+            press=LEAF,
+            speed=((0, 0.25), (1, 0.9)),
+            seed=n,
+        )
+        for n, way in enumerate(ways)
+    ]
+
+
+def stem(knots: np.ndarray) -> list[BrushStroke]:
+    """A stroke a joint from the foot up, stopping short of each knot, and a bar across at each."""
+    rng = np.random.default_rng(SEED)
+    marks = []
+    for low, high in pairwise(knots):
+        way = (high - low) / np.hypot(*(high - low))
+        marks.append(
+            BrushStroke(
+                points=np.array([low + 6 * way, (low + high) / 2, high - 8 * way]),
+                tuft=Tuft(width_px=21, length=0.3, split=0.1),
+                dip=Dip(ink=INK_TONES["pale"] * rng.uniform(1, 1.5), edge=0.3, wet=0.95, ends=-0.4),
+                press=JOINT,
+                speed=0.35,
+                seed=len(marks),
+            )
+        )
+    for knot in knots[1:-1]:
+        reach, slope = rng.uniform(11, 14, 2), rng.uniform(-3, 1)
+        marks.append(
+            BrushStroke(
+                points=knot
+                + np.array([(-reach[0], -4), (-3, 1.5), (4, 1), (reach[1], -4 + slope)]),
+                tuft=Tuft(width_px=5, split=0.2),
+                dip=Dip(ink=INK_TONES["scorched"], wet=0.95),
+                press=((0, 1), (0.45, 0.4), (1, rng.uniform(0.7, 1))),
+                seed=len(marks),
+            )
+        )
+    return marks
 
 
 def main(out_dir: Path) -> Path:
@@ -58,38 +99,18 @@ def main(out_dir: Path) -> Path:
     style = PaperStyle(
         paper_hex=Colour("#ece4d2"), paper_edge="aged", paper_vignette=0.12, paper_pulp=0.12
     )
-
-    # The stem, from the foot up, a stroke a joint; joints lengthen as they rise, and the gaps are never ruled off.
     knots = np.array(
-        [[128, 700], [137, 596], [149, 468], [163, 316], [174, 150], [180, -40]], np.float64
+        [[128, 700], [137, 596], [149, 468], [163, 316], [174, 150], [180, -40]], float
     )
-    joints = []
-    for low, high in pairwise(knots.tolist()):
-        way = np.subtract(high, low) / np.hypot(high[0] - low[0], high[1] - low[1])
-        joints.append(np.linspace(np.add(low, 6 * way), np.subtract(high, 5 * way), 12))
-    ends = np.array([1.04, 0.97, 0.92, 0.91, 0.91, 0.93, 1.04])
-    stem = strokes(joints, 17, ends, sheet, 1) * 0.24
-    hairs = [np.add(line, (off, 0)) for line in joints for off in (-6.2, 1.5, 4.4, 6.6)]
-    streak = strokes(hairs, 2.6, np.array([1.2, 0.8, 0.3, 0.7, 1.1]), sheet, 2) * 0.2
-    ticks = [
-        np.add(knot, [(-9, -3), (-3, 1.5), (5, 1), (10, -4 + n)])
-        for n, knot in enumerate(knots[1:5])
-    ]
-    joint = strokes(ticks, 3.4, np.array([1.0, 0.5, 0.6, 1.1]), sheet, 3) * BLACK
-    twig = strokes(
-        [np.array([[165, 312], [214, 262], [268, 236]]), np.array([[214, 262], [246, 214]])],
-        2.6,
-        np.array([1, 0.7, 0.5]),
-        sheet,
-        4,
-    )
-
-    near = [
-        ((268, 236), 24, 132, 0.35),
-        ((266, 236), 58, 118, 0.2),
-        ((262, 238), 92, 96, -0.15),
-        ((246, 214), -12, 104, 0.5),
-        ((247, 215), 36, 78, 0.3),
+    twigs = [
+        BrushStroke(
+            points=way,
+            tuft=Tuft(width_px=3.6, split=0.2),
+            dip=Dip(ink=INK_TONES["thick"], wet=0.8, carry=60),
+            press=((0, 1), (0.3, 0.6), (1, 0.5)),
+            seed=n,
+        )
+        for n, way in enumerate(([(165, 312), (214, 262), (268, 236)], [(214, 262), (246, 214)]))
     ]
     far = [
         ((292, 420), 40, 96, 0.25),
@@ -97,8 +118,15 @@ def main(out_dir: Path) -> Path:
         ((288, 421), 112, 70, -0.2),
         ((296, 418), 8, 74, 0.4),
     ]
-    leaves = strokes([leaf(*one) for one in near], 18, LEAF, sheet, 5) * BLACK
-    behind = strokes([leaf(*one) for one in far], 15, LEAF, sheet, 6) * PALE
+    near = [
+        ((268, 236), 24, 132, 0.35),
+        ((266, 236), 58, 118, 0.2),
+        ((262, 238), 92, 96, -0.15),
+        ((246, 214), -12, 104, 0.5),
+        ((247, 215), 36, 78, 0.3),
+    ]
+    strokes = [*leaves(far, "pale", 16), *stem(knots), *twigs, *leaves(near, "scorched", 19)]
+    ink = lay_strokes(np.zeros((H, W), np.float32), strokes, sheet)
 
     seal = np.zeros((H, W), np.float32)
     seal[588:632, 372:416] = 1
@@ -115,14 +143,11 @@ def main(out_dir: Path) -> Path:
         options=WashOptions(uneven=0.5, tooth=0.6),
     )
 
-    ink = np.clip(
-        np.maximum.reduce([stem + streak, joint, twig * DARK, leaves, behind]), 0, 1
-    ).astype(np.float32)
     page = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
     page = composite(
         [
-            (ink, rgb("#1d1c1f")),
-            (pressed, rgb("#b23a26"), pigment("naples_yellow").transparency or 0.9),
+            (ink, rgb(pigment("pine_soot").colour), pigment("pine_soot").transparency or 0.5),
+            (pressed, rgb(pigment("cinnabar").colour), pigment("cinnabar").transparency or 0.7),
         ],
         page,
         style,
