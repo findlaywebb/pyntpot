@@ -12,6 +12,9 @@ way; the work grows with the plate and not with the number of seeds.
 
 import numpy as np
 
+#: How many columns, and then how many rows, are worked through together.
+_BAND = 512
+
 
 def nearest_seed(seeds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """The row and the column of the nearest True pixel to each pixel.
@@ -34,11 +37,18 @@ def nearest_seed(seeds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """
     if not seeds.any():
         raise ValueError("there is no seed to be near")
-    row = _nearest_in_column(seeds)
     h, w = seeds.shape
-    apart = np.where(row < 0, 10.0 * (h + w), row - np.arange(h)[:, None])
-    column = _lowest_parabola((apart * apart).T).T
-    return row[np.arange(h)[:, None], column], column
+    row, rows, columns = (np.empty((h, w), np.int32) for _ in range(3))
+    # No column asks anything of another, nor any row, so a few at a time keep the work small.
+    for left in range(0, w, _BAND):
+        row[:, left : left + _BAND] = _nearest_in_column(seeds[:, left : left + _BAND])
+    for top in range(0, h, _BAND):
+        band = row[top : top + _BAND]
+        lines = np.arange(len(band))[:, None]
+        apart = np.where(band < 0, 10.0 * (h + w), band - (top + lines))
+        column = _lowest_parabola((apart * apart).T).T
+        rows[top : top + _BAND], columns[top : top + _BAND] = band[lines, column], column
+    return rows, columns
 
 
 def _nearest_in_column(seeds: np.ndarray) -> np.ndarray:

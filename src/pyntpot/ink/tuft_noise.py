@@ -1,13 +1,17 @@
-"""The unevenness of a hand and of its hairs: noise read at any place along a stroke.
+"""The unevenness of a hand and of its hairs: noise read at any place along each of many strokes.
 
-Key names: `wander`, a noise along the stroke; `Weave`, a noise along it and across its hairs.
+Key names: `wander`, a noise along each stroke; `Weave`, a noise along each and across its hairs.
 
+Every array has the strokes on its first axis, and each stroke draws from a generator of its own.
 A lattice is a fixed number of cells long and is walked round again after the last of them, so a
-stroke takes the same draws from its generator however finely it is sampled: a proof has fewer
-samples of the same noise, and not another noise.
+stroke takes the same draws however finely it is sampled: a proof has fewer samples of the same
+noise, and not another noise.
 
-Invariants: values are in -1 to 1; a place is in cells.
+Invariants: values are in -1 to 1; a place is in cells; a stroke's noise is the same whichever
+strokes it is worked with.
 """
+
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -16,36 +20,51 @@ from pyntpot.ink.noise import F32
 #: How many cells a lattice has along the stroke before it comes round again.
 _CELLS = 64
 
+type Generators = Sequence[np.random.Generator]
 
-def wander(places: np.ndarray, rng: np.random.Generator, cells: int = _CELLS) -> np.ndarray:
-    """Smooth noise in -1 to 1 at each place, in cells, coming round again after `cells` of them."""
-    lattice = rng.random(cells, F32) * 2 - 1
+
+def wander(places: np.ndarray, rngs: Generators, cells: int = _CELLS) -> np.ndarray:
+    """Smooth noise in -1 to 1 at each stroke's places, coming round again after `cells` cells.
+
+    Args:
+        places: Where it is read, in cells: `(strokes, places)`.
+        rngs: Each stroke's generator.
+        cells: The length of the lattice.
+    """
+    lattice = np.stack([rng.random(cells, F32) for rng in rngs]) * 2 - 1
     low, share = _between(places)
-    a, b = lattice[low % cells], lattice[(low + 1) % cells]
+    each = np.arange(len(rngs))[:, None]
+    a, b = lattice[each, low % cells], lattice[each, (low + 1) % cells]
     return a + (b - a) * share
 
 
 class Weave:
-    """Smooth noise over a stroke's length and its hairs, the hairs' places settled once."""
+    """Smooth noise over each stroke's length and its hairs, the hairs' places settled once."""
 
-    def __init__(self, across: np.ndarray, cell: float, rng: np.random.Generator) -> None:
-        """Draw the lattice and read it at each hair.
+    def __init__(self, across: np.ndarray, cell: np.ndarray, rngs: Generators) -> None:
+        """Draw the lattices and read them at each hair.
 
         Args:
-            across: Each hair's place across the brush, in cells, from 0.
-            cell: How long a cell is, in pixels along the stroke.
-            rng: The generator the lattice is drawn from.
+            across: Each hair's place across its brush, in cells, from 0: `(strokes, hairs)`.
+            cell: How long a cell is in each stroke, in pixels along it.
+            rngs: Each stroke's generator.
         """
         low, share = _between(across)
-        lattice = rng.random((_CELLS, int(low.max()) + 2), F32) * 2 - 1
-        self._hairs = lattice[:, low] * (1 - share) + lattice[:, low + 1] * share
-        self._cell = cell
+        columns = low.max(axis=1) + 2
+        lattice = np.zeros((len(rngs), _CELLS, int(columns.max())), F32)
+        for own, rng, count in zip(lattice, rngs, columns.tolist(), strict=True):
+            own[:, :count] = rng.random((_CELLS, count), F32) * 2 - 1
+        low, share = low[:, None], share[:, None]
+        near, far = (np.take_along_axis(lattice, low + beside, axis=2) for beside in (0, 1))
+        self._hairs = near * (1 - share) + far * share
+        self._cell = np.asarray(cell, np.float64)[:, None]
 
     def at(self, run: np.ndarray) -> np.ndarray:
-        """The noise for every hair at each distance along the stroke, `(len(run), hairs)`."""
+        """The noise for every hair at distances along each stroke, `(strokes, steps, hairs)`."""
         low, share = _between(run / self._cell)
-        a, b = self._hairs[low % _CELLS], self._hairs[(low + 1) % _CELLS]
-        return a + (b - a) * share[:, None]
+        each = np.arange(len(run))[:, None]
+        a, b = self._hairs[each, low % _CELLS], self._hairs[each, (low + 1) % _CELLS]
+        return a + (b - a) * share[..., None]
 
 
 def _between(places: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
