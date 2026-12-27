@@ -24,7 +24,7 @@ import numpy as np
 from pyntpot.ink.displacement import displacement
 from pyntpot.ink.keyed import keyed_rng, line_key
 from pyntpot.ink.line_geometry import checked_line, dense, even, run_along
-from pyntpot.ink.shapes import Shape, line_arrays, with_lines
+from pyntpot.ink.shapes import Shape, carried, line_arrays
 
 #: The most `warp` moves, as a share of its cell. The field can fold past 1 / 14.5.
 _MOST_WARP = 1 / 15
@@ -169,7 +169,7 @@ def _moved(
     """A shape or an array with its points moved, a shape's lines first given points `step` apart."""
     if isinstance(thing, Shape):
         lines = [line if step is None else dense(line, step) for line in line_arrays(thing)]
-        return with_lines(thing, [change(line) for line in lines])
+        return carried(thing, lines, [change(line) for line in lines])
     return change(checked_line(thing))
 
 

@@ -8,7 +8,7 @@ same strength, no blooms, no relief. A picture that wants more is a script's, ov
 `stamp`.
 
 Invariants: a wash is painted round the shapes in front of it, so a far shape never shows
-through a near one; every stroke lies over every wash; shapes, size, brushes and seed fix the
+through a near one that is opaque; every stroke lies over every wash; shapes, size, brushes and seed fix the
 picture.
 """
 
@@ -21,9 +21,10 @@ from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY
-from pyntpot.ink.shapes import Shape
+from pyntpot.ink.shapes import Shape, fill_strengths, hides
 from pyntpot.ink.sheet import Canvas, Sheet
 from pyntpot.ink.stamping import stamp
+from pyntpot.ink.stroke_dashing import inked_lines
 from pyntpot.ink.style import PaperStyle
 from pyntpot.ink.washing import wash
 from pyntpot.ink.windowing import window_round
@@ -48,7 +49,8 @@ def paint_drawing(
     """Paint a drawing's shapes on paper, its fills as washes and its strokes as ink.
 
     Each colour is laid in the pigment of `PIGMENT_REGISTRY` nearest to it, glazed at that
-    pigment's transparency.
+    pigment's transparency. A translucent fill is a paler wash, over what is behind it. A gradient is
+    a wash of each of its colours, each fading into the next, with the paper itself for white.
 
     Args:
         shapes: The shapes, back to front, read for this canvas by `read_svg`.
@@ -94,19 +96,19 @@ def _washes(shapes: Sequence[Shape], sheet: Sheet) -> list[PigmentLayer]:
         if shape.fill is None:
             continue
         mask = shape.mask(w=sheet.w, h=sheet.h)
-        layers.append(_layer(_wash_round(mask, in_front, sheet), shape.fill))
-        in_front = np.maximum(in_front, mask)
-    return layers[::-1]
-
-
-def _wash_round(mask: np.ndarray, in_front: np.ndarray, sheet: Sheet) -> np.ndarray:
-    """A wash of what a mask leaves showing, worked only as far round it as it reaches."""
-    density = np.zeros_like(mask)
-    window = window_round(mask, _REACH_PX)
-    if window is not None:
+        window = window_round(mask, _REACH_PX)
+        if window is None:
+            continue
         cover = np.clip(mask[window] - in_front[window], 0, 1)
-        density[window] = wash(cover, sheet._window(*window), body=_BODY, pool=_POOL)
-    return density
+        for colour, strength in fill_strengths(shape, *window):
+            # A wash is worked only as far round its mask as it reaches.
+            density = np.zeros_like(mask)
+            body, pool = _BODY * strength, _POOL * strength
+            density[window] = wash(cover, sheet._window(*window), body=body, pool=pool)
+            layers.append(_layer(density, colour))
+        if hides(shape):
+            in_front = np.maximum(in_front, mask)
+    return layers[::-1]
 
 
 def _inks(
@@ -124,7 +126,8 @@ def _inks(
         brush_id = next((brushes[name] for name in shape.classes if name in brushes), pen)
         brush, _ = brush_from_id(brush_id, shape.stroke_width / 2)
         acc = np.zeros((sheet.h, sheet.w), np.float32)
-        for line in shape.lines:
-            stamp(acc, np.array(line), brush, rng)
-        layers.append(_layer(ink_density(acc, brush, sheet), shape.stroke))
+        for line in inked_lines(shape, brush):
+            stamp(acc, line, brush, rng)
+        density = ink_density(acc, brush, sheet) * np.float32(shape.stroke_opacity)
+        layers.append(_layer(density, shape.stroke))
     return layers

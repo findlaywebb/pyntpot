@@ -1,0 +1,245 @@
+"""How each part of a drawing is painted, said once for every part of a kind.
+
+Key names: `Handling`, how one kind of part is painted; `Recipe`, which kinds a drawing has and how
+each is handled; `Grade`, one strength or a pair to run between; `LayFill` and `LayStroke`, a
+caller's own way of laying a fill or a stroke. `settled` is what a recipe comes to for one shape.
+
+A recipe is read from the top: an entry applies to every shape its selector picks, by the shape's own
+name or by a group it is in, and a later entry changes what it names and leaves the rest. So
+`"*"` comes first and the exceptions after it.
+
+It paints nothing: `paint_by_recipe` and `drawing_layers` do.
+
+Invariants: a field left at None says nothing, and the entry before it, or the plain way of
+painting, stands; a recipe that names a pigment, a brush, a fill or a selector there is none of is
+refused when it is made, not when it is painted.
+"""
+
+import dataclasses
+import math
+from collections.abc import Callable, Mapping, Sequence
+
+import numpy as np
+
+from pyntpot.ink.brush import Brush, brush_from_id
+from pyntpot.ink.line_redrawing import Looseness, breaks_line
+from pyntpot.ink.naming import did_you_mean
+from pyntpot.ink.pen import Pen
+from pyntpot.ink.pigment_registry import pigment
+from pyntpot.ink.selecting import Selector, matches, selector_parts
+from pyntpot.ink.shape_moving import Variation
+from pyntpot.ink.shape_redrawing import LineChange
+from pyntpot.ink.shapes import Shape
+from pyntpot.ink.sheet import Sheet
+from pyntpot.ink.tinting import TintKind
+
+Grade = float | tuple[float, float]
+"""One strength, or the strength a part starts from and the one it comes to across itself."""
+
+LayFill = Callable[[np.ndarray, np.ndarray, Sheet, int], np.ndarray]
+"""A caller's own fill. It is given the part's cover, its strength at each pixel, the sheet and a seed,
+and returns the density it lays. The arrays and the sheet are a window of the plate, not all of it."""
+
+LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]
+"""A caller's own stroke. It is given a part's lines in render pixels, its width in full-size pixels,
+the sheet and a seed, and returns the density it lays."""
+
+#: The fills that are tints, each with its own name for `tint`.
+TINTS: dict[str, TintKind] = {kind: kind for kind in ("crayon", "stipple", "ruled", "mezzotint")}
+#: The fills and the strokes that are known by name.
+FILLS, STROKES = ("wash", "hatch", *TINTS, "none"), ("ink", "none")
+#: The pens that are known by name, each made from a width.
+PENS: dict[str, Callable[[float], Pen]] = {
+    "pointed": Pen.pointed,
+    "ruling": Pen.ruling,
+    "pencil": Pen.pencil,
+    "crayon": Pen.crayon,
+}
+_PAIR = 2
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
+class Handling:
+    """How one kind of part is painted. What is left at None stays as an earlier entry has it.
+
+    Lengths are in full-size pixels.
+
+    Attributes:
+        pigment: What the fill is laid in: a pigment's name or a `#rrggbb`, or several with the
+            strength of each. Until it is set, the pigment nearest to the shape's own colour, or to
+            each colour of its gradient. A shape with no colours of its own is filled only once this is set.
+        fill: `"wash"`; `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
+            tint, `"crayon"`, `"stipple"`, `"ruled"` or `"mezzotint"`, as `tint` makes it; or
+            `"none"`, which lets what is behind show; or a function that lays the fill. For bare
+            paper that hides what is behind, set `body` to 0.
+        body: How strong the fill is, 0 to 1, or from one strength to another across the part.
+        pool: How much pigment gathers at a wash's edge, as a share of its strength there.
+        grain: How much a wash shows the paper's grain, as a share of its strength.
+        gap_px: How much dry paper is left between the fill and the fills in front of it.
+        toward_deg: The way a graded strength runs: 0 is to the right and 90 is down.
+        spacing_px: How far apart hatching stands, where the tone is 1 and where it is palest.
+            Until it is set, 3 and 9. The first of the two is the pitch of a stipple at its darkest
+            and the spacing of rules.
+        length_px: About how long a stroke of hatching is.
+        angle_deg: The way hatching and rules run, clockwise from level: one angle, or an `(h, w)`
+            array of them the size of the plate, as `np.degrees(rise_angle(field))` gives. Until it is
+            set, `toward_deg`. Rules run one way over the whole of a part.
+        follow: A selector: hatching runs as the lines it picks do, the nearest line counting most,
+            so that a wing's hatching goes with its veins. A part may follow its own outline.
+        ink: What the stroke is laid in: a pigment's name or a `#rrggbb`. Until it is set, the
+            pigment nearest to the stroke's own colour.
+        brush: What the stroke and any hatching are drawn with. By name, `"pointed"`, `"ruling"`,
+            `"pencil"`, `"crayon"` or a brush id, it is made as wide as the stroke, and one pixel
+            wide for hatching. A `Pen` or a `Brush` has a width of its own.
+        width: How many times that width it is drawn at.
+        stroke: `"ink"`, `"none"`, or a function that lays the stroke.
+        outline_px: How wide a line is drawn round a part that has no stroke of its own. 0 is none.
+        leave_out: Whether the part is left out: not painted, and hiding nothing.
+        loose_line: How loosely the stroke is redrawn, or a function that redraws its lines.
+        loose_colour: How loosely the edge of the fill is redrawn.
+        vary: How much one thing that the selector picks may differ from the next. `select` says
+            what a thing is.
+    """
+
+    pigment: str | Mapping[str, Grade] | None = None
+    fill: str | LayFill | None = None
+    body: Grade | None = None
+    pool: float | None = None
+    grain: float | None = None
+    gap_px: float | None = None
+    toward_deg: float | None = None
+    spacing_px: tuple[float, float] | None = None
+    length_px: float | None = None
+    angle_deg: float | np.ndarray | None = None
+    follow: str | None = None
+    ink: str | None = None
+    brush: str | Brush | Pen | None = None
+    width: float | None = None
+    stroke: str | LayStroke | None = None
+    outline_px: float | None = None
+    leave_out: bool | None = None
+    loose_line: Looseness | LineChange | None = None
+    loose_colour: Looseness | None = None
+    vary: Variation | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse a name that is not known and a number that means nothing."""
+        _known("fill", self.fill, FILLS)
+        _known("stroke", self.stroke, STROKES)
+        mix = _mix(self.pigment)
+        for name in (*mix, *_mix(self.ink)):
+            pigment(name)
+        if isinstance(self.brush, str) and self.brush not in PENS:
+            brush_from_id(self.brush, 1.0)
+        if self.follow is not None:
+            selector_parts(self.follow)
+        for name, value in (("body", self.body), *mix.items()):
+            _strengths(name, value)
+        for field in ("pool", "grain", "gap_px", "length_px", "width", "outline_px"):
+            value = getattr(self, field)
+            if value is not None and not 0 <= value < math.inf:
+                raise ValueError(f"{field} is a number of 0 or more, got {value}")
+        if self.spacing_px is not None and not 0 < self.spacing_px[0] <= self.spacing_px[1]:
+            raise ValueError(f"spacing_px is (nearest, farthest), over 0, got {self.spacing_px}")
+        if self.loose_colour is not None and breaks_line(self.loose_colour):
+            raise ValueError("loose_colour takes no ends_px, pull_px or again: a fill has one edge")
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
+class Recipe:
+    """How a drawing is painted, part by part.
+
+    Attributes:
+        parts: A `Handling` for each selector, in the order they apply: a later one wins, field by
+            field. A shape that none of them picks is painted plainly, much as `paint_drawing`
+            paints it.
+        warp_px: How far the whole drawing is moved about by one smooth field, as `warp` moves it.
+        warp_cell_px: How wide a patch of it moves as one.
+        share_edges: Whether shapes with the same points along a border keep it in common when
+            they are redrawn, as `redraw` has it. Only shapes of one looseness do.
+    """
+
+    parts: Mapping[Selector, Handling] = dataclasses.field(default_factory=dict)
+    warp_px: float = 0.0
+    warp_cell_px: float = 300.0
+    share_edges: bool = False
+
+    def __post_init__(self) -> None:
+        """Refuse a selector that is not one."""
+        for selector in self.parts:
+            if isinstance(selector, str):
+                selector_parts(selector)
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
+class Settled:
+    """How one shape is painted, once every entry that picks it has been read.
+
+    Its fields are those of `Handling`, and what they start at is the plain way to paint. One that is
+    still None is taken from the shape, or from another field, as `Handling` says.
+    """
+
+    pigment: str | Mapping[str, Grade] | None = None
+    fill: str | LayFill = "wash"
+    body: Grade = 0.85
+    pool: float = 0.4
+    grain: float = 0.26
+    gap_px: float = 0.0
+    toward_deg: float = 90.0
+    spacing_px: tuple[float, float] | None = None
+    length_px: float = 34.0
+    angle_deg: float | np.ndarray | None = None
+    follow: str | None = None
+    ink: str | None = None
+    brush: str | Brush | Pen = "pointed"
+    width: float = 1.0
+    stroke: str | LayStroke = "ink"
+    outline_px: float = 0.0
+    leave_out: bool = False
+    loose_line: Looseness | LineChange | None = None
+    loose_colour: Looseness | None = None
+    vary: Variation | None = None
+
+
+def settled(shape: Shape, recipe: Recipe) -> Settled:
+    """How a recipe paints one shape: the plain way, changed by each entry that picks it in turn.
+
+    Args:
+        shape: The shape, as it was before it was redrawn.
+        recipe: The recipe.
+
+    Returns:
+        What the entries come to.
+    """
+    said = Settled()
+    for selector, handling in recipe.parts.items():
+        if matches(shape, selector):
+            fields = {one.name: getattr(handling, one.name) for one in dataclasses.fields(handling)}
+            new = {name: value for name, value in fields.items() if value is not None}
+            said = dataclasses.replace(said, **new)
+    return said
+
+
+def _mix(pigments: str | Mapping[str, Grade] | None) -> dict[str, Grade]:
+    """A pigment, or several, each with its strength."""
+    if pigments is None:
+        return {}
+    return {pigments: 1.0} if isinstance(pigments, str) else dict(pigments)
+
+
+def _known(field: str, value: object, names: tuple[str, ...]) -> None:
+    """Refuse a name that is not one of these."""
+    if isinstance(value, str) and value not in names:
+        choices = ", ".join(repr(name) for name in names)
+        raise ValueError(
+            f"{field} is {choices} or a function, got {value!r}{did_you_mean(value, names)}"
+        )
+
+
+def _strengths(name: str, value: Grade | None) -> None:
+    """Refuse a strength outside 0 to 1, or a grade that is not two of them."""
+    if value is None:
+        return
+    ends = value if isinstance(value, tuple) else (value, value)
+    if len(ends) != _PAIR or not all(0 <= end <= 1 for end in ends):
+        raise ValueError(f"{name} is a strength of 0 to 1, or a pair of them, got {value}")

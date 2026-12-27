@@ -66,6 +66,12 @@ class Setting:
         ink: The ink token or colour the marks are written in.
         lines: The rows of a wrapped flat block; empty writes `text` as one row.
         backing_wash: Whether the backing wash is lifted under the marks.
+        face: The face it is filled in: a name `face_names` lists, or the path of a font file. Empty is
+            the print hand. Read by `inscribe`, which paints a period face; a `Hand` writes in the
+            face it was opened with, and refuses a setting that asks for another.
+        small_caps: Whether small letters are set as capitals of a smaller size, read by `inscribe`.
+        rise: How far the text is lifted off its line, in em units, as the "st" of "1st" is. Read by
+            `inscribe`.
 
     Raises:
         ValueError: When both or neither of `anchor` and `path` is given, when a
@@ -83,6 +89,9 @@ class Setting:
     ink: str = "label"
     lines: tuple[str, ...] = ()
     backing_wash: bool = True
+    face: str = ""
+    small_caps: bool = False
+    rise: float = 0.0
 
     def __post_init__(self) -> None:
         """Refuse a setting that does not say plainly how it is set."""
