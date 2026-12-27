@@ -60,7 +60,7 @@ An error you can put right is one line that starts with the command and `error: 
 
 - `pyntpot letter: error: the face draws nothing for '漢'`: the font has none of the characters.
   Name one that does with `--font`. A font with only some of them leaves a gap for each of the
-  rest and says nothing.
+  rest, and a warning names it.
 - `pyntpot letter: error: 'red' is not a # and six hexadecimal digits`: `--ink` takes `#rrggbb`
   only.
 - `pyntpot letter: error: notes.txt is not a font: ...`: `--font` takes a `.ttf` file.

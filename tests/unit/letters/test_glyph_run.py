@@ -109,6 +109,11 @@ class TestMissingCharacters:
         got, want = (ink(glyph_run(setting(ch, "quick-cursive"))) for ch in (asked, likeness))
         np.testing.assert_array_equal(got, want)
 
+    @pytest.mark.parametrize("sign", ["\u2032", "\u2033", "\u2212", "\u2044"])
+    def test_a_face_s_own_sign_is_kept(self, sign: str) -> None:
+        """The engraver's roman has all four signs, so none is set as what looks like it."""
+        assert load(str(face_path("engraver-roman"))).likeness(sign) == sign
+
     @pytest.mark.parametrize("face", ["quick-cursive", "notebook-cursive"])
     def test_a_welsh_accent_is_built_over_its_letter(self, face: str) -> None:
         """A w with a circumflex is the face's w with the accent above it and within its width."""

@@ -31,9 +31,6 @@ from pyntpot.letters.trace import OUTLINE
 #: The size of a small capital, as a share of the type size.
 SMALL_CAPITAL = 0.78
 
-#: What a sign is set as in a face that has not got it.
-_LIKENESS = {"\u2032": "'", "\u2033": '"', "\u2212": "\u2013", "\u2044": "/"}
-
 #: The spacing accent that stands for each combining one, when a letter has to be built.
 _ACCENTS = {
     "\u0300": "`",
@@ -185,8 +182,8 @@ def _outline(font: OutlineFont, ch: str) -> _Outline:
     Raises:
         ValueError: When the face cannot set it.
     """
-    known = ch if font.has(ch) else _LIKENESS.get(ch, ch)
-    if font.has(known):
+    known = font.likeness(ch)
+    if known is not None:
         glyph = font.glyph(known)
         return _Outline(known, glyph.advance, tuple(np.asarray(path) for path in glyph.paths))
     built = _built(font, ch)

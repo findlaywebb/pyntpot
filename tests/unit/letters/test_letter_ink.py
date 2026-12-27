@@ -74,6 +74,13 @@ class TestGain:
         assert ink[80, 100] > 0.9
         assert max(ink[80, :87].max(), ink[80, 113:].max()) == 0
 
+    @pytest.mark.parametrize("size", [18, 24, 27, 40])
+    def test_paper_round_small_type_stays_bare(self, size: float) -> None:
+        """A pen's stroke in a caption, told to gain twice what it does, inks no box of paper round it."""
+        ink = laid(bar(size / 12, size), sheet(), replace(PENNED, spread_px=0.6))
+        assert ink[80, 98:103].max() > 0.5
+        assert max(ink[80, :94].max(), ink[80, 107:].max()) == 0
+
     def test_the_middle_of_a_broad_stroke_stays_solid(self) -> None:
         """However far a large letter's edge is told to draw back, a stroke 40 pixels wide is solid within."""
         inks = [laid(bar(40, 200), sheet(), replace(PLAIN, swell=0.03), seed) for seed in range(5)]
