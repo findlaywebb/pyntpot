@@ -103,6 +103,8 @@ class Axis:
         name: What is measured, or its unit: in the middle under a foot, and over the figures of an upright side.
         texts: What is lettered at each of `at`, in place of the measure's own.
         gap_px: The paper between the ticks and the figures; None clears a `Frame`.
+        turned: `"level"`, or `"across"` to read up the page, with the figures at their full size; None shrinks those
+            along a foot or a head that would touch, and turns them where that is not enough.
         ruled: Whether the side itself is drawn, as well as its ticks.
     """
 
@@ -113,6 +115,7 @@ class Axis:
     name: str = ""
     texts: Sequence[str] | None = None
     gap_px: float | None = None
+    turned: Literal["across", "level"] | None = None
     ruled: bool = True
 
     def drawn(self, manner: Manner) -> Drawn:
@@ -164,8 +167,8 @@ class Axis:
         """Some figures at one size: smaller, and then turned on end, where they would touch."""
         pattern = Setting("", size, anchor=(0.0, 0.0), face=manner.faces.figures)
         level = self.side in {"foot", "head"}
-        turned: Literal["across", "level"] = "level"
-        if level and len(labels) > 1:
+        turned: Literal["across", "level"] = self.turned or "level"
+        if self.turned is None and level and len(labels) > 1:
             places = sorted(distance for distance, _ in labels)
             room = min(b - a for a, b in itertools.pairwise(places))
             widest = max(

@@ -43,7 +43,8 @@ def paint_word(
 ) -> np.ndarray:
     """Write a text in the hand, on one line, on paper cut to fit it.
 
-    A character the face has no glyph for is left as a gap, as `Hand` leaves it.
+    A character the face has no glyph for is set as `Hand` sets it: as a plain likeness, or as a
+    gap with a warning in the log.
 
     Args:
         text: What to write.

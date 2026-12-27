@@ -83,8 +83,9 @@ extension as `face`.
   A relative path is read from where you ran the command.
 - `fontTools.ttLib.TTLibError: Not a TrueType or OpenType font`: the file is not a font. The
   run stops.
-- A letter is missing from a name: the font has no glyph for it. The hand leaves it out
-  without a message, so check that your font covers the accents your names use, such as the
-  circumflex of Tŷ Melin in Y Fenni.
+- A letter is missing from a name, and the log says `the face ... has no 'ŷ' (U+0177), so there
+  is a gap for it in 'Tŷ Melin'`: the font has no glyph for it. Choose a font that covers the
+  accents your names use, such as the circumflex of Tŷ Melin in Y Fenni. A prime or a minus the
+  font lacks is no gap: it is set as a straight quote or a dash.
 - The names look cramped or loose: the face's own widths are used, and a face that is half
   as wide again sets every name half as wide again.

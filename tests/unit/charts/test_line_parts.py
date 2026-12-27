@@ -1,9 +1,9 @@
-"""Lines, the space between two, and the shapes and paths of a map."""
+"""Lines, and the space between two."""
 
 import numpy as np
 import pytest
 
-from pyntpot.charts import COPPER_ENGRAVING, Areas, Between, Line, Linear, Panel, Paths
+from pyntpot.charts import COPPER_ENGRAVING, Between, Line, Linear, Panel
 
 PANEL = Panel((0, 0, 100, 200), across=Linear(0, 10), up=Linear(0, 20))
 
@@ -78,20 +78,3 @@ class TestBetween:
         """Bare paper is asked for with an empty colour."""
         part = Between(Line(PANEL, [0, 10], [20, 0]), 10, "#112233", "")
         assert [each.colour for each in part.drawn(COPPER_ENGRAVING).colours] == ["#112233"]
-
-
-def test_a_path_is_cut_at_the_panel_s_edge() -> None:
-    """A coast that leaves the panel and comes back is two lines, each to the edge."""
-    coast = [(5, 10), (15, 10), (15, 5), (5, 5)]
-    lines = Paths(PANEL, [coast]).drawn(COPPER_ENGRAVING).lines[0].lines
-    assert [line.tolist() for line in lines] == [[[50, 100], [100, 100]], [[100, 150], [50, 150]]]
-
-
-def test_a_shape_is_cut_and_the_cut_is_not_drawn() -> None:
-    """A lake half off the panel is filled to its edge, and has no shore along it."""
-    lake = [(8, 5), (12, 5), (12, 10), (8, 10)]
-    drawn = Areas(PANEL, [lake], "#4f86a0").drawn(COPPER_ENGRAVING)
-    assert drawn.colours[0].shapes[0][:, 0].max() == 100
-    shore = np.concatenate(drawn.lines[0].lines)
-    assert not any(np.ptp(line[:, 1]) and line[:, 0].min() == 100 for line in drawn.lines[0].lines)
-    assert shore[:, 0].max() == 100

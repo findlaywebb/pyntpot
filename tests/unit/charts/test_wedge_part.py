@@ -93,3 +93,19 @@ def test_a_ring_has_a_bare_middle() -> None:
     points = [line for each in drawn.lines for line in each.lines]
     points += [ring for each in drawn.colours for ring in each.shapes]
     assert min(np.hypot(*(line - 200).T).min() for line in points) == pytest.approx(50)
+
+
+def test_a_name_too_long_for_its_wedge_is_set_outwards() -> None:
+    """Beside a wedge a hundredth of the way round the name runs out from the centre, clear of the dial."""
+    fan = Dial((200, 200), 150, start_deg=0, sweep_deg=90)
+    names = ["Farming", "Professions"]
+    last = Wedges(fan, [99, 1], names=names, by="angle").drawn(LITHOGRAPH).words[1]
+    off = np.asarray(last.path) - 200
+    assert np.hypot(*off.T).min() > 150
+    assert np.ptp(np.degrees(np.arctan2(off[:, 1], off[:, 0]))) < 3
+
+
+def test_wedges_of_one_amount_are_laid_as_one_tone() -> None:
+    """Each is laid by itself and at one strength, since a darker wedge would be read as a larger number."""
+    colours = Wedges(DIAL, [500, 500, 500]).drawn(LITHOGRAPH).colours
+    assert [(len(each.shapes), each.strength) for each in colours] == [(1, 1.0)] * 3
