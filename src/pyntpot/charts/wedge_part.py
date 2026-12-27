@@ -11,6 +11,7 @@ two colours lie on one another. Wedges of one cause are of one tone, whatever th
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from typing import Literal
 
 import numpy as np
@@ -20,6 +21,7 @@ from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Dial
 from pyntpot.charts.table_checks import as_long_as
+from pyntpot.ink import pigment, rgb
 from pyntpot.letters import Setting, measure_setting
 
 #: A name's size, in figures' sizes, and the paper between it and the widest wedge under it, in its own size.
@@ -31,7 +33,7 @@ _FULL, _LEAST = 0.92, {"area": 0.6, "angle": 0.95}
 #: For a name outside, in type sizes: how long its line is, the gap at either end of that, how far its feet are under
 #: its middle, and how far apart two are.
 _LEAD, _OFF, _FEET, _ROWS_APART = 1.3, 0.25, 0.33, 1.15
-#: How far a wedge runs on under a smaller one on it, in pixels.
+#: How far a wedge runs on under the one it meets, in pixels, where that is less than a third of what shows there.
 _LAP_PX = 5.0
 #: How far apart two amounts' radii are before there is a line between them, in pixels.
 _APART_PX = 1.0
@@ -112,36 +114,53 @@ class Wedges:
     def drawn(self, manner: Manner) -> Drawn:
         """The wedges' colours, the lines round them, and their names."""
         pots = manner.pots if self.colours is None else tuple(self.colours)
-        colours = self._by_area(pots) if self.by == "area" else self._by_angle(pots)
+        colours = (
+            self._by_area(pots, covers=manner.colouring.kind == "gouache")
+            if self.by == "area"
+            else self._by_angle(pots)
+        )
         words, leaders = self._named(manner)
         lines = [*self._lines(), Inked(leaders, "fine")]
         return Drawn(colours=colours, lines=lines, words=words)
 
-    def _by_area(self, pots: Sequence[str]) -> list[Coloured]:
-        """Each cause's wedges less every smaller one there; where two are the same the later shows."""
-        table = np.nan_to_num(self._table())
-        out = []
-        for cause, row in enumerate(table):
-            for place in range(table.shape[1]):
-                rank = table[:, place]
-                if row[place] == 0 or (rank[cause + 1 :] == row[place]).any():
-                    continue
-                smaller = rank[(rank < row[place]) & (rank > 0)]
-                inner = np.flatnonzero(rank == smaller.max())[:1].tolist() if len(smaller) else []
-                # The larger runs on a little under the smaller, or paper shows between two edges that both miss.
-                hidden = [self._drawn_in(n, place) for n in inner]
+    def _by_area(self, pots: Sequence[str], *, covers: bool) -> list[Coloured]:
+        """Each cause's wedges less every smaller one there; where two are the same the later shows.
+
+        Where two meet the one that shows through the other runs on a little under it, or paper would show between
+        two edges that both miss. The edge that is read is then where the amount puts it: the darker's, or in paint
+        that covers the later's.
+        """
+        pot_of = [pots[cause % len(pots)] for cause in range(len(self._table()))]
+        light = [0.0 if covers else float(rgb(pigment(pot).colour).mean()) for pot in pot_of]
+        out: dict[tuple[int, int], Coloured] = {}
+        for place in range(self._table().shape[1]):
+            shown = self._shown(place)
+            radii = [float(self.on.radius_of(self._table()[cause, place])) for cause in shown]
+            laps = [min(_LAP_PX, (a - b) / 3) for a, b in pairwise(radii)]
+            under = [(light[a], -a) > (light[b], -b) for a, b in pairwise(shown)]
+            for n, cause in enumerate(shown):
+                grown = 0.0 if n == 0 or under[n - 1] else laps[n - 1]
+                hidden = [
+                    self._moved(inner, place, -laps[n] if under[n] else 0.0)
+                    for inner in shown[n + 1 : n + 2]
+                ]
                 # Each by itself, so that a stone that tires tires within a wedge: from one to the next it would be
                 # read as a number.
-                shown = [self.wedge(cause, place)]
-                pot = pots[cause % len(pots)]
-                out.append(Coloured(shown, pot, hidden, brushed=self.on.centre))
-        return out
+                shape = self._moved(cause, place, grown)
+                out[cause, place] = Coloured([shape], pot_of[cause], hidden, brushed=self.on.centre)
+        return [out[key] for key in sorted(out)]
 
-    def _drawn_in(self, cause: int, place: int) -> np.ndarray:
-        """One wedge's outline with its arc some pixels nearer the centre."""
+    def _shown(self, place: int) -> list[int]:
+        """The causes that are seen at a place, from the largest amount to the smallest."""
+        amounts = np.nan_to_num(self._table()[:, place])
+        last = {float(amount): cause for cause, amount in enumerate(amounts) if amount > 0}
+        return [last[amount] for amount in sorted(last, reverse=True)]
+
+    def _moved(self, cause: int, place: int, out_px: float) -> np.ndarray:
+        """One wedge's outline with its arc some pixels further from the centre, or nearer."""
         off = self.wedge(cause, place) - self.on.centre
-        far = np.hypot(*off.T)[:, None]
-        return self.on.centre + off * np.clip(1 - _LAP_PX / np.maximum(far, 1e-9), 0, 1)
+        far = np.maximum(np.hypot(*off.T)[:, None], 1e-9)
+        return self.on.centre + off * np.where(far > 1, np.maximum(1 + out_px / far, 0), 1)
 
     def _by_angle(self, pots: Sequence[str]) -> list[Coloured]:
         """Each wedge in its own colour."""
