@@ -40,7 +40,7 @@ def water_lines(
     """The lines in some shapes, for each distance from the shore the lines at it, cut off at a box.
 
     Args:
-        shapes: The outlines of the water, in full-size pixels.
+        shapes: The outlines of the water, in full-size pixels. Some of it is in the box.
         holes: Those of the islands in it.
         box: What the lines are cut off at.
         count: How many distances there are. A lake that is too narrow for the last of them has fewer.
@@ -49,8 +49,6 @@ def water_lines(
     corners = np.concatenate([np.asarray(ring, np.float64) for ring in shapes])
     low = np.maximum(corners.min(axis=0), box[:2]) - margin
     high = np.minimum(corners.max(axis=0), box[2:]) + margin
-    if (high - low <= 2 * margin).any():
-        return []
     w, h = np.ceil((high - low) / _GRID_PX).astype(int).tolist()
     rings, bare = (
         [(np.asarray(ring, np.float64) - low) / _GRID_PX for ring in some]

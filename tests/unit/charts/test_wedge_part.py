@@ -166,6 +166,16 @@ class TestStacked:
         assert _reach(drawn.colours[2])[0] == pytest.approx(150 * math.sqrt(500 / 900), abs=0.1)
         assert _reach(drawn.colours[4]) == pytest.approx((150 * math.sqrt(50 / 900), 0), abs=0.1)
 
+    def test_a_cause_with_nothing_hides_none_and_a_small_one_shows(self) -> None:
+        """Nought over 300 leaves the 300 to be seen, and a share under one is an amount like another."""
+        colours = ["#112233", "#ddccbb"]
+        bare = Wedges(DIAL, [[300], [0]], colours, stacked=True).drawn(LITHOGRAPH)
+        small = Wedges(Dial((200, 200), 150, most=1), [[0.5], [0.4]], colours, stacked=True).drawn(
+            LITHOGRAPH
+        )
+        assert [each.colour for each in bare.colours] == ["#112233"]
+        assert [each.colour for each in small.colours] == colours
+
     def test_a_name_is_outside_the_whole(self) -> None:
         """It is round the sum of the causes and not round the larger of them."""
         apart, stacked = (

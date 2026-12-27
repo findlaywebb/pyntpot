@@ -82,6 +82,16 @@ def test_a_narrow_lake_has_the_lines_there_is_room_for() -> None:
     assert len(lines) == 2
 
 
+@pytest.mark.parametrize(
+    ("side", "lines"),
+    [(18, 0), (28, 1), (40, 1), (60, 2)],
+    ids=["pond", "tarn", "larger", "lake"],
+)
+def test_a_line_too_short_to_draw_is_left_out(side, lines) -> None:
+    """A ring is kept from about 26 pixels long, or 35 where it is the second."""
+    assert len(_lined([_square(20, 10, side / 10)], 2)) == lines
+
+
 def test_the_shore_is_whole_and_the_lines_stop_and_grow_pale() -> None:
     """Only the shore runs on under a word, and each line has less ink than the last."""
     shore, *lines = Shapes(PANEL, [_square(20, 10, 40)], lined=8).drawn(COPPER_ENGRAVING).lines

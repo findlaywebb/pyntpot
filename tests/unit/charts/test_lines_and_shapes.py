@@ -67,6 +67,14 @@ def test_a_scale_bar_s_unit_is_level_with_the_bar() -> None:
     assert unit.anchor[1] - 0.3 * unit.size == pytest.approx((down.min() + down.max()) / 2, abs=3)
 
 
+@pytest.mark.parametrize(("length", "cells"), [(0, 2), (4, 0)], ids=["no-length", "no-cells"])
+def test_a_scale_bar_of_nothing_is_refused(length, cells) -> None:
+    """One unit in one cell is the least of a bar that is drawn."""
+    assert len(ScaleBar(PANEL, 1, "km", (0, 0), cells=1).drawn(COPPER_ENGRAVING).words) == 3
+    with pytest.raises(ValueError, match="length is over 0"):
+        ScaleBar(PANEL, length, "km", (0, 0), cells=cells)
+
+
 def test_a_few_lines_may_be_named_by_their_numbers() -> None:
     """Of three lines the middle one has a name, and a number with no line is refused."""
     wide = Panel((0, 0, 1000, 200), across=Linear(0, 100), up=Linear(0, 20))

@@ -119,8 +119,9 @@ def test_bars_with_square_ends_are_blacked_in_by_a_narrow_pen() -> None:
     pulls = np.array(inked.lines)
     ends = np.sort(pulls[..., 0], axis=1).mean(axis=0)
     assert ends == pytest.approx([483 + 1.95, 517 - 1.95], abs=0.4)
-    levels = pulls[:3, :, 1].mean(axis=1)
-    assert levels - levels.mean() == pytest.approx([-2.15, 0, 2.15], abs=0.7)
+    levels = pulls[..., 1].mean(axis=1).reshape(40, 3)
+    across = (levels - levels.mean(axis=1, keepdims=True)).mean(axis=0)
+    assert across == pytest.approx([-2.15, 0, 2.15], abs=0.15)
 
 
 def test_each_pile_may_be_its_own_way_off() -> None:
