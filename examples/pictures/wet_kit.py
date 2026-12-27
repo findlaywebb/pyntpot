@@ -15,7 +15,6 @@ from typing import Self
 
 import numpy as np
 from abstract_kit import clouds
-from painting_kit import resized
 
 from pyntpot.ink import (
     Canvas,
@@ -27,6 +26,7 @@ from pyntpot.ink import (
     WetWash,
     composite,
     paper_plate,
+    resized,
     save_image,
 )
 
@@ -89,7 +89,7 @@ class Easel:
     def carried(self, field: np.ndarray) -> np.ndarray:
         """A field of the board on the sheet's own pixels, held to 0 to 1; one that is there already is left alone."""
         if field.shape != (self.sheet.h, self.sheet.w):
-            field = resized(field, self.sheet.w, self.sheet.h)
+            field = resized(field, w=self.sheet.w, h=self.sheet.h)
         return np.clip(field, 0, 1)
 
     def edged(self, inside: np.ndarray) -> np.ndarray:
@@ -98,7 +98,7 @@ class Easel:
         The edge is cut on the sheet and not on the board, whose cells are three pixels of the print. A soft edge
         would be torn by the paper's tooth, all over alike.
         """
-        away = resized(inside, self.sheet.w, self.sheet.h) * self.sheet.w
+        away = resized(inside, w=self.sheet.w, h=self.sheet.h) * self.sheet.w
         return np.clip(away + 0.5, 0, 1).astype(np.float32)
 
     def wash(
