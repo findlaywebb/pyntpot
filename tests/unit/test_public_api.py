@@ -136,6 +136,7 @@ INK_PUBLIC: tuple[str, ...] = (
 )
 
 LETTERS_PUBLIC: tuple[str, ...] = (
+    "CRAYONED",
     "ENGRAVED",
     "PENCILLED",
     "PENNED",

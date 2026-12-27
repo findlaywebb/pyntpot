@@ -4,16 +4,16 @@ from dataclasses import fields, replace
 
 import pytest
 
-from pyntpot.letters import ENGRAVED, PENCILLED, PENNED, InkingStyle
+from pyntpot.letters import CRAYONED, ENGRAVED, PENCILLED, PENNED, InkingStyle
 
 
 class TestInkingStyle:
     """The numbers of an inking."""
 
     def test_the_default_is_the_engraver_s(self) -> None:
-        """An inking of nothing said is `ENGRAVED`, and the three differ."""
+        """An inking of nothing said is `ENGRAVED`, and the four differ."""
         assert InkingStyle() == ENGRAVED
-        assert len({ENGRAVED, PENNED, PENCILLED}) == 3
+        assert len({ENGRAVED, PENNED, PENCILLED, CRAYONED}) == 4
 
     @pytest.mark.parametrize("name", [f.name for f in fields(InkingStyle) if f.name != "ink"])
     def test_a_number_under_nothing_is_refused(self, name: str) -> None:
