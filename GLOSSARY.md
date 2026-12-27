@@ -14,6 +14,9 @@ every page are generated from this file: after an edit, run
 | Term | Meaning | In the code | Tooltip |
 | --- | --- | --- | --- |
 | sheet | The paper's noise fields, seeded; never the map. | `pyntpot.ink.Sheet` | no |
+| damp | How wet a sheet is, from 0, on which a wash dries as crisp as it was laid, through the usual 1 to a soaked 3; it moves how soft the edges are and not how strong the wash is. | `pyntpot.ink.Sheet` | no |
+| proof | A picture painted small to see how it will look, on the same paper, before it is painted at full size: a sheet with a `scale` under 1. | `pyntpot.ink.Sheet` | no |
+| full-size pixels | The pixels of the picture at the size it is designed for, which is a `scale` of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels. | `pyntpot.ink.Sheet` | full-size pixels |
 | tooth | [The paper's height](https://findlaywebb.github.io/pyntpot/tutorials/paint-a-watercolour/stretch-the-paper/#vary-it), high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's `paper` field. | `pyntpot.ink.Sheet` | tooth, Tooth |
 | granulation | Pigment settling into the paper's low places as a wash dries, so [the wash reads grainy](https://findlaywebb.github.io/pyntpot/explanation/how-the-wash-works/#granulation-the-pigment-finds-the-paper); the sheet's `gran_px` sets the size of its grain. | `pyntpot.ink.Sheet` | granulation, Granulation |
 | foxing | The [small rust specks](https://findlaywebb.github.io/pyntpot/tutorials/paint-a-watercolour/stretch-the-paper/) of an old sheet of paper, laid by the paper plate; `PaperStyle.paper_foxing` sets how strong. | `pyntpot.ink.paper_plate`, `pyntpot.ink.PaperStyle` | foxing, Foxing |
@@ -83,7 +86,7 @@ every page are generated from this file: after an edit, run
 | map | The picture of one track: the paper, washes, pen and lettering laid on its card, as `compose` returns it and `pyntpot map` writes it. The maps side's word: no name `ink` or `letters` exports uses it. | `pyntpot.maps.compose` | no |
 | card | The coordinate frame of one map: a box in card metres and the display and render pixel grids it maps to; converts between them. A canvas is the raster a plate is painted on; a card is the frame that says where things go on it. Not the picture: that is the map. | `pyntpot.maps.Card` | no |
 | display pixels | The card's display grid, origin top left, y down, that `Card.xy` maps card metres to; marks, settings and type sizes are in it. | `pyntpot.maps.Card` | display pixels |
-| render pixels | The finer grid a plate is painted on: display pixels times `Card.render_scale`; brushes and canvases are in it. | `pyntpot.maps.Card` | render pixels |
+| render pixels | The finer grid a plate is painted on: display pixels times `Card.render_scale`; brushes and canvases are in it. A sheet's `w` and `h` count them. | `pyntpot.maps.Card` | render pixels |
 | plate | [One painted raster layer](https://findlaywebb.github.io/pyntpot/explanation/the-painters-order/#composition): paper, wash, pen, labels; the painter writes each to disk. | | no |
 | plates | The set of plates plus its manifest, `plates.json`, for one render. | `pyntpot.maps.Plates` | no |
 | manifest | The plates' sidecar record (`plates.json`): the base hash, the files written and the measurements later stages read. | `pyntpot.maps.Manifest` | no |

@@ -1,5 +1,7 @@
 <!-- Generated from GLOSSARY.md by tests/support/glossary.py. Edit GLOSSARY.md, then run: PYTHONPATH=tests uv run python -m support.glossary -->
 
+*[full-size pixels]: The pixels of the picture at the size it is designed for, which is a scale of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels.
+
 *[tooth]: The paper's height, high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's paper field.
 
 *[Tooth]: The paper's height, high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's paper field.
@@ -134,7 +136,7 @@
 
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 
-*[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it.
+*[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it. A sheet's w and h count them.
 
 *[basemap]: The fetched and projected layers for a bounding box; it carries the cache key it was built under.
 
