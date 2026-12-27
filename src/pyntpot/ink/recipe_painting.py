@@ -28,7 +28,7 @@ from pyntpot.ink.handling import Grade, Recipe, Settled, settled
 from pyntpot.ink.noise import F32
 from pyntpot.ink.overlapping import taken
 from pyntpot.ink.paper import paper_plate
-from pyntpot.ink.part_laying import Ground, lay_fill, part_seed
+from pyntpot.ink.part_laying import Ground, lay_fill, part_seed, strengths_of
 from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.recipe_geometry import PaintedPart, moved_by_recipe, parts_to_paint
 from pyntpot.ink.selecting import matches
@@ -43,6 +43,7 @@ from pyntpot.ink.shapes import (
 from pyntpot.ink.sheet import Canvas, Sheet
 from pyntpot.ink.stroke_laying import ink_order, inked_strokes
 from pyntpot.ink.style import PaperStyle
+from pyntpot.ink.wet_filling import thing_of, wet_things
 from pyntpot.ink.windowing import Window, window_round
 
 #: How far round a fill it is worked, in full-size pixels. A wash needs 20; a caller's fill may run.
@@ -65,6 +66,9 @@ def drawing_layers(
     Returns:
         A layer for each pigment the fills take and, after those, one for each pigment the strokes
         take. All that is filled, or all that is stroked, in one pigment is in one layer.
+
+    Raises:
+        ValueError: When a part is laid `"wet"` and the sheet has no `kind`.
     """
     k = sheet.scale
     hows = [settled(shape, recipe) for shape in shapes]
@@ -91,6 +95,9 @@ def paint_by_recipe(
 ) -> np.ndarray:
     """A drawing painted by a recipe, on cold-pressed paper of its own.
 
+    Once a recipe lays anything `"wet"` the paper is a sheet of the kind `"cold"`, whose tooth the water
+    can find, and so it does not have the bumps it has without.
+
     Args:
         shapes: The drawing, back to front, in the picture's own pixels.
         recipe: How it is painted.
@@ -107,7 +114,8 @@ def paint_by_recipe(
         ValueError: When `w` or `h` is under 1.
     """
     canvas = Canvas.pixels(w=w, h=h)
-    sheet = Sheet(w=w, h=h, gran_px=_GRAN_PX, seed=seed, fibre=_FIBRE, scale=scale)
+    kind = "cold" if any(how.fill == "wet" for how in recipe.parts.values()) else None
+    sheet = Sheet(w=w, h=h, gran_px=_GRAN_PX, seed=seed, fibre=_FIBRE, scale=scale, kind=kind)
     style = PaperStyle(km_glazing=True)
     paper = paper_plate(sheet, canvas, style)
     return composite(drawing_layers(shapes, recipe, sheet, seed=seed), paper, style)
@@ -153,27 +161,39 @@ def _fills(
     sheet: Sheet,
     seed: int,
 ) -> _Densities:
-    """Every fill, the nearest first, each laid round those before it."""
+    """Every fill, the nearest first, each laid round those before it; what is laid wet dries last."""
     in_front = np.zeros((sheet.h, sheet.w), F32)
     out = _Densities(sheet)
     drift = Drift.of(sheet)
+    things = wet_things(parts, sheet, room_px=_ROOM_PX)
     for part in reversed(parts):
         whole = part.shape.mask(w=sheet.w, h=sheet.h)
         window = window_round(whole, _ROOM_PX * sheet.scale)
         if window is None:
             continue
-        whole, front = whole[window], in_front[window]
-        cover = np.clip(whole - taken(front, part.how.gap_px * sheet.scale), 0.0, 1.0)
-        under = sheet._window(*window)
-        under.damp = part.how.damp
-        ground = Ground(cover, whole, under, window, drift.window(window), guides[part.how.follow])
-        own = part_seed(part.shape, sheet, seed)
-        for name, density in lay_fill(
-            _thinned(part), _mix_of(part, window), ground, seed=own
-        ).items():
-            out.add(name, density, window)
+        own, how, gap = part_seed(part.shape, sheet, seed), _thinned(part), part.how.gap_px
+        thing = things[thing_of(part)] if how.fill == "wet" else None
+        if thing is None:
+            shape = whole[window]
+            cover = np.clip(shape - taken(in_front[window], gap * sheet.scale), 0.0, 1.0)
+            under = sheet._window(*window)
+            under.damp = how.damp
+            ground = Ground(cover, shape, under, window, drift.window(window), guides[how.follow])
+            for name, density in lay_fill(how, _mix_of(part, window), ground, seed=own).items():
+                out.add(name, density, window)
+        else:
+            strengths = strengths_of(
+                how, _mix_of(part, thing.window), whole[thing.window], seed=own
+            )
+            thing.add(whole, strengths, gap=gap * sheet.scale, wait=how.wait)
         if hides(part.shape):
-            np.maximum(front, whole, out=front)
+            np.maximum(in_front, whole, out=in_front)
+            for other in things.values():
+                if other is not thing:
+                    other.hide(whole)
+    for thing in things.values():
+        for name, density in thing.dried(sheet, seed=seed).items():
+            out.add(name, density, thing.window)
     return out
 
 

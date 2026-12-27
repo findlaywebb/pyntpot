@@ -160,6 +160,7 @@ _HANDLING: dict[str, _Read] = {
             "pool",
             "grain",
             "damp",
+            "wait",
             "gap_px",
             "line_gap_px",
             "toward_deg",

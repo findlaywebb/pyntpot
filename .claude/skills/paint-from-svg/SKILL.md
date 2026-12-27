@@ -47,6 +47,7 @@ The reader takes paths, basic shapes, `use`, `style` rules for a tag, class or i
 - **Hatching that follows form**: `follow=".vein"`, or `angle_deg=np.degrees(rise_angle(field))` from `pyntpot.ink.rise_angle`.
 - **Where two fills meet**: `gap_px` is set on the far one. It starts at -1, so that they just run together. Give 0.5 to 1 for a thread of white paper, and -2 or so to a ground that dark spots were painted over. `line_gap_px` is the same for a stroke.
 - **Edges**: a wash stops within 1.5 px and dries darker at its rim. `damp` of 1 or more softens it, for a part and not for the picture.
+- **Colours that mingle**: `fill="wet"` on every part of one thing. They share one sheet of water, so a spot bleeds into its wing and a petal's rose thins to its foot, while the edge of the thing stays hard. The thing is the innermost `g`. `wait` is counted from its first part: 0.9 for a spot with a soft edge, 0.2 for a cloud, and over 1.2 it is dry. Leave blues and whites out of it, as `"wash"`. Of all the settings this does most to make a vector look painted, and it takes about half as long again.
 - **Pale lines on a dark fill**: an `ink` that covers, such as `naples_yellow`. A glaze does not show there.
 - **Something left unfinished**: `body=0`, `brush="pencil"`, `ink="#5f5750"`, `width=1.6`, `open_width=0.6`, on a class of its own, which a `use` can have. One wing or two leaves in pencil do more for a plate than any texture.
 - **Veins finer than their outline**: `open_width` under 1.

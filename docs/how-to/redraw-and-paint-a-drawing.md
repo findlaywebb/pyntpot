@@ -87,8 +87,29 @@ the lower left wing has the class `unfinished`.
 | Veins finer than their outline | `open_width` under 1 |
 | A thread of white paper between two fills | `gap_px` to 0.5 or more; it starts at -1, so that fills meet |
 | A soft edge | `damp` to 1 or more |
+| The colours of one thing to run together | `fill` to `"wet"` on each of its parts, as below |
 | Pen strokes for the tone | `fill = "hatch"`, and `follow = ".vein"` for strokes that run with the veins |
 | Nothing painted, and nothing hidden | `leave_out = true` |
+
+To let the colours of one thing run together, as wet paint does, give each of its parts the fill `"wet"`:
+
+```toml
+[part.".wing,.dark,.black,.yellow"]
+fill = "wet"
+```
+
+A thing is the innermost `g` that the parts are in, or a `use` of it. Its parts are laid in one sheet of water, from the back to the front, and
+the edge of them all stays hard. `wait` says how long the first has been drying when a part is dropped in:
+
+| `wait` | What becomes of a dark spot on a wing |
+| --- | --- |
+| 0.2 | It runs far into the wing and loses its shape |
+| 0.9, where it starts | It keeps its shape and has a soft edge |
+| 1.2 or more | The wing is dry, and the spot's edge is as crisp as any |
+
+Leave what must stay clean, such as a blue spot in a dark border, to the plain `"wash"`: the wet colours go round it. The paper is then cold-pressed
+paper with a tooth, and the picture takes about half as long again to paint. Its look comes from the water, not
+from `pool`, `grain` or `damp`.
 
 Every setting is a field of [`Handling`](../reference/ink.md#painting-it-by-a-recipe), under the same name.
 

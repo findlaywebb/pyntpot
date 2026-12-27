@@ -82,5 +82,8 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
 - A shape's straight sides are given points when it is bent or warped, so a drawing grows; points in an array keep their number.
 - `vary` slides touching cells over each other. `warp` and `share_edges` are for those, and the docstrings say so.
 - Two shapes share a border only where they have the same points along it.
-- **A gap:** each part dries before the next is laid, so two parts never run together, whatever lays the fill. A recipe could name a
-  group of parts to lay in one wet sheet before it dries. It does not.
+- **Parts run together only when they are told to.** With `fill="wet"` the parts of one thing, which is their innermost group, are laid in
+  one `WetWash` with everything outside them masked, so the edge of the whole is hard and those within are soft. `wait` is counted from the
+  first part laid and not from the last, so that all the spots of a wing can go in at once. The paint is then the simulation's:
+  `pool`, `grain` and `damp` say nothing to it, the sheet needs a `kind`, and a picture changes when the simulation does. Any other fill
+  dries before the next is laid. Parts of two things never run together, and a stroke is always laid on dry paper.
