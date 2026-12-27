@@ -16,12 +16,12 @@ from dataclasses import dataclass, replace
 
 from fontTools.misc.transform import Identity, Transform
 
-from pyntpot.ink.flatten import MAX_POINTS
 from pyntpot.ink.gradient import Gradient
 from pyntpot.ink.polyline import Point
 from pyntpot.ink.shapes import Group, Shape
 from pyntpot.ink.svg_gradient import Place, gradient_fill, referred
 from pyntpot.ink.svg_grammar import length, numbers, transform
+from pyntpot.ink.svg_limits import Tally
 from pyntpot.ink.svg_look import Look, Paint, own_properties, refuse_effects
 from pyntpot.ink.svg_outline import OUTLINES, LinePen
 from pyntpot.ink.svg_style_sheet import StyleSheets
@@ -48,8 +48,6 @@ _NOT_DRAWN = frozenset(
 #: Attributes that make an element's drawing depend on who is looking.
 _CONDITIONS = ("requiredExtensions", "requiredFeatures", "systemLanguage")
 _VIEW_BOX_NUMBERS = 4
-_MOST_COPIES = 100_000
-"""The most elements that are walked again because a `use` refers to them."""
 
 
 @dataclass(frozen=True)
@@ -99,8 +97,7 @@ class SvgReader:
         self._tree = tree
         self._fit = fit
         self._view = (0.0, 0.0)
-        self._points = 0
-        self._copies = 0
+        self._tally = Tally(fit.w, fit.h)
         self._groups = 0
         self._styles = StyleSheets()
         for sheet in tree.styles:
@@ -140,9 +137,7 @@ class SvgReader:
         """Draw an element, open it, pass it over or refuse it."""
         name, given = element.name, element.attributes
         if parent.copied:
-            self._copies += 1
-            if self._copies > _MOST_COPIES:
-                raise ValueError(f"<use> makes more than {_MOST_COPIES} copies")
+            self._tally.copy(given)
         if element.space != SVG or name in _NOT_DRAWN:
             return None
         if parent.name in OUTLINES or name not in {"g", "use", *OUTLINES}:
@@ -172,6 +167,7 @@ class SvgReader:
         name, classes = given.get("id", ""), tuple(given.get("class", "").split())
         if not name and not classes:
             return groups
+        self._tally.nest(groups, "named groups")
         self._groups += 1
         return (*groups, Group(name=name, classes=classes, number=self._groups))
 
@@ -182,6 +178,7 @@ class SvgReader:
             return None
         if any(target is one for one in opened.copied):
             raise ValueError(f"<use> of #{target.attributes['id']} comes back to itself")
+        self._tally.nest(opened.copied, "of <use>")
         given = element.attributes
         x, y = (length(given.get(name, "0")) for name in ("x", "y"))
         opened = replace(
@@ -248,12 +245,10 @@ class SvgReader:
             return
         fill = Paint() if element.name == "line" else look.fill()
         stroke, width = look.stroke()
-        pen = LinePen(to_canvas, self._fit.tolerance)
+        pen = LinePen(to_canvas, self._fit.tolerance, self._tally.points)
         OUTLINES[element.name](given, pen)
         lines = pen.lines()
-        self._points += sum(len(line) for line in lines)
-        if self._points > MAX_POINTS:
-            raise ValueError(f"the drawing needs more than {MAX_POINTS} points at this tolerance")
+        self._tally.points += pen.count
         if not lines:
             return
         shape = Shape(
@@ -266,6 +261,7 @@ class SvgReader:
         shape = self._filled(shape, fill, to_canvas)
         if stroke.opacity:
             shape = _stroked(shape, look, stroke, width, math.sqrt(area))
+            self._tally.stroke(shape)
             if shape.dashes and "pathLength" in given:
                 raise ValueError("pathLength on a dashed line is not supported")
         if shape.fill is not None or shape.stroke is not None:

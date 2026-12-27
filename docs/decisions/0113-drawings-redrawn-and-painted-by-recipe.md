@@ -48,8 +48,9 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   a fork of the painter.
 - **The reader takes what drawing programs write:** `use` and `symbol`, `style` elements, opacity, gradients on fills, dashes and
   caps. It keeps the file as a tree of elements and walks that, since a `use` may point forward and a `style` may come last. A
-  selector that asks what stands round an element is still refused, as is a gradient on a stroke. Copies, style rules and stops have
-  limits, because each can be made to multiply without end by a small file.
+  selector that asks what stands round an element is still refused, as is a gradient on a stroke. Copies, style rules, stops, dashes, the
+  depth of named groups and of `use`, and the length and width of strokes have limits, because each can be made to multiply without end
+  by a small file. The limits are far over what a drawing program writes, and each says what there is too much of.
 - **A gradient is a wash for each of its colours**, each fading as the next comes in, for that is how paint does it. White in one is
   the paper.
 - **Parts of one kind need not be of one strength.** `body_varies` gives each part, and each pigment in it, a strength of its own, as

@@ -37,8 +37,11 @@ class LinePen:
     It has the methods fontTools' `parse_path` calls, `arcTo` among them.
     """
 
-    def __init__(self, to_canvas: Transform, tolerance: float) -> None:
-        """Draw through `to_canvas`, which is not degenerate, flattening to `tolerance` pixels."""
+    def __init__(self, to_canvas: Transform, tolerance: float, taken: float = 0) -> None:
+        """Draw through `to_canvas`, which is not degenerate, flattening to `tolerance` pixels.
+
+        `taken` is how many of the points a drawing may have are gone already.
+        """
         self._map = to_canvas
         self._tolerance = tolerance / stretch(to_canvas)
         if self._tolerance == 0:
@@ -46,7 +49,9 @@ class LinePen:
         self._lines: list[list[Point]] = []
         self._at: Point = (0.0, 0.0)
         self._start: Point = (0.0, 0.0)
-        self._count = 0
+        self._taken = taken
+        self.count = 0
+        """How many points it has been given, those it does not keep among them."""
 
     def lines(self) -> list[list[Point]]:
         """Every line drawn so far that has a length."""
@@ -55,9 +60,10 @@ class LinePen:
     def _add(self, points: list[Point]) -> None:
         """Carry the current line through `points`, given in the element's own units."""
         line = self._lines[-1]
-        self._count += len(points)
-        if self._count > MAX_POINTS:
-            raise ValueError(f"an outline needs more than {MAX_POINTS} points at this tolerance")
+        self.count += len(points)
+        if self._taken + self.count > MAX_POINTS:
+            whose = "an outline" if self.count > MAX_POINTS else "the drawing"
+            raise ValueError(f"{whose} needs more than {MAX_POINTS} points at this tolerance")
         for point in points:
             x, y = self._map.transformPoint(point)
             if not (math.isfinite(x) and math.isfinite(y)):

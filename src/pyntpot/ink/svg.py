@@ -37,9 +37,18 @@ its focus off its centre; markers, clips, masks, filters and blend modes; other 
 anything malformed.
 
 The file is treated as untrusted: a document type with declarations of its own is refused, so
-no entity can be declared, and nothing is fetched and no other file is opened. A drawing is
-held to 1,000,000 points, 100,000 copies made by `use`, 10,000 style rules and 64 stops a gradient. The file's size, and how far off the canvas a point may lie, have
-no limit here.
+no entity can be declared, and nothing is fetched and no other file is opened. So that a small file
+cannot ask for hours or for all the memory, a drawing is held to:
+
+- 1,000,000 points, those of a curve that comes to nothing and the ends of dashes among them;
+- 100,000 copies made by `use`, with 100,000,000 characters of attributes to read again;
+- 100 named groups inside one another, and 100 of `use`. A `g` with no name may go as deep as it likes;
+- 10,000 style rules, tested 1,000,000 times (once for each kind of element, by its tag, id and classes);
+- 64 stops a gradient;
+- strokes 10,000 times as long, all together, as the canvas is across and down, none of them wider than
+  that is once, and no line with more than 1,000,000 pixels off the canvas.
+
+A file's size has no limit here, nor has how far off the canvas a fill may lie.
 
 It paints nothing and picks no brush. `PigmentRegistry.nearest` finds a pigment for a colour.
 

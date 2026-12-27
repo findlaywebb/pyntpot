@@ -20,8 +20,8 @@ from dataclasses import dataclass
 
 from pyntpot.ink.svg_look import declarations
 
-#: The most rules a file may have, each selector of a list counted.
-_MOST_RULES = 10_000
+#: The most rules a file may have, each selector of a list counted, and how often they may be tested.
+_MOST_RULES, _MOST_TESTS = 10_000, 1_000_000
 _NAME = r"(?!\d)[\w-]+"
 _SELECTOR = re.compile(rf"(\*|{_NAME})?((?:[.#]{_NAME})*)")
 _PART = re.compile(rf"([.#])({_NAME})")
@@ -54,7 +54,9 @@ class StyleSheets:
     def __init__(self) -> None:
         """No rules yet."""
         self._rules: defaultdict[str, list[_Rule]] = defaultdict(list)
-        self._count = 0
+        self._classes: set[str] = set()
+        self._count = self._tests = 0
+        self._found: dict[tuple[str, str, frozenset[str]], dict[str, str]] = {}
 
     def add(self, text: str, attributes: Mapping[str, str]) -> None:
         """Read one style sheet after those before it.
@@ -103,6 +105,8 @@ class StyleSheets:
         weight = (len(ids), len(classes), int(bool(tag)), self._count)
         key = f"#{ids[0]}" if ids else f".{classes[0]}" if classes else tag
         self._rules[key].append(_Rule(tag, frozenset(ids), frozenset(classes), weight, sets))
+        self._classes.update(classes)
+        self._found.clear()
 
     def set_on(self, name: str, attributes: Mapping[str, str]) -> dict[str, str]:
         """What the rules set on one element.
@@ -112,14 +116,29 @@ class StyleSheets:
             attributes: Its attributes.
 
         Returns:
-            Each property set, by the rule that counts most.
+            Each property set, by the rule that counts most. It is not to be changed: elements that no
+            rule tells apart are given the same one.
+
+        Raises:
+            ValueError: When the file's rules have been tested too often.
         """
         if not self._count:
             return {}
-        ident, classes = attributes.get("id", ""), attributes.get("class", "").split()
-        keys = [name, "", *dict.fromkeys(f".{one}" for one in classes), f"#{ident}"]
+        ident = attributes.get("id", "")
+        ident = ident if f"#{ident}" in self._rules else ""
+        has = self._classes.intersection(attributes.get("class", "").split())
+        kind = name, ident, frozenset(has)
+        if kind not in self._found:
+            self._found[kind] = self._tested(*kind)
+        return self._found[kind]
+
+    def _tested(self, name: str, ident: str, has: frozenset[str]) -> dict[str, str]:
+        """What the rules set on the elements of one tag, one id and these classes."""
+        keys = [name, "", *(f".{one}" for one in has), f"#{ident}"]
         rules = [rule for key in keys for rule in self._rules.get(key, ())]
-        has = frozenset(classes)
+        self._tests += len(rules)
+        if self._tests > _MOST_TESTS:
+            raise ValueError(f"the style rules are tested more than {_MOST_TESTS} times")
         out: dict[str, str] = {}
         for rule in sorted(rules, key=lambda one: one.weight):
             if rule.tag in {"", name} and rule.ids <= {ident} and rule.classes <= has:
