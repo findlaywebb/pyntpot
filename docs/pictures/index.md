@@ -24,8 +24,26 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
 [![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
+[![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each).
+
+## [East Asian ink](east-asian-ink.md)
+
+[![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
+
+[Studies of water](east-asian-ink.md#studies-of-water).
+
+## [Abstracts](abstracts.md)
+
+[![Marbled endpaper](abstracts/thumbnails/marbled-endpaper.webp "Marbled endpaper")](abstracts.md#marbled-endpaper)
+[![Broken discs](abstracts/thumbnails/broken-discs.webp "Broken discs")](abstracts.md#broken-discs)
+[![Magic squares, after Klee](abstracts/thumbnails/magic-squares.webp "Magic squares, after Klee")](abstracts.md#magic-squares-after-klee)
+[![An attractor in drypoint](abstracts/thumbnails/attractor-drypoint.webp "An attractor in drypoint")](abstracts.md#an-attractor-in-drypoint)
+[![Ink dropped in water](abstracts/thumbnails/ink-in-water.webp "Ink dropped in water")](abstracts.md#ink-dropped-in-water)
+[![Rubbing of a floor](abstracts/thumbnails/floor-rubbing.webp "Rubbing of a floor")](abstracts.md#rubbing-of-a-floor)
+
+[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor).
 
 ## [Showpieces](showpieces.md)
 
@@ -52,7 +70,7 @@ uv run python examples/pictures/four_moons.py out/
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
 
-The scripts share `painting_kit.py`, which holds the page and a few ways to make an array to paint with. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
+The scripts share `painting_kit.py`, which holds the page and the command line. Keep it beside a script you copy. A picture that shows data reads it from [`examples/pictures/data/`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data), and its page names the source and the licence.
 
 - [Paint your own shapes](../how-to/paint-your-own-shapes.md) starts from an outline of your own.
 - [`pyntpot.ink`](../reference/ink.md) and [`pyntpot.letters`](../reference/letters.md) describe every function the pages name.

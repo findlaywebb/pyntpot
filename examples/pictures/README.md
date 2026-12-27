@@ -68,7 +68,9 @@ and its line in the nav come with its first picture.
 
 ## Share code
 
-`painting_kit.py` holds what every family uses: a page to paint on, and ways to make an array to paint with. What one
+`painting_kit.py` holds what every family uses: a page to paint on, and the scripts' command line. The arrays a mark is
+given are made by `pyntpot.ink`'s own `filled`, `blurred`, `ramp`, `resized` and `edge_distance`; the kit's four of those names are
+for the pictures that import them already. What one
 family shares goes in a kit of its own beside it, such as `engraving_kit.py`, so that two families do not edit one file. A helper has no `main`; a
 script with one must be in a family's file. A script may import any helper here, and no other picture.
 
