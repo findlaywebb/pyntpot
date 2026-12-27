@@ -448,6 +448,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/period_lettering.py` (figure notebook).*
 
+### [Redraw and paint a drawing](how-to/redraw-and-paint-a-drawing.md)
+
+![A small tortoiseshell with its wings spread, in pen and watercolour on cream paper. The orange of the upper wings runs from ochre to red, with black, yellow and white patches along the front edge, small blue moons in a dark border and pale hairs near the body. The colour misses its ink outline here and there. The lower left wing is only drawn, in pencil.](images/how-to/drawing-recipe-tortoiseshell.webp)
+
+*Painted by `examples/how_to_drawing_recipe.py` (seed 3, figure tortoiseshell), from a drawing whose left side is its right side turned over.*
+
+![A dog rose in pen and watercolour on cream paper: one open flower of five notched pink petals, paler toward a ring of yellow stamens, a bud in green sepals, a thorned stem and two leaves of toothed leaflets, each a slightly different green. Two of the leaflets are only drawn, in pencil.](images/how-to/drawing-recipe-dog-rose.webp)
+
+*Painted by `examples/how_to_drawing_recipe.py` (seed 3, figure dog-rose).*
+
 ### [Draw a chart by hand](how-to/draw-a-chart-by-hand.md)
 
 ![A chart in the manner of 1786, on cream paper in a heavy black border. Two curves cross twice, in March and in September. A broad stripe of colour runs beside each, red-brown for the day and blue for the dark. Between them the paper is ochre in summer and grey-blue at both ends of the year, the blue crossed by slanting white lines. A fine grid, months along the foot, hours down the right side, and a note with an arrow to the place where day and dark are equal.](images/how-to/hand-drawn-chart.webp)
