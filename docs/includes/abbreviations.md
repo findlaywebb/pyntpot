@@ -166,6 +166,10 @@
 
 *[leaders]: The thin line from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names.
 
+*[flow band]: A way across a panel, as wide as the amount that goes along it.
+
+*[flow bands]: A way across a panel, as wide as the amount that goes along it.
+
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 
 *[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it. A sheet's w and h count them.
