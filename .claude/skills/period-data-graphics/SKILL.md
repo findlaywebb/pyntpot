@@ -11,7 +11,7 @@ Load `paint-a-picture` first: the look loop, true data and the gallery are there
 
 **A period plate is two crafts that miss each other.** An engraver ruled lines that are nearly perfect; a colourist, paid by the sheet, filled them afterwards and strayed. Loosen the colour. Leave the line almost alone.
 
-So a thin line in a period plate is nearly always whole. It thins and pales, and hardly ever breaks. Our first reading of the scans said that hairlines break into specks; a second look, at 1:1, said not. `Pen.ruling` still skips more than a plate does: turn its `skip` down to about 0.1.
+How whole a thin line is depends on how the plate was printed. **An engraved line flickers**: Playfair's grid thins to under half its ink about 15 times in 1,000 px, for a pixel each time, and is bare once or twice. `Pen.ruling` as it comes does the same, 12 to 19 times. **A lithographed line is whole**: Minard's is, but for a pixel here and there, and a `skip` of 0.1 gives that. Neither is ever dashed. The figures are in the reference below.
 
 ## Who did what
 
@@ -36,7 +36,7 @@ Widths, strays and grains, measured off the plates: [reference/lines-and-tints.m
 
 ## Worked example
 
-`scripts/length_of_day.py OUT` paints a Playfair plate 680 pixels wide in about five seconds, from numbers it works out itself. Run it with `uv run python`, look at it at 1:1, and start from it. Its weak points: the pink wash is too even, and both ends of the grid stop too neatly.
+`examples/how_to_hand_drawn_chart.py` paints a Playfair plate 960 pixels wide, the hours of day and of dark at Ambleside, from numbers it works out itself. Run it with `uv run python` and a directory, look at it at 1:1, and start from it. `docs/how-to/draw-a-chart-by-hand.md` explains each step. Its weak points: nothing is lettered on the washes, where Playfair put his largest words, and one line matters most but is ruled once where he ruled it three times.
 
 ## Gotchas
 
@@ -45,4 +45,6 @@ Widths, strays and grains, measured off the plates: [reference/lines-and-tints.m
 - **Lattice noise at 2 px shows as blocks in a crayon tint.** Grain has to come from blurred white noise at 1.1 to 1.3 px, which is what `pyntpot.ink.tint` does. Do not make your own.
 - **Nightingale's tint has two grains, not one**: dots of a pixel inside clouds of 15 to 40, thinning to one side.
 - **A band's width is the datum, and a loose edge changes it.** Read widths back off the PNG: eight of Minard's came within 6%.
-- **A tint at the strength that looks right in the code is too strong.** 0.62 of ochre was heavy enough to take over the plate; 0.45 was not. In blue, 0.33 is Nightingale's.
+- **Hand colouring over an engraving wants a nearly dry sheet.** At the usual `damp` of 1 the edge of `pyntpot.ink.hand_colour` fades over 5.7 px and looks sprayed. At `damp=0.15` it takes 1.7 px, as a brush on a dry print leaves it.
+- **A pencil guide line can read as dashes.** `Pen.pencil` at 1.4 px and a strength of 0.34 had pale gaps of 1 to 8 px in one picture. On a plain level line it has about one in 1,000 px, a tenth as many at 2 px, and none at a strength of 0.5.
+- **A tint at the strength that looks right in the code is too strong.** 0.62 of ochre was heavy enough to take over the plate; 0.45 was not. In blue, 0.33 is Nightingale's. A brushed wash is paler still: a `body` of 0.26 in ochre, 0.32 in indigo.
