@@ -4,6 +4,14 @@
 
 Finished pictures, all painted by pyntpot. Each leads to a larger one and to how it was painted.
 
+## [Astronomy](astronomy.md)
+
+[![Jupiter's four moons, 1610](astronomy/thumbnails/four-moons.webp "Jupiter's four moons, 1610")](astronomy.md#jupiters-four-moons-1610)
+[![Spots upon the Sun](astronomy/thumbnails/butterflies.webp "Spots upon the Sun")](astronomy.md#spots-upon-the-sun)
+[![The gaps in the belt of asteroids](astronomy/thumbnails/asteroid-gaps.webp "The gaps in the belt of asteroids")](astronomy.md#the-gaps-in-the-belt-of-asteroids)
+
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids).
+
 ## [Data by hand](data-by-hand.md)
 
 [![The march on Moscow](data-by-hand/thumbnails/march-on-moscow.webp "The march on Moscow")](data-by-hand.md#the-march-on-moscow)
@@ -15,8 +23,9 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 ## [Natural history](natural-history.md)
 
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
+[![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun).
 
 ## [Showpieces](showpieces.md)
 
@@ -38,7 +47,7 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 Each picture is one script in `examples/pictures/`, written with pyntpot's public names, so you can copy it and change it. Give it an output directory:
 
 ```bash
-uv run python examples/pictures/march_on_moscow.py out/
+uv run python examples/pictures/four_moons.py out/
 ```
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
