@@ -40,6 +40,14 @@ def test_the_strokes_keep_to_the_area():
     assert np.ptp(points[:, 0]) > 220 - 2 * 24
 
 
+@pytest.mark.parametrize("width", [16, 40])
+def test_a_stroke_wavers_by_a_share_of_the_brush(width):
+    """No stroke is ruled: each strays from straight by some hundredths of the brush's width."""
+    paths = fill_paths(block(), width_px=width, seed=2)
+    strays = [np.ptp(path[:, 1]) / width for path in paths]
+    assert 0.03 < np.median(strays) < 0.14
+
+
 def test_less_overlap_leaves_more_paper():
     """A brush's width along each path covers the area but for slivers, more as rows part."""
     bare = [
