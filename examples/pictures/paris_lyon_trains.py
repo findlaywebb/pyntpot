@@ -19,19 +19,7 @@ import numpy as np
 from data_by_hand_kit import Folds, Plate
 from painting_kit import paint_from_command
 
-from pyntpot.charts import (
-    LITHOGRAPH,
-    Axis,
-    Chart,
-    Drawn,
-    Frame,
-    Grid,
-    Linear,
-    Panel,
-    Paths,
-    Words,
-    chart_layers,
-)
+from pyntpot import charts
 from pyntpot.ink import Pen
 
 type Run = tuple[tuple[int, float], ...]
@@ -64,7 +52,7 @@ CREDIT = (
     "After the graph that Marey printed in 1885, by Ibry's method. Contains timetable information from SNCF, made available "
     "under the Open Database Licence (ODbL)."
 )
-STONE = replace(LITHOGRAPH, type_px=34)
+STONE = replace(charts.LITHOGRAPH, type_px=34)
 #: The ten minutes' lines, the hours' and the stations', a train's and a high-speed train's.
 LIGHT = replace(Pen.ruling(1.1), ink=0.34, skip=0.12, dip_px=0.0)
 FIRM = replace(Pen.ruling(1.6), ink=0.66, skip=0.1, dip_px=0.0)
@@ -76,8 +64,10 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     """Paint it."""
     held = json.loads(DATA.read_text())
     where = dict(zip(held["station"], held["km"], strict=True))
-    minutes = Linear(FIRST, LAST)
-    plate = Panel((465, 455, 2735, 1880), across=minutes, up=Linear(held["km"][-1], 0))
+    minutes = charts.Linear(FIRST, LAST)
+    plate = charts.Panel(
+        (465, 455, 2735, 1880), across=minutes, up=charts.Linear(held["km"][-1], 0)
+    )
     hours = minutes.every(HOUR)
     tens = [m for m in minutes.every(TEN)[:-1] if m not in hours]
     names, posts = list(where), list(where.values())
@@ -88,31 +78,33 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     last = max(slow, key=lambda run: run[-1])
     names_of = [{slow[0]: "the first", last: "the last"}.get(run, "") for run in slow]
     parts = [
-        Frame(plate),
-        _ruled(Grid(plate, across=tens, up=()), LIGHT),
-        _ruled(Grid(plate, across=hours[1:], up=posts), FIRM),
-        _ruled(Grid(plate, across=twelve, up=chief), FIRM),
-        Paths(plate, slow, names=names_of, name_at=0.62, pen=TRAIN, gives_way=False),
-        Paths(plate, _runs(held, fast=True), pen=SWIFT, colour=RED, gives_way=False),
+        charts.Frame(plate),
+        _ruled(charts.Grid(plate, across=tens, up=()), LIGHT),
+        _ruled(charts.Grid(plate, across=hours[1:], up=posts), FIRM),
+        _ruled(charts.Grid(plate, across=twelve, up=chief), FIRM),
+        charts.MapLines(plate, slow, names=names_of, name_at=0.62, pen=TRAIN, gives_way=False),
+        charts.MapLines(plate, _runs(held, fast=True), pen=SWIFT, colour=RED, gives_way=False),
         *(
-            Axis(plate, side, at=hours, large=twelve, texts=[_hour(m) for m in hours], ruled=False)
+            charts.Axis(
+                plate, side, at=hours, large=twelve, texts=[_hour(m) for m in hours], ruled=False
+            )
             for side in ("head", "foot")
         ),
         *(
-            Axis(plate, side, at=posts, large=chief, texts=names, ruled=False)
+            charts.Axis(plate, side, at=posts, large=chief, texts=names, ruled=False)
             for side in ("left", "right")
         ),
-        Words(NOTE, (SIZE / 2, 2028), 0.84 * SIZE, size=1.24, align="middle"),
-        Words(ASIDE, (SIZE / 2, 2158), 0.84 * SIZE, size=0.8, align="middle"),
+        charts.Paragraph(NOTE, (SIZE / 2, 2028), 0.84 * SIZE, size=1.24, align="middle"),
+        charts.Paragraph(ASIDE, (SIZE / 2, 2158), 0.84 * SIZE, size=0.8, align="middle"),
     ]
     path = out_dir / "paris-lyon-trains.png"
-    chart = Chart((SIZE, HIGH), parts, title=TITLE, credit=CREDIT, manner=STONE)
-    laid = chart_layers(chart, scale=size / SIZE, seed=SEED)
+    chart = charts.Chart((SIZE, HIGH), parts, title=TITLE, credit=CREDIT, manner=STONE)
+    laid = charts.chart_layers(chart, scale=size / SIZE, seed=SEED)
     sheet = Plate(laid.sheet, laid.style, laid.composited().astype(np.float32), laid.paper)
     return sheet.age(seed=SEED, folds=FOLDS, toned=0.45).write(path)
 
 
-def _ruled(grid: Grid, pen: Pen) -> Drawn:
+def _ruled(grid: charts.Grid, pen: Pen) -> charts.Drawn:
     """A grid in a pen of its own, where the manner has one for every grid."""
     drawn = grid.drawn(STONE)
     return replace(drawn, lines=[replace(each, pen=pen) for each in drawn.lines])
