@@ -1,5 +1,13 @@
 <!-- Generated from GLOSSARY.md by tests/support/glossary.py. Edit GLOSSARY.md, then run: PYTHONPATH=tests uv run python -m support.glossary -->
 
+*[toned paper]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
+
+*[toned papers]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
+
+*[body colour]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
+
+*[body colours]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
+
 *[full-size pixels]: The pixels of the picture at the size it is designed for, which is a scale of 1. Lengths handed to a function along with a sheet are in them; positions and arrays are in render pixels.
 
 *[tooth]: The paper's height, high where the paper stands up: a wash lightens where the tooth is high, and granulation settles where it is low. The sheet's paper field.
