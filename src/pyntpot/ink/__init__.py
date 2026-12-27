@@ -15,6 +15,11 @@ To make the masks and fields these take: `filled` (a mask from outlines), `blurr
 `resized` (one field from another), `edge_distance` (how far inside a mask), `line_distances`
 (how far along a line and to which side, as `LineDistances`) and `rise_angle` (which way a field
 rises, for `hatch`).
+To draw as a draughtsman does: `Pen` (a nib, a ruling pen, a pencil or a crayon for `ink_lines`), `ruled` and
+`dashes` (lines against a straightedge, and broken ones), `stipple` (a tone as dots), and
+`grid_lines`, `box_lines`, `brace`, `arrow` and `engraved_border` (a chart's furniture). To colour as an old print is
+coloured: `tint` (a tone as crayon grain, dots, rules or mezzotint, by `TintKind`), `misfit` (a mask
+that misses its outline) and `hand_colour` (one laid as a wash).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
@@ -51,6 +56,7 @@ from pyntpot.ink.charging import charge
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.drawing import paint_drawing
+from pyntpot.ink.drawn_lines import dashes, ruled
 from pyntpot.ink.effect_casing import casing
 from pyntpot.ink.effect_glow import glow
 from pyntpot.ink.effect_pen_casing import pen_casing
@@ -59,12 +65,15 @@ from pyntpot.ink.effect_shadow import shadow
 from pyntpot.ink.effect_types import Casing, Glow, PenCasing, Reserve, Shadow
 from pyntpot.ink.field_distances import LineDistances, edge_distance, line_distances, rise_angle
 from pyntpot.ink.field_shaping import blurred, filled, ramp, resized
+from pyntpot.ink.frame_lines import arrow, box_lines, brace, engraved_border, grid_lines
+from pyntpot.ink.hand_colouring import hand_colour, misfit
 from pyntpot.ink.hatching import hatch
 from pyntpot.ink.io import save_image
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
+from pyntpot.ink.pen import Pen
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
 from pyntpot.ink.pigment_table import (
     PAINTERS_PIGMENTS,
@@ -82,9 +91,11 @@ from pyntpot.ink.shape_redrawing import LineChange, redraw
 from pyntpot.ink.shapes import Group, Shape
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.stamping import stamp, stamp_along
+from pyntpot.ink.stippling import stipple
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import read_svg
 from pyntpot.ink.textures import resist, salt, spatter
+from pyntpot.ink.tinting import TintKind, tint
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 
 __all__: list[str] = [
@@ -108,6 +119,7 @@ __all__: list[str] = [
     "LineDistances",
     "Looseness",
     "PaperStyle",
+    "Pen",
     "PenCasing",
     "Pigment",
     "PigmentLayer",
@@ -118,24 +130,33 @@ __all__: list[str] = [
     "Shadow",
     "Shape",
     "Sheet",
+    "TintKind",
     "Variation",
     "WashOptions",
     "WashStyle",
+    "arrow",
     "blurred",
+    "box_lines",
+    "brace",
     "brush_from_id",
     "brush_ids",
     "casing",
     "charge",
     "composite",
+    "dashes",
     "edge_distance",
+    "engraved_border",
     "filled",
     "fluid_modulate",
     "glow",
+    "grid_lines",
+    "hand_colour",
     "hatch",
     "ink_aux",
     "ink_density",
     "ink_lines",
     "line_distances",
+    "misfit",
     "paint_drawing",
     "paper_plate",
     "pen_casing",
@@ -151,6 +172,7 @@ __all__: list[str] = [
     "resized",
     "rgb",
     "rise_angle",
+    "ruled",
     "salt",
     "save_image",
     "select",
@@ -159,6 +181,8 @@ __all__: list[str] = [
     "spatter",
     "stamp",
     "stamp_along",
+    "stipple",
+    "tint",
     "vary",
     "warp",
     "wash",

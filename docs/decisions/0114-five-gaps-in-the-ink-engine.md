@@ -15,8 +15,7 @@ pass failed on a plate under 32 pixels a side.
 
 - **The rule for lengths.** *Handed a sheet, positions and arrays are render pixels, lengths are full-size,
   and the function multiplies them by `sheet.scale`. With no sheet, work at full size, then multiply the
-  points by the scale.* It holds for `wash`, `wash_cells`, `charge`, `salt`, `paper_plate` and the sheet itself.
-  `ink_lines` is handed a sheet and does not follow it yet: its brush is in render pixels. Spec 029 closes that gap.
+  points by the scale.* It holds for `wash`, `wash_cells`, `charge`, `salt`, `paper_plate`, `ink_lines` (since 0112) and the sheet itself.
 - **A picture is designed at a scale of 1 and proofed under it.** A sheet of another scale holds the full-size sheet's
   fields: the lattices are drawn at the full size, so the generator makes the same draws, and each pixel of the proof is
   the mean of what it covers. They correlate with the print's own fields brought down at over 0.99, grain

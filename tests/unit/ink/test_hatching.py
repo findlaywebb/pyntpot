@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from pyntpot.ink.hatching import _Placed, hatch
+from pyntpot.ink.hatching import hatch
+from pyntpot.ink.placed_points import PlacedPoints
 
 S = 160
 
@@ -153,7 +154,7 @@ class TestPlaced:
     def test_near_finds_what_a_search_of_every_point_finds(self) -> None:
         """A point is near when one placed is nearer than the gap, wherever on the plate they are."""
         rng = np.random.default_rng(2)
-        placed = _Placed((98, 161), 9.0)
+        placed = PlacedPoints((98, 161), 9.0)
         points = rng.uniform(0, (161, 98), (60, 2))
         placed.add([(float(x), float(y)) for x, y in points])
         for x, y in rng.uniform(0, (161, 98), (600, 2)):
@@ -163,7 +164,7 @@ class TestPlaced:
 
     def test_a_point_just_as_far_as_the_gap_is_not_near(self) -> None:
         """The gap itself is far enough."""
-        placed = _Placed((20, 20), 5.0)
+        placed = PlacedPoints((20, 20), 5.0)
         placed.add([(4.0, 4.0)])
         assert not placed.near(7.0, 4.0, 3.0)
         assert placed.near(6.9, 4.0, 3.0)

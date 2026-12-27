@@ -52,6 +52,11 @@ every page are generated from this file: after an edit, run
 | warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` | no |
 | group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` | no |
 | selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` | no |
+| pen | A point that lays a line of its own width, as against a brush's bristles: a nib, a ruling pen, a pencil or a crayon. A dry one, the last two, marks the paper's high places. | `pyntpot.ink.Pen` | no |
+| ruled line | A line drawn against a straightedge: steady, a little heavy where it starts, and over or short of its corner. | `pyntpot.ink.ruled` | no |
+| stipple | Tone made of dots, more of them where it is darker. | `pyntpot.ink.stipple` | stipple, Stipple |
+| tint | A tone as an old print makes it: a crayon's grain on a stone, an engraver's dots or parallel lines, or the velvet of a mezzotint. | `pyntpot.ink.tint` | no |
+| misfit | How far hand colouring lies off the outline it was meant to fill: over it here, short of it there. | `pyntpot.ink.misfit` | misfit |
 | accumulator | The float array a stroke's bristles deposit ink into, before `ink_density` turns it into a density. | `pyntpot.ink.ink_density` | accumulator, accumulators |
 | profile | Values sampled evenly from a stroke's start to its end that say how its width, its density or its mix changes along it. | `pyntpot.ink.Along`, `pyntpot.ink.stamp_along` | no |
 | mix | The shares of the pigments one stroke is laid in, which may change along it; read back as one density a pigment, each its own pigment layer. | `pyntpot.ink.Along`, `pyntpot.ink.pigment_densities` | no |
@@ -82,7 +87,7 @@ every page are generated from this file: after an edit, run
 | backing wash | [A pale patch of the paper's own colour](https://findlaywebb.github.io/pyntpot/explanation/the-hand-and-the-nib/#a-ground-to-write-on) lifted under a name, not under its pin or leader, so it reads over paint; a setting's `backing_wash` flag asks for it, and the nib style's `label_backing_wash` says whether a style lays any. | `pyntpot.letters.Setting` | backing wash, backing washes, Backing wash |
 | letter cover | A setting's letters filled, as a coverage mask for `wash`: their outlines with the counters open, each letter varied whole. | `pyntpot.letters.Hand` | no |
 | nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
-| leader | [The thin line](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) from a name set beside its anchor to that anchor, ending at its pin. | | leader, leaders |
+| leader | [The thin line](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names. | `pyntpot.letters.leader` | leader, leaders |
 | pin | [The small icon](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) a leader ends in, on the place it names: an open ring facing the leader, unless a theme's `pin_icon` chooses another. | `pyntpot.maps.LetteringStyle` | no |
 
 ### Maps
