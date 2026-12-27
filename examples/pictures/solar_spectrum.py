@@ -6,6 +6,9 @@ line is broader and blacker where the dip is deeper and wider. The curve is the 
 over a line that the measured light confirms. His A and B are left out: they are the
 oxygen of our own air, and this light was gathered above it.
 
+The file has the Sun's light every 10 ångströms, and every 20 in the red, so a line stands as much as 9 from its true
+place: C is ruled at 6572 and lettered 6563. The plate says so.
+
 Under the band are the lines five elements give in a laboratory, and then the spectra of seven kinds of star, hot to
 cool, laid to the same scale: dark where each star gives less light, and ruled in the same way.
 
@@ -18,7 +21,7 @@ import dataclasses
 from pathlib import Path
 
 import numpy as np
-from observatory_kit import GRAPHITE, THICK_PRINT, THIN_PRINT, Folio
+from observatory_kit import THICK_PRINT, THIN_PRINT, Folio
 from painting_kit import blurred, paint_from_command
 
 from pyntpot.ink import Looseness, Pen, WashOptions, grid_lines, misfit, redraw_line, ruled, wash
@@ -64,7 +67,7 @@ STARS = {
     "B3V": "blue-white",
     "A0V": "white",
     "F5V": "yellow-white",
-    "G2V": "yellow, the Sun’s kind",
+    "G2V": "yellow, the Sun's kind",
     "K5V": "orange",
     "M0V": "red",
     "M5V": "red",
@@ -72,7 +75,7 @@ STARS = {
 #: The tints, as a colourist lays them: each a colour, the wavelength it is fullest at, how far it runs to
 #: the red and to the violet of that, and its strength.
 TINTS = (
-    ("#8e1f2e", 7050, 900, 480, 0.62),
+    ("#8c2312", 7050, 900, 480, 0.66),
     ("#c8372b", 6520, 420, 330, 0.72),
     ("#e07b2c", 6090, 260, 210, 0.78),
     ("#edc33a", 5790, 210, 230, 0.86),
@@ -84,11 +87,15 @@ TINTS = (
     ("#5d3478", 3940, 230, 300, 0.62),
 )
 PRINT = (THIN_PRINT, THICK_PRINT)
+#: How deep a dip is ruled at its lowest, how deep it is filled all across, and what counts as its lowest.
+SEEN, FILLED, HALFWAY = 0.018, 0.17, 0.5
 
 
 def _across(wavelength: np.ndarray | float) -> np.ndarray:
     """Where a wavelength lies along the plate: red at the left, as Fraunhofer had it."""
-    return LEFT + (RIGHT - LEFT) * (REDDEST - np.asarray(wavelength, np.float64)) / (REDDEST - BLUEST)
+    return LEFT + (RIGHT - LEFT) * (REDDEST - np.asarray(wavelength, np.float64)) / (
+        REDDEST - BLUEST
+    )
 
 
 def _dips(light: np.ndarray, reach: int = 24) -> np.ndarray:
@@ -107,13 +114,18 @@ def confirmed(wavelength: np.ndarray, light: np.ndarray) -> dict[str, float]:
     for letter, places in LETTERS.items():
         near = np.flatnonzero(np.abs(wavelength - np.mean(places)) <= NEAR)
         lowest = near[np.argmax(dips[near])]
-        inside = near[0] < lowest < near[-1] or dips[lowest] >= dips[max(lowest - 1, 0) : lowest + 2].max()
+        inside = (
+            near[0] < lowest < near[-1]
+            or dips[lowest] >= dips[max(lowest - 1, 0) : lowest + 2].max()
+        )
         if dips[lowest] >= DEEP and inside:
             found[letter] = float(wavelength[lowest])
     return found
 
 
-def _ruled_lines(wavelength: np.ndarray, light: np.ndarray, top: float, foot: float) -> tuple[list[np.ndarray], list[np.ndarray]]:
+def _ruled_lines(
+    wavelength: np.ndarray, light: np.ndarray, top: float, foot: float
+) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """The dark lines of a band as strokes, each with its width: one at each dip, more where it is broad."""
     dips = _dips(light)
     rng = np.random.default_rng(SEED + int(top))
@@ -123,10 +135,14 @@ def _ruled_lines(wavelength: np.ndarray, light: np.ndarray, top: float, foot: fl
     strokes, widths = [], []
     for at, d, low in zip(fine, deep, lowest, strict=True):
         # A dip is one line; where it is broad and deep the engraver fills it with more beside it.
-        if (low > 0.5 and d > 0.018) or d > 0.17:  # noqa: PLR2004
-            x = float(_across(at)) + rng.normal(0, 0.3)
-            strokes.append(np.array([[x, top + rng.normal(0, 1.4)], [x + rng.normal(0, 0.4), foot + rng.normal(0, 1.4)]]))
-            widths.append(np.full(2, 0.55 + 4.6 * min(d, 0.45) if low > 0.5 else 0.5 + 3.4 * min(d, 0.5)))  # noqa: PLR2004
+        bottom = low > HALFWAY
+        if not (bottom and d > SEEN) and d <= FILLED:
+            continue
+        x = float(_across(at)) + rng.normal(0, 0.3)
+        head, end = top + rng.normal(0, 1.4), foot + rng.normal(0, 1.4)
+        strokes.append(np.array([[x, head], [x + rng.normal(0, 0.4), end]]))
+        wide = 0.55 + 4.6 * min(d, 0.45) if bottom else 0.5 + 3.4 * min(d, 0.5)
+        widths.append(np.full(2, wide))
     return strokes, widths
 
 
@@ -148,19 +164,25 @@ def _tinted(whole: Folio, top: float, foot: float, light: np.ndarray, seed: int)
         off = wave - fullest + runs
         bell = np.exp(-(np.abs(off / np.where(off > 0, to_red, to_blue)) ** 2.4))
         density = np.clip(cover * bell * streak, 0, 1)
-        laid = wash(density, page.sheet, body=0.86 * body, pool=0.10 if n % 2 else 0.05, options=options)
+        laid = wash(
+            density, page.sheet, body=0.86 * body, pool=0.10 if n % 2 else 0.05, options=options
+        )
         layers.append((laid, colour, 0.12))
     page = page.glaze(layers)
     # Where a star gives less light its band is glazed darker, in a neutral tint.
     lost = np.clip(1 - light / np.quantile(light, 0.995), 0, 1) ** 1.25
-    dark = np.interp(wave, np.linspace(BLUEST, REDDEST, len(light)), lost).astype(np.float32) * cover
+    dark = (
+        np.interp(wave, np.linspace(BLUEST, REDDEST, len(light)), lost).astype(np.float32) * cover
+    )
     dark = blurred(dark, 2 * k) * (0.7 + 0.5 * streak)
     return whole.put_back(page.glaze([(0.66 * dark, "#2f2c3a", 0.1)]), first)
 
 
 def _smooth(light: np.ndarray, many: int) -> np.ndarray:
     """A spectrum without its lines, for the shade of a band."""
-    return np.convolve(np.pad(light, many, mode="edge"), np.ones(2 * many + 1) / (2 * many + 1), "valid")
+    return np.convolve(
+        np.pad(light, many, mode="edge"), np.ones(2 * many + 1) / (2 * many + 1), "valid"
+    )
 
 
 def _curve(page: Folio, wavelength: np.ndarray, light: np.ndarray) -> Folio:
@@ -176,11 +198,23 @@ def _curve(page: Folio, wavelength: np.ndarray, light: np.ndarray) -> Folio:
     hatch = []
     for a in ways:
         upper = float(np.interp(a, x[::-1], np.maximum(level, height)[::-1])) + 7
-        hatch.append(np.array([[a, upper], [a + rng.normal(0, 0.8), min(upper + (CURVE_FOOT - upper) * rng.uniform(0.30, 0.46), CURVE_FOOT - 3)]]))
+        hatch.append(
+            np.array(
+                [
+                    [a, upper],
+                    [
+                        a + rng.normal(0, 0.8),
+                        min(upper + (CURVE_FOOT - upper) * rng.uniform(0.30, 0.46), CURVE_FOOT - 3),
+                    ],
+                ]
+            )
+        )
     fine = dataclasses.replace(Pen.pointed(1.15), lift_px=46, lift_to=0.1)
     page = page.ink(hatch, fine, ink=PRINT, body=0.62, seed=2)
     page = page.ink(drawn, Pen.pointed(2.3), ink=PRINT, seed=3)
-    edges = grid_lines((LEFT, CURVE_FOOT - CURVE_TALL, RIGHT, CURVE_FOOT), (LEFT, RIGHT), (CURVE_FOOT,))
+    edges = grid_lines(
+        (LEFT, CURVE_FOOT - CURVE_TALL, RIGHT, CURVE_FOOT), (LEFT, RIGHT), (CURVE_FOOT,)
+    )
     return page.ink(ruled(edges, over_px=6, seed=4), Pen.ruling(1.8), ink=PRINT, seed=4)
 
 
@@ -197,25 +231,59 @@ def _rules(page: Folio, data: dict[str, np.ndarray]) -> tuple[Folio, list[Settin
         names.append(Setting(looks, 27, anchor=(LEFT - 30, top + 64), align="end"))
     for n, ((top, foot), light) in enumerate(bands):
         strokes, widths = _ruled_lines(wave, light, top, foot)
-        nib = Pen(width_px=1, vary=0.12, blob=0.3, lift_px=6, lift_to=0.6, ink=0.95, dip_px=1700, drain=0.3, skip=0.25, ragged_px=0.4)
+        nib = Pen(
+            width_px=1,
+            vary=0.12,
+            blob=0.3,
+            lift_px=6,
+            lift_to=0.6,
+            ink=0.95,
+            dip_px=1700,
+            drain=0.3,
+            skip=0.25,
+            ragged_px=0.4,
+        )
         page = page.ink(strokes, nib, ink=PRINT, seed=5 + n, widths=widths)
         sides = grid_lines((LEFT, top, RIGHT, foot), (LEFT, RIGHT), (top, foot))
-        page = page.ink(ruled(sides, over_px=5, slack_px=0.7, seed=20 + n), Pen.ruling(2.4 if n == 0 else 1.6), ink=PRINT, seed=20 + n)
+        page = page.ink(
+            ruled(sides, over_px=5, slack_px=0.7, seed=20 + n),
+            Pen.ruling(2.4 if n == 0 else 1.6),
+            ink=PRINT,
+            seed=20 + n,
+        )
     marks, weights = [], []
     for n, (name, held) in enumerate(ELEMENTS.items()):
         y = ELEMENTS_TOP + ELEMENT_STEP * n
         names.append(Setting(name, 36, anchor=(LEFT - 30, y + 10), align="end"))
-        for at, kind, strength in zip(data["line_angstrom"], data["line_element"], data["line_strength"], strict=True):
+        for at, kind, strength in zip(
+            data["line_angstrom"], data["line_element"], data["line_strength"], strict=True
+        ):
             if str(kind) in held:
                 x, tall = float(_across(float(at))), 8 + 9 * float(strength) ** 0.5
                 marks.append(np.array([[x, y - tall], [x, y + tall]]))
                 weights.append(np.full(2, 0.8 + 1.7 * float(strength) ** 0.7))
-    page = page.ink(marks, Pen(width_px=1, vary=0.2, blob=0.4, lift_px=5, lift_to=0.5, ink=0.95, ragged_px=0.4), ink=("#a5482f", "#6e2217"), seed=30, widths=weights)
+    page = page.ink(
+        marks,
+        Pen(width_px=1, vary=0.2, blob=0.4, lift_px=5, lift_to=0.5, ink=0.95, ragged_px=0.4),
+        ink=("#a5482f", "#6e2217"),
+        seed=30,
+        widths=weights,
+    )
     foot = STARS_TOP + STAR_STEP * len(STARS) + 6
     level = [np.array([[LEFT, foot], [RIGHT, foot]])]
-    ticks = [np.array([[float(_across(v)), foot], [float(_across(v)), foot + (24 if v % 500 == 0 else 12)]]) for v in range(3800, 7701, 100)]
-    page = page.ink(ruled([*level, *ticks], over_px=3, seed=31), Pen.ruling(1.7), ink=PRINT, seed=31)
-    names += [Setting(f"{v}", 34, anchor=(float(_across(v)), foot + 60), align="middle") for v in range(4000, 7501, 500)]
+    ticks = [
+        np.array(
+            [[float(_across(v)), foot], [float(_across(v)), foot + (24 if v % 500 == 0 else 12)]]
+        )
+        for v in range(3800, 7701, 100)
+    ]
+    page = page.ink(
+        ruled([*level, *ticks], over_px=3, seed=31), Pen.ruling(1.7), ink=PRINT, seed=31
+    )
+    names += [
+        Setting(f"{v}", 34, anchor=(float(_across(v)), foot + 60), align="middle")
+        for v in range(4000, 7501, 500)
+    ]
     names.append(Setting("ångströms", 34, anchor=(LEFT - 30, foot + 34), align="end"))
     return page, names
 
@@ -231,26 +299,53 @@ def _lettered(page: Folio, data: dict[str, np.ndarray], names: list[Setting]) ->
         capitals.append(Setting(letter, 66, anchor=(x + aside * 0.5, BAND[1] + 74), align="middle"))
         text = " and ".join(str(v) for v in LETTERS[letter])
         small.append(Setting(text, 30, anchor=(x + aside * 1.25, BAND[1] + 112), align="middle"))
-        drops += [np.array([[float(_across(v)), BAND[1] + 3], [float(_across(v)) + aside * 0.2, BAND[1] + 20]]) for v in LETTERS[letter]]
+        drops += [
+            np.array(
+                [[float(_across(v)), BAND[1] + 3], [float(_across(v)) + aside * 0.2, BAND[1] + 20]]
+            )
+            for v in LETTERS[letter]
+        ]
     page = page.ink(drops, Pen.pointed(1.7), ink=PRINT, seed=40)
-    title = [Setting("THE DARK LINES IN THE LIGHT OF THE SUN", 86, anchor=(LEFT - 200, 190), tracking=0.09)]
+    title = [
+        Setting(
+            "THE DARK LINES IN THE LIGHT OF THE SUN", 86, anchor=(LEFT - 200, 190), tracking=0.09
+        )
+    ]
     under = [
-        Setting("lettered as Joseph Fraunhofer lettered them in 1814, and the same lines in the light of other stars", 46, anchor=(LEFT - 196, 262)),
-        Setting("the brightness of the light", 34, anchor=(LEFT + 30, CURVE_FOOT - CURVE_TALL + 10)),
+        Setting(
+            "lettered as Joseph Fraunhofer lettered them in 1814, and the same lines in the light of other stars",
+            46,
+            anchor=(LEFT - 196, 262),
+        ),
+        Setting(
+            "the brightness of the light", 34, anchor=(LEFT + 30, CURVE_FOOT - CURVE_TALL + 10)
+        ),
     ]
     left_out = [name for name in LETTERS if name not in found]
     notes = []
     if left_out == ["A", "B"]:
         notes = [
-            Setting("His A and B, in the red, are not here: they are the", 32, anchor=(LEFT + 60, CURVE_FOOT - 44 + 0)),
-            Setting("oxygen of our own air, and this light was gathered above it.", 32, anchor=(LEFT + 60, CURVE_FOOT - 8)),
+            Setting(
+                "His A and B, in the red, are not here: they are the",
+                41,
+                anchor=(LEFT + 60, CURVE_FOOT - 76),
+            ),
+            Setting(
+                "oxygen of our own air, and this light was gathered above it.",
+                41,
+                anchor=(LEFT + 60, CURVE_FOOT - 24),
+            ),
         ]
     feet = [
         "The lines are ruled where the measured light dips, broader where the dip is deeper. Under them, where five elements have their lines in a laboratory: hydrogen is C and F, sodium D,",
-        "magnesium b, calcium H and K, iron E. Below, seven kinds of star from the hottest to the coolest; dark is where each gives less light. Figures are wavelengths in ångströms.",
+        "magnesium b, calcium H and K, iron E. Below, seven kinds of star from the hottest to the coolest; dark is where each gives less light. Figures are ångströms: the Sun is sampled every 10 or 20, so a line may stand 9 off.",
     ]
-    words = [Setting(line, 31, anchor=(LEFT - 196, TALL - 92 + 40 * n)) for n, line in enumerate(feet)]
-    page = page.letter(title, "engraved", seed=41).letter([*under, *small, *names, *words], "italic", seed=42)
+    words = [
+        Setting(line, 31, anchor=(LEFT - 196, TALL - 92 + 40 * n)) for n, line in enumerate(feet)
+    ]
+    page = page.letter(title, "engraved", seed=41).letter(
+        [*under, *small, *names, *words], "italic", seed=42
+    )
     page = page.letter(capitals, "engraved", seed=43)
     return page.letter(notes, "pencil", seed=44) if notes else page
 
@@ -268,13 +363,19 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     with np.load(DATA) as file:
         data = {key: file[key] for key in file.files}
     page = Folio.blank(SIZE, TALL, scale=size / SIZE, seed=SEED, tint="#f0e7d1")
-    guides = grid_lines((LEFT - 40, BAND[0], RIGHT + 60, STARS_TOP + STAR_STEP * len(STARS)), (LEFT, RIGHT), (BAND[0] - 1, BAND[1] + 1))
-    page = page.glaze([(0.4 * page.density(ruled(guides, over_px=30, slack_px=1.5, seed=50), Pen.pencil(1.3), seed=50), GRAPHITE, 0.2)])
+    guides = grid_lines(
+        (LEFT - 40, BAND[0], RIGHT + 60, STARS_TOP + STAR_STEP * len(STARS)),
+        (LEFT, RIGHT),
+        (BAND[0] - 1, BAND[1] + 1),
+    )
+    page = page.pencil(ruled(guides, over_px=30, slack_px=1.5, seed=50), 1.8, seed=50)
     page = _tinted(page, *BAND, _smooth(data["sun"], 8), 60)
     kinds = [str(kind) for kind in data["star_type"]]
     for n, kind in enumerate(STARS):
         top = STARS_TOP + STAR_STEP * n
-        page = _tinted(page, top, top + STAR_DEEP, _smooth(data["star"][kinds.index(kind)], 5), 70 + 5 * n)
+        page = _tinted(
+            page, top, top + STAR_DEEP, _smooth(data["star"][kinds.index(kind)], 5), 70 + 5 * n
+        )
     page = _curve(page, data["wavelength_angstrom"], data["sun"])
     page, names = _rules(page, data)
     page = _lettered(page, data, names)
