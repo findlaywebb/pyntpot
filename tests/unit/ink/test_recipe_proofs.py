@@ -58,3 +58,32 @@ def test_a_proof_is_the_print_made_small(how: Handling, share: float, most: floa
     proof = only(laid(drawing(1 / K), {"*": how}, small))
     assert proof.mean() == pytest.approx(whole.mean(), rel=share)
     assert abs(blocks(proof, BLOCK) - blocks(whole, BLOCK * K)).max() < most
+
+
+@pytest.mark.parametrize("fill", ["wash", "crayon", "mezzotint", "stipple", "ruled", "hatch"])
+@pytest.mark.parametrize(
+    ("wide", "scale"), [(1, 1.0), (3, 1.0), (4, 0.2)], ids=["hair", "stem", "stem-on-a-proof"]
+)
+def test_a_thin_part_is_laid_wherever_it_falls(fill: str, wide: float, scale: float) -> None:
+    """Moved an eighth of a pixel at a time a thin stem is never dropped, and never under a third of its usual paint."""
+    sheet = Sheet(w=40, h=60, gran_px=4.0, seed=2, scale=scale)
+    how = Handling(stroke="none", pigment="indigo", fill=fill, body=0.6)
+    paint = []
+    for eighth in range(8):
+        x = 18 + eighth / 8
+        stem = box(x, 10, x + wide * scale, 50, fill=GREEN)
+        density = only(laid([stem], {"*": how}, sheet))
+        assert not density[:, : 18 - 3].any()
+        paint.append(density.sum())
+    assert min(paint) > np.median(paint) / 3
+
+
+def test_a_wash_is_as_heavy_on_a_thin_part_as_on_a_thick_one() -> None:
+    """Whether a line of 1 to 3 pixels covers whole pixels or halves, it has nearly its own area of paint."""
+    sheet = Sheet(w=40, h=60, gran_px=4.0, seed=2)
+    how = Handling(stroke="none", pigment="indigo", body=0.6, pool=0.0, grain=0.0)
+    thick = only(laid([box(5, 10, 35, 50, fill=GREEN)], {"*": how}, sheet))[14:46, 10:30].mean()
+    for wide in (1.0, 1.5, 2.0, 3.0):
+        for x in (18.0, 18.34, 18.5):
+            stem = only(laid([box(x, 10, x + wide, 50, fill=GREEN)], {"*": how}, sheet))
+            assert stem[14:46].sum() / (32 * wide * thick) == pytest.approx(1, abs=0.2)

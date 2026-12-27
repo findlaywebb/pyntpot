@@ -91,6 +91,22 @@
 
 ::: pyntpot.charts.Faces
 
+## What no part does
+
+Draw it yourself in a `Drawn`, and put that in the list of parts with the others. Find its places with `Panel.at`, `Dial.at` or
+`Dial.arc`, which give full-size pixels.
+
+| To have | Give |
+| --- | --- |
+| One thing about a part changed | `part.drawn(manner)`, with `dataclasses.replace` on what comes back. Keep its `clear`, or a grid no longer stops at it |
+| A plain rule for a border, and not an engraved one | `lines`: an `Inked` of the box's four sides, with a pen of your own |
+| A broken line round a dial, such as the usual amount for each month | `lines`: an `Inked` of `Dial.arc`s, with `dash_px` |
+| Strokes along a band, or a name on it | `lines` or `words`, between the two sides that `FlowBand.edges` gives for each stretch |
+| A stripe in a stronger colour | `colours`: a `Coloured` of the stripe's outline, with a `strength` |
+| A name spread along a river or a lake | `words`: a `Setting` for each letter, each with a short `path` of its own |
+| Two paragraphs, one under the other | `Paragraph.drawn(manner).words[-1]` is the last row of the first; begin the second under its `anchor` |
+| Folds, stains and age | `chart_layers` in place of `paint_chart`, and work on what `composited` gives |
+
 ## Under a part
 
 ::: pyntpot.charts.ChartPart

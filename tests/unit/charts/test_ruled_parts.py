@@ -1,4 +1,6 @@
-"""The grid, the axes, the border, the spans and the notes: where each line and each word is."""
+"""The grid, the axes, the border and the notes: where each line and each word is."""
+
+import dataclasses
 
 import numpy as np
 import pytest
@@ -7,6 +9,7 @@ from pyntpot.charts import (
     COPPER_ENGRAVING,
     Axis,
     Categories,
+    Dates,
     Dial,
     Frame,
     Grid,
@@ -14,7 +17,6 @@ from pyntpot.charts import (
     Note,
     Panel,
     Paragraph,
-    Spans,
     Title,
 )
 from pyntpot.ink import Pen
@@ -71,6 +73,14 @@ def test_a_tick_stands_out_from_its_side(side, tick) -> None:
     assert drawn.lines[0].lines[0] == pytest.approx(np.array(tick))
 
 
+def test_the_line_down_an_axis_is_the_outline_s() -> None:
+    """It is wider than a tick, as the edge of a plate is, and an axis that is not ruled has none."""
+    ticks, edge = Axis(PANEL, "foot", at=[1850]).drawn(COPPER_ENGRAVING).lines
+    assert (ticks.pen, edge.pen) == ("fine", "outline")
+    assert np.ptp(edge.lines[0], axis=0) == pytest.approx([1000, 0])
+    assert len(Axis(PANEL, "foot", at=[1850], ruled=False).drawn(COPPER_ENGRAVING).lines) == 1
+
+
 def test_the_figures_are_the_values() -> None:
     """Each is lettered by the measure, and `texts` takes their place."""
     drawn = Axis(PANEL, "foot", at=[1800, 1900]).drawn(COPPER_ENGRAVING)
@@ -98,52 +108,79 @@ def test_long_names_along_a_foot_are_made_smaller_and_then_turned() -> None:
     assert all(word.path is not None for word in turned)
 
 
+class TestValuesThatCannotBeRuled:
+    """A grid and an axis say which of the values they are given they cannot show."""
+
+    NAN = float("nan")
+    PLATE = Panel((0, 0, 100, 200), across=Linear(0, 10), up=Linear(0, 20))
+    DAYS = Panel((0, 0, 100, 200), across=Dates("2025-01-01", "2025-12-31"))
+
+    @pytest.mark.parametrize(
+        ("part", "message"),
+        [
+            (Grid(PLATE, [2, NAN, 4], []), "Grid: row 1 of across is missing"),
+            (Grid(PLATE, [], [5, NAN]), "Grid: row 1 of up is missing"),
+            (Grid(PLATE, [2, 4], [], strong=([3], [])), "Grid: 3 is strong, and is not one of"),
+            (Axis(PLATE, "foot", [2, NAN, 4]), "Axis: row 1 of at is missing"),
+            (Axis(PLATE, "foot", [2, NAN], texts=["a", "b"]), "Axis: row 1 of at is missing"),
+            (Axis(DAYS, "foot", ["2025-03-01", ""]), "Axis: row 1 of at is missing"),
+            (Axis(PLATE, "foot", [2, 4, 4]), "Axis: row 2 of at is 4, which is there already"),
+            (Axis(PLATE, "foot", [2, 4], large=[3]), "Axis: 3 is large, and is not one of"),
+        ],
+        ids=[
+            "grid-across",
+            "grid-up",
+            "strong",
+            "axis",
+            "axis-with-texts",
+            "axis-of-dates",
+            "axis-twice",
+            "large",
+        ],
+    )
+    def test_each_is_named(self, part, message) -> None:
+        """What is missing, comes twice or is picked out of values that do not have it is refused, not left out."""
+        with pytest.raises(ValueError, match=message):
+            part.drawn(COPPER_ENGRAVING)
+
+    def test_a_line_given_twice_is_ruled_once(self) -> None:
+        """Two on one place would be darker than the rest, which means nothing."""
+        lines = Grid(self.PLATE, [2, 2, 4], []).drawn(COPPER_ENGRAVING).lines[0].lines
+        assert sorted(line[0, 0] for line in lines) == [20, 40]
+
+
 def test_a_frame_stands_round_its_panel() -> None:
     """The heavy line is 8 pixels off, so that the fine one is on the panel's edge."""
     assert Frame(PANEL).drawn(COPPER_ENGRAVING).borders == ((92, 92, 1108, 608),)
 
 
-class TestSpans:
-    """Boxes with names."""
-
-    def test_a_box_runs_from_its_start_to_its_end_on_a_level_by_turns(self) -> None:
-        """The first is at the top, the second under it, and the third level with the first."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        boxes = Spans(strip, ["", "", ""], [0, 10, 20], [10, 20, 90]).boxes()
-        assert [(box[0], box[2]) for box in boxes] == [(0, 100), (100, 200), (200, 900)]
-        assert [box[1] for box in boxes] == pytest.approx([0, 100, 0])
-        assert [box[3] for box in boxes] == pytest.approx([70, 170, 70])
-
-    def test_a_name_that_does_not_fit_stands_clear(self) -> None:
-        """A long name is in a long box and outside a short one, with no box under it."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        part = Spans(strip, ["Rockingham", "Rockingham"], [0, 60], [40, 62])
-        inside, outside = part.drawn(COPPER_ENGRAVING).words
-        assert _place(inside)[0] == pytest.approx(200)
-        wide = measure_setting(outside)[0]
-        assert _place(outside)[0] - wide / 2 > 620
-        assert outside.size < inside.size
-
-    def test_a_span_is_cut_at_the_panel_and_left_open(self) -> None:
-        """One that began before it has no line down its left, and one that goes on after it none down its right."""
-        strip = Panel((0, 0, 1000, 170), across=Linear(0, 100))
-        part = Spans(strip, ["", ""], [-20, 60], [30, 140])
-        assert [(box[0], box[2]) for box in part.boxes()] == [(0, 300), (600, 1000)]
-        lines = [line for each in part.drawn(COPPER_ENGRAVING).lines for line in each.lines]
-        assert sorted(line[0, 0] for line in lines if line[0, 0] == line[1, 0]) == [300, 600]
-
-    def test_a_span_wholly_off_the_panel_is_refused(self) -> None:
-        """The message names the row and the panel's ends."""
-        with pytest.raises(ValueError, match="row 1 runs from 120 to 130, and the panel from"):
-            Spans(Panel((0, 0, 10, 10), across=Linear(0, 100)), ["a", "b"], [0, 120], [50, 130])
+@pytest.mark.parametrize(
+    ("side", "edge", "away"), [("left", 100, -1), ("right", 1100, 1)], ids=["left", "right"]
+)
+def test_the_name_of_an_upright_axis_is_off_its_own_side(side, edge, away) -> None:
+    """The name is outside the panel and above its top, over the column of figures and not over the side."""
+    panel = Panel((100, 200, 1100, 600), across=PANEL.across, up=PANEL.up)
+    (name,) = [
+        word
+        for word in Axis(panel, side, name="Tons").drawn(COPPER_ENGRAVING).words
+        if word.text == "Tons"
+    ]
+    x, y = _place(name)
+    assert 20 < away * (x - edge) < 80
+    assert 150 < y < 200
 
 
 def test_a_grid_may_have_a_pen_of_its_own() -> None:
-    """Its lines are ruled with the one named, and its strong ones with that one a little wider."""
-    fine, strong = Grid(PANEL, strong=([1750], []), pen="outline").drawn(COPPER_ENGRAVING).lines
+    """Its lines are ruled with the one named, and its strong ones with that one a little wider and darker."""
+    fine, strong = Grid(PANEL, strong=([1850], []), pen="outline").drawn(COPPER_ENGRAVING).lines
     assert fine.pen == "outline"
     assert isinstance(strong.pen, Pen)
     assert strong.pen.width_px > COPPER_ENGRAVING.pens.outline.width_px
+
+    pale = dataclasses.replace(COPPER_ENGRAVING.pens.outline, ink=0.5)
+    _, strong = Grid(PANEL, strong=([1850], []), pen=pale).drawn(COPPER_ENGRAVING).lines
+    assert isinstance(strong.pen, Pen)
+    assert strong.pen.ink == pytest.approx(0.6)
 
 
 class TestNote:
@@ -154,6 +191,19 @@ class TestNote:
         drawn = Note(PANEL, "Peace", to=(1850, 25), off=(0, -200)).drawn(COPPER_ENGRAVING)
         assert drawn.lines[0].lines[0][-1] == pytest.approx((600, 338))
         assert drawn.words[0].anchor == (600, 150)
+
+    def test_an_arrow_s_head_is_at_the_value_s_end(self) -> None:
+        """Its strokes meet where the line ends, and are under half the words' size long; without one there is a line alone."""
+        plain, headed = (
+            Note(PANEL, "Peace", to=(1850, 25), off=(0, -200), head=head).drawn(COPPER_ENGRAVING)
+            for head in (False, True)
+        )
+        assert len(plain.lines[0].lines) == 1
+        line, *strokes = headed.lines[0].lines
+        points = np.concatenate(strokes)
+        assert line[-1] == pytest.approx((600, 338))
+        assert np.hypot(*(points - (600, 338)).T).min() < 1
+        assert 5 < np.ptp(points[:, 1]) < 0.5 * headed.words[0].size
 
     @pytest.mark.parametrize(
         ("down", "rows"), [(-200, 2), (200, 0)], ids=["words-over", "words-under"]
@@ -178,6 +228,20 @@ class TestNote:
         """Words to the right begin at the line, and words to the left end at it."""
         note = Note(PANEL, "Peace", to=(1850, 25), off=(off, 10))
         assert note.drawn(COPPER_ENGRAVING).words[0].align == align
+
+    @pytest.mark.parametrize(
+        ("on", "to"),
+        [
+            (Panel((0, 0, 100, 100), Linear(0, 10), Linear(0, 10)), (3, None)),
+            (Panel((0, 0, 100, 100), Dates("2024", "2025"), Linear(0, 10)), ("", 5)),
+            (Dial((50, 50), 40), (0.2, float("nan"))),
+        ],
+        ids=["value", "date", "dial"],
+    )
+    def test_a_note_about_nothing_is_refused(self, on, to) -> None:
+        """Where the value is missing there is no place for it, and the message has its words."""
+        with pytest.raises(ValueError, match=r"Note: 'the peak' is about .* which is missing"):
+            Note(on, "the peak", to).drawn(COPPER_ENGRAVING)
 
     def test_a_note_may_be_about_a_wedge(self) -> None:
         """On a dial the value is a turn and an amount."""
@@ -216,6 +280,17 @@ def test_an_upright_axis_is_named_over_its_figures() -> None:
         _place(figure)[0] + measure_setting(figure)[0] / 2, abs=1
     )
     assert _place(name)[1] < _place(figure)[1] - figure.size
+
+
+def test_a_foot_is_named_under_its_figures() -> None:
+    """The name is in the middle of the side, a row of letters clear of the figures over it."""
+    *figures, name = (
+        Axis(PANEL, "foot", at=[1800, 1900], name="Years").drawn(COPPER_ENGRAVING).words
+    )
+    assert name.text == "Years"
+    x, y = _place(name)
+    assert x == 600
+    assert y - name.size > max(_place(figure)[1] for figure in figures)
 
 
 def test_a_title_s_rows_may_be_of_different_sizes() -> None:

@@ -134,7 +134,8 @@ A colour and brightness diagram painted from it must say so in its caption. Colu
 archive's names: `hostname`, `st_teff` (K), `st_lum` (log of the Sun's), `st_rad`, `st_logg`,
 `st_spectype`, `sy_vmag`, `sy_bmag`, `sy_dist` (parsecs), NaN where the archive has no value.
 
-Source: `hosts.csv`, <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
+Source, downloaded on 27 December 2026: `hosts.csv`,
+<https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
 `select hostname,st_teff,st_lum,st_rad,st_logg,st_spectype,sy_vmag,sy_bmag,sy_dist from pscomppars`
 (NASA Exoplanet Archive, United States government funded service). Its acknowledgements page,
 <https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html>, names no licence and asks for this
@@ -154,7 +155,7 @@ Every planet of every star with two or more, one row a planet: `hostname`, `pl_n
 `pl_orbper` (days), `pl_orbsmax` (au), `pl_rade`, `pl_radj`, `pl_bmasse`, `st_teff`, `st_rad`,
 `st_mass`, `sy_dist`, `disc_year`, `discoverymethod`.
 
-Source: `systems.csv`, the same service, those columns `from pscomppars where sy_pnum>1 order by
+Source: `systems.csv`, the same service on the same day, those columns `from pscomppars where sy_pnum>1 order by
 hostname,pl_orbper`. Check: TRAPPIST-1 has its seven planets.
 
 Two things to know before painting it. A width in `pl_rade` is measured only where the planet crosses its star. Of

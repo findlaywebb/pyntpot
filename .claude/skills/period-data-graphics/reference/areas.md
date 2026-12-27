@@ -4,7 +4,7 @@ From `examples/pictures/deaths_by_month.py`, 24 wedges on a `Dial` in the `LITHO
 
 ## The form
 
-- **Causes that add up go end to end.** `Wedges` measures every row from the centre, as Nightingale did. Laid over one another, 975 deaths a day would have hidden more than half of 1,793 and passed for a part of them. No part stacks for you: give running sums, `Wedges(dial, [deaths, other], ...)` where `deaths` is all of them.
+- **Causes that add up go end to end.** `Wedges` measures every row from the centre, as Nightingale did. Laid over one another, 975 deaths a day would have hidden more than half of 1,793 and passed for a part of them. Say `Wedges(dial, [other, deaths], ..., stacked=True)`, the first at the centre, and give the amounts as they are: the sums are done for you, and the dial's `most` has to hold the largest. `deaths_by_month.py` was painted before there was a `stacked`, and gives sums.
 - Put at the centre the cause that a reference line is about, so that both are measured from there.
 - What stands outside is then a band and not a wedge, and is harder to judge. Set a `Key` wedge of a round amount beside it.
 - Two years as one turn of 24 months put each month opposite itself a year later, and break no winter in two.

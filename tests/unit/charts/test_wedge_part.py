@@ -66,16 +66,36 @@ def test_a_thin_rim_is_not_covered() -> None:
     assert _reach(inner)[0] == pytest.approx(148, abs=0.1)
 
 
-def test_of_two_causes_that_are_the_same_the_later_shows() -> None:
-    """The first is not painted under it."""
-    drawn = Wedges(DIAL, [[400], [400]], ["#112233", "#445566"]).drawn(LITHOGRAPH)
-    assert [each.colour for each in drawn.colours] == ["#445566"]
+def test_of_two_causes_that_are_the_same_the_later_shows(caplog) -> None:
+    """The first is not painted under it, and the log says which and where; two that differ are both seen, and it is silent."""
+    drawn = Wedges(DIAL, [[500, 400], [300, 400]], ["#112233", "#445566"]).drawn(LITHOGRAPH)
+    assert [each.colour for each in drawn.colours] == ["#112233", "#445566", "#445566"]
+    assert [record.getMessage() for record in caplog.records] == [
+        "Wedges: cause 0 is not seen in wedge 1, where a later one is 400 too"
+    ]
 
 
 def test_no_amount_is_no_wedge() -> None:
     """None and nought leave a gap in the ring, and the others stay where they are."""
     drawn = Wedges(DIAL, [100, None, 100, 0]).drawn(LITHOGRAPH)
     assert sum(len(each.shapes) for each in drawn.colours) == 2
+
+
+@pytest.mark.parametrize(("amount", "told"), [(0, "0"), (None, "nan")], ids=["nought", "missing"])
+def test_by_angle_a_name_with_no_wedge_is_told_of(amount, told, caplog) -> None:
+    """There is nowhere to letter it, so the log says whose it is; a wedge with no name to lose is let by."""
+    shares = Wedges(DIAL, [3, amount, 1, 0], names=["Hay", "Oats", "Rye", ""], by="angle")
+    assert [word.text for word in shares.drawn(LITHOGRAPH).words] == ["Hay", "Rye"]
+    assert [record.getMessage() for record in caplog.records] == [
+        f"Wedges: 'Oats' is not lettered: its amount is {told}, and by angle that is no wedge"
+    ]
+
+
+def test_by_area_a_name_with_no_wedge_is_lettered(caplog) -> None:
+    """It has its own part of the round, so it is in its place and the log is silent."""
+    months = Wedges(DIAL, [300, 0, None], names=["May", "June", "July"]).drawn(LITHOGRAPH)
+    assert [word.text for word in months.words] == ["May", "June", "July"]
+    assert not caplog.records
 
 
 def test_a_name_reads_the_right_way_up_all_round() -> None:
@@ -99,13 +119,44 @@ def test_a_name_reads_the_right_way_up_all_round() -> None:
         ({"amounts": [1, 2], "names": ["one"]}, "amounts has 2, names has 1"),
         ({"amounts": [[1], [2]], "by": "angle"}, "one row"),
         ({"amounts": [[1], [2]], "colours": ["#112233"]}, "colours has 1, wanted has 2"),
+        ({"amounts": [1, np.inf], "by": "angle"}, "amount 1 of row 0 is inf"),
+        ({"amounts": [1, np.inf]}, "amount 1 of row 0 is inf"),
+        ({"amounts": [1, -1], "by": "angle"}, "amount 1 of row 0 is -1.0"),
+        ({"amounts": [[1, 2, 3], [1, 2]]}, "row 0 has 3, row 1 has 2"),
+        ({"amounts": []}, "there are no amounts"),
+        ({"amounts": [0, None], "by": "angle"}, "come to 0"),
+        ({"amounts": [1, 2], "by": "angle", "hole": 1.2}, "hole is 1.2"),
+        ({"amounts": [1, 2], "hole": 0.3}, "hole is 0.3"),
     ],
-    ids=["over", "under", "names", "causes-by-angle", "colours"],
+    ids=[
+        "over",
+        "under",
+        "names",
+        "causes-by-angle",
+        "colours",
+        "without-end-by-angle",
+        "without-end",
+        "under-by-angle",
+        "ragged",
+        "empty",
+        "no-whole",
+        "all-hole",
+        "a-hole-by-area",
+    ],
 )
 def test_a_table_that_is_no_chart_is_refused(table, message) -> None:
     """The message says which amount, and what the dial holds."""
     with pytest.raises(ValueError, match=message):
         Wedges(DIAL, **table)
+
+
+def test_by_angle_each_wedge_has_a_colour_of_its_own() -> None:
+    """There is one for each, and a list that is short is refused."""
+    colours = ["#112233", "#445566", "#778899"]
+    drawn = Wedges(DIAL, [3, 2, 1], colours, by="angle").drawn(LITHOGRAPH)
+    assert [each.colour for each in drawn.colours] == colours
+    with pytest.raises(ValueError, match="colours has 2, wanted has 3"):
+        Wedges(DIAL, [3, 2, 1], colours[:2], by="angle")
 
 
 def test_a_ring_has_a_bare_middle() -> None:
@@ -141,3 +192,59 @@ def test_wedges_of_one_amount_are_laid_as_one_tone() -> None:
     """Each is laid by itself and at one strength, since a darker wedge would be read as a larger number."""
     colours = Wedges(DIAL, [500, 500, 500]).drawn(LITHOGRAPH).colours
     assert [(len(each.shapes), each.strength) for each in colours] == [(1, 1.0)] * 3
+
+
+class TestStacked:
+    """Causes end to end, each with an area of its own."""
+
+    WARM, COLD = (300, 100, 0, None), (200, 400, 50, 80)
+
+    def test_what_shows_of_each_is_its_amount(self) -> None:
+        """Past the one before it each has its share of the dial's circle, and a wedge is the sum of its causes."""
+        part = Wedges(DIAL, [self.WARM, self.COLD], stacked=True)
+        unit = math.pi * 150**2 / 4 / 900
+        for place, (warm, cold) in enumerate(((300, 200), (100, 400))):
+            first, both = _area(part.wedge(0, place)), _area(part.wedge(1, place))
+            assert (first, both - first) == pytest.approx((warm * unit, cold * unit), rel=1e-3)
+
+    def test_the_colours_meet_and_nothing_takes_no_colour(self) -> None:
+        """The darker one's edge is where its amount puts it, and a cause with nothing there is not laid."""
+        drawn = Wedges(DIAL, [self.WARM, self.COLD], ["#112233", "#ddccbb"], stacked=True).drawn(
+            LITHOGRAPH
+        )
+        assert [each.colour for each in drawn.colours] == ["#112233"] * 2 + ["#ddccbb"] * 4
+        assert _reach(drawn.colours[0]) == pytest.approx((150 * math.sqrt(300 / 900), 0), abs=0.1)
+        assert _reach(drawn.colours[2])[0] == pytest.approx(150 * math.sqrt(500 / 900), abs=0.1)
+        assert _reach(drawn.colours[4]) == pytest.approx((150 * math.sqrt(50 / 900), 0), abs=0.1)
+
+    def test_a_cause_with_nothing_hides_none_and_a_small_one_shows(self) -> None:
+        """Nought over 300 leaves the 300 to be seen, and a share under one is an amount like another."""
+        colours = ["#112233", "#ddccbb"]
+        bare = Wedges(DIAL, [[300], [0]], colours, stacked=True).drawn(LITHOGRAPH)
+        small = Wedges(Dial((200, 200), 150, most=1), [[0.5], [0.4]], colours, stacked=True).drawn(
+            LITHOGRAPH
+        )
+        assert [each.colour for each in bare.colours] == ["#112233"]
+        assert [each.colour for each in small.colours] == colours
+
+    def test_a_name_is_outside_the_whole(self) -> None:
+        """It is round the sum of the causes and not round the larger of them."""
+        apart, stacked = (
+            Wedges(DIAL, [[500], [400]], names=["May"], stacked=how).drawn(LITHOGRAPH).words[0]
+            for how in (False, True)
+        )
+        near, far = (np.hypot(*(np.asarray(word.path)[20] - 200)) for word in (apart, stacked))
+        assert far - near == pytest.approx(150 * (1 - math.sqrt(500 / 900)), abs=0.5)
+
+    @pytest.mark.parametrize(
+        ("given", "message"),
+        [
+            ({"amounts": [[1, 500], [1, 401]]}, "wedge 1 come to 901.0, and the dial runs from 0"),
+            ({"amounts": [1, 2], "by": "angle"}, "or it is stacked"),
+        ],
+        ids=["too-much", "by-angle"],
+    )
+    def test_what_cannot_be_stacked_is_refused(self, given, message) -> None:
+        """The message says which wedge is too large for the dial."""
+        with pytest.raises(ValueError, match=message):
+            Wedges(DIAL, stacked=True, **given)

@@ -51,7 +51,8 @@ The area of a wedge, measured from the centre, is the number of deaths a day: th
 over its days, so that February is not made small.
 
 The dark part is the deaths of which COVID-19 was the underlying cause. The pale part is the deaths from \
-all other causes. Neither lies over the other, and the two together are all the deaths.
+all other causes. Neither lies over the other, and the two together are all the deaths. In six months \
+the dark is too thin to measure.
 
 The broken line is the usual number of deaths a day in that month, the mean of 2015 to 2019. Where the \
 pale part stops short of it there were fewer deaths from other causes than usual, and where it goes past \

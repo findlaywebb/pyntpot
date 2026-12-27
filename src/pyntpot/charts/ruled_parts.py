@@ -21,7 +21,7 @@ from pyntpot.charts.drawn import Drawn, Inked, PenName
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import Measure
 from pyntpot.charts.places import Panel
-from pyntpot.charts.table_checks import as_long_as, on_the_side
+from pyntpot.charts.table_checks import among, as_long_as, none_missing, on_the_side
 from pyntpot.ink import Box, Pen, grid_lines
 from pyntpot.letters import LabelledLines, Setting, TickStyle, axis, measure_setting
 
@@ -48,11 +48,13 @@ def _values(measure: Measure, given: Sequence[float | str] | None) -> list[float
 class Grid:
     """Fine lines across and up a panel, which stop at a bar and round a word.
 
+    A value that comes twice is ruled once. A missing one, and one off the panel, is refused when the grid is drawn.
+
     Attributes:
         on: The panel.
         across: The values with an upright line; None is the measure's round ones and empty is none.
         up: The values with a level line, in the same way.
-        strong: Values whose lines are a little heavier, across and up.
+        strong: Those of the values whose lines are a little heavier, across and up.
         pen: What the others are ruled with. A plate with two grids on it has the wider spaced in a firmer pen.
     """
 
@@ -65,8 +67,14 @@ class Grid:
     def drawn(self, manner: Manner) -> Drawn:
         """The grid as two lots of lines, the stronger with a wider pen."""
         across, up = _values(self.on.across, self.across), _values(self.on.up, self.up)
-        on_the_side("Grid", "across", across, self.on.across)
-        on_the_side("Grid", "up", up, self.on.up)
+        for column, values, measure, strong in (
+            ("across", across, self.on.across, self.strong[0]),
+            ("up", up, self.on.up, self.strong[1]),
+        ):
+            none_missing("Grid", column, values, measure)
+            on_the_side("Grid", column, values, measure)
+            among("Grid", "strong", strong, set(values))
+        across, up = list(dict.fromkeys(across)), list(dict.fromkeys(up))
         heavier = [set(values) for values in self.strong]
         fine = self._lines(
             [v for v in across if v not in heavier[0]], [v for v in up if v not in heavier[1]]
@@ -97,6 +105,8 @@ class Grid:
 class Axis:
     """A side of a panel with its ticks, its figures and what they measure.
 
+    A value that is missing, comes twice or is off the panel is refused when the axis is drawn.
+
     Attributes:
         on: The panel.
         side: Which side: `"foot"`, `"head"`, `"left"` or `"right"`.
@@ -124,7 +134,16 @@ class Axis:
         """The side, its ticks and its figures."""
         measure = self.on.across if self.side in {"foot", "head"} else self.on.up
         at = _values(measure, self.at)
+        none_missing("Axis", "at", at, measure)
         on_the_side("Axis", "at", at, measure)
+        places = measure.share(at).tolist() if at else []
+        twice = [n for n, place in enumerate(places) if place in places[:n]]
+        if twice:
+            raise ValueError(
+                f"Axis: row {twice[0]} of at is {at[twice[0]]}, which is there already, and two figures at one place "
+                "cannot be read"
+            )
+        among("Axis", "large", self.large, set(at))
         texts = [measure.text(v) for v in at] if self.texts is None else list(self.texts)
         as_long_as("Axis", at=at, texts=texts)
         path = self._path()

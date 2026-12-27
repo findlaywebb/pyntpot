@@ -19,7 +19,7 @@ import numpy.typing as npt
 
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
-from pyntpot.charts.table_checks import as_long_as, numbers
+from pyntpot.charts.table_checks import as_long_as, not_empty, numbers
 from pyntpot.ink import Point
 from pyntpot.letters import Setting
 
@@ -51,7 +51,7 @@ class Coil:
         start_deg: Where it begins to wind, clockwise from the right; -90 is the top.
 
     Raises:
-        ValueError: When an amount is under 0 or missing, a size is not over 0, there is not one colour for each
+        ValueError: When there are no amounts, one is under 0 or missing, a size is not over 0, there is not one colour for each
             amount, or the ribbon is too long to wind in: the message says the longest that fits.
     """
 
@@ -70,13 +70,14 @@ class Coil:
     def __post_init__(self) -> None:
         """Refuse a table that no coil can stand for."""
         amounts = numbers(self.amounts)
-        wrong = np.flatnonzero(~(amounts >= 0))
+        not_empty("Coil", "amounts", amounts)
+        wrong = np.flatnonzero(~((amounts >= 0) & np.isfinite(amounts)))
         if len(wrong):
             raise ValueError(
                 f"Coil: amount {wrong[0]} is {amounts[wrong[0]]}, and a length is 0 or more"
             )
-        sizes = (self.radius, self.px_each, self.thick_px)
-        if min(sizes) <= 0 or min(self.gap_px, self.lead_px) < 0:
+        sizes, rooms = (self.radius, self.px_each, self.thick_px), (self.gap_px, self.lead_px)
+        if not (all(size > 0 for size in sizes) and all(room >= 0 for room in rooms)):
             raise ValueError(
                 "Coil: radius, px_each and thick_px are over 0, and gap_px and lead_px 0 or more"
             )
@@ -91,7 +92,7 @@ class Coil:
         lengths = amounts if self.side_by_side else np.array([amounts.sum()])
         most = np.array([self.longest_px(n) for n in range(len(lengths))])
         fits = most / np.maximum(lengths, 1e-12)
-        if fits.size and self.px_each > fits.min():
+        if self.px_each > fits.min():
             n = int(fits.argmin())
             raise ValueError(
                 f"Coil: ribbon {n} is {lengths[n] * self.px_each:.0f} pixels long, and {most[n]:.0f} wind in from "

@@ -1,9 +1,12 @@
 """Tests for how a wet wash is called: boxes, proofs, repeats and refusals."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
 from pyntpot.ink import Pigment, Sheet, WetWash, blurred, pigment, resized
+from pyntpot.ink.sheet import rgb
 
 from support.wet_plates import SIDE, block, densities, density, middle, sheet, spot
 
@@ -38,12 +41,23 @@ def test_an_array_is_laid_where_it_says():
     assert even[60:240, 220:240].mean() == pytest.approx(even[60:240, 60:80].mean(), rel=0.12)
 
 
+@pytest.mark.parametrize("deep", [0.02, 0.1, 1.0])
+def test_a_number_is_an_equal_array(deep):
+    """In water however shallow, one amount said as a number or at every pixel dries to the same bits."""
+    water = spot(50) * deep
+    amount = np.where(water > 0, np.float32(0.5), np.float32(0))
+    number = WetWash(sheet())
+    number.lay(water=water, pigments={"indigo": 0.5})
+    assert np.array_equal(density(number), _laid(sheet(), water, amount))
+
+
 def test_no_water_does_nothing():
     """An empty box, or water nowhere, leaves the sheet dry and bare."""
     wash = WetWash(sheet())
     wash.lay(water=np.zeros((0, 9), np.float32), pigments={"indigo": 0.5}, box=(4, 4, 13, 4))
     wash.lay(water=FULL * 0, pigments={"indigo": 0.5})
     wash.fill(FULL * 0, {"indigo": 0.5})
+    wash.fill(FULL, {"indigo": 0.0}, water=0)
     assert not any(plate.any() for plate in densities(wash))
 
 
@@ -110,6 +124,35 @@ def test_a_dried_wash_is_taken_off():
     fresh = WetWash(sheet())
     fresh.fill(spot(50), {"indigo": 0.4})
     assert np.array_equal(second, density(fresh))
+
+
+@pytest.mark.parametrize(("w", "h"), [(60, 1), (1, 60), (1, 1)])
+def test_a_sheet_a_pixel_across_can_be_laid_twice(w, h):
+    """A second wash across half of a dried one is finite and lays its pigment, on however thin a strip."""
+    wash = WetWash(Sheet(w=w, h=h, gran_px=4, seed=3, kind="cold"))
+    whole = np.ones((h, w), np.float32)
+    wash.fill(whole, {"indigo": 0.3})
+    wash.wait(3)
+    half = np.where(np.arange(w * h).reshape(h, w) < 30, whole, 0)
+    wash.fill(half, {"cerulean": 0.3})
+    first, second = densities(wash)
+    assert np.isfinite(first).all()
+    assert second.max() > 0.1
+
+
+@pytest.mark.parametrize("top", [0, 60], ids=["whole-sheet", "lower-half"])
+@pytest.mark.parametrize("lean", [0.4, 0.9])
+def test_a_wash_that_runs_to_the_foot_dries_with_no_more_than_was_laid(top, lean):
+    """A bead along the sheet's edge is counted once: a tilted wash has no more pigment than a level one."""
+    cover = np.zeros((120, 120), np.float32)
+    cover[top:] = 1
+    dried = []
+    for tilt in (0.0, lean):
+        wash = WetWash(Sheet(w=120, h=120, gran_px=4, seed=3, kind="rough"))
+        wash.fill(cover, {"ultramarine": 0.3})
+        wash.tilt(0, tilt)
+        dried.append(density(wash).sum())
+    assert 0.85 < dried[1] / dried[0] < 1.0
 
 
 def test_a_wash_laid_across_a_dry_one_keeps_its_edge():
@@ -212,6 +255,27 @@ def test_a_wait_can_be_cut_up():
     assert washes[0]._film.water.sum() == pytest.approx(washes[1]._film.water.sum(), rel=0.02)
 
 
+def test_two_pigments_of_one_name_are_refused():
+    """The wash holds the first; one of another colour is told to take a name, and with it both are kept."""
+    blue = pigment("ultramarine")
+    red = replace(blue, colour=pigment("burnt_sienna").colour)
+    wash = WetWash(sheet())
+    wash.fill(spot(60), {blue: 0.2})
+    for lay in (
+        lambda: wash.fill(spot(60), {red: 0.6}),
+        lambda: wash.lay(water=spot(60), pigments={red: 0.6}),
+    ):
+        with pytest.raises(ValueError, match=r"another ultramarine in this wash.*name of its own"):
+            lay()
+    wash.fill(spot(60), {"ultramarine": 0.1, replace(red, name="my red"): 0.3})
+    assert [layer[1].tolist() for layer in wash.dry()] == [
+        rgb(paint.colour).tolist() for paint in (blue, red)
+    ]
+    wash.fill(spot(60), {red: 0.3})
+    with pytest.raises(ValueError, match="another ultramarine"):
+        WetWash(sheet()).fill(spot(60), {blue: 0.2, red: 0.6})
+
+
 def _refused(call, match: str) -> None:
     """The call is refused with a message that names what was wrong."""
     with pytest.raises(ValueError, match=match):
@@ -231,6 +295,10 @@ def _refused(call, match: str) -> None:
         (lambda w: w.lay(water=FULL, pigments={}, box=(0, 0, 9, 9)), "water has shape"),
         (lambda w: w.fill(FULL[1:], {}), "cover has shape"),
         (lambda w: w.fill(FULL, {}, water=-1), "water has a value under 0"),
+        (
+            lambda w: w.fill(FULL, {"indigo": 0.5}, water=0),
+            "indigo is laid where there is no water",
+        ),
         (lambda w: w.fill(FULL, {}, dryness=1.2), "dryness is 0 to 1"),
         (lambda w: w.wait(-1), "drying_times has a value under 0"),
         (lambda w: w.wait(float("inf")), "drying_times has a value that is not finite"),

@@ -19,9 +19,14 @@ data. Pushing it that far is also how the next gaps are found.
 | 5 | `alphabet.py` | The alphabet, each letter a technique | design | every new function, `Hand.cover` |
 | 6 | `skye_poster.py` | A travel poster: the Cuillin from Elgol | design | `Hand.cover`, graded `wash`, SRTM |
 | 7 | `star_chart.py` | The northern sky | data | dark ground, `resist`, centred names |
-| 8 | `prelude.py` | Bach's Prelude in C as five voices | data | graded `wash`, `ink_lines` |
-| 9 | `dark_hours.py` | A year of night at Ambleside | data | `wash` with a data field |
+| 8 | `prelude.py` | Bach's Prelude in C as five voices | data | `line_distances`, `pyntpot.charts` |
+| 9 | `dark_hours.py` | A year of night at Ambleside | data | `WetWash`, `pyntpot.charts` |
 | 10 | `hachures.py` | Yr Wyddfa drawn in hachures | data | `hatch`, `ink_lines`, SRTM |
+
+Since spec 032 the scripts are in `examples/pictures/` and their data in `examples/pictures/data/`, and a picture's entry in
+`showpieces.toml` names the source and the licence. The dark hours and the Prelude were painted again in December 2026, by hand
+and with `pyntpot.charts`: the data and what each picture says are as they were, and the table gives what they lean on now. The
+hachures are being painted again.
 
 ## Acceptance criteria
 

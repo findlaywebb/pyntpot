@@ -1,5 +1,7 @@
 """Bars: where each begins, ends and stands, and what a table is refused for."""
 
+import logging
+
 import numpy as np
 import pytest
 
@@ -32,6 +34,27 @@ def test_a_bar_runs_to_the_next_and_the_last_closes() -> None:
     """With no width of their own two bars fill their stretches, however long, and the last row draws none."""
     shapes = Bars(PANEL, [0, 3, 4], [5, 10, 15]).shapes()
     assert [(ring[0, 0], ring[1, 0]) for ring in shapes] == [(0, 30), (30, 40)]
+
+
+def test_a_last_amount_that_only_closes_is_told_of(caplog) -> None:
+    """A figure that is not drawn is named in the log, and a last row with none, or a width, says nothing."""
+    with caplog.at_level(logging.WARNING, logger="pyntpot.charts"):
+        Bars(PANEL, [0, 3, 4], [5, 10, None])
+        Bars(PANEL, [0, 3, 4], [5, 10, 15], wide=1)
+        assert not caplog.messages
+        Bars(PANEL, [0, 3, 4], [5, 10, 15])
+    (told,) = caplog.messages
+    assert "row 2" in told
+    assert "15" in told
+
+
+def test_a_bar_past_the_panel_is_cut_at_its_edge() -> None:
+    """One that begins on the panel and runs on past either end of it stops there."""
+    ending = Bars(PANEL, [9], [5], wide=3).shapes()[0]
+    down = Panel(PANEL.box, across=Linear(10, 0), up=PANEL.up)
+    beginning = Bars(down, [9], [5], wide=3).shapes()[0]
+    assert (ending[0, 0], ending[1, 0]) == pytest.approx((90, 100))
+    assert (beginning[0, 0], beginning[1, 0]) == pytest.approx((0, 10), abs=1e-6)
 
 
 def test_a_missing_amount_is_no_bar() -> None:
@@ -130,11 +153,94 @@ def test_no_two_bars_are_ruled_alike() -> None:
             "row 1 of amounts is 25.0, and the panel runs from 0.0 to 20.0",
         ),
         ({"at": [0, 1], "amounts": [5, 6], "wide": 3}, "3 wide runs into the next at row 1, 1"),
+        ({"at": [4, 0, 1], "amounts": [5, 6, 7], "wide": 2}, "2 wide runs into .* at row 2, 1"),
         ({"at": [0, 1], "amounts": [5, 6], "colour": ["#112233"]}, "at has 2, colour has 1"),
+        ({"at": [0, None, 4], "amounts": [5, 6, 7]}, "row 1 of at is missing"),
+        ({"at": [0, None, 4], "amounts": [5, 6, 7], "wide": 1}, "row 1 of at is missing"),
+        ({"at": [0, 2, 2, 4], "amounts": [5, 6, 7, 8]}, "rows 1 and 2 of at are both 2"),
+        ({"at": [0, 4, 2], "amounts": [5, 6, 7]}, "row 2 of at, 2, turns back"),
+        ({"at": [3], "amounts": [5]}, "one row has no next"),
+        ({"at": [0, 1], "amounts": [5, 6], "wide": 0}, "wide is over 0, got 0"),
+        ({"at": [0, 1], "amounts": [5, 6], "wide": float("nan")}, "wide is over 0, got nan"),
+        ({"at": [0, 10], "amounts": [5, 6], "wide": 1}, "row 1, at 10, is 0 pixels wide"),
+        ({"at": [0, 1, 1.03, 2], "amounts": [5, 6, 7, 8]}, r"row 1, at 1\.0, is 0\.3 pixels wide"),
+        ({"at": [0, 1], "amounts": [5, 6], "foot": [1]}, "at has 2, foot has 1"),
+        ({"at": [0, 1], "amounts": [5, 6], "foot": [1, 2, 3]}, "at has 2, foot has 3"),
+        ({"at": [0, 1], "amounts": [5, 6], "foot": [1, 30]}, r"row 1 of foot is 30\.0"),
+        ({"at": [0, 1], "amounts": [5, 6], "foot": 30}, r"foot is 30\.0"),
+        ({"at": [0, 1], "amounts": [5, 6], "foot": [1, None]}, "row 1 of foot is missing"),
+        ({"at": [], "amounts": []}, "Bars: at is empty"),
+        ({"at": [], "amounts": [], "wide": 1}, "Bars: at is empty"),
     ],
-    ids=["lengths", "off-the-panel", "overlap", "colours"],
+    ids=[
+        "lengths",
+        "off-the-panel",
+        "overlap",
+        "overlap-in-any-order",
+        "colours",
+        "no-place",
+        "no-place-with-a-width",
+        "a-place-twice",
+        "turns-back",
+        "one-row",
+        "no-width",
+        "width-unknown",
+        "at-the-panel-s-end",
+        "too-thin",
+        "short-foot",
+        "long-foot",
+        "foot-off-the-panel",
+        "one-foot-off-the-panel",
+        "no-foot",
+        "no-rows",
+        "no-rows-with-a-width",
+    ],
 )
 def test_a_table_that_is_no_chart_is_refused(table, message) -> None:
     """The message names the row, the value and what it should have been."""
     with pytest.raises(ValueError, match=message):
         Bars(PANEL, **table)
+
+
+def test_bars_that_lie_down_stand_on_no_line() -> None:
+    """A line's level is read across the panel, and these run up it."""
+    panel = Panel((0, 0, 200, 100), across=Linear(0, 20), up=Categories(["a", "b"]))
+    line = Curve(PANEL, [0, 10], [5, 5])
+    with pytest.raises(ValueError, match="not on a Curve"):
+        Bars(panel, ["a"], [10], foot=line)
+
+
+def test_a_row_with_no_amount_needs_no_foot() -> None:
+    """Where there is no bar nothing is asked of what it would stand on."""
+    assert len(Bars(PANEL, [0, 1], [5, None], wide=1, foot=[2, float("nan")]).shapes()) == 1
+
+
+def test_a_line_with_no_run_is_no_foot() -> None:
+    """Bars over a line of values that all stand alone are on the panel's foot."""
+    line = Curve(PANEL, [0, 1, 2], [5, None, 5])
+    assert Bars(PANEL, [0], [15], wide=2, foot=line).shapes()[0][2:, 1].tolist() == [200, 200]
+
+
+class TestDays:
+    """Bars on a measure of dates."""
+
+    def test_more_days_than_half_pixels_are_refused(self) -> None:
+        """Six years of days on a thousand pixels would all be too thin to draw, and the first is named."""
+        days = np.arange("2019-01-01", "2025-01-01", dtype="datetime64[D]")
+        panel = Panel((0, 0, 1000, 100), across=Dates("2019-01-01", "2025-01-01"))
+        with pytest.raises(ValueError, match=r"row 0, at 2019-01-01, is 0\.46 pixels wide"):
+            Bars(panel, days, np.full(len(days), 0.5), wide=1)
+
+    def test_no_month_is_left_out_for_its_length(self) -> None:
+        """Where a month of 28 days is too thin and one of 31 is not, the first that is too thin is named."""
+        months = np.arange("1860-01", "2025-01", dtype="datetime64[M]")
+        panel = Panel((0, 0, 1000, 100), across=Dates("1860-01-01", "2025-01-01"))
+        with pytest.raises(ValueError, match=r"row 1, at 1860-02, is 0\.48 pixels wide"):
+            Bars(panel, months, np.full(len(months), 0.5))
+
+    @pytest.mark.parametrize("wide", [0.4, 0.5])
+    def test_under_half_a_day_is_no_width(self, wide) -> None:
+        """A bar is whole days wide, and one that rounds to none is refused."""
+        panel = Panel((0, 0, 100, 10), across=Dates("1854-01-01", "1854-04-11"))
+        with pytest.raises(ValueError, match=f"wide is {wide} days, .* 1 or more"):
+            Bars(panel, ["1854-01-11"], [1], wide=wide)

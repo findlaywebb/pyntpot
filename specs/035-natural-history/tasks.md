@@ -6,4 +6,7 @@
 - [x] N7 dog rose: draw, colour, letter, look, enter
 - [x] N4 notebook spread: draw, colour, letter, look, enter
 - [x] The data's README
-- [ ] N2, N3, N5, N6, N8, N10 to N13: another painter's
+- [x] N2 shells by number, N3 seaweeds as a cyanotype, N5 radiolaria, N8 feathers, N12 Werner's colours, N13 a slice of oak
+- [ ] N6 mushrooms, N10 leaves by their veins, N11 clouds: not painted; the user asked for no more new pictures
+- [x] The entry of Werner's colours says that the book is in the public domain
+- [ ] Werner's colours brought to 3,600 pixels or fewer

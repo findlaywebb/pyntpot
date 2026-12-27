@@ -6,12 +6,17 @@ Follows spec 032 (the gallery), 028 (the faces) and 029 (the draughtsman's lines
 
 The gallery's charts were too clean and sharp to have been drawn by hand. The charts of the nineteenth century were: on stone, with a
 pen, a brush and a crayon. Four of them, drawn again from their numbers, show what the library's pens, tints and faces are for.
+Others have joined them since: `tasks.md` lists them, and spec 039 has those that set today's figures in an old form.
 
 ## Acceptance criteria
 
 - [x] The march on Moscow (Minard 1869). Eight widths read back off the painted bands are within 5% of the table, and four
       temperatures within a degree.
+      Read again in the audit of December 2026: ten widths of the road out are within 3.2% and five of the road home within 4.2%, and all
+      nine temperatures within 0.3 of a degree. The narrow bands of the road home, 37,000 men and fewer, read 5 to 9% thin, and one of
+      14,000 reads 10,700 where the snow lies on it.
 - [x] The causes of mortality (Nightingale 1858). Five radii read back off the picture give rates within 2% of the table.
+      Read again in the audit: fourteen months of disease are within 1.6%, and a fifteenth, the smallest, is 2.4% short.
 - [x] The deaths about Broad Street (Snow 1855). Every death in the file has a bar, the kerbs lie on the map's own, and the
       edge of the wash is worked out from walking distances and not drawn by eye.
 - [ ] Two or three of the plates W. E. B. Du Bois and his students drew for Paris in 1900. Lengths or angles read back off each are within 2% of

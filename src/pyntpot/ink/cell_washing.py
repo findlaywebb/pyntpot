@@ -24,7 +24,8 @@ from pyntpot.ink.washing import WashOptions, settle, soften
 #: How far the edge moves for a unit of `WashOptions.wobble` or `dry`, in pixels: what `wash`'s own
 #: threshold comes to on a straight edge.
 _EDGE_PX = 0.36
-#: How many pixels the edge takes to come from bare to full.
+#: How many full-size pixels the edge takes to come from bare to full; on a proof, one of its own at least,
+#: or a dry line narrower than a pixel is missed.
 _EDGE_WIDTH = 1.9
 #: The rim's decay length as a share of its width, and the least it is, as `flow_edge` has them.
 _RIM_DECAY, _MIN_DECAY = 0.38, 0.8
@@ -82,7 +83,8 @@ def wash_cells(
     # In full-size pixels from here on, so that every length below is as it is written.
     d = chamfer_distance(_borders(labels)) * F32(1 / k) - F32(checked("gap_px", gap_px) / 2)
     shift = _EDGE_PX * (o.wobble * (sheet.coarse - 0.5) + o.dry * (sheet.fine - 0.5))
-    alpha = np.clip((d + 0.5 / k + shift) / _EDGE_WIDTH + 0.5, 0.0, 1.0) * (labels > 0)
+    edge = max(_EDGE_WIDTH, 1 / k)
+    alpha = np.clip((d + 0.5 / k + shift) / edge + 0.5, 0.0, 1.0) * (labels > 0)
     decay = max(o.rim_px * _RIM_DECAY, _MIN_DECAY)
     rim = np.exp(-np.maximum(d, 0.0) / F32(decay)) * (0.6 + 0.8 * sheet.coarse)
     lift = (alpha * (1.0 + rim * pool_share)).astype(F32)

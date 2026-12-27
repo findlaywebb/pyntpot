@@ -200,8 +200,12 @@ def _row(
     if close > span:
         # Capitals are broader than the small letters the word was measured in: made lower, before they are let crowd.
         how = dataclasses.replace(how, high=high * max(span / close, _LOWEST))
-    tight, loose = (dataclasses.replace(how, apart=apart).wide(text) for apart in (0.0, _LOOSE))
-    how = dataclasses.replace(how, apart=max((span - tight) / (loose - tight), _CLOSE))
+    apart = _CLOSE
+    if len(text.replace(" ", "")) > 1:
+        # A letter alone has no gap to spread, whatever its face makes of it.
+        tight, loose = (dataclasses.replace(how, apart=gap).wide(text) for gap in (0.0, _LOOSE))
+        apart = max((span - tight) / (loose - tight), _CLOSE)
+    how = dataclasses.replace(how, apart=apart)
     high = how.high
     if word.path is not None:
         path = np.asarray(word.path, np.float64)

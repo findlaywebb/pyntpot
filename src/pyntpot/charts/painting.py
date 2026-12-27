@@ -6,7 +6,8 @@ Key types: `Chart`, what a chart is made of; `ChartLayers`, what it comes to bef
 It knows no data: the parts do. It writes no file: `save_image` does.
 
 Invariants: colour lies under ink and ink under words, whatever the order of the parts; within each, the parts' order
-holds. Hairlines stop at bars and round words. A proof at a `scale` has every line and word where the picture has it.
+holds. Hairlines stop at bars and round words. A proof at a `scale` has every line and word where the picture has it. What
+lies wholly off the page is named in the log, and a shape or a line with a missing point is refused.
 """
 
 import dataclasses
@@ -19,6 +20,7 @@ from pyntpot.charts.colour_laying import lay_colour, lay_stripe
 from pyntpot.charts.drawn import ChartPart, Coloured, Drawn, Inked
 from pyntpot.charts.giving_way import giving_way
 from pyntpot.charts.manner import Manner
+from pyntpot.charts.off_the_page import told_of_what_is_off
 from pyntpot.charts.page_words import credit_rows, note_rows, set_over
 from pyntpot.charts.plate_mark import marked
 from pyntpot.charts.ready_manners import COPPER_ENGRAVING
@@ -94,6 +96,8 @@ class Chart:
             out.append(Drawn(words=note_rows(self.note, out, self.size, manner, credit)))
         if credit:
             out.append(Drawn(words=credit))
+        for part in out:
+            told_of_what_is_off(part, self.size)
         return tuple(out)
 
 
@@ -138,7 +142,8 @@ def paint_chart(chart: Chart, *, scale: float = 1.0, seed: int = 0) -> np.ndarra
         The picture, `(h, w, 3)` float in 0 to 1, for `save_image`.
 
     Raises:
-        ValueError: When the scale is not over 0, or a face cannot write a character.
+        ValueError: When the scale is not over 0, a face cannot write a character, or a shape or a line has a missing
+            point.
     """
     return chart_layers(chart, scale=scale, seed=seed).composited()
 
@@ -227,6 +232,7 @@ def _inks(
     free: dict[Colour, np.ndarray] = {}
     lines = [each for part in drawn for each in part.lines]
     for n, each in enumerate(lines):
+        _refuse_gaps(each)
         if each.gives_way:
             each = dataclasses.replace(  # noqa: PLW2901 - the same lines, shortened
                 each, lines=giving_way(each.lines, solid, words, chart.size)
@@ -238,6 +244,15 @@ def _inks(
         border = engraved_border((left, top, right, bottom), sheet, seed=seed + n)
         _add(free, manner.black, 0.96 * border)
     return [(density, rgb(colour)) for colour, density in free.items()]
+
+
+def _refuse_gaps(part: Inked) -> None:
+    """Refuse a line with a missing point: a ruler would leave all of it out."""
+    for n, line in enumerate(part.lines):
+        if not np.isfinite(np.asarray(line, np.float64)).all():
+            raise ValueError(
+                f"line {n} of some that are inked together has a missing point: split it there, or leave the point out"
+            )
 
 
 def _add(laid: dict[Colour, np.ndarray], colour: Colour, density: np.ndarray) -> None:

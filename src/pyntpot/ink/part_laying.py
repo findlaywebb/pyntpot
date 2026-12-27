@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from pyntpot.ink.brush import Brush, brush_from_id
-from pyntpot.ink.crisp_washing import Drift, lay_crisp
+from pyntpot.ink.crisp_washing import Drift, lay_crisp, narrow
 from pyntpot.ink.handling import PENS, TINTS, Grade, Settled
 from pyntpot.ink.hatching import hatch
 from pyntpot.ink.keyed import keyed_rng, steady_key
@@ -89,7 +89,9 @@ def lay_fill(
     if not isinstance(how.fill, str):
         return dict(how.fill(cover, strengths, sheet, seed))
     if how.fill == "wash":
-        return lay_crisp(cover, strengths, sheet, ground.drift, pool=how.pool, grain=how.grain)
+        thin = narrow(ground.whole)
+        more = how.pool, how.grain
+        return lay_crisp(cover, strengths, sheet, ground.drift, more=more, thin=thin)
     # Marks of its own for each pigment, so that two lie side by side.
     lay = _hatched if how.fill == "hatch" else _tinted
     return {
@@ -140,7 +142,8 @@ def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np
     h, w = whole.shape
     down = (np.arange(h, dtype=F32) * F32(math.sin(toward)))[:, None]
     along = down + np.arange(w, dtype=F32) * F32(math.cos(toward))
-    inside = along[whole > _COVERED]
+    # A part thinner than a pixel runs across what it touches.
+    inside = along[whole > (_COVERED if whole.max(initial=0.0) > _COVERED else 0)]
     if not inside.size:
         return np.full(whole.shape, strength[0], F32)
     first, last = float(inside.min()), float(inside.max())
@@ -216,8 +219,12 @@ def _tinted(how: Settled, local: np.ndarray, ground: Ground, *, seed: int) -> np
 
 
 def _tone(ground: Ground, local: np.ndarray) -> np.ndarray:
-    """How dark each pixel of a part is to be, and nothing at all outside its edge."""
-    return np.where(ground.cover > _COVERED, ground.cover * local, F32(0))
+    """How dark each pixel of a part is to be, and nothing at all outside its edge.
+
+    One too thin to have an inside is all edge, and is as dark at each pixel as it covers of it.
+    """
+    own = (ground.cover > _COVERED) | narrow(ground.whole)
+    return np.where(own, ground.cover * local, F32(0))
 
 
 def _hatching_angle(how: Settled, ground: Ground) -> float | np.ndarray:
