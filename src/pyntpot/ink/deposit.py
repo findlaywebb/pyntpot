@@ -5,6 +5,9 @@ reservoir and the break-texture accumulators; `deposit`, the bilinear splat into
 the blot where a nib touches down, laid only where the stroke's set-down lays ink
 (`blot_share`, from `nib_cover`; a thin nib's grown by up to a pixel, `ink_cover`).
 
+`weights`, `channels` and `ink_cover` also take many strokes at once, each array of the `Lay` with the
+strokes before its own axes, and give each what it would have alone.
+
 It draws no random numbers and builds no path: it reads the `Lay` that `pyntpot.ink.stamping`
 has laid out. It does not saturate or gate the accumulator (`pyntpot.ink.pad`).
 
@@ -14,6 +17,7 @@ as full, and one off the directional break lays half its weight into the break c
 """
 
 import math
+from collections.abc import Iterator
 
 import numpy as np
 
@@ -52,7 +56,7 @@ def weights(lay: Lay, lane: np.ndarray, b: Brush) -> np.ndarray:
     """
     smp, off = lay.smp, lay.off
     norm = (b.step / 0.55) * (lay.tip.m / smp.m_hi) * b.unit
-    wgt = (smp.prof[None, :] * lane * lay.ink.press[:, None] * b.darkness * norm).astype(F32)
+    wgt = (smp.prof * lane * lay.ink.press[..., None] * b.darkness * norm).astype(F32)
     if b.coherence > 0 and smp.m_hi > _MIN_STRIP:
         # Each sample carries the strip of tip it actually stands on, not an
         # equal share of it. Once the bristles drift the samples are no longer
@@ -61,14 +65,14 @@ def weights(lay: Lay, lane: np.ndarray, b: Brush) -> np.ndarray:
         # the streaking after the fold is gone. The strips sum to about the
         # tip's own width, so the mark carries about the ink equal shares would.
         span = np.empty_like(off)
-        span[:, 1:-1] = (off[:, 2:] - off[:, :-2]) * F32(0.5)
-        span[:, 0] = off[:, 1] - off[:, 0]
-        span[:, -1] = off[:, -1] - off[:, -2]
-        wgt = wgt * (span * F32(smp.m_hi - 1) / np.maximum(lay.ink.width[:, None], 1e-6))
+        span[..., 1:-1] = (off[..., 2:] - off[..., :-2]) * F32(0.5)
+        span[..., 0] = off[..., 1] - off[..., 0]
+        span[..., -1] = off[..., -1] - off[..., -2]
+        wgt = wgt * (span * F32(smp.m_hi - 1) / np.maximum(lay.ink.width[..., None], 1e-6))
     if lay.ink.spent is not None:
         # And it lightens with it, by about half as much again: what the eye
         # reads on a pen line is the width, not the black.
-        wgt = (wgt * (1.0 - 0.5 * b.pen_thin * lay.ink.spent)[:, None]).astype(F32)
+        wgt = (wgt * (1.0 - 0.5 * b.pen_thin * lay.ink.spent)[..., None]).astype(F32)
     return wgt
 
 
@@ -82,11 +86,11 @@ def spend(lay: Lay, wgt: np.ndarray, b: Brush) -> tuple[np.ndarray, np.ndarray]:
 
     Source: `ink-reservoir` in docs/explanation/references.md.
     """
-    phase = np.mod(np.cumsum(lay.ink.press) * b.step, b.dip_px)[:, None]
+    phase = np.mod(np.cumsum(lay.ink.press, axis=-1) * b.step, b.dip_px)[..., None]
     res0 = lay.smp.res0
     assert res0 is not None
     res = np.clip(
-        b.res_floor + (1.0 - b.res_floor) * res0[None, :] * np.exp(-phase / b.run_px), 0.0, 1.3
+        b.res_floor + (1.0 - b.res_floor) * res0[..., None, :] * np.exp(-phase / b.run_px), 0.0, 1.3
     ).astype(F32)
     wgt = (wgt * (b.knee + (1.0 - b.knee) * res)).astype(F32)
     return wgt, (wgt * res).astype(F32)
@@ -104,12 +108,13 @@ def break_texture(lay: Lay, wgt: np.ndarray, b: Brush) -> np.ndarray:
     assert dir_ph is not None
     kx = F32(_TAU / max(b.dir_cell * b.dir_elong, 1.0))
     ky = F32(_TAU / max(b.dir_cell, 1.0))
-    sl = lay.tr.t[:, None] * kx
+    sl = lay.tr.t[..., None] * kx
+    ph = dir_ph[..., None, None]
     ul = lay.off * ky
     tex_d = (
-        0.50 * np.sin(sl + ul * 0.85 + dir_ph[0])
-        + 0.30 * np.sin(sl * 2.3 - ul * 1.7 + dir_ph[1])
-        + 0.20 * np.sin(sl * 0.55 + ul * 0.4 + dir_ph[2])
+        0.50 * np.sin(sl + ul * 0.85 + ph[..., 0, :, :])
+        + 0.30 * np.sin(sl * 2.3 - ul * 1.7 + ph[..., 1, :, :])
+        + 0.20 * np.sin(sl * 0.55 + ul * 0.4 + ph[..., 2, :, :])
     )
     return (wgt * np.clip(0.5 + 0.85 * tex_d, 0.0, 1.0)).astype(F32)
 
@@ -151,13 +156,6 @@ def deposit(
     the mark. A corner that falls off the accumulator is dropped.
     """
     h, w = acc.shape
-    px, py = pos
-    fx0 = np.floor(px)
-    fy0 = np.floor(py)
-    ax = (px - fx0).astype(F32)
-    ay = (py - fy0).astype(F32)
-    ix0 = fx0.astype(np.int32)
-    iy0 = fy0.astype(np.int32)
     # One flat index into flat views, because `np.add.at` with a flat index is several
     # times faster than with a row and column pair; it adds the same values in the same
     # order either way. An accumulator that is not C-contiguous at the plate's shape (a
@@ -170,19 +168,38 @@ def deposit(
     flat = all(t.flags.c_contiguous and t.shape == (h, w) for t in targets)
     views = [t.reshape(-1) for t in targets] if flat else targets
     weights = [wgt] + [g for g in (wgt_r, wgt_t) if g is not None and aux is not None]
+    for iy, ix, wx, wy, keep in corners(pos, (h, w)):
+        at = (iy * w + ix).ravel() if flat else (iy.ravel(), ix.ravel())
+        for view, g in zip(views, weights, strict=True):
+            # The mask is multiplied last so an on-grid corner deposits the same bits.
+            np.add.at(view, at, (g * wx * wy * keep).ravel())
+
+
+def corners(
+    pos: tuple[np.ndarray, np.ndarray], shape: tuple[int, int]
+) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
+    """The four pixels each sample's ink is shared between, in the order they are laid.
+
+    Yields:
+        For each corner its row and column, held inside `shape`; the sample's share across and down;
+        and whether the pixel is on the accumulator, which drops the ink of one that is not.
+    """
+    h, w = shape
+    px, py = pos
+    fx0 = np.floor(px)
+    fy0 = np.floor(py)
+    ax = (px - fx0).astype(F32)
+    ay = (py - fy0).astype(F32)
+    ix0 = fx0.astype(np.int32)
+    iy0 = fy0.astype(np.int32)
     for dy in (0, 1):
         wy = ay if dy else (1.0 - ay)
-        iy = np.clip(iy0 + dy, 0, h - 1)
-        row = iy.astype(np.intp) * w
+        iy = np.clip(iy0 + dy, 0, h - 1).astype(np.intp)
         for dx in (0, 1):
             wx = ax if dx else (1.0 - ax)
             ix = np.clip(ix0 + dx, 0, w - 1)
-            # The clipped indices keep `np.add.at` in range; the mask, multiplied
-            # last so an on-grid corner deposits the same bits, drops the weight.
             keep = (iy0 + dy >= 0) & (iy0 + dy < h) & (ix0 + dx >= 0) & (ix0 + dx < w)
-            at = (row + ix).ravel() if flat else (iy.ravel(), ix.ravel())
-            for view, g in zip(views, weights, strict=True):
-                np.add.at(view, at, (g * wx * wy * keep).ravel())
+            yield iy, ix, wx, wy, keep
 
 
 def pool(
@@ -209,18 +226,24 @@ def pool(
             lays none (the zero pressure at the very start) is not under the nib.
     """
     h, w = acc.shape
-    r = max(b.width * b.pool_radius_frac, 1.2)
-    span = math.ceil(r * 3)
+    span, whole = blot(b)
     cy, cx = round(float(lay.tr.y[0])), round(float(lay.tr.x[0]))
     y0, y1 = max(cy - span, 0), min(cy + span + 1, h)
     x0, x1 = max(cx - span, 0), min(cx + span + 1, w)
     if y1 <= y0 or x1 <= x0:
         return
-    yy = np.arange(y0 - cy, y1 - cy)[:, None]
-    xx = np.arange(x0 - cx, x1 - cx)[None, :]
-    blob = np.exp(-(xx * xx + yy * yy) / (2 * r * r)).astype(F32) * b.pool * b.pool_gain
+    blob = whole[y0 - cy + span : y1 - cy + span, x0 - cx + span : x1 - cx + span]
     cover = nib_cover(lay, pos, wgt > 0, (y0, y1, x0, x1))
     acc[y0:y1, x0:x1] += blob * blot_share(cover, b.width)
+
+
+def blot(b: Brush) -> tuple[int, np.ndarray]:
+    """How far a brush's blot reaches, in whole pixels, and the blot, before the paper cuts it."""
+    r = max(b.width * b.pool_radius_frac, 1.2)
+    span = math.ceil(r * 3)
+    away = np.arange(-span, span + 1)
+    xx, yy = away[None, :], away[:, None]
+    return span, np.exp(-(xx * xx + yy * yy) / (2 * r * r)).astype(F32) * b.pool * b.pool_gain
 
 
 def blot_share(cover: np.ndarray, width: float) -> np.ndarray:
@@ -269,9 +292,9 @@ def ink_cover(cover: np.ndarray) -> np.ndarray:
     Returns:
         The share of the blot each pixel takes, the window's shape.
     """
-    c = np.pad(cover, 1)
-    rows = np.maximum(np.maximum(c[:-2], c[1:-1]), c[2:])
-    grown = np.maximum(np.maximum(rows[:, :-2], rows[:, 1:-1]), rows[:, 2:])
+    c = np.pad(cover, [(0, 0)] * (cover.ndim - 2) + [(1, 1), (1, 1)])
+    rows = np.maximum(np.maximum(c[..., :-2, :], c[..., 1:-1, :]), c[..., 2:, :])
+    grown = np.maximum(np.maximum(rows[..., :-2], rows[..., 1:-1]), rows[..., 2:])
     return np.minimum(grown * F32(1.0 / _FULL_COVER), F32(1.0))
 
 

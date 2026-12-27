@@ -15,7 +15,8 @@ from hypothesis import strategies as st
 from pyntpot.ink.brush import brush_from_id
 from pyntpot.ink.brush_style import BrushStyle
 from pyntpot.ink.noise import chamfer_distance
-from pyntpot.ink.stamping import _nib_spent, stamp
+from pyntpot.ink.stamping import stamp
+from pyntpot.ink.stroke_path import nib_spent
 
 from support.flags_off import flags_off
 from support.properties import UNTIMED
@@ -144,7 +145,7 @@ class TestBlotAgainstWidth:
 
 
 class TestNibReload:
-    """A nib that runs dry and is dipped again: its spent share, `_nib_spent`."""
+    """A nib that runs dry and is dipped again: its spent share, `nib_spent`."""
 
     @UNTIMED
     @given(reservoir=RESERVOIRS, dip_mult=DIP_MULTS, width=WIDTHS)
@@ -162,6 +163,6 @@ class TestNibReload:
         pen, _ = brush_from_id("MAJ6-e", width, style=style)
         dips = pen.dip_px * np.arange(1, 9)
         eps = 1e-7 * pen.dip_px
-        before, after = _nib_spent(dips - eps, pen), _nib_spent(dips + eps, pen)
+        before, after = nib_spent(dips - eps, pen), nib_spent(dips + eps, pen)
         np.testing.assert_allclose(before, after, atol=1e-4)
         assert np.all(after >= 0.0) and np.all(after < 1.0)
