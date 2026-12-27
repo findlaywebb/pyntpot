@@ -16,7 +16,8 @@ The word is written in the hand on a piece of paper cut to fit it. Change it wit
 
 - `--type-size 60` sets the size of the letters in pixels. It is 104 without the option.
 - `--ink '#6a2c91'` sets the colour. Keep the quotes, because a shell reads `#` as a comment.
-- `--font my-font.ttf` writes in a font of yours.
+- `--font my-font.ttf` writes in a font of yours, and `--font copperplate` in one of the [faces pyntpot
+  ships](../reference/letters.md#period-lettering).
 - `--seed 3` writes the same word again, a little differently. Try a few and keep the best.
 
 ![Rydal Water written four times on its own piece of paper: in dark ink with no options, in violet with --ink, in dark ink with slightly different letters with --seed 3, and smaller on a smaller paper with --type-size 60.](../images/how-to/command-line-words.webp)

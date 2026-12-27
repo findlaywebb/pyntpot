@@ -40,8 +40,9 @@ def add_letter_arguments(letter: argparse.ArgumentParser) -> None:
     letter.add_argument(
         "--font",
         type=Path,
-        metavar="FILE",
-        help="a .ttf font to write in (default: the one pyntpot ships)",
+        metavar="FACE",
+        help="the face to write in: the path of a .ttf, or the name of one pyntpot ships, "
+        "such as copperplate (default: print-hand)",
     )
     letter.add_argument(
         "--seed",

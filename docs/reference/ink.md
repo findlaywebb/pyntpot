@@ -178,6 +178,8 @@ These give what a draughtsman or an engraver would have drawn. Words beside them
 
 ::: pyntpot.ink.Shape
 
+::: pyntpot.ink.Gradient
+
 ::: pyntpot.ink.paint_drawing
 
 ::: pyntpot.ink.placed

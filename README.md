@@ -169,5 +169,13 @@ same picture later.
 
 ## Licence
 
-MIT. The vendored Patrick Hand typeface is under the SIL Open Font License 1.1; see
-[`LICENSE-FONT`](https://github.com/findlaywebb/pyntpot/blob/main/LICENSE-FONT).
+MIT. The six typefaces the package carries have licences of their own, whose texts are in the
+repository and in the package:
+
+| Face | Typeface | Licence |
+| --- | --- | --- |
+| `print-hand` | Patrick Hand | SIL Open Font License 1.1, [`LICENSE-FONT`](https://github.com/findlaywebb/pyntpot/blob/main/LICENSE-FONT) |
+| `engraver-roman`, `engraver-italic` | Old Standard, subset | SIL Open Font License 1.1, [`LICENSE-FONT-OLD-STANDARD`](https://github.com/findlaywebb/pyntpot/blob/main/LICENSE-FONT-OLD-STANDARD) |
+| `copperplate` | Pinyon Script, subset | SIL Open Font License 1.1, [`LICENSE-FONT-PINYON-SCRIPT`](https://github.com/findlaywebb/pyntpot/blob/main/LICENSE-FONT-PINYON-SCRIPT) |
+| `quick-cursive` | Herr Von Muellerhoff | SIL Open Font License 1.1, [`LICENSE-FONT-HERR-VON-MUELLERHOFF`](https://github.com/findlaywebb/pyntpot/blob/main/LICENSE-FONT-HERR-VON-MUELLERHOFF) |
+| `notebook-cursive` | Homemade Apple | Apache License 2.0, [`LICENSE-FONT-HOMEMADE-APPLE`](https://github.com/findlaywebb/pyntpot/blob/main/LICENSE-FONT-HOMEMADE-APPLE) |

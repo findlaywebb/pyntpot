@@ -66,8 +66,8 @@ class Handling:
 
     Attributes:
         pigment: What the fill is laid in: a pigment's name or a `#rrggbb`, or several with the
-            strength of each. Until it is set, the pigment nearest to the shape's own colour. A
-            shape with no colours of its own is filled only once this is set.
+            strength of each. Until it is set, the pigment nearest to the shape's own colour, or to
+            each colour of its gradient. A shape with no colours of its own is filled only once this is set.
         fill: `"wash"`; `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
             tint, `"crayon"`, `"stipple"`, `"ruled"` or `"mezzotint"`, as `tint` makes it; or
             `"none"`, which lets what is behind show; or a function that lays the fill. For bare

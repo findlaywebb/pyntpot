@@ -10,7 +10,7 @@ still hides what is behind it, and names only what it hatches.
 It reads no file and makes no shape. What a recipe does not say is done the plain way.
 
 Invariants: a fill is laid round the fills in front of it, so a far part never shows through a near
-one; every stroke lies over every fill; taking one part out moves no other, save where `share_edges`
+one that is opaque; every stroke lies over every fill; taking one part out moves no other, save where `share_edges`
 is set, though a pen that is dipped is then fuller for the strokes after it; at another `Sheet.scale`
 the drawing is the same drawing.
 """
@@ -22,7 +22,7 @@ import numpy as np
 
 from pyntpot.ink.brush import Brush
 from pyntpot.ink.compositing import PigmentLayer, composite
-from pyntpot.ink.handling import Grade, Recipe, settled
+from pyntpot.ink.handling import Grade, Recipe, Settled, settled
 from pyntpot.ink.keyed import keyed_rng, line_key
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.noise import F32, chamfer_distance
@@ -31,8 +31,16 @@ from pyntpot.ink.part_laying import Ground, lay_fill, point_of
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, pigment
 from pyntpot.ink.recipe_geometry import PaintedPart, moved_by_recipe, parts_to_paint
 from pyntpot.ink.selecting import matches
-from pyntpot.ink.shapes import Shape, line_arrays, with_lines
+from pyntpot.ink.shapes import (
+    Shape,
+    carried,
+    fill_strengths,
+    hides,
+    line_arrays,
+    with_lengths,
+)
 from pyntpot.ink.sheet import Canvas, Sheet
+from pyntpot.ink.stroke_dashing import inked_lines
 from pyntpot.ink.style import PaperStyle
 from pyntpot.ink.windowing import Window, window_round
 
@@ -130,8 +138,8 @@ def _sized(shape: Shape, k: float) -> Shape:
     """A shape at another size."""
     if k == 1:
         return shape
-    wide = dataclasses.replace(shape, stroke_width=shape.stroke_width * k)
-    return with_lines(wide, [line * k for line in line_arrays(shape)])
+    lines = line_arrays(shape)
+    return carried(with_lengths(shape, k), lines, [line * k for line in lines])
 
 
 def _part_seed(shape: Shape, sheet: Sheet, seed: int) -> int:
@@ -158,9 +166,12 @@ def _fills(
         cover = _showing(whole, front, part.how.gap_px * sheet.scale)
         ground = Ground(cover, whole, sheet._window(*window), window, guides[part.how.follow])
         own = _part_seed(part.shape, sheet, seed)
-        for name, density in lay_fill(part.how, _mix_of(part), ground, seed=own).items():
+        for name, density in lay_fill(
+            _thinned(part), _mix_of(part, window), ground, seed=own
+        ).items():
             out.add(name, density, window)
-        np.maximum(front, whole, out=front)
+        if hides(part.shape):
+            np.maximum(front, whole, out=front)
     return out
 
 
@@ -178,12 +189,30 @@ def _lines_of(shapes: Sequence[Shape], selector: str) -> list[np.ndarray]:
     return [line for shape in shapes if matches(shape, selector) for line in line_arrays(shape)]
 
 
-def _mix_of(part: PaintedPart) -> dict[str, Grade]:
-    """The pigments of a fill: those its recipe names, or the nearest to its colour."""
+def _thinned(part: PaintedPart) -> Settled:
+    """How a part is painted, its fill as much weaker as the drawing has it translucent."""
+    body, k = part.how.body, part.shape.fill_opacity
+    if k == 1:
+        return part.how
+    weaker = (body[0] * k, body[1] * k) if isinstance(body, tuple) else body * k
+    return dataclasses.replace(part.how, body=weaker)
+
+
+def _mix_of(part: PaintedPart, window: Window) -> dict[str, Grade | np.ndarray]:
+    """The pigments of a fill: those its recipe names, or the nearest to its colour or its colours."""
     named = part.how.pigment
-    if named is None:
-        named = PIGMENT_REGISTRY.nearest(part.shape.fill or "").name
-    return {named: 1.0} if isinstance(named, str) else dict(named)
+    if isinstance(named, str):
+        return {named: 1.0}
+    if named is not None:
+        return dict(named)
+    whole = dataclasses.replace(part.shape, fill_opacity=1.0)
+    out: dict[str, Grade | np.ndarray] = {}
+    for colour, strength in fill_strengths(whole, *window):
+        name = PIGMENT_REGISTRY.nearest(colour).name
+        held = out.get(name)
+        # Two colours of a gradient may be nearest to one pigment.
+        out[name] = held + strength if isinstance(held, np.ndarray) else strength
+    return out
 
 
 def _strokes(parts: Sequence[PaintedPart], sheet: Sheet, seed: int) -> _Densities:
@@ -196,15 +225,20 @@ def _strokes(parts: Sequence[PaintedPart], sheet: Sheet, seed: int) -> _Densitie
             # A name is made as wide as the stroke; a brush or a pen has a width of its own.
             size = round(width / _WIDTH_STEP) if isinstance(how.brush, str) else how.width
             point = id(how.brush) if isinstance(how.brush, Brush) else how.brush
-            points.setdefault((_ink_of(part), point, size), []).append(part)
+            key = (_ink_of(part), point, size, part.shape.stroke_opacity)
+            points.setdefault(key, []).append(part)
         else:
             own = _part_seed(part.shape, sheet, seed)
-            out.add(_ink_of(part), how.stroke(line_arrays(part.shape), width, sheet, own))
+            density = how.stroke(inked_lines(part.shape, None), width, sheet, own)
+            out.add(_ink_of(part), density * F32(part.shape.stroke_opacity))
     for alike in points.values():
-        lines = [line for part in alike for line in line_arrays(part.shape)]
         first = alike[0]
         point = point_of(first.how, first.shape.stroke_width / sheet.scale)
-        out.add(_ink_of(first), ink_lines(lines, point, sheet, seed=seed))
+        lines = [
+            line for part in alike for line in inked_lines(part.shape, point, scale=sheet.scale)
+        ]
+        density = ink_lines(lines, point, sheet, seed=seed)
+        out.add(_ink_of(first), density * F32(first.shape.stroke_opacity))
     return out
 
 

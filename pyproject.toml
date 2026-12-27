@@ -5,7 +5,7 @@ description = "Watercolour and ink painting in Python, from a single wash to a h
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
-license-files = ["LICENSE", "LICENSE-FONT"]
+license-files = ["LICENSE", "LICENSE-FONT*"]
 authors = [{ name = "Findlay Webb" }]
 keywords = [
     "watercolour",

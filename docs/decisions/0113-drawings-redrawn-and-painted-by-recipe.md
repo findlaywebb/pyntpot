@@ -35,6 +35,13 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   nearest counting most. `angle_deg` takes an array for a direction that comes from a field.
 - **A fill or a stroke may be a function**, given a window of the plate. What this package does not do is then a few lines of
   the caller's and not a fork of the painter.
+- **The reader takes what drawing programs write:** `use` and `symbol`, `style` elements, opacity, gradients on fills, dashes and
+  caps. It keeps the file as a tree of elements and walks that, since a `use` may point forward and a `style` may come last. A
+  selector that asks what stands round an element is still refused, as is a gradient on a stroke. Copies, style rules and stops have
+  limits, because each can be made to multiply without end by a small file.
+- **A gradient is a wash for each of its colours**, each fading as the next comes in, for that is how paint does it. White in one is
+  the paper.
+- **A dash is measured to where the mark ends**, so a round nib is lifted half its width early and a brush is not.
 - `paint_drawing` lays each wash in a window round its mask. The bits are the same, and a drawing of many small shapes
   takes under half the time (84 shapes at 1320 by 920: 9.5 seconds to 4.2).
 

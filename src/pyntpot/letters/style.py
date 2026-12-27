@@ -39,7 +39,8 @@ class FaceStyle:
             `outline` draws round the contour itself. They are two different
             letters, not a choice and a fallback: nothing falls back from one to
             the other.
-        label_face: The path of the `.ttf` to open. Empty is the vendored one.
+        label_face: The face to open: a name `face_names` lists, or the path of a `.ttf`. Empty is the
+            print hand.
     """
 
     label_trace: Literal["centreline", "outline"] = "centreline"

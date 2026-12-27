@@ -64,13 +64,13 @@ class Ground:
 
 
 def lay_fill(
-    how: Settled, mix: Mapping[str, Grade], ground: Ground, *, seed: int
+    how: Settled, mix: Mapping[str, Grade | np.ndarray], ground: Ground, *, seed: int
 ) -> dict[str, np.ndarray]:
     """A fill's density in each pigment it takes.
 
     Args:
         how: How it is laid.
-        mix: The pigments, each with its strength.
+        mix: The pigments, each with its strength or with an array of them as large as the ground.
         ground: Where it is laid.
         seed: The part's own seed.
 
@@ -98,17 +98,20 @@ def lay_fill(
     return out
 
 
-def graded(whole: np.ndarray, strength: Grade, toward: float) -> np.ndarray:
+def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np.ndarray:
     """A strength at every pixel: the same all over, or running from one end of a part to the other.
 
     Args:
         whole: The part's shape, `(h, w)`.
-        strength: One strength, or the one it starts at and the one it comes to.
+        strength: One strength, or the one it starts at and the one it comes to; an array of them
+            is what it is.
         toward: The way it runs, in radians with y down.
 
     Returns:
         A `float32` array the shape of `whole`.
     """
+    if isinstance(strength, np.ndarray):
+        return strength
     if not isinstance(strength, tuple):
         return np.full(whole.shape, strength, F32)
     h, w = whole.shape
