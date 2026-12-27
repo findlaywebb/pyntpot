@@ -239,13 +239,10 @@ def noted(plate: Plate, tree: Trunk) -> list[Setting]:
             leaders.append(at * (1 - s) ** 2 + 2 * bend * s * (1 - s) + end * s**2)
             dots.append(at[None])
             date = Setting(str(year), 58, anchor=(2846, y), face="notebook-cursive")
-            said = Setting(text, 38, anchor=(2850, y + 48), face="notebook-cursive")
-            # This hand's spaces are narrow, and a wrapped row keeps only one of two.
-            rows = paragraph(said, 545)
-            settings += [
-                date,
-                *(dataclasses.replace(row, text=row.text.replace(" ", "  ")) for row in rows),
-            ]
+            said = Setting(
+                text, 38, anchor=(2850, y + 48), face="notebook-cursive", word_space=0.28
+            )
+            settings += [date, *paragraph(said, 600)]
     pencil = Pen.pencil(2.2)
     drawn = patch.inked([*lines, *leaders], pencil, seed=SEED)
     spots = patch.inked(dots, dataclasses.replace(pencil, width_px=6.5), seed=SEED + 1)

@@ -117,7 +117,7 @@ def drawn(one: Laid) -> None:
     """The black stone inside a form: stipple, with crayon under it where it is darkest, and an edge to each bar."""
     look, sheet, scale = one.look, one.patch.sheet, one.patch.sheet.scale
     tone = shaded(one)
-    # A single dark pixel at the edge of a pore would call for one fat dot.
+    # A spine's groove is a pixel or two of dark: asked for as it is, it comes out as a string of beads.
     held = blurred(tone, 2 * scale) / np.maximum(blurred(look.cover, 2 * scale), 0.05)
     dots = tint(np.minimum(tone, held) * 0.86, sheet, kind="stipple", grain_px=2.3, seed=one.seed)
     rubbed = tint(tone**1.6 * 0.8, sheet, kind="crayon", grain_px=1.1, seed=one.seed + 1)

@@ -253,9 +253,8 @@ def thrush_egg(plate: Plate, shell: Shell, marks: Marks, green: Mixture, seed: i
     thick = np.clip(0.88 + 0.3 * soft_noise(patch, 6, seed), 0.4, 1)
     patch.glaze(mixed(spots * thick * cover, marks.mix))
     tone = np.clip(ramp(dark, 0.10, 1.0) * 0.58 - 0.02, 0, 1) * cover
-    smooth = blurred(tone, 2) / np.maximum(blurred(cover, 2), 0.05)
     dots = tint(
-        np.minimum(tone, smooth).astype(np.float32),
+        tone.astype(np.float32),
         patch.sheet,
         kind="stipple",
         grain_px=2.6,
