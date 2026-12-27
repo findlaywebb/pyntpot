@@ -17,6 +17,14 @@ pyntpot.ink.Along.__init__(self, *, width: np.ndarray | None = None, density: np
 pyntpot.ink.Along.density: np.ndarray | None = None
 pyntpot.ink.Along.mix: np.ndarray | None = None
 pyntpot.ink.Along.width: np.ndarray | None = None
+pyntpot.ink.BEHAVIOURS: Mapping[str, Behaviour]
+pyntpot.ink.Behaviour: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.ink.Behaviour.__init__(self, *, granulation: float, staining: float, blossom: float, diffusion: float, source: str) -> None
+pyntpot.ink.Behaviour.blossom: float
+pyntpot.ink.Behaviour.diffusion: float
+pyntpot.ink.Behaviour.granulation: float
+pyntpot.ink.Behaviour.source: str
+pyntpot.ink.Behaviour.staining: float
 pyntpot.ink.Blooms: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.ink.Blooms.__init__(self, *, seed: int, count: int, radius_frac: float, lift: float, warp: float, edge_clear: float = 0.0) -> None
 pyntpot.ink.Blooms.count: int
@@ -344,7 +352,7 @@ pyntpot.ink.Shape.stroke: Colour | None = None
 pyntpot.ink.Shape.stroke_opacity: float = 1.0
 pyntpot.ink.Shape.stroke_width: float = 0.0
 pyntpot.ink.Sheet: class() @dataclass(kw_only=True)
-pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2, damp: float = 1.0, scale: float = 1.0) -> None
+pyntpot.ink.Sheet.__init__(self, *, w: int, h: int, gran_px: float, seed: int = 11, fibre: float = 0.0, fibre_stretch: float = 3.0, fibre_angle: float = 0.42, fibre_cell: float = 4.2, damp: float = 1.0, scale: float = 1.0, kind: str | None = None) -> None
 pyntpot.ink.Sheet.coarse: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.damp: float = 1.0
 pyntpot.ink.Sheet.fibre: float = 0.0
@@ -355,6 +363,8 @@ pyntpot.ink.Sheet.fine: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.gran: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.gran_px: float
 pyntpot.ink.Sheet.h: int
+pyntpot.ink.Sheet.height: np.ndarray @property
+pyntpot.ink.Sheet.kind: str | None = None
 pyntpot.ink.Sheet.noise(self, cell: float, octaves: int = 2, rng: np.random.Generator | None = None) -> np.ndarray
 pyntpot.ink.Sheet.paper: np.ndarray = field(init=False)
 pyntpot.ink.Sheet.pits(self, gamma: float) -> np.ndarray
@@ -439,6 +449,16 @@ pyntpot.ink.WashStyle.wet_bleed_mix: float = 0.7
 pyntpot.ink.WashStyle.wet_bleed_px: float = 20.0
 pyntpot.ink.WashStyle.wet_close_px: float = 5.0
 pyntpot.ink.WashStyle.wet_rim_drop: float = 1.0
+pyntpot.ink.WetWash: class()
+pyntpot.ink.WetWash.__init__(self, sheet: Sheet, *, tilt: tuple[float, float] = (0.0, 0.0), masked: np.ndarray | None = None, seed: int = 0) -> None
+pyntpot.ink.WetWash.dry(self) -> list[PigmentLayer]
+pyntpot.ink.WetWash.dry_by_pigment(self) -> dict[str, np.ndarray]
+pyntpot.ink.WetWash.fill(self, cover: np.ndarray, pigments: Mapping[str | Pigment, float | np.ndarray], *, water: float = 1.0, dryness: float | np.ndarray = 0.0) -> None
+pyntpot.ink.WetWash.lay(self, *, water: np.ndarray, pigments: Mapping[str | Pigment, float | np.ndarray], box: tuple[int, int, int, int] | None = None) -> None
+pyntpot.ink.WetWash.lift(self, cover: np.ndarray, *, strength: float = 0.9) -> None
+pyntpot.ink.WetWash.sheet = sheet
+pyntpot.ink.WetWash.tilt(self, x: float, y: float) -> None
+pyntpot.ink.WetWash.wait(self, drying_times: float) -> None
 pyntpot.ink.arrow(line: np.ndarray | Sequence[Point], head_px: float = 9.0) -> list[np.ndarray]
 pyntpot.ink.blurred(field: np.ndarray, radius_px: float) -> np.ndarray
 pyntpot.ink.box_lines(box: Box, inset_px: float = 0.0) -> list[np.ndarray]
@@ -453,6 +473,7 @@ pyntpot.ink.dashes(lines: Sequence[np.ndarray | Sequence[Point]], *, pattern_px:
 pyntpot.ink.drawing_layers(shapes: Sequence[Shape], recipe: Recipe, sheet: Sheet, *, seed: int = 0) -> list[PigmentLayer]
 pyntpot.ink.edge_distance(mask: np.ndarray) -> np.ndarray
 pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 4.5, seed: int = 0) -> np.ndarray
+pyntpot.ink.fill_paths(cover: np.ndarray, *, width_px: float, angle: float = 0.0, overlap: float = 0.2, scale: float = 1.0, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.filled(shapes: Sequence[np.ndarray], *, w: int, h: int, holes: Sequence[np.ndarray] = ()) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray

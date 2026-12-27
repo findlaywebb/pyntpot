@@ -2,7 +2,7 @@
 
 Every function says where a part goes, how wide it is and in what tone, and returns the list of
 `BrushStroke` that draws it, in full-size pixels, as those of `ink_strokes_kit.py` do; lay them
-with its `to_scale`. No two parts are twins, and moving one leaves the others as they were.
+with its `to_scale`. The flowers of the plum are in `ink_plum_kit.py`. No two parts are twins, and moving one leaves the others as they were.
 
 It is a helper, not a picture. A picture copied elsewhere needs it and `ink_strokes_kit.py`.
 """
@@ -44,7 +44,7 @@ def bamboo_stem(
                     ink=density(tone * rng.uniform(0.9, 1.1)),
                     belly=density(tone * rng.uniform(1.0, 1.25)),
                     edge=rng.uniform(0.1, 0.35),
-                    wet=0.8,
+                    wet=0.92,
                     ends=-0.5,
                 ),
                 press=((0, 1.04), (0.12, 0.97), (0.5, 0.91), (0.88, 0.97), (1, 1.05)),
@@ -237,45 +237,6 @@ def plum_branch(
                 lean=float(rng.choice((-1.0, 1.0)) * rng.uniform(0.2, 0.5)),
                 speed=((0, 0.2), (0.5, 0.8), (1, 0.3)),
                 hidden=(number > 0, number < len(spans) - 1),
-                seed=seed_from(rng),
-            )
-        )
-    return strokes
-
-
-def plum_petal(
-    base: Place, tip: Place, *, width_px: float, tone: float, seed: int = 0
-) -> list[BrushStroke]:
-    """A petal of plum blossom in outline: a line up each side from its base, heaviest at the turn.
-
-    `width_px` is the line's width. The petal is as broad as it is long.
-    """
-    rng = hand_for("plum_petal", seed, [base])
-    along, across, length = frame(np.asarray(base, float), np.asarray(tip, float))
-    strokes = []
-    for side in (-1.0, 1.0):
-        broad = side * rng.uniform(0.44, 0.56)
-        shape = [
-            (0.03, 0.05),
-            (0.58 * broad, 0.3),
-            (broad, 0.66),
-            (0.62 * broad, 0.97),
-            (-0.03 * side, 0.96),
-        ]
-        loose = rng.normal(0.0, 0.015, (len(shape), 2))
-        places = [length * (x * across + y * along) for x, y in np.array(shape) + loose]
-        strokes.append(
-            BrushStroke(
-                points=np.asarray(base, float) + np.array(places),
-                tuft=Tuft(width_px=width_px, length=1.1, split=0.2),
-                dip=Dip(ink=density(tone), wet=0.9, carry=60),
-                press=(
-                    (0, 0.25),
-                    (0.3, 0.5),
-                    (rng.uniform(0.55, 0.75), 1),
-                    (0.88, 0.45),
-                    (1, 0.12),
-                ),
                 seed=seed_from(rng),
             )
         )
