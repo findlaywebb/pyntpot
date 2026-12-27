@@ -1,6 +1,7 @@
 """The tip of a stroke: its bristles, drawn, sampled across, and carried along the line.
 
-Key names: `draw_tip`, the logical bristles, with `organic_fields`, their drift and break; `sample_tip`, the
+Key names: `draw_tip`, the logical bristles, with `bristle_weights` and `bristle_loads`, what each weighs
+and carries, and `organic_fields`, their drift and break, the drift part shared (`shared_drift`); `sample_tip`, the
 tip sampled at sub-pixel spacing, with `samples_across` and `cored`, its count and its profile; `offsets`, where
 each sample lands sideways of the path; `lanes`, what each carries.
 
@@ -10,6 +11,8 @@ many strokes at once, each array with the strokes before its own axes.
 Invariants: the generator is drawn from in a fixed order, the lattices last and only for an organic brush.
 """
 
+from collections.abc import Callable
+
 import numpy as np
 
 from pyntpot.ink.brush import Brush
@@ -18,6 +21,8 @@ from pyntpot.ink.stroke import Sampled, StrokeProfile, Tip, Trace
 from pyntpot.ink.stroke_path import TAU
 from pyntpot.ink.tip import band_each, fbm1, spread, tip_band, tip_drift, unfold
 
+#: The least and most turns, over pi, that a tip's clumps of bristles make from its middle to its side.
+CLUMPS = (2.2, 5.5)
 #: Most samples across a tip.
 _MAX_TIP_SAMPLES = 512
 #: The sines' wavelengths over a turn, in the brush's own pixels: a bristle's drift, and its break.
@@ -33,23 +38,39 @@ def draw_tip(t: np.ndarray, b: Brush, rng: np.random.Generator) -> Tip:
     """
     m = max(b.bristles, 2)
     u_log = np.linspace(-1.0, 1.0, m)
-    keep = (rng.random(m) > b.gap).astype(np.float64)
-    clump = 0.55 + 0.45 * np.sin(
-        float(rng.random()) * TAU + u_log * float(rng.uniform(2.2, 5.5)) * 3.14
-    )
-    tex = b.texture
-    bw_log = (rng.random(m) * 0.55 + 0.62) * keep * ((1.0 - tex) + tex * clump)
+    gaps, turn, slant = rng.random(m), float(rng.random()), float(rng.uniform(*CLUMPS))
+    bw_log = bristle_weights(u_log, (gaps, rng.random(m)), (turn, slant), b)
     drift_log = tip_drift(m, b, rng)
     fp_log = rng.random(m) * TAU
     fq_log = rng.random(m) * 0.6 + 0.7
-    # Each bristle sets off with its own load, and the fat ones carry more, so
-    # the light bristles give out first as the brush runs down.
-    res_log = (0.55 + 0.9 * rng.random(m)) * (0.5 + 0.5 * bw_log) if b.starve else None
+    res_log = bristle_loads(rng.random(m), bw_log) if b.starve else None
     dir_ph = rng.random(3) * TAU if b.dir_dry else None
     jit_log = along_log = None
     if b.organic:
         jit_log, along_log = organic_fields(t, m, b, rng)
     return Tip(m, u_log, bw_log, drift_log, fp_log, fq_log, res_log, dir_ph, jit_log, along_log)
+
+
+def bristle_weights(
+    u_log: np.ndarray,
+    drawn: tuple[np.ndarray, np.ndarray],
+    clumped: tuple[float | np.ndarray, float | np.ndarray],
+    b: Brush,
+) -> np.ndarray:
+    """What each bristle weighs, from a draw for its gap, one for its weight, and the clumps' own two."""
+    gaps, weighs = drawn
+    turn, slant = clumped
+    keep = (gaps > b.gap).astype(np.float64)
+    clump = 0.55 + 0.45 * np.sin(turn * TAU + u_log * slant * 3.14)
+    return (weighs * 0.55 + 0.62) * keep * ((1.0 - b.texture) + b.texture * clump)
+
+
+def bristle_loads(drawn: np.ndarray, bw_log: np.ndarray) -> np.ndarray:
+    """The ink each bristle sets off with.
+
+    The fat ones carry more, so the light bristles give out first as the brush runs down.
+    """
+    return (0.55 + 0.9 * drawn) * (0.5 + 0.5 * bw_log)
 
 
 def organic_fields(
@@ -64,22 +85,37 @@ def organic_fields(
     """
     jit_log = fbm1(t, drift_cell(b), b, rng, m)
     if b.coherence > 0:
-        # The same sharing as the sine's phases, and for the same reason:
-        # each bristle's drift is its own field, and neighbours can be driven
-        # apart far enough to cross. Rescaled to the spread it had, because
-        # smoothing independent fields together flattens them and the point
-        # is who drifts with whom, not how far. Only the spread about the
-        # stroke's own mean is rescaled: smoothing across the tip leaves that
-        # mean where it was, and a stroke shorter than a lattice cell has a
-        # field nearly constant along it, so rescaling the mean too would blow
-        # it up into a sideways shift of the whole stroke, which closes a small
-        # letter's bowl.
-        was = float(jit_log.std())
-        jit_log = tip_band(jit_log, b.coherence * m)
-        mean = F32(jit_log.mean())
-        jit_log = mean + (jit_log - mean) * F32(was / max(float(jit_log.std()), 1e-6))
+        jit_log = shared_drift(jit_log, b, lambda how, field: how(field))
     along_log = fbm1(t, break_cell(b), b, rng, m)
     return jit_log, along_log
+
+
+def shared_drift(
+    field: np.ndarray,
+    b: Brush,
+    reduced: Callable[[Callable[..., np.ndarray], np.ndarray], np.ndarray],
+) -> np.ndarray:
+    """Each bristle's drift, shared in part with its neighbours.
+
+    The same sharing as the sine's phases, and for the same reason: each bristle's drift is
+    its own field, and neighbours can be driven apart far enough to cross. Rescaled to the
+    spread it had, because smoothing independent fields together flattens them and the point
+    is who drifts with whom, not how far. Only the spread about the stroke's own mean is
+    rescaled: smoothing across the tip leaves that mean where it was, and a stroke shorter
+    than a lattice cell has a field nearly constant along it, so rescaling the mean too would
+    blow it up into a sideways shift of the whole stroke, which closes a small letter's bowl.
+
+    Args:
+        field: The drift, `(samples, bristles)`, or many strokes of it.
+        b: The brush.
+        reduced: Takes `np.mean` or `np.std` and a field, and gives each stroke's own.
+    """
+    m = field.shape[-1]
+    was = np.asarray(reduced(np.std, field), np.float64)
+    banded = tip_band(field.reshape(-1, m), b.coherence * m).reshape(field.shape)
+    mean = np.asarray(reduced(np.mean, banded), F32)[..., None, None]
+    now = np.asarray(reduced(np.std, banded), np.float64)
+    return mean + (banded - mean) * (was / np.maximum(now, 1e-6)).astype(F32)[..., None, None]
 
 
 def sample_tip(tip: Tip, b: Brush, width: np.ndarray) -> Sampled:

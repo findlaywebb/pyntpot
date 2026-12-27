@@ -283,7 +283,7 @@ def smooth_path(
     Returns:
         `x` and `y`, smoothed in place.
     """
-    r = int(min(max(round(radius / max(step, 1e-3)), 1), max(len(x) // 3, 1)))
+    r = smoothing_reach(len(x), radius, step)
     n, k = len(x), 2 * r + 1
     pad = np.zeros(n + k, F32)
     cs = np.empty(n + k, F32)
@@ -303,3 +303,8 @@ def smooth_path(
                 # The mean there is the end already, but for the running sum's rounding.
                 arr[0], arr[-1] = first, last
     return x, y
+
+
+def smoothing_reach(count: int, radius: float, step: float) -> int:
+    """How many samples each way `smooth_path` takes a mean over, on a path of `count`."""
+    return int(min(max(round(radius / max(step, 1e-3)), 1), max(count // 3, 1)))

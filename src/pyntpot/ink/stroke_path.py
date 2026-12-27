@@ -1,7 +1,8 @@
 """The line of a stroke: its path resampled, the pressure and the width along it, and its wander.
 
-Key names: `traced`, a path sampled evenly with its normals; `enters`, whether it came in from off the
-paper; `pressure` and `width_along`, with `ended` and `worn`, the parts of each that draw nothing, and
+Key names: `traced`, a path sampled evenly (`resampled`) with its normals; `enters`, whether it came in from off the
+paper; `pressure` and `width_along`, with `ended` and `worn`, the parts of each that draw nothing,
+`width_times`, a width profile read along it, and
 `nib_spent`, a nib's run and reload; `wobble`, the line's own wander, and `wandered`, the path moved by it.
 
 It lays nothing and knows nothing of bristles (`pyntpot.ink.stroke_tip`). `normals`, `ended`, `worn` and
@@ -36,6 +37,18 @@ _WANDER_PX = 33.45
 
 def traced(pts: np.ndarray, b: Brush) -> Trace | None:
     """Resample a path evenly and take its normals, or None when it is too short."""
+    even = resampled(pts, b)
+    if even is None:
+        return None
+    t, x, y, total = even
+    if b.smooth > 0:
+        # Before the tangent, because the fold at a cusp is in the normal.
+        x, y = smooth_path(x, y, b.smooth, total / max(len(t) - 1, 1), hold_ends=b.hold_ends)
+    return Trace(x, y, *normals(x, y), t, total)
+
+
+def resampled(pts: np.ndarray, b: Brush) -> tuple[np.ndarray, np.ndarray, np.ndarray, float] | None:
+    """The arc length, column and row of even samples along a path, and its length, or None."""
     if len(pts) < MIN_POINTS:
         return None
     d = np.diff(pts, axis=0)
@@ -48,10 +61,7 @@ def traced(pts: np.ndarray, b: Brush) -> Trace | None:
     t = np.linspace(0.0, total, n).astype(F32)
     x = np.interp(t, cum, pts[:, 0]).astype(F32)
     y = np.interp(t, cum, pts[:, 1]).astype(F32)
-    if b.smooth > 0:
-        # Before the tangent, because the fold at a cusp is in the normal.
-        x, y = smooth_path(x, y, b.smooth, total / max(n - 1, 1), hold_ends=b.hold_ends)
-    return Trace(x, y, *normals(x, y), t, total)
+    return t, x, y, total
 
 
 def normals(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -103,10 +113,14 @@ def ended(press: np.ndarray, tr: Trace, b: Brush, load: float | np.ndarray) -> n
 
 def width_along(tr: Trace, b: Brush, press: np.ndarray, wprof: np.ndarray | None) -> StrokeProfile:
     """The mark's width along the stroke, from pressure, a width profile and a nib's run."""
-    times = None
-    if wprof is not None and len(wprof) > 1:
-        times = np.interp(tr.t, np.linspace(0.0, tr.total, len(wprof)), np.asarray(wprof, F32))
-    return worn(press, b, times)
+    return worn(press, b, width_times(tr.t, float(tr.total), wprof))
+
+
+def width_times(t: np.ndarray, total: float, wprof: np.ndarray | None) -> np.ndarray | None:
+    """A width profile read at each sample along a stroke, or None when it says nothing."""
+    if wprof is None or len(wprof) <= 1:
+        return None
+    return np.interp(t, np.linspace(0.0, total, len(wprof)), np.asarray(wprof, F32))
 
 
 def worn(press: np.ndarray, b: Brush, times: np.ndarray | None) -> StrokeProfile:
