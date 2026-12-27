@@ -67,3 +67,27 @@ veins, and fine strokes of body colour where the light from the top left catches
 drawn a hair at a time.
 
 **Data.** The wings were drawn for this picture and are under the package's licence. They show the kinds, at their usual spans, and no real specimens; the labels say when and where each flies in Britain, and record no capture.
+
+## Three feathers, one of them half done
+
+![A sheet of drawing paper with a long barred pheasant's tail feather across it, a blue and black jay's feather, and a tawny owl's whose lower half is still pencil](natural-history/feathers.webp)
+
+*Painted by `examples/pictures/feathers.py`.*
+
+Every barb is a stroke of its own, about two and a half thousand of them, laid with `ink_lines` from the shaft outwards and heavier where the pattern is dark. The pattern itself is washed in first, and
+each barb carries its piece of it a little out of step with the next, which is what makes a feather's bars ragged. Where the vane has split, the barbs on each side lean away from the gap. The
+colour of the owl's feather stops half way, barb by barb, and the rest is `Pen.pencil`.
+
+**Data.** Drawn from the look of each kind, and not from a specimen. The feathers are not to one scale.
+
+## The years of an oak, 1652 to 1970
+
+![A slice of oak with its bark on, fine brown rings, a crack to the heart, and a pencilled line from the pith to the bark with eleven years noted beside it, from 1652 to 1969](natural-history/oak-slice.webp)
+
+*Painted by `examples/pictures/oak_slice.py`.*
+
+The rings are a real tree's. Its 319 measured widths are laid out from the heart along the pencilled line, at 2.95 pixels to a millimetre. A trunk is never round, so away from the line the same rings are
+drawn closer and wander, and where they crowd every other one is left out, as an engraver would. Pores, rays and grain are laid over them, and the wood is a few loose `wash`es. The sanded strip and its
+dots, one for ten years, two for fifty and three for a hundred, are how timber is dated.
+
+**Data.** Core Q2564, European oak, Lockwood, measured by Michael Baillie: [`brit008.rwl`](https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/europe/brit008.rwl), International Tree-Ring Data Bank, NOAA, a public data set. The rings along the line are data; those round the rest of the trunk, the bark and the crack are drawn.
