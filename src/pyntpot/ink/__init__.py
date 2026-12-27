@@ -11,6 +11,7 @@ paints shapes that touch, each with its own edge; `separated` turns one wash int
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
 drops, as a mask for `wash`).
+To draw in chalk on a toned paper: `pastel` (powder caught by the tooth, and rubbed with a finger).
 To make the masks and fields these take: `filled` (a mask from outlines), `blurred`, `ramp` and
 `resized` (one field from another), `edge_distance` (how far inside a mask), `line_distances`
 (how far along a line and to which side, as `LineDistances`) and `rise_angle` (which way a field
@@ -84,6 +85,7 @@ from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
+from pyntpot.ink.pastel_marks import pastel
 from pyntpot.ink.pen import Pen
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
 from pyntpot.ink.pigment_table import (
@@ -192,6 +194,7 @@ __all__: list[str] = [
     "paint_by_recipe",
     "paint_drawing",
     "paper_plate",
+    "pastel",
     "pen_casing",
     "pigment",
     "pigment_densities",

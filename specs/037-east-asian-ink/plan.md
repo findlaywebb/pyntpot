@@ -99,6 +99,13 @@ grid keeps a point given to a tenth or a hundredth of a pixel off a rounding edg
 stroke is dry before the next, `1 - (1 - a)(1 - b)`. Over 0 they are wet together: one cover, their union, closed over gaps under
 `run_px`, and one tone, their mean blurred by it. `dens` itself is dry, and is laid under them.
 
+### As built
+
+Where sections 1 to 4 and the code differ, the code is right, and these are the differences. `Tuft.grain` is 0.35 by default, since 0.55 broke a stroke into specks and the scrolls break in slivers.
+A hidden end shows 0.35 of its trail and is round. A brush leaves less in front of the hand as it lifts, and lays less of its length as it leans, which took away a tick and a hook. `Dip.ends` is
+measured from each hair's own mark. A proof's grid is 2, 3 or 4 cells to a pixel by its scale. The hairs are set down in `tuft_setting.py` on a `tuft_ground.py`, for many strokes at once. The plants are
+in `ink_plants_kit.py`, beside `ink_strokes_kit.py`, to keep each under 400 lines.
+
 ### 5. The strokes, `examples/pictures/ink_strokes_kit.py`
 
 Not in the package: a painter retunes them as pictures need, with no snapshot or ADR to move. One is promoted at its third picture.
@@ -211,7 +218,7 @@ surface and reference pages. 3. The pigments, when `covers` is in. 4. The stroke
 - **The solver blurs what the hairs draw.** A dry stroke is laid with `lay_strokes`, over the dried wash, and never goes to the solver.
 - **Cost.** In the prototype, on the shared machine, a leaf 90 px by 600 takes 0.1 to 0.25 s, a ring 175 px wide and some 2,600 long 1.2 to 2.7 s, 230 mixed strokes 4 to 10 s. A
   hundred strokes on a 2,400 by 3,600 sheet must stay under 20 s: only the mark's box is worked.
-- **Many short strokes.** A pine has 6,000 needles, and one took 7.6 ms in the prototype, 45 s for the tree. The target is 2 ms; past 3, `lay_strokes` marks short strokes in batches.
+- **Many short strokes.** A pine has 6,000 needles, and one took 7.6 ms in the prototype, 45 s for the tree. The target was 2 ms, and past 3 `lay_strokes` was to mark short strokes in batches. It does: 1.5 ms of processor time each.
 
 ## Delegation
 

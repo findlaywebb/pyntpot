@@ -53,6 +53,10 @@
 
 ::: pyntpot.ink.spatter
 
+## Chalk and pastel
+
+::: pyntpot.ink.pastel
+
 ## Masks and fields
 
 ::: pyntpot.ink.filled

@@ -76,7 +76,8 @@ def lettering_density(
             print hand. Each of its `lines` is a row, 1.06 of the size below the last. Its `ink` and
             `backing_wash` are not read.
         sheet: The paper it is written on, whose tooth a pencil shows and whose `scale` the inking follows.
-        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED` or one made from them.
+        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED`, `CRAYONED` or one
+            made from them.
         seed: Which hand, among all that would write it.
 
     Returns:
@@ -111,7 +112,8 @@ def inscribe(
             under four times the size.
         sheet: The paper the picture was painted on, whose tooth a pencil shows and whose `scale` the
             inking follows.
-        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED` or one made from them.
+        inking: What the hand and the ink do: `ENGRAVED`, `PENNED`, `PENCILLED`, `CRAYONED` or one
+            made from them.
         seed: Which hand, among all that would write it.
 
     Returns:

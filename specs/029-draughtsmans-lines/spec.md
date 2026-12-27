@@ -19,31 +19,31 @@ And `ink_lines` takes 1.2 to 1.7 ms a stroke however short it is, so 20,000 stro
 
 ## Acceptance criteria
 
-- [ ] `ink_lines` takes a `Pen` where it takes a `Brush`. A pointed pen is wider on the pull than on
+- [x] `ink_lines` takes a `Pen` where it takes a `Brush`. A pointed pen is wider on the pull than on
       the push, starts with a blob, thins where the hand runs, tapers where it lifts, skips on the
       tooth and is dipped again. A ruling pen keeps its width. Pencil and crayon catch the tooth, and
       a second pass over them is darker; a second pass in ink is not.
-- [ ] `ruled` gives a line against a straightedge: nearly straight, and over or short of its corner.
+- [x] `ruled` gives a line against a straightedge: nearly straight, and over or short of its corner.
       `dashes` gives a dotted or a broken line, to a repeating pattern.
-- [ ] A long data line is drawn in pulls that nearly join, each with its own set-down and lift. The pulls
+- [x] A long data line is drawn in pulls that nearly join, each with its own set-down and lift. The pulls
       are `redraw_line`'s, from spec 030; here a `Pen` inks them.
-- [ ] `stipple` gives dots, as many as the tone is dark. `tint` gives a tone as crayon grain, stipple,
+- [x] `stipple` gives dots, as many as the tone is dark. `tint` gives a tone as crayon grain, stipple,
       ruled lines or mezzotint, covering more where it is darker. Neither shows a lattice.
-- [ ] `misfit` gives a mask as a colourist fills it: off its outline by a few pixels, more here and
+- [x] `misfit` gives a mask as a colourist fills it: off its outline by a few pixels, more here and
       less there. `hand_colour` washes it, darker at the end the colour ran to.
-- [ ] `grid_lines`, `box_lines`, `brace` and `arrow` give plain lines for `ruled` and `redraw_line`;
+- [x] `grid_lines`, `box_lines`, `brace` and `arrow` give plain lines for `ruled` and `redraw_line`;
       `engraved_border` inks the heavy and the fine line of a border.
-- [ ] `axis`, `scale_bar` and `leader` give lines to ink and settings to write. They choose no face,
+- [x] `axis`, `scale_bar` and `leader` give lines to ink and settings to write. They choose no face,
       no pen and no ink. Labels sit level with their ticks on a line or round an arc, or between them. The label places that
       `dark_hours`, `prelude`, `hachures` and `star_chart` worked out by hand come out within two pixels.
-- [ ] 20,000 pen strokes of 6 px on a sheet 2000 px a side take under 2 s, and 600,000 px of long line under 4 s,
+- [x] 20,000 pen strokes of 6 px on a sheet 2000 px a side take under 2 s, and 600,000 px of long line under 4 s,
       on the machine the plan was measured on.
-- [ ] `ink_lines` with a brush is faster for short strokes, and every pixel is the same to the bit. The target
+- [x] `ink_lines` with a brush is faster for short strokes, and every pixel is the same to the bit. The target
       is a fifth of today's time for 2000 strokes of 6 px. If it is missed, #284 stays open with the new numbers.
-- [ ] A line of no length is a dot of the pen's width, with every pen.
-- [ ] The same picture on a sheet of another `scale` is the same strokes, dots and grain, larger or smaller.
+- [x] A line of no length is a dot of the pen's width, with every pen.
+- [x] The same picture on a sheet of another `scale` is the same strokes, dots and grain, larger or smaller.
 - [ ] No golden, docs image or pinned hash moves.
-- [ ] A chart drawn with these, beside a crop of Playfair's at 1:1, and what is still wrong with it said.
+- [x] A chart drawn with these, beside a crop of Playfair's at 1:1, and what is still wrong with it said.
 
 ## Out of scope
 

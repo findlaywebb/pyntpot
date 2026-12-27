@@ -4,6 +4,8 @@
 
 *[toned papers]: Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light.
 
+*[pastel]: Powder rubbed off a stick by the paper's tooth, in grains with dust between them, and smeared with a finger; chalk is the same mark.
+
 *[body colour]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.
 
 *[body colours]: A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing.

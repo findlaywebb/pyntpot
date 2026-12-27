@@ -104,6 +104,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "paint_by_recipe",
     "paint_drawing",
     "paper_plate",
+    "pastel",
     "pen_casing",
     "pigment",
     "pigment_densities",
@@ -137,6 +138,7 @@ INK_PUBLIC: tuple[str, ...] = (
 )
 
 LETTERS_PUBLIC: tuple[str, ...] = (
+    "CRAYONED",
     "ENGRAVED",
     "PENCILLED",
     "PENNED",
