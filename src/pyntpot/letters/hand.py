@@ -49,6 +49,7 @@ from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.polyline import Point, cumulative_length, deform_line
 from pyntpot.ink.raster import fill_cov
 from pyntpot.ink.sheet import Canvas
+from pyntpot.letters.faces import face_path
 from pyntpot.letters.font import OutlineFont
 from pyntpot.letters.font import load as load_font
 from pyntpot.letters.setting import Mark, Setting
@@ -85,7 +86,7 @@ class Hand:
     def __init__(self, face: FaceStyle, hand: HandStyle, trace: str | None = None) -> None:
         """Open the face the style names."""
         self.trace = trace or face.label_trace
-        self.font = load_font(face.label_face or None, self.trace)
+        self.font = load_font(str(face_path(face.label_face)), self.trace)
         self.seed = int(hand.label_seed)
 
     def measure(self, text: str, size: float, tracking: float = 0.0) -> tuple[float, float]:
@@ -181,7 +182,14 @@ class Hand:
     def _set(
         self, setting: Setting, rng: np.random.Generator, *, whole: bool
     ) -> list[tuple[list[Point], float]]:
-        """A setting's paths with the angle of the line each is on: pen strokes, or whole outlines."""
+        """A setting's paths with the angle of the line each is on: pen strokes, or whole outlines.
+
+        Raises:
+            ValueError: When the setting asks for a face, small capitals or a rise.
+        """
+        if setting.face or setting.small_caps or setting.rise:
+            msg = "a hand writes in its own face: lay a setting with a face, small_caps or rise with inscribe"
+            raise ValueError(msg)
         if setting.path is not None:
             return self._along(setting, setting.path, rng, whole=whole)
         if setting.anchor is not None:

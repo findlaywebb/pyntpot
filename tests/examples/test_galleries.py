@@ -12,7 +12,7 @@ from support.examples import load_example, run_example
 SMALL = 360
 
 BRUSH_FIGURES = ("riv-str-lan", "maj", "trk")
-PIGMENT_FIGURES = ("roles", "painters", "glazes", "palettes")
+PIGMENT_FIGURES = ("roles", "painters", "body", "glazes", "palettes")
 
 
 def _pigment_gallery():

@@ -17,7 +17,7 @@ from pyntpot.ink.stamping_batch import stamp_many
 BRUSHES = ("MAJ6-e", "RIV1-a", "RIV5-a", "RIV7-a", "MAJ2-a")
 SHAPE = (70, 90)
 
-#: A stroke: where it starts, its length, its way, its points and its width profile.
+#: A stroke as Hypothesis draws it: x, y, length, direction, points and width profile.
 type Drawn = tuple[float, float, float, float, int, tuple[float, ...] | None]
 
 lengths = st.one_of(st.floats(0.0, 9.0), st.floats(9.0, 80.0))
