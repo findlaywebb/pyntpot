@@ -92,6 +92,7 @@ nav:
       # The pictures' pages. To write these lines again: PYTHONPATH=tests uv run python tests/golden/make_pictures.py
       - pictures/index.md
       - Data by hand: pictures/data-by-hand.md
+      - Natural history: pictures/natural-history.md
       - Showpieces: pictures/showpieces.md
       # The end of the pictures' pages.
       - gallery.md

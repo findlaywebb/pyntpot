@@ -11,6 +11,12 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality).
 
+## [Natural history](natural-history.md)
+
+[![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
+
+[Eggs of British birds](natural-history.md#eggs-of-british-birds).
+
 ## [Showpieces](showpieces.md)
 
 [![Koi](showpieces/thumbnails/koi.webp "Koi")](showpieces.md#koi)
