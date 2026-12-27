@@ -41,7 +41,7 @@ And `ink_lines` takes 1.2 to 1.7 ms a stroke however short it is, so 20,000 stro
 - [ ] `ink_lines` with a brush is faster for short strokes, and every pixel is the same to the bit. The target
       is a fifth of today's time for 2000 strokes of 6 px. If it is missed, #284 stays open with the new numbers.
 - [ ] A line of no length is a dot of the pen's width, with every pen.
-- [ ] `Pen.scaled` gives the same pen for a larger picture.
+- [ ] The same picture on a sheet of another `scale` is the same strokes, dots and grain, larger or smaller.
 - [ ] No golden, docs image or pinned hash moves.
 - [ ] A chart drawn with these, beside a crop of Playfair's at 1:1, and what is still wrong with it said.
 

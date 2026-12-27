@@ -32,8 +32,17 @@ Class methods `Pen.pointed(width_px)`, `Pen.ruling(width_px)`, `Pen.pencil(width
 | `ragged_px` | how far the tooth moves an ink edge | 0.35 | 0.35 | 0 | 0 |
 | `dry` | catches the tooth, and builds up | no | no | yes | yes |
 
-`unit` (1) is the pixels to one of the pen's own lengths, as `Brush.unit` is: the noise cells and the 60 px of `speed`
-are measured in it. **`Pen.scaled(k)`** gives the pen for a picture `k` times the size: every `_px` field and `unit` times `k`. The paper's tooth stays in pixels.
+### Scale
+
+The run's one rule, which takes the place of the review's fourth point. Handed a sheet, positions and arrays are render pixels, lengths are at
+full size, and the function multiplies them by `Sheet.scale` (spec 031). With no sheet, a function works at full size and its caller multiplies the points.
+- `ink_lines`, `tint`, `engraved_border` and `hand_colour` read `sheet.scale`. There is no `Pen.scaled`.
+- `ink_lines` works a pen out on the lines over the scale, so its noise is the same at every scale, and multiplies positions and widths as it lays them. With a
+  brush it stamps `scaled_brush(brush, scale)`, keyed on the line over the scale. `scaled_brush` gives back its brush for a factor under 1; it is extended to scale it.
+- `ruled`, `dashes`, `grid_lines`, `box_lines`, `brace`, `arrow`, `axis`, `scale_bar` and `leader` work at full size. `LabelledLines.scaled(k)` multiplies positions, and leaves a
+  setting's size, which whoever writes it on a sheet multiplies. `stipple`'s spacing is in its tone's own pixels, as `hatch`'s is.
+- `misfit` takes a mask and has noise of fixed sizes, so it takes `scale=1.0`.
+- At a scale of 1 no pixel moves.
 
 **`ink_lines(lines, brush: Brush | Pen, sheet, *, seed=0, widths=None)`**: the parameter keeps its name, so no
 call breaks. A `Pen` goes to `pen_density` in `pen_inking.py`. All strokes are laid in one pass:
@@ -96,7 +105,7 @@ Each line draws from `keyed_rng(seed, word, *line_key(line, 0.25))`, so a line i
   across; and it thins along `angle`, over the extent of the tone, as the hand tires, so a caller tints one wedge a call. It is set against the scan by
   its mean and its spread at each scale. Stipple is `stipple`, its dots wider where it is darker, and ruled is parallel lines cut to the tone
   and as wide as it asks. Both are laid with a `Pen` through `pen_density`. Work is done inside the tone's own box.
-- **`misfit(cover, *, miss_px=3.0, shift_px=(0.0, 0.0), seed=0) -> np.ndarray`** in `hand_colouring.py`: the mask read
+- **`misfit(cover, *, miss_px=3.0, shift_px=(0.0, 0.0), scale=1.0, seed=0) -> np.ndarray`** in `hand_colouring.py`: the mask read
   bilinearly at places moved by noise of 120 and 26 px, at most `miss_px` across and as much down, plus a shift of the whole.
 - **`hand_colour(cover, sheet, *, body=0.35, miss_px=3.0, runs=math.pi / 2, seed=0) -> np.ndarray`**: `wash` of the misfit, its body from
   0.8 to 1.2 of `body` along the angle `runs`. A caller who wants other wash settings calls `misfit` and `wash`.
@@ -141,7 +150,7 @@ for #284 is rewritten with the new numbers, not deleted. If any step cannot be m
 
 - new in `src/pyntpot/ink/`: `pen.py`, `pen_path.py`, `pen_inking.py`, `grain.py`, `drawn_lines.py`, `frame_lines.py`,
   `tinting.py`, `stippling.py`, `placed_points.py`, `hand_colouring.py`, `stamping_batch.py`; new in `src/pyntpot/letters/`: `labelled_lines.py`
-- `ink/line_inking.py`; `ink/hatching.py` (the move of `_Placed` only); `ink/__init__.py` and `letters/__init__.py` (exports and docstrings)
+- `ink/line_inking.py`; `ink/brush.py` (`scaled_brush` for a factor under 1); `ink/hatching.py` (the move of `_Placed` only); `ink/__init__.py` and `letters/__init__.py` (exports and docstrings)
 - new tests of the same names in `tests/unit/ink/` and `tests/unit/letters/`; `tests/property/test_stamping_batch.py`;
   `tests/benchmarks/test_ink.py`; `tests/unit/test_public_api.py`; `tests/architecture/public_surface.txt`
 - `docs/decisions/0112-draughtsmans-lines.md` and its row; `docs/reference/ink.md`, `docs/reference/letters.md`; `GLOSSARY.md` and
@@ -153,7 +162,7 @@ for #284 is rewritten with the new numbers, not deleted. If any step cannot be m
 
 ## Files to leave alone
 
-- `stamping.py`, `deposit.py`, `tip.py`, `brush.py`, `pad.py`: read, never changed. `stamping_batch.py` calls what it can of them.
+- `stamping.py`, `deposit.py`, `tip.py`, `pad.py`: read, never changed. `stamping_batch.py` calls what it can of them.
 - `textures.py`, `washing.py`: used as they are. `washing.py` is spec 027's.
 - Everything spec 030 adds, `redraw_line` among it.
 - `letters/setting.py`, `hand.py`, `nib.py`: spec 028's. Everything in `maps`.
@@ -161,7 +170,8 @@ for #284 is rewritten with the new numbers, not deleted. If any step cannot be m
 
 ## Test plan
 
-- Pen: a dot of 3 px has the area of its disc within a tenth with every pen, and nothing with a brush; `scaled`; a dry stroke is as dark at any step and no
+- Pen: a dot of 3 px has the area of its disc within a tenth with every pen, and nothing with a brush; at half the scale the same strokes at
+  half the width; a dry stroke is as dark at any step and no
   darker for being bent; a line pulled down is wider than one pushed up, by the swell; the start is wider than the middle and the end narrower;
   the summed density of a plain line is its length times its width within 5%, at 0.8, 1.5, 4 and 8 px; a crossing in ink is no darker than
   its lines, in pencil it is; at 45 degrees a line is as wide as at 0; no line is a bare density; a line off the sheet lays nothing and
