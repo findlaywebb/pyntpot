@@ -38,7 +38,8 @@ A change to a group moves the digests it feeds, and only those plates are painte
 | `paper_worn` | number | `0.2` | Strength of the worn border. |
 | `paper_vignette` | number | `0.05` | Strength of the vignette. |
 | `paper_foxing` | number | `0.09` | Strength of the foxing. |
-| `paper_edge` | one of `classic`, `warm` | `"warm"` | The look of the edge and the foxing. `"warm"` browns a narrow, uneven edge and flecks the sheet with small rust specks; `"classic"` is the grey vignette and broad grey smudges. |
+| `paper_edge` | one of `aged`, `classic`, `warm` | `"warm"` | The look of the edge and the foxing. `"warm"` browns a narrow, uneven edge and flecks the sheet with small rust specks; `"classic"` is the grey vignette and broad grey smudges; `"aged"` is an old sheet's, in patches toward tan with a rim rubbed paler in places, where `paper_vignette` is the strength of the patches, `paper_worn` that of the rim, and `paper_foxing` is not read. |
+| `paper_pulp` | number | `0.0` | Strength of the flecks, blotches and fibres of a toned paper. 0.2 suits a pale one and 0.35 a dark one. |
 | `sheet_seed` | integer | `11` | Seed of the paper's noise fields, so the same box paints the same paper. |
 | `km_glazing` | boolean | `true` | Composite the pigment stack by Kubelka-Munk glazing instead of multiply. |
 | `km_transparency` | number | `0.06` | Transparency of ink, and of a `cover.pigments` entry built in Python with a transparency of `None`. A theme never reaches it: every cover class has a built-in transparency. |
