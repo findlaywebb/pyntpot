@@ -196,6 +196,22 @@ class TestDrawingBoard:
             pytest.approx(100, abs=3),
         )
 
+    @pytest.mark.parametrize("size", [17.0, 20.0, 25.0, 30.3])
+    def test_a_character_alone_is_ruled_in_its_place(self, size) -> None:
+        """One figure or letter has nothing to be spread between, and stands with its middle where it was set."""
+        letters = "0258EHOX"
+        words = [
+            Setting(char, size, anchor=(50 + 50 * n, 60), align="middle", face="engraver-roman")
+            for n, char in enumerate(letters)
+        ]
+        layers = chart_layers(Chart((450, 100), [Drawn(words=words)], manner=GOUACHE))
+        ink = layers.words[-1][0] > 0.1
+        middles = []
+        for n in range(len(letters)):
+            columns = np.flatnonzero(ink[:, 25 + 50 * n : 75 + 50 * n].any(axis=0))
+            middles.append((columns.min() + columns.max() + 1) / 2)
+        assert middles == pytest.approx([25] * len(letters), abs=1.5)
+
     def test_a_character_with_no_strokes_is_left_to_the_face(self) -> None:
         """The word is lettered all the same, and by the other way."""
         words = [Setting(text, 24, anchor=(60, 100)) for text in ("Work", "Wörk")]
