@@ -38,8 +38,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
+[![Enso](east-asian-ink/thumbnails/enso.webp "Enso")](east-asian-ink.md#enso)
+[![Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink/thumbnails/bamboo-in-wind.webp "Bamboo in wind, after Wen Tong and Zheng Xie")](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Enso](east-asian-ink.md#enso), [Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie).
 
 ## [Abstracts](abstracts.md)
 
