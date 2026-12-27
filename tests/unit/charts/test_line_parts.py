@@ -32,6 +32,18 @@ def test_a_line_has_no_level_where_it_is_not() -> None:
     assert np.isnan(level[[1, 3]]).all()
 
 
+@pytest.mark.parametrize(("colour", "clear"), [(None, 9), ("", 0)], ids=["striped", "bare"])
+def test_a_name_is_over_its_line_and_so_far_along(colour, clear) -> None:
+    """Its middle is a quarter of the way along, and its feet are clear of the line and of the stripe on it."""
+    wide = Panel((0, 0, 1000, 200), across=Linear(0, 10), up=Linear(0, 20))
+    part = Curve(wide, [0, 10], [10, 10], name="Imports", name_at=0.25, colour=colour)
+    (word,) = part.drawn(COPPER_ENGRAVING).words
+    path = np.asarray(word.path)
+    assert (word.text, word.size) == ("Imports", COPPER_ENGRAVING.type_size(1.1))
+    assert path[:, 0].mean() == pytest.approx(250, abs=1)
+    assert 0.2 * word.size < 100 - clear - path[:, 1].max() < word.size
+
+
 class TestAlone:
     """A value with nothing beside it to draw a line to."""
 

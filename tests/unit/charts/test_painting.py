@@ -285,6 +285,16 @@ class TestWhatCannotBePainted:
         with pytest.raises(ValueError, match=message):
             paint_chart(Chart((200, 200), [drawn], manner=PLAIN))
 
+    @pytest.mark.parametrize(
+        "off", [(-110, 0), (0, -110), (250, 0), (0, 250)], ids=["left", "top", "right", "foot"]
+    )
+    def test_each_side_of_the_page_is_an_edge(self, off, caplog) -> None:
+        """A shape past any one of them is told of, and one over the page's corner is not."""
+        there = self.GOOD - self.GOOD.min(axis=0)
+        shapes = [there + off, there - np.ptp(there, axis=0) / 2]
+        Chart((200, 200), [Drawn(colours=[Coloured(shapes, "#b0182f")])], manner=PLAIN).drawn()
+        assert caplog.messages == ["1 of 2 shapes in #b0182f: off the page, and not seen"]
+
     def test_a_thing_off_the_page_is_told_of(self, caplog) -> None:
         """Words and colour that no part of the page has are named in the log, and what is half on it is not."""
         far = np.array([1000.0, 0])
