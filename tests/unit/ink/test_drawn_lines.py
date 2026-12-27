@@ -73,9 +73,9 @@ class TestDashes:
     def test_an_odd_pattern_is_taken_twice(self) -> None:
         """One length is a dash and a gap; three are three dashes and three gaps, in turn."""
         one = dashes([[(0, 0), (20, 0)]], pattern_px=(5,), vary=0)
-        assert [line[:, 0].tolist() for line in one] == [[0, 5], [10, 15], [20]]
+        assert [line[:, 0].tolist() for line in one] == [[0, 5], [10, 15]]
         three = dashes([[(0, 0), (12, 0)]], pattern_px=(1, 2, 3), vary=0)
-        assert [line[:, 0].tolist() for line in three] == [[0, 1], [3, 6], [7, 9], [12]]
+        assert [line[:, 0].tolist() for line in three] == [[0, 1], [3, 6], [7, 9]]
 
     def test_a_start_goes_round_an_odd_pattern(self) -> None:
         """Twenty pixels are two whole turns of a dash and a gap of 5, so 22 starts where 2 does."""
@@ -106,6 +106,26 @@ class TestDashes:
         gaps = np.diff([dot[0, 0] for dot in dots])
         assert 5.3 < gaps.min() < 5.8
         assert 6.2 < gaps.max() < 6.7
+
+    @pytest.mark.parametrize("k", [1.0, 0.1, 0.3, 0.7])
+    def test_a_dash_that_only_touches_an_end_is_not_drawn(self, k: float) -> None:
+        """A line that ends as a gap does, or begins as one does, has no blob there, at any scale."""
+        long, dash, gap, dot = (k * length for length in (60, 6, 6, 0))
+        ends = dashes([[(0, 0), (long, 0)]], pattern_px=(dash, gap), vary=0)
+        begins = dashes([[(0, 0), (long, 0)]], pattern_px=(dash, gap), start_px=dash, vary=0)
+        assert [len(cut) for cut in (ends, begins)] == [5, 5]
+        assert min(math.dist(*line) for line in ends + begins) == pytest.approx(dash)
+        dots = dashes([[(0, 0), (long, 0)]], pattern_px=(dot, gap), vary=0)
+        assert [line.shape for line in dots] == [(1, 2)] * 11
+        assert [dots[0][0, 0], dots[-1][0, 0]] == [0, long]
+
+    def test_a_short_dash_and_a_line_of_no_length_are_drawn(self) -> None:
+        """A dash of next to nothing is a dash wherever it lies, and a dot is drawn if it is in one."""
+        tiny = dashes([[(0, 0), (9, 0)]], pattern_px=(1e-9, 3), vary=0)
+        assert [round(line[0, 0]) for line in tiny] == [0, 3, 6, 9]
+        dot = [(4.0, 4.0), (4.0, 4.0)]
+        shown = [len(dashes([dot], pattern_px=(6, 6), start_px=at, vary=0)) for at in (0, 3, 6, 9)]
+        assert shown == [1, 1, 0, 0]
 
     def test_a_dash_keeps_the_lines_bends(self) -> None:
         """A dash that passes a corner has a point there."""
