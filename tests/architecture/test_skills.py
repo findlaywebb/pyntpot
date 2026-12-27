@@ -3,7 +3,8 @@
 A skill is read in place of the code, so a name that has gone sends an agent the wrong way in silence. Three
 claims are checked in every Markdown file and script of every skill: a backticked dotted `pyntpot.…` path
 resolves; a backticked path to a file of the repository, or of a skill, is one; and each name a script
-imports from `pyntpot`, or from a helper beside the gallery's pictures, is in what it names. A bare name, such as `wash`, is not checked, so a skill
+imports from `pyntpot`, or from a helper beside the gallery's pictures, is in what it names, as is each it takes from
+`charts`, the one package a script may import whole (ADR 0117). A bare name, such as `wash`, is not checked, so a skill
 gives a name its module path where it first matters. A path with a `<placeholder>` in it is passed over.
 
 It runs no script, and it does not judge what a skill says.
@@ -22,6 +23,8 @@ PICTURES = REPO_ROOT / "examples" / "pictures"
 _DOTTED = re.compile(r"`(?P<path>pyntpot(?:\.\w+)+)(?:\([^`]*\))?`")
 _FILE = re.compile(r"`(?P<path>[\w.-]+/[\w./-]*\w\.(?:md|py|svg|toml|npz|json))`")
 _OWN = ("scripts/", "reference/")
+#: The packages a script may import whole, and name each thing by.
+_WHOLE_PACKAGES = ("charts",)
 
 
 def _pages() -> list[Path]:
@@ -38,6 +41,8 @@ def _is_file(named: str, page: Path) -> bool:
 
 def _offered(module: str) -> set[str] | None:
     """Return what a package of ours exports or a picture's helper defines, and `None` for any other module."""
+    if module == "pyntpot":
+        return {*importlib.import_module(module).__all__, *_WHOLE_PACKAGES}
     if module.split(".", maxsplit=1)[0] == "pyntpot":
         return set(importlib.import_module(module).__all__)
     helper = PICTURES / f"{module}.py"
@@ -48,7 +53,7 @@ def _offered(module: str) -> set[str] | None:
 
 
 def _missing_imports(code: str) -> list[str]:
-    """Return each name that a script's `from ... import` lines ask of us and do not get."""
+    """Return each name that a script's imports, and what it takes from a whole package, ask of us and do not get."""
     missing: list[str] = []
     for node in ast.walk(ast.parse(code)):
         if isinstance(node, ast.ImportFrom) and node.module is not None:
@@ -57,6 +62,10 @@ def _missing_imports(code: str) -> list[str]:
                 missing.extend(
                     f"{node.module}.{one.name}" for one in node.names if one.name not in offered
                 )
+        match node:
+            case ast.Attribute(value=ast.Name(id=package), attr=name) if package in _WHOLE_PACKAGES:
+                if name not in (_offered(f"pyntpot.{package}") or ()):
+                    missing.append(f"pyntpot.{package}.{name}")
     return missing
 
 
@@ -99,11 +108,14 @@ def test_every_name_a_skills_script_imports_is_public() -> None:
 
 
 def test_a_name_that_is_gone_is_found() -> None:
-    """The checks fail for a name `pyntpot.ink` or a kit does not have, and for a file that is not there."""
+    """The checks fail for a name `pyntpot.ink`, `charts` or a kit does not have, and for a file that is not there."""
     assert _missing_imports("from pyntpot.ink import wash, no_such_wash") == [
         "pyntpot.ink.no_such_wash"
     ]
     assert _missing_imports("from ink_plants_kit import bamboo_leaf, no_such_leaf") == [
         "ink_plants_kit.no_such_leaf"
+    ]
+    assert _missing_imports("from pyntpot import charts\ncharts.Bars\ncharts.NoSuchPart") == [
+        "pyntpot.charts.NoSuchPart"
     ]
     assert not _is_file("scripts/none.py", SKILLS / "tune-the-paint" / "SKILL.md")

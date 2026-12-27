@@ -10,17 +10,28 @@ One ink, five tones, even to the eye. They are `pyntpot.ink.INK_TONES`, by name:
 
 | Stroke | Numbers | Made by |
 | --- | --- | --- |
-| Bamboo leaf | `press` 0.16 at the entry, 1 at 0.36 to 0.5 of its length, 0.05 at the tip | `bamboo_leaf` |
-| Bamboo stem | `press` 1.04 at the ends of a joint, 0.91 in the middle; `edge` 0.1 to 0.35, `ends` -0.5; stops short of the joint | `bamboo_stem` |
+| Bamboo leaf | `press` 0.16 at the entry, 1 at 0.36 to 0.5 of its length, 0.05 at the tip; 8 to 10 times as long as broad; one in four dry | `bamboo_leaf` |
+| Bamboo stem | `press` 1.04 at the ends of a joint, 0.91 in the middle; `edge` 0.1 to 0.35, `ends` -0.5; stops short of the joint; the tone falls to 0.60 to 0.74 of itself at each one | `bamboo_stem` |
 | Axe-cut on rock | `lean` 0.7 to 0.9, `split` 0.8, `wet` 0.55, `carry` 6, `speed` 0.9 | `axe_cut` |
-| Flying white | `wet` 0.78, `carry` 24, `split` 0.6 | your own `BrushStroke` |
+| A trunk, loaded on one side | `edge` -1, `split` 0.75, `grain` 0.55, `carry` 5. Too much wet blur makes a tube of it | your own `BrushStroke` |
+| Pine needles | 3.5 to 10 px wide, 70 to 100 long, in three tones, black on the nearest tree only | `examples/pictures/pines_in_mist.py` |
+| Flying white | `wet` 0.78, `carry` 0.75 to 1.25 of the stroke's length, `split` 0.55 to 0.9 | your own `BrushStroke` |
 | A line of water | `wet` 0.8, pressed at each crest; a ripple is 5.5 to 8.5 times as long as it is high; two to five lines to a swell | `water_lines` |
 
 Bamboo stem, leaf and the other plants are in `examples/pictures/ink_plants_kit.py`; rock, moss and water in `examples/pictures/ink_strokes_kit.py`.
 
+## Wet ink on xuan
+
+`InkPage.soak` in `examples/pictures/ink_page_kit.py` lays strokes and lets their edges run: a `water` of 0.4 to 0.8.
+
+- It wets only the last 3 px of a full stroke's edge, and nothing where the hairs are dry. The laid black stays in the middle.
+- Soak the grey and the black apart, one after the other.
+- Keep wet petals and lobes 6 to 12 px apart. Wet leaves that overlap turn to mud.
+
 ## What makes each subject
 
 - **Bamboo**: joints as a gap, a stroke on one side or a full cup, about a third each. In one cluster leaves run from a thread to full press, three black and two turning grey.
+- **A flower in outline** stands clear of the twig, on a stalk that reaches it.
 - **An enso**: one landing and a swell to begin it. Turn the tip back within the stroke; laid as a second one, its seam shows. Slits bend with the hairs, and thrown drops are drawn out along their flight.
 - **Water**: dark along a crest and pale to nothing away from it, and a third fewer lines than you first want. Foam is a few hooked claws that all lean one way.
 

@@ -25,6 +25,7 @@ Six functions of `pyntpot.ink`: `cut_block`, `print_block`, `Impression`, `wood_
 
 - *A line round everything, one weight and nearly black, read as a comic.* 2.8 px round figures and 3.7 px round a mountain, printed at a `tone` of 0.55 to 0.7.
 - *A row of trees in a band looked like a hedge.* Ticks of 12 to 27 px from the foot of the print up, close, then in clumps, then one by one.
+- *A cloud that stopped at the frame looked pasted on.* Clouds and edges run on under it.
 - *Clouds were long smooth sausages.* Scallops of 17 to 50 px along a line that bends a little, three above it for one below.
 - *A streak of snow straight down the middle.* It has to wander by about a sixtieth of its length at each step.
 - *The claws of a breaking wave did not come from a rule in two tries.* A hook repeated along a crest reads as a feather boa. Draw them by hand, each one, or choose another subject.

@@ -12,6 +12,14 @@ Read off scans of the plates and off our own at about **1,100 px wide**. Multipl
 | Border, heavy and fine | 4.6 and 1.3, with 3 to 4 of paper between; `engraved_border`'s own widths suit a plate 1,280 wide |
 | Stripe of colour along a data line | about 4, anywhere from 2 to 6 within one line, straying about 2.5 from its hairline |
 
+A graph with a dense grid, at 3,200 px wide, wants three strengths, or the grid drowns the data. Each is a `Pen.ruling` with its `ink` set:
+
+| Line | Width in px | `ink` |
+| --- | --- | --- |
+| Finest, one for every ten minutes | 1.1 | 0.34 |
+| Main, the hours and the stations | 1.6 | 0.66 |
+| The data | 2.6 to 3.1 | 0.95 |
+
 How whole a thin line is, read the same way off scans 1,280 px wide and off our own pen: the ink summed across the line, a pixel at a time along it. A gap is under half the line's mean ink, and bare is under a fifth.
 
 | | Varies by | Gaps in 1,000 px | Longest | Bare in 1,000 px |
