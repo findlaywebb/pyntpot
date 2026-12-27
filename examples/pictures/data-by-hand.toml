@@ -77,6 +77,18 @@ width = 1200
 quality = 80
 
 [[picture]]
+script = "wealth_by_race"
+title = "The part of all household wealth held by Black households, the United States, 1989 to 2026"
+alt = "A tall gold field on a worn buff board, headed in heavy square capitals, with a thin black band along its foot that is as thin in 2026 as it was in 1989"
+how = """
+`pyntpot.charts` lays the two colours, in its `GOUACHE` manner, and rules the years; the capitals and the broken board are the helper's. The field is all the wealth there is at every date, so the height of the band is a share: 4.0 per cent at the left, 3.7 at the right, and between 3.3 and 4.7 at every date. The whole is written along the foot, and it grew ninefold.
+"""
+data = "The [Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html) of the Board of Governors of the Federal Reserve System, from September 1989 to September 2026, in the public domain. The names of the groups are the Board's. The dollars are those of each date, with nothing taken off for the rise in prices. The Board's file gives no number of households, so this is a share of wealth and says nothing of how many people share it. At the last date Black households held 1.5 per cent of the shares and mutual funds and 13 per cent of the consumer debt. The manner is that of the charts W. E. B. Du Bois and his students at Atlanta University drew for Paris in 1900; the plate is ours, and copies none of theirs."
+reads = ["modern/wealth-by-race.json"]
+width = 1200
+quality = 80
+
+[[picture]]
 script = "wheat_and_wages"
 title = "The price of wheat, and wages, 1565 to 1821"
 alt = "An engraved chart on old folded paper. Fifty-two yellow bars, shaded with ruled lines, give the price of wheat from 1565 to 1821 and climb steeply after 1790. Below them a red line of wages rises slowly over a blue wash, and twelve tinted boxes along the top give the reigns."

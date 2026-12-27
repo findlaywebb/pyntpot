@@ -51,6 +51,21 @@ SHARP, LEVEL, UPRIGHT = -0.5, 0.5, 0.15
 MARGIN = 9.0
 #: How much of the board about a shape is worked on with it, in pixels.
 AROUND = 40.0
+#: How high the heavy capitals of a title are and how wide their pen, in full-size pixels.
+TALL, PEN = 48.0, 7.9
+#: A sign for per cent: how far it stands from its figures, and how wide it is, as shares of their height.
+GAP, WIDE = 0.34, 1.08
+
+
+def _ring(x: float, y: float) -> list[tuple[float, float]]:
+    """A small ring with its corners cut off, about a place, begun in the middle of a side."""
+    corners = [(0.17, 0.0), (0.17, 0.10), (0.09, 0.19), (-0.09, 0.19), (-0.17, 0.10)]
+    half = [*corners, *((-a, -b) for a, b in corners)]
+    return [(x + a, y + b) for a, b in [*half, half[0]]]
+
+
+#: Its two rings and its long stroke, right and down from the left end of the line it stands on, in the same shares.
+PERCENT = (_ring(0.17, -0.73), _ring(0.91, -0.19), [(0.30, 0.16), (0.78, -1.14)])
 
 type Places = np.ndarray | Sequence[tuple[float, float]]
 
@@ -157,13 +172,26 @@ class Board:
 
     def title(self, text: str, middle: tuple[float, float], span: float) -> Self:
         """A line of the heavy capitals, `span` wide, laid dark and solid between two pencil lines."""
-        high, pen = 48.0, 7.9
-        shape = Capitals(high=high, pen=pen, rounding=0.11, unsure=0.006, cut=True, stretch=0.86)
-        how = spread(text, shape, span * LARGER)
         x, y = (v * LARGER for v in middle)
         half = span * LARGER / 2
-        guides = [[(x - half, y + up), (x + half, y + up + 1)] for up in (-high, 0)]
+        guides = [[(x - half, y + up), (x + half, y + up + 1)] for up in (-TALL, 0)]
         plate = self.plate.ink(ruled(guides, over_px=30, seed=round(y)), Pen.pencil(1.1), LEAD)
+        return self._with(plate).heavy(text, middle, span)
+
+    def heavy(
+        self,
+        text: str,
+        middle: tuple[float, float],
+        span: float,
+        *,
+        high: float = TALL,
+        hue: str = INK,
+    ) -> Self:
+        """A line of the heavy capitals, `span` wide and `high` full-size pixels tall, with no pencil lines."""
+        pen = PEN * high / TALL
+        how = spread(text, _cut(high), span * LARGER)
+        x, y = (v * LARGER for v in middle)
+        plate = self.plate
         strokes = ruled_capitals(text, how, [(x, y)], align="middle", seed=self.seed)
         pieces = broad(_squared(strokes, (y - high, y), pen), pen)
         k, (h, w) = plate.sheet.scale, plate.shape
@@ -172,6 +200,21 @@ class Board:
         rows = (np.arange(h, dtype=np.float32)[:, None] + 0.5) / k
         solid = solid * ramp(np.minimum(rows - (y - high), y - rows) * k, -0.5, 0.5)
         solid = misfit(solid, miss_px=0.4, scale=k, seed=self.seed)
+        return self._with(plate.cover(0.96 * solid, hue))
+
+    def percent(self, number: str, at: tuple[float, float], high: float) -> Self:
+        """A percentage about a place: heavy figures, and a sign of the same pen, its two rings small and its stroke long."""
+        pen = PEN * high / TALL
+        figures = 1.12 * _cut(high).wide(number)
+        first = at[0] * LARGER - (figures + (GAP + WIDE) * high) / 2
+        board = self.heavy(
+            number, ((first + figures / 2) / LARGER, at[1]), figures / LARGER, high=high
+        )
+        corner = np.array([first + figures + GAP * high, at[1] * LARGER])
+        pieces = broad([np.array(stroke) * high + corner for stroke in PERCENT], pen)
+        plate, (h, w) = board.plate, board.plate.shape
+        solid = filled(plate.scaled(pieces), w=w, h=h)
+        solid = misfit(solid, miss_px=0.4, scale=plate.sheet.scale, seed=self.seed)
         return self._with(plate.cover(0.96 * solid, INK))
 
     def label(
@@ -192,12 +235,26 @@ class Board:
         return self._with(self.plate.ink(strokes, _whole(pen), INK, seed=self.seed))
 
     def finish(self, number: int, path: Path) -> Path:
-        """Age the board, wear its edges, say in pencil whose plate it is after, and save it."""
+        """Say in pencil whose plate it is after, and save it on its worn board."""
         words = f"After plate {number} by W. E. B. Du Bois and his students, Atlanta, for Paris in 1900, reworded"
-        note = Setting(words, 34, (170, HEIGHT - 130), face="notebook-cursive")
-        plate = self.plate.letter([note], PENCILLED, seed=self.seed)
+        return self.signed([words], path)
+
+    def signed(self, rows: Sequence[str], path: Path) -> Path:
+        """Write some rows in pencil at the foot, age the board, wear its edges, and save it."""
+        feet = [HEIGHT - 130 - 48 * n for n in range(len(rows))][::-1]
+        notes = [
+            Setting(row, 34, (170, y), face="notebook-cursive")
+            for row, y in zip(rows, feet, strict=True)
+        ]
+        plate = self.plate.letter(notes, PENCILLED, seed=self.seed)
         plate = plate.age(seed=self.seed, toned=0.45)
         return _worn(plate, self.seed).write(path)
+
+
+def _cut(high: float) -> Capitals:
+    """The heavy capitals, so many full-size pixels high."""
+    pen = PEN * high / TALL
+    return Capitals(high=high, pen=pen, rounding=0.11, unsure=0.006, cut=True, stretch=0.86)
 
 
 def _squared(
