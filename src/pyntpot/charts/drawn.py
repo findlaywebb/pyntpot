@@ -1,0 +1,122 @@
+"""What a part of a chart wants drawn, before there is any paper.
+
+Key types: `Drawn`, a part's shapes, stripes, lines and words; `Coloured`, shapes to colour; `Striped`, lines to
+follow with a broad brush; `Inked`, lines and the pen that draws them; `ChartPart`, what every part can do.
+
+Everything is in full-size pixels and nothing has a density: how colour goes on and how wide a pen is are
+the `Manner`'s, and the painter puts the two together. A `Drawn` is itself a part, so shapes, lines and settings of a
+caller's own go into a chart as one.
+
+Invariants: these are frozen, and hold the caller's own arrays, which nothing writes into.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, Protocol, Self
+
+import numpy as np
+
+from pyntpot.ink import Box, Pen
+from pyntpot.letters import LabelledLines, Setting
+
+if TYPE_CHECKING:
+    from pyntpot.charts.manner import Manner
+
+PenName = Literal["hair", "fine", "outline", "heavy"]
+"""One of a manner's four pens, from a grid's to a border's."""
+
+
+@dataclass(frozen=True)
+class Coloured:
+    """Shapes filled with one colour.
+
+    Attributes:
+        shapes: Each shape's outline, `(n, 2)` full-size pixels.
+        colour: A `#rrggbb`, or a pigment's name.
+        holes: Shapes the colour is kept out of.
+        strength: How strong the colour is beside the manner's own, one for all or one for each shape.
+        solid: Whether the shapes stand in front: hairlines stop at them, as a grid does at a bar, and no other
+            colour is laid where they are.
+    """
+
+    shapes: Sequence[np.ndarray]
+    colour: str
+    holes: Sequence[np.ndarray] = ()
+    strength: float | Sequence[float] = 1.0
+    solid: bool = False
+
+
+@dataclass(frozen=True)
+class Striped:
+    """Lines followed with a loaded brush, as Playfair's colourist followed the engraver's.
+
+    Attributes:
+        lines: The lines, `(n, 2)` full-size pixels each: the middle of the stripe.
+        colour: A `#rrggbb`, or a pigment's name.
+        width_px: How wide the brush is.
+    """
+
+    lines: Sequence[np.ndarray]
+    colour: str
+    width_px: float = 9.0
+
+
+@dataclass(frozen=True)
+class Inked:
+    """Lines and what they are drawn with.
+
+    Attributes:
+        lines: The lines, `(n, 2)` full-size pixels each.
+        pen: One of the manner's pens, by name, or a pen of the caller's.
+        hand: `"ruled"` against a straightedge, a stroke for each straight run; `"free"`, as loosely as the
+            manner's hand; or `"exact"`, through the points as they are.
+        gives_way: Whether the lines stop where a solid shape or a word stands.
+        dash_px: The lengths of a dash and of the gap after it; empty for a whole line.
+        colour: A `#rrggbb`, or empty for the manner's black.
+    """
+
+    lines: Sequence[np.ndarray]
+    pen: PenName | Pen = "outline"
+    hand: Literal["ruled", "free", "exact"] = "ruled"
+    gives_way: bool = False
+    dash_px: tuple[float, ...] = ()
+    colour: str = ""
+
+
+@dataclass(frozen=True)
+class Drawn:
+    """What a part wants drawn: colour that goes under, ink that goes over, and words that go last.
+
+    Attributes:
+        colours: Shapes to fill.
+        stripes: Lines to follow with a broad brush, over the shapes.
+        lines: Lines to ink.
+        borders: Boxes to rule an engraved border round.
+        words: Settings to letter. One with an `ink` of `"label"` is in the manner's black, and one with no `face`
+            in the manner's face for words.
+        clear: Shapes of bare paper that hairlines stop at, besides those round each word.
+    """
+
+    colours: Sequence[Coloured] = ()
+    stripes: Sequence[Striped] = ()
+    lines: Sequence[Inked] = ()
+    borders: Sequence[Box] = ()
+    words: Sequence[Setting] = ()
+    clear: Sequence[np.ndarray] = ()
+
+    @classmethod
+    def of(cls, labelled: LabelledLines, pen: PenName | Pen = "fine") -> Self:
+        """The strokes and words of an `axis`, a `scale_bar` or a `leader` from `pyntpot.letters`."""
+        return cls(lines=(Inked(labelled.lines, pen),), words=tuple(labelled.words))
+
+    def drawn(self, manner: "Manner") -> "Drawn":
+        """Itself: what is drawn already is a part of a chart as it stands."""
+        return self
+
+
+class ChartPart(Protocol):
+    """A thing a chart shows: its grid, its bars, a note. Anything with this method is one."""
+
+    def drawn(self, manner: "Manner") -> Drawn:
+        """What it wants drawn, in full-size pixels, in a manner whose type size and pots it reads."""
+        ...
