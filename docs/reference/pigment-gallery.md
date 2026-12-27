@@ -1,6 +1,6 @@
 # Pigment gallery
 
-Every pigment of the registry painted, so a colour can be chosen by eye and not by hex. `PIGMENT_REGISTRY` from `pyntpot.ink` holds 25 pigments, the fifteen a map names by role and the ten a painter names by tube; this page shows each as three washes, then how six pairs glaze and what the bundled palettes name. For the tables of every key, see [Pigments](pigments.md).
+Every pigment of the registry painted, so a colour can be chosen by eye and not by hex. `PIGMENT_REGISTRY` from `pyntpot.ink` holds the fifteen a map names by role, the ten a painter names by tube and the five of Chinese and Japanese ink painting; this page shows each as three washes, then how six pairs glaze and what the bundled palettes name. For the tables of every key, see [Pigments](pigments.md).
 
 Every figure is painted on `paper_plate` paper. A wash is the pigment at a density of 0.3, 0.6 or 0.9, glazed by Kubelka-Munk at the pigment's own transparency, so a pigment that covers shows a flatter, duller wash than one that stains. The transparency, and the Colour Index code where the registry records one, are lettered beside each row and repeated in its table. There is no ink bar: the three strengths, glazed, are how the figures show transparency.
 
@@ -46,6 +46,20 @@ Every figure is painted on `paper_plate` paper. A wash is the pigment at a densi
 | 8 | `perylene_maroon` | `#5a1f27` | 0.04 | `PR179` |
 | 9 | `quinacridone_rose` | `#b8215e` | 0.05 | `PV19` |
 | 10 | `paynes_grey` | `#3b4452` | 0.10 | none |
+
+## Ink and mineral pigments
+
+![The five pigments of ink painting, one row each: pine soot, oil soot, cinnabar, azurite and malachite. Each row holds three washes, light to deep from left to right, with the transparency lettered at the right and the Colour Index code of the two soots. Thin, the pine soot is a bluish grey and the oil soot a brownish one.](../images/reference/pigment-gallery-inks.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="inks"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down. All five cover, so no drawing's colour is matched to one. A soot is already most of the way to black at 0.3: `INK_TONES` names five densities that step evenly. The minerals are named as they are dug, and have no Colour Index code.
+
+| Row | Name | Colour | Transparency | Colour Index |
+| --- | --- | --- | --- | --- |
+| 1 | `pine_soot` | `#23262b` | 0.50 | `PBk6` |
+| 2 | `oil_soot` | `#231d19` | 0.50 | `PBk6` |
+| 3 | `cinnabar` | `#b5321f` | 0.70 | none |
+| 4 | `azurite` | `#2f5c94` | 0.60 | none |
+| 5 | `malachite` | `#4a8f72` | 0.65 | none |
 
 ## Glaze pairs
 

@@ -82,7 +82,8 @@ def wash_rows(
         raise ValueError(f"a sheet is at least 1 pixel wide, got {width}")
     if not strengths:
         raise ValueError("a pigment is painted at one strength or more, got none")
-    found = [PIGMENT_REGISTRY.get(name) for name in names or PIGMENT_REGISTRY.names()]
+    washes = [pigment.name for pigment in PIGMENT_REGISTRY.pigments if not pigment.covers]
+    found = [PIGMENT_REGISTRY.get(name) for name in names or washes]
     unit = width / PIGMENT_SHEET_W
     left, top, gap, cell_h = (round(design * unit) for design in (215, 40, 8, 26))
     across = len(strengths)
@@ -127,7 +128,7 @@ def paint_pigment_sheet(
 
     Args:
         names: The pigments, each a name in `PIGMENT_REGISTRY`, down the sheet in this order;
-            None, or none, is every pigment in the registry.
+            None, or none, is every pigment in the registry that does not cover (`Pigment.covers`).
         strengths: The strength of each wash in a row, across: `wash`'s `body`.
         width: The sheet's width in pixels. Everything on it is scaled to match.
 

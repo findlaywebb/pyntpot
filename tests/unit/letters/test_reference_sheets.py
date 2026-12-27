@@ -40,7 +40,9 @@ class TestPigmentSheet:
 
     def test_every_registry_pigment_is_a_row(self):
         """Named no pigments, the sheet holds the whole registry in its order."""
-        assert wash_rows(width=SMALL).names == PIGMENT_REGISTRY.names()
+        washes = tuple(p.name for p in PIGMENT_REGISTRY.pigments if not p.covers)
+        assert wash_rows(width=SMALL).names == washes
+        assert len(washes) == 25
 
     def test_the_layout_at_the_design_width(self):
         """The boxes and the size are the pinned roles figure's."""

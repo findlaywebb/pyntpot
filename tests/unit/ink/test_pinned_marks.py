@@ -10,12 +10,16 @@ import numpy as np
 import pytest
 
 from pyntpot.ink import (
+    BrushStroke,
+    Dip,
     Sheet,
+    Tuft,
     WashOptions,
     brush_from_id,
     charge,
     hatch,
     ink_lines,
+    lay_strokes,
     resist,
     salt,
     spatter,
@@ -133,6 +137,44 @@ def _graded(sheet: Sheet) -> np.ndarray:
     return wash(_disc(85, 45, 36), sheet, body=_ramp(), pool=0.4 * _ramp())
 
 
+#: A leaf, a dry stroke on the side of the brush, a stem with pale ends and a tucked dot.
+_SOFT = (
+    BrushStroke(
+        points=((8, 80), (40, 40), (90, 10)),
+        tuft=Tuft(width_px=22),
+        dip=Dip(),
+        press=(0.1, 1, 0.05),
+    ),
+    BrushStroke(
+        points=((60, 70), (100, 62), (140, 40)),
+        tuft=Tuft(width_px=26, length=1.3, split=0.7, grain=0.7),
+        dip=Dip(ink=0.8, belly=0.3, wet=0.5, carry=5),
+        press=((0, 0.9), (0.6, 0.8), (1, 0.2)),
+        lean=(0.7, 0.9),
+        speed=(0.2, 1.0),
+        seed=3,
+    ),
+    BrushStroke(
+        points=((120, 6), (124, 40)),
+        tuft=Tuft(width_px=30, length=0.3),
+        dip=Dip(ink=0.4, edge=0.4, wet=0.8, ends=-0.5),
+    ),
+    BrushStroke(
+        points=((20, 20), (26, 24)), tuft=Tuft(width_px=18), dip=Dip(ink=0.6), hidden=(True, True)
+    ),
+)
+
+
+def _soft_brush(sheet: Sheet) -> np.ndarray:
+    """Four strokes of a soft brush, each dry before the next."""
+    return lay_strokes(np.zeros((H, W), np.float32), _SOFT, sheet)
+
+
+def _soft_brush_wet(sheet: Sheet) -> np.ndarray:
+    """The same four strokes run together, over a graded wash."""
+    return lay_strokes(0.3 * _ramp(), _SOFT, sheet, run_px=5.0)
+
+
 PINS: dict[str, tuple[Callable[[Sheet], np.ndarray], list[float]]] = {
     "salt": (
         _salt,
@@ -178,6 +220,14 @@ PINS: dict[str, tuple[Callable[[Sheet], np.ndarray], list[float]]] = {
     "graded": (
         _graded,
         [2e-05, 0.26, 0.08753, 0.00175, 0.51944, 0.32234, 3e-05, 0.3806, 0.13819, 0.01054],
+    ),
+    "soft-brush": (
+        _soft_brush,
+        [0.18491, 0.29894, 0.18045, 0.49001, 0.32819, 0.13874, 0.17865, 0.05731, 0.0, 0.02302],
+    ),
+    "soft-brush-wet": (
+        _soft_brush_wet,
+        [0.26028, 0.40447, 0.3505, 0.54943, 0.45147, 0.33525, 0.28756, 0.2439, 0.24407, 0.01738],
     ),
     "defaults": (
         _defaults,

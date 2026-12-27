@@ -16,8 +16,9 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+import numpy.typing as npt
 
-from pyntpot.ink.tuft import MOST_PRESS, AlongStroke, BrushStroke
+from pyntpot.ink.tuft import MOST_PRESS, BrushStroke
 from pyntpot.ink.tuft_noise import wander
 
 #: How much the pressure wavers, as shares of it: slowly and quickly, and those cells in widths.
@@ -115,7 +116,7 @@ def hand_path(
     )
 
 
-def values_at(given: AlongStroke, places: np.ndarray) -> np.ndarray:
+def values_at(given: npt.ArrayLike, places: np.ndarray) -> np.ndarray:
     """What a stroke's values are at each place from 0 to 1, by a cubic that never overshoots.
 
     Source: `monotone-cubic` in docs/explanation/references.md.
@@ -184,10 +185,7 @@ def _shown(run: np.ndarray, width: float, hidden: tuple[bool, bool]) -> np.ndarr
 
 
 def _dragged(at: np.ndarray, trail: np.ndarray, first: np.ndarray) -> np.ndarray:
-    """The angle from the hand to a tip it drags, at every step: a tractrix.
-
-    Source: `tractrix` in docs/explanation/references.md.
-    """
+    """The angle from the hand to a tip it drags, at every step: a tractrix."""
     ux, uy = float(first[0]), float(first[1])
     tip_x, tip_y = float(at[0, 0] + ux * trail[0]), float(at[0, 1] + uy * trail[0])
     angles = np.empty(len(at))

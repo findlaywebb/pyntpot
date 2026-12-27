@@ -138,7 +138,8 @@ class Hairs:
         slow = self._slow.at(run)
         reach = 0.46 + 0.95 * left + 0.30 * (np.minimum(press, 1) - 0.6)
         reach -= 0.34 * path.speed[steps].astype(F32)[:, None] * (1 - 0.6 * left)
-        reach += 0.8 * (1 - left) ** F32(1.4) * (1.1 * self._dealt + 0.6 * slow + 1.5 * streak)
+        unlike = 0.96 - 0.48 * stroke.tuft.grain
+        reach += unlike * (1 - left) ** F32(1.4) * (1.1 * self._dealt + 0.6 * slow + 1.5 * streak)
         lean = np.abs(path.lean[steps]).astype(F32)[:, None]
         reach -= 0.55 * lean * (1 - 0.6 * wet) * (1 - self.back)
         # Each hair leaves the paper at a pressure of its own, so a lifting brush thins out.
@@ -153,7 +154,7 @@ class Hairs:
         drawn = split * (0.9 * (1 - 0.75 * wet) * np.maximum(1 - press, 0) + 0.35 * dry)
         opening = np.clip(0.55 + 0.9 * self._parting.at(run), 0, 1.2)
         across = self.place + self._inward * np.clip(np.clip(drawn, 0, 0.8) * opening, 0, 0.8)
-        tone = self._tone(run, dry) * (
+        tone = self._tone(steps, dry) * (
             1 + 0.10 * slow + 0.42 * (1 - 0.6 * wet) * streak + 0.10 * self._cloud.at(run)
         )
         rows = HairRows(across.astype(F32), reach.astype(F32), tone.astype(F32))
@@ -187,16 +188,26 @@ class Hairs:
         each = step - steps.start, np.arange(len(step))
         return HairFeet(step, rows.across[each], rows.reach[each], rows.tone[each])
 
-    def _tone(self, run: np.ndarray, dry: np.ndarray) -> np.ndarray:
+    def _tone(self, steps: slice, dry: np.ndarray) -> np.ndarray:
         """The density each hair was dipped to, less what it has lost, before it is made uneven."""
         dip = self._stroke.dip
         belly = dip.ink if dip.belly is None else dip.belly
         tone = belly + (dip.ink - belly) * np.minimum(1.15 * (1 - np.abs(self.place)), 1)
         tone = tone * (1 + dip.edge * self.place) * (1 - 0.18 * np.minimum(dry, 1))
         if dip.ends:
-            near = np.minimum(run, self._path.run[-1] - run) / (_ENDS * self._stroke.tuft.width_px)
-            tone = tone * (1 + dip.ends * np.exp(-(near**2)))[:, None]
+            tone = tone * (1 + dip.ends * np.exp(-(self._from_ends(steps) ** 2)))
         return tone
+
+    def _from_ends(self, steps: slice) -> np.ndarray:
+        """How far each hair's own mark is from the nearer of its ends, over the reach of an end."""
+        path = self._path
+
+        def gone(at: slice | int) -> np.ndarray:
+            behind = path.trail[at] * (1 - np.abs(path.lean[at]))
+            return np.asarray(path.run[at])[..., None] - np.asarray(behind)[..., None] * self.back
+
+        near = np.minimum(gone(steps) - gone(0), gone(-1) - gone(steps))
+        return near / (_ENDS * self._stroke.tuft.width_px)
 
 
 def _dealt(

@@ -20,12 +20,15 @@ To draw as a draughtsman does: `Pen` (a nib, a ruling pen, a pencil or a crayon 
 `grid_lines`, `box_lines`, `brace`, `arrow` and `engraved_border` (a chart's furniture). To colour as an old print is
 coloured: `tint` (a tone as crayon grain, dots, rules or mezzotint, by `TintKind`), `misfit` (a mask
 that misses its outline) and `hand_colour` (one laid as a wash).
+To paint in ink as Chinese and Japanese painters do: `Tuft` (a soft round brush), `Dip` (what it holds), `BrushStroke`
+(one stroke of it, pressed, leaned and lifted), `lay_strokes` (many as one density), `brush_mark` (the ink and
+the water one leaves, as a `BrushMark`) and `INK_TONES` (ink's five tones).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
 among the pigments a stroke was mixed from). To colour
 and lay pigment: `Colour` (a `#rrggbb` that is also a `str`), `Pigment` (a colour with its
-transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the 25 shipped
+transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the shipped
 pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the registry's
 `nearest` matches any colour to a pigment), the tables
 `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` built from the
@@ -68,6 +71,7 @@ from pyntpot.ink.field_shaping import blurred, filled, ramp, resized
 from pyntpot.ink.frame_lines import arrow, box_lines, brace, engraved_border, grid_lines
 from pyntpot.ink.hand_colouring import hand_colour, misfit
 from pyntpot.ink.hatching import hatch
+from pyntpot.ink.ink_tones import INK_TONES
 from pyntpot.ink.io import save_image
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
@@ -96,9 +100,12 @@ from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import read_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.tinting import TintKind, tint
+from pyntpot.ink.tuft import BrushMark, BrushStroke, Dip, Tuft
+from pyntpot.ink.tuft_marking import brush_mark, lay_strokes
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 
 __all__: list[str] = [
+    "INK_TONES",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
     "PIGMENTS",
@@ -108,10 +115,13 @@ __all__: list[str] = [
     "Blooms",
     "Box",
     "Brush",
+    "BrushMark",
+    "BrushStroke",
     "BrushStyle",
     "Canvas",
     "Casing",
     "Colour",
+    "Dip",
     "Flow",
     "Glow",
     "Group",
@@ -131,6 +141,7 @@ __all__: list[str] = [
     "Shape",
     "Sheet",
     "TintKind",
+    "Tuft",
     "Variation",
     "WashOptions",
     "WashStyle",
@@ -140,6 +151,7 @@ __all__: list[str] = [
     "brace",
     "brush_from_id",
     "brush_ids",
+    "brush_mark",
     "casing",
     "charge",
     "composite",
@@ -155,6 +167,7 @@ __all__: list[str] = [
     "ink_aux",
     "ink_density",
     "ink_lines",
+    "lay_strokes",
     "line_distances",
     "misfit",
     "paint_drawing",

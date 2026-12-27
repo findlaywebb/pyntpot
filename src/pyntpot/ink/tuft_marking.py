@@ -16,6 +16,7 @@ changed.
 
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 
 import numpy as np
 
@@ -38,6 +39,8 @@ _FINE = ((0.8, 2), (0.4, 3), (0.0, 4))
 _STEP, _HAIR_GAP, _FEWEST_HAIRS = 1.2, 1.18, 9
 #: How many more hairs a brush on its side is drawn with: they lie along the trail, which is longer.
 _LEANING_HAIRS = 1.8
+#: The least a line is thinned to on a proof, as a share of its half width.
+_LEAST_HALF = 0.3
 #: How many hairs are set down in one go, at most.
 _BATCH = 1_000_000
 #: How far a tip swings in a step, in pixels, before the way between is filled in, and how many
@@ -55,6 +58,8 @@ _LEAST = 1e-4
 
 def brush_mark(stroke: BrushStroke, sheet: Sheet, *, height: np.ndarray | None = None) -> BrushMark:
     """What one stroke of a soft brush leaves on a sheet.
+
+    Source: `bristle-brush` in docs/explanation/references.md.
 
     Args:
         stroke: The stroke, its points in render pixels.
@@ -162,6 +167,9 @@ def _marked(stroke: BrushStroke, sheet: Sheet, tooth: np.ndarray, repeat: int) -
     grid = sheet.scale * fine
     points = np.asarray(stroke.points, np.float64) / sheet.scale
     path = hand_path(stroke, points, _STEP / grid, rng)
+    # A hair is a cell of the grid thick each side of its line, which on a proof is more of it.
+    thicker = 1 / grid - 1 / _FINE[0][1]
+    path = replace(path, half=np.maximum(path.half - thicker, _LEAST_HALF * path.half))
     spread = 1 + _LEANING_HAIRS * float(np.abs(path.lean).max())
     count = max(int(spread * stroke.tuft.width_px * grid / _HAIR_GAP), _FEWEST_HAIRS)
     hairs = Hairs(stroke, path, count, rng)

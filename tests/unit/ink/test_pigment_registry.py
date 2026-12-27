@@ -1,4 +1,4 @@
-"""Tests for the pigment registry: 25 pinned entries, one lookup, one miss message."""
+"""Tests for the pigment registry: 30 pinned entries, one lookup, one miss message."""
 
 import dataclasses
 
@@ -16,7 +16,7 @@ from pyntpot.ink import (
     pigment,
 )
 
-#: (name, hex, transparency, Colour Index code), registry order: 15 map roles, then 10 tubes.
+#: (name, hex, transparency, Colour Index code), registry order: 15 map roles, 10 tubes, then 5 inks.
 PINNED: tuple[tuple[str, str, float, str | None], ...] = (
     ("farmland", "#dfe0b0", 0.10, None),
     ("meadow", "#cfdfae", 0.09, None),
@@ -43,13 +43,18 @@ PINNED: tuple[tuple[str, str, float, str | None], ...] = (
     ("perylene_maroon", "#5a1f27", 0.04, "PR179"),
     ("quinacridone_rose", "#b8215e", 0.05, "PV19"),
     ("paynes_grey", "#3b4452", 0.10, None),
+    ("pine_soot", "#23262b", 0.50, "PBk6"),
+    ("oil_soot", "#231d19", 0.50, "PBk6"),
+    ("cinnabar", "#b5321f", 0.70, None),
+    ("azurite", "#2f5c94", 0.60, None),
+    ("malachite", "#4a8f72", 0.65, None),
 )
 
 
 class TestEntries:
     """The shared registry holds exactly the pinned pigments."""
 
-    def test_there_are_twenty_five_in_pinned_order(self):
+    def test_they_are_in_pinned_order(self):
         """Names come back in registry order."""
         assert PIGMENT_REGISTRY.names() == tuple(row[0] for row in PINNED)
 
@@ -134,13 +139,13 @@ class TestRegistry:
             PIGMENT_REGISTRY.extended((clash,))
 
     def test_extending_leaves_the_base_alone(self):
-        """`extended` returns a new registry; the shared one keeps 25."""
+        """`extended` returns a new registry; the shared one keeps 30."""
         extra = Pigment(
             name="my_blue", colour=Colour("#102030"), transparency=None, colour_index=None
         )
         bigger = PIGMENT_REGISTRY.extended((extra,))
-        assert len(bigger.names()) == 26
-        assert len(PIGMENT_REGISTRY.names()) == 25
+        assert len(bigger.names()) == 31
+        assert len(PIGMENT_REGISTRY.names()) == 30
         assert bigger.names()[-1] == "my_blue"
 
 
@@ -154,8 +159,8 @@ class TestTables:
         assert list(TRANSPARENCY.items()) == [(p.name, p.transparency) for p in roles]
 
     def test_painters_pigments(self):
-        """`PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` are the last ten."""
-        tubes = PIGMENT_REGISTRY.pigments[15:]
+        """`PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` are the ten after them."""
+        tubes = PIGMENT_REGISTRY.pigments[15:25]
         assert list(PAINTERS_PIGMENTS.items()) == [(p.name, p.colour) for p in tubes]
         assert list(PAINTERS_TRANSPARENCY.items()) == [(p.name, p.transparency) for p in tubes]
 
@@ -164,9 +169,9 @@ class TestTables:
         assert {k: str(v) for k, v in PIGMENTS.items()} == {r[0]: r[1] for r in PINNED[:15]}
         assert {r[0]: r[2] for r in PINNED[:15]} == TRANSPARENCY
         assert {k: str(v) for k, v in PAINTERS_PIGMENTS.items()} == {
-            r[0]: r[1] for r in PINNED[15:]
+            r[0]: r[1] for r in PINNED[15:25]
         }
-        assert {r[0]: r[2] for r in PINNED[15:]} == PAINTERS_TRANSPARENCY
+        assert {r[0]: r[2] for r in PINNED[15:25]} == PAINTERS_TRANSPARENCY
 
 
 class TestNearest:

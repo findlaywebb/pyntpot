@@ -255,9 +255,9 @@ class TestGalleries:
         assert set(painted) == TestBrushes._table_ids()
 
     def test_the_pigment_gallery_paints_every_registry_pigment(self):
-        """The roles and painters figures hold the registry's names between them, each once."""
+        """The roles, painters and inks figures hold the registry's names between them, each once."""
         names_of = load_example("pigment_gallery", "example_pigment_gallery")["pigment_names"]
-        names = (*names_of("roles"), *names_of("painters"))
+        names = (*names_of("roles"), *names_of("painters"), *names_of("inks"))
         assert sorted(names) == sorted(PIGMENT_REGISTRY.names())
 
     def test_the_palettes_figure_shows_every_bundled_palette(self):

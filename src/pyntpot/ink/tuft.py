@@ -19,11 +19,9 @@ from dataclasses import dataclass, replace
 from typing import Self
 
 import numpy as np
+import numpy.typing as npt
 
 from pyntpot.ink.polyline import Point
-
-#: One value for the whole stroke, values spread evenly along it, or `(place, value)` pairs.
-type AlongStroke = float | Sequence[float] | Sequence[tuple[float, float]] | np.ndarray
 
 #: The hardest a brush can be pressed. At 1 it is its full width.
 MOST_PRESS = 1.3
@@ -135,9 +133,9 @@ class BrushStroke:
     points: np.ndarray | Sequence[Point]
     tuft: Tuft
     dip: Dip
-    press: AlongStroke = 1.0
-    lean: AlongStroke = 0.0
-    speed: AlongStroke = 0.4
+    press: float | Sequence[float] | Sequence[Point] | np.ndarray = 1.0
+    lean: float | Sequence[float] | Sequence[Point] | np.ndarray = 0.0
+    speed: float | Sequence[float] | Sequence[Point] | np.ndarray = 0.4
     hidden: tuple[bool, bool] = (False, False)
     seed: int = 0
 
@@ -196,7 +194,7 @@ def _within(name: str, value: float, low: float, high: float) -> None:
         raise ValueError(f"{name} is in {low:g} to {high:g}, got {value}")
 
 
-def _values(name: str, given: AlongStroke, low: float, high: float) -> None:
+def _values(name: str, given: npt.ArrayLike, low: float, high: float) -> None:
     """Refuse values along a stroke that are out of range, too few, or out of order."""
     values = np.asarray(given, np.float64)
     if values.ndim == _PAIRS and values.shape[1] == _PAIRS:
