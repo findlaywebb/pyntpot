@@ -25,6 +25,10 @@ _ROUND_STEPS = (1.0, 2.0, _QUARTER, 5.0, 10.0)
 _SLACK = 1e-6
 #: From here a number has commas in it; a year has none.
 _LONG = 10_000
+#: How many places a figure has after its point at the most, or how many figures, where it is under a thousandth.
+_PLACES, _FINE = 6, 1e-3
+#: How many places a tick is rounded to, or how many figures where it is so small that those would lose it.
+_EXACT, _FIGURES = 12, 6
 
 
 class Measure(Protocol):
@@ -93,11 +97,15 @@ class Linear:
         low, high = sorted((self.first, self.last))
         first, last = math.ceil(low / step - _SLACK), math.floor(high / step + _SLACK)
         # Rounded, so that three steps of 0.1 are 0.3.
-        return tuple(round(n * step, 12) for n in range(first, last + 1))
+        places = max(_EXACT, _FIGURES - math.floor(math.log10(step)))
+        return tuple(round(n * step, places) for n in range(first, last + 1))
 
     def text(self, value: float | str) -> str:
-        """The figure, with commas in it from ten thousand up, so that a year has none."""
-        return figure_text(value)
+        """The figure, with commas in it from ten thousand up, so that a year has none.
+
+        It has six places at the most, or more on a side shorter than a thousandth.
+        """
+        return figure_text(value, among=abs(self.last - self.first))
 
 
 @dataclass(frozen=True)
@@ -141,7 +149,7 @@ class Log:
         low, high = sorted((self.first, self.last))
         powers = range(math.floor(math.log10(low)), math.ceil(math.log10(high)) + 1)
         finer = (1.0,) if len(powers) > about / 2 else (1.0, 2.0, 5.0)
-        found = [round(m * 10.0**p, 12) for p in powers for m in finer]
+        found = [round(m * 10.0**p, max(_EXACT, _FIGURES - p)) for p in powers for m in finer]
         near = 1 + _SLACK
         return tuple(v for v in found if low / near <= v <= high * near)
 
@@ -200,12 +208,23 @@ class Categories:
         return str(value)
 
 
-def figure_text(value: float | str) -> str:
-    """A number as it is lettered: no exponent, no trailing noughts, commas from ten thousand up."""
+def figure_text(value: float | str, *, among: float | None = None) -> str:
+    """A number as it is lettered: no exponent, no trailing noughts, commas from ten thousand up.
+
+    It has six places at the most. A number under a thousandth has six figures instead, so that none that is over 0
+    is lettered 0.
+
+    Args:
+        value: The number; a text is lettered as it is.
+        among: How large the numbers it is one of are, such as the length of its side: what is as nothing beside
+            that is 0. None is the number's own size.
+    """
     if isinstance(value, str):
         return value
+    size = abs(value) if among is None else among
+    places = _FIGURES - 1 - math.floor(math.log10(size)) if 0 < size < _FINE else _PLACES
     comma = "," if abs(value) >= _LONG else ""
-    text = f"{value:{comma}.6f}".rstrip("0").rstrip(".")
+    text = f"{value:{comma}.{places}f}".rstrip("0").rstrip(".")
     return "0" if text == "-0" else text
 
 

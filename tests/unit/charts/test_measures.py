@@ -50,6 +50,54 @@ class TestLinear:
         """A year has no comma, ten thousand has one, and nothing trails."""
         assert Linear(0, 1).text(value) == text
 
+    @pytest.mark.parametrize(
+        ("value", "text"),
+        [
+            (0.1 + 0.2, "0.3"),
+            (1e6, "1,000,000"),
+            (12345.678, "12,345.678"),
+            (-0.25, "-0.25"),
+            (-12345.678, "-12,345.678"),
+            (1854.0, "1854"),
+            (1 / 3, "0.333333"),
+            (0.001, "0.001"),
+            (0.0123456789, "0.012346"),
+            (0.7 - 0.6 - 0.1, "0"),
+        ],
+        ids=[
+            "tenths",
+            "million",
+            "thousandths",
+            "under-nought",
+            "long-under-nought",
+            "whole",
+            "third",
+            "thousandth",
+            "seventh-place",
+            "rounding-error",
+        ],
+    )
+    def test_an_ordinary_figure_has_six_places_at_the_most(self, value, text) -> None:
+        """On a side a unit long a rounding error is nought, and no number has more than six places."""
+        assert Linear(-1, 1).text(value) == text
+
+    @pytest.mark.parametrize(
+        ("ends", "texts"),
+        [
+            ((0, 4e-6), ["0", "0.0000005", "0.000001", "0.0000015", "0.000002"]),
+            ((1, 1.000004), ["1", "1.0000005", "1.000001", "1.0000015", "1.000002"]),
+            (
+                (0, 4e-13),
+                [f"0.{'0' * 12}{n}".rstrip("0").rstrip(".") for n in ("", "05", 1, 15, 2)],
+            ),
+        ],
+        ids=["millionths", "beside-one", "under-a-billionth"],
+    )
+    def test_the_ticks_of_a_short_side_are_told_apart(self, ends, texts) -> None:
+        """However short a side is, each tick is lettered with the figures it has."""
+        side = Linear(*ends)
+        assert [side.text(tick) for tick in side.ticks()][:5] == texts
+
     def test_a_side_with_no_length_is_refused(self) -> None:
         """Two ends that are the same are not a measure."""
         with pytest.raises(ValueError, match="two different numbers"):
@@ -75,6 +123,20 @@ class TestLog:
     def test_many_powers_have_a_tick_each(self) -> None:
         """Over six powers, only the powers are ruled."""
         assert Log(1, 1e6).ticks() == (1, 10, 100, 1e3, 1e4, 1e5, 1e6)
+
+    def test_a_small_power_is_lettered_whole(self) -> None:
+        """No power of ten is lettered as nought, and none is left out, however small it is."""
+        side = Log(1e-8, 1e-4)
+        assert [side.text(tick) for tick in side.ticks()] == [
+            "0.00000001",
+            "0.0000001",
+            "0.000001",
+            "0.00001",
+            "0.0001",
+        ]
+        assert Log(1e-15, 1e-10).ticks() == pytest.approx(
+            [1e-15, 1e-14, 1e-13, 1e-12, 1e-11, 1e-10]
+        )
 
     def test_nought_has_no_place(self) -> None:
         """Nought is refused as an end and as a value."""
@@ -158,9 +220,10 @@ class TestDates:
     def test_a_year_is_its_first_day(self) -> None:
         """Years written as text stand where their first of January does."""
         measure = Dates("1900", "2000")
-        assert measure.share(["1910", "1950"]).tolist() == measure.share(
-            [date(1910, 1, 1), date(1950, 1, 1)]
-        ).tolist()
+        assert (
+            measure.share(["1910", "1950"]).tolist()
+            == measure.share([date(1910, 1, 1), date(1950, 1, 1)]).tolist()
+        )
 
     def test_an_end_is_no_number_either(self) -> None:
         """A side from 1900 to 2000 given as numbers would run for a hundred days of 1975."""
