@@ -98,3 +98,22 @@ Contains Met Office data under the Open Government Licence v3. `make_rain.py` bu
 | File | What it holds | Check |
 | --- | --- | --- |
 | `england-wales-rain.npz` | `year` (261, 1766 to 2026), `month` (261 by 12), `annual`, in millimetres; a month not yet measured is NaN. 1872 is the wettest year, 1,284.9 mm; 1788 the driest, 612.0. | Each year's total is the sum of its months, which checks the table against itself only. |
+
+## A geological section, Yr Wyddfa to London
+
+Sources: NASA's SRTM at one arc second, tiles N53W005, N53W004, N52W004, N52W003, N52W002,
+N51W002 and N51W001, from [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/)
+(public domain); and the BGS Geology 625k bedrock layer,
+[`bgsgeology625kbedrock`](https://ogcapi.bgs.ac.uk/collections/bgsgeology625kbedrock), asked for
+the box round each tenth of the line and saved as `seg00.json` to `seg09.json`. Contains British
+Geological Survey materials, copyright UKRI 2026, under the Open Government Licence v3.
+`make_section.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `section.npz` | 801 points from the summit of Yr Wyddfa to St Paul's: `distance` (km, 0 to 321), `height` (m), `lat`, `lon`, `unit` (index of the rock under each point). For the 39 units: `unit_map_code`, `unit_lex_d` (name), `unit_rcs_d` (rock), `unit_max_period`, `unit_min_period`. | Eastward the rocks run Ordovician, Silurian, Devonian, Carboniferous, Permian, Triassic, Jurassic, Cretaceous and Palaeogene, the order William Smith's section of 1815 along much the same road shows; no point is without a unit. |
+
+`height` is the highest SRTM cell within 60 m or so of each point; the radar's summit is 1,064 m
+against a surveyed 1,085. The data give the rock at the surface only: the dip of the beds under
+it is for the painter to draw, and to say is drawn. A unit's `max_period` is its oldest, so a
+unit that begins in the Triassic may reach into the Jurassic.
