@@ -9,7 +9,7 @@ Load `paint-a-picture` first. Two of its cures are wrong here: do not add stains
 
 ## The one principle
 
-**Each stroke is laid once, and the bare paper is as much the subject as the ink.** So there are few strokes, each decided, none corrected. If a passage is weak, take strokes out.
+**Each stroke is laid once, and the bare paper is as much the subject as the ink.** So there are few strokes, each decided, none corrected. If a passage is weak, take strokes out. A stroke that failed is not mended: paint it with many seeds and choose one.
 
 ## Respect
 
@@ -49,10 +49,11 @@ Pressures, tones and dryness in numbers, and what makes a bamboo, an enso and a 
 
 ## Worked example
 
-`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and there are too few to be a plant. In the gallery: `examples/pictures/water_studies.py`, six waters in line alone; `examples/pictures/clear_morning.py` and `examples/pictures/sudden_shower.py`, printed from blocks.
+`PYTHONPATH=examples/pictures uv run python .claude/skills/east-asian-ink/scripts/bamboo_leaves.py OUT`, 460 by 680 pixels in about two seconds, after no one, from the kits. Weak points: no leaf runs dry before its tip, and there are too few to be a plant. In the gallery: `examples/pictures/water_studies.py`, six waters in line alone; `examples/pictures/bamboo_in_wind.py`, `examples/pictures/flower_album.py`, `examples/pictures/pines_in_mist.py` and `examples/pictures/enso.py`, each with its brush; `examples/pictures/clear_morning.py` and `examples/pictures/sudden_shower.py`, printed from blocks.
 
 ## Gotchas
 
+- **In a small proof the streaks of a wide, steady curve filled in.** Judge flying white at full size.
 - **No two joints alike.** Ticks from one profile read as a machine part at once.
 - **A figure in a seal of 28 px vanished.** 44 px on a sheet 460 wide, and a figure that fills it.
 - **Dry-brush speckle all of one size gave us away.** On the old sheets a dry brush breaks in soft-edged patches 4 to 8 px across, and ends in tines.

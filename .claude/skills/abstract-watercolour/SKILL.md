@@ -36,9 +36,11 @@ Lay a group of marks, then wait once. How much water, how long, how steep, and *
 
 ## Worked examples
 
-`scripts/three_pours.py OUT`, 680 pixels wide in about five seconds: all four steps and a dry stroke. Weak points: the backrun is a pale hole with hardly a ring, and the blue is grained alike all over. In the gallery: `examples/pictures/magic_squares.py`, `examples/pictures/broken_discs.py`: patches, each with its own brush; `examples/pictures/marbled_endpaper.py`, `examples/pictures/ink_in_water.py`: marbling, every pixel traced back to its drop; `examples/pictures/floor_rubbing.py`, `examples/pictures/attractor_drypoint.py`: a crayon and a needle. Sizes of these marks: [reference/hand-marks.md](reference/hand-marks.md).
+`scripts/three_pours.py OUT`, 680 pixels wide in about five seconds: all four steps and a dry stroke. Weak points: the backrun is a pale hole with hardly a ring, and the blue is grained alike all over. In the gallery: `examples/pictures/colour_beginning.py`, a whole sky wet at once; `examples/pictures/colour_for_every_year.py`, hundreds of small dabs in one `WetWash`, a pixel or two apart, that run together only where they touch, and a row left bare for the years to come; `examples/pictures/crackled_glaze.py`, where one piece that drinks the dark is the event; `examples/pictures/magic_squares.py`, `examples/pictures/broken_discs.py`: patches, each with its own brush; `examples/pictures/marbled_endpaper.py`, `examples/pictures/ink_in_water.py`: marbling, every pixel traced back to its drop; `examples/pictures/floor_rubbing.py`, `examples/pictures/attractor_drypoint.py`: a crayon and a needle. Sizes of these marks: [reference/hand-marks.md](reference/hand-marks.md).
 
 ## Gotchas
 
+- **A colour that was rich in the proof was an even slab at full size.** Put the second colour back in while the first is wet.
+- **Lines ruled across a wet passage bled.** Mask the wet part, and paint the lines last, at a `water` of 0.4 to 0.45.
 - **The first try was three blobs, each whole, each in its own space.** It passed every rule about edges and was dull.
 - **Living and recent artists are in copyright.** Klee (died 1940) and af Klint (1944) are out; Delaunay (1979), Martin (2004) and Rothko (1970) are not. Take a way of working from them, not a picture.

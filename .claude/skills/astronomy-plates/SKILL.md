@@ -19,6 +19,14 @@ Load `paint-a-picture` first. A diagram with axes also wants `period-data-graphi
 | A wash study | Cream | Sepia and grey; rich dark at the terminator; a hard limb | Galileo 1610, Nasmyth |
 | A plate or a diagram | Cream, ruled | Dots, orbits, axes, engraver's letters | Fraunhofer 1814, Maunder |
 
+## A ball, and what falls on it
+
+**Edged steps, not a ramp.** A smooth fade reads as an airbrush, on a globe as on an egg. Where each step goes, and the numbers for a planet, a corona and a chart's fine lines: [reference/globes-and-skies.md](reference/globes-and-skies.md).
+
+- A planet is two steps of wash, then strokes along its belts, some with dry ends.
+- A lit Moon is four washes, each where the light falls under a level, crisp black shadows, and bare paper for the rest.
+- Steepen the slopes for the shading and never for the shadows: a shadow's length is a measurement.
+
 ## Light on dark
 
 - The paper is one of `pyntpot.ink.PAPERS`: `night`, `black`, `blue_grey`, `brown`, `buff` or `cyanotype`. A `paper_hex` alone looks like a screen.
@@ -38,15 +46,20 @@ Load `paint-a-picture` first. A diagram with axes also wants `period-data-graphi
 - Dates and times are UT, and the calendar is named where it matters: Galileo's nights are Gregorian.
 - Positions come from an ephemeris or a catalogue file, never from memory. A row is not always a star, and where a query stops is no gap in the sky: JPL's main belt ends at 3.200 au by definition.
 - An ephemeris is what the sky did; an observer's sketch is what they saw. Draw the two differently.
+- A note in the margin is a claim: test each against the data before it is lettered. Check how finely a spectrum was sampled before you trust a line in it.
 
 ## Worked examples
 
 `scripts/pleiades.py OUT`: eleven stars down to the 6th magnitude, white and chalk on night paper, 640 pixels wide in about three seconds. Weak points: the chalk is thickest where two stars are close, and the names outshine the faint ones. In the gallery:
 - `examples/pictures/butterflies.py`: 27,885 dabs that are the data, in two calls of `ink_lines`, and a Sun in `pyntpot.ink.stipple`. `examples/pictures/asteroid_gaps.py`: 30,000 dots inked patch by patch, so that the ink runs low by patches.
+- `examples/pictures/moon_quarter.py`: a lit ball in brown wash. `examples/pictures/milky_way.py` and `examples/pictures/eclipse_1878.py`: chalk on dark paper. `examples/pictures/saturn_years.py`: thirty globes, a coat at a time.
 - `examples/pictures/four_moons.py`: a thread whose width is how near the moon was, and beside it what Galileo noted each night.
 
 ## Gotchas
 
+- **"+3.1" in a cursive hand read as "-3.1".** Write 3.1 N. or S.
+- **A moon that moves east is passing behind its planet**, and not before it.
+- **The half-tone washes of a crescent, let onto the night side, turned its earthlight orange.** Keep them off it.
 - **Spatter for texture put 26 false stars on the Pleiades.** Texture on dark paper goes darker, or stays out of the field.
 - **A name set to the right of one star covered the next.** Place the labels of a cluster by hand.
 - **A Moon whose night side was as bright as paper, ruled in dashes, was a map and not a ball.** Lit side bare, night sunk in a dark wash, crisp black shadows only at the terminator, a single touch of white for each peak beyond it.
