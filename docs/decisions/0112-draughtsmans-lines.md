@@ -30,6 +30,9 @@ Four of the showpieces also placed their ticks and labels by hand, each with off
   made a dot of 40 pixels of ink where its neighbours have 8, and a tone of 0.5 with grain in it was laid as 0.67. The tone is averaged over a Gaussian of
   0.6 of the pitch, about the widest dot's own spread, and over the shape alone, so an edge does not pale. Where a dot lies is still
   asked of its pixel: averaged there too, dots would stray over an edge inside the shape. Three pictures had smoothed their tones by hand for this.
+- **A rule reads the tone at every pixel along it, and its taper is no more than a fifth of its length.** Read once in
+  three pixels, a small or thin shape got half its tone or none. A tone few spacings across has its rules shared out
+  evenly over it. The swatch that pins the ruled tint moved with this, from 59% of the tone asked for to 80%.
 - **`misfit` moves a mask off its outline**, so any wash or tint can be a colourist's; `hand_colour` is the usual case.
 - **`axis`, `scale_bar` and `leader` give strokes and settings, and paint neither.** The type is a size or a `Setting` used as a
   pattern, so whatever a setting comes to hold is carried. They measure nothing in a face: a level label is set by the way its tick points.

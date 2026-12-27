@@ -42,8 +42,6 @@ _THIRSTY = 0.25
 #: How far a drop's own water is drawn out with its colour, as a pigment's diffusion.
 _WATER_RUNS = 0.4
 
-Amounts = list[tuple[Pigment, float | np.ndarray]]
-
 
 class WetWash:
     """A wash on a sheet, worked while it is wet.
@@ -113,15 +111,15 @@ class WetWash:
                 stroke, 5 or 6 for a drop that hangs from the brush. 0 is where the brush did
                 not touch the paper, so the gaps of a dry brush are zeros.
             pigments: How much of each pigment, by name or as a `Pigment`: a density, which is about
-                what it dries to where it stays. A number is laid wherever there is water; an
-                array is the shape of `water`. None at all is clean water.
+                what it dries to where it stays. A number is laid wherever there is water, however
+                shallow; an array is the shape of `water`. None at all is clean water.
             box: The part of the sheet the arrays are of, `(x0, y0, x1, y1)` in render pixels, as a
                 brush mark has it. `None` is the whole sheet.
 
         Raises:
             ValueError: When an array is not the shape of its box, the box is not on the sheet, a
                 value is under 0 or not finite, a pigment lies where there is no water, or a
-                pigment is not known.
+                pigment is not known or is not the one of its name already in the wash.
         """
         h, w = self.sheet.h, self.sheet.w
         x0, y0, x1, y1 = (0, 0, w, h) if box is None else box
@@ -129,15 +127,16 @@ class WetWash:
             raise ValueError(f"box {box} is not on a sheet {w} by {h}")
         shape = (y1 - y0, x1 - x0)
         water = _field("water", water, shape)
-        named = _amounts(pigments, shape)
-        for paint, amount in named:
+        laid = []
+        for paint, amount in self._amounts(pigments, shape):
             if isinstance(amount, np.ndarray) and (amount[water <= 0] > 0).any():
                 raise ValueError(f"{paint.name} is laid where there is no water")
+            laid.append((paint, np.where(water > 0, F32(amount), F32(0))))
         if not water.any():
             return
         top, left, foot, right = (round(at / self.sheet.scale) for at in (y0, x0, y1, x1))
         size = max(foot - top, 1), max(right - left, 1)
-        self._put((top, left), _resized(water, size), [(p, _carried(a, size)) for p, a in named])
+        self._put((top, left), _resized(water, size), [(p, _resized(a, size)) for p, a in laid])
 
     def fill(
         self,
@@ -152,16 +151,20 @@ class WetWash:
         A mask has a cut edge and a brush does not. A loaded brush leaves an edge that runs smooth and
         catches on the paper here and there; a dry one touches the paper's peaks alone.
 
+        It is for areas. A line one pixel wide gets no paint, and one of two pixels about half; draw a line
+        with a brush, or `lay` it.
+
         Args:
             cover: The area, `(h, w)`, 0 to 1.
             pigments: How much of each pigment, as `lay` takes it.
-            water: How deep the water stands.
+            water: How deep the water stands. It is over 0 where there is any pigment.
             dryness: 0 for a loaded brush to 1 for one dragged nearly dry; an array dries it
                 along the way.
 
         Raises:
             ValueError: When an array is not the sheet's shape, a value is under 0 or not finite, a
-                `dryness` is over 1, or a pigment is not known.
+                `dryness` is over 1, a pigment has no water to lie in, or one is not known or is not
+                the one of its name already in the wash.
         """
         shape = (self.sheet.h, self.sheet.w)
         cover = _field("cover", cover, shape)
@@ -169,10 +172,13 @@ class WetWash:
         dry = checked("dryness", dryness, shape)
         if np.max(dry) > 1:
             raise ValueError(f"dryness is 0 to 1, got {np.max(dry)}")
-        named = _amounts(pigments, shape)
+        named = self._amounts(pigments, shape)
+        for paint, amount in named:
+            if water == 0 and np.any(amount):
+                raise ValueError(f"{paint.name} is laid where there is no water: water is 0")
         full = self._full
         touch = self._touched.under(_resized(np.minimum(cover, 1), full), _carried(dry, full))
-        laid: Amounts = [(paint, touch * _carried(amount, full)) for paint, amount in named]
+        laid = [(paint, touch * _carried(amount, full)) for paint, amount in named]
         self._put((0, 0), touch * F32(water), laid)
 
     def wait(self, drying_times: float) -> None:
@@ -265,11 +271,30 @@ class WetWash:
         self._owed = 0.0
         return taken
 
+    def _amounts(
+        self, pigments: Mapping[str | Pigment, float | np.ndarray], shape: tuple[int, int]
+    ) -> list[tuple[Pigment, float | np.ndarray]]:
+        """Each pigment looked up, with its amount checked.
+
+        A wash keeps what it holds of a pigment by the pigment's name, so two of one name are refused.
+        """
+        held = {load.pigment.name: load.pigment for load in self._film.loads.values()}
+        named = []
+        for ref, amount in pigments.items():
+            paint = pigment(ref)
+            if held.setdefault(paint.name, paint) != paint:
+                raise ValueError(
+                    f"there is another {paint.name} in this wash, which keeps its pigments by name: "
+                    f"give yours a name of its own, as dataclasses.replace(paint, name=...) does"
+                )
+            named.append((paint, checked(paint.name, amount, shape)))
+        return named
+
     def _put(
         self,
         corner: tuple[int, int],
         water: np.ndarray,
-        amounts: Amounts,
+        amounts: list[tuple[Pigment, np.ndarray]],
     ) -> None:
         """Lay full-size arrays whose top left is at a corner: only the cells they wet are read."""
         rows, columns = np.flatnonzero(water.any(1)), np.flatnonzero(water.any(0))
@@ -294,10 +319,7 @@ class WetWash:
 
         for paint, amount in amounts:
             nature = behaviour(paint.name)
-            if isinstance(amount, np.ndarray):
-                laid = self._touched.freed(_set_in(amount, corner, part), part)
-            else:
-                laid = touch * F32(amount)
+            laid = self._touched.freed(_set_in(amount, corner, part), part)
             film.load(paint, nature).afloat[room] += on_cells(laid, nature.diffusion)
         touched = np.zeros(wet.shape, F32)
         touched[inner] = cell_means(touch, cell)
@@ -309,14 +331,6 @@ def _field(name: str, value: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
     if np.shape(value) != shape:
         raise ValueError(f"{name} has shape {np.shape(value)}, and its box is {shape}")
     return checked(name, np.asarray(value), shape)
-
-
-def _amounts(
-    pigments: Mapping[str | Pigment, float | np.ndarray], shape: tuple[int, int]
-) -> Amounts:
-    """Each pigment looked up, with its amount checked."""
-    named = [(pigment(ref), amount) for ref, amount in pigments.items()]
-    return [(paint, checked(paint.name, amount, shape)) for paint, amount in named]
 
 
 def _resized(field: np.ndarray, shape: tuple[int, int]) -> np.ndarray:

@@ -8,6 +8,45 @@ import pytest
 from pyntpot.ink import Sheet, bokashi, wood_grain
 
 W, H = 360, 240
+#: Two planks: how each is asked for, its mean, and its value at three places on each of four rows.
+PLANKS = [
+    (
+        {"seed": 3},
+        0.267994,
+        [
+            0.68434,
+            0.70411,
+            0.09157,
+            0.52381,
+            0.33358,
+            0.22649,
+            0.0657,
+            0.36951,
+            0.18829,
+            0.33207,
+            0.32077,
+            0.33634,
+        ],
+    ),
+    (
+        {"seed": 11, "knots": 2, "line_px": 11.0, "angle": 0.4},
+        0.255186,
+        [
+            0.12934,
+            0.18577,
+            0.10979,
+            0.64328,
+            0.5874,
+            0.58315,
+            0.44594,
+            0.71258,
+            0.28504,
+            0.21979,
+            0.07521,
+            0.21504,
+        ],
+    ),
+]
 
 
 @pytest.fixture(scope="module")
@@ -50,6 +89,30 @@ class TestWoodGrain:
         assert slopes[1] > slopes[0]
         assert not np.allclose(wood_grain(sheet, seed=1), wood_grain(sheet, seed=2))
         assert (wood_grain(sheet, seed=1) == wood_grain(sheet, seed=1)).all()
+
+    @pytest.mark.parametrize("scale", [0.5, 0.25, 2.0], ids=["half", "quarter", "twice"])
+    def test_a_sheet_of_another_scale_has_the_prints_own_plank(self, scale):
+        """Every one of 12 seeds is the full-size plank brought to that size, and none another plank."""
+        for seed in range(12):
+            whole, other = (
+                wood_grain(
+                    Sheet(w=round(240 * k), h=round(200 * k), gran_px=4, seed=5, scale=k), seed=seed
+                )
+                for k in (1.0, scale)
+            )
+            large, small = (whole, other) if scale < 1 else (other, whole)
+            rows, columns = small.shape
+            n = large.shape[0] // rows
+            brought = large.reshape(rows, n, columns, n).mean(axis=(1, 3))
+            assert np.corrcoef(brought.ravel(), small.ravel())[0, 1] > 0.9, seed
+            assert small.mean() == pytest.approx(brought.mean(), rel=0.03)
+
+    @pytest.mark.parametrize(("how", "mean", "along"), PLANKS, ids=["plain", "turned"])
+    def test_a_plank_at_full_size_is_pinned(self, sheet, how, mean, along):
+        """Prints are cut to a plank picked by eye, so a seed goes on giving the plank it gave."""
+        plank = wood_grain(sheet, **how)
+        assert plank.mean() == pytest.approx(mean, abs=1e-4)
+        assert plank[30::60, ::120].ravel() == pytest.approx(along, abs=1e-3)
 
     def test_what_is_refused(self, sheet):
         """A width of nothing, and fewer than no knots."""

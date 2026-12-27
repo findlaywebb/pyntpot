@@ -101,6 +101,12 @@ class TestMisfit:
         with pytest.raises(ValueError, match=says):
             misfit(cover, miss_px=miss[0], scale=miss[1])
 
+    @pytest.mark.parametrize("shift", [(math.inf, 0.0), (0.0, math.nan)], ids=["endless", "nan"])
+    def test_a_shift_that_is_no_length_is_refused(self, shift: tuple[float, float]) -> None:
+        """It would leave the page blank without a word."""
+        with pytest.raises(ValueError, match="shift_px is finite"):
+            misfit(np.ones((4, 4)), shift_px=shift)
+
 
 class TestHandColour:
     """A shape coloured in one wash."""

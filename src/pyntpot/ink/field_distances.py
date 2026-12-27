@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from pyntpot.ink.field_shaping import blurred
+from pyntpot.ink.field_shaping import blurred, slopes
 from pyntpot.ink.nearest_seed import nearest_seed
 from pyntpot.ink.noise import F32
 
@@ -235,5 +235,5 @@ def rise_angle(field: np.ndarray, *, radius_px: float = 2.0) -> np.ndarray:
         The angle in radians from the plate's horizontal, y down, and NaN where the
         field is flat, where `hatch` draws nothing.
     """
-    down, right = np.gradient(blurred(field, radius_px))
+    down, right = slopes(blurred(field, radius_px))
     return np.where(np.hypot(down, right) > 0, np.arctan2(down, right), np.nan).astype(F32)

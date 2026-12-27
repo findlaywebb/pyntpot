@@ -76,6 +76,9 @@ def paper_plate(
     Returns:
         An `(h, w, 3)` float array in 0 to 1.
 
+    A sheet with a `kind` is lit by the slope of its relief, pixel by pixel, so the fine texture of a
+    proof is its own and not the print's made small. They differ by about a level of 255.
+
     It lays no pigment and writes nothing. On one sheet the result depends
     on how many fields were drawn from the sheet's generator before it.
     """

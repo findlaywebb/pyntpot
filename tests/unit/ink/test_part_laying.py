@@ -6,8 +6,9 @@ import math
 import numpy as np
 import pytest
 
+from pyntpot.ink.crisp_washing import Drift
 from pyntpot.ink.handling import Settled
-from pyntpot.ink.part_laying import graded, part_seed, strengths_of
+from pyntpot.ink.part_laying import Ground, graded, lay_fill, part_seed, strengths_of
 from pyntpot.ink.shapes import line_arrays, with_lines
 from pyntpot.ink.sheet import Sheet
 
@@ -36,9 +37,11 @@ class TestGraded:
         down = graded(WHOLE, (0.2, 0.8), math.radians(90))
         np.testing.assert_allclose(down[2:7, 9], np.linspace(0.2, 0.8, 5), atol=1e-6)
 
-    def test_a_part_thinner_than_a_pixel_is_as_strong_as_it_starts(self) -> None:
-        """With no pixel of its own there is nothing to run across."""
-        np.testing.assert_allclose(graded(0.3 * WHOLE, (0.2, 0.8), 0.0), np.float32(0.2))
+    def test_a_part_that_covers_no_pixel_by_half_runs_across_what_it_touches(self) -> None:
+        """A stem on a proof is graded as it is on the print; and a part that touches nothing is as it starts."""
+        thin = graded(0.3 * WHOLE, (0.2, 0.8), 0.0)
+        np.testing.assert_array_equal(thin, graded(WHOLE, (0.2, 0.8), 0.0))
+        np.testing.assert_allclose(graded(0 * WHOLE, (0.2, 0.8), 0.0), np.float32(0.2))
 
 
 class TestVaried:
@@ -54,6 +57,22 @@ class TestVaried:
         most = [strengths_of(far, mix, WHOLE, seed=seed)["indigo"].max() for seed in range(20)]
         assert max(most) == 1.0
         assert min(most) < 0.5
+
+
+def test_a_sliver_left_of_a_broad_part_is_no_thin_part() -> None:
+    """What another part leaves showing of it is laid as the edge of a wash, not by how much it covers."""
+    sheet = Sheet(w=80, h=80, gran_px=4.0, seed=5)
+    whole, sliver = np.zeros((2, 80, 80), np.float32)
+    whole[10:70, 10:70] = 1
+    sliver[10:70, 40] = 0.4
+    laid = [
+        lay_fill(Settled(), {"indigo": 0.5}, ground, seed=1)["indigo"].sum()
+        for ground in (
+            Ground(sliver, shape, sheet, (slice(0, 80), slice(0, 80)), Drift.of(sheet))
+            for shape in (whole, sliver)
+        )
+    ]
+    assert laid[0] < 0.2 * laid[1]
 
 
 def test_a_part_has_one_seed_at_every_scale() -> None:

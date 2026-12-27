@@ -94,7 +94,7 @@ def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
     """A field eased from 0 at one of its values to 1 at another, level at both ends.
 
     Args:
-        field: The field.
+        field: The field, of any kind of number.
         low: The value that becomes 0, and so does everything beyond it.
         high: The value that becomes 1, and so does everything beyond it. Under `low`,
             the ramp runs the other way: near an edge is 1 and far from it 0.
@@ -107,8 +107,23 @@ def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
     """
     if low == high:
         raise ValueError(f"a ramp needs two values, got {low} twice")
+    if not np.issubdtype(np.asarray(field).dtype, np.floating):
+        # Taken from a byte, a larger number wraps round.
+        field = np.asarray(field, np.float64)
     t = np.clip((field - low) / (high - low), 0, 1)
     return (t * t * (3 - 2 * t)).astype(F32)
+
+
+def slopes(field: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How fast a field rises from one pixel to the next, down and across; 0 along a side of one pixel.
+
+    `np.gradient` refuses a side of one. It is for this package's own modules.
+    """
+    down, across = (
+        np.gradient(field, axis=axis) if field.shape[axis] > 1 else np.zeros_like(field)
+        for axis in (0, 1)
+    )
+    return down, across
 
 
 def resized(field: np.ndarray, *, w: int, h: int) -> np.ndarray:

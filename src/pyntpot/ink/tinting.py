@@ -56,12 +56,19 @@ _CROWDED = 0.68
 _READ_ABOUT, _LEAST_ABOUT = 0.6, 0.7
 #: The least share of what is about a dot that is taken to be inside the tone: a square corner's.
 _CORNER = 0.25
-#: A rule's width in its spacing at a tone of 1, and the least tone it is drawn for.
-_RULE, _PALEST = 0.95, 0.02
+#: A rule's width in its spacing at a tone of 1, where the rules close up, and the least tone it is drawn for.
+_RULE, _PALEST = 1.05, 0.02
 #: How far a rule takes to thin away at each end, in spacings, and the share of its width it ends at.
 _TAPER, _POINT = 2.5, 0.08
-#: How far apart a tone is read along a rule, in pixels.
-_READ_PX = 3.0
+#: The most of its length that is, at each end, and the least, in its widths: less, and its round end
+#: would lie outside the tone.
+_TAPER_SHARE, _ROUND = 0.2, 0.65
+#: The power of what a rule loses to its thin ends that it is cut wider by.
+_MADE_UP = 1 / 3
+#: The fewest points a rule's widths are worked out at for each of its halves.
+_FEWEST = 8
+#: A tone fewer spacings across than this has its rules shared out evenly over it.
+_FEW = 4
 #: A tone has rows and columns.
 _PLANE = 2
 
@@ -85,6 +92,10 @@ def tint(
     dark about it, over the size of the widest dot, not counting where the tone is 0. So one dark pixel makes
     no large dot, and a dot by an edge is no smaller than one in the middle.
 
+    Rules lay nine tenths of the tone or a little less, whatever the size of the shape, from three pixels
+    across; a shape under three is paler. Each thins away at both ends over 2.5 spacings, or over a fifth of
+    its own length if that is less.
+
     Args:
         tone: How dark each pixel is, `(h, w)` in 0 to 1: a coverage mask times a strength.
         sheet: The paper; its `scale` is what `grain_px` is multiplied by.
@@ -99,9 +110,11 @@ def tint(
         Density in 0 to 1, the size of the sheet.
 
     Raises:
-        ValueError: When the tone is not the sheet's shape, is outside 0 to 1 or is not finite, or when
-            `grain_px` is not over 0.
+        ValueError: When the tone is not the sheet's shape, is outside 0 to 1 or is not finite, when
+            `grain_px` is not over 0, or when there is no such `kind`.
     """
+    if kind not in _GRAIN_PX:
+        raise ValueError(f"kind is one of {', '.join(_GRAIN_PX)}, got {kind!r}")
     checked("tone", tone, (sheet.h, sheet.w))
     if tone.ndim != _PLANE or tone.max(initial=0.0) > 1:
         raise ValueError("a tone is (h, w), from 0 to 1")
@@ -117,15 +130,7 @@ def tint(
     rng = keyed_rng(seed, "tint", kind)
     match kind:
         case "crayon" | "mezzotint":
-            # A proof's grain is the full-size grain averaged, so it is laid at full size.
-            scale, shape = max(sheet.scale, 1.0), inside.shape
-            if sheet.scale < 1:
-                inside = resized(inside, full_size(shape, sheet.scale))
-            if kind == "crayon":
-                laid = _crayon(inside, size, angle, scale, rng)
-            else:
-                laid = _mezzotint(inside, size * scale, scale, rng)
-            out[box] = laid if laid.shape == shape else resized(laid, shape)
+            out[box] = _grained(inside, kind, (size, angle), sheet.scale, rng)
         case "stipple":
             out = _stippled(inside, (columns[0], rows[0]), size, sheet, seed)
         case "ruled":
@@ -133,6 +138,27 @@ def tint(
         case _:
             assert_never(kind)
     return out
+
+
+def _grained(
+    tone: np.ndarray,
+    kind: Literal["crayon", "mezzotint"],
+    how: tuple[float, float],
+    scale: float,
+    rng: np.random.Generator,
+) -> np.ndarray:
+    """A crayon or a mezzotint, by the size of its grain and the way it is worked.
+
+    A proof's grain is the full-size grain averaged, so it is laid at full size. Brought down, it would run
+    a pixel past a curved edge, and is cut to the tone.
+    """
+    (size, angle), large, shape = how, max(scale, 1.0), tone.shape
+    asked = resized(tone, full_size(shape, scale)) if scale < 1 else tone
+    if kind == "crayon":
+        laid = _crayon(asked, size, angle, large, rng)
+    else:
+        laid = _mezzotint(asked, size * large, large, rng)
+    return laid if laid.shape == shape else resized(laid, shape) * (tone > 0)
 
 
 def across(cover: np.ndarray, angle: float) -> np.ndarray:
@@ -228,26 +254,61 @@ def _ruled(
     """Parallel rules cut to the tone, each as wide at every point as the tone there asks."""
     h, w = tone.shape
     way = np.array([math.cos(angle), math.sin(angle)])
+    down = np.array([-way[1], way[0]])
     middle = np.array([w, h]) / 2 / sheet.scale
     far = math.hypot(*middle)
-    along = np.arange(-far, far, _READ_PX)
+    along = np.arange(-far, far)
+    offsets, pitch = _set_out(tone, down, spacing, sheet.scale)
     lines, widths = [], []
-    for nth in range(-math.ceil(far / spacing), math.ceil(far / spacing) + 1):
-        off = (nth + rng.normal(0, 0.06)) * spacing
-        points = middle + np.outer(along, way) + off * np.array([-way[1], way[0]])
+    for offset in offsets:
+        points = middle + np.outer(along, way) + (offset + rng.normal(0, 0.06) * pitch) * down
         dark = _read(tone, points * sheet.scale)
         ends = np.flatnonzero(np.diff(np.pad(dark > _PALEST, 1).astype(np.int8)))
         for start, stop in ends.reshape(-1, 2):
-            if stop - start > 1:
-                lines.append(points[[start, stop - 1]])
-                # A burin goes in and comes out: a line thins away at both ends.
-                from_end = np.minimum(np.arange(stop - start), np.arange(stop - start)[::-1])
-                taper = np.clip(_READ_PX * from_end / (_TAPER * spacing), _POINT, 1) ** 0.7
-                widths.append(_RULE * dark[start:stop] * taper)
+            lines.append(np.stack([points[start] - way / 2, points[stop - 1] + way / 2]))
+            widths.append(_burin(_RULE * pitch * dark[start:stop], _TAPER * spacing) / spacing)
     # An engraver's plate is inked once: his lines do not run dry.
     pen = replace(Pen.ruling(spacing), blob=0.0, lift_to=1.0, speed=0.0, dip_px=0.0, ink=0.96)
     strokes = [run * sheet.scale for run in ruled(lines, over_px=1.0, slack_px=0.1)]
     return pen_density(strokes, pen, sheet, widths=widths)
+
+
+def _set_out(
+    tone: np.ndarray, down: np.ndarray, spacing: float, scale: float
+) -> tuple[np.ndarray, float]:
+    """Where each rule lies across the way they run, from the sheet's middle, and how far apart they are.
+
+    A tone few spacings across is shared out evenly between as many rules as come nearest their
+    spacing. Set where they fall, one more or one less would make it a different tone, or none.
+    """
+    h, w = tone.shape
+    row, column = np.nonzero(tone > _PALEST)
+    if not len(row):
+        return np.zeros(0), spacing
+    across = ((column + 0.5 - w / 2) * down[0] + (row + 0.5 - h / 2) * down[1]) / scale
+    edge = (abs(down[0]) + abs(down[1])) / 2 / scale
+    first, wide = across.min() - edge, np.ptp(across) + 2 * edge
+    if wide < _FEW * spacing:
+        count = max(round(wide / spacing), 1)
+        return first + (np.arange(count) + 0.5) * wide / count, wide / count
+    most = math.ceil(math.hypot(w, h) / 2 / scale / spacing)
+    return np.arange(-most, most + 1) * spacing, spacing
+
+
+def _burin(widths: np.ndarray, taper_px: float) -> np.ndarray:
+    """A rule's widths, a pixel apart, thinning away at both ends as a burin goes in and comes out.
+
+    A short rule thins over less of itself, but over no less than its round ends need to stay inside
+    the tone; and it is cut the wider, to lay about what a long one does for its length. None is wider
+    than it is long, or it would be a dot past a corner.
+    """
+    length = len(widths)
+    # Two values a pixel and eight at least, so that the shape of a short rule is kept.
+    at = np.linspace(0, length, 2 * max(length, _FEWEST) + 1)
+    over = max(min(taper_px, _TAPER_SHARE * length), _ROUND * float(widths.max()))
+    taper = np.clip(np.minimum(at, length - at) / min(over, length / 2), _POINT, 1) ** 0.7
+    cut = np.interp(at - 0.5, np.arange(length), widths) * taper / taper.mean() ** _MADE_UP
+    return np.minimum(cut, length)
 
 
 def _read(tone: np.ndarray, points: np.ndarray) -> np.ndarray:

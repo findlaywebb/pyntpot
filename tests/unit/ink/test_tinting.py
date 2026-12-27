@@ -168,12 +168,67 @@ def test_a_rule_thins_away_at_both_ends(sheet: Sheet) -> None:
     assert laid[166:170].mean() < 0.5 * middle
 
 
+@pytest.mark.parametrize("angle", [0.0, 0.5, -0.8], ids=["level", "slanting", "steep"])
+@pytest.mark.parametrize("tone", [0.3, 0.6, 0.9])
+def test_a_ruled_shape_of_any_size_is_as_dark_as_a_large_one(
+    sheet: Sheet, tone: float, angle: float
+) -> None:
+    """A bar 3 pixels wide lies either way, and a swatch, and a field: each has 0.75 to 1 of the tone asked for."""
+    for wide, tall in ((150, 150), (60, 40), (16, 12), (120, 10), (3, 150), (150, 3), (4, 150)):
+        laid = []
+        for seed in range(4):
+            plate = np.zeros((S, S), np.float32)
+            plate[20 + seed : 20 + seed + tall, 20 + 2 * seed : 20 + 2 * seed + wide] = tone
+            laid.append(tint(plate, sheet, kind="ruled", angle=angle, seed=seed).sum())
+        assert 0.75 < np.mean(laid) / (wide * tall * tone) < 1, (wide, tall)
+
+
+@pytest.mark.parametrize("wide", [2, 3, 6, 10], ids=lambda wide: f"{wide}-px")
+def test_no_seed_leaves_a_bar_along_the_rules_bare(sheet: Sheet, wide: int) -> None:
+    """A level bar under level rules is within a quarter of its mean tone at each of twelve places."""
+    laid = []
+    for top in range(40, 52):
+        plate = np.zeros((S, S), np.float32)
+        plate[top : top + wide, 20:180] = 0.6
+        laid.append(float(tint(plate, sheet, kind="ruled", angle=0.0).sum()))
+    assert min(laid) > 0.75 * np.mean(laid)
+    assert max(laid) < 1.25 * np.mean(laid)
+
+
+def test_a_rule_that_cuts_a_corner_is_no_dot(sheet: Sheet) -> None:
+    """Wherever a dark square falls under the rules, its corners have little ink over a pixel and a half out."""
+    for x in range(8):
+        plate = np.zeros((S, S), np.float32)
+        plate[40:70, 40 + x : 70 + x] = 0.9
+        laid = tint(plate, sheet, kind="ruled")
+        row, column = np.indices(plate.shape)
+        down = np.maximum(np.maximum(40 - row, row - 69), 0)
+        across = np.maximum(np.maximum(40 + x - column, column - 69 - x), 0)
+        assert laid[(down > 0) & (across > 0) & (np.hypot(down, across) > 1.5)].sum() < 0.2
+
+
 def test_rules_run_along_the_angle_at_their_spacing(sheet: Sheet) -> None:
     """Level rules 8 pixels apart leave 17 or 18 dark rows in 140, each as wide as the tone asks."""
     laid = tint(block(0.5), sheet, kind="ruled", grain_px=8.0, angle=0.0)
     dark = laid[30:170, 60:140].mean(1) > 0.4
     assert 16 <= np.count_nonzero(np.diff(dark.astype(int)) == 1) <= 18
     assert laid[30:170, 60:140].mean() == pytest.approx(0.5, abs=0.1)
+
+
+@pytest.mark.parametrize("kind", ["crayon", "mezzotint"])
+def test_a_proofs_grain_stays_inside_a_curved_edge(kind: TintKind) -> None:
+    """On a proof of a disc no pixel that has no tone has any ink."""
+    row, column = np.indices((60, 60))
+    disc = (np.hypot(row - 29.5, column - 29.5) < 21) * np.float32(0.8)
+    laid = tint(disc, Sheet(w=60, h=60, gran_px=4.0, seed=3, scale=0.25), kind=kind)
+    assert laid[disc > 0].mean() > 0.5
+    assert not laid[disc == 0].any()
+
+
+def test_a_kind_there_is_not_is_refused(sheet: Sheet) -> None:
+    """The message names the four there are."""
+    with pytest.raises(ValueError, match="crayon, stipple, ruled, mezzotint"):
+        tint(block(0.5), sheet, kind="hatched")  # ty: ignore[invalid-argument-type]
 
 
 @pytest.mark.parametrize(

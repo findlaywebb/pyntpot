@@ -20,6 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from pyntpot.ink.field_shaping import slopes
 from pyntpot.ink.noise import F32, blur, chamfer_distance
 from pyntpot.ink.wet_film import Film, Load, cell_means
 from pyntpot.ink.wet_fronts import fronts
@@ -228,7 +229,7 @@ class _Back:
         # A bead can hold more than the paper can show: what is over goes to the cells round it.
         for far in (_BACK, 2 * _BACK, 4 * _BACK):
             if over.any():
-                stranded += blur(over, far) / np.maximum(blur(cover, far), F32(0.05)) * cover
+                stranded += _spread(over, cover, far)
             over = np.clip(stranded + held + load.settled - F32(_FULL) * cover, 0, stranded)
             stranded -= over
         return load.settled, stranded + over, held
@@ -267,7 +268,7 @@ def _clear_of(seam: np.ndarray, rows: slice, cell: int) -> tuple[np.ndarray, np.
     top = max(rows.start - 1, 0)
     part = seam[top : rows.stop + 1]
     kept = slice(rows.start - top, rows.stop - top)
-    down, across = (way[kept] for way in np.gradient(part))
+    down, across = (way[kept] for way in slopes(part))
     here = part[kept]
     short = np.where(
         here > 0,
@@ -276,6 +277,19 @@ def _clear_of(seam: np.ndarray, rows: slice, cell: int) -> tuple[np.ndarray, np.
     )
     short /= np.maximum(np.hypot(down, across), F32(0.5))
     return down * short, across * short
+
+
+def _spread(over: np.ndarray, cover: np.ndarray, far: float) -> np.ndarray:
+    """What is over, gone to the wet cells round it: from the grid's edge, no more of it than there was.
+
+    `blur` repeats the row at the edge, so a bead that lies along it is counted again for every row
+    it is repeated.
+    """
+    went = blur(over, far) / np.maximum(blur(cover, far), F32(0.05)) * cover
+    if not any(end.any() for end in (over[0], over[-1], over[:, 0], over[:, -1])):
+        return went
+    most, total = float(over.sum(dtype=float)), float(went.sum(dtype=float))
+    return went * F32(most / total) if total > most else went
 
 
 def _shared(mass: np.ndarray, means: np.ndarray) -> np.ndarray:

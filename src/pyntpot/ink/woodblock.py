@@ -23,6 +23,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from pyntpot.ink.checks import checked
+from pyntpot.ink.field_shaping import slopes
 from pyntpot.ink.grain import smoothed, tooth
 from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.line_geometry import thinned
@@ -48,6 +49,8 @@ _SQUEEZE_PX, _SQUEEZE = 1.7, 0.45
 _FIBRES = ((1.7, 9.0, 0.0), (1.5, 6.0, 0.42), (1.5, 6.0, -0.36))
 #: How much each counts, and the paper's tooth.
 _WEIGHTS, _TOOTH = (0.62, 0.42, 0.42), 0.4
+#: The least spread fibres have, for a sheet too small to show any.
+_FLAT = 1e-6
 #: The slow change of tone along the block, as a share of it, with its cell and stretch.
 _SLOW, _SLOW_CELL = 0.12, (38.0, 11.0)
 #: The most of a flat that stands proud, at a `fleck` of 1, how gradually, and what is left there.
@@ -191,7 +194,7 @@ def emboss(base: np.ndarray, block: np.ndarray, sheet: Sheet, *, depth: float = 
     if base.shape != (sheet.h, sheet.w, 3):
         raise ValueError(f"base has shape {base.shape}, and the sheet is {(sheet.h, sheet.w, 3)}")
     pressed = _softened(checked("block", block, (sheet.h, sheet.w)), _PRESSED_PX * sheet.scale)
-    down, across = np.gradient(pressed)
+    down, across = slopes(pressed)
     lit = (down + across) * F32(2 * sheet.scale)
     return np.clip(base * (1 - F32(depth) * np.clip(lit, -1, 1))[..., None], 0, 1).astype(
         base.dtype
@@ -275,8 +278,9 @@ def _unevenness(sheet: Sheet) -> np.ndarray:
     height = F32(_TOOTH) * tooth(sheet)
     for weight, fibre in zip(_WEIGHTS, _FIBRES, strict=True):
         lying = streaks(sheet, fibre, 2, rng)
-        height += F32(weight) * (lying - lying.mean()) / lying.std()
-    held = ranked(height).astype(F32)
+        height += F32(weight) * (lying - lying.mean()) / max(lying.std(), _FLAT)
+    # A single pixel lies neither high nor low.
+    held = ranked(height).astype(F32) if height.size > 1 else np.full_like(height, 0.5)
     held.flags.writeable = False
     sheet._proud = sheet.paper, sheet.seed, held
     return held
