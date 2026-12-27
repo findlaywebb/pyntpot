@@ -18,6 +18,8 @@ from pyntpot.ink.raster import deform_rings, fill_cov
 from pyntpot.ink.sheet import Canvas, Sheet, rgb
 from pyntpot.ink.stamping import stamp
 from pyntpot.ink.style import PaperStyle
+from pyntpot.ink.tuft import BrushStroke, Dip, Tuft
+from pyntpot.ink.tuft_marking import lay_strokes
 from pyntpot.ink.washing import Flow, WashOptions, wash
 
 from support.flags_off import flags_off
@@ -184,3 +186,19 @@ def test_compositing_a_stack(benchmark: BenchmarkFixture, sheet: Sheet, glazing:
     ]
     base = np.ones((SIDE, SIDE, 3), np.float32)
     benchmark(composite, layers, base, flags_off(PaperStyle, km_glazing=glazing))
+
+
+def test_two_hundred_pine_needles(benchmark: BenchmarkFixture, sheet: Sheet) -> None:
+    """Times laying 200 strokes of a soft brush, each 60 pixels long and 4 wide."""
+    turns = np.linspace(0.0, math.tau, 200, endpoint=False)
+    needles = [
+        BrushStroke(
+            points=[(256.0, 256.0), (256.0 + 60 * math.cos(a), 256.0 + 60 * math.sin(a))],
+            tuft=Tuft(width_px=4, split=0.2),
+            dip=Dip(),
+            press=(0.8, 0.05),
+        )
+        for a in turns
+    ]
+    bare = np.zeros((SIDE, SIDE), np.float32)
+    benchmark(lay_strokes, bare, needles, sheet)

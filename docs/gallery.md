@@ -484,6 +484,10 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/pigment_gallery.py` (`figure="body"`), seed 7.* The labels read 0.05, 0.15, 0.4 and 0.9 across, and the pigment's key down. Each wash lies on full-strength indigo.
 
+![The five pigments of ink painting, one row each: pine soot, oil soot, cinnabar, azurite and malachite. Each row holds three washes, light to deep from left to right.](images/reference/pigment-gallery-inks.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="inks"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down.
+
 ![Eighteen pairs of overlapping watercolour discs in three rows of six. Each column is one pair, named on two lines above it: cerulean with yellow ochre, cerulean with burnt sienna, ultramarine with yellow ochre, yellow ochre with indigo, yellow ochre with perylene maroon, and cerulean with quinacridone rose. The top row multiplies the two; the middle row glazes the first over the second and the bottom row the second over the first, and the overlap is plainly a different colour in each row: the pigment laid on top shows more of itself.](images/reference/pigment-gallery-glazes.webp)
 
 *Painted by `examples/pigment_gallery.py` (`figure="glazes"`), seed 7.* Each column is one pair, and the rows read multiply, A over B and B over A down.
