@@ -50,7 +50,7 @@ Check: the highest cell is at 5.4 N, 158.6 W, where LOLA's published highest poi
 
 ## JPL Horizons
 
-The next three sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
+The next four sets come from the Horizons service, <https://ssd.jpl.nasa.gov/api/horizons.api>
 (United States government work). Every request has `format=text`, `CSV_FORMAT=YES`,
 `ANG_FORMAT=DEG`; the other parameters are given with each file.
 
@@ -102,6 +102,21 @@ east and north positive), `subsolar_longitude_deg`, `subsolar_latitude_deg`, `po
 
 Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 December 2027,
 `STEP_SIZE=1d`, `QUANTITIES=10,13,14,15,17,20,23,24`).
+
+### The total eclipse of 29 July 1878: `eclipse-1878.npz` (`make_eclipse_1878.py`)
+
+Every minute from 21:00 to 23:00 UT, from Creston, Wyoming, where Trouvelot drew it. `place_deg` is
+5 by 121 by 4: for each `body` (Sun, Moon, Mercury, Venus, Mars) at each `time`, right ascension and
+declination of date, azimuth and height, all as seen without the air. `diameter_arcsec` is the Sun's
+and the Moon's, and `pole_angle_deg` the position angle of the Sun's north pole.
+
+Source: `10.txt`, `301.txt`, `199.txt`, `299.txt` and `499.txt` (`COMMAND` the same,
+`CENTER=coord@399`, `SITE_COORD=-107.72,41.71,2.1`, `STEP_SIZE=1m`, `ANG_FORMAT=DEG`; `QUANTITIES`
+`2,4,9,13,14,17,20` for the Sun, `2,4,13,25` for the Moon and `2,4,9,13` for the planets).
+
+Check: the Moon's disc covers the Sun's from 22:23.2 to 22:26.2, so the place and the day are those of
+the eclipse. What the eye saw is in E. L. Trouvelot, The Trouvelot Astronomical Drawings Manual, New
+York 1882, pages 24 to 27 (public domain), <https://archive.org/details/trouvelotastrono00trouuoft>.
 
 ## Stars: `exoplanet-hosts.npz` (`make_exoplanets.py`)
 

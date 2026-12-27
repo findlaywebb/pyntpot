@@ -39,3 +39,13 @@ Each dot is one asteroid at its mean distance from the Sun. The angle is the ord
 Daniel Kirkwood saw the gaps in 1866. An asteroid there would go round in a simple share of Jupiter's year and be pulled the same way each time. The red arcs are struck where Kepler's third law puts those distances, and not where the dots are thin.
 
 **Data.** Orbits from [NASA and JPL's Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html), the first 30,000 numbered of its two classes between 2 and 4.6 times the Earth's distance. Public domain.
+
+## The total eclipse of 1878
+
+![A chalk drawing on blue-black paper of a total eclipse: two long pale green wings of light reach from a black disc to the edges of the sheet, short rays stand at its poles and rosy flames on its right limb; below on the left, the same sky as the naked eye had it, with Mercury, Mars and Venus over the horizon](astronomy/eclipse-1878.webp)
+
+*Painted by `examples/pictures/eclipse_1878.py`.*
+
+This is after Trouvelot's own account of what he saw. `pastel` lays a pale green three times, rubbed each time along another part of the corona, and the shape of the light is in its `pressure` and never in its cover, so that it comes apart into grains and not into a gradient. Over that are 520 strokes of the stick, white by the limb, and 54 long strokes that go out alone. The Moon is the bare paper. The flames are `ink_lines` in thick gouache. The two discs, the lean of the Sun and every planet and star are where they were from Creston in Wyoming at 22h 26m 08s by Greenwich, a few seconds before the Sun came back. The corona and the flames are not measured: they are drawn by eye from his words.
+
+**Data.** Places of the Sun, the Moon and the planets from [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), which are free to use; stars from [d3-celestial 0.7.35](https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz), BSD 3-Clause. Trouvelot's account is in the manual he wrote for his astronomical drawings (1882), which is out of copyright.
