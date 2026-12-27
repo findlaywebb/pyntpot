@@ -32,7 +32,7 @@ Work in a `pyntpot.ink.WetWash`, on a `pyntpot.ink.Sheet` with a `kind` of `hot`
 3. Drop the third colour in while both are wet, only where they meet. When it is half dry, let clean water in for a backrun, or `lift` a light out.
 4. `dry` gives layers, for one `pyntpot.ink.composite` with those of any `pyntpot.ink.wash`. What is laid after it is a glaze.
 
-Lay a group of marks, then wait once. How much water, how long, how steep, and **what it does not do**: `tune-the-paint/reference/wet-simulation.md`. A backrun is a soft ring and not a sharp front, so it cannot be the event. A proof costs what the print costs, so compose in flat tones first. A dry mark is a `pyntpot.ink.BrushStroke` with a `split` of 0.85 and a `wet` of 0.4, through `pyntpot.ink.lay_strokes`. Broken white is wax: `pyntpot.ink.resist` at a `grip` of about a half.
+Lay a group of marks, then wait once. How much water, how long, how steep, and **what it does not do**: `tune-the-paint/reference/wet-simulation.md`. A backrun can be the event: let the water in at a `wait` of 1.0 for a hard crinkled line, or of 0.35 for a bloom with none. A proof costs what the print costs, so compose in flat tones first. A dry mark is a `pyntpot.ink.BrushStroke` with a `split` of 0.85 and a `wet` of 0.4, through `pyntpot.ink.lay_strokes`. Broken white is wax: `pyntpot.ink.resist` at a `grip` of about a half.
 
 ## Worked examples
 

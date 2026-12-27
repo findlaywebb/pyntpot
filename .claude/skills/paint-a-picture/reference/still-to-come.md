@@ -4,6 +4,5 @@ Checked against `integration` at `7efddaca`, 27 December 2026. **The one place**
 
 | What | Spec | Until then | Skill |
 | --- | --- | --- | --- |
-| Paper that drinks a stroke and keeps its shape. `Sheet(kind="xuan")` is there, but strokes 14 to 34 px wide laid in a `WetWash` on it came out as felt, their points gone, and no fibre carried the ink | 027 | Strokes by `lay_strokes`, with a `run_px` where they are wet together. `WetWash` on xuan for mist and washes only | `east-asian-ink` |
-| A sharp backrun, with a thin feathered front. A drop let into a half-dry `WetWash` leaves a pale middle and a ring, but the ring is broad and soft | 027 | `Blooms` in a `wash`, where the front is the event | `abstract-watercolour`, `tune-the-paint` |
+| Fibres that carry ink out of a wet stroke, and a wet stroke that pushes the one beside it away. On `Sheet(kind="xuan")` a stroke in a `WetWash` keeps its shape and has a soft fringe, but the fringe is even and follows no fibre | 027 | Lay wet strokes 6 to 12 px apart for a pale line between them | `east-asian-ink` |
 | Gold leaf, and seals | 037 | A seal is a mask in a `wash`; for gold there is nothing | `east-asian-ink` |

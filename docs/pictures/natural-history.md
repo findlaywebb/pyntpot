@@ -103,3 +103,28 @@ off the finished picture, a swatch is within 7 parts in 255 of its colour on ave
 same mixture, its veins lifted out in white and then drawn beside with a pen.
 
 **Data.** Names, numbers and examples from Patrick Syme, *Werner's Nomenclature of Colours*, second edition, Edinburgh, 1821, in his spelling. The swatches are matched to one copy, the one scanned as [`wernersnomencla00wern`](https://archive.org/details/wernersnomencla00wern) at archive.org: the middle of each painted swatch, balanced so that its Snow White is white. Paint in a book two centuries old has changed and its paper has browned, so these are the colours of that copy today and not what Syme's painter laid down. The leaf, the egg and the crystal are drawn from no specimen; the egg's length and breadth are H. Saunders's, 1899.
+
+## The dog rose
+
+![A botanical plate of the dog rose on cream paper: a thorned shoot with two pale pink flowers, two buds and toothed leaves, and round it the parts lettered b to g, a flower cut in half, a petal, the five sepals, red hips, a hip cut open and a seed, over the names Rosa canina and Dog Rose](natural-history/dog-rose.webp)
+
+*Painted by `examples/pictures/dog_rose.py`.*
+
+The drawing is an SVG file of our own, whose leaves and petals were bent in space before they were flattened, so that each is narrowed as it turns away.
+Recipes paint it in passes, as Redouté's stipple plates were printed in colour and finished by hand: a thin `wash` that
+misses its line, the shade in dots with `tint`, `hatch` along the veins of the leaves, and pale veins over them in
+body colour. The petals have hardly an outline.
+
+**Data.** The plant was drawn for this picture and is under the package's licence. It shows the kind, by the characters a flora gives, and no one bush. The manner is after P. J. Redouté, *Les Roses*, 1817 to 1824, out of copyright; no plate of his is copied.
+
+## A field notebook
+
+![An open notebook. On the left page a wild daffodil in full colour, a second in pencil and a third barely begun, beside handwritten lines by Dorothy Wordsworth and four trial patches of paint. On the right page swifts, one shaded and the rest in outline or as specks, lines by Gilbert White, a pressed rose leaf and the ring left by a cup](natural-history/field-notebook.webp)
+
+*Painted by `examples/pictures/field_notebook.py`.*
+
+Each study is one drawing painted by more or fewer recipes: pencil alone, gone over twice where the eye was unsure, or pencil, a first `wash`, and a
+second with a hard edge once the first was dry. The swift's feathers are strokes of body colour over both. The patches are the very mixtures the studies are painted in. The
+notes are set in two cursive faces with `inscribe`, which lets the ink run down and dips again.
+
+**Data.** The words are from *Journals of Dorothy Wordsworth*, ed. William Knight, 1897, and Gilbert White, *The Natural History of Selborne*, both out of copyright and quoted exactly from the texts of Project Gutenberg. The daffodil, the swift and the leaf were drawn for these pictures and are under the package's licence.

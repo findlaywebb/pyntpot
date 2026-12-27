@@ -39,15 +39,19 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Three feathers, one of them half done](natural-history/thumbnails/feathers.webp "Three feathers, one of them half done")](natural-history.md#three-feathers-one-of-them-half-done)
 [![The years of an oak, 1652 to 1970](natural-history/thumbnails/oak-slice.webp "The years of an oak, 1652 to 1970")](natural-history.md#the-years-of-an-oak-1652-to-1970)
 [![Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history/thumbnails/werner-colours.webp "Werner's Nomenclature of Colours, after Patrick Syme, 1821")](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821)
+[![The dog rose](natural-history/thumbnails/dog-rose.webp "The dog rose")](natural-history.md#the-dog-rose)
+[![A field notebook](natural-history/thumbnails/field-notebook.webp "A field notebook")](natural-history.md#a-field-notebook)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [Three feathers, one of them half done](natural-history.md#three-feathers-one-of-them-half-done), [The years of an oak, 1652 to 1970](natural-history.md#the-years-of-an-oak-1652-to-1970), [Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [Three feathers, one of them half done](natural-history.md#three-feathers-one-of-them-half-done), [The years of an oak, 1652 to 1970](natural-history.md#the-years-of-an-oak-1652-to-1970), [Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821), [The dog rose](natural-history.md#the-dog-rose), [A field notebook](natural-history.md#a-field-notebook).
 
 ## [East Asian ink](east-asian-ink.md)
 
 [![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
+[![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
+[![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige).
 
 ## [Abstracts](abstracts.md)
 
