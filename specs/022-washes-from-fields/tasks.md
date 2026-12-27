@@ -16,8 +16,10 @@ of what the first run left. The rest change nothing that a caller can see:
 - A `np.clip` bound that its input never reaches, or an `out=` that only saves a copy (`charge`,
   `soften`, the rim in `wash`).
 - `blur` at 2.6 for 1.6 in `soften`: both round to a box of 2 pixels.
-- `round(reach_px / q, 7)` for 6 in `_spread`, and one pixel more of room in `_reachable`, which
-  the front never crosses.
+- `round(reach, 7)` for 6 in `_run`, one pixel more of room in `_reachable`, and a box that runs
+  to the plate's end in `_spread`: the front never gets there.
+- `alike` never true in `_run`: it is a shortcut to the same paint, not another result.
+- `>=` for `>` against a flow of 0 in `_carry`, which carries nothing either way.
 - `=` rather than `|=` in `_borders`, whose array is still empty there.
 - `None` for the sheet that `bloom` is handed: `bloom` does not read it.
 - `>=` for `>` against `_RIM_PEAK`, and `<=` for `<` against `_MIN_REACH`: they part at one exact

@@ -72,7 +72,7 @@ def _charge_coarse(sheet: Sheet) -> np.ndarray:
 
 def _charge_near(sheet: Sheet) -> np.ndarray:
     """A small reach, so that the drop is run on the finest grid there is."""
-    return charge(_disc(112, 70, 5), sheet, reach_px=9.0, seed=2)
+    return charge(_disc(112, 70, 5), sheet, reach_px=6.0, seed=2)
 
 
 def _cells(sheet: Sheet) -> np.ndarray:
@@ -154,7 +154,7 @@ PINS: dict[str, tuple[Callable[[Sheet], np.ndarray], list[float]]] = {
         _charge_coarse,
         [0.11944, 0.08532, 1e-05, 0.24913, 0.19808, 0.00116, 0.33424, 0.2904, 0.00858, 0.00751],
     ),
-    "charge-near": (_charge_near, [0.0, 0.0, 0.0, 0.0, 0.0, 0.00027, 0.0, 3e-05, 0.08786, 0.00175]),
+    "charge-near": (_charge_near, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.07532, 0.00198]),
     "cells": (
         _cells,
         [0.08209, 0.38433, 0.45923, 0.51099, 0.32265, 0.36778, 0.69177, 0.38178, 0.43573, 0.01573],

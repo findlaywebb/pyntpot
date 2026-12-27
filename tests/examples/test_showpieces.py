@@ -1,7 +1,7 @@
-"""The ten showpieces paint offline, at any size, and the same picture each time.
+"""The ten showpieces paint offline, at a small width, and the same picture each time.
 
-Each is painted here at a small width, which is a proof of the same picture; the full-size ones
-are pinned with the rest of the docs images.
+A small one is a quick proof and not the full-size picture made smaller. The full-size ones are
+pinned with the rest of the docs images.
 """
 
 import pytest

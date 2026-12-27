@@ -15,7 +15,8 @@ means the same five lines each time: an accumulator, a generator, a loop of `sta
 - [ ] `angle` is one number, or an `(h, w)` array that the strokes follow.
 - [ ] No two strokes come nearer than the share of the local spacing the docstring states.
 - [ ] `ink_lines` lays many strokes with one brush and returns one density. A stroke's bristles
-      depend on the seed and the stroke, so taking one stroke out moves no other.
+      depend on the seed and the stroke, so taking one stroke out moves no other. A stroke that
+      repeats an earlier one, to the nearest pixel, is told apart by its count.
 - [ ] The strokes repeat for a seed. No golden, docs image or pinned hash moves.
 
 ## Out of scope
