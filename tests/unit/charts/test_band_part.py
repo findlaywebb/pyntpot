@@ -182,12 +182,10 @@ class TestItsOwnWay:
         ids=["even", "stepped"],
     )
     def test_no_pale_line_lies_between_two_stretches(self, amounts, sharpest) -> None:
-        """At a bend of any angle all the paper within the narrower's half width of the way is covered, right up to the joint.
-
-        A step at a sharper corner than the last has its own edge within a pixel of the joint.
-        """
+        """At a bend of any angle the paper within the narrower's half width is covered, right up to the joint."""
         half = min(amounts) * 0.005 - 1
         down, right = np.mgrid[200:300, 450:550] + 0.5
+        # A step at a corner sharper than this has its own edge within a pixel of the joint.
         for turn in range(0, sharpest + 1, 3):
             end = np.array([500, 250]) + 200 * np.array(
                 [math.cos(math.radians(turn)), math.sin(math.radians(turn))]
