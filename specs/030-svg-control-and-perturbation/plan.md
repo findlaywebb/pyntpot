@@ -184,6 +184,8 @@ gives that look, not the same pixels.
   from the handling it lies on, and may itself have an `over`.
 - Dashes are cut when a stroke is inked, after it is redrawn, so each pull begins the pattern again.
   The cutting is 029's `dashes`, with `vary=0`.
+- A stipple is 029's `stipple(tone, spacing_px=, seed=)`, a list of `(1, 2)` arrays, inked as `hatch`'s
+  strokes are: `ink_lines(dots, pen, sheet)` with a `Pen`, for which a line of no length is a full dot.
 - Each fill is worked in a window 40 pixels wider than its cover, on a sheet cut from the caller's.
   `Sheet` gains a private `_window(rows, columns)`. A `LayFill` gets this window. A wash is the same to
   the last bit from 20 pixels up; the rest is room for a caller's fill to run in.
@@ -213,7 +215,9 @@ entity and size rules stay as they are. Errors name the line of the element, as 
   them overlap the under one shows; the docstring says so.
 - Dashes are scaled as the stroke's width is. `pathLength` with dashes is refused.
 - A cap matters where a dash is 0 long: `butt` draws nothing, the others a dot. A square or round cap
-  carries each dash on by half the width.
+  carries each dash on by half the width. A `Brush` stamps nothing along a path under 2.5 pixels, so a
+  dash that comes out shorter is laid as a dab 2.5 pixels long about its middle; a test holds
+  `paint_drawing` to a dotted line that shows.
 
 **`write_svg`** writes `g` for groups and one `path` a shape. An id used again gets `-2`, `-3`.
 Coordinates have two decimals, after `simplify(line, tolerance)`.
