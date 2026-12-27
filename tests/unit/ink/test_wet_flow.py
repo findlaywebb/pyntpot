@@ -121,6 +121,20 @@ def test_paper_dries_after_the_water_has_gone():
     assert film.damp.max() == 0
 
 
+def test_a_film_all_but_dry_is_shut_to_a_shallow_pool():
+    """A shallow pool runs into a film that stands beside it, and not into one that has all but gone."""
+
+    def carried_into(depth: float) -> float:
+        film = _film()
+        film.water[10:30, 10:20], film.water[10:30, 20:30] = 0.3, depth
+        load = _load(film, "indigo")
+        load.afloat[10:30, 10:20] = 0.1
+        flow(film, 4, LEVEL)
+        return sum(float(part[10:30, 20:30].sum()) for part in load.fields)
+
+    assert carried_into(0.04) < 0.2 * carried_into(0.2)
+
+
 def test_two_far_pools_do_not_feel_each_other():
     """A pool dries to the same thing, to the bit, with another across the sheet and without it."""
     alone, both = _film(side=80), _film(side=80)
