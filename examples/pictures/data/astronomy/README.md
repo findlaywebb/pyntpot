@@ -105,12 +105,13 @@ Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 Decembe
 
 ## Stars: `exoplanet-hosts.npz` (`make_exoplanets.py`)
 
-This is a table of **the stars that are known to have planets**, 6,488 of them, not a sample of
-the sky. They are mostly near, Sun-like or red dwarfs and orange giants, with very few hot stars
-and no white dwarf sequence worth the name. A colour and brightness diagram painted from it must
-say so in its caption. Columns under the archive's names: `hostname`, `st_teff` (K), `st_lum` (log
-of the Sun's), `st_rad`, `st_logg`, `st_spectype`, `sy_vmag`, `sy_bmag`, `sy_dist` (parsecs), NaN
-where the archive has no value.
+This is a table of **the stars that are known to have planets**, 4,877 of them, not a sample of
+the sky. It has 6,488 rows, because a star has one for each of its planets: count a star once, by
+its `hostname`. 4,560 of the stars have both a heat and a brightness. They are mostly near, Sun-like
+or red dwarfs and orange giants, with very few hot stars and no white dwarf sequence worth the name.
+A colour and brightness diagram painted from it must say so in its caption. Columns under the
+archive's names: `hostname`, `st_teff` (K), `st_lum` (log of the Sun's), `st_rad`, `st_logg`,
+`st_spectype`, `sy_vmag`, `sy_bmag`, `sy_dist` (parsecs), NaN where the archive has no value.
 
 Source: `hosts.csv`, <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
 `select hostname,st_teff,st_lum,st_rad,st_logg,st_spectype,sy_vmag,sy_bmag,sy_dist from pscomppars`

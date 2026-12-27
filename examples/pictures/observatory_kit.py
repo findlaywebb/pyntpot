@@ -31,7 +31,7 @@ from pyntpot.ink import (
     rgb,
     save_image,
 )
-from pyntpot.letters import NibGroups, NibStyle, Setting, write_over
+from pyntpot.letters import ENGRAVED, PENCILLED, PENNED, InkingStyle, Setting, inscribe
 
 #: An iron-gall ink where it lies thin, and where it pools.
 THIN_INK, POOLED_INK = "#7a4a22", "#1d1613"
@@ -48,22 +48,14 @@ SOIL = np.array([0.62, 0.58, 0.52], np.float32)
 type Line = np.ndarray | Sequence[tuple[float, float]]
 
 
-@dataclasses.dataclass(frozen=True)
-class Lettering:
-    """How one of the hands writes: its pen for words 20 pixels high, its lean and its ink."""
-
-    pen_px: float
-    slant: float = 0.0
-    ink: str = POOLED_INK
-
-
-#: The hands a plate is lettered in, by what they are for.
-HANDS = {
-    "engraved": Lettering(1.35),
-    "italic": Lettering(1.2, slant=0.22),
-    "copperplate": Lettering(1.1, slant=0.35),
-    "note": Lettering(1.0, slant=0.18, ink="#3a281b"),
-    "pencil": Lettering(0.9, slant=0.12, ink=GRAPHITE),
+#: The hands a plate is lettered in: each a face of the package's, and how it is inked.
+HANDS: dict[str, tuple[str, InkingStyle]] = {
+    "engraved": ("engraver-roman", ENGRAVED),
+    "italic": ("engraver-italic", ENGRAVED),
+    "copperplate": ("copperplate", dataclasses.replace(PENNED, wander=0.6, fade=0.3)),
+    "quick": ("quick-cursive", dataclasses.replace(PENNED, ink=Colour("#3f2917"), fade=0.34)),
+    "note": ("notebook-cursive", dataclasses.replace(PENNED, ink=Colour("#3f2917"))),
+    "pencil": ("notebook-cursive", dataclasses.replace(PENCILLED, strength=0.96)),
 }
 
 
@@ -92,7 +84,9 @@ def dots(
     drag = np.asarray(radii) * rng.uniform(0.05, 0.75, n)
     step = np.stack([np.cos(way), np.sin(way)], 1) * drag[:, None]
     lines = np.stack([places - step / 2, places + step / 2], 1)
-    return list(lines), [np.array([2 * r, 2 * r * k]) for r, k in zip(radii, rng.uniform(0.6, 1.05, n), strict=True)]
+    return list(lines), [
+        np.array([2 * r, 2 * r * k]) for r, k in zip(radii, rng.uniform(0.6, 1.05, n), strict=True)
+    ]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -104,7 +98,9 @@ class Folio:
     image: np.ndarray
 
     @classmethod
-    def blank(cls, w: int, h: int, *, scale: float, seed: int, tint: str, laid: float = 0.0) -> Self:
+    def blank(
+        cls, w: int, h: int, *, scale: float, seed: int, tint: str, laid: float = 0.0
+    ) -> Self:
         """Clean paper, `w` by `h` full-size pixels, painted at a scale.
 
         `laid` over 0 is paper made on a wire mould, before about 1800: it shows its close wires as a fine
@@ -184,7 +180,9 @@ class Folio:
         drift = 0.72 + 0.42 * self.noise((230, 310), 71) + 0.16 * (self.noise(23, 72) - 0.5)
         full = np.clip(laid * body * drift, 0, 1)
         thin, pooled = ink
-        return self.glaze([(0.9 * np.sqrt(full) * full**0.25, thin, 0.05), (0.96 * full**2, pooled, 0.3)])
+        return self.glaze(
+            [(0.9 * np.sqrt(full) * full**0.25, thin, 0.05), (0.96 * full**2, pooled, 0.3)]
+        )
 
     def ink(
         self,
@@ -201,32 +199,40 @@ class Folio:
             return self
         return self.inked(self.density(lines, pen, seed=seed, widths=widths), ink=ink, body=body)
 
-    def letter(
-        self, words: Sequence[Setting], hand: str, *, ink: str = "", seed: int = 0
+    def pencil(
+        self, lines: Sequence[Line], width_px: float = 1.4, *, strength: float = 0.4, seed: int = 0
     ) -> Self:
+        """The page with lines drawn on it in pencil, faint and nearly whole, pressed harder here than there."""
+        if not lines:
+            return self
+        firm = dataclasses.replace(Pen.pencil(width_px), ink=1.0, vary=0.3)
+        uneven = 0.6 + 0.8 * self.noise((60, 90), seed + 60)
+        return self.glaze(
+            [(strength * uneven * self.density(lines, firm, seed=seed), GRAPHITE, 0.2)]
+        )
+
+    def letter(self, words: Sequence[Setting], hand: str, *, ink: str = "", seed: int = 0) -> Self:
         """The page with words written on it in one of the `HANDS`, placed in full-size pixels."""
-        how, k = HANDS[hand], self.sheet.scale
+        (face, how), k = HANDS[hand], self.sheet.scale
         placed = [
             dataclasses.replace(
                 each,
+                # The packaged faces have the printer's apostrophe, and an editor's keyboard has not.
+                text=each.text.replace("'", "\u2019"),
+                face=face,
                 size=each.size * k,
-                slant=how.slant,
+                ink=ink or "label",
                 anchor=None if each.anchor is None else (each.anchor[0] * k, each.anchor[1] * k),
                 path=None if each.path is None else np.asarray(each.path) * k,
             )
             for each in words
         ]
-        nib = NibStyle(
-            label_ink=Colour(ink or how.ink),
-            label_pen_width_px=how.pen_px * k,
-            label_backing_wash=False,
-        )
-        written = write_over(
-            self.image, placed, NibGroups(nib=nib), gran_px=self.sheet.gran_px * k, seed=seed
-        )
+        written = inscribe(self.image, placed, self.sheet, how, seed=seed)
         return dataclasses.replace(self, image=written.astype(np.float32))
 
-    def aged(self, *, seed: int, toned: float = 1.0, wet: Sequence[tuple[float, float, float]] = ()) -> Self:
+    def aged(
+        self, *, seed: int, toned: float = 1.0, wet: Sequence[tuple[float, float, float]] = ()
+    ) -> Self:
         """The page after its years in a portfolio: toned from the edges, spotted, and stained by water.
 
         `wet` is the stains: each the middle, as shares of the width and the height, and a radius in pixels.
@@ -242,11 +248,17 @@ class Folio:
         brown += (0.18 + 0.32 * cloud) * np.exp(-((edge / reach) ** 0.8))
         brown += 0.5 * self._foxing(seed + 2)
         thumbed = 0.10 * ramp(self.noise((170, 230), seed + 5), 0.62, 0.95) * np.exp(-edge / 190)
-        image = self.image * _dyed(np.clip(brown, 0, 1) * toned, TOAST) * _dyed(thumbed * toned, SOIL)
+        image = (
+            self.image * _dyed(np.clip(brown, 0, 1) * toned, TOAST) * _dyed(thumbed * toned, SOIL)
+        )
         for n, (fx, fy, r) in enumerate(wet):
-            ragged = 0.34 * (self.noise(r * 0.5, seed + 10 + n) - 0.5) + 0.05 * (self.noise(26, seed + 30 + n) - 0.5)
+            ragged = 0.34 * (self.noise(r * 0.5, seed + 10 + n) - 0.5) + 0.05 * (
+                self.noise(26, seed + 30 + n) - 0.5
+            )
             off = (np.hypot(x - fx * w, (y - fy * h) * 1.15) / r - 1 - ragged) * r
-            tide = np.exp(-np.abs(off) / np.where(off > 0, 1.6, 11)) * (0.25 + 0.6 * self.noise(90, seed + 50 + n))
+            tide = np.exp(-np.abs(off) / np.where(off > 0, 1.6, 11)) * (
+                0.25 + 0.6 * self.noise(90, seed + 50 + n)
+            )
             image *= _dyed(0.07 * ramp(-off, 0, 30) + 0.55 * tide, TIDE)
         return dataclasses.replace(self, image=np.clip(image, 0, 1).astype(np.float32))
 
@@ -281,7 +293,11 @@ class Folio:
         wires = 0.5 + 0.5 * np.sin(2 * np.pi * (y + sway) / 9.0)
         chain = (x + 6 * (self.noise((500, 900), 92) - 0.5)) % 206 - 103
         patchy = 0.5 + 0.8 * self.noise(160, 93)
-        dark = 0.019 * wires * patchy - 0.022 * np.exp(-((chain / 2.2) ** 2)) + 0.016 * np.exp(-((chain / 12) ** 2))
+        dark = (
+            0.019 * wires * patchy
+            - 0.022 * np.exp(-((chain / 2.2) ** 2))
+            + 0.016 * np.exp(-((chain / 12) ** 2))
+        )
         return (1 - laid * dark)[..., None].astype(np.float32)
 
     def _foxing(self, seed: int) -> np.ndarray:

@@ -8,7 +8,8 @@ the way each moves, since one that goes west is on our side of Jupiter.
 
 On the left, east to the left as Galileo drew it, is each night's first look: Jupiter as a ring and
 every moon he saw as a star, set out from the distances he wrote down. On his first four nights
-he gave no distances, and his stars are set where the moons stood. On the right are words of his.
+he gave no distances, and his stars are set where the moons stood. On the right are words of his. At the head one night
+is drawn at six times the size.
 
 The places are JPL's and the words Galileo's; `astronomy.toml` says where both are. It takes
 `size=`, the picture's width in pixels. Run it with
@@ -16,22 +17,25 @@ The places are JPL's and the words Galileo's; `astronomy.toml` says where both a
 """
 
 import dataclasses
+import itertools
+import math
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
-from observatory_kit import GRAPHITE, POOLED_INK, THIN_INK, Folio, dots
+from galileo_nights import CLOUD, LOOKS, NOTES
+from observatory_kit import POOLED_INK, THIN_INK, Folio, dots
 from painting_kit import paint_from_command
 
-from pyntpot.ink import Looseness, Pen, filled, misfit, redraw_line, resized, ruled, wash
-from pyntpot.letters import Align, Setting
+from pyntpot.ink import Looseness, Pen, WashOptions, filled, misfit, ramp, redraw_line, ruled, wash
+from pyntpot.letters import Align, Setting, paragraph
 
 #: The picture's width and height in pixels.
-SIZE, TALL = 2040, 3600
+SIZE, TALL = 2100, 3600
 SEED = 1610
 DATA = Path(__file__).parent / "data" / "astronomy" / "jupiter-1610.npz"
 #: The first midnight and the last, and where they lie on the sheet.
-FIRST, LAST, TOP, FOOT = datetime(1610, 1, 7), datetime(1610, 3, 3), 372, 3384  # noqa: DTZ001
+FIRST, LAST, TOP, FOOT = datetime(1610, 1, 7), datetime(1610, 3, 3), 540, 3376  # noqa: DTZ001
 #: The middle of the threads and of the drawings, and pixels to an arcminute in each.
 THREADS, DRAWN, WIDE, SMALL = 1168, 548, 34.0, 17.0
 #: The radius of Jupiter in the drawings, where he drew it larger than its scale.
@@ -45,90 +49,22 @@ MOONS = {
     "Ganymede": (("#a87b45", "#6b4320"), 3.7),
     "Callisto": ((THIN_INK, POOLED_INK), 4.6),
 }
-#: Galileo's first look each night: hours after sunset, then each moon's distance from Jupiter in minutes
-#: of arc, east positive, with + or - after it for one he called larger or smaller than the rest.
-#: The first four nights have places from the ephemeris, for he gave no distances.
-LOOKS = """
-01-07 0.7 9.1+ 2.2 -5.4+
-01-08 1.0 -2.0 -3.1 -4.8
-01-10 1.0 7.7 3.7
-01-11 1.0 5.7+ 4.8
-01-12 1.0 2+ -2
-01-13 1.0 2 -1 -2 -3
-01-15 3.0 -2- -4 -6 -10+
-01-16 1.0 0.67 -0.67 -8
-01-17 0.5 3+ -11
-01-18 0.33 8+ -10
-01-19 2.0 6 -5 -9
-01-20 1.25 1- -1- -2-
-01-21 0.5 0.83- 1.67 2.5 -4
-01-22 2.0 5 -1- -1.67- -7
-01-23 0.67 2.67 9.67 -3.33
-01-24 1.0 2 2.5 11.5
-01-25 1.67 6+ 11+
-01-26 0.67 5.33 11.33 -3
-01-27 1.0 7-
-01-30 1.0 2.5 -3 -4-
-01-31 2.0 2.33 2.83 -10-
-02-01 2.0 6 0.33- -8
-02-02 1.0 6 -4 -12
-02-03 7.0 1.5 -2 -12
-02-04 2.0 3.67 0.67- -4 -10
-02-06 1.0 2 -3
-02-07 1.0 1 2
-02-08 1.0 1.33- 5.33+ 5.67-
-02-09 0.5 7+ 11- -4-
-02-10 1.5 10- 0.33-
-02-11 1.0 4 12 -4
-02-12 0.67 0.67- 10 -1- -8
-02-13 0.5 2 6- -3.95- -4+
-02-15 1.0 0.83- 1.17- 3.17+
-02-16 6.0 7 -5 -8
-02-17 1.0 3+ -10
-02-18 1.0 3 -2 -10
-02-19 0.67 -7+ -13+
-02-21 1.5 2- -3- -10-
-02-25 1.5 4 8 -2
-02-26 0.5 10- -6
-02-27 1.07 10+ 0.5- -2.5- -3.5+
-02-28 1.0 9 -2
-03-01 0.67 2 3 3.33+ 7.33-
-03-02 0.67 7+ 6.5- -2-
-"""
-#: The nights he could not see, and what he wrote of them.
-CLOUD = {
-    "01-09": "“clouds in every direction”",
-    "01-14": "cloudy",
-    "01-28": "cloud",
-    "01-29": "cloud",
-    "02-05": "cloudy",
-    "02-14": "covered with clouds",
-    "02-20": "cloudy",
-    "02-22": "overcast",
-    "02-23": "overcast",
-    "02-24": "overcast",
-}
-#: What stands in the margin: his words in the quotation marks, and what the threads say outside them.
-NOTES = {
-    "01-07": ("“three little stars, small", "but very bright”"),
-    "01-08": ("Callisto, far to the east, he missed",),
-    "01-10": ("“two only”. Io was before the planet",),
-    "01-11": ("“three stars moving about Jupiter,", "as Venus and Mercury round the Sun”"),
-    "01-13": ("“For the first time four", "satellites were in view”"),
-    "01-17": ("the eastern one “twice as large”:", "it was two, Europa and Ganymede"),
-    "01-27": ("“a single satellite only”", "The other three lay close about him"),
-    "02-07": ("Europa and Callisto together,", "and taken for one"),
-    "02-19": ("“Two satellites only”, Io and", "Europa too near the planet"),
-    "02-26": ("“for the first time” he measures", "from a fixed star"),
-    "03-01": ("“Four satellites, all on the east”",),
-}
+#: The night drawn large at the head, where it is, and how many times the threads' size.
+LARGE, LARGE_AT, TIMES = "01-13", (1452.0, 210.0), 6.0
 #: Where each moon is named, beside its own thread.
 NAMED: list[tuple[str, tuple[float, float], Align]] = [
-    ("Callisto", (816, 452), "end"),
-    ("Ganymede", (1386, 446), "start"),
-    ("Europa", (1052, 366), "end"),
-    ("Io", (1240, 366), "start"),
+    ("Callisto", (816, 620), "end"),
+    ("Ganymede", (1386, 616), "start"),
+    ("Europa", (1052, 534), "end"),
+    ("Io", (1240, 534), "start"),
 ]
+#: Jupiter's belts: how far down the disc each is, how deep, and how dark. South is at the foot.
+BELTS = ((-0.62, 0.05, 0.22), (-0.24, 0.10, 0.55), (0.21, 0.13, 0.62), (0.56, 0.05, 0.26))
+FOOT_WORDS = (
+    "The threads are where the moons stood hour by hour, from a modern ephemeris: heavier on our side of Jupiter, and broken where they pass "
+    "behind. The left column is drawn from the distances Galileo wrote down at his first look each night, and not copied from his sketches; on the "
+    "first four nights he gave none, and the stars are set where the moons stood. At the head, one night at six times the size. His glass did not show the belts."
+)
 MONTHS = {"01": "Jan.", "02": "Feb.", "03": "Mar."}
 
 
@@ -165,7 +101,9 @@ def _moons(
     return moons, disc[kept] / 120 * WIDE
 
 
-def _pieces(moon: Moon, others: list[Moon], half: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+def _pieces(
+    moon: Moon, others: list[Moon], half: np.ndarray
+) -> list[tuple[np.ndarray, np.ndarray]]:
     """A moon's thread cut where it goes behind something and where it turns: each a line and its widths."""
     fine = np.linspace(0, len(moon.y) - 1, len(moon.y) * 4)
     at = np.arange(len(moon.y))
@@ -180,7 +118,7 @@ def _pieces(moon: Moon, others: list[Moon], half: np.ndarray) -> list[tuple[np.n
     turn = np.diff(np.sign(near), prepend=np.sign(near[0])) != 0
     cuts = np.flatnonzero(np.diff(shown, prepend=False, append=False) | np.append(turn, False))
     out = []
-    for a, b in zip(cuts[:-1], cuts[1:], strict=True):
+    for a, b in itertools.pairwise(cuts):
         if shown[a:b].all() and b - a > 3:  # noqa: PLR2004
             widths = 0.86 + 0.36 * near[a : b + 1] / np.abs(near).max()
             out.append((np.stack([x[a : b + 1], y[a : b + 1]], 1), widths))
@@ -193,18 +131,29 @@ def _threads(page: Folio, moons: list[Moon], half: np.ndarray) -> Folio:
     sides = [np.stack([THREADS + s * half, y], 1) for s in (-1, 1)]
     k = page.sheet.scale
     band = filled([np.concatenate([sides[0], sides[1][::-1]]) * k], w=page.sheet.w, h=page.sheet.h)
-    # The planet's own colour, brushed down the sheet in one go, and missing its lines here and there.
-    band = misfit(band, miss_px=3.5, scale=k, seed=3)
-    body = 0.30 * (0.55 + 0.9 * page.noise((190, 30), 5))
-    page = page.glaze([(wash(band, page.sheet, body=body, pool=0.16), "#c08a45", 0.15)])
+    # The planet's own colour, brushed down the sheet: loaded, spent and loaded again, and off its lines in places.
+    band = misfit(band, miss_px=5.5, scale=k, seed=3)
+    spent = 0.35 + 1.0 * page.noise((330, 60), 5) + 0.45 * (page.noise((46, 9), 6) - 0.5)
+    body = 0.34 * np.clip(spent * (0.8 + 0.4 * page.noise((14, 30), 7)), 0.15, 1.5)
+    laid = wash(
+        band, page.sheet, body=body, pool=0.22, options=WashOptions(rim_px=5, gran=0.3, uneven=0.3)
+    )
+    page = page.glaze(
+        [(laid, "#c08a45", 0.15), (0.35 * laid * page.noise((90, 40), 8), "#8a4b2a", 0.1)]
+    )
     loose = Looseness(sway_px=0.7, sway_cell_px=120, pull_px=620, pull_gap_px=3)
     limbs = [s for side in sides for s in redraw_line(side[::6], loose, seed=4)]
     page = page.ink(limbs, Pen.pointed(1.7), seed=5, body=0.8)
     for moon in sorted(moons, key=lambda m: list(MOONS).index(m.name)):
         ink, wide = MOONS[moon.name]
         pieces = _pieces(moon, [m for m in moons if m is not moon], half)
-        drawn = [redraw_line(line[::3], Looseness(sway_px=0.55, sway_cell_px=45), seed=6)[0] for line, _ in pieces]
-        pen = dataclasses.replace(Pen.pointed(wide), lift_px=5, lift_to=0.7, swell=0.2, dip_px=900, drain=0.4)
+        drawn = [
+            redraw_line(line[::3], Looseness(sway_px=0.55, sway_cell_px=45), seed=6)[0]
+            for line, _ in pieces
+        ]
+        pen = dataclasses.replace(
+            Pen.pointed(wide), lift_px=5, lift_to=0.7, swell=0.2, dip_px=900, drain=0.4
+        )
         page = page.ink(drawn, pen, ink=ink, seed=7, widths=[w for _, w in pieces], body=1.05)
     return page
 
@@ -226,7 +175,9 @@ def _star(at: tuple[float, float], reach: float, rng: np.random.Generator) -> li
 def _ring(at: tuple[float, float], rng: np.random.Generator) -> np.ndarray:
     """Jupiter as he made it: a ring drawn round once and a little more, not quite closed."""
     a = np.linspace(0, 2 * np.pi + rng.uniform(-0.25, 0.7), 40) + rng.uniform(-2.2, -1.2)
-    r = RING * (1 + 0.09 * np.sin(2 * a + rng.uniform(0, 6)) + np.linspace(0, rng.uniform(-0.12, 0.12), 40))
+    r = RING * (
+        1 + 0.09 * np.sin(2 * a + rng.uniform(0, 6)) + np.linspace(0, rng.uniform(-0.12, 0.12), 40)
+    )
     lean = rng.uniform(0.88, 1.1)
     return np.stack([at[0] + r * lean * np.cos(a), at[1] + r * np.sin(a)], 1)
 
@@ -242,7 +193,16 @@ def _looks() -> list[tuple[str, datetime, list[tuple[float, float]]]]:
         sunset = 15.8 + 1.15 * (datetime(1610, month, day) - FIRST).days / 54  # noqa: DTZ001
         when = datetime(1610, month, day) + timedelta(hours=sunset + float(after))  # noqa: DTZ001
         size = {"+": 1.32, "-": 0.72}
-        out.append((night, when, [(float(s.rstrip("+-") if s[-1] in size else s), size.get(s[-1], 1.0)) for s in seen]))
+        out.append(
+            (
+                night,
+                when,
+                [
+                    (float(s.rstrip("+-") if s[-1] in size else s), size.get(s[-1], 1.0))
+                    for s in seen
+                ],
+            )
+        )
     return out
 
 
@@ -260,54 +220,129 @@ def _drawings(page: Folio, moons: list[Moon]) -> Folio:
             x = DRAWN - np.sign(out) * (RING + abs(out) * SMALL)
             stars += _star((x, row + rng.normal(0, 1.2)), 9.5 * size, rng)
         text = f"{MONTHS[month]} {int(day)}" if day == "01" or night == "01-07" else f"{int(day)}"
-        dates.append(Setting(text, 37, anchor=(236 + rng.normal(0, 2.5), row + 9 + rng.normal(0, 1.2)), align="end"))
+        dates.append(
+            Setting(
+                text,
+                50,
+                anchor=(236 + rng.normal(0, 2.5), row + 9 + rng.normal(0, 1.2)),
+                align="end",
+            )
+        )
         cross.append(np.array([[THREADS - 372, y], [THREADS + 372, y]]))
         meets += [(float(np.interp(y, m.y, m.x)), y) for m in moons]
-    pencil = ruled(cross, over_px=9, slack_px=0.8, seed=8)
-    page = page.glaze([(0.55 * page.density(pencil, Pen.pencil(1.3), seed=9), GRAPHITE, 0.2)])
+    page = page.pencil(ruled(cross, over_px=9, slack_px=0.8, seed=8), strength=0.34, seed=9)
     strokes, widths = dots(np.array(meets), np.exp(rng.normal(0.95, 0.2, len(meets))), seed=10)
     page = page.ink(strokes, Pen(width_px=1, ink=0.95, ragged_px=0.5), widths=widths)
     nib = dataclasses.replace(Pen.pointed(2.3), blob=0.5, dip_px=520, drain=0.55, skip=0.35)
     page = page.ink(rings, nib, seed=11)
     page = page.ink(stars, dataclasses.replace(nib, width_px=1.8, lift_px=4), seed=12)
-    return page.letter(dates, "note", seed=13)
+    return page.letter(dates, "quick", seed=13)
 
 
-def _words(page: Folio) -> Folio:
+def _large(page: Folio, data: dict[str, np.ndarray]) -> tuple[Folio, list[Setting]]:
+    """One night at six times the size: the planet with its belts, its four moons, and their names."""
+    when = next(when for night, when, _ in _looks() if night == LARGE)
+    hour = (when - datetime.fromisoformat(str(data["time"][0]))).total_seconds() / 3600
+    hours, days = np.arange(len(data["time"])), np.arange(len(data["day"]))
+    half = float(np.interp(hour / 24, days, data["jupiter_diameter_arcsec"])) / 120 * WIDE * TIMES
+    turn = -math.radians(float(np.interp(hour / 24, days, data["jupiter_pole_angle_deg"])))
+    k, (cx, cy) = page.sheet.scale, LARGE_AT
+    a = np.linspace(0, 2 * np.pi, 180)
+
+    def tilted(u: np.ndarray, v: np.ndarray) -> np.ndarray:
+        """Points across and down the planet, turned with its pole and put on the sheet."""
+        return np.stack(
+            [cx + u * np.cos(turn) - v * np.sin(turn), cy + u * np.sin(turn) + v * np.cos(turn)], 1
+        )
+
+    flat = 0.935 * half
+    disc = filled([tilted(half * np.cos(a), flat * np.sin(a)) * k], w=page.sheet.w, h=page.sheet.h)
+    x, y = page.grid()
+    down = (-(x - cx) * np.sin(turn) + (y - cy) * np.cos(turn)) / flat
+    down += 0.10 * (page.noise((14, 40), 80) - 0.5) + 0.06 * (page.noise((4, 13), 86) - 0.5)
+    belts = sum(deep * ramp(1.15 - np.abs(down - at) / wide, 0.0, 0.3) for at, wide, deep in BELTS)
+    away = np.hypot(x - cx, (y - cy) / 0.935) / half
+    cover = misfit(disc, miss_px=3, scale=k, seed=81)
+    limb = np.clip(away, 0, 1) ** 5
+    brushed = 0.45 + 0.7 * page.noise((7, 46), 82) + 0.5 * page.noise((3, 9), 87)
+    page = page.glaze(
+        [
+            (wash(cover, page.sheet, body=0.26 * brushed, pool=0.12), "#c99a55", 0.15),
+            (wash(cover * belts, page.sheet, body=0.95 * brushed, pool=0.3), "#8c4a2b", 0.1),
+            (0.14 * cover * limb * brushed, "#5b4030", 0.1),
+        ]
+    )
+    lines = []
+    for n, at in enumerate(np.linspace(-0.86, 0.90, 26)):
+        # Short strokes along the belts and round the shaded side, as an engraver would follow the ball.
+        reach = math.sqrt(1 - at**2)
+        dark = max(deep * math.exp(-(((at - middle) / wide) ** 4)) for middle, wide, deep in BELTS)
+        start = 0.55 - 1.45 * min(dark, 0.6) + 0.12 * math.sin(2.3 * n)
+        u = np.linspace(start, 0.985, 12) * reach
+        lines.append(tilted(half * u, flat * (at + 0.03 * (1 - (u / reach) ** 2))))
+    fine = dataclasses.replace(Pen.pointed(1.3), lift_px=18, lift_to=0.3)
+    page = page.ink(
+        [redraw_line(s, Looseness(sway_px=0.5, sway_cell_px=30), seed=83)[0] for s in lines],
+        fine,
+        body=0.7,
+        seed=83,
+    )
+    edge = tilted(half * np.cos(a - 2), flat * np.sin(a - 2))
+    page = page.ink(
+        redraw_line(edge, Looseness(sway_px=0.8, sway_cell_px=50, ends_px=9), seed=84),
+        Pen.pointed(2.4),
+        seed=84,
+    )
+    rng = np.random.default_rng(SEED + 2)
+    stars: list[np.ndarray] = []
+    words: list[Setting] = []
+    for name, east, north in zip(
+        data["moon"], data["east_arcsec"], data["north_arcsec"], strict=True
+    ):
+        out, up = (float(np.interp(hour, hours, v)) / 60 * WIDE * TIMES for v in (east, north))
+        stars += _star((cx - out, cy - up), 17, rng)
+        words.append(Setting(str(name), 40, anchor=(cx - out, cy - up + 62), align="middle"))
+    page = page.ink(stars, dataclasses.replace(Pen.pointed(2.9), dip_px=420, drain=0.5), seed=85)
+    words.append(Setting("13 January,", 48, anchor=(cx - 410, cy + 92)))
+    words.append(Setting("the first night he saw four", 48, anchor=(cx - 384, cy + 136)))
+    return page, words
+
+
+def _words(page: Folio, large: list[Setting]) -> Folio:
     """The title, the names of the moons, the margin's notes and what the sheet shows."""
     rng = np.random.default_rng(SEED + 1)
     title = [
-        Setting("Jupiter and his four moons", 74, anchor=(150, 158)),
-        Setting("seen from Padua by Galileo, 7 January to 2 March 1610", 38, anchor=(154, 222)),
+        Setting("Jupiter and his four moons", 80, anchor=(150, 180)),
+        Setting("seen from Padua by Galileo,", 42, anchor=(154, 250)),
+        Setting("7 January to 2 March 1610", 42, anchor=(214, 304)),
     ]
     heads = [
-        Setting("East", 38, anchor=(DRAWN - 236, 318)),
-        Setting("West", 38, anchor=(DRAWN + 236, 318), align="end"),
-        Setting("East", 38, anchor=(THREADS - 368, 318)),
-        Setting("West", 38, anchor=(THREADS + 368, 318), align="end"),
+        Setting("East", 38, anchor=(DRAWN - 236, 486)),
+        Setting("West", 38, anchor=(DRAWN + 236, 486), align="end"),
+        Setting("East", 38, anchor=(THREADS - 368, 486)),
+        Setting("West", 38, anchor=(THREADS + 368, 486), align="end"),
     ]
-    # Each moon named beside its own thread, on the first night it stands clear of the rest.
-    for name, spot, align in NAMED:
-        heads.append(Setting(name, 40, anchor=spot, align=align))
-    notes = []
-    for night in NOTES | CLOUD:
+    # Each moon is named beside its own thread, where it stands clear of the rest.
+    heads += [Setting(name, 40, anchor=spot, align=align) for name, spot, align in NAMED]
+    notes, last = [], 0.0
+    for night in sorted(NOTES | CLOUD):
         month, day = map(int, night.split("-"))
         y = _depth(datetime(1610, month, day, 17))  # noqa: DTZ001
         if night in CLOUD:
-            notes.append(Setting(f"{day}", 37, anchor=(236, y + 9), align="end"))
-            notes.append(Setting(CLOUD[night], 30, anchor=(DRAWN - 60 + rng.normal(0, 24), y + 8)))
-        lines = NOTES.get(night, ())
-        notes += [
-            Setting(line, 30, anchor=(1560 + 9 * n + rng.normal(0, 4), y + 4 + 31 * n)) for n, line in enumerate(lines)
-        ]
-    foot = [
-        "The threads are where the moons stood hour by hour, by a modern ephemeris, heavier on our side of Jupiter and broken",
-        "where they pass behind. The stars on the left are set out from the distances Galileo wrote down at his first look",
-        "each night. On the first four nights he gave none, and they are set where the moons stood.",
-    ]
-    foot_words = [Setting(line, 30, anchor=(154, 3462 + 38 * n)) for n, line in enumerate(foot)]
+            notes.append(Setting(f"{day}", 50, anchor=(236, y + 9), align="end"))
+            notes.append(Setting(CLOUD[night], 46, anchor=(DRAWN - 60 + rng.normal(0, 24), y + 8)))
+        if night in NOTES:
+            # A note goes beside its night, or under the last one where that is still in the way.
+            y = max(y + 8, last + 56)
+            pattern = Setting(
+                NOTES[night], 47, anchor=(1572 + rng.normal(0, 4), y), face="quick-cursive"
+            )
+            rows = paragraph(pattern, 440, leading=0.76)
+            last = y + 0.76 * 47 * (len(rows) - 1)
+            notes += rows
+    said = Setting(FOOT_WORDS, 47, anchor=(154, 3456), face="quick-cursive")
     page = page.letter(title, "copperplate", seed=14).letter(heads, "copperplate", seed=15)
-    return page.letter(notes, "note", seed=16).letter(foot_words, "note", seed=17)
+    return page.letter([*large, *notes, *paragraph(said, 1790, leading=0.86)], "quick", seed=16)
 
 
 def main(out_dir: Path, size: int = SIZE) -> Path:
@@ -325,7 +360,8 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     moons, half = _moons(data)
     page = Folio.blank(SIZE, TALL, scale=size / SIZE, seed=SEED, tint="#efe3c8", laid=1.0)
     page = _threads(page, moons, half)
-    page = _words(_drawings(page, moons))
+    page, large = _large(_drawings(page, moons), data)
+    page = _words(page, large)
     return page.aged(seed=SEED, wet=((0.93, 0.02, 420.0),)).write(out_dir / "four-moons.png")
 
 
