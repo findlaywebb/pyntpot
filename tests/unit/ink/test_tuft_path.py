@@ -149,10 +149,12 @@ class TestDrag:
         want = math.tan(math.pi / 4) * np.exp(-turned[after] / trail)
         assert halved == pytest.approx(want, abs=0.06)
 
-    def test_the_tip_trails_straight_behind_on_a_straight_line(self):
-        """It points back along the stroke, at 0.8 of the brush's length."""
-        path = _path([(0, 0), (300, 0)], tuft=Tuft(width_px=WIDTH, length=1.5))
-        assert path.axis[:, 0].max() < -0.99
+    @pytest.mark.parametrize("turn", [0.0, 0.9, -1.5], ids=["level", "down", "up"])
+    def test_the_tip_trails_straight_behind_on_a_straight_line(self, turn):
+        """From the first step it points back along the stroke, at 0.8 of the brush's length."""
+        ahead = np.array([math.cos(turn), math.sin(turn)])
+        path = _path([(0, 0), 300 * ahead], tuft=Tuft(width_px=WIDTH, length=1.5))
+        assert (path.axis @ ahead).max() < -0.99
         assert path.trail.mean() == pytest.approx(0.8 * 1.5 * WIDTH, rel=0.05)
 
     @pytest.mark.parametrize(("lean", "side"), [(1.0, -1.0), (-1.0, 1.0)])
