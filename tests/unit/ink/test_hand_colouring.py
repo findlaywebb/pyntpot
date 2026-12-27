@@ -7,6 +7,7 @@ import pytest
 
 from pyntpot.ink.hand_colouring import hand_colour, misfit
 from pyntpot.ink.sheet import Sheet
+from pyntpot.ink.washing import wash
 
 H, W = 200, 300
 
@@ -16,6 +17,17 @@ def block() -> np.ndarray:
     cover = np.zeros((H, W), np.float32)
     cover[50:150, 60:240] = 1
     return cover
+
+
+def _left_edge(laid: np.ndarray) -> np.ndarray:
+    """Where the colour begins on each row through the middle of the shape."""
+    rows = laid[len(laid) * 3 // 10 : len(laid) * 7 // 10]
+    return (rows > 0.15).argmax(axis=1)
+
+
+def _grain(laid: np.ndarray) -> float:
+    """How far a pixel in the middle of the shape is from the one beside it."""
+    return float(np.abs(np.diff(laid[80:120, 80:220])).mean())
 
 
 class TestMisfit:
@@ -87,6 +99,28 @@ class TestHandColour:
         assert down[120:140, 80:220].mean() > 1.15 * down[60:80, 80:220].mean()
         left = hand_colour(block(), sheet, runs=math.pi)
         assert left[60:140, 70:100].mean() > 1.15 * left[60:140, 200:230].mean()
+
+    def test_it_misses_as_far_as_asked_on_a_sheet_of_any_scale(self) -> None:
+        """With no miss its edge is the shape's; a miss of 8 strays, by the seed and twice as far at twice the scale."""
+        cover = block()
+        sheet = Sheet(w=W, h=H, gran_px=4.0, seed=3, damp=0)
+        near, far, other = (
+            _left_edge(hand_colour(cover, sheet, miss_px=miss, seed=seed))
+            for miss, seed in ((0, 1), (8, 1), (8, 2))
+        )
+        assert np.abs(near - 60).max() < 2
+        assert 3 < np.abs(far - near).max() < 10
+        assert np.abs(far - other).max() > 2
+        large = Sheet(w=2 * W, h=2 * H, gran_px=4.0, seed=3, damp=0, scale=2.0)
+        twice = hand_colour(cover.repeat(2, 0).repeat(2, 1), large, miss_px=8, seed=1)
+        assert np.abs(_left_edge(twice)[::2] / 2 - far).max() < 2.5
+
+    def test_it_is_flatter_than_a_wash_on_bare_paper(self) -> None:
+        """Colour put on quickly over a print granulates less than half as much as a painter's wash does."""
+        sheet = Sheet(w=W, h=H, gran_px=4.0, seed=3)
+        flat = hand_colour(block(), sheet, body=0.4, miss_px=0)
+        painted = wash(block(), sheet, body=0.4, pool=0.14)
+        assert _grain(flat) < 0.5 * _grain(painted)
 
     def test_its_body_is_its_density(self) -> None:
         """Halfway along, the wash is about as dense as asked, and it keeps near its shape."""
