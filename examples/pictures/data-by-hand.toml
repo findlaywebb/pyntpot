@@ -147,3 +147,15 @@ data = "SNCF's [timetable](https://transport.data.gouv.fr/datasets/horaires-sncf
 reads = ["modern/paris-lyon-trains.json"]
 width = 1400
 quality = 82
+
+[[picture]]
+script = "deaths_by_month"
+title = "Deaths by month, March 2020 to February 2022"
+alt = "A round diagram on old cream paper, after Florence Nightingale: twenty-four wedges, a month each, once round from the top. A broad pale tint is the deaths from other causes, and a dark blue-grey rim outside it those from COVID-19, deepest in April 2020 and from November 2020 to February 2021. A broken line marks the usual number of deaths. A column of italic at the left says how to read it."
+how = """
+Drawn with `pyntpot.charts`: `Wedges` on a `Dial`, in a `LITHOGRAPH` manner. Nightingale's causes all start at the centre and lie over one another. Here they stand end to end, the other causes from the centre and COVID-19 outside them, so that what is seen of each tint is its number and the outer edge is every death. Laid over one another, 975 deaths a day would hide more than half of 1,793 and seem to be a part of them. The cost is that the outer tint is a band and not a wedge, so a wedge of 500 stands beside it for the eye to measure with. One turn of 24 months, where she has two circles of twelve, puts each month opposite the same month a year later. The broken line is bare paper where it crosses the dark tint.
+"""
+data = "Source: Office for National Statistics licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The figures are from its [Monthly mortality analysis, December 2022](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/monthlymortalityanalysisenglandandwales): every death in England and in Wales by the day it happened, and those of which COVID-19 was the underlying cause. The usual number is the mean of the same month in 2015 to 2019. They are numbers and not rates, and say nothing of why the other causes rose or fell."
+reads = ["modern/deaths-by-month.json"]
+width = 1400
+quality = 82
