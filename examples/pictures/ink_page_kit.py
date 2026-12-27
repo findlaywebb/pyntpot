@@ -23,6 +23,7 @@ from pyntpot.ink import (
     Colour,
     PaperStyle,
     Sheet,
+    WetWash,
     blurred,
     brush_mark,
     composite,
@@ -44,6 +45,8 @@ _PEAKS = ((0.12, 0.84), (0.30, 0.44), (0.40, 0.58), (0.56, 0.18), (0.74, 0.60), 
 _PASTE, _PASTE_CLEAR = "#9d3a2c", 0.62
 #: A seal's frame, as shares of its side: how far in it stands, and how thick it is.
 _FRAME, _THICK = 0.03, 0.075
+#: How far round a place a stroke must be whole to be wet there, and how much of its edge runs.
+_WET_PX, _EDGE_PX = 12.0, 3.0
 
 
 @dataclasses.dataclass
@@ -63,8 +66,19 @@ class InkPage:
     soot: Soot = "pine_soot"
 
     @classmethod
-    def blank(cls, full: tuple[int, int], scale: float, *, seed: int, tint: str) -> Self:
-        """Bare paper of a colour: `full` is its width and height before `scale`."""
+    def blank(
+        cls,
+        full: tuple[int, int],
+        scale: float,
+        *,
+        seed: int,
+        tint: str,
+        kind: Literal["xuan"] | None = None,
+    ) -> Self:
+        """Bare paper of a colour: `full` is its width and height before `scale`.
+
+        Only a sheet of a `kind` can be soaked.
+        """
         w, h = (round(side * scale) for side in full)
         sheet = Sheet(
             w=w,
@@ -76,6 +90,7 @@ class InkPage:
             fibre_angle=0.0,
             damp=0.0,
             scale=scale,
+            kind=kind,
         )
         style = PaperStyle(
             paper_hex=Colour(tint),
@@ -91,6 +106,38 @@ class InkPage:
         """Lay strokes given in full-size pixels; `run_px` over 0 lays them wet together."""
         self.ink = lay_strokes(self.ink, to_scale(strokes, self.sheet), self.sheet, run_px=run_px)
 
+    def soak(self, strokes: Sequence[BrushStroke], *, water: float) -> None:
+        """Lay strokes given in full-size pixels and let their ink run into the paper.
+
+        Only where a stroke is full does it bring water, `water` deep. There the last few pixels
+        of its edge are given up to the wet ink, which feathers out; its middle keeps its black. A
+        dry hair brings none and stays as sharp as it was laid.
+        """
+        wash = WetWash(self.sheet, seed=1)
+        scale = self.sheet.scale
+        kept = np.zeros_like(self.ink)
+        for stroke in to_scale(strokes, self.sheet):
+            mark = brush_mark(stroke, self.sheet)
+            x0, y0, x1, y1 = mark.box
+            if x1 <= x0 or y1 <= y0:
+                continue
+            touched = (mark.water > 0).astype(np.float32)
+            full = ramp(blurred(np.pad(touched, 1), _WET_PX * scale)[1:-1, 1:-1], 0.35, 0.7)
+            full = full * touched
+            wash.lay(
+                water=mark.water * full * water,
+                pigments={self.soot: mark.ink * full},
+                box=mark.box,
+            )
+            core = ramp(blurred(np.pad(touched, 1), _EDGE_PX * scale)[1:-1, 1:-1], 0.5, 0.98)
+            left = mark.ink * (1 - full * (1 - core))
+            under = kept[y0:y1, x0:x1]
+            kept[y0:y1, x0:x1] = 1 - (1 - under) * (1 - left)
+        ran = np.zeros_like(kept)
+        for one in wash.dry():
+            ran = np.maximum(ran, np.asarray(one[0], np.float32))
+        self.ink = 1 - (1 - self.ink) * (1 - np.maximum(kept, ran))
+
     def lay_fading(self, stroke: BrushStroke, left: float) -> None:
         """Lay one stroke whose ink thins as it goes, to a share `left` of its tone at the end.
 
@@ -105,27 +152,6 @@ class InkPage:
         thinned = mark.ink * (1 - (1 - left) * ramp(gone, 0.15, 0.95))
         under = self.ink[y0:y1, x0:x1]
         self.ink[y0:y1, x0:x1] = 1 - (1 - under) * (1 - thinned)
-
-    def creep(self, reach_px: float, tone: float = 0.34) -> None:
-        """Let the ink run on into the paper: in uneven lobes where it lies wet, and not where it is dry.
-
-        `reach_px` is about how far it goes, and `tone` how dark the fringe is beside the stroke.
-        It is drawn and not simulated. Its edges also lose the last of their straightness.
-        """
-        rng = np.random.default_rng([self.sheet.seed, 71])
-        h, w = self.ink.shape
-        y, x = np.mgrid[0:h, 0:w]
-        shaken = [
-            2.6 * self.sheet.scale * _evened(self.sheet.noise(size, 2, rng)) for size in (7.0, 7.0)
-        ]
-        rows = np.clip(np.rint(y + shaken[0]), 0, h - 1).astype(int)
-        columns = np.clip(np.rint(x + shaken[1]), 0, w - 1).astype(int)
-        torn = self.ink[rows, columns]
-        # A stroke is wet where ink lies thick over the whole reach, so a dry hair has no fringe.
-        lies = blurred(self.ink, reach_px * self.sheet.scale)
-        lobes = 0.10 * _evened(self.sheet.noise(1.6 * reach_px, 3, rng))
-        fringe = tone * ramp(lies + lobes * ramp(lies, 0.05, 0.3), 0.20, 0.46)
-        self.ink = np.maximum(torn, fringe * np.minimum(1.0, 1.6 * lies + 0.35)).astype(np.float32)
 
     def painted(self, paste: np.ndarray | None = None) -> np.ndarray:
         """The paper with its soot, and a seal's paste if there is one, as an image."""
@@ -145,11 +171,6 @@ class InkPage:
     def write(self, path: Path, paste: np.ndarray | None = None) -> Path:
         """Save the page as a picture, and return where."""
         return self.save(self.painted(paste), path)
-
-
-def _evened(field: np.ndarray) -> np.ndarray:
-    """A field about 0, with a spread of 1."""
-    return (field - field.mean()) / max(float(field.std()), 1e-6)
 
 
 def seal(page: InkPage, at: tuple[float, float], side_px: float, figure: Figure) -> np.ndarray:

@@ -63,3 +63,23 @@ Nothing here is drawn. There is a floor, which is a field of heights, and there 
 """
 width = 1200
 quality = 72
+
+[[picture]]
+script = "crackled_glaze"
+title = "Gold thread and iron wire"
+alt = "A pale green dish of six petals seen from above, its rim brown, filling a square cream sheet; wide black cracks cut it into some thirty pieces, fine brown cracks divide most of those again, and into one piece at the lower left the black has run while it was wet"
+how = """
+Ge ware is an old Chinese stoneware, grey-green to cream, prized for two sets of cracks in its glaze: wide dark ones, called iron wire, and fine brown ones, called gold thread. This is a painting of that idea and not of a dish in any museum. A glaze that has shrunk too much cracks across the largest piece left, square to its long way, and the crack stops at the first old one it meets. That is all the pattern is: one piece cut in two, three hundred and sixty times. Each piece is a pool of its own, filled with watercolour and left to dry by `WetWash`, a simulation of water on paper. One piece was wetted again before the dark went on, and drank some.
+"""
+width = 1280
+quality = 74
+
+[[picture]]
+script = "colour_beginning"
+title = "Weather, a colour beginning after Turner's"
+alt = "A watercolour of almost nothing but weather: a dark grey storm comes down as rain from the upper left, and to the right of it yellow, rose and a patch of blue run into one another round a white light, over a dark blue sea that fades to sand; one red touch lies on the water"
+how = """
+Turner left hundreds of sheets with only the first colours of a picture on them. This is ours, not a copy of one of his. All of the sky was wet at once. The rose, the orange and the darkest cloud were dropped in after the rest. The brush went round the light, and what ran into it was lifted out with a thirsty brush while the paint could still move. None of the soft edges is drawn: `WetWash` lets water carry the pigment and leaves it where it dries. The sea went on over a dry sky, so its far edge is hard, but for the place where the light falls on it. The brush ran out before the right-hand side.
+"""
+width = 1280
+quality = 76

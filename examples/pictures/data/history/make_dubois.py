@@ -4,6 +4,8 @@ It fetches nothing. Give it a folder holding the tables of the #DuBoisChallenge 
 `README.md` beside it lists. Where a table and its plate disagree the plate is followed, and
 each such figure is named in `CORRECTIONS`. Plate 14 has no table: its five figures were read
 off the plate.
+
+The titles and the names of people are in today's words, not the plates'. A plate is found by its number.
 """
 
 import argparse
@@ -20,16 +22,24 @@ CORRECTIONS = (
     ("income.csv", ("$100-200",), "Tax", ""),
     ("income.csv", ("$100-200",), "Other", "9.9"),
 )
-#: Plate number, printed title, and the table that transcribes it.
+#: Plate number, what it shows, and the table that transcribes it.
 PLATES = (
-    (7, "Comparative increase of white and colored population of Georgia", "georgia_pop.csv"),
+    (7, "Comparative increase of the Black and the white population of Georgia", "georgia_pop.csv"),
     (10, "Conjugal condition", "conjugal.csv"),
     (11, "City and rural population, 1890", "city_rural.csv"),
     (25, "Assessed value of household and kitchen furniture", "furniture.csv"),
-    (27, "Occupations of Negroes and whites in Georgia", "occupation.csv"),
-    (31, "Income and expenditure of 150 Negro families in Atlanta", "income.csv"),
-    (51, "Proportion of freemen and slaves among American Negroes", "freed_slaves.csv"),
+    (27, "Occupations of Black and white workers in Georgia", "occupation.csv"),
+    (31, "Income and expenditure of 150 Black families in Atlanta", "income.csv"),
+    (51, "Proportion of free and enslaved people among Black Americans", "freed_slaves.csv"),
 )
+#: The columns whose names are ours.
+COLUMNS = {
+    "georgia_pop.csv": ["Year", "Black", "White"],
+    "freed_slaves.csv": ["Year", "Enslaved", "Free"],
+}
+#: The tables that have a group of people first in each row, and the groups that are not Black Americans, in our words.
+GROUPED = ("conjugal.csv", "occupation.csv")
+GROUPS = {"Germany": "Germany", "Whites": "White"}
 ILLITERACY = {
     "plate": 14,
     "title": "Illiteracy",
@@ -62,6 +72,9 @@ def table(path: Path) -> dict[str, Any]:
         if len(hit) != 1:
             raise ValueError(f"{name} has {len(hit)} rows for {key}")
         hit[0][columns.index(column)] = figure
+    if path.name in GROUPED:
+        rows = [[GROUPS.get(group, "Black"), *rest] for group, *rest in rows]
+    columns = COLUMNS.get(path.name, columns)
     return {"columns": columns, "rows": [[_value(c) for c in r] for r in rows]}
 
 
