@@ -239,6 +239,14 @@ class TestPrint:
         inside = np.s_[5:-5, 5:-5]
         assert np.corrcoef(prints[1][inside].ravel(), small[inside].ravel())[0, 1] > 0.75
 
+    @pytest.mark.parametrize(("side", "scale"), [(1, 1.0), (2, 2.0), (1, 0.2)])
+    def test_a_sheet_of_one_pixel_prints(self, side, scale):
+        """It has no fibres to tell apart, and takes the colour."""
+        tiny = Sheet(w=side, h=side, gran_px=4, seed=5, scale=scale)
+        printed = print_block(np.ones((side, side), np.float32), tiny, tone=0.6)
+        assert np.isfinite(printed).all()
+        assert printed.mean() == pytest.approx(0.6, abs=0.2)
+
     def test_what_is_handed_in_is_not_changed(self, disc, sheet):
         """The block, the tone and the plank are as they were."""
         plank, tone = wood_grain(sheet), np.full((H, W), 0.5, np.float32)
@@ -279,6 +287,15 @@ class TestEmboss:
         assert max(pressed[80, 100:200].max(), pressed[100:140, 40].max()) < 0.79
         assert min(pressed[159, 100:200].min(), pressed[100:140, W - 41].min()) > 0.81
         assert np.abs(pressed / 0.8 - 1).max() <= 0.1 + 1e-9
+
+    @pytest.mark.parametrize("shape", [(1, 30), (30, 1), (1, 1)])
+    def test_a_strip_a_pixel_across_is_pressed_along_itself(self, shape):
+        """The end of a block shows on it, and nothing across it."""
+        strip = Sheet(w=shape[1], h=shape[0], gran_px=4, seed=5)
+        block = (np.arange(np.prod(shape)).reshape(shape) >= 15).astype(np.float32)
+        pressed = emboss(np.full((*shape, 3), 0.8), block, strip, depth=0.1)
+        assert np.isfinite(pressed).all()
+        assert (pressed.min() < 0.79) == (max(shape) > 1)
 
     def test_what_is_refused(self, sheet):
         """A base with no colours, and a depth under nought."""

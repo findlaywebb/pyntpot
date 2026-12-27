@@ -157,3 +157,11 @@ class TestRiseAngle:
         angle = rise_angle(np.ones((60, 60)))
         assert np.isnan(angle).all()
         assert hatch(np.ones((60, 60), np.float32), angle=angle) == []
+
+    @pytest.mark.parametrize("wide", [True, False], ids=["one-tall", "one-wide"])
+    def test_a_strip_a_pixel_across_rises_along_itself(self, wide: bool):
+        """It has no slope the other way, and one of a single pixel is flat."""
+        strip = np.arange(20.0)[None, :]
+        angle = rise_angle(strip if wide else strip.T)
+        assert angle.ravel()[4:-4] == pytest.approx(0 if wide else np.pi / 2, abs=1e-6)
+        assert np.isnan(rise_angle(np.ones((1, 1)))).all()

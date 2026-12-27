@@ -114,6 +114,18 @@ def ramp(field: np.ndarray, low: float, high: float) -> np.ndarray:
     return (t * t * (3 - 2 * t)).astype(F32)
 
 
+def slopes(field: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How fast a field rises from one pixel to the next, down and across; 0 along a side of one pixel.
+
+    `np.gradient` refuses a side of one. It is for this package's own modules.
+    """
+    down, across = (
+        np.gradient(field, axis=axis) if field.shape[axis] > 1 else np.zeros_like(field)
+        for axis in (0, 1)
+    )
+    return down, across
+
+
 def resized(field: np.ndarray, *, w: int, h: int) -> np.ndarray:
     """A field brought smoothly to another size.
 

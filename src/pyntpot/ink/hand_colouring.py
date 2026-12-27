@@ -66,6 +66,8 @@ def misfit(
         raise ValueError(f"cover has shape {cover.shape}, and a mask is (h, w)")
     if not 0 < scale < math.inf:
         raise ValueError(f"scale is {scale}, and has to be over 0")
+    if not all(math.isfinite(shift) for shift in shift_px):
+        raise ValueError(f"shift_px is finite, got {shift_px}")
     h, w = cover.shape
     rng = keyed_rng(seed, "misfit")
     row, column = np.indices(cover.shape, F32)

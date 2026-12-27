@@ -20,6 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from pyntpot.ink.field_shaping import slopes
 from pyntpot.ink.noise import F32, blur, chamfer_distance
 from pyntpot.ink.wet_film import Film, Load, cell_means
 from pyntpot.ink.wet_fronts import fronts
@@ -267,7 +268,7 @@ def _clear_of(seam: np.ndarray, rows: slice, cell: int) -> tuple[np.ndarray, np.
     top = max(rows.start - 1, 0)
     part = seam[top : rows.stop + 1]
     kept = slice(rows.start - top, rows.stop - top)
-    down, across = (way[kept] for way in np.gradient(part))
+    down, across = (way[kept] for way in slopes(part))
     here = part[kept]
     short = np.where(
         here > 0,

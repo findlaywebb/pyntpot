@@ -125,6 +125,20 @@ def test_a_dried_wash_is_taken_off():
     assert np.array_equal(second, density(fresh))
 
 
+@pytest.mark.parametrize(("w", "h"), [(60, 1), (1, 60), (1, 1)])
+def test_a_sheet_a_pixel_across_can_be_laid_twice(w, h):
+    """A second wash across half of a dried one is finite and lays its pigment, on however thin a strip."""
+    wash = WetWash(Sheet(w=w, h=h, gran_px=4, seed=3, kind="cold"))
+    whole = np.ones((h, w), np.float32)
+    wash.fill(whole, {"indigo": 0.3})
+    wash.wait(3)
+    half = np.where(np.arange(w * h).reshape(h, w) < 30, whole, 0)
+    wash.fill(half, {"cerulean": 0.3})
+    first, second = densities(wash)
+    assert np.isfinite(first).all()
+    assert second.max() > 0.1
+
+
 def test_a_wash_laid_across_a_dry_one_keeps_its_edge():
     """A second passage over one that has dried has a dark line along its own edge."""
     half = block(20)
