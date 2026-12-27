@@ -11,7 +11,7 @@ Stage 2:
 - [x] `tuft.py`, `tuft_path.py`, `tuft_hairs.py`, `tuft_marking.py`; tests; crops beside the scans on a real `Sheet`; 5,000 needles timed
 - [x] `INK_TONES`; exports, surface snapshot, ADR 0116, reference page, references, glossary
 - [x] `INK_PIGMENTS`, both schema files, the pages that count pigments; needs 031's `covers`
-- [ ] `ink_strokes_kit.py`; tests; needs 032
+- [x] `ink_strokes_kit.py` and `ink_plants_kit.py`; tests
 - [ ] `woodblock.py`; tests
 - [ ] `gilding.py`, `sealing.py`; tests
 - [ ] Mutation-test the new functions
