@@ -70,8 +70,13 @@ class TestLetter:
             ([" "], 2, "the face draws nothing for ' '"),
             (["Rydal", "--font", "no.ttf"], 1, "no.ttf: No such file or directory"),
             (["Rydal", "--font", str(FELL)], 1, f"{FELL} is not a font: "),
+            (
+                ["Rydal", "--font", "coperplate"],
+                2,
+                "'coperplate' is not a face the package carries",
+            ),
         ],
-        ids=["ink", "size", "blank", "missing-font", "not-a-font"],
+        ids=["ink", "size", "blank", "missing-font", "not-a-font", "no-such-face"],
     )
     def test_a_refusal_is_one_line(self, tmp_path, caplog, argv, status, message):
         """What cannot be written is one line and a status, and no file."""

@@ -1,4 +1,4 @@
-"""Tests for the pigment registry: 31 pinned entries, one lookup, one miss message."""
+"""Tests for the pigment registry: 36 pinned entries, one lookup, one miss message."""
 
 import dataclasses
 
@@ -21,7 +21,7 @@ from pyntpot.ink import (
     rgb,
 )
 
-#: (name, hex, transparency, Colour Index code), registry order: 15 map roles, 10 tubes, then 6 body colours.
+#: (name, hex, transparency, Colour Index code), registry order: 15 map roles, 10 tubes, 6 body colours, 5 inks.
 PINNED: tuple[tuple[str, str, float, str | None], ...] = (
     ("farmland", "#dfe0b0", 0.10, None),
     ("meadow", "#cfdfae", 0.09, None),
@@ -54,13 +54,18 @@ PINNED: tuple[tuple[str, str, float, str | None], ...] = (
     ("naples_yellow", "#ecd08c", 0.92, "PY41"),
     ("blue_verditer", "#a6cbd9", 0.92, "PB30"),
     ("potters_pink", "#dcaea6", 0.92, "PR233"),
+    ("pine_soot", "#23262b", 0.50, "PBk6"),
+    ("oil_soot", "#231d19", 0.50, "PBk6"),
+    ("cinnabar", "#b5321f", 0.70, None),
+    ("azurite", "#2f5c94", 0.60, None),
+    ("malachite", "#4a8f72", 0.65, None),
 )
 
 
 class TestEntries:
     """The shared registry holds exactly the pinned pigments."""
 
-    def test_there_are_thirty_one_in_pinned_order(self):
+    def test_they_are_in_pinned_order(self):
         """Names come back in registry order."""
         assert PIGMENT_REGISTRY.names() == tuple(row[0] for row in PINNED)
 
@@ -145,13 +150,13 @@ class TestRegistry:
             PIGMENT_REGISTRY.extended((clash,))
 
     def test_extending_leaves_the_base_alone(self):
-        """`extended` returns a new registry; the shared one keeps 31."""
+        """`extended` returns a new registry; the shared one keeps 36."""
         extra = Pigment(
             name="my_blue", colour=Colour("#102030"), transparency=None, colour_index=None
         )
         bigger = PIGMENT_REGISTRY.extended((extra,))
-        assert len(bigger.names()) == 32
-        assert len(PIGMENT_REGISTRY.names()) == 31
+        assert len(bigger.names()) == 37
+        assert len(PIGMENT_REGISTRY.names()) == 36
         assert bigger.names()[-1] == "my_blue"
 
 
@@ -219,7 +224,7 @@ def _anonymous(name: str, hex_s: str, transparency: float | None) -> Pigment:
 
 
 class TestCovering:
-    """A body colour covers, and a drawing's colour is never matched to one."""
+    """Body colours and inks cover, and a drawing's colour is never matched to one."""
 
     @pytest.mark.parametrize(
         ("transparency", "covers"),
@@ -230,11 +235,11 @@ class TestCovering:
         """Half as much over black as over white is where a wash becomes body colour."""
         assert _anonymous("own", "#808080", transparency).covers is covers
 
-    def test_the_last_six_cover_and_no_other_does(self):
-        """The body colours are the shipped pigments that cover, and are after all the washes."""
-        assert [p.covers for p in PIGMENT_REGISTRY.pigments] == [False] * 25 + [True] * 6
+    def test_the_last_eleven_cover_and_no_other_does(self):
+        """The body colours and the inks are the shipped pigments that cover, and are after all the washes."""
+        assert [p.covers for p in PIGMENT_REGISTRY.pigments] == [False] * 25 + [True] * 11
 
-    @pytest.mark.parametrize("name", [row[0] for row in PINNED[25:]])
+    @pytest.mark.parametrize("name", [row[0] for row in PINNED[25:31]])
     def test_a_body_colour_shows_its_own_colour_over_dark(self, name: str):
         """Laid thick over the darkest wash, it comes within a fifth of the colour it is named by."""
         body, ground = pigment(name), pigment("indigo")

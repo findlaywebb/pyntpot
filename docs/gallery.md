@@ -438,6 +438,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/lettering_comparisons.py` (figure title-inks), with the title's size, place and inks as in this guide.*
 
+### [Letter a plate or a notebook page in a period face](how-to/letter-in-a-period-face.md)
+
+![A small engraved plate headed Heights of the Fells about Ambleside in metres, in roman, spaced small capitals and italic. Westmorland is lettered along an arc at the left, a note in italic is wrapped at the right, and along the foot runs a scale from 0 to 1000 with the names of five fells rising from it on a slant.](images/how-to/period-plate.webp)
+
+*Painted by `examples/period_lettering.py` (figure plate).*
+
+![A page of a notebook. Rosa canina, L. is written large in a sloping pen hand, with a note on the dog rose below it in a plain brown hand whose ink pales and darkens again. Under that are two remarks in grey pencil.](images/how-to/period-notebook.webp)
+
+*Painted by `examples/period_lettering.py` (figure notebook).*
+
 ## Reference
 
 ### [Style fields](reference/style-fields.md)
@@ -473,6 +483,10 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 ![The six body colours, one row each: Chinese white, lead white, titanium white, Naples yellow, blue verditer and potter's pink. Each row holds four washes on a dark indigo ground, thin to thick from left to right: a veil, a half tone, a pale tone and nearly the paint's own colour, with the transparency and the Colour Index code lettered at the right.](images/reference/pigment-gallery-body.webp)
 
 *Painted by `examples/pigment_gallery.py` (`figure="body"`), seed 7.* The labels read 0.05, 0.15, 0.4 and 0.9 across, and the pigment's key down. Each wash lies on full-strength indigo.
+
+![The five pigments of ink painting, one row each: pine soot, oil soot, cinnabar, azurite and malachite. Each row holds three washes, light to deep from left to right.](images/reference/pigment-gallery-inks.webp)
+
+*Painted by `examples/pigment_gallery.py` (`figure="inks"`), seed 7.* The labels read 0.3, 0.6 and 0.9 across, and the pigment's key down.
 
 ![Eighteen pairs of overlapping watercolour discs in three rows of six. Each column is one pair, named on two lines above it: cerulean with yellow ochre, cerulean with burnt sienna, ultramarine with yellow ochre, yellow ochre with indigo, yellow ochre with perylene maroon, and cerulean with quinacridone rose. The top row multiplies the two; the middle row glazes the first over the second and the bottom row the second over the first, and the overlap is plainly a different colour in each row: the pigment laid on top shows more of itself.](images/reference/pigment-gallery-glazes.webp)
 

@@ -70,6 +70,12 @@
 
 *[pigment layers]: One layer of the pigment stack composite lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers.
 
+*[soft brush]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[soft brushes]: A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a Tuft, as against a Brush, whose bristles are a row of one width.
+
+*[ink tones]: The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced.
+
 *[brush sheet]: The catalogue of brush cells: stroke treatments by row "1" to "8", the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id <PREFIX><row>-<column> such as MAJ2-a is an opaque cell name; ink never reads the prefix as a feature class.
 
 *[treatment]: One row of the brush sheet, 1 to 8: how a brush behaves, how dark, how many bristles, how dry, whatever its width and ink.
@@ -139,6 +145,8 @@
 *[backing washes]: A pale patch of the paper's own colour lifted under a name, not under its pin or leader, so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
 
 *[Backing wash]: A pale patch of the paper's own colour lifted under a name, not under its pin or leader, so it reads over paint; a setting's backing_wash flag asks for it, and the nib style's label_backing_wash says whether a style lays any.
+
+*[small capitals]: Capitals at 0.78 of the type size, set for the small letters of a text.
 
 *[nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 

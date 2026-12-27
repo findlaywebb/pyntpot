@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from pyntpot.ink.brush_style import BrushStyle
@@ -91,3 +92,19 @@ class TestNibRgba:
         assert written is not None
         save_rgba(*got, tmp_path / "want.webp", 30, lossless=False)
         assert written.read_bytes() == (tmp_path / "want.webp").read_bytes()
+
+
+class TestWideNib:
+    """A nib far wider than a map's."""
+
+    @pytest.mark.parametrize("width", [20.0, 60.0, 90.0, 150.0])
+    def test_the_middle_of_a_stroke_is_solid_at_any_width(self, width: float) -> None:
+        """Along a straight stroke the ink on its centre line hides the paper, however wide the nib is."""
+        nib = NibStyle(label_pen_width_px=width, label_pen_thin=1.0, label_backing_wash=False)
+        groups = NibGroups(nib, FaceStyle(), HandStyle(), BrushStyle(), PaperStyle())
+        surface = NibSurface(
+            Canvas.pixels(w=700, h=240), 1.0, np.zeros((240, 700), np.float32), 6.0
+        )
+        drawn = nib_rgba([Mark([(150.0, 120.0), (550.0, 120.0)], size=20.0)], surface, groups)
+        assert drawn is not None
+        assert np.median(drawn[1][116:124, 250:450]) > 0.95

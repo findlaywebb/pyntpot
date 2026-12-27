@@ -45,6 +45,16 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: original design reading not recorded; the canonical source stands in.
 - Implemented in: `pyntpot.ink.curves.spline`
 
+## `centripetal-catmull-rom` centripetal Catmull-Rom curve
+
+- Canonical source: Yuksel, C.; Schaefer, S.; Keyser, J. (2011). Parameterization and applications of Catmull-Rom curves. *Computer-Aided Design* 43(7), 747-755. https://doi.org/10.1016/j.cad.2010.08.008 [verified-via-index: Crossref record; 2026-12-27]
+- Implemented in: `pyntpot.ink.tuft_path._curve`
+
+## `monotone-cubic` monotone piecewise cubic interpolation
+
+- Canonical source: Fritsch, F. N.; Butland, J. (1984). A Method for Constructing Local Monotone Piecewise Cubic Interpolants. *SIAM Journal on Scientific and Statistical Computing* 5(2), 300-304. https://doi.org/10.1137/0905021 [verified-via-index: Crossref record; 2026-12-27]
+- Implemented in: `pyntpot.ink.tuft_path.values_at`
+
 ## `marching-squares` marching squares contours
 
 - Canonical source: Lorensen, W. E.; Cline, H. E. (1987). Marching cubes: A high resolution 3D surface construction algorithm. *ACM SIGGRAPH Computer Graphics* 21(4), 163-169. https://doi.org/10.1145/37402.37422 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
@@ -63,13 +73,13 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Lewis, J. P. (1989). Algorithms for solid noise synthesis. *ACM SIGGRAPH Computer Graphics* 23(3), 263-270. https://doi.org/10.1145/74334.74360 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.ink.noise.value_noise`, `pyntpot.ink.noise._value_noise_at`, `pyntpot.ink.tip.fbm1`, `pyntpot.ink.displacement.displacement`
+- Implemented in: `pyntpot.ink.noise.value_noise`, `pyntpot.ink.noise._value_noise_at`, `pyntpot.ink.tip.fbm1`, `pyntpot.ink.batch_fields.noise_along`, `pyntpot.ink.displacement.displacement`
 
 ## `fbm` fractional Brownian motion
 
 - Canonical source: Mandelbrot, B. B.; Van Ness, J. W. (1968). Fractional Brownian Motions, Fractional Noises and Applications. *SIAM Review* 10(4), 422-437. https://doi.org/10.1137/1010093 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.ink.noise.fbm`, `pyntpot.ink.noise.fbm_aniso`, `pyntpot.ink.tip.fbm1`
+- Implemented in: `pyntpot.ink.noise.fbm`, `pyntpot.ink.noise.fbm_aniso`, `pyntpot.ink.tip.fbm1`, `pyntpot.ink.batch_fields.noise_along`
 
 ## `chamfer-distance` chamfer distance transform
 
@@ -160,7 +170,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Canonical source: Strassmann, S. (1986). Hairy brushes. *ACM SIGGRAPH Computer Graphics* 20(4), 225-232. https://doi.org/10.1145/15886.15911 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: Chu, N. S.-H.; Tai, C.-L. (2005). MoXi: real-time ink dispersion in absorbent paper. *ACM SIGGRAPH 2005 Papers*, 504-511. https://doi.org/10.1145/1186822.1073221 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: Baxter, W. V.; Lin, M. C. (2004). A versatile interactive 3D brush model. *12th Pacific Conference on Computer Graphics and Applications, 2004. PG 2004. Proceedings.*, 316-325. https://doi.org/10.1109/pccga.2004.1348363 [verified-via-index: Crossref record by bibliographic search, issued null, year from the container title PG 2004, publisher page 202 with an empty body; 2026-10-07]
-- Implemented in: `pyntpot.ink.stamping.stamp`, `pyntpot.ink.stamping.stamp_along`
+- Implemented in: `pyntpot.ink.stamping.stamp`, `pyntpot.ink.stamping.stamp_along`, `pyntpot.ink.stamping_batch.stamp_many`, `pyntpot.ink.tuft_marking.brush_mark`
 
 ## `nib` pen nib stroke
 
@@ -221,6 +231,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Read during design: OpenTopoData SRTM 30 m, named in the design record. [named-only: opentopodata-srtm; 2026-10-07]
 - Read during design: Open-Elevation, named in the design record as a fallback. [named-only: open-elevation; 2026-10-07]
 - Read during design: Google Fonts: Patrick Hand (vendored, SIL OFL 1.1), named in the design record. [named-only: patrick-hand; 2026-10-07]
+- Read during design: Google Fonts: Old Standard, Pinyon Script, Herr Von Muellerhoff and Homemade Apple (carried, their licences beside the README's), named in ADR 0111. [named-only: period-faces; 2026-12-27]
+- Read during design: William Playfair's *Commercial and Political Atlas* (1786), Florence Nightingale's diagram of the causes of mortality (1858), Charles Joseph Minard's map of the Russian campaign (1869) and the plates of Ernst Haeckel, for how a plate is lettered; seen as pictures, named only. [named-only: engraved-plates; 2026-12-27]
 - Read during design: Google Fonts: Caveat, considered and no longer used, named in the design record. [named-only: caveat; 2026-10-07]
 - Read during design: SVG filter effects (feTurbulence, feDisplacementMap, feGaussianBlur, feDropShadow), named in the design record. [named-only: svg-filter-effects; 2026-10-07]
 - Read during design: CSS mix-blend-mode, named in the design record. [named-only: css-mix-blend-mode; 2026-10-07]

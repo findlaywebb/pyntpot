@@ -7,7 +7,8 @@ import pytest
 
 from pyntpot.ink.brush import brush_from_id
 from pyntpot.ink.brush_style import BrushStyle
-from pyntpot.ink.stamping import _organic_fields, stamp
+from pyntpot.ink.stamping import stamp
+from pyntpot.ink.stroke_tip import organic_fields
 from pyntpot.ink.tip import fbm1
 
 
@@ -55,7 +56,7 @@ def test_the_shared_drift_keeps_the_field_s_spread_and_mean_and_leans_its_way():
     shifts, leans = [], []
     for seed in range(20):
         field = fbm1(t, cell, brush, np.random.default_rng(seed), m)
-        drift, _along = _organic_fields(t, m, brush, np.random.default_rng(seed))
+        drift, _along = organic_fields(t, m, brush, np.random.default_rng(seed))
         assert float(drift.std()) == pytest.approx(float(field.std()), rel=1e-3)
         shifts.append(abs(float(drift.mean()) - float(field.mean())))
         leans.append(
@@ -83,7 +84,7 @@ def test_neighbouring_bristles_drift_together_once_the_drift_is_shared():
     gains = []
     for seed in range(10):
         field = fbm1(t, cell, brush, np.random.default_rng(seed), m)
-        drift, _along = _organic_fields(t, m, brush, np.random.default_rng(seed))
+        drift, _along = organic_fields(t, m, brush, np.random.default_rng(seed))
         gains.append(_neighbour_lean(drift) - _neighbour_lean(field))
     assert min(gains) > 0.2, f"sharing the drift left neighbours apart: {min(gains):.2f}"
 
@@ -103,5 +104,5 @@ def test_the_break_along_is_the_next_lattice_field_at_its_own_cell():
     rng = np.random.default_rng(3)
     fbm1(t, 6.283 * 62.0 * 1.5 * 0.7, brush, rng, m)
     expected = fbm1(t, 6.283 * 24.0 * 1.5 * 0.7, brush, rng, m)
-    _drift, along = _organic_fields(t, m, brush, np.random.default_rng(3))
+    _drift, along = organic_fields(t, m, brush, np.random.default_rng(3))
     np.testing.assert_array_equal(along, expected)

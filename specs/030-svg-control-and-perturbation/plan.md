@@ -133,6 +133,7 @@ class Handling:                                             # None: as an earlie
     pigment: str | Mapping[str, Grade] | None
     fill: str | LayFill | None                              # "wash", "hatch", "stipple", "none"
     body: Grade | None; pool: float | None; grain: float | None; gap_px: float | None
+    line_gap_px: float | None; open_width: float | None
     toward_deg: float | None                                # the way a Grade runs: 0 right, 90 down
     spacing_px: tuple[float, float] | None; length_px: float | None      # hatching, stipple
     angle_deg: float | np.ndarray | None; follow: str | None             # the way hatching runs
@@ -184,10 +185,11 @@ the thing's diagonal in cells of 0.75 of it, so over 0.05 is refused; so is a be
 - `colour` with `ends_px`, `pull_px` or `again` set is a `ValueError`: a fill's edge is one closed line.
 - `share_edges` cuts every line where more than two different neighbours meet a point, and at the ends
   of every open line, points being the same when equal to 0.01 pixels. Each stretch is redrawn once,
-  the way round that sorts first, with its ends held, and put back in each ring it came from. A ring
+  the way round that sorts first, in one field that all the fills share, its ends straying with it, and put back in each ring it came from. A ring
   with no such point (an island, and the hole it fills) is turned to begin at its lowest point first,
-  so that both are the same line. A stretch two strokes share stays with the first. With it, `shift_px`
-  is refused.
+  so that both are the same line. A stretch two strokes share stays with the first. `shift_px`
+  then sets all the colour down off its place as one sheet. (Built so: joints that were held stood
+  still while all between them moved, and read as pins.)
 - A `LineChange` takes a shape's lines and a seed, so 029's `ruled`, which overshoots corners, fits by a
   lambda. This spec draws no overshoot of its own.
 
@@ -215,6 +217,11 @@ gives that look, not the same pixels.
 - Geometry first: `leave_out`, `outline_px`, `warp`, `vary`, `redraw`. Then fills, then strokes.
 - A fill is painted round the shapes in front of it, less `gap_px`. One with opacity under 1 is glazed
   over and reserves nothing.
+- A stroke is inked whole, then taken away where a later opaque shape is: within the outline that shape's
+  stroke was redrawn as, unbroken, or its fill where it has none; less or more by `line_gap_px`. A line no
+  deeper in than half its width is left, so a shared border keeps its width. Strokes that stop at
+  different things in one place are inked in different batches.
+- `open_width` is a further width for lines that end, unless they are the edge of a fill.
 - Hatching runs along `follow`, a selector: the direction of the drawing's own lines that it picks, the
   nearest counting most, so a wing's strokes run with its veins. Without it, along `angle_deg`, a number
   or an `(h, w)` array; without either, along `toward_deg`.
@@ -243,7 +250,7 @@ the recipe both paint from `shares`.
 **The reader reads twice.** A `use` may point forward and a `style` may come last, so `svg_tree.py`
 keeps the elements, each with its line, and `svg_reader.py` walks them on its own stack. The DOCTYPE,
 entity and size rules stay as they are. Errors name the line of the element, as now.
-- A file has at most 100,000 elements, and the walk visits at most as many, copies counted.
+- The walk visits at most 100,000 elements through a `use`. A file's own elements have no limit, as now.
 - `use`: `href` or `xlink:href` to an `#id` in the file; `x`, `y` and `transform`; a `symbol` is fitted to
   its `viewBox` and not cut off at it. The `use` is a `Group`. One that reaches itself is refused.
 - `style`: comma lists of `tag`, `*`, `.class`, `#id` and these run together. Specificity, then order.

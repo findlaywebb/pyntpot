@@ -7,36 +7,38 @@ Stage 1
 - [x] Agree the split with spec 029: `redraw_line` here; `ruled`, `dashes`, `stipple`, `Pen` and
       `misfit` there.
 - [x] `spec.md`, `plan.md`.
-- [ ] Plan review; the findings in a revision 2.
+- [x] Plan review; the findings in a revision 2.
 
 A. Redrawing (029 waits on this)
 
-- [ ] `displacement.py`: the field; its property tests.
-- [ ] `line_redrawing.py`: `Looseness`, `redraw_line`.
-- [ ] `shape_redrawing.py`: `redraw`, `Variation`, `vary`, `warp`.
-- [ ] `shared_edges.py` and `share_edges`.
-- [ ] ADR 0113, exports, surface snapshot, reference, glossary for A. Commit.
+- [x] `displacement.py`: the field; its property tests.
+- [x] `line_redrawing.py`: `Looseness`, `redraw_line`.
+- [x] `shape_redrawing.py`: `redraw`, `Variation`, `vary`, `warp`.
+- [x] `shared_edges.py` and `share_edges`.
+- [x] ADR 0113, exports, surface snapshot, reference, glossary for A. Commit.
 
 B. Shapes
 
-- [ ] `Group` and `Shape.groups`; `placing.py`: `select`, `placed`.
+- [x] `Group` and `Shape.groups`; `placing.py`: `select`, `placed`.
 - [ ] `contouring.py`; `Shape.from_points`, `Shape.from_mask`.
 - [ ] `svg_writing.py`: `write_svg`; the round-trip property. Commit.
 
 C. Recipe
 
-- [ ] `Sheet._window`; `handling.py`: `Handling`, `Recipe`, the cascade.
-- [ ] `part_laying.py`, `recipe_painting.py`: `drawing_layers`, `paint_by_recipe`.
-- [ ] `"stipple"` from 029's `stipple`.
+- [x] `Sheet._window`; `handling.py`: `Handling`, `Recipe`, the cascade.
+- [x] `part_laying.py`, `recipe_painting.py`: `drawing_layers`, `paint_by_recipe`.
+- [x] Pens and tints from 029: `Handling.brush` takes a `Pen` or its name, `fill` a tint.
+- [x] `line_directions.py`: hatching that follows the lines a selector picks.
+- [x] `overlapping.py`, `stroke_laying.py`: a stroke stops at what is in front of it; `open_width`. Commit.
 - [ ] `recipe_file.py`: `read_recipe`. Commit.
 
 D. Reader
 
-- [ ] `svg_tree.py`; `svg_reader.py` walks it; every test of spec 014 still green.
-- [ ] `use` and `symbol`; groups filled in.
-- [ ] `svg_style_sheet.py`.
-- [ ] Opacity, dashes and caps, in the reader and in `paint_drawing`.
-- [ ] `gradient.py`, `svg_gradient.py`, in the reader and in both painters. Commit.
+- [x] `svg_tree.py`; `svg_reader.py` walks it; every test of spec 014 still green.
+- [x] `use` and `symbol`; groups filled in.
+- [x] `svg_style_sheet.py`.
+- [x] Opacity, dashes and caps, in the reader and in `paint_drawing`.
+- [x] `gradient.py`, `svg_gradient.py`, in the reader and in both painters. Commit.
 
 E. Command, example, docs
 

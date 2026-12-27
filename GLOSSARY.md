@@ -42,6 +42,10 @@ every page are generated from this file: after an edit, run
 | pigment layer | One layer of the pigment stack `composite` lays: a density, a pigment colour and optionally its transparency. Not the basemap's layers. | `pyntpot.ink.PigmentLayer` | pigment layer, pigment layers |
 | density | How much pigment or ink lies at a pixel, 0 to 1: what `wash` and `ink_density` return and a pigment layer carries. | `pyntpot.ink.ink_density` | no |
 | brush | One mark-making tool, in render pixels: a tip of bristles stamped along a path. | `pyntpot.ink.Brush` | no |
+| soft brush | A round brush of soft hairs that changes shape as it is pressed, leaned and lifted, as Chinese and Japanese painters use: a `Tuft`, as against a `Brush`, whose bristles are a row of one width. | `pyntpot.ink.Tuft`, `pyntpot.ink.lay_strokes` | soft brush, soft brushes |
+| dip | The ink and the water a soft brush holds as a stroke begins: how dark, how wet, and how far it goes before it is dry. | `pyntpot.ink.Dip` | no |
+| reach | The share of the paper's tooth a hair of a soft brush touches. Over 1 it floods the paper; as it falls, the low places are left bare. | `pyntpot.ink.tuft_hairs.Hairs` | no |
+| ink tones | The five tones an ink painter mixes from one stick, from clear to scorched, as densities that look evenly spaced. | `pyntpot.ink.INK_TONES` | ink tones |
 | tip | The brush's bristles, sampled across and along a stroke as it is stamped. | `pyntpot.ink.Brush` | no |
 | brush sheet | [The catalogue of brush cells](https://findlaywebb.github.io/pyntpot/reference/brushes/): stroke treatments by row `"1"` to `"8"`, the rows that are a nib, and ink colours by the id's three-letter prefix and column. A brush id `<PREFIX><row>-<column>` such as `MAJ2-a` is an opaque cell name; `ink` never reads the prefix as a feature class. | `pyntpot.ink.brush_from_id`, `pyntpot.ink.brush_sheet` | brush sheet |
 | reference sheet | One picture of everything there is to choose from, each named: the pigment sheet, every pigment as three washes, and the brush sheet painted, every brush id stroked once. Not the paper's `Sheet`. | `pyntpot.letters.paint_pigment_sheet`, `pyntpot.letters.paint_brush_sheet` | no |
@@ -56,6 +60,8 @@ every page are generated from this file: after an edit, run
 | warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` | no |
 | group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` | no |
 | selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` | no |
+| recipe | How a drawing is painted, said once for every part of a kind: a handling for each selector, a later one changing what it names. | `pyntpot.ink.Recipe` | no |
+| handling | How one kind of part is painted: its pigments, its strength, how it is filled, what it is drawn with and how loosely. | `pyntpot.ink.Handling` | no |
 | pen | A point that lays a line of its own width, as against a brush's bristles: a nib, a ruling pen, a pencil or a crayon. A dry one, the last two, marks the paper's high places. | `pyntpot.ink.Pen` | no |
 | ruled line | A line drawn against a straightedge: steady, a little heavy where it starts, and over or short of its corner. | `pyntpot.ink.ruled` | no |
 | stipple | Tone made of dots, more of them where it is darker. | `pyntpot.ink.stipple` | stipple, Stipple |
@@ -90,6 +96,10 @@ every page are generated from this file: after an edit, run
 | mark | One stroke the hand or a caller's furniture (the maps side's, for one) produces for the nib to run along, in display pixels, with its role, ink, size and pen tilt. | `pyntpot.letters.Mark` | no |
 | backing wash | [A pale patch of the paper's own colour](https://findlaywebb.github.io/pyntpot/explanation/the-hand-and-the-nib/#a-ground-to-write-on) lifted under a name, not under its pin or leader, so it reads over paint; a setting's `backing_wash` flag asks for it, and the nib style's `label_backing_wash` says whether a style lays any. | `pyntpot.letters.Setting` | backing wash, backing washes, Backing wash |
 | letter cover | A setting's letters filled, as a coverage mask for `wash`: their outlines with the counters open, each letter varied whole. | `pyntpot.letters.Hand` | no |
+| carried face | One of the six faces the package ships, asked for by name: the print hand, an engraver's roman and italic, a copperplate and two cursives. | `pyntpot.letters.face_names` | no |
+| joined face | A face whose letters touch, as a copperplate's or a cursive's do; along a path it is bent and not turned letter by letter. | `pyntpot.letters.face_names` | no |
+| inking | How filled letters are put on paper: how far the hand strays, how far the ink gains and how unevenly it lies. Engraved, penned or pencilled. | `pyntpot.letters.InkingStyle` | no |
+| small capitals | Capitals at 0.78 of the type size, set for the small letters of a text. | `pyntpot.letters.Setting` | small capitals |
 | nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
 | leader | [The thin line](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names. | `pyntpot.letters.leader` | leader, leaders |
 | pin | [The small icon](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) a leader ends in, on the place it names: an open ring facing the leader, unless a theme's `pin_icon` chooses another. | `pyntpot.maps.LetteringStyle` | no |

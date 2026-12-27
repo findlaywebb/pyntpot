@@ -21,12 +21,15 @@ To draw as a draughtsman does: `Pen` (a nib, a ruling pen, a pencil or a crayon 
 `grid_lines`, `box_lines`, `brace`, `arrow` and `engraved_border` (a chart's furniture). To colour as an old print is
 coloured: `tint` (a tone as crayon grain, dots, rules or mezzotint, by `TintKind`), `misfit` (a mask
 that misses its outline) and `hand_colour` (one laid as a wash).
+To paint in ink as Chinese and Japanese painters do: `Tuft` (a soft round brush), `Dip` (what it holds), `BrushStroke`
+(one stroke of it, pressed, leaned and lifted), `lay_strokes` (many as one density), `brush_mark` (the ink and
+the water one leaves, as a `BrushMark`) and `INK_TONES` (ink's five tones).
 To build a mark and read it back: `BrushStyle` and `brush_from_id` (a brush from a
 brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra accumulators a brush or a mix of pigments needs),
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
 among the pigments a stroke was mixed from). To colour
 and lay pigment: `Colour` (a `#rrggbb` that is also a `str`), `Pigment` (a colour with its
-transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the 31 shipped
+transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the shipped
 pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the registry's
 `nearest` matches any colour to a pigment), the tables
 `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` built from the
@@ -38,13 +41,16 @@ toward the paper and a multiplying darken, set by `Casing`, `Glow` and `Shadow`)
 `pen_casing` (a reserve between two ink edge lines, set by `PenCasing`) and `reserve` (the
 paper laid back in a ring, with an optional pool, set by `Reserve`).
 To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
-`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours), and
-`paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
+`Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours, which may be a
+`Gradient`), and `paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
 To make a drawing from points: `Shape.from_points`; `placed` puts shapes
 elsewhere, and `select` finds them again by a `Selector`, whole things of a `Group` at a time.
 To draw one again as a hand would: `redraw_line` and `redraw`, as loosely as a `Looseness` says or by
 a `LineChange` of the caller's; `vary`, one thing a `Variation` apart from the next; and `warp`,
 everything moved by one smooth field.
+To say how each kind of part is painted: a `Recipe` holds a `Handling` for each selector, whose
+strengths are a `Grade` each and whose fills and strokes may be a `LayFill` or a `LayStroke` of the
+caller's; `paint_by_recipe` paints the picture and `drawing_layers` gives its layers.
 
 It does not letter, read geographic data or touch the network.
 """
@@ -67,8 +73,11 @@ from pyntpot.ink.effect_types import Casing, Glow, PenCasing, Reserve, Shadow
 from pyntpot.ink.field_distances import LineDistances, edge_distance, line_distances, rise_angle
 from pyntpot.ink.field_shaping import blurred, filled, ramp, resized
 from pyntpot.ink.frame_lines import arrow, box_lines, brace, engraved_border, grid_lines
+from pyntpot.ink.gradient import Gradient
 from pyntpot.ink.hand_colouring import hand_colour, misfit
+from pyntpot.ink.handling import Grade, Handling, LayFill, LayStroke, Recipe
 from pyntpot.ink.hatching import hatch
+from pyntpot.ink.ink_tones import INK_TONES
 from pyntpot.ink.io import save_image
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
@@ -87,6 +96,7 @@ from pyntpot.ink.pigment_table import (
 from pyntpot.ink.placing import placed
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.profiles import Along, pigment_densities
+from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
 from pyntpot.ink.selecting import Selector, select
 from pyntpot.ink.shape_moving import Variation, vary, warp
 from pyntpot.ink.shape_redrawing import LineChange, redraw
@@ -99,9 +109,12 @@ from pyntpot.ink.svg import read_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.tinting import TintKind, tint
 from pyntpot.ink.toned_papers import PAPERS
+from pyntpot.ink.tuft import BrushMark, BrushStroke, Dip, Tuft
+from pyntpot.ink.tuft_marking import brush_mark, lay_strokes
 from pyntpot.ink.washing import Flow, WashOptions, fluid_modulate, separated, wash
 
 __all__: list[str] = [
+    "INK_TONES",
     "PAINTERS_PIGMENTS",
     "PAINTERS_TRANSPARENCY",
     "PAPERS",
@@ -112,13 +125,21 @@ __all__: list[str] = [
     "Blooms",
     "Box",
     "Brush",
+    "BrushMark",
+    "BrushStroke",
     "BrushStyle",
     "Canvas",
     "Casing",
     "Colour",
+    "Dip",
     "Flow",
     "Glow",
+    "Grade",
+    "Gradient",
     "Group",
+    "Handling",
+    "LayFill",
+    "LayStroke",
     "LineChange",
     "LineDistances",
     "Looseness",
@@ -129,12 +150,14 @@ __all__: list[str] = [
     "PigmentLayer",
     "PigmentRegistry",
     "Point",
+    "Recipe",
     "Reserve",
     "Selector",
     "Shadow",
     "Shape",
     "Sheet",
     "TintKind",
+    "Tuft",
     "Variation",
     "WashOptions",
     "WashStyle",
@@ -144,10 +167,12 @@ __all__: list[str] = [
     "brace",
     "brush_from_id",
     "brush_ids",
+    "brush_mark",
     "casing",
     "charge",
     "composite",
     "dashes",
+    "drawing_layers",
     "edge_distance",
     "engraved_border",
     "filled",
@@ -159,8 +184,10 @@ __all__: list[str] = [
     "ink_aux",
     "ink_density",
     "ink_lines",
+    "lay_strokes",
     "line_distances",
     "misfit",
+    "paint_by_recipe",
     "paint_drawing",
     "paper_plate",
     "pastel",
