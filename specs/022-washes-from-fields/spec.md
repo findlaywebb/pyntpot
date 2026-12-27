@@ -19,7 +19,8 @@ shapes that do not touch, one `wash` call a set.
       `reach_px`, and its front is uneven unless `feather` is 0.
 - [ ] `wash_cells` paints every cell of a label raster as a wash with an edge of its own, in one
       or more pigments, in one pass over the plate. Two cells that touch both keep a pooled edge
-      along the line they share, and no cell's edge depends on a cell it does not touch.
+      along the line they share, and no cell depends on a cell more than 16 px
+      from it. Nearer ones soften into each other, as two wet washes do.
 - [ ] A wrong shape, a negative or a non-finite value raises `ValueError` that names the argument.
 - [ ] No golden, docs image or pinned hash moves.
 

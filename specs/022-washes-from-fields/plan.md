@@ -19,15 +19,21 @@ in `washing.py` and not exported from `ink`.
 at a finite speed.
 - The drops are copied, checked (finite, not negative, `(h, w)`), and divided by their maximum, so
   how far they reach does not depend on how strong they are. No drops gives a bare density.
-- The grid is `q = max(ceil(reach_px / 14), 1)` pixels coarse, reduced by box average.
+- The grid is `q = max(ceil(reach_px / 14), 1)` pixels coarse; the plate is padded by its own edge to a
+  multiple of `q`. Drops are reduced by the *largest* value in a cell, or a drop smaller than a cell is
+  thinned away and a longer reach carries it less far; the wet area is averaged.
+- Only the box the drops can reach (theirs, and `1.5 * reach_px` round it) is worked, or a small touch of
+  colour on a large plate costs what a full one does. The noise is drawn for the whole grid first.
 - `k` is the permeability, times the wet area on that grid (1 everywhere when `wet` is None): two scales of `fbm`
   (cells of 9 and 3.2 grid pixels, weighed 0.6 and 0.4) from `np.random.default_rng(seed)`, put
   through `clip((n - 0.5) * 3.2 * feather + 0.5, 0.03, 1) ** 1.5`. A `feather` of 0 is an even front.
 - `ceil(2.6 * (reach_px / q) ** 2)` steps, x then y, the flux between two neighbours
-  `0.24 * min(1.2 * mid, 1) * sqrt(k0 * k1) * (c1 - c0)`, so no step overshoots. For the first 35% the
+  `0.24 * min(1.2 * mid, 1) * sqrt(k0 * k1) * (c1 - c0)`, `mid` their mean, so no step overshoots. For the first 35% the
   drops are held at their own density, the brush still touching.
 - Back up bilinearly, times the maximum, times `wet` at full size, then `settle`d with
   `WashOptions()` and clipped to 0 to 1. A `reach_px` under 1 skips the spreading.
+- The docstring says `reach_px` is about the furthest a drop goes: a front slows as it thins, so a drop of
+  25 px goes some six tenths of a reach of 60.
 
 **`wash_cells(labels, sheet, *, body, pool_share, gap_px=0.0, options=None) -> list[np.ndarray]`** in a new
 `cell_washing.py`. One pass over the plate however many cells there are, so no cell's edge depends
@@ -38,9 +44,10 @@ on which other cells are painted.
   the nearest one, less half of `gap_px`.
 - The alpha is `clip((d + 0.5 + shift) / 1.9 + 0.5, 0, 1)` on painted cells and 0 on bare paper,
   `shift = 0.36 * (wobble * (coarse - 0.5) + dry * (fine - 0.5))`: the noise `wash` puts on its edge, in pixels.
-- The rim is `exp(-max(d, 0) / (0.38 * rim_px)) * alpha * (0.6 + 0.8 * coarse)`, the term `flow_edge` uses.
+- The rim is `exp(-max(d, 0) / max(0.38 * rim_px, 0.8)) * alpha * (0.6 + 0.8 * coarse)`, the term `flow_edge` uses.
 - Per pigment: `table[labels] * (alpha + rim * pool_share)`, a blur of 1 pixel so a border is not
-  stepped, then `settle` and `soften`. `pool_share` is a share of the cell's own body, so a pale cell
+  stepped, then `settle` and `soften`; with a gap, times the alpha again, because the softening
+  runs into it. `pool_share` is a share of the cell's own body, so a pale cell
   has a pale edge.
 - `options` with `wet`, `flow` or `blooms` set raises `ValueError`: those three act on one wash.
 
@@ -64,13 +71,13 @@ on which other cells are painted.
 - `wash`: a number's density against a `sha256` pinned from `main`; a constant array equals the number;
   a ramp is paler at its pale end, rim included; each refusal, on an empty cover too.
 - `charge`: zero outside `wet`; never over the drops' maximum times the largest settle factor;
-  area over a tenth of the peak grows with `reach_px`, on both sides of 14 and 28; the same area for drops of 0.3
+  area over a tenth of the peak grows with `reach_px`, at reaches of 8, 20 and 60 with `feather=0`, for drops of 2 px and 8 px; the same area for drops of 0.3
   and 0.9; `feather=0` spreads a disc round (front radius varies under 8%) and `feather=1` does not;
   the caller's `drops` unchanged; the seed repeats, another differs; a row of refusals.
-- `wash_cells`: on a 4 by 4 checkerboard every cell is denser at its edge than its middle on all
+- `wash_cells`: on a 4 by 4 checkerboard, at a `pool_share` of 1.5, every cell is denser at its edge than its middle on all
   four sides; two pigments split by the table, with bodies all different so a row off by one
-  fails; a cell of body 0 is bare; the gap is bare paper; adding a far sliver changes no pixel of
-  another cell; refusals (float labels, a negative, too few rows, each option).
+  fails; a cell of body 0 is bare in its middle; a gap of 6 is bare paper along its centre; adding a far
+  sliver moves another cell by no more than rounding; a `rim_px` of 0 paints; refusals (float labels, a negative, too few rows, each option).
 
 ## Delegation
 

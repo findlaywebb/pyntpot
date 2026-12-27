@@ -6,11 +6,12 @@
 
 - `salt(dens, sheet, *, count, size_px, seed=0, lift=0.75) -> np.ndarray`. `count` crystals at
   painted pixels (density over 0.05), chosen with replacement by `keyed_rng(seed, "salt")`; each then has
-  `keyed_rng(seed, index)` for its radius `r` (0.6 to 1.4 of `size_px`) and its 7 to 11 rays, evenly
-  set and each turned a little, of length 0.55 to 1. At angle `a` the star reaches
-  `s = r * (0.35 + 0.65 * max(len_k * max(cos(a - a_k), 0) ** 30))`, broken by `sheet.fine`. With
-  `t = distance / s` the density is multiplied by `1 - lift * smoothstep(0.6 - t, 0.8)` and by
-  `1 + 0.4 * lift * exp(-((t - 1.15) / 0.18) ** 2)`, the pigment pushed out as a fringe. Both multiply, so
+  `keyed_rng(seed, index)` for its radius `r` (0.6 to 1.4 of `size_px`) and its 9 to 15 rays, evenly
+  set and each turned a little, of length 0.35 to 1. At angle `a` the star reaches
+  `s = r * (0.25 + 0.75 * max(len_k * max(cos(a - a_k), 0) ** 14)) * (1 + 1.6 * (fine - 0.5))`. With
+  `t = distance / s` the density is multiplied by `1 - lift * exp(-1.6 * t ** 2)`, and by
+  `1 + 0.35 * lift * exp(-((distance / r - 1) / 0.3) ** 2)`, the pigment pushed out as a soft ring round the
+  crystal (a fringe that followed each ray was tried, and looked drawn). Both multiply, so
   bare paper stays bare. Worked on a copy, in the crystal's own box, as `bloom` is. Clipped to 0 to 1.
 - `resist(dens, cover, sheet, *, grip=1.0) -> np.ndarray`. `dens * (1 - cover * hold)`, a new array, with
   `hold = smoothstep(grip * 1.15 - 0.075 - (1 - rank), 0.15)` and `rank` the share of the whole sheet's

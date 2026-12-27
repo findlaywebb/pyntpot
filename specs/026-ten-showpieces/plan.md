@@ -10,10 +10,13 @@ of `size` (the picture's width), so a small `size` is a quick proof of the same 
 `make_data.py`, which rebuilds each file from a downloaded copy of its public source. Coordinates go in `.npz`, not in text:
 the coordinate rule reads every text file under `examples/`, and star places are not places.
 - `sky.npz`: stars to magnitude 6 north of -38 degrees (right ascension, declination, magnitude,
-  colour index), constellation lines and the Milky Way's outlines, from d3-celestial 0.7.35, whose
+  colour index), constellation lines, and the Milky Way's outlines
+  as a grid of half degrees, from d3-celestial 0.7.35, whose
   BSD 3-Clause notice is committed beside it as `LICENSE-d3-celestial`.
-- `prelude.json`: the prelude in C, BWV 846, 35 bars of MIDI pitches, from the Mutopia
-  Project's edition, which is in the public domain. Whole numbers, so JSON.
+- `prelude.json`: the prelude in C, BWV 846, all 549 notes of its 35 bars as start, MIDI pitch and
+  length, as written, from the Mutopia Project's edition, which is in the public domain. Whole
+  numbers, so JSON. Bars 1 to 32 are five voices; 33 and 34 run through more notes than that and 35 is one held
+  chord, so there the picture draws the bass, the tenor and the lowest, middle and highest of the run, and says so.
 - `yr-wyddfa.npz`: heights inside the Yr Wyddfa fixture's box. `cuillin.npz`: the skyline by
   distance band, computed from heights inside the Skye fixture's box. Both from NASA's SRTM at one
   arc second (SRTMGL1), public domain, as the European Space Agency's archive serves it.
@@ -43,8 +46,9 @@ a quality for each so that it is near 100 kB, the ten under a share of 1,000,000
 ## Test plan
 
 One parametrised test paints each script small and checks a picture of the right shape comes back,
-twice alike. The sky's positions against pinned published sunset, sunrise and full moon times. The
-data files: 35 bars of five voices, heights in range, magnitudes under 6. The existing docs, architecture
+twice alike. The sky's positions against the United States Naval Observatory's sunset, sunrise and full
+moon times, pinned. The
+data files: 549 notes, five voices in each of bars 1 to 32 and no more, heights in range, magnitudes under 6. The existing docs, architecture
 and golden tests cover the registry, captions, links and imports.
 
 ## Delegation
