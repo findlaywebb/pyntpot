@@ -68,11 +68,20 @@ def test_stamp_a_2000_point_path(benchmark: BenchmarkFixture) -> None:
 
 
 def test_a_thousand_short_strokes(benchmark: BenchmarkFixture, sheet: Sheet) -> None:
-    """Times `ink_lines` over 1000 pen strokes of 6 pixels, which are worked out together."""
+    """Times `ink_lines` over 1000 strokes of 6 pixels with an organic pen, which are worked out together."""
     rng = np.random.default_rng(3)
     starts, ways = rng.uniform(8, SIDE - 8, (1000, 2)), rng.uniform(0, math.tau, 1000)
     ends = starts + 6 * np.stack([np.cos(ways), np.sin(ways)], axis=1)
-    pen, _ = brush_from_id("MAJ6-e", 2.0)
+    style = flags_off(
+        BrushStyle,
+        brush_organic=True,
+        stroke_smooth=True,
+        pen_starve=True,
+        ink_starve=True,
+        dry_directional=True,
+    )
+    pen, _ = brush_from_id("MAJ6-e", 2.0, style=style)
+    assert pen.organic
     benchmark(ink_lines, list(np.stack([starts, ends], axis=1)), pen, sheet)
 
 
