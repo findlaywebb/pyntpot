@@ -32,7 +32,7 @@ Load `paint-a-picture` first. A diagram with axes also wants `period-data-graphi
 - The paper is one of `pyntpot.ink.PAPERS`: `night`, `black`, `blue_grey`, `brown`, `buff` or `cyanotype`. A `paper_hex` alone looks like a screen.
 - The steps are in `docs/how-to/paint-light-on-dark-paper.md`, but spatter no stars. How strong, how hard pressed and which white: [reference/body-colour.md](reference/body-colour.md).
 - Give each `pyntpot.ink.PigmentLayer` its pigment's `transparency`, or white on dark paper vanishes.
-- A nebula or a moon is chalk, `pyntpot.ink.pastel`, and its light is drawn in `pressure`: more of the paper's tooth covered, not a whiter film. Rubbed colour goes first, unrubbed over it; one `rub_angle` a mark, one `seed` a colour. Dark lanes are bare paper.
+- A nebula or a moon is chalk, `pyntpot.ink.pastel`, and its light is drawn in `pressure`: more of the paper's tooth covered, not a whiter film. Rubbed colour goes first, unrubbed over it; one `rub_angle` a mark, one `seed` a colour. Dark lanes are bare paper. A shape drawn in density instead looks airbrushed.
 - White lettering is `pyntpot.letters.inscribe` with a `pyntpot.letters.InkingStyle` in a pale `ink`, some `grain`, and a `wander` of about 0.6.
 
 ## Stars

@@ -71,7 +71,7 @@ Regularity does, at every scale. The cures are in the engine already.
 - **One heavy paint at a time.** Each takes about 1 to 2.6 GB, and three at once ran the machine out of memory. That counts everyone's: read `available` in `free -g` first, and use `nice -n 10`.
 - **A paint killed for memory leaves no traceback.** It just stops: `Killed`, exit code 137, or no word at all, and a wrapper or a pipe into `tail` may still exit 0. So go by the picture: is the file there, and is it new? If not, wait for memory and run it alone.
 - Alone it takes 8 to 40 seconds. On a busy machine it takes several times that, and has not hung.
-- Keep arrays `float32`. Lay a crowd in one `pyntpot.ink.ink_lines`: 5,000 strokes of 4 to 14 px take 1.1 seconds.
+- Keep arrays `float32`, and crop to a small shape before `pyntpot.ink.edge_distance`. Lay a crowd in one `pyntpot.ink.ink_lines`: 5,000 strokes of 4 to 14 px take 1.1 seconds.
 
 ## Into the gallery
 
