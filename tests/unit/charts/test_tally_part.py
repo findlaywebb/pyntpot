@@ -1,11 +1,20 @@
 """Tallies: a bar for every one of a count, in a pile that rises off its place."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
-from pyntpot.charts import COPPER_ENGRAVING, Linear, Panel, Tallies
+from pyntpot.charts import COPPER_ENGRAVING, Key, Linear, Panel, Tallies
+from pyntpot.letters import Setting, measure_setting
 
 PANEL = Panel((0, 0, 1000, 1000), across=Linear(0, 100), up=Linear(0, 100))
+
+
+def _place(word: Setting) -> tuple[float, float]:
+    """Where a word is set."""
+    assert word.anchor is not None
+    return word.anchor
 
 
 def test_there_is_a_bar_for_every_one() -> None:
@@ -99,6 +108,82 @@ def test_a_bar_is_as_thick_as_it_is_told_to_be() -> None:
     """One pen draws them all, and its width is the bars'."""
     drawn = Tallies(PANEL, [(10, 50)], [3], thick_px=7).drawn(COPPER_ENGRAVING)
     assert getattr(drawn.lines[0].pen, "width_px", None) == 7
+
+
+def test_bars_with_square_ends_are_blacked_in_by_a_narrow_pen() -> None:
+    """Three pulls of a 3.9 pixel pen fill a bar 34 by 8.2 from side to side, and its nib from end to end."""
+    part = Tallies(PANEL, [(50, 50)], [40], long_px=34, thick_px=8.2, square_ends=True)
+    (inked,) = part.drawn(COPPER_ENGRAVING).lines
+    assert getattr(inked.pen, "width_px", None) == 3.9
+    assert len(inked.lines) == 3 * 40
+    pulls = np.array(inked.lines)
+    ends = np.sort(pulls[..., 0], axis=1).mean(axis=0)
+    assert ends == pytest.approx([483 + 1.95, 517 - 1.95], abs=0.4)
+    levels = pulls[:3, :, 1].mean(axis=1)
+    assert levels - levels.mean() == pytest.approx([-2.15, 0, 2.15], abs=0.7)
+
+
+def test_each_pile_may_be_its_own_way_off() -> None:
+    """One for each is measured from its own place, as one for all is."""
+    near, far = Tallies(
+        PANEL, [(10, 50), (30, 50)], [1, 1], off_px=[10, 200], long_px=20, thick_px=6
+    ).piles()
+    assert (near[0][0, 1], far[0][0, 1]) == (487, 297)
+
+
+class TestNamedPiles:
+    """Which place a pile is of, and the line that leads to one that stands off."""
+
+    @pytest.mark.parametrize(
+        ("away", "align", "beyond"),
+        [
+            (0, "start", (1, 0)),
+            (180, "end", (-1, 0)),
+            (-90, "middle", (0, -1)),
+            (90, "middle", (0, 1)),
+        ],
+        ids=["to-the-right", "to-the-left", "up", "down"],
+    )
+    def test_a_name_is_past_the_far_end(self, away, align, beyond) -> None:
+        """Whichever way a pile goes both rows are clear of its last bar, and no more than their own size from it."""
+        part = Tallies(PANEL, [(50, 50)], [4], away=away, names=["Hawkshead\n115 days"])
+        drawn = part.drawn(COPPER_ENGRAVING)
+        (word,), (ground,) = drawn.words, drawn.clear
+        assert (word.align, word.lines) == (align, ("Hawkshead", "115 days"))
+        assert word.anchor is not None
+        x, y = word.anchor
+        capital = measure_setting(replace(word, text="H", lines=()))[1]
+        box = np.array([(x, y - capital), (x, y + 1.06 * word.size)])
+        off = (box @ beyond).min() - (ground @ beyond).max()
+        assert 0 < off < word.size
+        across = np.abs(beyond[::-1])
+        assert (box @ across).mean() == pytest.approx(500, abs=0.1)
+
+    def test_a_line_leads_to_a_pile_that_stands_well_off(self) -> None:
+        """It leaves the paper round the place bare and ends at the near side; a pile at its place has none."""
+        part = Tallies(
+            PANEL, [(10, 50), (30, 50)], [3, 3], away=0, off_px=[5, 200], long_px=20, led=True
+        )
+        _, leaders = part.drawn(COPPER_ENGRAVING).lines
+        (line,) = leaders.lines
+        assert line == pytest.approx(np.array([(312, 500), (496, 500)]))
+
+    def test_a_place_with_none_is_named_and_not_led_to(self) -> None:
+        """There is a name beside it and no line."""
+        part = Tallies(PANEL, [(10, 50)], [0], off_px=300, names=["Ambleside"], led=True, away=0)
+        drawn = part.drawn(COPPER_ENGRAVING)
+        assert [word.text for word in drawn.words] == ["Ambleside"]
+        assert _place(drawn.words[0])[0] < 150
+        assert len(drawn.lines) == 1
+
+    def test_a_key_to_named_piles_is_one_pile(self) -> None:
+        """What belongs to each place, its name and how far off it is, is not in the key."""
+        part = Tallies(
+            PANEL, [(1, 1), (2, 2)], [3, 4], names=["a", "b"], off_px=[1, 2], slide_px=[3, 4]
+        )
+        key = Key(part, 2, "2 days", (100, 100)).drawn(COPPER_ENGRAVING)
+        assert [word.text for word in key.words] == ["2 days"]
+        assert len(key.lines[0].lines) == 2
 
 
 @pytest.mark.parametrize(

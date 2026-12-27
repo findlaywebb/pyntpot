@@ -14,7 +14,7 @@ import numpy as np
 from pyntpot.charts.band_part import FlowBand
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
-from pyntpot.charts.tally_part import Tallies
+from pyntpot.charts.tally_part import Tallies, inked_bars
 from pyntpot.charts.wedge_part import Wedges
 from pyntpot.ink import Point, brace
 from pyntpot.letters import Setting
@@ -99,16 +99,23 @@ class Key:
     def _pile(self, tallies: Tallies, manner: Manner) -> tuple[Drawn, float]:
         """One pile, or a single bar, with its middle at the key's own."""
         panel = replace(tallies.on, box=(0, 0, 1, 1))
+        off, slide = tallies.off_px, tallies.slide_px
         place = [float(np.ravel(axis)[0]) for axis in panel.read([(0, 0)])]
         colour = tallies.colour if self.colour is None else self.colour
         pile = replace(
-            tallies, on=panel, at=[place], counts=[self.amount], away=-90.0, colour=colour
+            tallies,
+            on=panel,
+            at=[place],
+            counts=[self.amount],
+            away=-90.0,
+            off_px=None if off is None or np.ndim(off) else off,
+            slide_px=0.0 if np.ndim(slide) else slide,
+            colour=colour,
+            names=(),
         )
         bars = pile.piles()[0]
         every = np.concatenate(bars)
         low, high = every.min(axis=0), every.max(axis=0)
         shift = np.array([self.at[0] - low[0], self.at[1] - (low[1] + high[1]) / 2])
-        inked = pile.drawn(manner).lines[0]
-        return Drawn(lines=[replace(inked, lines=[bar + shift for bar in bars])]), float(
-            (high + shift)[0]
-        )
+        inked = inked_bars(pile, [[bar + shift for bar in bars]])
+        return Drawn(lines=[inked]), float((high + shift)[0])
