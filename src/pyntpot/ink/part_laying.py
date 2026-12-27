@@ -1,8 +1,8 @@
-"""One part of a drawing as densities: a fill washed, hatched or laid by the caller's own function.
+"""One part of a drawing as densities: a fill washed, hatched, tinted or laid by a caller's function.
 
 Key names: `Ground`, what a fill is laid on: its cover, its whole shape and the paper under it;
 `lay_fill`, the density of each pigment a fill takes; `graded`, a strength at each pixel of a part;
-`brush_of` and `drawn`, the brush a part is drawn with and lines inked with it.
+`point_of`, the brush or the pen a part is drawn with.
 
 It composites nothing, and decides neither what lies in front nor where a part is.
 
@@ -17,21 +17,29 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from pyntpot.ink.brush import Brush, brush_from_id
-from pyntpot.ink.handling import Grade, Settled
+from pyntpot.ink.handling import PENS, TINTS, Grade, Settled
 from pyntpot.ink.hatching import hatch
 from pyntpot.ink.line_directions import directions_along
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.noise import F32
+from pyntpot.ink.pen import Pen
 from pyntpot.ink.sheet import Sheet
+from pyntpot.ink.tinting import tint
 from pyntpot.ink.washing import WashOptions, wash
 from pyntpot.ink.windowing import Window
 
-#: The width of a hatching stroke's brush, in full-size pixels.
-_HATCH_PX = 0.5
-#: How a hatching stroke's width goes from its start to its end, and how the stroke wavers.
+#: The width of the line hatching is drawn with, in full-size pixels.
+_HATCH_PX = 1.0
+#: How far apart it stands where the tone is 1 and where it is palest, in the same.
+_HATCH_SPACING_PX = (3.0, 9.0)
+#: A brush spreads past its nominal width, so it is given this much of the line's.
+_NOMINAL = 0.5
+#: How a brushed hatching stroke's width goes from its start to its end, and how any of them wavers.
 _HATCH_SWELL = np.array([0.6, 1.1, 0.95, 0.45])
 _HATCH_WAVER = Looseness(sway_px=0.35, sway_cell_px=14.0)
+#: The tints made of grain, which `spacing_px` says nothing of.
+_GRAINED = ("crayon", "mezzotint")
 #: A pixel is a part's own where the part covers more than this of it.
 _COVERED = 0.5
 
@@ -81,6 +89,8 @@ def lay_fill(
         elif how.fill == "hatch":
             # A set of strokes of its own for each pigment, so that two lie side by side.
             out[name] = _hatched(how, local, ground, seed=seed + number)
+        elif how.fill in TINTS:
+            out[name] = _tinted(how, local, ground, seed=seed + number)
         else:
             options = WashOptions(gran=how.grain)
             pool = local * F32(how.pool)
@@ -112,49 +122,61 @@ def graded(whole: np.ndarray, strength: Grade, toward: float) -> np.ndarray:
     return F32(strength[0]) + F32(strength[1] - strength[0]) * share
 
 
-def brush_of(how: Settled, width: float) -> Brush:
-    """The brush a part is drawn with: an id made this many full-size pixels wide, or a brush as it is.
+def point_of(how: Settled, width: float) -> Brush | Pen:
+    """What a part is drawn with: a name made for a line this wide, or a brush or a pen as it is.
 
     Args:
         how: How the part is painted.
-        width: The width for an id.
+        width: The line's width in full-size pixels, for a name.
 
     Returns:
-        The brush, `Handling.width` times as wide.
+        The brush or the pen, `Handling.width` times as wide.
     """
-    if isinstance(how.brush, Brush):
-        return dataclasses.replace(how.brush, width=how.brush.width * how.width)
-    return brush_from_id(how.brush, width * how.width)[0]
-
-
-def drawn(
-    lines: Sequence[np.ndarray],
-    brush: Brush,
-    sheet: Sheet,
-    *,
-    seed: int,
-    widths: Sequence[np.ndarray | None] | None = None,
-) -> np.ndarray:
-    """Lines in render pixels, inked with a brush whose width is in full-size pixels."""
-    if sheet.scale != 1:
-        brush = dataclasses.replace(brush, width=brush.width * sheet.scale)
-    return ink_lines(lines, brush, sheet, seed=seed, widths=widths)
+    match how.brush:
+        case Brush():
+            return dataclasses.replace(how.brush, width=how.brush.width * how.width)
+        case Pen():
+            return dataclasses.replace(how.brush, width_px=how.brush.width_px * how.width)
+        case name if name in PENS:
+            return PENS[name](width * how.width)
+        case name:
+            return brush_from_id(name, width * _NOMINAL * how.width)[0]
 
 
 def _hatched(how: Settled, local: np.ndarray, ground: Ground, *, seed: int) -> np.ndarray:
     """A fill as pen strokes, each wavering a little and thinner at its ends."""
     k = ground.sheet.scale
-    near, far = how.spacing_px
+    near, far = how.spacing_px or _HATCH_SPACING_PX
     lines = hatch(
-        np.where(ground.cover > _COVERED, ground.cover * local, F32(0)),
+        _tone(ground, local),
         angle=_hatching_angle(how, ground),
         spacing_px=(near * k, far * k),
         length_px=how.length_px * k,
         seed=seed,
     )
     strokes = [redraw_line(line / k, _HATCH_WAVER, seed=seed)[0] * k for line in lines]
-    swell = [_HATCH_SWELL] * len(strokes)
-    return drawn(strokes, brush_of(how, _HATCH_PX), ground.sheet, seed=seed, widths=swell)
+    point = point_of(how, _HATCH_PX)
+    # A pen swells and lifts by itself.
+    widths = None if isinstance(point, Pen) else [_HATCH_SWELL] * len(strokes)
+    return ink_lines(strokes, point, ground.sheet, seed=seed, widths=widths)
+
+
+def _tinted(how: Settled, local: np.ndarray, ground: Ground, *, seed: int) -> np.ndarray:
+    """A fill as a printer's tint: grain, dots or rules."""
+    kind = TINTS[str(how.fill)]
+    apart = None if how.spacing_px is None or kind in _GRAINED else how.spacing_px[0]
+    way = _hatching_angle(how, ground)
+    if isinstance(way, np.ndarray):
+        # One way for the whole part: twice the angle, since a direction has no sense.
+        turned = ground.cover * np.exp(2j * way)
+        way = float(np.angle(turned.sum()) / 2)
+    tone = _tone(ground, local)
+    return tint(tone, ground.sheet, kind=kind, grain_px=apart, angle=way, seed=seed)
+
+
+def _tone(ground: Ground, local: np.ndarray) -> np.ndarray:
+    """How dark each pixel of a part is to be, and nothing at all outside its edge."""
+    return np.where(ground.cover > _COVERED, ground.cover * local, F32(0))
 
 
 def _hatching_angle(how: Settled, ground: Ground) -> float | np.ndarray:

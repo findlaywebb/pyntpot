@@ -11,7 +11,8 @@ It reads no file and makes no shape. What a recipe does not say is done the plai
 
 Invariants: a fill is laid round the fills in front of it, so a far part never shows through a near
 one; every stroke lies over every fill; taking one part out moves no other, save where `share_edges`
-is set; at another `Sheet.scale` the drawing is the same drawing.
+is set, though a pen that is dipped is then fuller for the strokes after it; at another `Sheet.scale`
+the drawing is the same drawing.
 """
 
 import dataclasses
@@ -19,12 +20,14 @@ from collections.abc import Mapping, Sequence
 
 import numpy as np
 
+from pyntpot.ink.brush import Brush
 from pyntpot.ink.compositing import PigmentLayer, composite
 from pyntpot.ink.handling import Grade, Recipe, settled
 from pyntpot.ink.keyed import keyed_rng, line_key
+from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.noise import F32, chamfer_distance
 from pyntpot.ink.paper import paper_plate
-from pyntpot.ink.part_laying import Ground, brush_of, drawn, lay_fill
+from pyntpot.ink.part_laying import Ground, lay_fill, point_of
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, pigment
 from pyntpot.ink.recipe_geometry import PaintedPart, moved_by_recipe, parts_to_paint
 from pyntpot.ink.selecting import matches
@@ -37,8 +40,6 @@ from pyntpot.ink.windowing import Window, window_round
 _ROOM_PX = 40
 #: The paper's grain, in full-size pixels, and how much of a cold-pressed fibre it has.
 _GRAN_PX, _FIBRE = 4.0, 0.25
-#: A brush spreads past its nominal width, so it is given this much of the stroke's.
-_NOMINAL = 0.5
 #: Strokes whose widths round to one of these, in full-size pixels, are drawn together.
 _WIDTH_STEP = 0.1
 _COVERED = 0.5
@@ -186,24 +187,24 @@ def _mix_of(part: PaintedPart) -> dict[str, Grade]:
 
 
 def _strokes(parts: Sequence[PaintedPart], sheet: Sheet, seed: int) -> _Densities:
-    """Every stroke, those of one pigment, brush and width inked together."""
+    """Every stroke, those of one pigment, brush or pen and width inked together."""
     out = _Densities(sheet)
-    pens: dict[object, list[PaintedPart]] = {}
+    points: dict[object, list[PaintedPart]] = {}
     for part in parts:
         how, width = part.how, part.shape.stroke_width / sheet.scale * part.how.width
         if isinstance(how.stroke, str):
-            # An id is made as wide as the stroke; a brush has a width, and is told by itself alone.
+            # A name is made as wide as the stroke; a brush or a pen has a width of its own.
             size = round(width / _WIDTH_STEP) if isinstance(how.brush, str) else how.width
-            pen = how.brush if isinstance(how.brush, str) else id(how.brush)
-            pens.setdefault((_ink_of(part), pen, size), []).append(part)
+            point = id(how.brush) if isinstance(how.brush, Brush) else how.brush
+            points.setdefault((_ink_of(part), point, size), []).append(part)
         else:
             own = _part_seed(part.shape, sheet, seed)
             out.add(_ink_of(part), how.stroke(line_arrays(part.shape), width, sheet, own))
-    for alike in pens.values():
+    for alike in points.values():
         lines = [line for part in alike for line in line_arrays(part.shape)]
         first = alike[0]
-        brush = brush_of(first.how, first.shape.stroke_width / sheet.scale * _NOMINAL)
-        out.add(_ink_of(first), drawn(lines, brush, sheet, seed=seed))
+        point = point_of(first.how, first.shape.stroke_width / sheet.scale)
+        out.add(_ink_of(first), ink_lines(lines, point, sheet, seed=seed))
     return out
 
 

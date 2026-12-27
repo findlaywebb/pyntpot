@@ -26,6 +26,15 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
   forty leaves and not as eighty blades and ribs. A group's number is worked out from where it is, so there is no counter.
 - **A selector is a class, an id, `*`, a list of them or a function.** No combinators: a `Shape` does not know its element.
 - `Shape` moved to `ink/shapes.py`. Its public name is the same.
+- **A recipe is a style sheet for paint.** `Recipe.parts` maps a selector to a `Handling`, read from the top, a later
+  entry changing only what it names. Every field starts at None, which says nothing, so an entry can be one word long. What
+  no entry says is the plain way: a wash, a pointed pen, the nearest pigments.
+- **A recipe moves, redraws and paints, in that order, at full size**, and only then is brought to the sheet's scale, so a
+  proof has the strokes of the print.
+- **Hatching follows the drawing's own lines.** `Handling.follow` is a selector: the strokes run as the lines it picks do, the
+  nearest counting most. `angle_deg` takes an array for a direction that comes from a field.
+- **A fill or a stroke may be a function**, given a window of the plate. What this package does not do is then a few lines of
+  the caller's and not a fork of the painter.
 - `paint_drawing` lays each wash in a window round its mask. The bits are the same, and a drawing of many small shapes
   takes under half the time (84 shapes at 1320 by 920: 9.5 seconds to 4.2).
 
@@ -33,6 +42,9 @@ picture that wanted a looser line wrote its own noise, and each picture wrote it
 
 - **One `looseness` number.** A trembling line, a line in short pulls and a line that misses its corner are different
   hands. One number would be a style chosen for the caller.
+- **CSS text for a recipe.** Its properties would have to be invented, and its values are lengths and pairs that TOML and
+  Python already have.
+- **Hatching over a wash as one `fill`.** Two recipes on the same redrawn shapes do it, and each says all it does.
 - **Noise added point by point.** It moves with the sampling of the line, and gives two shapes that share a border two borders.
 - **A Hobby or Bezier refit of every line.** It smooths, which `simplify_px` does, and it does not stray.
 - **Pinning the joints of shared borders.** Tried first: the joints of a mosaic then stand still while everything between them

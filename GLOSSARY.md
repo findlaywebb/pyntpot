@@ -52,6 +52,8 @@ every page are generated from this file: after an edit, run
 | warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` | no |
 | group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` | no |
 | selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` | no |
+| recipe | How a drawing is painted, said once for every part of a kind: a handling for each selector, a later one changing what it names. | `pyntpot.ink.Recipe` | no |
+| handling | How one kind of part is painted: its pigments, its strength, how it is filled, what it is drawn with and how loosely. | `pyntpot.ink.Handling` | no |
 | pen | A point that lays a line of its own width, as against a brush's bristles: a nib, a ruling pen, a pencil or a crayon. A dry one, the last two, marks the paper's high places. | `pyntpot.ink.Pen` | no |
 | ruled line | A line drawn against a straightedge: steady, a little heavy where it starts, and over or short of its corner. | `pyntpot.ink.ruled` | no |
 | stipple | Tone made of dots, more of them where it is darker. | `pyntpot.ink.stipple` | stipple, Stipple |

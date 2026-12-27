@@ -7,27 +7,28 @@ Stage 1
 - [x] Agree the split with spec 029: `redraw_line` here; `ruled`, `dashes`, `stipple`, `Pen` and
       `misfit` there.
 - [x] `spec.md`, `plan.md`.
-- [ ] Plan review; the findings in a revision 2.
+- [x] Plan review; the findings in a revision 2.
 
 A. Redrawing (029 waits on this)
 
-- [ ] `displacement.py`: the field; its property tests.
-- [ ] `line_redrawing.py`: `Looseness`, `redraw_line`.
-- [ ] `shape_redrawing.py`: `redraw`, `Variation`, `vary`, `warp`.
-- [ ] `shared_edges.py` and `share_edges`.
-- [ ] ADR 0113, exports, surface snapshot, reference, glossary for A. Commit.
+- [x] `displacement.py`: the field; its property tests.
+- [x] `line_redrawing.py`: `Looseness`, `redraw_line`.
+- [x] `shape_redrawing.py`: `redraw`, `Variation`, `vary`, `warp`.
+- [x] `shared_edges.py` and `share_edges`.
+- [x] ADR 0113, exports, surface snapshot, reference, glossary for A. Commit.
 
 B. Shapes
 
-- [ ] `Group` and `Shape.groups`; `placing.py`: `select`, `placed`.
+- [x] `Group` and `Shape.groups`; `placing.py`: `select`, `placed`.
 - [ ] `contouring.py`; `Shape.from_points`, `Shape.from_mask`.
 - [ ] `svg_writing.py`: `write_svg`; the round-trip property. Commit.
 
 C. Recipe
 
-- [ ] `Sheet._window`; `handling.py`: `Handling`, `Recipe`, the cascade.
-- [ ] `part_laying.py`, `recipe_painting.py`: `drawing_layers`, `paint_by_recipe`.
-- [ ] `"stipple"` from 029's `stipple`.
+- [x] `Sheet._window`; `handling.py`: `Handling`, `Recipe`, the cascade.
+- [x] `part_laying.py`, `recipe_painting.py`: `drawing_layers`, `paint_by_recipe`.
+- [x] Pens and tints from 029: `Handling.brush` takes a `Pen` or its name, `fill` a tint.
+- [x] `line_directions.py`: hatching that follows the lines a selector picks.
 - [ ] `recipe_file.py`: `read_recipe`. Commit.
 
 D. Reader

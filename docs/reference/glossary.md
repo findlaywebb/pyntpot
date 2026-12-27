@@ -46,6 +46,8 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-warp"></span>warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` |
 | <span id="term-group"></span>group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` |
 | <span id="term-selector"></span>selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` |
+| <span id="term-recipe"></span>recipe | How a drawing is painted, said once for every part of a kind: a handling for each selector, a later one changing what it names. | `pyntpot.ink.Recipe` |
+| <span id="term-handling"></span>handling | How one kind of part is painted: its pigments, its strength, how it is filled, what it is drawn with and how loosely. | `pyntpot.ink.Handling` |
 | <span id="term-pen"></span>pen | A point that lays a line of its own width, as against a brush's bristles: a nib, a ruling pen, a pencil or a crayon. A dry one, the last two, marks the paper's high places. | `pyntpot.ink.Pen` |
 | <span id="term-ruled-line"></span>ruled line | A line drawn against a straightedge: steady, a little heavy where it starts, and over or short of its corner. | `pyntpot.ink.ruled` |
 | <span id="term-stipple"></span>stipple | Tone made of dots, more of them where it is darker. | `pyntpot.ink.stipple` |

@@ -44,6 +44,9 @@ elsewhere, and `select` finds them again by a `Selector`, whole things of a `Gro
 To draw one again as a hand would: `redraw_line` and `redraw`, as loosely as a `Looseness` says or by
 a `LineChange` of the caller's; `vary`, one thing a `Variation` apart from the next; and `warp`,
 everything moved by one smooth field.
+To say how each kind of part is painted: a `Recipe` holds a `Handling` for each selector, whose
+strengths are a `Grade` each and whose fills and strokes may be a `LayFill` or a `LayStroke` of the
+caller's; `paint_by_recipe` paints the picture and `drawing_layers` gives its layers.
 
 It does not letter, read geographic data or touch the network.
 """
@@ -67,6 +70,7 @@ from pyntpot.ink.field_distances import LineDistances, edge_distance, line_dista
 from pyntpot.ink.field_shaping import blurred, filled, ramp, resized
 from pyntpot.ink.frame_lines import arrow, box_lines, brace, engraved_border, grid_lines
 from pyntpot.ink.hand_colouring import hand_colour, misfit
+from pyntpot.ink.handling import Grade, Handling, LayFill, LayStroke, Recipe
 from pyntpot.ink.hatching import hatch
 from pyntpot.ink.io import save_image
 from pyntpot.ink.line_inking import ink_lines
@@ -85,6 +89,7 @@ from pyntpot.ink.pigment_table import (
 from pyntpot.ink.placing import placed
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.profiles import Along, pigment_densities
+from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
 from pyntpot.ink.selecting import Selector, select
 from pyntpot.ink.shape_moving import Variation, vary, warp
 from pyntpot.ink.shape_redrawing import LineChange, redraw
@@ -114,7 +119,11 @@ __all__: list[str] = [
     "Colour",
     "Flow",
     "Glow",
+    "Grade",
     "Group",
+    "Handling",
+    "LayFill",
+    "LayStroke",
     "LineChange",
     "LineDistances",
     "Looseness",
@@ -125,6 +134,7 @@ __all__: list[str] = [
     "PigmentLayer",
     "PigmentRegistry",
     "Point",
+    "Recipe",
     "Reserve",
     "Selector",
     "Shadow",
@@ -144,6 +154,7 @@ __all__: list[str] = [
     "charge",
     "composite",
     "dashes",
+    "drawing_layers",
     "edge_distance",
     "engraved_border",
     "filled",
@@ -157,6 +168,7 @@ __all__: list[str] = [
     "ink_lines",
     "line_distances",
     "misfit",
+    "paint_by_recipe",
     "paint_drawing",
     "paper_plate",
     "pen_casing",

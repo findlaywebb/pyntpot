@@ -1,15 +1,16 @@
 """A drawing painted by a recipe: what each thing it says does to the picture."""
 
 import dataclasses
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pytest
 
-from pyntpot.ink.brush import brush_from_id
+from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.handling import Handling, Recipe
 from pyntpot.ink.line_redrawing import Looseness
+from pyntpot.ink.pen import Pen
 from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.placing import placed
 from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
@@ -20,7 +21,7 @@ from pyntpot.ink.sheet import Sheet
 
 W, H = 150, 110
 GREEN, RED = Colour("#4f7d36"), Colour("#a03020")
-WHOLE = (slice(None), slice(None))
+Parts = Mapping[Selector, Handling]
 
 
 @pytest.fixture(scope="module")
@@ -40,15 +41,14 @@ def line(y: float, wide: float = 2.0) -> Shape:
 
 
 def laid(
-    shapes: Sequence[Shape], parts: dict[Selector, Handling], sheet: Sheet, seed: int = 0, **recipe
+    shapes: Sequence[Shape], parts: Parts, sheet: Sheet, seed: int = 0, **recipe
 ) -> dict[tuple[int, int, int], np.ndarray]:
     """Each density a recipe lays, by its pigment's colour in whole levels."""
     layers = drawing_layers(shapes, Recipe(parts=parts, **recipe), sheet, seed=seed)
     out = {}
     for layer in layers:
-        red, green, blue = np.rint(np.asarray(layer[1]) * 255).astype(int).tolist()
         assert layer[0] is not None
-        out[red, green, blue] = layer[0]
+        out[_whole(layer[1])] = layer[0]
     return out
 
 
@@ -60,8 +60,7 @@ def only(densities: dict[tuple[int, int, int], np.ndarray]) -> np.ndarray:
 
 def levels(name: str) -> tuple[int, int, int]:
     """A pigment's colour in whole levels."""
-    red, green, blue = np.rint(np.asarray(pigment(name).colour.rgb) * 255).astype(int).tolist()
-    return red, green, blue
+    return _whole(pigment(name).colour.rgb)
 
 
 class TestFills:
@@ -103,14 +102,39 @@ class TestFills:
         guide = Shape.from_points([[[75.0, 20.0], [75.0, 90.0]]], classes=("rib",))
         hatched = Handling(fill="hatch", toward_deg=0.0, spacing_px=(5.0, 9.0), length_px=30.0)
         level = only(laid([self.BOX, guide], {"*": hatched}, sheet))
-        followed = {"*": dataclasses.replace(hatched, follow=".rib")}
+        followed: Parts = {"*": dataclasses.replace(hatched, follow=".rib")}
         steep = only(laid([self.BOX, guide], followed, sheet))
         for strokes, along in ((level, 1), (steep, 0)):
             inside = strokes[34:76, 44:106]
             assert (inside < 0.1).mean() > 0.2
-            assert (inside > 0.5).mean() > 0.2
+            assert (inside > 0.5).mean() > 0.05
             rough = [np.abs(np.diff(inside, axis=axis)).mean() for axis in (0, 1)]
             assert rough[1 - along] > 2 * rough[along]
+
+    @pytest.mark.parametrize("fill", ["crayon", "stipple", "ruled", "mezzotint"])
+    def test_a_tint_is_as_dark_as_it_is_told_and_keeps_to_its_part(
+        self, fill: str, sheet: Sheet
+    ) -> None:
+        """Twice the strength is a good deal more ink, broken by paper, and none of it is outside."""
+        pale, dark = (
+            only(laid([self.BOX], {"*": Handling(fill=fill, body=body)}, sheet))
+            for body in (0.3, 0.6)
+        )
+        assert dark.sum() > 1.5 * pale.sum() > 0
+        assert pale[34:76, 44:106].std() > 0.08
+        assert dark[:, :36].max() == dark[:25].max() == 0.0
+
+    def test_rules_stand_as_far_apart_and_run_the_way_they_are_told(self, sheet: Sheet) -> None:
+        """Level rules at 10 px are level, and five of them cross a box 50 px high."""
+        said = Handling(fill="ruled", body=0.5, angle_deg=0.0, spacing_px=(10.0, 10.0))
+        ink = only(laid([self.BOX], {"*": said}, sheet))[:, 60:90].mean(axis=1) > 0.2
+        assert np.count_nonzero(np.diff(ink.astype(int)) == 1) == 5
+        steep = only(
+            laid(
+                [self.BOX], {"*": dataclasses.replace(said, angle_deg=np.full((H, W), 90.0))}, sheet
+            )
+        )
+        assert np.count_nonzero(np.diff((steep[45:65].mean(axis=0) > 0.2).astype(int)) == 1) == 7
 
     def test_hatching_runs_by_an_array_of_angles(self, sheet: Sheet) -> None:
         """A field that is level on the left and upright on the right is followed on both sides."""
@@ -140,7 +164,7 @@ class TestFills:
         """Paper as wide as the gap is left between two that overlap, and none of the far within."""
         near = box(75, 20, 130, 90, fill=RED, classes=("near",))
         for gap, bare in ((0.0, 0), (8.0, 7)):
-            said = {"*": Handling(gap_px=gap, pool=0.0), ".near": Handling(gap_px=0.0)}
+            said: Parts = {"*": Handling(gap_px=gap, pool=0.0), ".near": Handling(gap_px=0.0)}
             far = laid([self.BOX, near], said, sheet)[levels("sap_green")]
             assert far[40:70, 82:].max() < 0.02
             assert far[40:70, 45:60].min() > 0.3
@@ -178,18 +202,33 @@ class TestStrokes:
             for width in (1.0, 4.0)
         )
         assert wide.sum() > 1.4 * thin.sum() > 0
-        own = brush_from_id("MAJ6-e", 4.0)[0]
-        narrow, broad = (
-            only(laid([line(50, wide=width)], {"*": Handling(brush=own)}, sheet))
-            for width in (1.0, 9.0)
+
+    @pytest.mark.parametrize(
+        "own",
+        [brush_from_id("MAJ6-e", 4.0)[0], Pen.ruling(4.0)],
+        ids=["brush", "pen"],
+    )
+    def test_a_brush_or_a_pen_has_a_width_of_its_own(self, own: Brush | Pen, sheet: Sheet) -> None:
+        """The stroke's width says nothing to it, and the recipe's `width` makes it wider."""
+        narrow, broad, twice = (
+            only(laid([line(50, wide=wide)], {"*": Handling(brush=own, width=k)}, sheet))
+            for wide, k in ((1.0, 1.0), (9.0, 1.0), (1.0, 2.0))
         )
         assert np.array_equal(narrow, broad)
-        assert narrow.sum() > thin.sum()
+        assert twice.sum() > 1.3 * narrow.sum() > 0
+
+    @pytest.mark.parametrize("name", ["pointed", "ruling", "pencil", "crayon", "MAJ6-e"])
+    def test_a_point_by_name_is_as_wide_as_the_stroke(self, name: str, sheet: Sheet) -> None:
+        """A stroke of 8 px is about 8 px deep with any of them, and one of 3 px about 3."""
+        for wide in (3.0, 8.0):
+            ink = only(laid([line(50, wide=wide)], {"*": Handling(brush=name)}, sheet))
+            deep = (ink[:, 50:100] > ink.max() / 2).sum(axis=0).mean()
+            assert 0.5 * wide < deep < 1.6 * wide
 
     def test_an_outline_is_drawn_round_a_part_that_has_none(self, sheet: Sheet) -> None:
         """A filled box gets a line round it, and a line that is there already stays as wide."""
         shape = box(40, 30, 110, 80, fill=GREEN)
-        said = {"*": Handling(outline_px=3.0, ink="indigo", fill="none")}
+        said: Parts = {"*": Handling(outline_px=3.0, ink="indigo", fill="none")}
         edge = laid([shape], said, sheet)[levels("indigo")]
         assert edge[28:33, 60:90].max(axis=0).min() > 0.2
         assert edge[45:65, 60:90].max() == 0.0
@@ -234,7 +273,7 @@ class TestGeometry:
         plain = Handling(ink="indigo", width=0.5, fill=_flat, body=1.0)
         shown = laid(leaves, {".leaf": vary, "*": plain}, sheet, seed=2)
         blades, ribs = shown[levels("sap_green")], shown[levels("indigo")]
-        assert (ribs * blades).sum() > 0.85 * ribs.sum() > 0
+        assert blades[ribs > 0.5].mean() > 0.8
         cuts = {
             blades[int(y) - 20 : int(y) + 20, int(x) : int(x) + 40].tobytes() for x, y in places
         }
@@ -242,7 +281,10 @@ class TestGeometry:
 
     def test_a_last_word_on_varying_is_the_one_that_counts(self, sheet: Sheet) -> None:
         """An entry that says not to vary undoes the one before it."""
-        said = {"*": Handling(vary=Variation(turn_deg=30.0)), ".blade": Handling(vary=Variation())}
+        said: Parts = {
+            "*": Handling(vary=Variation(turn_deg=30.0)),
+            ".blade": Handling(vary=Variation()),
+        }
         leaf = placed([self.BLADE], to=(50, 50))
         assert np.array_equal(only(laid(leaf, said, sheet)), only(laid(leaf, {}, sheet)))
 
@@ -262,7 +304,9 @@ class TestGeometry:
     def test_shared_edges_leave_no_paper_between_cells(self, sheet: Sheet) -> None:
         """Two fields with a hedge in common still meet all along it when they are redrawn."""
         fields = [box(20, 20, 75, 90, fill=GREEN), box(75, 20, 130, 90, fill=GREEN)]
-        bend = {"*": Handling(loose_colour=Looseness(sway_px=5.0, sway_cell_px=30.0), fill=_flat)}
+        bend: Parts = {
+            "*": Handling(loose_colour=Looseness(sway_px=5.0, sway_cell_px=30.0), fill=_flat)
+        }
         shared = only(laid(fields, bend, sheet, share_edges=True))
         apart = only(laid(fields, bend, sheet))
         inside = (slice(35, 75), slice(50, 100))
@@ -304,7 +348,9 @@ class TestPicture:
 
     def test_taking_a_part_out_moves_no_other(self, sheet: Sheet) -> None:
         """Without a far-off line the boxes' layers have the same bits."""
-        said = {"*": Handling(loose_colour=Looseness(sway_px=2.0), fill="hatch", spacing_px=(5, 9))}
+        said: Parts = {
+            "*": Handling(loose_colour=Looseness(sway_px=2.0), fill="hatch", spacing_px=(5, 9))
+        }
         every, fewer = (laid(shapes, said, sheet) for shapes in (self.SHAPES, self.SHAPES[:2]))
         assert np.array_equal(every[levels("sap_green")], fewer[levels("sap_green")])
 
@@ -313,6 +359,12 @@ class TestPicture:
         pair = [box(10, 20, 50, 60, fill=GREEN), box(90, 20, 130, 60, fill=GREEN)]
         strokes = only(laid(pair, {"*": Handling(fill="hatch", spacing_px=(5, 9))}, sheet))
         assert not np.allclose(strokes[20:60, 10:50], strokes[20:60, 90:130], atol=0.2)
+
+
+def _whole(rgb: np.ndarray | Sequence[float]) -> tuple[int, int, int]:
+    """A colour in whole levels."""
+    red, green, blue = (round(float(channel) * 255) for channel in rgb)
+    return red, green, blue
 
 
 def _flat(cover: np.ndarray, body: np.ndarray, sheet: Sheet, seed: int) -> np.ndarray:

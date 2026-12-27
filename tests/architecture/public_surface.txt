@@ -152,11 +152,36 @@ pyntpot.ink.Glow.__init__(self, *, spread_px: float = 0.0, blur_px: float = 0.0,
 pyntpot.ink.Glow.blur_px: float = 0.0
 pyntpot.ink.Glow.spread_px: float = 0.0
 pyntpot.ink.Glow.strength: float = 0.0
+pyntpot.ink.Grade = float | tuple[float, float]
 pyntpot.ink.Group: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.ink.Group.__init__(self, *, name: str = '', classes: tuple[str, ...] = (), number: int = 0) -> None
 pyntpot.ink.Group.classes: tuple[str, ...] = ()
 pyntpot.ink.Group.name: str = ''
 pyntpot.ink.Group.number: int = 0
+pyntpot.ink.Handling: class() @dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
+pyntpot.ink.Handling.__init__(self, *, pigment: str | Mapping[str, Grade] | None = None, fill: str | LayFill | None = None, body: Grade | None = None, pool: float | None = None, grain: float | None = None, gap_px: float | None = None, toward_deg: float | None = None, spacing_px: tuple[float, float] | None = None, length_px: float | None = None, angle_deg: float | np.ndarray | None = None, follow: str | None = None, ink: str | None = None, brush: str | Brush | Pen | None = None, width: float | None = None, stroke: str | LayStroke | None = None, outline_px: float | None = None, leave_out: bool | None = None, loose_line: Looseness | LineChange | None = None, loose_colour: Looseness | None = None, vary: Variation | None = None) -> None
+pyntpot.ink.Handling.angle_deg: float | np.ndarray | None = None
+pyntpot.ink.Handling.body: Grade | None = None
+pyntpot.ink.Handling.brush: str | Brush | Pen | None = None
+pyntpot.ink.Handling.fill: str | LayFill | None = None
+pyntpot.ink.Handling.follow: str | None = None
+pyntpot.ink.Handling.gap_px: float | None = None
+pyntpot.ink.Handling.grain: float | None = None
+pyntpot.ink.Handling.ink: str | None = None
+pyntpot.ink.Handling.leave_out: bool | None = None
+pyntpot.ink.Handling.length_px: float | None = None
+pyntpot.ink.Handling.loose_colour: Looseness | None = None
+pyntpot.ink.Handling.loose_line: Looseness | LineChange | None = None
+pyntpot.ink.Handling.outline_px: float | None = None
+pyntpot.ink.Handling.pigment: str | Mapping[str, Grade] | None = None
+pyntpot.ink.Handling.pool: float | None = None
+pyntpot.ink.Handling.spacing_px: tuple[float, float] | None = None
+pyntpot.ink.Handling.stroke: str | LayStroke | None = None
+pyntpot.ink.Handling.toward_deg: float | None = None
+pyntpot.ink.Handling.vary: Variation | None = None
+pyntpot.ink.Handling.width: float | None = None
+pyntpot.ink.LayFill = Callable[[np.ndarray, np.ndarray, Sheet, int], np.ndarray]
+pyntpot.ink.LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]
 pyntpot.ink.LineChange = Callable[[Sequence[np.ndarray], int], list[np.ndarray]]
 pyntpot.ink.LineDistances: class() @dataclass(frozen=True)
 pyntpot.ink.LineDistances.__init__(self, along: np.ndarray, off: np.ndarray) -> None
@@ -244,6 +269,12 @@ pyntpot.ink.PigmentRegistry.names(self) -> tuple[str, ...]
 pyntpot.ink.PigmentRegistry.nearest(self, colour: str) -> Pigment
 pyntpot.ink.PigmentRegistry.pigments: tuple[Pigment, ...]
 pyntpot.ink.Point = tuple[float, float]
+pyntpot.ink.Recipe: class() @dataclasses.dataclass(frozen=True, kw_only=True, eq=False)
+pyntpot.ink.Recipe.__init__(self, *, parts: Mapping[Selector, Handling] = dict(), warp_px: float = 0.0, warp_cell_px: float = 300.0, share_edges: bool = False) -> None
+pyntpot.ink.Recipe.parts: Mapping[Selector, Handling] = dataclasses.field(default_factory=dict)
+pyntpot.ink.Recipe.share_edges: bool = False
+pyntpot.ink.Recipe.warp_cell_px: float = 300.0
+pyntpot.ink.Recipe.warp_px: float = 0.0
 pyntpot.ink.Reserve: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.ink.Reserve.__init__(self, *, width_px: float = 0.0, pool: float = 0.0) -> None
 pyntpot.ink.Reserve.pool: float = 0.0
@@ -367,6 +398,7 @@ pyntpot.ink.casing(rgb: np.ndarray, mask: np.ndarray, effect: Casing, *, thresho
 pyntpot.ink.charge(drops: np.ndarray, sheet: Sheet, *, reach_px: float, wet: np.ndarray | None = None, seed: int = 0, feather: float = 1.0) -> np.ndarray
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
 pyntpot.ink.dashes(lines: Sequence[np.ndarray | Sequence[Point]], *, pattern_px: Sequence[float] = (0.0, 6.0), start_px: float = 0.0, vary: float = 0.1, seed: int = 0) -> list[np.ndarray]
+pyntpot.ink.drawing_layers(shapes: Sequence[Shape], recipe: Recipe, sheet: Sheet, *, seed: int = 0) -> list[PigmentLayer]
 pyntpot.ink.edge_distance(mask: np.ndarray) -> np.ndarray
 pyntpot.ink.engraved_border(box: Box, sheet: Sheet, *, heavy_px: float = 5.4, fine_px: float = 1.5, gap_px: float = 6.0, seed: int = 0) -> np.ndarray
 pyntpot.ink.filled(shapes: Sequence[np.ndarray], *, w: int, h: int, holes: Sequence[np.ndarray] = ()) -> np.ndarray
@@ -380,6 +412,7 @@ pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, 
 pyntpot.ink.ink_lines(lines: Sequence[np.ndarray | Sequence[Point]], brush: Brush | Pen, sheet: Sheet, *, seed: int = 0, widths: Sequence[np.ndarray | None] | None = None) -> np.ndarray
 pyntpot.ink.line_distances(line: np.ndarray, *, w: int, h: int, closed: bool = False) -> LineDistances
 pyntpot.ink.misfit(cover: np.ndarray, *, miss_px: float = 3.0, shift_px: tuple[float, float] = (0.0, 0.0), scale: float = 1.0, seed: int = 0) -> np.ndarray
+pyntpot.ink.paint_by_recipe(shapes: Sequence[Shape], recipe: Recipe, *, w: int, h: int, seed: int = 0, scale: float = 1.0) -> np.ndarray
 pyntpot.ink.paint_drawing(shapes: Sequence[Shape], *, w: int, h: int, brushes: Mapping[str, str] | None = None, pen: str = 'MAJ6-e', seed: int = 0) -> np.ndarray
 pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
 pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]

@@ -24,12 +24,14 @@ import numpy as np
 from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.line_redrawing import Looseness, breaks_line
 from pyntpot.ink.naming import did_you_mean
+from pyntpot.ink.pen import Pen
 from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.selecting import Selector, matches, selector_parts
 from pyntpot.ink.shape_moving import Variation
 from pyntpot.ink.shape_redrawing import LineChange
 from pyntpot.ink.shapes import Shape
 from pyntpot.ink.sheet import Sheet
+from pyntpot.ink.tinting import TintKind
 
 Grade = float | tuple[float, float]
 """One strength, or the strength a part starts from and the one it comes to across itself."""
@@ -42,8 +44,17 @@ LayStroke = Callable[[Sequence[np.ndarray], float, Sheet, int], np.ndarray]
 """A caller's own stroke. It is given a part's lines in render pixels, its width in full-size pixels,
 the sheet and a seed, and returns the density it lays."""
 
+#: The fills that are tints, each with its own name for `tint`.
+TINTS: dict[str, TintKind] = {kind: kind for kind in ("crayon", "stipple", "ruled", "mezzotint")}
 #: The fills and the strokes that are known by name.
-FILLS, STROKES = ("wash", "hatch", "none"), ("ink", "none")
+FILLS, STROKES = ("wash", "hatch", *TINTS, "none"), ("ink", "none")
+#: The pens that are known by name, each made from a width.
+PENS: dict[str, Callable[[float], Pen]] = {
+    "pointed": Pen.pointed,
+    "ruling": Pen.ruling,
+    "pencil": Pen.pencil,
+    "crayon": Pen.crayon,
+}
 _PAIR = 2
 
 
@@ -57,25 +68,29 @@ class Handling:
         pigment: What the fill is laid in: a pigment's name or a `#rrggbb`, or several with the
             strength of each. Until it is set, the pigment nearest to the shape's own colour. A
             shape with no colours of its own is filled only once this is set.
-        fill: `"wash"`, `"hatch"` (pen strokes, closer where the tone is darker) or `"none"`, which
-            lets what is behind show; or a function that lays the fill. For bare paper that hides
-            what is behind, set `body` to 0.
+        fill: `"wash"`; `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
+            tint, `"crayon"`, `"stipple"`, `"ruled"` or `"mezzotint"`, as `tint` makes it; or
+            `"none"`, which lets what is behind show; or a function that lays the fill. For bare
+            paper that hides what is behind, set `body` to 0.
         body: How strong the fill is, 0 to 1, or from one strength to another across the part.
         pool: How much pigment gathers at a wash's edge, as a share of its strength there.
         grain: How much a wash shows the paper's grain, as a share of its strength.
         gap_px: How much dry paper is left between the fill and the fills in front of it.
         toward_deg: The way a graded strength runs: 0 is to the right and 90 is down.
         spacing_px: How far apart hatching stands, where the tone is 1 and where it is palest.
+            Until it is set, 3 and 9. The first of the two is the pitch of a stipple at its darkest
+            and the spacing of rules.
         length_px: About how long a stroke of hatching is.
-        angle_deg: The way hatching runs, clockwise from level: one angle, or an `(h, w)` array of
-            them. Until it is set, `toward_deg`.
+        angle_deg: The way hatching and rules run, clockwise from level: one angle, or an `(h, w)`
+            array of them the size of the plate, as `np.degrees(rise_angle(field))` gives. Until it is
+            set, `toward_deg`. Rules run one way over the whole of a part.
         follow: A selector: hatching runs as the lines it picks do, the nearest line counting most,
             so that a wing's hatching goes with its veins. A part may follow its own outline.
         ink: What the stroke is laid in: a pigment's name or a `#rrggbb`. Until it is set, the
             pigment nearest to the stroke's own colour.
-        brush: What the stroke and any hatching are drawn with: a brush id, which is given half
-            the stroke's width as `paint_drawing` gives it, and half a pixel for hatching; or a
-            `Brush`, which has a width of its own.
+        brush: What the stroke and any hatching are drawn with. By name, `"pointed"`, `"ruling"`,
+            `"pencil"`, `"crayon"` or a brush id, it is made as wide as the stroke, and one pixel
+            wide for hatching. A `Pen` or a `Brush` has a width of its own.
         width: How many times that width it is drawn at.
         stroke: `"ink"`, `"none"`, or a function that lays the stroke.
         outline_px: How wide a line is drawn round a part that has no stroke of its own. 0 is none.
@@ -98,7 +113,7 @@ class Handling:
     angle_deg: float | np.ndarray | None = None
     follow: str | None = None
     ink: str | None = None
-    brush: str | Brush | None = None
+    brush: str | Brush | Pen | None = None
     width: float | None = None
     stroke: str | LayStroke | None = None
     outline_px: float | None = None
@@ -114,7 +129,7 @@ class Handling:
         mix = _mix(self.pigment)
         for name in (*mix, *_mix(self.ink)):
             pigment(name)
-        if isinstance(self.brush, str):
+        if isinstance(self.brush, str) and self.brush not in PENS:
             brush_from_id(self.brush, 1.0)
         if self.follow is not None:
             selector_parts(self.follow)
@@ -171,12 +186,12 @@ class Settled:
     grain: float = 0.26
     gap_px: float = 0.0
     toward_deg: float = 90.0
-    spacing_px: tuple[float, float] = (3.0, 9.0)
+    spacing_px: tuple[float, float] | None = None
     length_px: float = 34.0
     angle_deg: float | np.ndarray | None = None
     follow: str | None = None
     ink: str | None = None
-    brush: str | Brush = "MAJ6-e"
+    brush: str | Brush | Pen = "pointed"
     width: float = 1.0
     stroke: str | LayStroke = "ink"
     outline_px: float = 0.0

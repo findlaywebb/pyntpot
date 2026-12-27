@@ -62,7 +62,7 @@ class TestRefusals:
         [
             (
                 {"fill": "washh"},
-                "fill is 'wash', 'hatch', 'none' or a function, got 'washh'; did you",
+                "or a function, got 'washh'; did you mean wash",
             ),
             ({"stroke": "pen"}, "stroke is 'ink', 'none' or a function, got 'pen'"),
             ({"pigment": "indgo"}, "indigo"),
