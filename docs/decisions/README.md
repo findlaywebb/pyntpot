@@ -115,3 +115,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0108 | Salt, resist and spatter (amends 0068: `pyntpot.ink` gains `salt`, `resist` and `spatter`; no pixel moves) |
 | 0109 | Letterforms as masks, and a name set about the middle of its path (amends 0068 and 0098: `Hand` gains `cover`, and a `Setting` along a path takes any `align`; no pixel moves) |
 | 0114 | Five gaps in the ink engine (amends 0068: `Sheet` gains `damp` and `scale`, and lengths handed to a function with a sheet are full-size pixels; no pixel moves) |
+| 0115 | The picture gallery (amends 0026, 0033 and 0034 for finished pictures: a script and an entry each in `examples/pictures/`, generated pages in `docs/pictures/`, budgets of their own, 25 MB in all, and a pin by block means taken before encoding; the ten showpieces move there and no pixel does) |

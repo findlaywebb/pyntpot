@@ -5,9 +5,9 @@ import json
 import numpy as np
 import pytest
 
-from support.examples import EXAMPLES_DIR
+from support.pictures import PICTURES_DIR
 
-DATA = EXAMPLES_DIR / "data"
+DATA = PICTURES_DIR / "data"
 SEMIQUAVERS_IN_A_BAR = 16
 
 

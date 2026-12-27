@@ -149,6 +149,11 @@ every page are generated from this file: after an edit, run
 | review image | Either picture `diff_images.py` draws of a golden or docs image whose pixels changed, the diff image or the crop image, written under the output directory at the image's own path; `publish_diffs.py` commits them to `pr-assets` for a PR body. Test tooling only. | |
 | diff image | The review image of a whole changed image: before, after, a heat map of the change and its key, shrunk to fit a phone-width PR body. Written as `<path>.diff.png` by the golden tests' `diff_render.py`. | |
 | crop image | The review image of the most-changed region at 1:1: before, after and the heat map over the changed pixels' padded box, and a locator. Written as `<path>.crop.png` by the golden tests' `diff_render.py`. | |
+| gallery picture | A finished painting the gallery shows: one script in `examples/pictures/` and one entry in its family's file. Not a docs image, which illustrates a page. | |
+| family | The gallery pictures of one page, in the file `examples/pictures/<family>.toml`, with a title, a place in the gallery and an opening paragraph. | |
+| contact sheet | The gallery's first page: every gallery picture's thumbnail, each linked to the picture on its family's page. Generated. | |
+| block means | The mean colour of every 16-pixel block of a gallery picture before it was encoded, kept as a small PNG; a fresh paint is compared with them. | |
+| crop sheet | Seven crops of a picture at 1:1 and a key to where they were cut, written by `examples/look.py` to judge a picture at its own size. | |
 | test place | The focus place whose fixture the map tests read and whose card the parity goldens hold: Ambleside. `tests/support/paths.py` holds its fixture's directory and key. Test tooling only. | |
 
 ## Retired words
