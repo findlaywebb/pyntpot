@@ -85,6 +85,10 @@ class NibSurface:
     gran_px: float
 
 
+#: The widest nib, in render pixels, that a stamp's own ink makes solid. A map's are a few pixels.
+_FULL_NIB_PX = 40.0
+
+
 def mark_width_px(nib: NibStyle, role: str, size: float, *, outline: bool = False) -> float:
     """How wide a mark of one role is drawn at one type size, in display pixels.
 
@@ -118,7 +122,8 @@ def nib_brushes(
 
     A nib rather than a brush, and with the route's own set-down turned right
     down: `MAJ6-e` lays a blot at the start of every stroke, which is character
-    on a lane and a blob on the crossbar of a `t`.
+    on a lane and a blob on the crossbar of a `t`. A nib over 40 render pixels wide
+    lays more ink in proportion, so a title's strokes are as dark as a name's.
 
     Args:
         nib: The nib style, for the brushes and their widths.
@@ -147,6 +152,8 @@ def nib_brushes(
             override="label",
         )
         b = made[key]
+        # A stamp's ink is shared over the nib's width, so a very wide nib is given more.
+        b.darkness *= max(b.width / _FULL_NIB_PX, 1.0)
         b.pool *= 0.22
         b.load *= 0.55
         b.wobble *= 0.30

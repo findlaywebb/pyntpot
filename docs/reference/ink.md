@@ -148,6 +148,8 @@ These give what a draughtsman or an engraver would have drawn. Words beside them
 
 ::: pyntpot.ink.paper_plate
 
+::: pyntpot.ink.PAPERS
+
 ::: pyntpot.ink.save_image
 
 ## Line effects

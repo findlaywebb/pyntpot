@@ -19,11 +19,13 @@ import numpy as np
 from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.handling import PENS, TINTS, Grade, Settled
 from pyntpot.ink.hatching import hatch
+from pyntpot.ink.keyed import keyed_rng, line_key
 from pyntpot.ink.line_directions import directions_along
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.noise import F32
 from pyntpot.ink.pen import Pen
+from pyntpot.ink.shapes import Shape
 from pyntpot.ink.sheet import Sheet
 from pyntpot.ink.tinting import tint
 from pyntpot.ink.washing import WashOptions, wash
@@ -123,6 +125,12 @@ def graded(whole: np.ndarray, strength: Grade | np.ndarray, toward: float) -> np
     first, last = float(inside.min()), float(inside.max())
     share = np.clip((along - F32(first)) / F32(max(last - first, 1.0)), 0.0, 1.0)
     return F32(strength[0]) + F32(strength[1] - strength[0]) * share
+
+
+def part_seed(shape: Shape, sheet: Sheet, seed: int) -> int:
+    """A seed of the part's own, from its first line at full size."""
+    first = np.array(shape.lines[0]) / sheet.scale
+    return int(keyed_rng(seed, "part", *line_key(first, 1.0)).integers(1 << 31))
 
 
 def point_of(how: Settled, width: float) -> Brush | Pen:
