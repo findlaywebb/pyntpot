@@ -25,8 +25,9 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)
 [![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
 [![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
+[![Radiolaria, in the manner of Haeckel](natural-history/thumbnails/radiolaria.webp "Radiolaria, in the manner of Haeckel")](natural-history.md#radiolaria-in-the-manner-of-haeckel)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel).
 
 ## [Abstracts](abstracts.md)
 
