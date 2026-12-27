@@ -73,6 +73,14 @@ def test_a_tick_stands_out_from_its_side(side, tick) -> None:
     assert drawn.lines[0].lines[0] == pytest.approx(np.array(tick))
 
 
+def test_the_line_down_an_axis_is_the_outline_s() -> None:
+    """It is wider than a tick, as the edge of a plate is, and an axis that is not ruled has none."""
+    ticks, edge = Axis(PANEL, "foot", at=[1850]).drawn(COPPER_ENGRAVING).lines
+    assert (ticks.pen, edge.pen) == ("fine", "outline")
+    assert np.ptp(edge.lines[0], axis=0) == pytest.approx([1000, 0])
+    assert len(Axis(PANEL, "foot", at=[1850], ruled=False).drawn(COPPER_ENGRAVING).lines) == 1
+
+
 def test_the_figures_are_the_values() -> None:
     """Each is lettered by the measure, and `texts` takes their place."""
     drawn = Axis(PANEL, "foot", at=[1800, 1900]).drawn(COPPER_ENGRAVING)
@@ -183,6 +191,19 @@ class TestNote:
         drawn = Note(PANEL, "Peace", to=(1850, 25), off=(0, -200)).drawn(COPPER_ENGRAVING)
         assert drawn.lines[0].lines[0][-1] == pytest.approx((600, 338))
         assert drawn.words[0].anchor == (600, 150)
+
+    def test_an_arrow_s_head_is_at_the_value_s_end(self) -> None:
+        """Its strokes meet where the line ends, and are under half the words' size long; without one there is a line alone."""
+        plain, headed = (
+            Note(PANEL, "Peace", to=(1850, 25), off=(0, -200), head=head).drawn(COPPER_ENGRAVING)
+            for head in (False, True)
+        )
+        assert len(plain.lines[0].lines) == 1
+        line, *strokes = headed.lines[0].lines
+        points = np.concatenate(strokes)
+        assert line[-1] == pytest.approx((600, 338))
+        assert np.hypot(*(points - (600, 338)).T).min() < 1
+        assert 5 < np.ptp(points[:, 1]) < 0.5 * headed.words[0].size
 
     @pytest.mark.parametrize(
         ("down", "rows"), [(-200, 2), (200, 0)], ids=["words-over", "words-under"]

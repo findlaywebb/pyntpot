@@ -26,3 +26,6 @@
 - [ ] A measure for the time of day
 - [x] Mutation-test the new functions: five samples, 176 mutants, of which the tests killed 124 as they were. The rest were read one by one. What
       changed a place, a size or a refusal has a test now; what is left changes how unevenly a hand works, or nothing. It was not run whole
+- [x] A second review's faults in the parts: nothing dropped, misplaced or read off the wrong place without a word, each with its test. It is in the ADR
+- [x] Mutation-test what that changed: two samples, 126 of 2,766 mutants, with those that only reword a message left out. The tests killed 109, and
+      ten more have a test now. Six of the other seven change nothing, and one changes how round a corner a fine pen turns. It was not run whole

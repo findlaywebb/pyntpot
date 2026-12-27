@@ -96,8 +96,8 @@ class TestAlone:
     ids=["no-place", "one-with-no-place", "a-place-twice", "nothing-known", "no-rows"],
 )
 def test_a_table_that_is_no_line_is_refused(across, up, message) -> None:
-    """The message names the row, and what is wrong with it."""
-    with pytest.raises(ValueError, match=message):
+    """The message names the part and the row, and what is wrong with it."""
+    with pytest.raises(ValueError, match=f"^Curve: {message}"):
         Curve(PANEL, across, up)
 
 

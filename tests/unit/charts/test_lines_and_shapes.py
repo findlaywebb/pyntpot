@@ -36,6 +36,15 @@ def test_a_shape_is_cut_and_the_cut_is_not_drawn() -> None:
     assert shore[:, 0].max() == 100
 
 
+def test_a_shape_may_have_no_outline() -> None:
+    """With no pen it is its colour alone, and with no colour its outline alone."""
+    lake = [(2, 5), (6, 5), (6, 10)]
+    tinted = Shapes(PANEL, [lake], "#4f86a0", pen=None).drawn(COPPER_ENGRAVING)
+    assert (len(tinted.colours), len(tinted.lines)) == (1, 0)
+    outlined = Shapes(PANEL, [lake], "").drawn(COPPER_ENGRAVING)
+    assert (len(outlined.colours), len(outlined.lines)) == (0, 1)
+
+
 def test_a_path_gives_way_and_says_so() -> None:
     """A river stops at a word and at a pile, unless it is told not to."""
     river = [(0, 0), (10, 20)]
