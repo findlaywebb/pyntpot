@@ -141,3 +141,49 @@ def test_wedges_of_one_amount_are_laid_as_one_tone() -> None:
     """Each is laid by itself and at one strength, since a darker wedge would be read as a larger number."""
     colours = Wedges(DIAL, [500, 500, 500]).drawn(LITHOGRAPH).colours
     assert [(len(each.shapes), each.strength) for each in colours] == [(1, 1.0)] * 3
+
+
+class TestStacked:
+    """Causes end to end, each with an area of its own."""
+
+    WARM, COLD = (300, 100, 0, None), (200, 400, 50, 80)
+
+    def test_what_shows_of_each_is_its_amount(self) -> None:
+        """Past the one before it each has its share of the dial's circle, and a wedge is the sum of its causes."""
+        part = Wedges(DIAL, [self.WARM, self.COLD], stacked=True)
+        unit = math.pi * 150**2 / 4 / 900
+        for place, (warm, cold) in enumerate(((300, 200), (100, 400))):
+            first, both = _area(part.wedge(0, place)), _area(part.wedge(1, place))
+            assert (first, both - first) == pytest.approx((warm * unit, cold * unit), rel=1e-3)
+
+    def test_the_colours_meet_and_nothing_takes_no_colour(self) -> None:
+        """The darker one's edge is where its amount puts it, and a cause with nothing there is not laid."""
+        drawn = Wedges(DIAL, [self.WARM, self.COLD], ["#112233", "#ddccbb"], stacked=True).drawn(
+            LITHOGRAPH
+        )
+        assert [each.colour for each in drawn.colours] == ["#112233"] * 2 + ["#ddccbb"] * 4
+        assert _reach(drawn.colours[0]) == pytest.approx((150 * math.sqrt(300 / 900), 0), abs=0.1)
+        assert _reach(drawn.colours[2])[0] == pytest.approx(150 * math.sqrt(500 / 900), abs=0.1)
+        assert _reach(drawn.colours[4]) == pytest.approx((150 * math.sqrt(50 / 900), 0), abs=0.1)
+
+    def test_a_name_is_outside_the_whole(self) -> None:
+        """It is round the sum of the causes and not round the larger of them."""
+        apart, stacked = (
+            Wedges(DIAL, [[500], [400]], names=["May"], stacked=how).drawn(LITHOGRAPH).words[0]
+            for how in (False, True)
+        )
+        near, far = (np.hypot(*(np.asarray(word.path)[20] - 200)) for word in (apart, stacked))
+        assert far - near == pytest.approx(150 * (1 - math.sqrt(500 / 900)), abs=0.5)
+
+    @pytest.mark.parametrize(
+        ("given", "message"),
+        [
+            ({"amounts": [[1, 500], [1, 401]]}, "wedge 1 come to 901.0, and the dial runs from 0"),
+            ({"amounts": [1, 2], "by": "angle"}, "or it is stacked"),
+        ],
+        ids=["too-much", "by-angle"],
+    )
+    def test_what_cannot_be_stacked_is_refused(self, given, message) -> None:
+        """The message says which wedge is too large for the dial."""
+        with pytest.raises(ValueError, match=message):
+            Wedges(DIAL, stacked=True, **given)

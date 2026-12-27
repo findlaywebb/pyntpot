@@ -5,8 +5,8 @@ Key type: `Wedges`.
 It works in full-size pixels and draws nothing.
 
 Invariants: by area, a wedge measured from the centre has the share of the dial's circle that its amount has of `most`; by
-angle, its turn is its share of the whole. Where causes share a wedge each shows only past the next smaller one, so no
-two colours lie on one another. Wedges of one cause are of one tone, whatever their size.
+angle, its turn is its share of the whole. Where causes share a wedge each shows only past the next smaller one, or past
+the one before it where they are stacked, so no two colours lie on one another. Wedges of one cause are of one tone, whatever their size.
 """
 
 from collections.abc import Sequence
@@ -52,10 +52,13 @@ class Wedges:
         by: `"area"`: every wedge has the same angle and its area is its amount. `"angle"`: every wedge reaches the
             dial's radius and its angle is its share of the whole.
         hole: The share of the dial's radius left bare in the middle, when `by` is `"angle"`.
+        stacked: Whether the causes of one wedge lie end to end, the first at the centre, so that what shows of each is
+            its amount and the whole wedge is their sum. Otherwise each is measured from the centre, as Florence
+            Nightingale's are, and what shows of it is what it has over the next smaller one.
 
     Raises:
-        ValueError: When the rows are not of one length, an amount is under 0 or over the dial's `most`, or several
-            causes are given by angle.
+        ValueError: When the rows are not of one length, an amount is under 0, a wedge goes over the dial's `most`,
+            or several causes, or `stacked`, are given by angle.
     """
 
     on: Dial
@@ -64,6 +67,7 @@ class Wedges:
     names: Sequence[str] = ()
     by: Literal["angle", "area"] = "area"
     hole: float = 0.0
+    stacked: bool = False
 
     def __post_init__(self) -> None:
         """Refuse a table that no wedges can stand for."""
@@ -77,8 +81,17 @@ class Wedges:
             raise ValueError(
                 f"Wedges: amount {place} of row {row} is {table[row, place]}, and the dial runs from 0 to {most}"
             )
-        if self.by == "angle" and len(table) > 1:
-            raise ValueError("Wedges: by angle there is one row of amounts, and more are given")
+        if self.by == "angle" and (len(table) > 1 or self.stacked):
+            raise ValueError(
+                "Wedges: by angle there is one row of amounts, and more are given, or it is stacked"
+            )
+        high = self._reaches().max(axis=0)
+        past = np.flatnonzero(high > most * (1 + 1e-9))
+        if len(past):
+            raise ValueError(
+                f"Wedges: the amounts of wedge {past[0]} come to {high[past[0]]}, "
+                f"and the dial runs from 0 to {most}"
+            )
         if self.colours is not None:
             wanted = len(table) if self.by == "area" else table.shape[1]
             as_long_as("Wedges", colours=self.colours, wanted=range(wanted))
@@ -89,6 +102,12 @@ class Wedges:
         if table.ndim != 2:  # noqa: PLR2004 - rows and columns
             raise ValueError("Wedges: amounts are a row, or a row for each cause")
         return table
+
+    def _reaches(self) -> np.ndarray:
+        """The amount each cause's wedge goes out to, a row for each: its own, or where they are stacked the sum so far."""
+        table = np.nan_to_num(self._table())
+        # A cause with nothing there has no edge, or it would be taken for the one it stands on.
+        return np.where(table > 0, np.cumsum(table, axis=0), 0.0) if self.stacked else table
 
     def turns(self) -> np.ndarray:
         """Where each wedge begins and ends, `(n, 2)` turns of the dial."""
@@ -101,9 +120,9 @@ class Wedges:
         return np.stack([ends[:-1], ends[1:]], axis=1)
 
     def wedge(self, cause: int, place: int) -> np.ndarray:
-        """One wedge's outline from the centre, in full-size pixels."""
+        """One wedge's outline from the centre, in full-size pixels; where they are stacked, with those it stands on."""
         first, last = self.turns()[place]
-        amount = self._table()[cause, place] if self.by == "area" else self.on.most
+        amount = self._reaches()[cause, place] if self.by == "area" else self.on.most
         inner = self.hole**2 * self.on.most if self.by == "angle" else 0.0
         return np.concatenate(
             [self.on.arc(first, last, amount), self.on.arc(last, first, inner)]
@@ -135,7 +154,7 @@ class Wedges:
         out: dict[tuple[int, int], Coloured] = {}
         for place in range(self._table().shape[1]):
             shown = self._shown(place)
-            radii = [float(self.on.radius_of(self._table()[cause, place])) for cause in shown]
+            radii = [float(self.on.radius_of(self._reaches()[cause, place])) for cause in shown]
             laps = [min(_LAP_PX, (a - b) / 3) for a, b in pairwise(radii)]
             under = [(light[a], -a) > (light[b], -b) for a, b in pairwise(shown)]
             for n, cause in enumerate(shown):
@@ -152,7 +171,7 @@ class Wedges:
 
     def _shown(self, place: int) -> list[int]:
         """The causes that are seen at a place, from the largest amount to the smallest."""
-        amounts = np.nan_to_num(self._table()[:, place])
+        amounts = self._reaches()[:, place]
         last = {float(amount): cause for cause, amount in enumerate(amounts) if amount > 0}
         return [last[amount] for amount in sorted(last, reverse=True)]
 
@@ -172,7 +191,7 @@ class Wedges:
 
     def _lines(self) -> list[Inked]:
         """The line round each cause, the steps between two wedges, and a hair from the centre between them."""
-        table = np.nan_to_num(self._table())
+        table = self._reaches()
         turns = self.turns()
         if self.by == "angle":
             table = np.where(table > 0, self.on.most, 0.0)
@@ -210,7 +229,7 @@ class Wedges:
         """Each name round its wedge's arc, or level outside it with a short line where the arc is too short for it."""
         if not self.names:
             return [], []
-        table = np.nan_to_num(self._table())
+        table = self._reaches()
         reach = table.max(axis=0) if self.by == "area" else np.full(table.shape[1], self.on.most)
         size = manner.type_size(_NAME)
         round_it, apart = [], []
