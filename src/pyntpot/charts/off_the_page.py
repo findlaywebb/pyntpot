@@ -1,6 +1,7 @@
-"""What a chart is asked to show where there is no paper.
+"""What a chart is asked to show where there is no paper, or past the edge of its panel.
 
-Key function: `told_of_what_is_off`, which names in the log each word, shape and stripe that lies wholly off the page.
+Key functions: `told_of_what_is_off`, which names in the log each word, shape and stripe that lies wholly off the page;
+`told_of_what_is_cut`, which counts there what a part cut off at its panel's edge and has nothing left of.
 
 It refuses nothing and moves nothing: a picture may be cut off at its edge on purpose. What is half on the page is let by.
 """
@@ -34,6 +35,20 @@ def told_of_what_is_off(drawn: Drawn, size: tuple[int, int]) -> None:
     for word in drawn.words:
         if _off(_extent(word), size):
             log.warning("%r: off the page, and not seen", word.text or " ".join(word.lines))
+
+
+def told_of_what_is_cut(part: str, what: str, gone: Sequence[int], of: int) -> None:
+    """Warn that some of a part's things lie wholly off its panel: once, since a coast may have a thousand lines there.
+
+    Args:
+        part: The part's name.
+        what: What one of them is, such as `"line"`.
+        gone: The numbers of those with nothing on the panel.
+        of: How many there are in all.
+    """
+    if gone:
+        msg = "%s: %d of %d %ss are off the panel, and not drawn; the first is %s %d"
+        log.warning(msg, part, len(gone), of, what, what, gone[0])
 
 
 def _off(points: np.ndarray | Sequence[tuple[float, float]], size: tuple[int, int]) -> bool:

@@ -52,8 +52,8 @@ class Wedges:
             centre. None or NaN is no wedge. Of two causes with one amount in a wedge only the later is seen, as on
             Nightingale's own diagram, and the log has a warning: say so in a note, or have them `stacked`.
         colours: A colour for each cause, or for each wedge when `by` is `"angle"`; None is the manner's pots.
-        names: What each wedge is called, lettered round its arc; empty for none. By angle an amount of 0 has no wedge,
-            and so no name.
+        names: What each wedge is called, lettered round its arc; empty for none. By angle an amount that is 0
+            or missing has no wedge, so its name is not lettered, and the log has a warning.
         by: `"area"`: every wedge has the same angle and its area is its amount. `"angle"`: every wedge reaches the
             dial's radius and its angle is its share of the whole.
         hole: The share of the dial's radius left bare in the middle, when `by` is `"angle"`.
@@ -264,8 +264,14 @@ class Wedges:
         reach = table.max(axis=0) if self.by == "area" else np.full(table.shape[1], self.on.most)
         size = manner.type_size(_NAME)
         round_it, apart = [], []
-        for name, amount, (first, last) in zip(self.names, reach, self.turns(), strict=True):
-            if not name or last <= first:
+        for place, (name, amount, (first, last)) in enumerate(
+            zip(self.names, reach, self.turns(), strict=True)
+        ):
+            if not name:
+                continue
+            if last <= first:
+                msg = "Wedges: %r is not lettered: its amount is %g, and by angle that is no wedge"
+                log.warning(msg, name, self._table()[0, place])
                 continue
             word = Setting(
                 name, size, path=[(0, 0), (1, 0)], align="middle", face=manner.faces.words

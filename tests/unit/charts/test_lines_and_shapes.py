@@ -3,7 +3,17 @@
 import numpy as np
 import pytest
 
-from pyntpot.charts import COPPER_ENGRAVING, Linear, Lines, Panel, ScaleBar, Shapes
+from pyntpot.charts import (
+    COPPER_ENGRAVING,
+    Categories,
+    Dates,
+    Linear,
+    Lines,
+    Log,
+    Panel,
+    ScaleBar,
+    Shapes,
+)
 from pyntpot.letters import Setting, measure_setting
 
 PANEL = Panel((0, 0, 100, 200), across=Linear(0, 10), up=Linear(0, 20))
@@ -75,6 +85,57 @@ def test_a_scale_bar_of_nothing_is_refused(length, cells) -> None:
     assert len(ScaleBar(PANEL, 1, "km", (0, 0), cells=1).drawn(COPPER_ENGRAVING).words) == 3
     with pytest.raises(ValueError, match="length is over 0"):
         ScaleBar(PANEL, length, "km", (0, 0), cells=cells)
+
+
+@pytest.mark.parametrize(
+    "across",
+    [Log(1, 1000), Dates("1910", "1920"), Categories(["Hay", "Oats"])],
+    ids=["log", "dates", "names"],
+)
+def test_a_scale_bar_is_for_a_linear_measure(across) -> None:
+    """On any other a length is not as long in one place as in the next, so no bar can be true."""
+    with pytest.raises(ValueError, match=f"ScaleBar: .* and this one is {type(across).__name__}"):
+        ScaleBar(Panel((0, 0, 100, 200), across), 1, "km", (0, 0))
+
+
+@pytest.mark.parametrize("ends", [(0, 10), (10, 0), (-3, 7)], ids=["up", "down", "past-nought"])
+def test_a_scale_bar_is_no_longer_than_its_panel(ends) -> None:
+    """One as long as the panel is drawn from side to side, and the message about a longer one says how long that is."""
+    panel = Panel((0, 0, 100, 200), Linear(*ends))
+    points = ScaleBar(panel, 10, "km", (0, 210)).drawn(COPPER_ENGRAVING).lines[0].lines
+    assert np.ptp(np.concatenate(points)[:, 0]) == pytest.approx(100, abs=0.5)
+    with pytest.raises(ValueError, match=r"ScaleBar: length is 10\.5, and the panel is 10 across"):
+        ScaleBar(panel, 10.5, "km", (0, 210))
+
+
+class TestOffThePanel:
+    """What lies wholly past the panel's edge is not drawn, and the log says so."""
+
+    def test_a_line_with_a_name_is_named(self, caplog) -> None:
+        """A map that lost a river with its name would be read as having none."""
+        lines = [[(1, 1), (9, 9)], [(11, 1), (19, 9)], [(1, 21), (9, 29)]]
+        drawn = Lines(PANEL, lines, ["", "Brathay", "Rothay"]).drawn(COPPER_ENGRAVING)
+        assert (len(drawn.lines[0].lines), drawn.words) == (1, [])
+        assert [record.getMessage() for record in caplog.records] == [
+            "Lines: line 1, 'Brathay', is off the panel, and neither is drawn",
+            "Lines: line 2, 'Rothay', is off the panel, and neither is drawn",
+        ]
+
+    def test_lines_without_names_are_counted(self, caplog) -> None:
+        """A coast of a thousand lines is one warning, and one that is partly on the panel is let by."""
+        lines = [[(1, 1), (90, 9)], [(11, 1), (19, 9)], [(1, 21), (9, 29)], [(1, 9), (9, 9)]]
+        Lines(PANEL, lines).drawn(COPPER_ENGRAVING)
+        assert [record.getMessage() for record in caplog.records] == [
+            "Lines: 2 of 4 lines are off the panel, and not drawn; the first is line 1"
+        ]
+
+    def test_shapes_are_counted(self, caplog) -> None:
+        """So is a lake past the edge; one that is half on is drawn, and a hole there is nothing to miss."""
+        lake, gone = [(8, 5), (12, 5), (12, 10)], [(11, 5), (12, 5), (12, 10)]
+        Shapes(PANEL, [lake, gone], "#4f86a0", holes=[gone]).drawn(COPPER_ENGRAVING)
+        assert [record.getMessage() for record in caplog.records] == [
+            "Shapes: 1 of 2 shapes are off the panel, and not drawn; the first is shape 1"
+        ]
 
 
 @pytest.mark.parametrize(

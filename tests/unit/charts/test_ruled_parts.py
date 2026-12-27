@@ -238,6 +238,11 @@ class TestSpans:
             Spans(strip, ["a", "b", "c"], [0, 10, 25], ends)
         assert len(Spans(strip, ["a", "b", "c"], [0, 10, 25], ends, levels=3).boxes()) == 3
 
+    def test_no_spans_are_refused(self) -> None:
+        """An empty table is a mistake upstream, and would leave an empty strip."""
+        with pytest.raises(ValueError, match="Spans: starts is empty"):
+            Spans(PANEL, [], [], [])
+
     def test_a_span_with_no_start_is_refused(self) -> None:
         """Nothing says where it stands, so the message names its row."""
         strip = Panel((0, 0, 100, 100), across=Linear(0, 100))

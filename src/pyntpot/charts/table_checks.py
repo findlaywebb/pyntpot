@@ -1,7 +1,7 @@
 """What a part asks of the table it is given, and how it says what is wrong with it.
 
-Key functions: `numbers`, a column as an array with NaN for a gap; `as_long_as`, columns of one length; `all_there`, a
-column of numbers with no gap; `none_missing`, the same of places on a measure, which may be dates; `among`, what is picked
+Key functions: `numbers`, a column as an array with NaN for a gap; `as_long_as`, columns of one length; `not_empty`, a
+column with a row in it; `all_there`, a column of numbers with no gap; `none_missing`, the same of places on a measure, which may be dates; `among`, what is picked
 out of a column is in it; `on_the_side`, no value past an end of its measure.
 
 Every message names the part, the row, the value and what the value should have been.
@@ -33,6 +33,18 @@ def as_long_as(part: str, **columns: Sized) -> None:
     if len(set(lengths.values())) > 1:
         told = ", ".join(f"{name} has {length}" for name, length in lengths.items())
         raise ValueError(f"{part}: every row needs one of each, and {told}")
+
+
+def not_empty(part: str, column: str, values: Sized) -> None:
+    """Refuse a column with no rows, which would leave an empty chart and no word of why.
+
+    Raises:
+        ValueError: When there are none.
+    """
+    if not len(values):
+        raise ValueError(
+            f"{part}: {column} is empty, and there is a row or more: leave the part out"
+        )
 
 
 def all_there(part: str, column: str, values: npt.ArrayLike) -> None:

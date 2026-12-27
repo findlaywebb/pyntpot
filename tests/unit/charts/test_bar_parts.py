@@ -169,6 +169,8 @@ def test_no_two_bars_are_ruled_alike() -> None:
         ({"at": [0, 1], "amounts": [5, 6], "foot": [1, 30]}, r"row 1 of foot is 30\.0"),
         ({"at": [0, 1], "amounts": [5, 6], "foot": 30}, r"foot is 30\.0"),
         ({"at": [0, 1], "amounts": [5, 6], "foot": [1, None]}, "row 1 of foot is missing"),
+        ({"at": [], "amounts": []}, "Bars: at is empty"),
+        ({"at": [], "amounts": [], "wide": 1}, "Bars: at is empty"),
     ],
     ids=[
         "lengths",
@@ -190,6 +192,8 @@ def test_no_two_bars_are_ruled_alike() -> None:
         "foot-off-the-panel",
         "one-foot-off-the-panel",
         "no-foot",
+        "no-rows",
+        "no-rows-with-a-width",
     ],
 )
 def test_a_table_that_is_no_chart_is_refused(table, message) -> None:

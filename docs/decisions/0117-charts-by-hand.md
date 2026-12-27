@@ -30,7 +30,10 @@ a table of figures had to learn all of that before the first line was drawn.
 - **No row is dropped without a word.** What says where a row stands may not be missing, and a bar too narrow to be drawn, half a pixel or less, is refused
   and not left out. A missing amount is a gap. Three things look like faults in a table and are not, so they are drawn or told of: a value of a `Curve` that
   stands alone is a small ring, a span with no end still runs and is open at the panel's edge, and the figure in the last row of `Bars` with no `wide`, which only
-  closes the bar before it as in Playfair's own table, is named in a warning in the log. What lies wholly off the page is named there too.
+  closes the bar before it as in Playfair's own table, is named in a warning in the log. What lies wholly off the page is named there too, and so are
+  `Lines` and `Shapes` that are all off their panel, since a coast is often larger than its map. A place in `Tallies` off the panel is refused, as a value of any
+  other table is. A name by angle whose amount is 0 has nowhere to stand, and is in the log. An empty table is refused. A `ScaleBar` is for a `Linear` measure only,
+  and no longer than its panel.
 - **`Dates` takes no numbers.** A column of years held as numbers would be counted in days from 1970, and drawn in 1975 without complaint. A year is `"1910"`.
 - **The parts are named for what is on the page**, and by what a stranger would guess. `FlowBand`, because beside `Bars` a `Band` was read as a bar and
   elsewhere it is a margin of error. `Curve` and not a line, since
