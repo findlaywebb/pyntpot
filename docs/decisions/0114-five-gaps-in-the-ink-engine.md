@@ -15,7 +15,7 @@ pass failed on a plate under 32 pixels a side.
 
 - **The rule for lengths.** *Handed a sheet, positions and arrays are render pixels, lengths are full-size,
   and the function multiplies them by `sheet.scale`. With no sheet, work at full size, then multiply the
-  points by the scale.* It holds for `wash`, `wash_cells`, `charge`, `salt`, `paper_plate`, `ink_lines` (since 0112) and the sheet itself.
+  points by the scale.* It holds for `wash`, `wash_cells`, `charge`, `salt`, `pastel`, `paper_plate`, `ink_lines` (since 0112) and the sheet itself.
 - **A picture is designed at a scale of 1 and proofed under it.** A sheet of another scale holds the full-size sheet's
   fields: the lattices are drawn at the full size, so the generator makes the same draws, and each pixel of the proof is
   the mean of what it covers. They correlate with the print's own fields brought down at over 0.99, grain
@@ -60,7 +60,10 @@ pass failed on a plate under 32 pixels a side.
 - **Breaking for a theme or a palette that already uses one of the six names.** A theme's own pigment or alias, a palette's alias, and a `.gpl`
   swatch that reads as one ("Titanium White") are refused, as for any built-in name, with a message that says what to write instead. The names
   are the tubes' own, so a prefix to dodge the clash was not worth its cost to every script.
-- No golden, docs image or pinned hash moves.
+- No golden, docs image or pinned hash of a picture moves. The hash of `PaperStyle`'s own field list does, for the new field; no style's digest moves.
+- The gallery's first ten pictures take `filled`, `blurred`, `ramp` and `resized` from `ink`, and the kit keeps its own four for the pictures
+  that import them from it. `depth` stays in the kit, since its coarser steps are what the pictures are pinned to. `Page.blank` takes `damp` as
+  the sheet does; what the ten multiply the wet field by is `wet_share`.
 - **`charge`, `salt` and blooms are not the same on a proof.** The grid `charge` runs on is set by its reach in render
   pixels, so its fingers fall elsewhere and a drop covers less, down to little over half at a fifth of the size.
   Salt and blooms keep their number and size and not their places. The docstrings say so.

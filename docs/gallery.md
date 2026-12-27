@@ -426,6 +426,16 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_own_shapes.py` (figure more), with the guide's values.*
 
+### [Paint light on dark paper](how-to/paint-light-on-dark-paper.md)
+
+![Six squares of paper, each with a small chalk Moon over six strokes of pastel and six washes of gouache. The papers are buff, brown and grey blue above, and dark blue, black and bright blue below. The white is faint on the buff paper and strong on the dark ones.](images/how-to/dark-paper-papers.webp)
+
+*Painted by `examples/how_to_dark_paper.py` (figure papers). The name of each paper is lettered under it.*
+
+![A half Moon in white chalk on dark blue paper, lit from the right. Its right edge is clean and nearly white, and its left side comes apart into grains with the paper showing between them. A thin blue haze is smeared beside it, and a few white stars are scattered round.](images/how-to/dark-paper-moon.webp)
+
+*Painted by `examples/how_to_dark_paper.py` (figure moon), seed 9.*
+
 ### [Change a wash colour in your own painting](how-to/change-a-wash-colour.md)
 
 ![Three round washes on paper with their names lettered under them: a green one, sap_green; a deep pink one, #b8215e; and an ochre orange one, raw_sienna, with a small flat square of redder brick orange beside it.](images/how-to/wash-colours.webp)

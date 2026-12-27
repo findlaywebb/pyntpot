@@ -18,7 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, blurred, depth, layer, paint_from_command, ramp
+from painting_kit import Page, depth, layer, paint_from_command
 
 from pyntpot.ink import (
     Blooms,
@@ -30,12 +30,14 @@ from pyntpot.ink import (
     Shadow,
     Sheet,
     WashOptions,
+    blurred,
     brush_from_id,
     charge,
     glow,
     hatch,
     ink_lines,
     pen_casing,
+    ramp,
     resist,
     salt,
     shadow,
@@ -444,7 +446,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         The path of the image, `alphabet.png`.
     """
     k = size / SIZE
-    page = Page.blank(size, round(HIGH * size), seed=SEED, damp=0.35)
+    page = Page.blank(size, round(HIGH * size), seed=SEED, wet_share=0.35)
     image = page.image.copy()
     wide = (1 - 2 * MARGIN) / ACROSS * size
     side = round(0.163 * size)
