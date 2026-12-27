@@ -4,7 +4,7 @@ A skill is read in place of the code, so a name that has gone sends an agent the
 claims are checked in every Markdown file and script of every skill: a backticked dotted `pyntpot.…` path
 resolves; a backticked path to a file of the repository, or of a skill, is one; and each name a script
 imports from `pyntpot`, or from a helper beside the gallery's pictures, is in what it names, as is each it takes from
-`charts`, the one package a script may import whole (ADR 0117). A bare name, such as `wash`, is not checked, so a skill
+`charts` and `atlas`, the packages a script may import whole (ADRs 0117 and 0118). A bare name, such as `wash`, is not checked, so a skill
 gives a name its module path where it first matters. A path with a `<placeholder>` in it is passed over.
 
 It runs no script, and it does not judge what a skill says.
@@ -24,7 +24,7 @@ _DOTTED = re.compile(r"`(?P<path>pyntpot(?:\.\w+)+)(?:\([^`]*\))?`")
 _FILE = re.compile(r"`(?P<path>[\w.-]+/[\w./-]*\w\.(?:md|py|svg|toml|npz|json))`")
 _OWN = ("scripts/", "reference/")
 #: The packages a script may import whole, and name each thing by.
-_WHOLE_PACKAGES = ("charts",)
+_WHOLE_PACKAGES = ("atlas", "charts")
 
 
 def _pages() -> list[Path]:

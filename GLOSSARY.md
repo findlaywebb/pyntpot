@@ -128,6 +128,19 @@ every page are generated from this file: after an edit, run
 | coil | Amounts as lengths of ribbon wound from the outside in, one ribbon or several side by side. | `pyntpot.charts.Coil` | no |
 | flow band | A way across a panel, as wide as the amount that goes along it. | `pyntpot.charts.FlowBand` | flow band, flow bands |
 
+### Atlas
+
+| Term | Meaning | In the code | Tooltip |
+| --- | --- | --- | --- |
+| atlas | The part of the package that paints countries, continents and the whole Earth; a `map` is the picture of one track. | `pyntpot.atlas` | no |
+| map panel | A panel whose two values are a longitude and a latitude: a box, and how the Earth is laid flat in it. | `pyntpot.atlas.MapPanel` | map panel, map panels |
+| globe projection | A way to lay the round Earth flat. `pyntpot.maps.Projection` is another thing: one track's degrees as metres. | `pyntpot.atlas.GlobeProjection` | no |
+| region | An area with a name and often a code: a country, a part of one, or a county from a file. | `pyntpot.atlas.Region` | no |
+| coast | Where land meets water on an atlas's map. | `pyntpot.atlas.Land` | no |
+| border | Where two regions meet on an atlas's map. A disputed one is drawn broken. | `pyntpot.atlas.Land` | no |
+| rim | The edge of an atlas's map itself: its box, a globe's circle or the oval of the world. | `pyntpot.atlas.MapPanel` | no |
+| graticule | A map's meridians and parallels. | `pyntpot.atlas.Graticule` | graticule |
+
 ### Maps
 
 | Term | Meaning | In the code | Tooltip |

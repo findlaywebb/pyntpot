@@ -44,6 +44,14 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The deaths about Broad Street](data-by-hand.md#the-deaths-about-broad-street), [Occupations of Black and white workers in Georgia](data-by-hand.md#occupations-of-black-and-white-workers-in-georgia), [Household and kitchen furniture owned by Black Georgians](data-by-hand.md#household-and-kitchen-furniture-owned-by-black-georgians), [Black Georgians in the city and the country, 1890](data-by-hand.md#black-georgians-in-the-city-and-the-country-1890), [The part of all household wealth held by Black households, the United States, 1989 to 2026](data-by-hand.md#the-part-of-all-household-wealth-held-by-black-households-the-united-states-1989-to-2026), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers), [The heights of 934 children against their parents', after Francis Galton, 1886](data-by-hand.md#the-heights-of-934-children-against-their-parents-after-francis-galton-1886), [A colour for every year](data-by-hand.md#a-colour-for-every-year), [The price of a house and a year's wages](data-by-hand.md#the-price-of-a-house-and-a-years-wages), [The trains between Paris and Lyon](data-by-hand.md#the-trains-between-paris-and-lyon), [Deaths by month, March 2020 to February 2022](data-by-hand.md#deaths-by-month-march-2020-to-february-2022), [Windermere, and the days on which its sewage overflows ran](data-by-hand.md#windermere-and-the-days-on-which-its-sewage-overflows-ran), [Electricity by cable, 2025](data-by-hand.md#electricity-by-cable-2025), [A geological section, Yr Wyddfa to London](data-by-hand.md#a-geological-section-yr-wyddfa-to-london).
 
+## [Atlas](atlas.md)
+
+[![The Earth from above the Sahara](atlas/thumbnails/earth-above-sahara.webp "The Earth from above the Sahara")](atlas.md#the-earth-from-above-the-sahara)
+[![Iceland, wet in wet](atlas/thumbnails/iceland-wet.webp "Iceland, wet in wet")](atlas.md#iceland-wet-in-wet)
+[![Antarctica in white on blue paper](atlas/thumbnails/antarctica-ice.webp "Antarctica in white on blue paper")](atlas.md#antarctica-in-white-on-blue-paper)
+
+[The Earth from above the Sahara](atlas.md#the-earth-from-above-the-sahara), [Iceland, wet in wet](atlas.md#iceland-wet-in-wet), [Antarctica in white on blue paper](atlas.md#antarctica-in-white-on-blue-paper).
+
 ## [Natural history](natural-history.md)
 
 [![Eggs of British birds](natural-history/thumbnails/birds-eggs.webp "Eggs of British birds")](natural-history.md#eggs-of-british-birds)

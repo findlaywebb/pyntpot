@@ -1,0 +1,9 @@
+src/pyntpot/atlas/natural-earth.npz is made from Natural Earth 5.1 (https://www.naturalearthdata.com),
+which is in the public domain: no permission is needed to use it, and no credit is asked.
+
+It has been changed. The lines are simplified, small islands and minor rivers are left out, a line that
+two countries share is held once, and each part that two countries claim is held by itself, with the
+country that it counts in by default beside the one that Natural Earth gives it to. The file as changed
+is in the public domain too.
+
+Made with Natural Earth.

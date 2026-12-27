@@ -5,7 +5,7 @@ description = "Watercolour and ink painting in Python, from a single wash to a h
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
-license-files = ["LICENSE", "LICENSE-FONT*"]
+license-files = ["LICENSE", "LICENSE-FONT*", "LICENSE-NATURAL-EARTH"]
 authors = [{ name = "Findlay Webb" }]
 keywords = [
     "watercolour",
@@ -91,15 +91,22 @@ source_modules = ["pyntpot"]
 forbidden_modules = ["matplotlib", "pandas", "jinja2", "yaml"]
 
 [[tool.importlinter.contracts]]
-name = "Layers: maps | charts -> letters -> ink"
+name = "Layers: maps | atlas -> charts -> letters -> ink"
 type = "layers"
-layers = ["pyntpot.maps | pyntpot.charts", "pyntpot.letters", "pyntpot.ink"]
+layers = ["pyntpot.maps | pyntpot.atlas", "pyntpot.charts", "pyntpot.letters", "pyntpot.ink"]
+
+# maps stands over charts in the layers above only because atlas does (ADR 0118).
+[[tool.importlinter.contracts]]
+name = "maps and charts do not know each other"
+type = "forbidden"
+source_modules = ["pyntpot.maps"]
+forbidden_modules = ["pyntpot.charts"]
 
 # ruamel.yaml reads theme files in maps only (ADR 0069), as pydantic (ADR 0015).
 [[tool.importlinter.contracts]]
-name = "ink, letters and charts stay free of httpx, pydantic and ruamel"
+name = "ink, letters, charts and atlas stay free of httpx, pydantic and ruamel"
 type = "forbidden"
-source_modules = ["pyntpot.ink", "pyntpot.letters", "pyntpot.charts"]
+source_modules = ["pyntpot.ink", "pyntpot.letters", "pyntpot.charts", "pyntpot.atlas"]
 forbidden_modules = ["httpx", "pydantic", "ruamel"]
 
 # ---------------------------------------------------------------------------

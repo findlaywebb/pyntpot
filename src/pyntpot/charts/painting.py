@@ -18,7 +18,7 @@ import numpy as np
 
 from pyntpot.charts.colour_laying import lay_colour, lay_stripe
 from pyntpot.charts.drawn import ChartPart, Coloured, Drawn, Inked
-from pyntpot.charts.giving_way import giving_way
+from pyntpot.charts.giving_way import given_way
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.off_the_page import told_of_what_is_off
 from pyntpot.charts.page_words import credit_rows, note_rows, set_over
@@ -234,9 +234,7 @@ def _inks(
     for n, each in enumerate(lines):
         _refuse_gaps(each)
         if each.gives_way:
-            each = dataclasses.replace(  # noqa: PLW2901 - the same lines, shortened
-                each, lines=giving_way(each.lines, solid, words, chart.size)
-            )
+            each = given_way(each, solid, words, chart.size)  # noqa: PLW2901 - the same, shortened
         colour = Colour(each.colour) if each.colour else manner.black
         _add(free, colour, _inked(each, sheet, manner, seed + n))
     for n, box in enumerate(box for part in drawn for box in part.borders):
@@ -276,7 +274,8 @@ def _inked(part: Inked, sheet: Sheet, manner: Manner, seed: int) -> np.ndarray:
         strokes = dashes(strokes, pattern_px=part.dash_px, seed=seed)
     if not strokes:
         return np.zeros((sheet.h, sheet.w), np.float32)
-    return ink_lines([stroke * sheet.scale for stroke in strokes], pen, sheet, seed=seed)
+    placed = [stroke * sheet.scale for stroke in strokes]
+    return ink_lines(placed, pen, sheet, seed=seed, widths=part.widths)
 
 
 def _letters(

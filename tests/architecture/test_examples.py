@@ -49,9 +49,17 @@ _GRID_SCRIPTS = (
     "how_to_route_ink",
 )
 
-_PUBLIC_MODULES = ("pyntpot", "pyntpot.ink", "pyntpot.letters", "pyntpot.charts", "pyntpot.maps")
-#: The packages an example may import whole, and name each thing by: a chart's script says a dozen of its names (ADR 0117).
-_WHOLE_PACKAGES = frozenset({"charts"})
+_PUBLIC_MODULES = (
+    "pyntpot",
+    "pyntpot.ink",
+    "pyntpot.letters",
+    "pyntpot.charts",
+    "pyntpot.atlas",
+    "pyntpot.maps",
+)
+#: The packages an example may import whole, and name each thing by: a chart's script says a dozen of
+#: its names, and so does a map's (ADRs 0117 and 0118).
+_WHOLE_PACKAGES = frozenset({"atlas", "charts"})
 _THIRD_PARTY = frozenset({"numpy", "PIL", "pyntpot"})
 
 
@@ -153,10 +161,23 @@ def test_examples_import_only_public_names() -> None:
         ("from pyntpot import charts as c", True),
         ("from pyntpot import letters", True),
         ("from pyntpot.charts.painting import fitted", True),
+        ("from pyntpot import atlas, charts", False),
+        ("atlas.MapPanel", False),
+        ("atlas.fitting", True),
     ],
-    ids=["whole", "public", "private-module", "renamed", "another-package", "private-name"],
+    ids=[
+        "whole",
+        "public",
+        "private-module",
+        "renamed",
+        "another-package",
+        "private-name",
+        "atlas",
+        "atlas-public",
+        "atlas-private",
+    ],
 )
-def test_the_charts_package_may_be_imported_whole(line, bad) -> None:
+def test_charts_and_atlas_may_be_imported_whole(line, bad) -> None:
     """A chart's script may say `charts.Panel`, and no name that is not public, under no other name for the package."""
     public = {module: _module_all(module) for module in _PUBLIC_MODULES}
     assert any(_is_violation(node, public, {}) for node in ast.walk(ast.parse(line))) == bad

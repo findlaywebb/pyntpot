@@ -1,7 +1,7 @@
 """What a part of a chart wants drawn, before there is any paper.
 
-Key types: `Drawn`, a part's shapes, stripes, lines and words; `Coloured`, shapes to colour; `Striped`, lines to
-follow with a broad brush; `Inked`, lines and the pen that draws them; `ChartPart`, what every part can do.
+Key types: `Drawn`, a part's shapes, stripes, lines and words; `Coloured`, shapes to colour, with a `Tone` when the colour is not
+as strong all over them; `Striped`, lines to follow with a broad brush; `Inked`, lines and the pen that draws them; `ChartPart`, what every part can do.
 
 Everything is in full-size pixels and nothing has a density: how colour goes on and how wide a pen is are
 the `Manner`'s, and the painter puts the two together. A `Drawn` is itself a part, so shapes, lines and settings of a
@@ -27,6 +27,31 @@ PenName = Literal["hair", "fine", "outline", "heavy"]
 
 
 @dataclass(frozen=True, eq=False)
+class Tone:
+    """How strong a colour is from place to place, as the shade on a hill is.
+
+    Attributes:
+        values: The strengths, `(rows, columns)`, each 0 or more and the top row first; between the middles of its cells a tone goes evenly from
+            one to the next.
+        box: What of the page they are spread over: its left, top, right and bottom, in full-size pixels. Past it the colour is not laid.
+
+    Raises:
+        ValueError: When a strength is under 0 or missing, or the box has no size.
+    """
+
+    values: np.ndarray
+    box: Box
+
+    def __post_init__(self) -> None:
+        """Refuse strengths that no colour has."""
+        if np.ndim(self.values) != 2 or not (np.asarray(self.values) >= 0).all():  # noqa: PLR2004 - rows and columns
+            raise ValueError("Tone: values are rows and columns of strengths, each 0 or more")
+        left, top, right, foot = self.box
+        if not (left < right and top < foot):
+            raise ValueError(f"Tone: a box is left, top, right and bottom, got {self.box}")
+
+
+@dataclass(frozen=True, eq=False)
 class Coloured:
     """Shapes filled with one colour.
 
@@ -34,19 +59,24 @@ class Coloured:
         shapes: Each shape's outline, `(n, 2)` full-size pixels.
         colour: A `#rrggbb`, or a pigment's name.
         holes: Shapes the colour is kept out of.
-        strength: How strong the colour is beside the manner's own, one for all or one for each shape.
+        strength: How strong the colour is beside the manner's own: one for all, one for each shape, or a `Tone` that lies over
+            them.
         solid: Whether the shapes stand in front: hairlines stop at them, as a grid does at a bar, and no other
             colour is laid where they are.
         brushed: Which way body colour is brushed on: out from a point, `(x, y)`; along a line, `(n, 2)`; or None
             along the shape's longest side. Only gouache shows it.
+        even: Whether the colour is laid evenly, because how dark it is stands for a number and is matched with a key: a wash without
+            its pools, a crayon that does not tire, and a brush that is never fuller. Each keeps its grain, and is as dark in a small
+            shape as in a large one. Otherwise it is thick in one place and thin in another, as a hand leaves it.
     """
 
     shapes: Sequence[np.ndarray]
     colour: str
     holes: Sequence[np.ndarray] = ()
-    strength: float | Sequence[float] = 1.0
+    strength: float | Sequence[float] | Tone = 1.0
     solid: bool = False
     brushed: Point | np.ndarray | None = None
+    even: bool = False
 
 
 @dataclass(frozen=True)
@@ -76,6 +106,11 @@ class Inked:
         gives_way: Whether the lines stop where a solid shape or a word stands.
         dash_px: The lengths of a dash and of the gap after it; empty for a whole line.
         colour: A `#rrggbb`, or empty for the manner's black.
+        widths: How wide each line is along it, as so many times the pen, sampled evenly from its first point to its last. Such lines
+            are drawn `"exact"` and whole. None is as wide as the pen all along.
+
+    Raises:
+        ValueError: When there are widths and not one array for each line, or the lines are not exact and whole.
     """
 
     lines: Sequence[np.ndarray]
@@ -84,6 +119,18 @@ class Inked:
     gives_way: bool = False
     dash_px: tuple[float, ...] = ()
     colour: str = ""
+    widths: Sequence[np.ndarray] | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse widths that would be lost."""
+        if self.widths is None:
+            return
+        if len(self.widths) != len(self.lines):
+            raise ValueError(f"Inked: {len(self.lines)} lines and widths for {len(self.widths)}")
+        if self.hand != "exact" or self.dash_px:
+            raise ValueError(
+                'Inked: lines with widths of their own are drawn whole and by hand="exact"'
+            )
 
 
 @dataclass(frozen=True)

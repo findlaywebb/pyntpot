@@ -23,7 +23,13 @@ from pathlib import Path
 import griffe
 
 #: The packages a name can be defined in, longest first is not needed: none nests another.
-LAYERS: tuple[str, ...] = ("pyntpot.ink", "pyntpot.letters", "pyntpot.charts", "pyntpot.maps")
+LAYERS: tuple[str, ...] = (
+    "pyntpot.ink",
+    "pyntpot.letters",
+    "pyntpot.charts",
+    "pyntpot.atlas",
+    "pyntpot.maps",
+)
 ROOT = "pyntpot"
 
 # The reviewed allowlist of external names a public signature may reach (plan 006, S3).
@@ -79,7 +85,7 @@ _LOOKUP_ERRORS = (KeyError, ValueError, griffe.AliasResolutionError, griffe.Cycl
 def build(tmp_path: Path, files: dict[str, str]) -> griffe.Module:
     """Write a tiny `pyntpot` package (file paths relative to it) and load it, for self-tests."""
     root = tmp_path / ROOT
-    for package in ("", "ink", "letters", "charts", "maps"):
+    for package in ("", "ink", "letters", "charts", "atlas", "maps"):
         init = root / package / "__init__.py"
         init.parent.mkdir(parents=True, exist_ok=True)
         init.write_text("__all__ = []\n")

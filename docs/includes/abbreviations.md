@@ -174,6 +174,12 @@
 
 *[flow bands]: A way across a panel, as wide as the amount that goes along it.
 
+*[map panel]: A panel whose two values are a longitude and a latitude: a box, and how the Earth is laid flat in it.
+
+*[map panels]: A panel whose two values are a longitude and a latitude: a box, and how the Earth is laid flat in it.
+
+*[graticule]: A map's meridians and parallels.
+
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 
 *[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it. A sheet's w and h count them.

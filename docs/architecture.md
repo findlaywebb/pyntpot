@@ -6,8 +6,8 @@ application.
 
 ## Layers
 
-The layering is `maps | charts -> letters -> ink`: each layer imports only the layers to its right, and `maps`
-and `charts`, side by side, do not import each other.
+The layering is `maps | atlas -> charts -> letters -> ink`: each layer imports only the layers to its right, `maps`
+and `atlas`, side by side, do not import each other, and `maps` does not import `charts`.
 
 - `pyntpot.ink` is the painting engine: the sheet of paper and its noise fields, brushes,
   stamps, washes, pigment compositing, raster I/O and reading an SVG drawing (ADR 0087). It imports no other pyntpot layer.
@@ -17,11 +17,14 @@ and `charts`, side by side, do not import each other.
 - `pyntpot.charts` is charts engraved, ruled and coloured by hand: where a value goes (measures, panels,
   dials), the parts of a chart, the manner it is made in, and the painting of one (ADR 0117). A part says what
   it wants drawn, as shapes, lines and settings, and only `painting.py` lays paint. It imports `letters` and `ink`.
+- `pyntpot.atlas` is countries, continents and the whole Earth: the outlines it carries (Natural Earth's), the globe
+  projections, the map panel that a chart's parts stand on, and the parts that only a map has (ADR 0118). It imports
+  `charts`, `letters` and `ink`.
 - `pyntpot.maps` is the route-map application: data providers, the cache, projection,
   layers, plates, label placement, composition, style and the CLI. It imports `letters`
   and `ink`. The style is `style.py` and `style_groups.py`; the `theme_*` modules read,
   check and merge the YAML themes, with `ruamel.yaml`, and the packaged themes and their
-  schema are in `maps/themes/`. `ink`, `letters` and `charts` import none of `httpx`, `pydantic` and `ruamel.yaml`.
+  schema are in `maps/themes/`. `ink`, `letters`, `charts` and `atlas` import none of `httpx`, `pydantic` and `ruamel.yaml`.
 
 The boundary is enforced by import-linter (`[tool.importlinter]` in `pyproject.toml`) and
 the AST fitness tests in `tests/architecture/`. See `BOUNDARIES.md`.

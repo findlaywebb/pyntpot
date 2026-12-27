@@ -192,6 +192,18 @@ def test_a_credit_is_small_at_the_foot_and_the_note_over_it() -> None:
     assert credit.size < note.size
 
 
+def test_a_wash_laid_evenly_is_as_dark_all_over() -> None:
+    """Block by block an even wash strays from its mean by less than a third of what one left to pool does."""
+    strays = []
+    for even in (True, False):
+        colour = Coloured([_box(20, 20, 580, 380)], "#4f86a0", strength=2.5, even=even)
+        layers = chart_layers(Chart((600, 400), [Drawn(colours=[colour])], manner=PLAIN))
+        blocks = np.asarray(layers.colour[0][0])[40:360, 40:560].reshape(8, 40, 13, 40)
+        means = blocks.mean(axis=(1, 3))
+        strays.append(means.std() / means.mean())
+    assert strays[0] < strays[1] / 3
+
+
 class TestDrawingBoard:
     """Body colour and ruled capitals."""
 

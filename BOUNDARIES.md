@@ -5,22 +5,23 @@ One page: who owns what, who may import whom. The machine-readable version is
 the contract**; this page is the orientation read. Changing a boundary is an ADR
 (`docs/decisions/`).
 
-The layering is `maps | charts -> letters -> ink`: dependencies point towards `ink`, and `maps` and `charts`, side by
-side, do not import each other. import-linter
-enforces it as a layers contract, and a second contract keeps `httpx`, `pydantic` and
-`ruamel.yaml` out of `ink`, `letters` and `charts` (ADRs 0010, 0069, 0117).
+The layering is `maps | atlas -> charts -> letters -> ink`: dependencies point towards `ink`, `maps` and `atlas`, side by
+side, do not import each other, and `maps` does not import `charts`. import-linter
+enforces it as a layers contract and a contract for that last rule, and another keeps `httpx`, `pydantic` and
+`ruamel.yaml` out of `ink`, `letters`, `charts` and `atlas` (ADRs 0010, 0069, 0117, 0118).
 
 | Layer | Owns | May import |
 |---|---|---|
 | `pyntpot.ink` | The painting engine: sheet, noise, brush, stamp, wash, pigment, raster I/O, reading and painting an SVG drawing (ADRs 0087, 0101) | nothing outside `ink` |
 | `pyntpot.letters` | Hand lettering: the font, tracing glyphs to strokes, the hand, the named reference sheets (ADR 0101) | `ink` |
 | `pyntpot.charts` | Charts by hand: measures, panels and dials, the parts of a chart, manners, painting one (ADR 0117) | `letters`, `ink` |
+| `pyntpot.atlas` | Countries, continents and the Earth by hand: the carried outlines, globe projections, map panels, the parts of a map (ADR 0118) | `charts`, `letters`, `ink` |
 | `pyntpot.maps` | Route maps: providers, cache, projection, layers, plates, placement, compose, style, and the whole `pyntpot` command line (ADR 0101) | `letters`, `ink` |
 
 Hard rules the checks enforce:
 
 - `pyntpot` imports no `matplotlib`, `pandas`, `jinja2` or `yaml` (PyYAML).
-- `ink`, `letters` and `charts` import neither `httpx`, `pydantic` nor `ruamel.yaml`; `maps` reads
+- `ink`, `letters`, `charts` and `atlas` import neither `httpx`, `pydantic` nor `ruamel.yaml`; `maps` reads
   theme files with `ruamel.yaml` (ADR 0069).
 - No `maps/theme_*` module but `theme_schema` imports `pyntpot.maps.style` or the
   `pyntpot.maps` package: `style.py` imports the loader, so the loader must not import
