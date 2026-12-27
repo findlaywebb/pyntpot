@@ -26,7 +26,7 @@ Each dab is all the spots of one turn of the Sun in one band of latitude. There 
 
 The record does not number the cycles. They are divided at the years of least area, and where two meet, the spots far from the equator are given to the new one. The title says whose diagram this is: Annie and Walter Maunder drew the first in 1904.
 
-**Data.** Areas of sunspots from [D. H. Hathaway's continuation of the Royal Greenwich Observatory's record](https://solarcyclescience.com/AR_Database/bflydata.txt), with the USAF's and NOAA's observations. The observations are those of the Royal Observatory and of United States government agencies.
+**Data.** Areas of sunspots from [D. H. Hathaway's continuation of the Royal Greenwich Observatory's record](https://solarcyclescience.com/AR_Database/bflydata.txt), with the USAF's and NOAA's observations. The site states no licence. The observations are those of the Royal Observatory and of United States government agencies.
 
 ## The gaps in the belt of asteroids
 
@@ -39,6 +39,30 @@ Each dot is one asteroid at its mean distance from the Sun. The angle is the ord
 Daniel Kirkwood saw the gaps in 1866. An asteroid there would go round in a simple share of Jupiter's year and be pulled the same way each time. The red arcs are struck where Kepler's third law puts those distances, and not where the dots are thin.
 
 **Data.** Orbits from [NASA and JPL's Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html), the first 30,000 numbered of its two classes between 2 and 4.6 times the Earth's distance. Public domain.
+
+## The dark lines in the light of the Sun
+
+![A wide plate: a band of the Sun's spectrum tinted by hand from deep red through orange, yellow, green and blue to violet, ruled with dark lines, a curve of brightness over it, the letters C, D, E, b, F, G, H and K under it, rows of red ticks for five elements, and seven narrower spectra of stars from hot to cool](astronomy/solar-spectrum.webp)
+
+*Painted by `examples/pictures/solar_spectrum.py`.*
+
+Ten washes make the band, each a colour laid over the edge of the last while the sheet is damp. The lines are ruled over them at each dip of the measured light, broader where the dip is deeper, by one call of `ink_lines` with a width for every line.
+
+Fraunhofer lettered these lines in 1814. A letter is here only where the measured light has a dip to put it on. His A and B are the oxygen of our own air, and this light was gathered above it, so they are left out. The Sun's light is sampled every 10 ångströms, and every 20 in the red, so a line can stand 9 from the figure under it.
+
+**Data.** Spectra of the Sun and of seven kinds of star (A. J. Pickles, 1998) from [the Space Telescope Science Institute's reference atlases](https://doi.org/10.17909/t9-khb7-4049), CC BY 4.0, brought here to one scale and one step. Laboratory lines from [NIST's Atomic Spectra Database](https://physics.nist.gov/asd), a work of the United States government.
+
+## Stars known to have planets
+
+![A tall sheet of buff paper with 4,549 stars set out by heat and brightness: orange and brick dabs rising to the giants at the upper right, a crowd of cream and yellow dabs about the Sun, and a tail of red crayon touches running down to the dwarfs, with a few blue dabs at the left and ten trial dabs of colour along the top](astronomy/planet-hosts.webp)
+
+*Painted by `examples/pictures/planet_hosts.py`.*
+
+**These are only the stars about which somebody has found a planet, and they are not typical of the sky.** Planets have been looked for most about stars like the Sun and about near red dwarfs, and that is where the crowds are.
+
+A star larger than about the Sun is a dab of body colour with its own ragged edge and a darker rim, and a dwarf is a touch of crayon. The whites are Chinese white, which covers the buff paper, with a thin brown edge so that they are not lost on it. The pencil lines join stars of one size, by the law of Stefan and Boltzmann.
+
+**Data.** Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), whose acknowledgements page asks for this sentence and names no licence: This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. Of its 4,877 stars, 4,560 have both a heat and a brightness.
 
 ## The total eclipse of 1878
 

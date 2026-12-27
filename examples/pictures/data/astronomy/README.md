@@ -130,7 +130,11 @@ archive's names: `hostname`, `st_teff` (K), `st_lum` (log of the Sun's), `st_rad
 
 Source: `hosts.csv`, <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
 `select hostname,st_teff,st_lum,st_rad,st_logg,st_spectype,sy_vmag,sy_bmag,sy_dist from pscomppars`
-(NASA Exoplanet Archive, United States government funded service).
+(NASA Exoplanet Archive, United States government funded service). Its acknowledgements page,
+<https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html>, names no licence and asks for this
+sentence wherever its data is used: "This research has made use of the NASA Exoplanet Archive, which is
+operated by the California Institute of Technology, under contract with the National Aeronautics and
+Space Administration under the Exoplanet Exploration Program."
 
 Why no true Hertzsprung-Russell sample: the Hipparcos and Gaia catalogues are CC BY-NC 3.0 IGO.
 NASA HEASARC says of the Bright Star Catalogue that it offers it "solely for the purposes of
