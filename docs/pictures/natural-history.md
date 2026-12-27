@@ -29,3 +29,16 @@ specimen and no two branches match. Each branch has a thickness; where two cross
 `lettering_density` in thick ink on slips of oiled paper, which is how Anna Atkins named hers.
 
 **Data.** After the manner of Anna Atkins, *Photographs of British Algae*, begun in 1843 and long out of copyright; no plate of hers is copied. The three names are of real British seaweeds, two of them as they were called in her day.
+
+## Twelve shells, from four numbers each
+
+![An engraved plate of twelve shells tinted by hand, a large nautilus with red-brown flames, a tower, a ribbed ammonite, snails, a cockle and an ormer, each named with its four numbers and a small section of its coil](natural-history/shells-by-number.webp)
+
+*Painted by `examples/pictures/shells_by_number.py`.*
+
+Every shell is the same surface: one closed curve carried round an axis, growing as it goes. W says how much it grows in a turn, D how far it stands from the axis, T how fast it slides along it and S how
+long the mouth is for its breadth. The surface is worked out in three dimensions and lit from the upper left. Its own lines of growth are cut with a `Pen` where the form
+turns hard, with a stipple from `tint` elsewhere, and each wash goes through `misfit`, so that the colour strays off the line as a colourist's did. The small section beside each name is the
+curve at every half turn.
+
+**Data.** The model is David M. Raup's: “Geometric analysis of shell coiling: general problems”, *Journal of Paleontology* 40 (5), 1966, pages 1178 to 1190. None of the numbers is his. All twelve sets were chosen by eye, to look like the kind they are named for, and no specimen was measured.
