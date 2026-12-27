@@ -18,9 +18,9 @@ from pathlib import Path
 
 import numpy as np
 from abstract_kit import Ground, eased, grain, tiled
-from painting_kit import blurred, paint_from_command, ramp
+from painting_kit import paint_from_command
 
-from pyntpot.ink import rgb
+from pyntpot.ink import blurred, ramp, rgb
 
 #: The picture's width in pixels, and its height as a share of that.
 SIZE, TALL = 3000, 0.80

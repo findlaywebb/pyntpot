@@ -10,9 +10,20 @@ from pathlib import Path
 
 import numpy as np
 from chalk_kit import CHALKED, body, dab, gouache, toned_page
-from painting_kit import Page, blurred, filled, paint_from_command, ramp, resized
+from painting_kit import Page, paint_from_command
 
-from pyntpot.ink import Looseness, Pen, ink_lines, pastel, redraw_line, rise_angle
+from pyntpot.ink import (
+    Looseness,
+    Pen,
+    blurred,
+    filled,
+    ink_lines,
+    pastel,
+    ramp,
+    redraw_line,
+    resized,
+    rise_angle,
+)
 from pyntpot.letters import Setting, inscribe, paragraph
 
 DATA = Path(__file__).resolve().parent / "data" / "astronomy"
@@ -68,7 +79,7 @@ def brightness(page: Page) -> np.ndarray:
     shade = np.load(DATA / "milky-way.npz")["galactic"].astype(np.float32)
     rows = slice(round((90 - NORTH) * 512 / 180), round((90 - SOUTH) * 512 / 180))
     wide, high = round(360 * PITCH * scale), round((NORTH - SOUTH) * PITCH * scale)
-    laid = resized(shade[rows], wide, high)
+    laid = resized(shade[rows], w=wide, h=high)
     out = np.zeros((sheet.h, sheet.w), np.float32)
     left = round((CENTRE[0] - 180 * PITCH) * scale)
     top = round((CENTRE[1] - NORTH * PITCH) * scale)
@@ -149,7 +160,7 @@ def stars(page: Page) -> tuple[Page, list[Setting]]:
             off = np.array(NAMED[str(name)])
             names.append(Setting(str(name), 27 * scale, anchor=tuple((spot + off) * scale), face=NOTE,
                                  align="end" if off[0] < 0 else "start"))  # fmt: skip
-    dots = gouache(filled(shapes, sheet.w, sheet.h), sheet, thick=1.0, seed=5)
+    dots = gouache(filled(shapes, w=sheet.w, h=sheet.h), sheet, thick=1.0, seed=5)
     return page.glaze([body(dots, "titanium_white")]), names
 
 

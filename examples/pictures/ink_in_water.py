@@ -15,9 +15,9 @@ from pathlib import Path
 import numpy as np
 from abstract_kit import Ground, clouds, grain, hairs, sampled, tiled
 from marbling_kit import Drops, Stroke, carried, taken
-from painting_kit import blurred, paint_from_command, ramp, resized
+from painting_kit import paint_from_command
 
-from pyntpot.ink import rgb
+from pyntpot.ink import blurred, ramp, resized, rgb
 
 #: The picture's width in pixels, and its height as a share of that.
 SIZE, TALL = 2400, 1.25
@@ -113,7 +113,9 @@ def _lifted(ground: Ground, hand: np.random.Generator) -> np.ndarray:
     edges = np.zeros(inked.shape, np.float32)
     edges[1:] += inked[1:] != inked[:-1]
     edges[:, 1:] += inked[:, 1:] != inked[:, :-1]
-    spaced = 5 / np.maximum(resized(blurred(edges, 5 * k), *ground.shape[::-1]), 0.05)
+    spaced = 5 / np.maximum(
+        resized(blurred(edges, 5 * k), w=ground.shape[1], h=ground.shape[0]), 0.05
+    )
     fray = 0.6 / SIZE * ramp(spaced, 6, 18) * np.clip(1 + 0.5 * ground.clouds(12), 0.2, 2)
     x += fray * (0.38 * grain(rng, ground.shape, 2.6 * k) + 1.1 * grain(rng, ground.shape, 8 * k))
     y += fray * (0.38 * grain(rng, ground.shape, 2.6 * k) + 1.1 * grain(rng, ground.shape, 8 * k))
