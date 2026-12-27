@@ -3,13 +3,14 @@
 Key functions: `value_noise` and `fbm`, smooth and fractal noise on the pixel grid;
 `fbm_aniso`, fractal noise stretched along one axis; `blur`, three box passes standing
 in for a Gaussian; `chamfer_distance`, a chamfer distance transform; `smoothstep`, a soft step;
-`fill_holes`, the enclosed holes of a mask filled on a coarse copy. `F32` is the float
+`ranked`, a field evened out to the share of it that lies lower; `fill_holes`, the enclosed
+holes of a mask filled on a coarse copy. `F32` is the float
 type every field is held in.
 
 It paints nothing and reads no style. Every random field is drawn from a generator
 the caller hands in, so the same seed makes the same field.
 
-Invariants: fields are `float32` arrays; `fbm` and `fbm_aniso` are normalised to 0 to 1;
+Invariants: fields are `float32` arrays, but for `ranked`'s; `fbm` and `fbm_aniso` are normalised to 0 to 1;
 none of these functions changes an array it was given.
 """
 
@@ -33,6 +34,9 @@ _ROW_SUM_MIN_SIDE = 64
 
 #: The rank of a field the row adds take.
 _PLANE = 2
+
+#: Into how many equal shares `ranked` sorts a field.
+_RANKS = 256
 
 
 def value_noise(h: int, w: int, cell: float, rng: np.random.Generator) -> np.ndarray:
@@ -268,6 +272,23 @@ def smoothstep(x: np.ndarray, w: float) -> np.ndarray:
     """A soft step of width `w` about zero."""
     t = np.clip(x / w + 0.5, 0.0, 1.0)
     return t * t * (3 - 2 * t)
+
+
+def ranked(field: np.ndarray) -> np.ndarray:
+    """The share of a field that lies lower than each of its values, in 0 to 1.
+
+    Any field comes out evenly spread: a tenth of its pixels under 0.1, half of them under
+    0.5. So a threshold on it takes the same share of any paper, however its heights are
+    spread. It is the only field here in double precision.
+
+    Args:
+        field: Any array.
+
+    Returns:
+        An array of the same shape, `float64`.
+    """
+    shares = np.linspace(0.0, 1.0, _RANKS + 1)
+    return np.interp(field, np.quantile(field, shares), shares)
 
 
 def fill_holes(mask: np.ndarray, step: int = 6) -> np.ndarray:

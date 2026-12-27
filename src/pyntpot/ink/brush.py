@@ -1,7 +1,7 @@
 """The brush: the tool a stroke is stamped with, built from a brush sheet cell.
 
 Key types: `Brush`, one mark-making tool in render pixels; `brush_from_id`, which builds one
-from a brush sheet cell and the `BrushStyle`; `scaled_brush`, the same tool on a finer grid;
+from a brush sheet cell and the `BrushStyle`; `scaled_brush`, the same tool on a finer or a coarser grid;
 `ink_aux`, the extra accumulators a brush's flags or a pigment mix need, and `pigment_keys`,
 which of them are a mix's; `brush_id_known`, whether a brush id names a sheet cell; `brush_ids`, every id it accepts; `BRUSH_OVERRIDE_KEYS`, the keys a
 `brush_overrides` entry may set. The sheet's tables are in `ink.brush_sheet`.
@@ -338,8 +338,8 @@ def pigment_keys(aux: dict[str, np.ndarray] | None) -> list[str]:
     return [key for key in aux or {} if key.startswith(_PIGMENT_KEY)]
 
 
-def scaled_brush(b: Brush, k: int) -> Brush:
-    """The same brush on a grid `k` times finer than the plate's own.
+def scaled_brush(b: Brush, k: float) -> Brush:
+    """The same brush on a grid `k` times finer than the plate's own, or coarser where `k` is under 1.
 
     Everything the brush measures in pixels moves with the grid. `unit` carries
     the factor, so the wavelengths written into `stamp` stay the lengths they
@@ -352,9 +352,9 @@ def scaled_brush(b: Brush, k: int) -> Brush:
         k: Pixels of the finer grid per plate pixel.
 
     Returns:
-        The brush on that grid, or `b` itself at `k` of 1 or less.
+        The brush on that grid, or `b` itself at a `k` of 1.
     """
-    if k <= 1:
+    if k == 1:
         return b
     return replace(
         b,

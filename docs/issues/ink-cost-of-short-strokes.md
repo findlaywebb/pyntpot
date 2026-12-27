@@ -11,7 +11,7 @@ picture made of many small marks is slow for its size.
 
 - A third of the time for short strokes is in `fbm1` (`src/pyntpot/ink/tip.py`), called four times a
   stroke for the pressure, the wander and the bristles.
-- Found while painting `examples/murmuration.py` for spec 026, which draws 14,000 birds of a few
+- Found while painting `examples/pictures/murmuration.py` for spec 026, which draws 14,000 birds of a few
   pixels each.
 - A fix must leave every stroke as it is, byte for byte: the generator is drawn from in a fixed order
   (`src/pyntpot/ink/stamping.py`). Drawing the lattices for many strokes in one array, a generator a

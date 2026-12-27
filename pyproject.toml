@@ -5,7 +5,7 @@ description = "Watercolour and ink painting in Python, from a single wash to a h
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
-license-files = ["LICENSE", "LICENSE-FONT"]
+license-files = ["LICENSE", "LICENSE-FONT*"]
 authors = [{ name = "Findlay Webb" }]
 keywords = [
     "watercolour",
@@ -201,6 +201,7 @@ root = [
     "src",
     "tests",  # resolves the `support` test-helper package (pytest pythonpath twin)
     "examples",  # resolves the grid scripts' `labelled_grid` sibling, so its names are typed
+    "examples/pictures",  # resolves the pictures' `painting_kit`, for the same reason
 ]
 
 [tool.ty.rules]
@@ -230,6 +231,7 @@ filterwarnings = ["error"]
 xfail_strict = true
 markers = [
     "golden: slow parity tests",
+    "picture: paints a gallery picture, small or, when it is golden too, at full size",
     "benchmark: performance benchmarks (timed by CodSpeed in CI, --benchmark-enable locally)",
     "xdist_group(name): run these tests on one pytest-xdist worker (a shared paint)",
 ]

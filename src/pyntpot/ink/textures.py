@@ -17,7 +17,7 @@ import numpy as np
 
 from pyntpot.ink.checks import checked
 from pyntpot.ink.keyed import keyed_rng
-from pyntpot.ink.noise import F32, smoothstep
+from pyntpot.ink.noise import F32, ranked, smoothstep
 from pyntpot.ink.sheet import Sheet
 
 #: A pixel with more pigment than this has paint for a crystal to lie on.
@@ -28,8 +28,6 @@ _CRYSTAL, _RAYS = (0.6, 1.4), (9, 15)
 _CRYSTAL_ROOM = 3.0
 #: How soft the step is from paper a resist holds to paper it does not, as a share of the sheet.
 _GRIP_STEP = 0.15
-#: How many steps the paper's heights are ranked by.
-_RANKS = 257
 #: Above 1, most drops are small.
 _SMALL_DROPS = 2.2
 
@@ -123,9 +121,8 @@ def resist(dens: np.ndarray, cover: np.ndarray, sheet: Sheet, *, grip: float = 1
     checked("dens", dens, (sheet.h, sheet.w))
     cover = np.minimum(checked("cover", cover, (sheet.h, sheet.w)), F32(1.0))
     _share("grip", grip)
-    steps = np.linspace(0.0, 1.0, _RANKS)
-    # The share of the sheet that lies lower than each pixel, so a grip means the same on any paper.
-    rank = np.interp(sheet.paper, np.quantile(sheet.paper, steps), steps)
+    # By rank, so a grip means the same on any paper.
+    rank = ranked(sheet.paper)
     level = grip * (1.0 + _GRIP_STEP) - _GRIP_STEP / 2
     held = smoothstep(level - (1.0 - rank), _GRIP_STEP)
     return (dens * (1.0 - cover * held)).astype(F32)

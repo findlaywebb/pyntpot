@@ -2,7 +2,8 @@
 
 Key types: `IMAGES`, the registry, in slice order: every `DocsImage` of the entry modules
 (`support.docs_images_p7`, `support.docs_images_p7v`, `support.docs_images_009a`,
-`support.docs_images_release`, `support.docs_images_020` and the four `support.docs_images_021*`), put together here.
+`support.docs_images_release`, `support.docs_images_020`, the four `support.docs_images_021*` and
+`support.docs_images_031`), put together here.
 `support.docs_image` describes one entry and `support.docs_budgets` holds the byte budgets the files keep to.
 
 The script contract. An image script lives in `examples/`, imports only public names
@@ -36,6 +37,7 @@ Pins across platforms. Each entry also has a lossless reference master, a PNG at
 entry's width if narrower). Lossy re-encoding amplifies sub-LSB float noise, so on CI the
 master, not the lossy file, is compared (ADR 0033).
 
+The gallery's finished pictures are not here: they have a registry and budgets of their own (`support.pictures`, ADR 0115).
 It holds no entry and no budget of its own, and does not paint, encode or read any image: `tests/golden/make_docs_images.py` paints
 and encodes, `tests/golden/test_docs_images.py` pins, and
 `tests/docs/test_docs_images.py` checks the registry against the files and the
@@ -49,7 +51,7 @@ from support.docs_images_021a import IMAGES_021A
 from support.docs_images_021b import IMAGES_021B
 from support.docs_images_021c import IMAGES_021C
 from support.docs_images_021d import IMAGES_021D
-from support.docs_images_026 import IMAGES_026
+from support.docs_images_031 import IMAGES_031
 from support.docs_images_p7 import IMAGES_P7
 from support.docs_images_p7v import IMAGES_P7V
 from support.docs_images_release import IMAGES_RELEASE
@@ -65,5 +67,5 @@ IMAGES: tuple[DocsImage, ...] = (
     *IMAGES_021B,
     *IMAGES_021C,
     *IMAGES_021D,
-    *IMAGES_026,
+    *IMAGES_031,
 )

@@ -1,10 +1,11 @@
-"""The tutorial scripts in examples/ import only public names.
+"""The scripts in examples/ and examples/pictures/ import only public names.
 
 Public means a name in the `__all__` of `pyntpot`, `pyntpot.ink`, `pyntpot.letters` or
 `pyntpot.maps`, read by AST so no package is imported. Besides those, a script imports
 only the standard library, numpy and Pillow, and never by relative import, `importlib` or
 `__import__`. `EXAMPLES` pins the rung scripts, so the import check cannot pass on an
-empty directory; any other script in examples/ is checked without joining the pin.
+empty directory; any other script is checked without joining the pin. A picture's script may
+also import what sits beside it, unless that is another picture.
 """
 
 import ast
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from support import REPO_ROOT
 from support.examples import EXAMPLES_DIR
+from support.pictures import PICTURES_DIR, families
 
 #: The tutorial scripts' stems, one per rung.
 EXAMPLES: tuple[str, ...] = (
@@ -32,9 +34,7 @@ _EXAMPLE_SIBLINGS = frozenset(
     {
         "labelled_grid",
         "line_effect_scenes",
-        "painting_kit",
         "place_card",
-        "sky_positions",
         "tree_limbs",
     }
 )
@@ -76,19 +76,29 @@ def _allowed_top_level(module: str) -> bool:
     return top != "importlib" and (top in sys.stdlib_module_names or top in _THIRD_PARTY)
 
 
-def _is_bad_from_import(node: ast.ImportFrom, public: dict[str, frozenset[str]]) -> bool:
+def _picture_helpers() -> frozenset[str]:
+    """Return the modules in examples/pictures/ that are not themselves a picture."""
+    pictures = {picture.script for family in families() for picture in family.pictures}
+    return frozenset(path.stem for path in PICTURES_DIR.glob("*.py")) - pictures
+
+
+def _is_bad_from_import(
+    node: ast.ImportFrom, public: dict[str, frozenset[str]], siblings: dict[str, Path]
+) -> bool:
     """Return whether a `from ... import ...` is relative, private, or outside the allowed packages."""
     if node.level or node.module is None:
         return True
-    if node.module in _EXAMPLE_SIBLINGS:
-        return not (EXAMPLES_DIR / f"{node.module}.py").is_file()
+    if node.module in siblings:
+        return not siblings[node.module].is_file()
     if node.module.split(".", maxsplit=1)[0] != "pyntpot":
         return not _allowed_top_level(node.module)
     names = public.get(node.module)
     return names is None or any(alias.name not in names for alias in node.names)
 
 
-def _is_violation(node: ast.AST, public: dict[str, frozenset[str]]) -> bool:
+def _is_violation(
+    node: ast.AST, public: dict[str, frozenset[str]], siblings: dict[str, Path]
+) -> bool:
     """Return whether one AST node is an import an example may not make."""
     match node:
         case ast.Import(names=aliases):
@@ -97,7 +107,7 @@ def _is_violation(node: ast.AST, public: dict[str, frozenset[str]]) -> bool:
                 for a in aliases
             )
         case ast.ImportFrom():
-            return _is_bad_from_import(node, public)
+            return _is_bad_from_import(node, public, siblings)
         case ast.Call(func=ast.Name(id="__import__") | ast.Attribute(attr="__import__")):
             return True
         case _:
@@ -114,13 +124,15 @@ def test_examples_import_only_public_names() -> None:
     """An example imports pyntpot names only from a public module's __all__, and otherwise only the standard library, numpy and Pillow."""
     public = {module: _module_all(module) for module in _PUBLIC_MODULES}
     found: list[str] = []
-    for path in sorted(EXAMPLES_DIR.glob("*.py")):
-        tree = ast.parse(path.read_text(), filename=str(path))
-        found.extend(
-            f"{path.relative_to(REPO_ROOT)}:{getattr(node, 'lineno', '?')}"
-            for node in ast.walk(tree)
-            if _is_violation(node, public)
-        )
+    for folder, names in ((EXAMPLES_DIR, _EXAMPLE_SIBLINGS), (PICTURES_DIR, _picture_helpers())):
+        siblings = {name: folder / f"{name}.py" for name in names}
+        for path in sorted(folder.glob("*.py")):
+            tree = ast.parse(path.read_text(), filename=str(path))
+            found.extend(
+                f"{path.relative_to(REPO_ROOT)}:{getattr(node, 'lineno', '?')}"
+                for node in ast.walk(tree)
+                if _is_violation(node, public, siblings)
+            )
     assert not found, f"examples import a private or disallowed name: {sorted(found)}"
 
 

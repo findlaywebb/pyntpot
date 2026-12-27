@@ -14,7 +14,7 @@ pyntpot theme new [-h] [--extends THEME] file
 pyntpot sheet [-h] {pigments,brushes} ...
 pyntpot sheet pigments [-h] -o OUTPUT
 pyntpot sheet brushes [-h] -o OUTPUT
-pyntpot letter [-h] -o OUTPUT [--type-size PX] [--ink COLOUR] [--font FILE] [--seed N] text
+pyntpot letter [-h] -o OUTPUT [--type-size PX] [--ink COLOUR] [--font FACE] [--seed N] text
 pyntpot drawing [-h] -o OUTPUT [--width PX] [--height PX] [--brush CLASS=ID] [--seed N] drawing
 pyntpot placement [-h] {compare} ...
 pyntpot placement compare [-h] -o OUTPUT before after
@@ -57,7 +57,7 @@ pyntpot placement compare [-h] -o OUTPUT before after
 ### `sheet pigments`
 
 - Help text: each pigment as three washes, light to deep, with its transparency
-- Description: writes what `pyntpot.letters.paint_pigment_sheet()` paints, 720 pixels wide: a row for each of the 25 pigments, with its name, its washes at strengths 0.3, 0.6 and 0.9, its transparency and its Colour Index code where it has one. The names are the ones a theme and `PIGMENT_REGISTRY` take.
+- Description: writes what `pyntpot.letters.paint_pigment_sheet()` paints, 720 pixels wide: a row for each of the 25 pigments that do not cover, with its name, its washes at strengths 0.3, 0.6 and 0.9, its transparency and its Colour Index code where it has one. The names are the ones a theme and `PIGMENT_REGISTRY` take.
 
 ### `sheet brushes`
 
@@ -265,10 +265,10 @@ It takes `-o` as the sheets do, and:
 
 ### `--font`
 
-- Argument: `FILE`, a path to a `.ttf` file
+- Argument: `FACE`, a path to a `.ttf` file or a name that [`face_names`](letters.md#period-lettering) lists
 - Required: no
-- Help text: a .ttf font to write in (default: the one pyntpot ships)
-- Description: a file that is missing or is not a font ends the command with status 1.
+- Help text: the face to write in: the path of a .ttf, or the name of one pyntpot ships, such as copperplate (default: print-hand)
+- Description: the pen writes the face along its strokes' centre lines. A file that is missing or is not a font ends the command with status 1, and a name that is not one of ours with status 2.
 
 ### `--seed`
 
