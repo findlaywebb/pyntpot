@@ -29,6 +29,18 @@ width = 1400
 quality = 80
 
 [[picture]]
+script = "broad_street"
+title = "The deaths about Broad Street"
+alt = "A map of Soho on folded cream paper, after John Snow: hairline kerbs, letterspaced street names, and short black bars stacked back from the houses, one for each death from cholera. A brick-pink wash with a dotted edge lies about the pump in Broad Street and is darkest there"
+how = """
+Snow's map has no colour. The wash is ours, and it is worked out and not drawn by eye: inside the dotted line the pump in Broad Street is nearer on foot than any other, and `wash` lays another coat at 300, 200 and 100 yards from it. A walk is reckoned along the middle of the streets, the shortest way, from places three yards apart; the ground between a street and a door counts two and a half times over, because nobody walks through a house. A death is reckoned from the middle of its bar, and 367 of the 578 are inside the line. Courts with a way through that the map does not show are not known to it. The kerbs are one thin line round all the paving, thicker and thinner as a pen goes, and the names are single strokes in block capitals.
+"""
+data = "John Snow, *On the Mode of Communication of Cholera*, second edition, 1855, in the public domain. The places of the deaths, the pumps and the streets are as transcribed in the R package [HistData](https://cran.r-project.org/package=HistData) (GPL). The kerbs, the names and the parish line were read off the [Wellcome Collection's](https://wellcomecollection.org/) scan of the map, and names are spelt as he spells them: CARSLISLE STREET, SAVILLE ROW and SHERRARD STREET are his. Where the file and the map disagree the map is followed: the pump in Hanover Square, which the file lacks, the place of the Broad Street pump, and the five deaths in the workhouse. The smallest yards, which the file has no streets for, are left out."
+reads = ["history/snow.npz"]
+width = 1400
+quality = 78
+
+[[picture]]
 script = "wheat_and_wages"
 title = "The price of wheat, and wages, 1565 to 1821"
 alt = "An engraved chart on old folded paper. Fifty-two yellow bars, shaded with ruled lines, give the price of wheat from 1565 to 1821 and climb steeply after 1790. Below them a red line of wages rises slowly over a blue wash, and twelve tinted boxes along the top give the reigns."

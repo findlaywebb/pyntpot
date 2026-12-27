@@ -16,9 +16,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 
 [![The march on Moscow](data-by-hand/thumbnails/march-on-moscow.webp "The march on Moscow")](data-by-hand.md#the-march-on-moscow)
 [![The causes of mortality](data-by-hand/thumbnails/causes-of-mortality.webp "The causes of mortality")](data-by-hand.md#the-causes-of-mortality)
+[![The deaths about Broad Street](data-by-hand/thumbnails/broad-street.webp "The deaths about Broad Street")](data-by-hand.md#the-deaths-about-broad-street)
 [![The price of wheat, and wages, 1565 to 1821](data-by-hand/thumbnails/wheat-and-wages.webp "The price of wheat, and wages, 1565 to 1821")](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821)
 
-[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821).
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The deaths about Broad Street](data-by-hand.md#the-deaths-about-broad-street), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821).
 
 ## [Natural history](natural-history.md)
 
