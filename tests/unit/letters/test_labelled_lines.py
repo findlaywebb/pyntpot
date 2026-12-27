@@ -6,6 +6,7 @@ import math
 import numpy as np
 import pytest
 
+from pyntpot.letters.glyph_run import measure_setting
 from pyntpot.letters.labelled_lines import LabelledLines, TickStyle, axis, leader, scale_bar
 from pyntpot.letters.setting import Align, Setting
 
@@ -179,6 +180,33 @@ class TestShowpieces:
         upper, lower = axis(spots, ring(898), 36, style=style).words
         assert middle(upper) == pytest.approx((1450.8, 219.2), abs=2)
         assert middle(lower) == pytest.approx((1462.5, 1801.1), abs=2)
+
+
+class TestNamedFaces:
+    """A setting that names its face is stood by how tall that face is."""
+
+    @pytest.mark.parametrize("face", ["quick-cursive", "engraver-roman"], ids=str)
+    def test_figures_beside_an_axis_are_level_with_their_tick(self, face: str) -> None:
+        """Half the figures' own height is under the tick, though one face's are a third shorter."""
+        pattern = Setting("", 40, anchor=(0, 0), face=face)
+        (word,) = axis([(50, "1786")], [(100, 0), (100, 200)], pattern).words
+        assert word.anchor is not None
+        assert word.anchor[1] - measure_setting(word)[1] / 2 == pytest.approx(50)
+
+    def test_labels_along_an_axis_share_a_baseline(self) -> None:
+        """May has no letter as tall as July's, and is not hung higher for it."""
+        pattern = Setting("", 40, anchor=(0, 0), face="quick-cursive")
+        july, may = axis([(20, "July"), (90, "may")], LEVEL, pattern).words
+        assert july.anchor is not None and may.anchor is not None
+        assert july.anchor[1] == may.anchor[1]
+        tall = measure_setting(july)[1]
+        assert july.anchor[1] - tall == pytest.approx(LEVEL[0][1] + 8 + 0.35 * 40)
+
+    def test_a_note_is_led_off_from_halfway_up_its_letters(self) -> None:
+        """The leader starts at half the height of the note as its face sets it."""
+        note = Setting("may", 40, anchor=(100, 100), face="quick-cursive")
+        (line,) = leader(note, (0, 80)).rules
+        assert line[0, 1] == pytest.approx(100 - measure_setting(note)[1] / 2)
 
 
 class TestPattern:
