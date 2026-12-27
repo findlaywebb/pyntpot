@@ -93,16 +93,6 @@ Check: over 1995 to 2025 the computed angles agree with Horizons' own sub-observ
 arcseconds). The rings turn edge on between the samples at May and August 1995, February 1996,
 September 2009 and March 2025, the published ring plane crossings.
 
-### The Moon through 2027: `moon-2027.npz` (`make_horizons.py`)
-
-One value a day at 00 UT, geocentric: `illuminated_percent`, `waxing`, `diameter_arcsec`,
-`libration_longitude_deg` and `libration_latitude_deg` (the point of the Moon under the Earth,
-east and north positive), `subsolar_longitude_deg`, `subsolar_latitude_deg`, `pole_angle_deg`,
-`distance_au`, `elongation_deg`, `phase_angle_deg` and `day`.
-
-Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 December 2027,
-`STEP_SIZE=1d`, `QUANTITIES=10,13,14,15,17,20,23,24`).
-
 ### The Moon over Padua on 4 December 1609: `moon-1609.npz` (`make_moon_1609.py`)
 
 One hour, 17:00 UT (Gregorian), seen from Padua: `illuminated_percent`, `diameter_arcsec`,
@@ -172,28 +162,19 @@ the 94 planets that have `sy_pnum` over 5, 67 do. Of the other 27 the archive ma
 its column `pl_rade_reflink`, takes two of HD 219134 from a model, and gives none for three of HD 10180. And `sy_pnum` counts
 the planets of a companion star: 55 Cancri's seven are five, and two of 55 Cancri B. Count by `hostname`.
 
-## Small bodies: `asteroids.npz`, `comets.npz` (`make_small_bodies.py`)
+## Asteroids: `asteroids.npz` (`make_small_bodies.py`)
 
 `asteroids.npz`: `number`, `semi_major_au`, `eccentricity`, `inclination_deg`, `magnitude` (H) of the
 first 30,000 numbered asteroids of the belt, in the order of their numbers, up to 31,329. It leans
 towards the large and bright. They are JPL's classes MBA, which ends at 3.2 au by definition, and OMB,
 from there to 4.6 au: 28,909 and 1,091 of them. A list of MBA alone stops short of the 2:1 gap.
 
-`comets.npz`: 210 comets whose listed perihelion falls in 1801 to 1900, oldest first: `name`,
-`perihelion_jd`, `perihelion_au`, `eccentricity`, `inclination_deg`, `node_deg`, `argument_deg`,
-`magnitude` (only five have one, so pick the bright comets by name: "Great", "Donati"). A comet
-that still returns is listed at its latest perihelion only, so those are missing. `halley_date`
-and `halley_jd` are 1P/Halley's perihelia, 30 of them from 240 BC (astronomical year -239).
-
-Sources, JPL (United States government work): `asteroids.json` from
-`https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=pdes,a,e,i,H,class&sb-kind=a&sb-ns=n&sb-class=MBA,OMB&limit=30000`;
-`comets.json` from the same with `fields=pdes,full_name,e,q,i,om,w,tp,per_y,M1&sb-kind=c`; and a
-folder `halley` of the Horizons answers for records `90000001;` to `90000030;` with
-`MAKE_EPHEM=NO&OBJ_DATA=YES`.
+Source, JPL (United States government work): `asteroids.json` from
+`https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=pdes,a,e,i,H,class&sb-kind=a&sb-ns=n&sb-class=MBA,OMB&limit=30000`.
 
 Check: the Kirkwood gaps are there. Within 0.01 au of the 3:1, 5:2, 7:3 and 2:1 distances are 10, 79,
 144 and 2 asteroids, against 516, 451, 445 and 93 in the same width beside them; 168 gather at 3:2,
-from 3.9 to 4.05 au. Halley's perihelia include 16 November 1835 and 20 April 1910.
+from 3.9 to 4.05 au.
 
 ## Total eclipses over the British Isles: `eclipses.npz` (`make_eclipses.py`)
 
