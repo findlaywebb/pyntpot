@@ -17,7 +17,7 @@ from data_by_hand_kit import Plate
 from du_bois_kit import BOARD, GOLD, HEIGHT, LARGER, SIZE, Board
 from painting_kit import paint_from_command
 
-from pyntpot.charts import GOUACHE, Chart, Linear, MapLines, MapShapes, Panel, chart_layers
+from pyntpot.charts import GOUACHE, Chart, Linear, Lines, Panel, Shapes, chart_layers
 
 DATA = Path(__file__).parent / "data" / "modern" / "wealth-by-race.json"
 SEED = 1989
@@ -70,9 +70,9 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     chart = Chart(
         (SIZE, HEIGHT),
         [
-            MapShapes(panel, [rest], colour=GOLD, pen="fine"),
-            MapShapes(panel, [band], colour=BLACK, pen="fine"),
-            MapLines(panel, lines, pen="fine"),
+            Shapes(panel, [rest], colour=GOLD, pen="fine"),
+            Shapes(panel, [band], colour=BLACK, pen="fine"),
+            Lines(panel, lines, pen="fine"),
         ],
         manner=GOUACHE,
     )
