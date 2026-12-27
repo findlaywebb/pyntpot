@@ -23,11 +23,15 @@ import numpy.typing as npt
 from PIL import Image
 
 from pyntpot.ink.colour import channels
-from pyntpot.ink.noise import F32, fbm, fbm_aniso
+from pyntpot.ink.noise import F32, blur, fbm, fbm_aniso
 from pyntpot.ink.proof_noise import proof_fbm, proof_fbm_aniso
 
 #: The paper's own cream, before anything is laid on it.
 PAPER = "#f3ead6"
+
+#: The size of the hills taken out of the tooth a soft brush reads, in full-size pixels, the
+#: weight of the fine noise beside it, and how many steps its ranks are read in.
+_HILLS_PX, _FINE_SHARE, _RANKS = 24.0, 0.8, 257
 
 
 def rgb(hex_s: str) -> np.ndarray:
@@ -190,6 +194,8 @@ class Sheet:
         self._rng = rng
         #: The paper each grid's carried-up copy was made from, and the copies.
         self._grown: tuple[np.ndarray, dict[tuple[int, int], np.ndarray]] = (self.paper, {})
+        #: The paper the ranked tooth was made from, and the tooth.
+        self._toothed: tuple[np.ndarray, np.ndarray | None] = (self.paper, None)
 
     @property
     def _full(self) -> tuple[int, int]:
@@ -230,6 +236,23 @@ class Sheet:
             grown[(h, w)] = got
         return got
 
+    def _ranked_tooth(self) -> np.ndarray:
+        """The share of the sheet that lies lower than each pixel, its broad hills taken out.
+
+        What a soft brush skips over is the paper's height nearby. `paper` is half clouds as
+        broad as a hand, which would turn a dry stroke on and off; `fine` gives the low places the
+        size of a few pixels that a brush leaves. Made once, on the same promise as `_paper_on`.
+        """
+        source, kept = self._toothed
+        if source is not self.paper or kept is None:
+            near = self.paper - blur(self.paper, _HILLS_PX * self.scale)
+            height = _over_spread(near) + F32(_FINE_SHARE) * _over_spread(self.fine)
+            steps = np.linspace(0.0, 1.0, _RANKS)
+            kept = np.interp(height, np.quantile(height, steps), steps).astype(F32)
+            kept.flags.writeable = False
+            self._toothed = self.paper, kept
+        return kept
+
     def pits(self, gamma: float) -> np.ndarray:
         """How readily pigment settles, from the paper's own height.
 
@@ -260,3 +283,8 @@ class Sheet:
             octaves: How many halvings of `cell` are summed.
         """
         return self._drawn(cell, octaves, self._rng)
+
+
+def _over_spread(field: np.ndarray) -> np.ndarray:
+    """A field about 0, over its own spread; a flat one is all 0."""
+    return (field - field.mean()) / F32(max(float(field.std()), 1e-6))
