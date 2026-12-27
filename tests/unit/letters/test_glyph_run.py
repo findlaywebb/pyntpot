@@ -33,7 +33,7 @@ class TestKerning:
             ("copperplate", ".'", -0.093),
             ("notebook-cursive", "AV", 0.0),
         ],
-        ids=["by-class", "no-pair", "by-glyph", "past-a-class-of-others", "no-table"],
+        ids=["by-class", "no-pair", "by-glyph", "in-a-second-lookup", "no-table"],
     )
     def test_a_pair_is_spaced_as_the_font_says(self, face: str, pair: str, space: float) -> None:
         """Pairs listed by class, by glyph and not at all come out in em units, as HarfBuzz spaces them."""

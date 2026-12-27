@@ -1,0 +1,221 @@
+"""Tints: a tone as an old print makes it, out of grain, dots or lines.
+
+Key names: `tint`, and `TintKind`, the four ways it has: `"crayon"`, the grain of a lithographer's
+crayon on a stone; `"stipple"`, an engraver's dots; `"ruled"`, his parallel lines; `"mezzotint"`,
+the velvet of a rocked plate.
+
+It gives a density and chooses no colour. It keeps to the tone it is given, edge and all: a
+colourist's edge is `pyntpot.ink.hand_colouring`'s.
+
+Invariants: a tint lays nothing where the tone is 0, save that a rule or a dot may reach a pixel or
+two past it; a darker tone is a darker tint; it is a pure function of its arguments.
+On a proof the dots and rules lie where they will, and a crayon's or a mezzotint's grain does not: it is
+as dark, and as smooth as the full-size grain brought down.
+"""
+
+import math
+from dataclasses import replace
+from typing import Literal, assert_never
+
+import numpy as np
+
+from pyntpot.ink.checks import checked
+from pyntpot.ink.drawn_lines import ruled
+from pyntpot.ink.grain import full_size, grain, rank, resized
+from pyntpot.ink.keyed import keyed_rng
+from pyntpot.ink.noise import F32, blur, value_noise
+from pyntpot.ink.pen import Pen
+from pyntpot.ink.pen_inking import pen_density
+from pyntpot.ink.sheet import Sheet
+from pyntpot.ink.stippling import stipple
+
+TintKind = Literal["crayon", "stipple", "ruled", "mezzotint"]
+"""How a tint is made: `"crayon"` grain, `"stipple"` dots, `"ruled"` lines or a `"mezzotint"` ground."""
+
+#: The size of each kind's grain when none is asked for, in pixels.
+_GRAIN_PX: dict[TintKind, float] = {"crayon": 1.1, "stipple": 2.6, "ruled": 4.0, "mezzotint": 1.4}
+#: The clouds a crayon's grain lies in: how far across they are, and how deep.
+_CLOUDS = ((40.0, 0.26), (16.0, 0.14))
+#: How much more a crayon lays where it starts than halfway, and how much less where it ends.
+_TIRES = 0.2
+#: The share of a tone that is even, under a crayon's grain and between a mezzotint's lights.
+_EVEN = {"crayon": 0.24, "mezzotint": 0.45}
+#: The tone at which a grain's dots are neither sparse nor crowded, and the power that shapes them.
+_MIDDLE, _SHAPE = 0.45, 1.3
+#: The ways a mezzotint's plate is rocked, in radians, and how long each cut is.
+_ROCKED, _CUT_PX = (0.35, 1.25, 2.1, 2.8), 11
+#: A mezzotint's palest tones are scraped clean: this many times the tone is its share of the ground.
+_SCRAPED = 8.0
+#: A stipple's dot in its pitch, at the palest and at the darkest.
+_DOTS = (0.5, 1.45)
+#: A rule's width in its spacing at a tone of 1, and the least tone it is drawn for.
+_RULE, _PALEST = 0.95, 0.02
+#: How far apart a tone is read along a rule, in pixels.
+_READ_PX = 3.0
+#: A tone has rows and columns.
+_PLANE = 2
+
+
+def tint(
+    tone: np.ndarray,
+    sheet: Sheet,
+    *,
+    kind: TintKind = "crayon",
+    grain_px: float | None = None,
+    angle: float = 0.5,
+    seed: int = 0,
+) -> np.ndarray:
+    """A tone as a density made of grain, dots or lines.
+
+    A crayon's grain is of two sizes, dots of about a pixel in soft clouds, and it thins as the hand
+    tires, along `angle` from one side of the tone to the other: tint one shape a call, and
+    each has its own.
+
+    Args:
+        tone: How dark each pixel is, `(h, w)` in 0 to 1: a coverage mask times a strength.
+        sheet: The paper; its `scale` is what `grain_px` is multiplied by.
+        kind: What the tint is made of.
+        grain_px: The size of the crayon's grain or the mezzotint's burr, the pitch of the stipple at
+            its darkest, or the spacing of the rules. None is 1.1, 1.4, 2.6 or 4.
+        angle: The way the rules run, or the way the crayon works across the tone, in radians from
+            the page's horizontal with y down. The other two do not read it.
+        seed: The seed.
+
+    Returns:
+        Density in 0 to 1, the size of the sheet.
+
+    Raises:
+        ValueError: When the tone is not the sheet's shape, is outside 0 to 1 or is not finite, or when
+            `grain_px` is not over 0.
+    """
+    checked("tone", tone, (sheet.h, sheet.w))
+    if tone.ndim != _PLANE or tone.max(initial=0.0) > 1:
+        raise ValueError("a tone is (h, w), from 0 to 1")
+    size = _GRAIN_PX[kind] if grain_px is None else grain_px
+    if not 0 < size < math.inf:
+        raise ValueError(f"grain_px is {grain_px}, and has to be over 0")
+    out = np.zeros(tone.shape, F32)
+    rows, columns = (np.flatnonzero((tone > 0).any(axis=axis)) for axis in (1, 0))
+    if not len(rows):
+        return out
+    box = (slice(rows[0], rows[-1] + 1), slice(columns[0], columns[-1] + 1))
+    inside = tone[box].astype(F32)
+    rng = keyed_rng(seed, "tint", kind)
+    match kind:
+        case "crayon" | "mezzotint":
+            # A proof's grain is the full-size grain averaged, so it is laid at full size.
+            scale, shape = max(sheet.scale, 1.0), inside.shape
+            if sheet.scale < 1:
+                inside = resized(inside, full_size(shape, sheet.scale))
+            if kind == "crayon":
+                laid = _crayon(inside, size, angle, scale, rng)
+            else:
+                laid = _mezzotint(inside, size * scale, scale, rng)
+            out[box] = laid if laid.shape == shape else resized(laid, shape)
+        case "stipple":
+            out = _stippled(inside, (columns[0], rows[0]), size, sheet, seed)
+        case "ruled":
+            out = _ruled(tone, size, angle, sheet, rng)
+        case _:
+            assert_never(kind)
+    return out
+
+
+def across(cover: np.ndarray, angle: float) -> np.ndarray:
+    """How far along an angle each pixel is, from -1 at one side of what is covered to 1 at the other."""
+    y, x = np.indices(cover.shape, F32)
+    along = x * F32(math.cos(angle)) + y * F32(math.sin(angle))
+    held = along[cover > 0]
+    if not len(held):
+        return np.zeros_like(along)
+    low, high = float(held.min()), float(held.max())
+    return np.clip((along - (low + high) / 2) / max((high - low) / 2, 1.0), -1, 1)
+
+
+def _specks(field: np.ndarray, tone: np.ndarray, even: float) -> np.ndarray:
+    """Specks whose mean is 1 at every tone: few and strong where it is pale, many where it is dark."""
+    power = _SHAPE * np.sqrt(_MIDDLE / np.maximum(tone, F32(0.02)))
+    return even + (1 - even) * (power + 1) * rank(field) ** power
+
+
+def _crayon(
+    tone: np.ndarray, size: float, angle: float, scale: float, rng: np.random.Generator
+) -> np.ndarray:
+    """A lithographer's crayon: specks, in clouds, thinning along the angle."""
+    h, w = tone.shape
+    laid = tone * (1 - F32(_TIRES) * across(tone, angle))
+    for cell, deep in _CLOUDS:
+        laid *= 1 + F32(deep) * (2 * value_noise(h, w, cell * scale, rng) - 1)
+    specks = _specks(grain((h, w), size * scale, rng), laid, _EVEN["crayon"])
+    return np.clip(laid * specks, 0, 1)
+
+
+def _mezzotint(tone: np.ndarray, size: float, scale: float, rng: np.random.Generator) -> np.ndarray:
+    """A plate rocked all over and scraped back: light specks in the dark, crossed four ways."""
+    burr = np.zeros(tone.shape, F32)
+    long = round(_CUT_PX * scale / 2)
+    for way in _ROCKED:
+        cut = grain(tone.shape, size, rng)
+        shifts = [
+            (round(k * math.sin(way)), round(k * math.cos(way))) for k in range(-long, long + 1)
+        ]
+        drawn = np.sum([np.roll(cut, shift, (0, 1)) for shift in shifts], axis=0)
+        drawn -= blur(drawn, 4 * scale)
+        burr += drawn / max(float(drawn.std()), 1e-6)
+    burr += grain(tone.shape, size, rng)
+    burr /= max(float(burr.std()), 1e-6)
+    lights = (1 - tone) * _specks(burr, 1 - tone, _EVEN["mezzotint"])
+    return np.clip(1 - lights, 0, 1) * np.minimum(_SCRAPED * tone, 1)
+
+
+def _stippled(
+    tone: np.ndarray, corner: tuple[int, int], pitch: float, sheet: Sheet, seed: int
+) -> np.ndarray:
+    """An engraver's stipple: more dots where it is darker, and larger ones."""
+    least, most = _DOTS
+    # Dots that grow as they gather would darken too slowly at first and then too fast. What they
+    # cover is their number times their width squared: ask for the tone at which that is right.
+    asked = np.linspace(0, 1, 65)
+    covers = asked * (least + (most - least) * asked) ** 2
+    tone = np.interp(tone, covers / covers[-1], asked).astype(F32)
+    dots = stipple(tone, spacing_px=(pitch * sheet.scale, 6 * pitch * sheet.scale), seed=seed)
+    if not dots:
+        return np.zeros((sheet.h, sheet.w), F32)
+    places = np.concatenate(dots).astype(np.intp)
+    wide = least + (most - least) * tone[places[:, 1], places[:, 0]]
+    pen = Pen(width_px=pitch, vary=0.3, ink=0.95, ragged_px=0.4)
+    widths = [np.array([w, w]) for w in wide]
+    return pen_density([dot + corner for dot in dots], pen, sheet, seed=seed, widths=widths)
+
+
+def _ruled(
+    tone: np.ndarray, spacing: float, angle: float, sheet: Sheet, rng: np.random.Generator
+) -> np.ndarray:
+    """Parallel rules cut to the tone, each as wide at every point as the tone there asks."""
+    h, w = tone.shape
+    way = np.array([math.cos(angle), math.sin(angle)])
+    middle = np.array([w, h]) / 2 / sheet.scale
+    far = math.hypot(*middle)
+    along = np.arange(-far, far, _READ_PX)
+    lines, widths = [], []
+    for nth in range(-math.ceil(far / spacing), math.ceil(far / spacing) + 1):
+        off = (nth + rng.normal(0, 0.06)) * spacing
+        points = middle + np.outer(along, way) + off * np.array([-way[1], way[0]])
+        dark = _read(tone, points * sheet.scale)
+        ends = np.flatnonzero(np.diff(np.pad(dark > _PALEST, 1).astype(np.int8)))
+        for start, stop in ends.reshape(-1, 2):
+            if stop - start > 1:
+                lines.append(points[[start, stop - 1]])
+                widths.append(_RULE * dark[start:stop])
+    # An engraver's plate is inked once: his lines do not run dry.
+    pen = replace(Pen.ruling(spacing), blob=0.1, lift_to=0.85, speed=0.0, dip_px=0.0, ink=0.96)
+    strokes = [run * sheet.scale for run in ruled(lines, over_px=1.0, slack_px=0.1)]
+    return pen_density(strokes, pen, sheet, widths=widths)
+
+
+def _read(tone: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """The tone at each point, and 0 off the sheet."""
+    h, w = tone.shape
+    column, row = np.floor(points).astype(np.intp).T
+    on = (column >= 0) & (column < w) & (row >= 0) & (row < h)
+    return np.where(on, tone[np.where(on, row, 0), np.where(on, column, 0)], 0)

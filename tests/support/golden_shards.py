@@ -88,6 +88,7 @@ COSTS: dict[str, float] = {
     "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[social-preview.jpg]": 55,
     "tests/golden/test_docs_images.py::test_each_image_matches_a_fresh_paint[tutorials/route-map.webp]": 14,
     "tests/golden/test_map_styles.py": 18,
+    "tests/golden/test_pictures.py": 27,
     "tests/golden/test_places.py": 18,
     "tests/golden/test_places.py::test_a_focus_place_paints_from_its_cache_alone[skye]": 71,
     "tests/golden/test_theme_preview.py": 8,

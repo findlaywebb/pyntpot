@@ -74,6 +74,12 @@
 
 *[Hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
 
+*[stipple]: Tone made of dots, more of them where it is darker.
+
+*[Stipple]: Tone made of dots, more of them where it is darker.
+
+*[misfit]: How far hand colouring lies off the outline it was meant to fill: over it here, short of it there.
+
 *[accumulator]: The float array a stroke's bristles deposit ink into, before ink_density turns it into a density.
 
 *[accumulators]: The float array a stroke's bristles deposit ink into, before ink_density turns it into a density.
@@ -130,9 +136,9 @@
 
 *[Nib plate]: The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as labels-centreline.webp or labels-outline.webp; nib_rgba hands it back as arrays without writing it.
 
-*[leader]: The thin line from a name set beside its anchor to that anchor, ending at its pin.
+*[leader]: The thin line from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names.
 
-*[leaders]: The thin line from a name set beside its anchor to that anchor, ending at its pin.
+*[leaders]: The thin line from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names.
 
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 

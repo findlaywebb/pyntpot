@@ -17,12 +17,14 @@ concurrency:
 # Exact golden comparison is the local gate only: a CI runner's OS or BLAS build is not
 # guaranteed to match the machine the goldens were made on, bit for bit.
 jobs:
-  # Whether this run needs the macOS leg: always off a pull request; on one, only when the
-  # diff touches a path that can move arm64 pixels or the macOS leg itself.
+  # Whether this run needs the macOS leg, and whether it needs the gallery's pictures: always off
+  # a pull request; on one, only when the diff touches a path that can move arm64 pixels or the
+  # macOS leg itself, or one that can move a finished picture or its pin.
   changes:
     runs-on: ubuntu-latest
     outputs:
       macos: ${{ steps.paths.outputs.macos }}
+      pictures: ${{ steps.paths.outputs.pictures }}
     steps:
       # Full history for the merge base, but trees only: the diff needs names, not blobs.
       - uses: actions/checkout@v7.0.1
@@ -31,7 +33,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Paths that can move arm64 pixels
+      - name: Paths that can move arm64 pixels, or a picture
         id: paths
         env:
           EVENT: ${{ github.event_name }}
@@ -39,26 +41,35 @@ jobs:
         run: |
           if [ "$EVENT" != pull_request ]; then
             echo "macos=true" >> "$GITHUB_OUTPUT"
+            echo "pictures=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
           printf '%s\n' "$changed"
           pixels='^(src/pyntpot/(ink|letters)/|tests/golden/|tests/unit/ink/test_paper\.py$|tests/unit/maps/painter/test_smoke\.py$|tests/conftest\.py$|tests/support/golden_shards\.py$|uv\.lock$|pyproject\.toml$|\.github/workflows/golden\.yml$)'
-          if grep -qE "$pixels" <<<"$changed"; then
+          # What a picture is pinned by lies under tests/golden/ too, and the macOS leg leaves it out.
+          if grep -v '^tests/golden/pictures/' <<<"$changed" | grep -qE "$pixels"; then
             echo "macos=true" >> "$GITHUB_OUTPUT"
           else
             echo "macos=false" >> "$GITHUB_OUTPUT"
           fi
+          pictures='^(src/pyntpot/|examples/pictures/|docs/pictures/|tests/golden/pictures/|tests/golden/(make_pictures|make_docs_images|test_pictures)\.py$|tests/support/(pictures|picture_pages|block_means|examples|golden_shards)\.py$|tests/conftest\.py$|uv\.lock$|pyproject\.toml$|\.github/workflows/golden\.yml$)'
+          if grep -qE "$pictures" <<<"$changed"; then
+            echo "pictures=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pictures=false" >> "$GITHUB_OUTPUT"
+          fi
 
   # The Linux run and the macOS shards are two jobs rather than an OS matrix, so the macOS leg
-  # can be skipped on its own. `golden (ubuntu-latest)` and `golden (macos-15)` are the check
-  # names; the second is the job at the end, which speaks for the shards. The steps are shared
-  # through a YAML anchor.
+  # can be skipped on its own. Both leave out the gallery's pictures, which `golden-pictures`
+  # paints. `golden (ubuntu-latest)` and `golden (macos-15)` are the check names; the second is
+  # the job at the end, which speaks for the shards. The steps are shared through a YAML anchor.
   golden-ubuntu:
     name: golden (ubuntu-latest)
     runs-on: ubuntu-latest
     env:
       GOLDEN_OS: ubuntu-latest
+      GOLDEN_SELECT: golden and not picture
       GOLDEN_WORKERS: auto
       GOLDEN_SHARD: 1/1
       GOLDEN_ARTIFACT: ubuntu-latest
@@ -87,7 +98,7 @@ jobs:
 
       - name: Golden parity (tolerance)
         run: >-
-          uv run pytest -m golden --golden-tolerance --golden-shard=${{ env.GOLDEN_SHARD }}
+          uv run pytest -m "${{ env.GOLDEN_SELECT }}" --golden-tolerance --golden-shard=${{ env.GOLDEN_SHARD }}
           -n ${{ env.GOLDEN_WORKERS }} --dist loadgroup --basetemp=${{ runner.temp }}/pytest
 
       # A failing fresh paint is only inspectable if its pictures outlive the runner.
@@ -131,6 +142,22 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # The gallery's finished pictures, each painted at full size, on Linux alone (ADR 0115). A picture's
+  # pin forgives a machine's rounding, and the arm64 differences are watched by the macOS leg.
+  golden-pictures:
+    name: golden pictures (ubuntu-latest)
+    needs: changes
+    # Runs unless `changes` said no, as the macOS leg does.
+    if: ${{ !cancelled() && needs.changes.outputs.pictures != 'false' }}
+    runs-on: ubuntu-latest
+    env:
+      GOLDEN_OS: ubuntu-latest
+      GOLDEN_SELECT: golden and picture
+      GOLDEN_WORKERS: auto
+      GOLDEN_SHARD: 1/1
+      GOLDEN_ARTIFACT: pictures
+    steps: *golden-steps
+
   # The golden selection on one runner. Two halves on a runner each finished in 7 minutes when
   # GitHub had both to give, but it dropped a half on two of the first five pull requests, so
   # the split is off until runners are easier to get (#91, docs/runbooks/performance.md).
@@ -150,6 +177,7 @@ jobs:
         shard: [1]
     env:
       GOLDEN_OS: macos-15
+      GOLDEN_SELECT: golden and not picture
       # A worker peaks at 2.5 GB on the biggest paint (measured on Linux); macos-15 has
       # 3 cores and 7 GB, so it runs two workers rather than one per core.
       GOLDEN_WORKERS: 2

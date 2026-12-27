@@ -9,7 +9,9 @@ writes; `FaceStyle`, `HandStyle` and `NibStyle`, its style groups, with
 stroke marks onto one RGBA plate and return it as arrays or write it; and `letter_over`,
 which letters marks over an image and returns the result. `write_over` writes settings with
 one hand and letters them over an image; `label_grid`, in a `LabelStyle`, letters the names round
-a grid of cells. Whole pictures: `paint_word`, a text on paper cut to fit it, and the reference
+a grid of cells. For a chart: `axis`, `scale_bar` and
+`leader` give `LabelledLines`, strokes for a pen and settings for the hand, with ticks and labels set as a
+`TickStyle` and `Turned` say. Whole pictures: `paint_word`, a text on paper cut to fit it, and the reference
 sheets `paint_pigment_sheet` and `paint_brush_sheet`, every pigment and every brush named.
 
 Period lettering fills a face's outlines rather than running a nib along them: `inscribe` lays
@@ -26,6 +28,7 @@ from pyntpot.letters.hand import Hand
 from pyntpot.letters.image_lettering import letter_over
 from pyntpot.letters.inking import ENGRAVED, PENCILLED, PENNED, InkingStyle
 from pyntpot.letters.inscription import inscribe, lettering_density
+from pyntpot.letters.labelled_lines import LabelledLines, TickStyle, Turned, axis, leader, scale_bar
 from pyntpot.letters.nib import NibSurface, nib_plate, nib_rgba
 from pyntpot.letters.reference_sheets import paint_brush_sheet, paint_pigment_sheet
 from pyntpot.letters.setting import Align, Mark, Setting
@@ -42,14 +45,19 @@ __all__: list[str] = [
     "HandStyle",
     "InkingStyle",
     "LabelStyle",
+    "LabelledLines",
     "Mark",
     "NibGroups",
     "NibStyle",
     "NibSurface",
     "Setting",
+    "TickStyle",
+    "Turned",
+    "axis",
     "face_names",
     "inscribe",
     "label_grid",
+    "leader",
     "letter_over",
     "lettering_density",
     "measure_setting",
@@ -58,5 +66,6 @@ __all__: list[str] = [
     "paint_brush_sheet",
     "paint_pigment_sheet",
     "paint_word",
+    "scale_bar",
     "write_over",
 ]

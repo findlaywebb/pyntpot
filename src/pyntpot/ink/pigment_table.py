@@ -16,6 +16,9 @@ from dataclasses import dataclass
 
 from pyntpot.ink.colour import Colour
 
+#: From this transparency a pigment shows over black half of what it shows over white.
+_COVERS_FROM = 0.5
+
 
 @dataclass(frozen=True, kw_only=True)
 class Pigment:
@@ -35,6 +38,15 @@ class Pigment:
     colour: Colour
     transparency: float | None
     colour_index: str | None
+
+    @property
+    def covers(self) -> bool:
+        """Whether it hides what is under it: a body colour, and not a wash.
+
+        True from a transparency of 0.5. A pigment with none of its own takes the paper's, which
+        is a wash's, and does not cover.
+        """
+        return self.transparency is not None and self.transparency >= _COVERS_FROM
 
 
 def _entry(name: str, hex_s: str, transparency: float, colour_index: str | None = None) -> Pigment:

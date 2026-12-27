@@ -10,7 +10,8 @@ from typing import Any
 import numpy as np
 import pytest
 
-from support.examples import load_example
+from support.examples import load_script
+from support.pictures import PICTURES_DIR
 
 AMBLESIDE = (54.43, -2.96)
 #: Each day's sunrise and sunset.
@@ -43,7 +44,7 @@ FULL_MOONS = (
 @pytest.fixture(scope="module")
 def sky() -> dict[str, Any]:
     """The helper's names, loaded once: they are functions and never change."""
-    return load_example("sky_positions", "example_sky_positions")
+    return load_script(PICTURES_DIR / "sky_positions.py", "example_sky_positions")
 
 
 def at(text: str) -> datetime:

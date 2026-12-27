@@ -14,6 +14,7 @@ of them; a sheet of another scale holds the full-size sheet's fields, seen at it
 canvas projects with north up.
 """
 
+import copy
 import math
 from dataclasses import dataclass, field
 from typing import Self
@@ -23,6 +24,7 @@ import numpy.typing as npt
 from PIL import Image
 
 from pyntpot.ink.colour import channels
+from pyntpot.ink.keyed import keyed_rng
 from pyntpot.ink.noise import F32, fbm, fbm_aniso
 from pyntpot.ink.proof_noise import proof_fbm, proof_fbm_aniso
 
@@ -229,6 +231,23 @@ class Sheet:
             got.flags.writeable = False
             grown[(h, w)] = got
         return got
+
+    def _window(self, rows: slice, columns: slice) -> Self:
+        """A part of the sheet as a sheet of its own size, under the same paper, damp and scale.
+
+        A wash laid in a window is the wash the whole sheet would have there, to the last bit, as
+        long as the window is 20 full-size pixels wider than its cover on every side. The window
+        has a seed of its own, from the sheet's and where it lies, so that what is drawn afresh
+        in it is not drawn alike in the next.
+        """
+        part = copy.copy(self)
+        for name in ("paper", "coarse", "fine", "wet", "gran"):
+            setattr(part, name, getattr(self, name)[rows, columns])
+        part.h, part.w = part.paper.shape
+        part.seed = int(keyed_rng(self.seed, rows.start, columns.start).integers(1 << 31))
+        part._rng = np.random.default_rng(part.seed)
+        part._grown = (part.paper, {})
+        return part
 
     def pits(self, gamma: float) -> np.ndarray:
         """How readily pigment settles, from the paper's own height.
