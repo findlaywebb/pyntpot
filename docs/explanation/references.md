@@ -31,7 +31,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: DOUGLAS, D. H.; PEUCKER, T. K. (1973). ALGORITHMS FOR THE REDUCTION OF THE NUMBER OF POINTS REQUIRED TO REPRESENT A DIGITIZED LINE OR ITS CARICATURE. *Cartographica* 10(2), 112-122. https://doi.org/10.3138/FM57-6770-U75U-7727 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: the canonical source above.
-- Implemented in: `pyntpot.ink.polyline.simplify`
+- Implemented in: `pyntpot.ink.polyline.simplify`, `pyntpot.ink.line_geometry.thinned`
 
 ## `chaikin` Chaikin corner cutting
 
@@ -59,8 +59,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 
 - Canonical source: Lorensen, W. E.; Cline, H. E. (1987). Marching cubes: A high resolution 3D surface construction algorithm. *ACM SIGGRAPH Computer Graphics* 21(4), 163-169. https://doi.org/10.1145/37402.37422 [verified-via-index: Crossref record, publisher page 403 challenge; 2026-10-07]
 - Design input: original design reading not recorded; the canonical source stands in.
-- Implemented in: `pyntpot.maps.contours.marching_squares`
-- Note: the 2-D case: `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
+- Implemented in: `pyntpot.maps.contours.marching_squares`, `pyntpot.ink.mask_tracing.traced`
+- Note: the 2-D case. `pyntpot.ink.mask_tracing.traced` rings what a coverage mask covers, by whole arrays; `pyntpot.maps.contours.marching_squares` traces one level's contour polylines through the square cells of a grid of samples, each crossing interpolated linearly along a cell edge.
 
 ## `lanczos` Lanczos reduction
 
@@ -134,7 +134,7 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Design input: the canonical source above.
 - Design input: Bousseau, A.; Kaplan, M.; Thollot, J.; Sillion, F. X. (2006). Interactive watercolor rendering with temporal coherence and abstraction. *Proceedings of the 4th international symposium on Non-photorealistic animation and rendering*, 141-149. https://doi.org/10.1145/1124728.1124751 [verified-via-index: Crossref record by bibliographic search, publisher page 403 challenge; 2026-10-07]
 - Design input: Watson, Z. (Stamen Design) (2012). Watercolor Process. https://stamen.com/watercolor-process-3dd5135861fe/ [verified: page 200 with its pinned words, published 2012-03-26; 2026-10-07]
-- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`
+- Implemented in: `pyntpot.ink.washing.flow_edge`, `pyntpot.ink.washing.wash`, `pyntpot.ink.cell_washing.wash_cells`, `pyntpot.ink.crisp_washing.lay_crisp`
 
 ## `backruns` backruns (blooms)
 
@@ -231,6 +231,8 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Read during design: OpenTopoData SRTM 30 m, named in the design record. [named-only: opentopodata-srtm; 2026-10-07]
 - Read during design: Open-Elevation, named in the design record as a fallback. [named-only: open-elevation; 2026-10-07]
 - Read during design: Google Fonts: Patrick Hand (vendored, SIL OFL 1.1), named in the design record. [named-only: patrick-hand; 2026-10-07]
+- Read during design: Google Fonts: Old Standard, Pinyon Script, Herr Von Muellerhoff and Homemade Apple (carried, their licences beside the README's), named in ADR 0111. [named-only: period-faces; 2026-12-27]
+- Read during design: William Playfair's *Commercial and Political Atlas* (1786), Florence Nightingale's diagram of the causes of mortality (1858), Charles Joseph Minard's map of the Russian campaign (1869) and the plates of Ernst Haeckel, for how a plate is lettered; seen as pictures, named only. [named-only: engraved-plates; 2026-12-27]
 - Read during design: Google Fonts: Caveat, considered and no longer used, named in the design record. [named-only: caveat; 2026-10-07]
 - Read during design: SVG filter effects (feTurbulence, feDisplacementMap, feGaussianBlur, feDropShadow), named in the design record. [named-only: svg-filter-effects; 2026-10-07]
 - Read during design: CSS mix-blend-mode, named in the design record. [named-only: css-mix-blend-mode; 2026-10-07]

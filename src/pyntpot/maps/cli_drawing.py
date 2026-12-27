@@ -3,18 +3,22 @@
 Key names: `add_drawing_arguments`, which gives the `drawing` parser its arguments;
 `run_drawing`, which runs it.
 
-It calls `pyntpot.ink.read_svg` and `pyntpot.ink.paint_drawing` and saves the picture. The
-reader refuses what it cannot paint faithfully, naming the file and the line; the command
-passes that on and paints nothing.
+It calls `pyntpot.ink.read_svg` and `pyntpot.ink.paint_drawing`, or `pyntpot.ink.paint_by_recipe` where
+it is given a recipe, and saves the picture. The readers refuse what they cannot paint faithfully,
+naming the file and the place in it; the command passes that on and paints nothing.
 
 Invariants: `run_drawing` returns 0 when the picture was written; 1 when the file cannot be
-read as a drawing or the picture cannot be written; 2 when an option's value is refused.
+read as a drawing or the recipe as one, or the picture cannot be written; 2 when an option's value is
+refused.
 """
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 
 from pyntpot.ink.drawing import paint_drawing
+from pyntpot.ink.recipe_file import read_recipe
+from pyntpot.ink.recipe_painting import paint_by_recipe
 from pyntpot.ink.svg import read_svg
 from pyntpot.maps.cli_support import (
     CommandError,
@@ -54,6 +58,12 @@ def add_drawing_arguments(drawing: argparse.ArgumentParser) -> None:
         help="ink the strokes of a class with a brush id, as beck=RIV1-a; give it once a class",
     )
     drawing.add_argument(
+        "--recipe",
+        type=Path,
+        metavar="FILE",
+        help="paint each class as a TOML recipe says; it names the brushes, so it takes no --brush",
+    )
+    drawing.add_argument(
         "--seed",
         type=seed,
         default=0,
@@ -79,14 +89,25 @@ def _class_brush(text: str) -> tuple[str, str]:
 def _paint(args: argparse.Namespace) -> None:
     """Read the drawing, paint it and save the picture."""
     w, h = args.width, args.height
+    if args.recipe is not None and args.brush:
+        raise CommandError(2, "a recipe names the brushes, so --recipe takes no --brush")
+    shapes = _read(args.drawing, lambda path: read_svg(path, w=w, h=h, margin=MARGIN * min(w, h)))
+    if args.recipe is not None:
+        recipe = _read(args.recipe, read_recipe)
+        image = paint_by_recipe(shapes, recipe, w=w, h=h, seed=args.seed)
+    else:
+        try:
+            image = paint_drawing(shapes, w=w, h=h, brushes=dict(args.brush), seed=args.seed)
+        except ValueError as exc:
+            raise CommandError(2, str(exc)) from exc
+    save_picture(image, args.output, dither=args.seed)
+
+
+def _read[Read](path: Path, reader: Callable[[Path], Read]) -> Read:
+    """What a file holds, or the command's error when it cannot be read as that."""
     try:
-        shapes = read_svg(args.drawing, w=w, h=h, margin=MARGIN * min(w, h))
+        return reader(path)
     except OSError as exc:
-        raise CommandError(1, f"{args.drawing}: {exc.strerror}") from exc
+        raise CommandError(1, f"{path}: {exc.strerror}") from exc
     except ValueError as exc:
         raise CommandError(1, str(exc)) from exc
-    try:
-        image = paint_drawing(shapes, w=w, h=h, brushes=dict(args.brush), seed=args.seed)
-    except ValueError as exc:
-        raise CommandError(2, str(exc)) from exc
-    save_picture(image, args.output, dither=args.seed)

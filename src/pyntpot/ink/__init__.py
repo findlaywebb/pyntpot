@@ -11,6 +11,7 @@ paints shapes that touch, each with its own edge; `separated` turns one wash int
 `fluid_modulate` changes a whole stack of washes by one coarse shallow-water pass.
 To break a wash: `salt` (pale stars), `resist` (masking fluid or wax) and `spatter` (flicked
 drops, as a mask for `wash`).
+To draw in chalk on a toned paper: `pastel` (powder caught by the tooth, and rubbed with a finger).
 To make the masks and fields these take: `filled` (a mask from outlines), `blurred`, `ramp` and
 `resized` (one field from another), `edge_distance` (how far inside a mask), `line_distances`
 (how far along a line and to which side, as `LineDistances`) and `rise_angle` (which way a field
@@ -42,14 +43,16 @@ paper laid back in a ring, with an optional pool, set by `Reserve`).
 To paint a drawing made elsewhere: `read_svg` (an SVG file's shapes, fitted to a canvas) and
 `Shape` (one of them: its lines for `stamp`, its mask for `wash`, and its colours, which may be a
 `Gradient`), and `paint_drawing`, which paints the shapes whole, fills as washes and strokes as ink.
-To make a drawing from points: `Shape.from_points`; `placed` puts shapes
+To make a drawing from points or a mask: `Shape.from_points` and `Shape.from_mask`; to keep one,
+`write_svg`; `placed` puts shapes
 elsewhere, and `select` finds them again by a `Selector`, whole things of a `Group` at a time.
 To draw one again as a hand would: `redraw_line` and `redraw`, as loosely as a `Looseness` says or by
 a `LineChange` of the caller's; `vary`, one thing a `Variation` apart from the next; and `warp`,
 everything moved by one smooth field.
 To say how each kind of part is painted: a `Recipe` holds a `Handling` for each selector, whose
 strengths are a `Grade` each and whose fills and strokes may be a `LayFill` or a `LayStroke` of the
-caller's; `paint_by_recipe` paints the picture and `drawing_layers` gives its layers.
+caller's; `read_recipe` has one from a TOML file; `paint_by_recipe` paints the picture and
+`drawing_layers` gives its layers.
 
 It does not letter, read geographic data or touch the network.
 """
@@ -82,6 +85,7 @@ from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
+from pyntpot.ink.pastel_marks import pastel
 from pyntpot.ink.pen import Pen
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
 from pyntpot.ink.pigment_table import (
@@ -94,6 +98,7 @@ from pyntpot.ink.pigment_table import (
 from pyntpot.ink.placing import placed
 from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.profiles import Along, pigment_densities
+from pyntpot.ink.recipe_file import read_recipe
 from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
 from pyntpot.ink.selecting import Selector, select
 from pyntpot.ink.shape_moving import Variation, vary, warp
@@ -104,6 +109,7 @@ from pyntpot.ink.stamping import stamp, stamp_along
 from pyntpot.ink.stippling import stipple
 from pyntpot.ink.style import PaperStyle, WashStyle
 from pyntpot.ink.svg import read_svg
+from pyntpot.ink.svg_writing import write_svg
 from pyntpot.ink.textures import resist, salt, spatter
 from pyntpot.ink.tinting import TintKind, tint
 from pyntpot.ink.toned_papers import PAPERS
@@ -188,11 +194,13 @@ __all__: list[str] = [
     "paint_by_recipe",
     "paint_drawing",
     "paper_plate",
+    "pastel",
     "pen_casing",
     "pigment",
     "pigment_densities",
     "placed",
     "ramp",
+    "read_recipe",
     "read_svg",
     "redraw",
     "redraw_line",
@@ -216,4 +224,5 @@ __all__: list[str] = [
     "warp",
     "wash",
     "wash_cells",
+    "write_svg",
 ]

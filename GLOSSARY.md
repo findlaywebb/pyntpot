@@ -16,6 +16,7 @@ every page are generated from this file: after an edit, run
 | sheet | The paper's noise fields, seeded; never the map. | `pyntpot.ink.Sheet` | no |
 | toned paper | Paper with a colour of its own, buff to black, that is the middle or the dark of a picture; body colour and chalk are its light. | `pyntpot.ink.PAPERS` | toned paper, toned papers |
 | pulp | What a toned paper shows it is made of: flecks, blotches and fibres lighter and darker than the sheet. | `pyntpot.ink.PaperStyle` | no |
+| pastel | Powder rubbed off a stick by the paper's tooth, in grains with dust between them, and smeared with a finger; chalk is the same mark. | `pyntpot.ink.pastel` | pastel |
 | body colour | A pale pigment that covers what is under it, for light over dark: gouache, or the white of a heightened drawing. | `pyntpot.ink.Pigment` | body colour, body colours |
 | damp | How wet a sheet is, from 0, on which a wash dries as crisp as it was laid, through the usual 1 to a soaked 3; it moves how soft the edges are and not how strong the wash is. | `pyntpot.ink.Sheet` | no |
 | proof | A picture painted small to see how it will look, on the same paper, before it is painted at full size: a sheet with a `scale` under 1. | `pyntpot.ink.Sheet` | no |
@@ -97,7 +98,7 @@ every page are generated from this file: after an edit, run
 | letter cover | A setting's letters filled, as a coverage mask for `wash`: their outlines with the counters open, each letter varied whole. | `pyntpot.letters.Hand` | no |
 | carried face | One of the six faces the package ships, asked for by name: the print hand, an engraver's roman and italic, a copperplate and two cursives. | `pyntpot.letters.face_names` | no |
 | joined face | A face whose letters touch, as a copperplate's or a cursive's do; along a path it is bent and not turned letter by letter. | `pyntpot.letters.face_names` | no |
-| inking | How filled letters are put on paper: how far the hand strays, how far the ink gains and how unevenly it lies. Engraved, penned or pencilled. | `pyntpot.letters.InkingStyle` | no |
+| inking | How filled letters are put on paper: how far the hand strays, how far the ink gains and how unevenly it lies. Engraved, penned, pencilled or crayoned. | `pyntpot.letters.InkingStyle` | no |
 | small capitals | Capitals at 0.78 of the type size, set for the small letters of a text. | `pyntpot.letters.Setting` | small capitals |
 | nib plate | The lettering's own RGBA plate: marks stroked through the ink engine on the paper's colour, composited normally rather than multiplied. The lettering stage keeps it in the fetch cache as `labels-centreline.webp` or `labels-outline.webp`; `nib_rgba` hands it back as arrays without writing it. | `pyntpot.letters.nib_plate`, `pyntpot.letters.nib_rgba`, `pyntpot.letters.letter_over`, `pyntpot.letters.NibSurface` | nib plate, nib plates, Nib plate |
 | leader | [The thin line](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names. | `pyntpot.letters.leader` | leader, leaders |
