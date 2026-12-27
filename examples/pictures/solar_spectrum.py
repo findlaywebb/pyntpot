@@ -6,6 +6,9 @@ line is broader and blacker where the dip is deeper and wider. The curve is the 
 over a line that the measured light confirms. His A and B are left out: they are the
 oxygen of our own air, and this light was gathered above it.
 
+The file has the Sun's light every 10 ångströms, and every 20 in the red, so a line stands as much as 9 from its true
+place: C is ruled at 6572 and lettered 6563. The plate says so.
+
 Under the band are the lines five elements give in a laboratory, and then the spectra of seven kinds of star, hot to
 cool, laid to the same scale: dark where each star gives less light, and ruled in the same way.
 
@@ -18,7 +21,7 @@ import dataclasses
 from pathlib import Path
 
 import numpy as np
-from observatory_kit import GRAPHITE, THICK_PRINT, THIN_PRINT, Folio
+from observatory_kit import THICK_PRINT, THIN_PRINT, Folio
 from painting_kit import blurred, paint_from_command
 
 from pyntpot.ink import Looseness, Pen, WashOptions, grid_lines, misfit, redraw_line, ruled, wash
@@ -64,7 +67,7 @@ STARS = {
     "B3V": "blue-white",
     "A0V": "white",
     "F5V": "yellow-white",
-    "G2V": "yellow, the Sun\u2019s kind",
+    "G2V": "yellow, the Sun's kind",
     "K5V": "orange",
     "M0V": "red",
     "M5V": "red",
@@ -72,7 +75,7 @@ STARS = {
 #: The tints, as a colourist lays them: each a colour, the wavelength it is fullest at, how far it runs to
 #: the red and to the violet of that, and its strength.
 TINTS = (
-    ("#8e1f2e", 7050, 900, 480, 0.62),
+    ("#a11a1f", 7050, 900, 480, 0.60),
     ("#c8372b", 6520, 420, 330, 0.72),
     ("#e07b2c", 6090, 260, 210, 0.78),
     ("#edc33a", 5790, 210, 230, 0.86),
@@ -84,6 +87,8 @@ TINTS = (
     ("#5d3478", 3940, 230, 300, 0.62),
 )
 PRINT = (THIN_PRINT, THICK_PRINT)
+#: How deep a dip is ruled at its lowest, how deep it is filled all across, and what counts as its lowest.
+SEEN, FILLED, HALFWAY = 0.018, 0.35, 0.5
 
 
 def _across(wavelength: np.ndarray | float) -> np.ndarray:
@@ -130,19 +135,14 @@ def _ruled_lines(
     strokes, widths = [], []
     for at, d, low in zip(fine, deep, lowest, strict=True):
         # A dip is one line; where it is broad and deep the engraver fills it with more beside it.
-        if (low > 0.5 and d > 0.018) or d > 0.17:  # noqa: PLR2004
-            x = float(_across(at)) + rng.normal(0, 0.3)
-            strokes.append(
-                np.array(
-                    [
-                        [x, top + rng.normal(0, 1.4)],
-                        [x + rng.normal(0, 0.4), foot + rng.normal(0, 1.4)],
-                    ]
-                )
-            )
-            widths.append(
-                np.full(2, 0.55 + 4.6 * min(d, 0.45) if low > 0.5 else 0.5 + 3.4 * min(d, 0.5))  # noqa: PLR2004
-            )
+        bottom = low > HALFWAY
+        if not (bottom and d > SEEN) and d <= FILLED:
+            continue
+        x = float(_across(at)) + rng.normal(0, 0.3)
+        head, end = top + rng.normal(0, 1.4), foot + rng.normal(0, 1.4)
+        strokes.append(np.array([[x, head], [x + rng.normal(0, 0.4), end]]))
+        wide = 0.55 + 4.6 * min(d, 0.45) if bottom else 0.5 + 3.4 * min(d, 0.5)
+        widths.append(np.full(2, wide))
     return strokes, widths
 
 
@@ -159,14 +159,14 @@ def _tinted(whole: Folio, top: float, foot: float, light: np.ndarray, seed: int)
     streak = 0.62 + 0.5 * page.noise((900, 17), seed + 1) + 0.28 * page.noise((260, 5), seed + 2)
     runs = 60 * (page.noise((70, 160), seed + 3) - 0.5)
     options = WashOptions(wobble=0.4, dry=0.6, rim_px=4, gran=0.28, tooth=0.16, uneven=0.16)
+    # A band is masked at its edges, so they are crisp, and only its colours run.
+    dry = dataclasses.replace(page.sheet, damp=0.2)
     layers = []
     for n, (colour, fullest, to_red, to_blue, body) in enumerate(TINTS):
         off = wave - fullest + runs
         bell = np.exp(-(np.abs(off / np.where(off > 0, to_red, to_blue)) ** 2.4))
         density = np.clip(cover * bell * streak, 0, 1)
-        laid = wash(
-            density, page.sheet, body=0.86 * body, pool=0.10 if n % 2 else 0.05, options=options
-        )
+        laid = wash(density, dry, body=0.9 * body, pool=0.10 if n % 2 else 0.05, options=options)
         layers.append((laid, colour, 0.12))
     page = page.glaze(layers)
     # Where a star gives less light its band is glazed darker, in a neutral tint.
@@ -327,18 +327,18 @@ def _lettered(page: Folio, data: dict[str, np.ndarray], names: list[Setting]) ->
         notes = [
             Setting(
                 "His A and B, in the red, are not here: they are the",
-                32,
-                anchor=(LEFT + 60, CURVE_FOOT - 44 + 0),
+                41,
+                anchor=(LEFT + 60, CURVE_FOOT - 76),
             ),
             Setting(
                 "oxygen of our own air, and this light was gathered above it.",
-                32,
-                anchor=(LEFT + 60, CURVE_FOOT - 8),
+                41,
+                anchor=(LEFT + 60, CURVE_FOOT - 24),
             ),
         ]
     feet = [
         "The lines are ruled where the measured light dips, broader where the dip is deeper. Under them, where five elements have their lines in a laboratory: hydrogen is C and F, sodium D,",
-        "magnesium b, calcium H and K, iron E. Below, seven kinds of star from the hottest to the coolest; dark is where each gives less light. Figures are wavelengths in ångströms.",
+        "magnesium b, calcium H and K, iron E. Below, seven kinds of star from the hottest to the coolest; dark is where each gives less light. Figures are ångströms: the Sun is sampled every 10 or 20, so a line may stand 9 off.",
     ]
     words = [
         Setting(line, 31, anchor=(LEFT - 196, TALL - 92 + 40 * n)) for n, line in enumerate(feet)
@@ -368,18 +368,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         (LEFT, RIGHT),
         (BAND[0] - 1, BAND[1] + 1),
     )
-    page = page.glaze(
-        [
-            (
-                0.4
-                * page.density(
-                    ruled(guides, over_px=30, slack_px=1.5, seed=50), Pen.pencil(1.3), seed=50
-                ),
-                GRAPHITE,
-                0.2,
-            )
-        ]
-    )
+    page = page.pencil(ruled(guides, over_px=30, slack_px=1.5, seed=50), 1.8, seed=50)
     page = _tinted(page, *BAND, _smooth(data["sun"], 8), 60)
     kinds = [str(kind) for kind in data["star_type"]]
     for n, kind in enumerate(STARS):

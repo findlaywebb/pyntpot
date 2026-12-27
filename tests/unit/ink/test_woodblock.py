@@ -175,6 +175,17 @@ class TestPrint:
         assert np.corrcoef(one[inside].ravel(), two[inside].ravel())[0, 1] > 0.8
         assert abs(np.corrcoef(one[inside].ravel(), three[inside].ravel())[0, 1]) < 0.2
 
+    def test_fibres_kept_from_one_block_are_not_used_on_other_paper(self, disc):
+        """A sheet whose paper or seed is changed between two blocks prints as a sheet that began so."""
+        used, begun = (Sheet(w=W, h=H, gran_px=4, seed=5) for _ in range(2))
+        first = print_block(disc, used)
+        assert np.array_equal(first, print_block(disc, used))
+        used.paper = begun.paper = 1 - used.paper
+        used.seed = begun.seed = 9
+        after = print_block(disc, used)
+        assert np.array_equal(after, print_block(disc, begun))
+        assert not np.array_equal(after, first)
+
     def test_hard_wood_prints_pale(self, sheet):
         """The plank's lines are paler by the share asked for, where the field is at its height."""
         plank = np.zeros((H, W), np.float32)

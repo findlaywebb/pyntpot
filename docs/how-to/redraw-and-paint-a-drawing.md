@@ -91,14 +91,8 @@ the lower left wing has the class `unfinished`.
 | Pen strokes for the tone | `fill = "hatch"`, and `follow = ".vein"` for strokes that run with the veins |
 | Nothing painted, and nothing hidden | `leave_out = true` |
 
-To let the colours of one thing run together, as wet paint does, give each of its parts the fill `"wet"`:
-
-```toml
-[part.".wing,.dark,.black,.yellow"]
-fill = "wet"
-```
-
-A thing is the innermost `g` that the parts are in, or a `use` of it. Its parts are laid in one sheet of water, from the back to the front, and
+To let the colours of one thing run together, as wet paint does, set `fill = "wet"` on each of its parts. For the butterfly that is an entry
+for `.wing,.dark,.black,.yellow` after the others; its recipe as it stands has none. A thing is the innermost `g` that the parts are in, or a `use` of it. Its parts are laid in one sheet of water, from the back to the front, and
 the edge of them all stays hard. `wait` says how long the first has been drying when a part is dropped in:
 
 | `wait` | What becomes of a dark spot on a wing |
