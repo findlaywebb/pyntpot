@@ -52,6 +52,6 @@ a table of figures had to learn all of that before the first line was drawn.
 
 ## Consequences
 
-- No golden, pinned hash or docs image moves, and the gallery's own scripts are as they were.
+- No golden, pinned hash or docs image moves, and the gallery's own scripts are as they were. Five docs images are new, `chart-from-a-table-*.webp`, for the how-to.
 - 42 names are public, and each is pinned.
 - Words that meet are not moved. A chart with crowded names is set by hand, with `off` on a note and `Drawn`.

@@ -33,30 +33,40 @@ RULED = [
     charts.Frame(plate, room_px=12),
     charts.Grid(plate, up=pounds.every(200)),
     charts.Axis(plate, "foot", gap_px=26),
-    charts.Axis(plate, "right", pounds.every(200), name="Thousands", gap_px=26),
+    charts.Axis(plate, "right", pounds.every(200), gap_px=26),
 ]
 
-imports = charts.Curve(plate, TABLE["Year"], TABLE["Imports"], "#c98f1f", name="Line of Imports")
-exports = charts.Curve(plate, TABLE["Year"], TABLE["Exports"], "#b3243c", name="Line of Exports")
+imports = charts.Curve(
+    plate, TABLE["Year"], TABLE["Imports"], "#c98f1f", name="Line of Imports", name_at=0.45
+)
+exports = charts.Curve(
+    plate, TABLE["Year"], TABLE["Exports"], "#b3243c", name="Line of Exports", name_at=0.2
+)
 CURVES = [imports, exports]
 
 AGAINST = [charts.Between(imports, exports, "#d98f8a", "#8fae7a")]
 
 WORDS = [
-    charts.Title("Imports & Exports\nto and from the East Indies\nfrom 1700 to 1780", (310, 100)),
-    charts.Note(plate, "The Balance\nagainst England", to=(1741, 720)),
+    charts.Title(
+        "Imports & Exports\nto and from the East Indies\nfrom 1700 to 1780", (300, 96), size=0.85
+    ),
+    charts.Note(plate, "The Balance\nagainst England", to=(1735, 640)),
 ]
+
+NOTE = "In thousands of pounds a year."
+CREDIT = "Figures read from William Playfair's plate of 1786."
 
 STEPS = [RULED, CURVES, AGAINST, WORDS]
 
 
 def chart(step: int = len(STEPS), manner: str = "engraving") -> charts.Chart:
     """The chart after a step, in one of three manners."""
+    done = step == len(STEPS)
     return charts.Chart(
-        size=(960, 640),
+        size=(960, 660),
         parts=[part for parts in STEPS[:step] for part in parts],
-        note="In thousands of pounds a year." if step == len(STEPS) else "",
-        credit="Figures read from William Playfair's plate of 1786." if step == len(STEPS) else "",
+        note=NOTE if done else "",
+        credit=CREDIT if done else "",
         manner=MANNERS[manner],
     )
 

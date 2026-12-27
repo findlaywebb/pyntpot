@@ -126,7 +126,6 @@ every page are generated from this file: after an edit, run
 | tallies | Counts as piles of small bars, each pile off its own place, as deaths are off a street. | `pyntpot.charts.Tallies` | no |
 | coil | Amounts as lengths of ribbon wound from the outside in, one ribbon or several side by side. | `pyntpot.charts.Coil` | no |
 | flow band | A way across a panel, as wide as the amount that goes along it. | `pyntpot.charts.FlowBand` | flow band, flow bands |
-| credit | The small line at a chart's foot that says whose figures they are. | `pyntpot.charts.Chart` | no |
 
 ### Maps
 

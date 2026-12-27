@@ -120,7 +120,6 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-tallies"></span>tallies | Counts as piles of small bars, each pile off its own place, as deaths are off a street. | `pyntpot.charts.Tallies` |
 | <span id="term-coil"></span>coil | Amounts as lengths of ribbon wound from the outside in, one ribbon or several side by side. | `pyntpot.charts.Coil` |
 | <span id="term-flow-band"></span>flow band | A way across a panel, as wide as the amount that goes along it. | `pyntpot.charts.FlowBand` |
-| <span id="term-credit"></span>credit | The small line at a chart's foot that says whose figures they are. | `pyntpot.charts.Chart` |
 
 ## Maps
 
