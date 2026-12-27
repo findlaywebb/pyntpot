@@ -37,6 +37,13 @@ with the hairs, 5 to 10 pixels wide and 40 to 80 long, where the hairs led, and 
   steps and hairs go through together, their parts of the fine grid set out like tiles on one. A large stroke is a batch of one, so there is one way of working and not two, and a test holds a crowd to
   the same strokes laid singly. `stamp_many` (0112) has the same plan, and could not be used: it adds up the tracks of a `Brush`, and this mark is the most that any hair reaches.
 
+- **A woodblock print is another craft, and gets its own six names**: `cut_block`, `print_block`, `Impression`, `wood_grain`, `bokashi` and `emboss`. None is a wash, since nothing in a print has
+  a pooled rim. Colour and bare fibres were matched by eye with the Metropolitan Museum's scan of Hokusai's great wave.
+- **A block is cut in straight facets, each fitted to the outline it replaces.** `traced` and `thinned` alone keep points of the outline, so a facet lay inside the curve and a thin bar came out tapered. Fitted, a line
+  keeps its width.
+- **The fibres that stay bare are the sheet's and not the block's**, so every colour misses the same places, as on a real sheet. What the baren did is the block's own, by its seed.
+- **Register is a shift on the impression**, a number the painter picks for each block. `misfit` (0114) lets an edge stray by the inch, as a colourist does, and a block cannot.
+
 ## Alternatives
 
 - **Vocabulary in the engine.** `bamboo_leaf`, `axe_cut` and their kind were planned as public functions. They are a painter's habits, and are retuned with every picture, so they

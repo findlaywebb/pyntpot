@@ -54,3 +54,16 @@ their places, so the lattice is regular and never quite. One black stone prints 
 forms are turned with a stipple `tint` on that bare paper; a buff, a grey and a little red are printed under it through `misfit`.
 
 **Data.** After the manner of Ernst Haeckel's plates in *Report on the Radiolaria collected by H.M.S. Challenger* (1887) and *Kunstformen der Natur* (1904), both long out of copyright. The forms are likenesses of fourteen genera, built by rule; no figure of his is copied and no specimen was measured.
+
+## A drawer of British butterflies
+
+![A mahogany drawer lined with stained cream paper, holding nine pinned butterflies above small handwritten labels: swallowtail, peacock, red admiral, brimstone, marbled white, a worn small tortoiseshell, small copper, orange-tip and common blue. A tenth label, for a purple emperor, has only a pin above it](natural-history/butterfly-drawer.webp)
+
+*Painted by `examples/pictures/butterfly_drawer.py`.*
+
+Only the right wings were drawn, as an SVG file of our own; `placed` turns them over for the left, and `vary` alters each wing a
+little, so that no two match. Three recipes paint every wing in turn: a `wash` of thick colour, `hatch` in a darker one that follows the
+veins, and fine strokes of body colour where the light from the top left catches the scales. The fringes and the fur are
+drawn a hair at a time.
+
+**Data.** The wings were drawn for this picture and are under the package's licence. They show the kinds, at their usual spans, and no real specimens; the labels say when and where each flies in Britain, and record no capture.

@@ -1,4 +1,4 @@
-"""Three pours and one dark stroke: an abstract in wash, 680 pixels wide.
+"""Three pours worked wet and one dry stroke: an abstract in wash, 680 pixels wide.
 
 One idea, large and small: warm runs into cool in one place only, and everything else keeps away from it.
 """
@@ -9,26 +9,24 @@ from pathlib import Path
 import numpy as np
 
 from pyntpot.ink import (
+    BrushStroke,
     Canvas,
     Colour,
+    Dip,
     Looseness,
     PaperStyle,
     Sheet,
-    WashOptions,
-    blurred,
-    brush_from_id,
-    charge,
+    Tuft,
+    WetWash,
     composite,
     filled,
-    ink_lines,
+    lay_strokes,
     paper_plate,
     pigment,
     ramp,
     redraw_line,
-    resist,
     rgb,
     save_image,
-    wash,
 )
 
 W, H, SEED = 680, 500, 12
@@ -37,72 +35,51 @@ W, H, SEED = 680, 500, 12
 def pour(
     middle: tuple[float, float], reach: tuple[float, float], turn: float, seed: int
 ) -> np.ndarray:
-    """The outline of a pour: round where it was tipped out, drawn out to one side where it ran."""
+    """Where a pour was tipped out: a mask, round at one end and drawn out to one side where it ran."""
     round_ = np.linspace(0, 2 * np.pi, 160)
     swell = 1 + 0.16 * np.cos(2 * round_ + seed) + 0.07 * np.cos(3 * round_ + 2.3 * seed)
     x, y = reach[0] * swell * np.cos(round_), reach[1] * swell * np.sin(round_)
-    line = (
-        np.column_stack([x * np.cos(turn) - y * np.sin(turn), x * np.sin(turn) + y * np.cos(turn)])
-        + middle
-    )
-    return redraw_line(line, Looseness(sway_px=7, sway_cell_px=55, tremor_px=0.7), seed=seed)[0]
+    turned = [x * np.cos(turn) - y * np.sin(turn), x * np.sin(turn) + y * np.cos(turn)]
+    loose = Looseness(sway_px=7, sway_cell_px=55, tremor_px=0.7)
+    return filled([redraw_line(np.column_stack(turned) + middle, loose, seed=seed)[0]], w=W, h=H)
 
 
 def main(out_dir: Path) -> Path:
     """Paint it."""
-    sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED, fibre=0.35, damp=0.8)
+    sheet = Sheet(w=W, h=H, gran_px=4.0, seed=SEED, kind="cold")
     style = PaperStyle(
         paper_hex=Colour("#f4eddd"), paper_foxing=0.0, paper_vignette=0.0, paper_worn=0.0
     )
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 
-    # The tone of each pour is decided by where the water went, not by its outline.
-    blue = filled([pour((150, 330), (330, 205), -0.42, 1)], w=W, h=H)
-    ochre = filled([pour((470, 128), (150, 62), 0.62, 2)], w=W, h=H)
-    grey = filled([pour((604, 330), (22, 9), -0.3, 3)], w=W, h=H)
+    # Water goes down first where the two are to meet, so that there, and only there, both edges are soft.
+    wet = WetWash(sheet, tilt=(0.0, 0.1), seed=3)
+    wet.fill(pour((372, 176), (74, 40), 0.9, 4), {}, water=0.8)
+    wet.wait(0.05)
     ran = ramp(y - 0.5 * x, -90, 330)
-    deep = wash(
-        blue,
-        sheet,
-        body=blue * (0.12 + 0.72 * ran),
-        pool=0.34 * blue,
-        options=WashOptions(rim_px=4, gran=0.5, bleed_px=9),
-    )
-    warm = wash(
-        ochre,
-        sheet,
-        body=ochre * (0.62 - 0.42 * ramp(x, 330, 560)),
-        pool=0.2 * ochre,
-        options=WashOptions(rim_px=3, gran=0.12),
-    )
-    haze = wash(grey, sheet, body=0.22, pool=0.12, options=WashOptions(rim_px=3))
+    wet.fill(pour((150, 330), (330, 205), -0.42, 1), {"ultramarine": 0.14 + 0.6 * ran})
+    wet.fill(pour((476, 122), (150, 62), 0.62, 2), {"yellow_ochre": 0.62 - 0.4 * ramp(x, 330, 560)})
+    wet.wait(0.04)
+    wet.fill(pour((392, 158), (30, 9), 1.0, 4), {"quinacridone_rose": 0.8}, water=1.5)
+    # Half dry, one drop of clean water let into the blue runs back and leaves a ring.
+    wet.wait(0.75)
+    wet.fill(pour((120, 386), (26, 20), 0.3, 6), {}, water=5)
+    layers = wet.dry()
 
-    # Where the two are wet together, and only there, rose is dropped in and runs both ways.
-    both = blurred(blue, 16) * blurred(ochre, 16)
-    drop = filled([pour((396, 150), (34, 10), 1.0, 4)], w=W, h=H)
-    rose = charge(0.62 * drop, sheet, reach_px=74, wet=np.clip(4 * both, 0, 1), seed=5)
-
-    dry, _ = brush_from_id("MAJ4-e", 30.0)
-    wax = ink_lines(
-        [np.array([[-10, 396], [120, 330], [270, 318], [330, 336]])], dry, sheet, seed=6
+    # The one dry mark: a brush with little in it, laid over, that breaks on the paper before it stops.
+    drag = BrushStroke(
+        points=[(346, 474), (428, 420), (520, 398), (652, 406)],
+        tuft=Tuft(width_px=34, split=0.85, grain=0.6),
+        dip=Dip(ink=0.8, wet=0.4, carry=9),
+        press=[(0, 0.5), (0.2, 1.0), (1, 0.6)],
+        lean=0.6,
+        speed=0.7,
+        seed=7,
     )
-    deep = resist(deep, wax, sheet, grip=0.55)
-    drag = np.array([[352, 470], [430, 418], [520, 396], [640, 402]])
-    dark = (
-        ink_lines([drag], dry, sheet, seed=7, widths=[np.array([0.7, 1.2, 1.0, 0.8, 0.5])]) * 0.85
-    )
+    dark = lay_strokes(np.zeros((H, W), np.float32), [drag], sheet)
 
-    layers = [
-        (warm, "yellow_ochre"),
-        (deep, "ultramarine"),
-        (rose, "quinacridone_rose"),
-        (haze, "paynes_grey"),
-        (dark, "indigo"),
-    ]
     page = paper_plate(sheet, Canvas.pixels(w=W, h=H), style)
-    page = composite(
-        [(density, rgb(pigment(name).colour)) for density, name in layers], page, style
-    )
+    page = composite([*layers, (dark, rgb(pigment("indigo").colour))], page, style)
     path = out_dir / "three-pours.png"
     save_image(np.clip(page, 0, 1), path)
     return path

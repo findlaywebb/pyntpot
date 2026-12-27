@@ -7,6 +7,7 @@ import pytest
 
 from pyntpot.ink.hand_colouring import hand_colour, misfit
 from pyntpot.ink.sheet import Sheet
+from pyntpot.ink.washing import wash
 
 H, W = 200, 300
 
@@ -16,6 +17,17 @@ def block() -> np.ndarray:
     cover = np.zeros((H, W), np.float32)
     cover[50:150, 60:240] = 1
     return cover
+
+
+def _left_edge(laid: np.ndarray) -> np.ndarray:
+    """Where the colour begins on each row through the middle of the shape."""
+    rows = laid[len(laid) * 3 // 10 : len(laid) * 7 // 10]
+    return (rows > 0.15).argmax(axis=1)
+
+
+def _grain(laid: np.ndarray) -> float:
+    """How far a pixel in the middle of the shape is from the one beside it."""
+    return float(np.abs(np.diff(laid[80:120, 80:220])).mean())
 
 
 class TestMisfit:
@@ -50,6 +62,19 @@ class TestMisfit:
         moved = misfit(block(), miss_px=0, shift_px=(3, -2))
         assert np.array_equal(moved[48:148, 63:243], np.ones((100, 180), np.float32))
         assert moved.sum() == block().sum()
+
+    @pytest.mark.parametrize("shift", [(3.0, -2.0), (-3.0, 2.0)], ids=["right-up", "left-down"])
+    def test_a_mask_to_the_edges_of_the_page_leaves_bare_what_it_moves_off(
+        self, shift: tuple[float, float]
+    ) -> None:
+        """A full page moved over is full up to its far edges, and bare for its shift times the scale at the others."""
+        page = np.ones((H, W), np.float32)
+        assert np.array_equal(misfit(page, miss_px=0), page)
+        moved = misfit(page, miss_px=0, shift_px=shift, scale=2.0)
+        across, down = (int(2 * by) for by in shift)
+        page[:, slice(0, across) if across > 0 else slice(across, None)] = 0
+        page[slice(0, down) if down > 0 else slice(down, None)] = 0
+        assert np.array_equal(moved, page)
 
     def test_a_scale_is_the_same_misses_larger(self) -> None:
         """At twice the scale the edge lies where it did, doubled, to a pixel."""
@@ -87,6 +112,28 @@ class TestHandColour:
         assert down[120:140, 80:220].mean() > 1.15 * down[60:80, 80:220].mean()
         left = hand_colour(block(), sheet, runs=math.pi)
         assert left[60:140, 70:100].mean() > 1.15 * left[60:140, 200:230].mean()
+
+    def test_it_misses_as_far_as_asked_on_a_sheet_of_any_scale(self) -> None:
+        """With no miss its edge is the shape's; a miss of 8 strays, by the seed and twice as far at twice the scale."""
+        cover = block()
+        sheet = Sheet(w=W, h=H, gran_px=4.0, seed=3, damp=0)
+        near, far, other = (
+            _left_edge(hand_colour(cover, sheet, miss_px=miss, seed=seed))
+            for miss, seed in ((0, 1), (8, 1), (8, 2))
+        )
+        assert np.abs(near - 60).max() < 2
+        assert 3 < np.abs(far - near).max() < 10
+        assert np.abs(far - other).max() > 2
+        large = Sheet(w=2 * W, h=2 * H, gran_px=4.0, seed=3, damp=0, scale=2.0)
+        twice = hand_colour(cover.repeat(2, 0).repeat(2, 1), large, miss_px=8, seed=1)
+        assert np.abs(_left_edge(twice)[::2] / 2 - far).max() < 2.5
+
+    def test_it_is_flatter_than_a_wash_on_bare_paper(self) -> None:
+        """Colour put on quickly over a print granulates less than half as much as a painter's wash does."""
+        sheet = Sheet(w=W, h=H, gran_px=4.0, seed=3)
+        flat = hand_colour(block(), sheet, body=0.4, miss_px=0)
+        painted = wash(block(), sheet, body=0.4, pool=0.14)
+        assert _grain(flat) < 0.5 * _grain(painted)
 
     def test_its_body_is_its_density(self) -> None:
         """Halfway along, the wash is about as dense as asked, and it keeps near its shape."""
