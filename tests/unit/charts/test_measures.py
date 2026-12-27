@@ -164,3 +164,9 @@ def test_a_value_comes_back_from_its_share(measure, values) -> None:
         assert back == pytest.approx(values)
     else:
         assert back.tolist() == np.asarray(values).tolist()
+
+
+def test_january_is_a_month_within_one_year() -> None:
+    """Over a year the first of January is lettered as a month, and over ten as the year."""
+    assert Dates("2025-01-01", "2025-12-31").text("2025-01-01") == "Jan."
+    assert Dates("2015-01-01", "2025-12-31").text("2025-01-01") == "2025"

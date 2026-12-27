@@ -66,6 +66,31 @@ class Panel:
         return cls((_SIDE * w, _OVER * h, (1 - _SIDE) * w, (1 - _UNDER) * h), across, up)
 
     @classmethod
+    def to_scale(
+        cls, box: Box, across: tuple[float, float], up: tuple[float, float], *, squeeze: float = 1.0
+    ) -> Self:
+        """A panel as large as fits a box on which one is as long across as it is up: a map in kilometres, a plan.
+
+        Args:
+            box: The room there is, in full-size pixels. The panel is in the middle of it.
+            across: The values at the left and the right edge.
+            up: The values at the foot and the head.
+            squeeze: How long one across is beside one up, when they are not of a length.
+
+        Raises:
+            ValueError: When an edge is not past the other.
+        """
+        (west, east), (south, north) = across, up
+        if not (west < east and south < north):
+            raise ValueError(f"a map runs west to east and south to north, got {across} and {up}")
+        left, top, right, bottom = box
+        wide = (east - west) * squeeze
+        px_each = min((right - left) / wide, (bottom - top) / (north - south))
+        w, h = wide * px_each / 2, (north - south) * px_each / 2
+        x, y = (left + right) / 2, (top + bottom) / 2
+        return cls((x - w, y - h, x + w, y + h), Linear(west, east), Linear(south, north))
+
+    @classmethod
     def of_map(cls, box: Box, lngs: tuple[float, float], lats: tuple[float, float]) -> Self:
         """A panel over longitudes and latitudes, as large as fits a box and with the land its right shape.
 
@@ -80,15 +105,7 @@ class Panel:
         Raises:
             ValueError: When an edge is not to the east or the north of the other.
         """
-        (west, east), (south, north) = lngs, lats
-        if not (west < east and south < north):
-            raise ValueError(f"a map runs west to east and south to north, got {lngs} and {lats}")
-        left, top, right, bottom = box
-        wide = (east - west) * math.cos(math.radians((south + north) / 2))
-        per_degree = min((right - left) / wide, (bottom - top) / (north - south))
-        w, h = wide * per_degree / 2, (north - south) * per_degree / 2
-        x, y = (left + right) / 2, (top + bottom) / 2
-        return cls((x - w, y - h, x + w, y + h), Linear(west, east), Linear(south, north))
+        return cls.to_scale(box, lngs, lats, squeeze=math.cos(math.radians(sum(lats) / 2)))
 
     def at(self, across: npt.ArrayLike, up: npt.ArrayLike) -> np.ndarray:
         """Where values fall: `(n, 2)` full-size pixels. One value is taken with each of the other's.

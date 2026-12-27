@@ -1,7 +1,8 @@
 """The manners ready made: how four kinds of plate were made.
 
 Key values: `COPPER_ENGRAVING`, William Playfair's, cut in copper and coloured by hand; `LITHOGRAPH`, Charles Joseph
-Minard's and Florence Nightingale's, drawn on stone and printed in tints.
+Minard's and Florence Nightingale's, drawn on stone and printed in tints; `DRAWING_BOARD`, W. E. B. Du Bois's and his
+students', brushed in body colour and lettered with a pen and a set square.
 
 They are settings and nothing else; `dataclasses.replace` changes one.
 """
@@ -71,3 +72,24 @@ LITHOGRAPH = Manner(
     slack_px=0.5,
 )
 """A chalk lithograph of about 1860: flat tints with the grain of the stone in them, laid a little off their lines."""
+
+_RULING = replace(Pen.ruling(1.7), skip=0.08, dip_px=0.0)
+
+DRAWING_BOARD = Manner(
+    paper=_paper("#e4dbcb", 0.12),
+    black=Colour("#2b2624"),
+    pots=("#b0182f", "#f0c318", "#596aa1", "#2b5946", "#dc9599", "#a58d72", "#d6d0c0"),
+    pens=Pens(
+        hair=replace(Pen.pencil(1.2), ink=0.5),
+        fine=_RULING,
+        outline=replace(_RULING, width_px=1.9),
+        heavy=replace(_RULING, width_px=3.0),
+    ),
+    colouring=Colouring(kind="gouache", body=0.89, miss_px=2.4),
+    faces=Faces(between="engraver-roman", words="engraver-roman"),
+    hand=Looseness(sway_px=0.5, sway_cell_px=160, tremor_px=0.15, ends_px=2, corner_px=1),
+    slack_px=0.8,
+    ruled_capitals=True,
+)
+"""A drawing board of 1900: opaque colour in streaks that follow each shape, a thin whole line round it, square-cornered
+capitals, and the pencil lines it was all set out on."""

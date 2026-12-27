@@ -29,10 +29,43 @@ def test_what_is_left_over_is_a_shorter_bar() -> None:
     assert [float(np.ptp(bar[:, 0])) for bar in pile] == pytest.approx([20, 20, 10])
 
 
-def test_a_tall_pile_goes_on_beside_itself() -> None:
-    """Five bars no more than two high are three columns, evenly about the place."""
-    (pile,) = Tallies(PANEL, [(50, 50)], [5], tall=2, long_px=20, gap_px=2).piles()
-    assert [float(bar[:, 0].mean()) for bar in pile] == pytest.approx([477, 477, 500, 500, 523])
+def test_rows_go_on_away_from_the_place() -> None:
+    """Seven in rows of five are a row of five and one of two begun at the same end, a bar and a gap further off."""
+    (pile,) = Tallies(PANEL, [(50, 50)], [7], row=5, long_px=20, gap_px=2, thick_px=6).piles()
+    assert [float(bar[:, 0].mean()) for bar in pile[:5]] == pytest.approx([454, 477, 500, 523, 546])
+    assert [float(bar[:, 0].mean()) for bar in pile[5:]] == pytest.approx([454, 477])
+    assert [float(bar[0, 1]) for bar in pile[4:6]] == pytest.approx([495, 487])
+
+
+def test_a_pile_may_stand_off_its_place_and_to_one_side() -> None:
+    """The first bar begins so far off, and each pile is moved along its row by its own amount, to its right."""
+    piles = Tallies(
+        PANEL, [(10, 50), (50, 50)], [1, 1], off_px=20, slide_px=[0, 30], thick_px=6
+    ).piles()
+    assert [float(pile[0][:, 0].mean()) for pile in piles] == pytest.approx([100, 530])
+    assert piles[0][0][0, 1] == pytest.approx(477)
+
+
+def test_a_hand_lays_the_bars_unevenly_and_loses_none() -> None:
+    """There are as many as were counted, none is just where a ruler has it, and none is further off than 3 pixels."""
+    tallies = Tallies(PANEL, [(50, 90)], [43], row=5, away=90)
+    laid, ruled = (
+        np.array(tallies.drawn(COPPER_ENGRAVING).lines[0].lines),
+        np.array(tallies.piles()[0]),
+    )
+    assert len(laid) == 43
+    order = np.lexsort((ruled[:, 0, 1], -ruled[:, 0, 0]))
+    strays = np.hypot(*(laid - ruled[order]).mean(axis=1).T)
+    assert strays.min() > 0
+    assert strays.max() < 3
+
+
+def test_the_ground_is_cleared_round_a_pile() -> None:
+    """The clearing is 4 pixels larger than the bars on every side, and an empty place has none."""
+    tallies = Tallies(PANEL, [(10, 50), (30, 50)], [3, 0], long_px=20, thick_px=6, gap_px=4)
+    (clear,) = tallies.drawn(COPPER_ENGRAVING).clear
+    assert (clear[:, 0].min(), clear[:, 0].max()) == pytest.approx((86, 114))
+    assert (clear[:, 1].min(), clear[:, 1].max()) == pytest.approx((466, 500))
 
 
 def test_piles_stand_off_a_street_on_their_own_side() -> None:

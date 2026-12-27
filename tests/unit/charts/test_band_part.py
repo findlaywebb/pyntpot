@@ -75,6 +75,22 @@ def test_a_thin_band_is_true_and_has_a_line_down_it() -> None:
     assert [line.tolist() for line in hair.lines] == [[[500, 400], [900, 400]]]
 
 
+def test_one_amount_goes_the_whole_way() -> None:
+    """A single number is every stretch's, and it is lettered once."""
+    path = [(10, 10), (50, 10), (80, 40)]
+    band = Band(PANEL, path, 3000, 0.01, figures=True)
+    assert [_across(edges) for edges in band.edges()] == pytest.approx([30, 30])
+    assert len(band.drawn(LITHOGRAPH).words) == 1
+
+
+def test_a_figure_may_be_in_another_unit_and_size() -> None:
+    """Gigawatt hours are lettered as terawatt hours, half as large again."""
+    path = [(10, 10), (50, 10)]
+    band = Band(PANEL, path, 10654, 0.01, figures=lambda gwh: f"{gwh / 1000:.1f}", figure_size=1.5)
+    (word,) = band.drawn(LITHOGRAPH).words
+    assert (word.text, word.size) == ("10.7", LITHOGRAPH.type_size(1.5))
+
+
 def test_a_figure_is_across_a_wide_band_and_beside_a_narrow_one() -> None:
     """Both are written up the page across the way, and an amount that has not changed is written once."""
     path = [(10, 10), (40, 10), (60, 10), (90, 10)]
@@ -84,6 +100,27 @@ def test_a_figure_is_across_a_wide_band_and_beside_a_narrow_one() -> None:
     assert wide[:, 1].mean() == pytest.approx(400)
     assert wide[0, 1] > wide[1, 1]
     assert narrow[:, 1].mean() < 398
+
+
+def test_the_figures_of_two_bands_on_one_way_are_on_their_own_sides() -> None:
+    """What is too wide for its band stands to the left of the left one and to the right of the right one."""
+    path = [(10, 10), (50, 10)]
+    left, right = (
+        np.asarray(
+            Band(PANEL, path, [500], 0.01, side=side, figures=True).drawn(LITHOGRAPH).words[0].path
+        )
+        for side in ("left", "right")
+    )
+    assert left[:, 1].mean() < 395
+    assert right[:, 1].mean() > 405
+
+
+@pytest.mark.parametrize("path", [[(10, 10), (30, 45)], [(30, 45), (10, 10)], [(10, 45), (30, 10)]])
+def test_no_figure_is_upside_down(path) -> None:
+    """Whichever way a steep stretch runs its figure reads from left to right."""
+    (word,) = Band(PANEL, path, [500], 0.01, figures=True).drawn(LITHOGRAPH).words
+    line = np.asarray(word.path)
+    assert line[1, 0] > line[0, 0]
 
 
 @pytest.mark.parametrize(
