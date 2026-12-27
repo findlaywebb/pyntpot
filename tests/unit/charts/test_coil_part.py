@@ -65,9 +65,21 @@ def test_nothing_is_no_length() -> None:
         ({"amounts": [1, None]}, "amount 1 is nan"),
         ({"amounts": [1, 2], "colours": ["#111111"]}, "amounts has 2, colours has 1"),
         ({"amounts": [1], "thick_px": 0}, "thick_px are over 0"),
+        ({"amounts": [1], "px_each": float("nan")}, "px_each and thick_px are over 0"),
+        ({"amounts": [1], "gap_px": float("nan")}, "gap_px and lead_px 0 or more"),
         ({"amounts": [1000000]}, "px_each may be up to 0.0"),
+        ({"amounts": [1, float("inf")]}, "amount 1 is inf"),
     ],
-    ids=["under-nought", "missing", "colours", "no-width", "too-long"],
+    ids=[
+        "under-nought",
+        "missing",
+        "colours",
+        "no-width",
+        "no-length-known",
+        "no-gap-known",
+        "too-long",
+        "without-end",
+    ],
 )
 def test_a_table_that_is_no_coil_is_refused(given, message) -> None:
     """The message says which amount, or how long the ribbon may be."""

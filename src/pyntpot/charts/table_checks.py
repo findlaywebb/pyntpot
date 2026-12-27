@@ -1,12 +1,13 @@
 """What a part asks of the table it is given, and how it says what is wrong with it.
 
 Key functions: `numbers`, a column as an array with NaN for a gap; `as_long_as`, columns of one length; `all_there`, a
-column with no gap; `on_the_side`, no value past an end of its measure.
+column of numbers with no gap; `none_missing`, the same of places on a measure, which may be dates; `among`, what is picked
+out of a column is in it; `on_the_side`, no value past an end of its measure.
 
 Every message names the part, the row, the value and what the value should have been.
 """
 
-from collections.abc import Sequence, Sized
+from collections.abc import Collection, Sequence, Sized
 
 import numpy as np
 import numpy.typing as npt
@@ -46,6 +47,40 @@ def all_there(part: str, column: str, values: npt.ArrayLike) -> None:
         row = int(gaps[0])
         raise ValueError(
             f"{part}: row {row} of {column} is {given[row].tolist()}, and none may be missing"
+        )
+
+
+def none_missing(part: str, column: str, values: npt.ArrayLike, measure: Measure) -> None:
+    """Refuse a gap in a column of places, since what stands nowhere would be left out.
+
+    Raises:
+        ValueError: When there is one; the message names the row.
+    """
+    share = np.atleast_1d(measure.share(np.atleast_1d(np.asarray(values))))
+    missing = np.flatnonzero(np.isnan(share))
+    if len(missing):
+        raise ValueError(
+            f"{part}: row {missing[0]} of {column} is missing, and it says where the row stands: "
+            "give it, or leave the row out"
+        )
+
+
+def among(part: str, how: str, picked: Collection[object], values: Collection[object]) -> None:
+    """Refuse a value picked out of some that they do not have, which would be left out.
+
+    Args:
+        part: The part's name.
+        how: What the picked ones are, such as `"large"`.
+        picked: Those picked out.
+        values: All there are.
+
+    Raises:
+        ValueError: When one is not there; the message names it.
+    """
+    strange = [value for value in picked if value not in values]
+    if strange:
+        raise ValueError(
+            f"{part}: {strange[0]} is {how}, and is not one of the values given: add it to them, written alike"
         )
 
 
