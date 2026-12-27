@@ -40,6 +40,9 @@ so a cursive comes apart at its joins.
 - **`Hand` refuses a setting with a face, small capitals or a rise**, and names `inscribe`. To ignore them would letter in the wrong face without a word.
 - **`paragraph` and `mixed_line` take settings and give settings back.** There is no type for a run or a line: a row can still be varied with
   `replace`, and an axis hands its face to every label without knowing of it. No space is stretched and no word broken.
+- **A heavy title is a light face with a `weight`**, a share of the type size put on each side of every stroke by its distance from the outline.
+  A spread cannot do it: the threshold moves an edge no further than its blur reaches, about a pixel. `CRAYONED` is heavy, and the bold
+  of any other is a `replace`.
 - **Kerning is read here**, not through a layout library, so a text is spaced the same on every machine.
 
 The subsets were made from the files of the google/fonts repository with
@@ -54,6 +57,11 @@ python -m fontTools.subset SOURCE.ttf --layout-features=kern --no-hinting --name
 - **IM Fell**, closer to Playfair's own letters. Its name table reserves its name though its licence file does not.
 - **One set of fields on `HandStyle` for both ways.** Neither would read half of them.
 - **A face on the inking, not the setting.** A title with a roman, small capitals and an italic would be three calls that cannot be centred as one.
+
+- **A dry brush**, white gaps that open along a stroke as the brush runs out. Tried twice. Gaps that follow the ink's own lie ran along the
+  letters' edges, like an outline letter's. Gaps along each stroke's centreline were right at 120 pixels, but at 54 they fell under a pixel
+  wide and read as hatching. A brush that is right only when very large is not carried.
+- **A heavy or square face for posters.** Not carried: a picture that wants square block capitals draws them as strokes.
 
 ## Consequences
 

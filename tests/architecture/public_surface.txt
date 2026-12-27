@@ -463,6 +463,7 @@ pyntpot.ink.wash(cover: np.ndarray, sheet: Sheet, *, body: float | np.ndarray, p
 pyntpot.ink.wash_cells(labels: np.ndarray, sheet: Sheet, *, body: np.ndarray, pool_share: float, gap_px: float = 0.0, options: WashOptions | None = None) -> list[np.ndarray]
 pyntpot.letter: pyntpot.maps.letter
 pyntpot.letters.Align = Literal['start', 'middle', 'end']
+pyntpot.letters.CRAYONED
 pyntpot.letters.ENGRAVED
 pyntpot.letters.FaceStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.FaceStyle.__init__(self, *, label_trace: Literal['centreline', 'outline'] = 'centreline', label_face: str = '') -> None
@@ -482,7 +483,7 @@ pyntpot.letters.HandStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.HandStyle.__init__(self, *, label_seed: int = 17) -> None
 pyntpot.letters.HandStyle.label_seed: int = 17
 pyntpot.letters.InkingStyle: class() @dataclass(frozen=True, kw_only=True)
-pyntpot.letters.InkingStyle.__init__(self, *, ink: Colour = Colour('#2b211a'), strength: float = 0.95, wander: float = 0.22, spread_px: float = 0.21, soft_px: float = 0.5, rough_px: float = 0.28, swell: float = 0.004, breaks: float = 0.25, mottle: float = 0.16, starve: float = 0.24, dip_em: float = 16.0, fade: float = 0.0, rim: float = 0.0, hairline_fade: float = 0.0, grain: float = 0.0, upstroke_lift: float = 0.0) -> None
+pyntpot.letters.InkingStyle.__init__(self, *, ink: Colour = Colour('#2b211a'), strength: float = 0.95, wander: float = 0.22, weight: float = 0.0, spread_px: float = 0.21, soft_px: float = 0.5, rough_px: float = 0.28, swell: float = 0.004, breaks: float = 0.25, mottle: float = 0.16, starve: float = 0.24, dip_em: float = 16.0, fade: float = 0.0, rim: float = 0.0, hairline_fade: float = 0.0, grain: float = 0.0, upstroke_lift: float = 0.0) -> None
 pyntpot.letters.InkingStyle.breaks: float = 0.25
 pyntpot.letters.InkingStyle.dip_em: float = 16.0
 pyntpot.letters.InkingStyle.fade: float = 0.0
@@ -499,6 +500,7 @@ pyntpot.letters.InkingStyle.strength: float = 0.95
 pyntpot.letters.InkingStyle.swell: float = 0.004
 pyntpot.letters.InkingStyle.upstroke_lift: float = 0.0
 pyntpot.letters.InkingStyle.wander: float = 0.22
+pyntpot.letters.InkingStyle.weight: float = 0.0
 pyntpot.letters.LabelStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.LabelStyle.__init__(self, *, px: float = 21.0, ink: Colour = Colour('#4a3a2a'), pen_px: float = 1.5, gran_px: float = 6.0, seed: int = 7, col_dy: float = 14, row_dx: float = 12, row_dy: float = 7) -> None
 pyntpot.letters.LabelStyle.col_dy: float = 14

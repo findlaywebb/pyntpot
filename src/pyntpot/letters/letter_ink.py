@@ -5,7 +5,7 @@ ink one word lays, over the window it lies in.
 
 The outlines are filled finer than the picture, blurred, and cut at a threshold a little outside the
 outline, so a corner rounds and a letter is heavier than its drawing, as ink through a plate or
-off a pen makes it. The same step strays the edge, swells a stroke and lets a hairline give out. The
+off a pen makes it; a weight thickens every stroke first. The same step strays the edge, swells a stroke and lets a hairline give out. The
 ink's tone is then worked near full size: its rim, its hairlines, the dip, the plate's failing, and
 for a pencil the grain of the paper and the direction of the stroke.
 
@@ -21,6 +21,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from pyntpot.ink.field_distances import edge_distance
 from pyntpot.ink.noise import F32, blur
 from pyntpot.ink.raster import fill_cov
 from pyntpot.ink.sheet import Canvas, Sheet
@@ -117,7 +118,7 @@ def word_density(
 def _window(word: LaidWord, sheet: Sheet, inking: InkingStyle) -> _Window | None:
     """The part of the sheet a word reaches, or None when it reaches none."""
     points = np.concatenate(word.rings)
-    pad = 4 + word.size * 0.05
+    pad = 4 + word.size * (0.05 + inking.weight)
     left, top = np.maximum(np.floor(points.min(0) - pad), 0).astype(int)
     right, bottom = np.minimum(np.ceil(points.max(0) + pad), (sheet.w, sheet.h)).astype(int)
     if left >= right or top >= bottom:
@@ -150,6 +151,8 @@ def _edged(word: LaidWord, window: _Window, inking: InkingStyle, seed: int) -> n
     filled = fill_cov(
         [ring.tolist() for ring in rings], Canvas.pixels(w=window.w * fill, h=height), 1
     )
+    if inking.weight:
+        filled = _thickened(filled, inking.weight * word.size * fill)
     gain = _gain(_block_mean(filled, fill // window.tone), size, window, inking, seed)
     sigma = _blur_sigma(size) / fill / scale
     cut = np.interp(-gain / sigma, _SIGMAS, _NORMAL).astype(F32)
@@ -158,6 +161,13 @@ def _edged(word: LaidWord, window: _Window, inking: InkingStyle, seed: int) -> n
     # A cut near 0 or 1 takes a narrow ramp, so that bare paper stays bare and a stroke's middle solid.
     ramp = np.minimum(widest, 2 * np.minimum(cut, 1 - cut))
     return _block_mean(np.clip((soft - cut) / ramp + F32(0.5), 0, 1), fill // window.tone)
+
+
+def _thickened(filled: np.ndarray, grown: float) -> np.ndarray:
+    """Filled letters with so many samples put on each side of every stroke; an empty fill stays empty."""
+    if not filled.any():
+        return filled
+    return np.clip(edge_distance(filled) + F32(grown + 0.5), 0, 1)
 
 
 def _gain(
