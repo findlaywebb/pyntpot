@@ -35,7 +35,8 @@ class Coloured:
         colour: A `#rrggbb`, or a pigment's name.
         holes: Shapes the colour is kept out of.
         strength: How strong the colour is beside the manner's own, one for all or one for each shape.
-        solid: Whether hairlines stop at the shapes, as a grid does at a bar.
+        solid: Whether the shapes stand in front: hairlines stop at them, as a grid does at a bar, and no other
+            colour is laid where they are.
     """
 
     shapes: Sequence[np.ndarray]
@@ -93,6 +94,7 @@ class Drawn:
         borders: Boxes to rule an engraved border round.
         words: Settings to letter. One with an `ink` of `"label"` is in the manner's black, and one with no `face`
             in the manner's face for words.
+        clear: Shapes of bare paper that hairlines stop at, besides those round each word.
     """
 
     colours: Sequence[Coloured] = ()
@@ -100,6 +102,7 @@ class Drawn:
     lines: Sequence[Inked] = ()
     borders: Sequence[Box] = ()
     words: Sequence[Setting] = ()
+    clear: Sequence[np.ndarray] = ()
 
     @classmethod
     def of(cls, labelled: LabelledLines, pen: PenName | Pen = "fine") -> Self:
