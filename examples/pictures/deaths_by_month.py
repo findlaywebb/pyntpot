@@ -92,6 +92,7 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     # The pale tint runs a little way under the dark, as a printer lets it, so that no paper shows where they meet.
     inner, outer = dial.radius_of(other), dial.radius_of(deaths)
     under = inner + np.minimum(5, (outer - inner) / 3)
+    # It is one tint for all the months, as one stone would print it: a tint each made slices of them.
     beneath = Wedges(dial, dial.most * (under / dial.radius) ** 2, [OTHER]).drawn(STONE).colours
     pale = Coloured([each.shapes[0] for each in beneath], OTHER, strength=0.62)
     # Only the outer edge has a line, in the dark tint, so that the rim of a month of few deaths is not lost.
