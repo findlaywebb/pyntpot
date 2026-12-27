@@ -167,6 +167,11 @@ Every planet of every star with two or more, one row a planet: `hostname`, `pl_n
 Source: `systems.csv`, the same service, those columns `from pscomppars where sy_pnum>1 order by
 hostname,pl_orbper`. Check: TRAPPIST-1 has its seven planets.
 
+Two things to know before painting it. A width in `pl_rade` is measured only where the planet crosses its star. Of
+the 94 planets that have `sy_pnum` over 5, 67 do. Of the other 27 the archive marks 22 widths "Calculated Value" in
+its column `pl_rade_reflink`, takes two of HD 219134 from a model, and gives none for three of HD 10180. And `sy_pnum` counts
+the planets of a companion star: 55 Cancri's seven are five, and two of 55 Cancri B. Count by `hostname`.
+
 ## Small bodies: `asteroids.npz`, `comets.npz` (`make_small_bodies.py`)
 
 `asteroids.npz`: `number`, `semi_major_au`, `eccentricity`, `inclination_deg`, `magnitude` (H) of the

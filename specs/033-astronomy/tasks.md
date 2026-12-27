@@ -13,7 +13,7 @@
 - [ ] A9
 - [ ] A11
 - [ ] A12
-- [ ] A13
+- [x] A13 the families of other suns, as a round scheme
 - [ ] A14
 - [x] A15
 - [ ] Every data file has a reader, and the gallery's tests are green
