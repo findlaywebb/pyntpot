@@ -93,7 +93,9 @@ def _strokes(across: np.ndarray, along: np.ndarray, wide: float, seed: int) -> n
     for cell, share in _HAIRS:
         table = rng.random((41, _TABLE)).astype(np.float32)
         hairs += share * _read(table, along / _HAIR_PX + 3, (across + 0.4 * drift) / cell + 9000)
-    uneven = 0.30 * seam + 0.9 * (hairs - 0.5) - 0.28 * (gone - 0.5) + 0.11 * shade[lane]
+    # The next stroke is begun over the end of the last, so the colour thins and fills again with no edge between.
+    starved = 1 - np.abs(2 * gone - 1)
+    uneven = 0.30 * seam + 0.9 * (hairs - 0.5) - 0.28 * (starved - 0.5) + 0.11 * shade[lane]
     return np.clip(1 + 0.9 * uneven, 0, None).astype(np.float32)
 
 

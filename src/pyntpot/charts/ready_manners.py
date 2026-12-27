@@ -1,7 +1,7 @@
 """The manners ready made: how four kinds of plate were made.
 
 Key values: `COPPER_ENGRAVING`, William Playfair's, cut in copper and coloured by hand; `LITHOGRAPH`, Charles Joseph
-Minard's and Florence Nightingale's, drawn on stone and printed in tints; `DRAWING_BOARD`, W. E. B. Du Bois's and his
+Minard's and Florence Nightingale's, drawn on stone and printed in tints; `GOUACHE`, W. E. B. Du Bois's and his
 students', brushed in body colour and lettered with a pen and a set square.
 
 They are settings and nothing else; `dataclasses.replace` changes one.
@@ -75,7 +75,7 @@ LITHOGRAPH = Manner(
 
 _RULING = replace(Pen.ruling(1.7), skip=0.08, dip_px=0.0)
 
-DRAWING_BOARD = Manner(
+GOUACHE = Manner(
     paper=_paper("#e4dbcb", 0.12),
     black=Colour("#2b2624"),
     pots=("#b0182f", "#f0c318", "#596aa1", "#2b5946", "#dc9599", "#a58d72", "#d6d0c0"),

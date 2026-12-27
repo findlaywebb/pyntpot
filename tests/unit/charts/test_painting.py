@@ -7,15 +7,15 @@ import pytest
 
 from pyntpot.charts import (
     COPPER_ENGRAVING,
-    DRAWING_BOARD,
+    GOUACHE,
     LITHOGRAPH,
     Bars,
     Chart,
     Coloured,
+    Curve,
     Drawn,
     Grid,
     Inked,
-    Line,
     Linear,
     Panel,
     Striped,
@@ -51,7 +51,7 @@ def test_ink_is_over_colour_whatever_the_order_of_the_parts() -> None:
 def test_a_value_is_read_back_off_the_painted_line(manner) -> None:
     """In every column the line's middle is within the hand's stated stray of the value it stands for."""
     values = [3, 11, 7, 18, 12, 14]
-    line = Line(PANEL, range(0, 11, 2), values, colour="")
+    line = Curve(PANEL, range(0, 11, 2), values, colour="")
     layers = chart_layers(Chart((400, 300), [line], manner=manner), seed=3)
     density = layers.ink[0][0]
     columns = np.arange(45, 355, 5)
@@ -82,9 +82,9 @@ def test_a_grid_stops_at_a_bar_and_round_a_word() -> None:
 def test_parts_with_no_colour_take_the_pots_in_turn() -> None:
     """Two lines have different stripes, and a colour asked for is not given to the next."""
     lines = [
-        Line(PANEL, [0, 10], [1, 2]),
-        Line(PANEL, [0, 10], [2, 3], colour=PLAIN.pots[1]),
-        Line(PANEL, [0, 10], [3, 4]),
+        Curve(PANEL, [0, 10], [1, 2]),
+        Curve(PANEL, [0, 10], [2, 3], colour=PLAIN.pots[1]),
+        Curve(PANEL, [0, 10], [3, 4]),
     ]
     drawn = Chart((400, 300), lines, manner=PLAIN).drawn()
     assert [part.stripes[0].colour for part in drawn] == list(PLAIN.pots[:3])
@@ -117,7 +117,7 @@ def test_a_proof_is_the_picture_made_smaller() -> None:
     parts = [
         Grid(PANEL),
         Bars(PANEL, range(6), [4, 9, 14, 6, 12, 0]),
-        Line(PANEL, [0, 10], [18, 2]),
+        Curve(PANEL, [0, 10], [18, 2]),
     ]
     chart = Chart((400, 300), parts, manner=PLAIN)
     whole, proof = (paint_chart(chart, scale=scale, seed=5).mean(axis=2) for scale in (1, 0.5))
@@ -128,7 +128,7 @@ def test_a_proof_is_the_picture_made_smaller() -> None:
 def test_the_same_seed_paints_the_same_chart() -> None:
     """Twice over it is the same to the bit, and another seed is another hand."""
     chart = Chart(
-        (200, 200), [Line(Panel((20, 20, 180, 180), Linear(0, 1)), [0, 1], [0, 1])], manner=PLAIN
+        (200, 200), [Curve(Panel((20, 20, 180, 180), Linear(0, 1)), [0, 1], [0, 1])], manner=PLAIN
     )
     first, again, other = (paint_chart(chart, seed=seed) for seed in (1, 1, 2))
     assert np.array_equal(first, again)
@@ -179,7 +179,7 @@ class TestDrawingBoard:
         bar = Coloured(
             [_box(20, 20, 380, 80)], "#b0182f", brushed=np.array([(20.0, 50), (380, 50)])
         )
-        layers = chart_layers(Chart((400, 100), [Drawn(colours=[bar])], manner=DRAWING_BOARD))
+        layers = chart_layers(Chart((400, 100), [Drawn(colours=[bar])], manner=GOUACHE))
         density = np.asarray(layers.colour[0][0])[30:70, 150:350]
         assert density.min() > 0.6
         assert density.mean(axis=1).std() > 2 * density.mean(axis=0).std()
@@ -187,7 +187,7 @@ class TestDrawingBoard:
     def test_a_word_is_ruled_where_its_face_would_have_it(self) -> None:
         """Its ink begins and ends where the word measures, and stands on its foot."""
         word = Setting("Workers", 24, anchor=(60, 100), face="engraver-roman")
-        layers = chart_layers(Chart((300, 140), [Drawn(words=[word])], manner=DRAWING_BOARD))
+        layers = chart_layers(Chart((300, 140), [Drawn(words=[word])], manner=GOUACHE))
         rows, columns = np.nonzero(layers.words[0][0] > 0.3)
         assert columns.min() == pytest.approx(60, abs=5)
         assert columns.max() == pytest.approx(60 + measure_setting(word)[0], abs=5)
@@ -200,7 +200,7 @@ class TestDrawingBoard:
         """The word is lettered all the same, and by the other way."""
         words = [Setting(text, 24, anchor=(60, 100)) for text in ("Work", "Wörk")]
         ruled, faced = (
-            chart_layers(Chart((300, 140), [Drawn(words=[word])], manner=DRAWING_BOARD)).words
+            chart_layers(Chart((300, 140), [Drawn(words=[word])], manner=GOUACHE)).words
             for word in words
         )
         assert (len(ruled), len(faced)) == (1, 1)
@@ -210,7 +210,24 @@ class TestDrawingBoard:
     def test_body_colour_is_its_pot_s_own(self) -> None:
         """However it is streaked a filled square is as a whole within a tenth of the colour that was asked for."""
         square = Coloured([_box(20, 20, 380, 180)], "#596aa1")
-        image = paint_chart(Chart((400, 200), [Drawn(colours=[square])], manner=DRAWING_BOARD))
+        image = paint_chart(Chart((400, 200), [Drawn(colours=[square])], manner=GOUACHE))
         assert image[40:160, 40:360].mean(axis=(0, 1)) == pytest.approx(
             rgb(Colour("#596aa1")), rel=0.1
         )
+
+
+def test_shapes_of_one_colour_share_their_layers() -> None:
+    """Six squares in one crayon and one in another are two sets of layers, and the first and the sixth are both in the first."""
+    boxes = [Coloured([_box(20 + 60 * n, 20, 60 + 60 * n, 80)], "#5f7fa8") for n in range(6)]
+    chart = Chart(
+        (400, 200),
+        [Drawn(colours=[*boxes, Coloured([_box(20, 120, 80, 180)], "#b0182f")])],
+        manner=LITHOGRAPH,
+    )
+    layers = chart_layers(chart).colour
+    assert len(layers) == 2 * len(
+        chart_layers(replace(chart, parts=[Drawn(colours=boxes[:1])])).colour
+    )
+    flat = np.asarray(layers[0][0])
+    assert min(flat[30:70, 30:50].mean(), flat[30:70, 330:350].mean()) > 0.05
+    assert flat[120:180].max() == 0

@@ -13,9 +13,9 @@ from pyntpot.charts import (
     Linear,
     Note,
     Panel,
+    Paragraph,
     Spans,
     Title,
-    Words,
 )
 from pyntpot.ink import Pen
 from pyntpot.letters import Setting, measure_setting
@@ -223,7 +223,7 @@ def test_a_title_s_rows_may_be_of_different_sizes() -> None:
 def test_words_are_wrapped_at_their_width() -> None:
     """Every row is in the manner's face and no wider than was asked, and the later ones are moved in."""
     text = "Each bar is one spill of an hour or more from the works beside the lake"
-    rows = Words(text, (100, 200), 300, hang=1).drawn(COPPER_ENGRAVING).words
+    rows = Paragraph(text, (100, 200), 300, hang=1).drawn(COPPER_ENGRAVING).words
     assert len(rows) > 2
     assert all(measure_setting(row)[0] <= 300 for row in rows)
     assert {row.face for row in rows} == {COPPER_ENGRAVING.faces.words}
