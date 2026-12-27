@@ -8,7 +8,7 @@ It fetches nothing. Give it a folder holding the year files `prmsl.1859.nc`,
 import argparse
 from pathlib import Path
 
-import h5py  # ty: ignore[unresolved-import]
+import h5py  # ty: ignore[import-not-found]
 import numpy as np
 
 #: South, north, west and east of the box kept, in degrees.
