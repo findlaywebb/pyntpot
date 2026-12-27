@@ -9,10 +9,14 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Jupiter's four moons, 1610](astronomy/thumbnails/four-moons.webp "Jupiter's four moons, 1610")](astronomy.md#jupiters-four-moons-1610)
 [![Spots upon the Sun](astronomy/thumbnails/butterflies.webp "Spots upon the Sun")](astronomy.md#spots-upon-the-sun)
 [![The gaps in the belt of asteroids](astronomy/thumbnails/asteroid-gaps.webp "The gaps in the belt of asteroids")](astronomy.md#the-gaps-in-the-belt-of-asteroids)
+[![The dark lines in the light of the Sun](astronomy/thumbnails/solar-spectrum.webp "The dark lines in the light of the Sun")](astronomy.md#the-dark-lines-in-the-light-of-the-sun)
+[![Stars known to have planets](astronomy/thumbnails/planet-hosts.webp "Stars known to have planets")](astronomy.md#stars-known-to-have-planets)
 [![The total eclipse of 1878](astronomy/thumbnails/eclipse-1878.webp "The total eclipse of 1878")](astronomy.md#the-total-eclipse-of-1878)
 [![The Milky Way unrolled](astronomy/thumbnails/milky-way.webp "The Milky Way unrolled")](astronomy.md#the-milky-way-unrolled)
+[![Saturn for thirty years](astronomy/thumbnails/saturn-years.webp "Saturn for thirty years")](astronomy.md#saturn-for-thirty-years)
+[![The Moon at first quarter](astronomy/thumbnails/moon-quarter.webp "The Moon at first quarter")](astronomy.md#the-moon-at-first-quarter)
 
-[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled).
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The dark lines in the light of the Sun](astronomy.md#the-dark-lines-in-the-light-of-the-sun), [Stars known to have planets](astronomy.md#stars-known-to-have-planets), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled), [Saturn for thirty years](astronomy.md#saturn-for-thirty-years), [The Moon at first quarter](astronomy.md#the-moon-at-first-quarter).
 
 ## [Data by hand](data-by-hand.md)
 
@@ -31,17 +35,24 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Twelve shells, from four numbers each](natural-history/thumbnails/shells-by-number.webp "Twelve shells, from four numbers each")](natural-history.md#twelve-shells-from-four-numbers-each)
 [![Radiolaria, in the manner of Haeckel](natural-history/thumbnails/radiolaria.webp "Radiolaria, in the manner of Haeckel")](natural-history.md#radiolaria-in-the-manner-of-haeckel)
 [![A drawer of British butterflies](natural-history/thumbnails/butterfly-drawer.webp "A drawer of British butterflies")](natural-history.md#a-drawer-of-british-butterflies)
+[![Three feathers, one of them half done](natural-history/thumbnails/feathers.webp "Three feathers, one of them half done")](natural-history.md#three-feathers-one-of-them-half-done)
+[![The years of an oak, 1652 to 1970](natural-history/thumbnails/oak-slice.webp "The years of an oak, 1652 to 1970")](natural-history.md#the-years-of-an-oak-1652-to-1970)
+[![Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history/thumbnails/werner-colours.webp "Werner's Nomenclature of Colours, after Patrick Syme, 1821")](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821)
+[![The dog rose](natural-history/thumbnails/dog-rose.webp "The dog rose")](natural-history.md#the-dog-rose)
+[![A field notebook](natural-history/thumbnails/field-notebook.webp "A field notebook")](natural-history.md#a-field-notebook)
 
-[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies).
+[Eggs of British birds](natural-history.md#eggs-of-british-birds), [Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun), [Twelve shells, from four numbers each](natural-history.md#twelve-shells-from-four-numbers-each), [Radiolaria, in the manner of Haeckel](natural-history.md#radiolaria-in-the-manner-of-haeckel), [A drawer of British butterflies](natural-history.md#a-drawer-of-british-butterflies), [Three feathers, one of them half done](natural-history.md#three-feathers-one-of-them-half-done), [The years of an oak, 1652 to 1970](natural-history.md#the-years-of-an-oak-1652-to-1970), [Werner's Nomenclature of Colours, after Patrick Syme, 1821](natural-history.md#werners-nomenclature-of-colours-after-patrick-syme-1821), [The dog rose](natural-history.md#the-dog-rose), [A field notebook](natural-history.md#a-field-notebook).
 
 ## [East Asian ink](east-asian-ink.md)
 
 [![Studies of water](east-asian-ink/thumbnails/water-studies.webp "Studies of water")](east-asian-ink.md#studies-of-water)
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
+[![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
+[![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
 [![Enso](east-asian-ink/thumbnails/enso.webp "Enso")](east-asian-ink.md#enso)
 [![Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink/thumbnails/bamboo-in-wind.webp "Bamboo in wind, after Wen Tong and Zheng Xie")](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Enso](east-asian-ink.md#enso), [Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige), [Enso](east-asian-ink.md#enso), [Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie).
 
 ## [Abstracts](abstracts.md)
 

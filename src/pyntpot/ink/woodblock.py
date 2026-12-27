@@ -264,13 +264,22 @@ def _rolled(field: np.ndarray, x: int, y: int) -> np.ndarray:
 
 
 def _unevenness(sheet: Sheet) -> np.ndarray:
-    """The share of the sheet lying lower than each pixel, by its long fibres and its tooth."""
+    """The share of the sheet lying lower than each pixel, by its long fibres and its tooth.
+
+    A print is many blocks on one sheet, so it is worked out once and kept on it, as `tooth` is.
+    """
+    paper, seed, held = sheet._proud
+    if held is not None and paper is sheet.paper and seed == sheet.seed:
+        return held
     rng = keyed_rng(sheet.seed, "long fibres")
     height = F32(_TOOTH) * tooth(sheet)
     for weight, fibre in zip(_WEIGHTS, _FIBRES, strict=True):
         lying = streaks(sheet, fibre, 2, rng)
         height += F32(weight) * (lying - lying.mean()) / lying.std()
-    return ranked(height).astype(F32)
+    held = ranked(height).astype(F32)
+    held.flags.writeable = False
+    sheet._proud = sheet.paper, sheet.seed, held
+    return held
 
 
 def _baren(sheet: Sheet, rng: np.random.Generator) -> np.ndarray:

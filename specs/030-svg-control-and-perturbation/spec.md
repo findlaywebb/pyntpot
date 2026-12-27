@@ -92,7 +92,7 @@ All of it
 
 - Corners overshot by a ruler, dashes that vary, dots, pen points, and a mask that misses its
   outline: spec 029. A recipe takes them as functions.
-- The wet solver: spec 027. A recipe takes it as a function.
+- The wet solver itself: spec 027. A recipe lays the parts of one thing in it, by `fill="wet"`.
 - Text, images, clips, masks, filters, patterns, markers, blend modes, nested `svg`: refused.
 - Shared borders between shapes that do not have the same points there.
 - Curves in a written file: it holds straight pieces, as fine as the tolerance asked for.

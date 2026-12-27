@@ -18,6 +18,8 @@ from pyntpot.ink import (
     paint_by_recipe,
     placed,
 )
+from pyntpot.ink.recipe_geometry import moved_by_recipe
+from pyntpot.ink.shapes import line_arrays
 
 from support.recipes import GREEN, RED, H, Parts, W, box, flat_fill, laid, levels, line, only
 
@@ -56,6 +58,23 @@ class TestAsTheDrawingHasIt:
             solid[red][40:70, 90:120].mean() / 2, rel=0.05
         )
         assert both[levels("sap_green")][40:70, 85:105].min() > 0.3
+
+    def test_a_translucent_fill_is_paler_at_both_ends_of_a_grade(self, sheet: Sheet) -> None:
+        """Half opaque is half as strong, wherever across the part."""
+        whole = box(30, 20, 120, 90, fill=GREEN)
+        how: Parts = {"*": Handling(pigment="indigo", body=(0.4, 0.8), toward_deg=0.0, pool=0.0)}
+        full, half = (
+            only(laid([dataclasses.replace(whole, fill_opacity=k)], how, sheet)) for k in (1.0, 0.5)
+        )
+        for part in (slice(35, 50), slice(100, 115)):
+            ratio = half[30:80, part].mean() / full[30:80, part].mean()
+            assert ratio == pytest.approx(0.5, abs=0.01)
+
+    def test_a_part_off_the_plate_stops_no_other(self, sheet: Sheet) -> None:
+        """What lies behind it is painted all the same."""
+        away = box(300, 20, 340, 60, fill=GREEN)
+        seen = box(30, 20, 120, 90, fill=GREEN)
+        assert only(laid([seen, away], {}, sheet)).max() > 0.2
 
     def test_a_dashed_stroke_is_dashed_and_a_pale_one_pale(self, sheet: Sheet) -> None:
         """Four dashes of a line at half its opacity, and the caller's own stroke is given them."""
@@ -135,6 +154,20 @@ class TestGeometry:
         inside = (slice(35, 75), slice(50, 100))
         assert shared[inside].min() > 0.4
         assert apart[inside].min() < 0.1
+
+    def test_another_seed_warps_and_varies_it_another_way(self) -> None:
+        """Both are drawn from the drawing's seed, and a seed gives the same one again."""
+        bent, varied = (
+            Recipe(warp_px=6.0),
+            Recipe(parts={"*": Handling(vary=Variation(shift_px=6))}),
+        )
+        for recipe in (bent, varied):
+            first, again, other = (
+                line_arrays(moved_by_recipe([line(50)], recipe, seed=seed)[0])[0]
+                for seed in (1, 1, 2)
+            )
+            np.testing.assert_array_equal(first, again)
+            assert abs(first[0] - other[0]).max() > 0.5
 
     def test_a_proof_is_the_same_drawing(self) -> None:
         """At half the scale every stroke and edge is where the print has it."""

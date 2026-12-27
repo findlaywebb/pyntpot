@@ -16,7 +16,6 @@ from collections.abc import Sequence
 
 from pyntpot.ink.colour import Colour
 from pyntpot.ink.handling import Recipe, Settled
-from pyntpot.ink.pigment_registry import pigment
 from pyntpot.ink.selecting import things_picked
 from pyntpot.ink.shape_moving import Variation, vary, warp
 from pyntpot.ink.shape_redrawing import Part, redrawn_parts
@@ -129,7 +128,7 @@ def _with_colours(shape: Shape, how: Settled) -> Shape:
     if fill is None and stroke is None and how.pigment is not None:
         fill = _NAMELESS
     if stroke is None and how.outline_px:
-        stroke = _NAMELESS if how.ink is None else pigment(how.ink).colour
+        stroke = _NAMELESS
         width = how.outline_px
     return dataclasses.replace(
         shape,

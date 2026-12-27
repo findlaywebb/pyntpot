@@ -28,6 +28,29 @@ About 17,000 needles are laid as brush strokes, thrown upward off each bough lik
 The far trees went down first and were blurred, as on damp paper; the near ones are dry over them.
 The mist is a field of noise that says how much of each tree to leave out, so a trunk stops in the air. The right screen is the upper one.
 
+## Fine wind, clear morning, after Hokusai
+
+![A woodblock print of a red mountain with streaks of snow at its top, standing right of centre against a blue sky full of thin scalloped bands of cloud, its foot green and thick with small dark trees](east-asian-ink/clear-morning.webp)
+
+*Painted by `examples/pictures/clear_morning.py`.*
+
+After Katsushika Hokusai's print of about 1830, from memory. The blocks are our own cutting, nothing is copied from a scan, and his title, signature and seal are left out.
+It is eight printings from five blocks. Each shape is drawn as a mask, cut in short straight facets by `cut_block`, and printed by `print_block` a hair out of register, each its own way.
+The dark top of the sky, the red that fades down the slope and the green that fades up it are `bokashi`: a block wiped by hand before it is printed.
+The lines across the sky are the grain of one plank, made by `wood_grain`, and the pale flecks are fibres of the paper that no block reached.
+Clouds and snow are not printed at all. They are bare paper.
+
+## Sudden shower at the bridge, after Hiroshige
+
+![A tall woodblock print of people hurrying over an arched timber bridge under umbrellas, straw capes and a mat, through dense slanting rain from a black cloud, with a man poling a raft on the river and a grey bank beyond](east-asian-ink/sudden-shower.webp)
+
+*Painted by `examples/pictures/sudden_shower.py`.*
+
+After Utagawa Hiroshige's print of 1857 of a sudden shower over a bridge in Edo, from memory. The arrangement and the blocks are ours, nothing is copied from a scan, and his title, signature and seals are left out.
+The rain is two blocks of long straight lines at two slants, printed last, over everybody.
+The cloud is one wipe of black ink whose lower edge wanders. The river is printed twice from one block, wiped both times so that it darkens towards us.
+Because the colours are clear, whatever stands in front has to be cut out of every block behind it: `Drawing` in the block print kit does that, line and colour together.
+
 ## Enso
 
 ![One circle in black ink on an empty cream sheet, drawn clockwise in a single stroke from a full, round start at the foot, streaked with bare paper from the top on and gone before the ring closes; a small red seal low on the right](east-asian-ink/enso.webp)
