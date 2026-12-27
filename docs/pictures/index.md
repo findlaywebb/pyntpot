@@ -56,8 +56,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![An attractor in drypoint](abstracts/thumbnails/attractor-drypoint.webp "An attractor in drypoint")](abstracts.md#an-attractor-in-drypoint)
 [![Ink dropped in water](abstracts/thumbnails/ink-in-water.webp "Ink dropped in water")](abstracts.md#ink-dropped-in-water)
 [![Rubbing of a floor](abstracts/thumbnails/floor-rubbing.webp "Rubbing of a floor")](abstracts.md#rubbing-of-a-floor)
+[![Gold thread and iron wire](abstracts/thumbnails/crackled-glaze.webp "Gold thread and iron wire")](abstracts.md#gold-thread-and-iron-wire)
+[![Weather, a colour beginning after Turner's](abstracts/thumbnails/colour-beginning.webp "Weather, a colour beginning after Turner's")](abstracts.md#weather-a-colour-beginning-after-turners)
 
-[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor).
+[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor), [Gold thread and iron wire](abstracts.md#gold-thread-and-iron-wire), [Weather, a colour beginning after Turner's](abstracts.md#weather-a-colour-beginning-after-turners).
 
 ## [Showpieces](showpieces.md)
 
