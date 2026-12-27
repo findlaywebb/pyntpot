@@ -289,7 +289,7 @@ file and the key, with `did_you_mean`.
   `test_svg_use.py`, `test_svg_style_sheet.py`, `test_svg_gradient.py`;
   `tests/property/test_redrawing.py`, `test_svg_round_trip.py`. Cases in `test_svg_refusals.py`,
   `test_drawing.py`, `test_cli_pictures.py`, `test_public_api.py`, `public_surface.txt`.
-- `examples/how_to_drawing_recipe.py`, `examples/drawings/butterfly.svg` and `butterfly.toml`,
+- `examples/how_to_drawing_recipe.py`, `examples/drawings/tortoiseshell.svg`, `dog-rose.svg` and a `.toml` for each,
   `examples/README.md`, `tests/examples/test_how_to_drawing_recipe.py`.
 - `docs/how-to/redraw-and-paint-a-drawing.md` with its index and nav rows and one figure of three
   crops at full size (and its pinned image); `docs/how-to/paint-an-svg-drawing.md` (what is still

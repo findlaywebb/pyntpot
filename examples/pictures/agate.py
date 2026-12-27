@@ -16,9 +16,9 @@ It takes `size=`, the picture's width and height in pixels. Run it with
 from pathlib import Path
 
 import numpy as np
-from painting_kit import Page, blurred, depth, filled, layer, paint_from_command, ramp
+from painting_kit import Page, depth, layer, paint_from_command
 
-from pyntpot.ink import Sheet, WashOptions, wash, wash_cells
+from pyntpot.ink import Sheet, WashOptions, blurred, filled, ramp, wash, wash_cells
 
 #: The picture's width and height, in pixels.
 SIZE = 1800
@@ -133,10 +133,10 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
         The path of the image, `agate.png`.
     """
     rng = np.random.default_rng(SEED)
-    page = Page.blank(size, size, seed=SEED, damp=0.35)
+    page = Page.blank(size, size, seed=SEED, wet_share=0.35)
     sheet, k = page.sheet, size / SIZE
     outline = _outline(size)
-    stone = filled([outline], size, size)
+    stone = filled([outline], w=size, h=size)
     inward = depth(outline, size, size)
     x, y = page.grid()
     # The bands follow the rind at first and then a hollow that sits off its middle.

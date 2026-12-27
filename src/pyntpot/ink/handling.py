@@ -49,7 +49,19 @@ the sheet and a seed, and returns the density it lays."""
 #: The fills that are tints, each with its own name for `tint`.
 TINTS: dict[str, TintKind] = {kind: kind for kind in ("crayon", "stipple", "ruled", "mezzotint")}
 #: The fills and the strokes that are known by name.
-FILLS, STROKES = ("wash", "hatch", *TINTS, "none"), ("ink", "none")
+FILLS, STROKES = ("wash", "wet", "hatch", *TINTS, "none"), ("ink", "none")
+#: The fields that are a number of 0 or more.
+_NEVER_UNDER_0 = (
+    "body_varies",
+    "pool",
+    "grain",
+    "damp",
+    "wait",
+    "length_px",
+    "width",
+    "open_width",
+    "outline_px",
+)
 #: The pens that are known by name, each made from a width.
 PENS: dict[str, Callable[[float], Pen]] = {
     "pointed": Pen.pointed,
@@ -68,18 +80,29 @@ class Handling:
 
     Attributes:
         pigment: What the fill is laid in: a pigment's name or a `#rrggbb`, or several with the
-            strength of each. Until it is set, the pigment nearest to the shape's own colour, or to
-            each colour of its gradient. A shape with no colours of its own is filled only once this is set.
-        fill: `"wash"`, with a crisp edge that dries darker; `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
+            strength of each. Until it is set, the shape's own colour, or each colour of its gradient, as a
+            thin wash: pink is a little rose, and white is bare paper. A shape with no colours of its
+            own is filled only once this is set.
+        fill: `"wash"`, with a crisp edge that dries darker; `"wet"`, a wash in one sheet of water
+            with every other `"wet"` part of its thing, the innermost group it is in: each is dropped
+            into those behind it, so that they mingle, and only the edge of them all is hard;
+            `"hatch"`, pen strokes that stand closer where the tone is darker; a printer's
             tint, `"crayon"`, `"stipple"`, `"ruled"` or `"mezzotint"`, as `tint` makes it; or
             `"none"`, which lets what is behind show; or a function that lays the fill. For bare
             paper that hides what is behind, set `body` to 0.
         body: How strong the fill is, 0 to 1, or from one strength to another across the part.
-        pool: How much pigment gathers at a wash's edge, as a share of its strength there.
+        body_varies: How much stronger or weaker one part comes out than the next, each of its pigments by
+            itself, as a share: a standard deviation, so that no two leaves are one green.
+        pool: How much pigment gathers at a wash's edge, as a share of its strength there. A `"wet"`
+            fill gathers and grains as the water leaves it, and goes by none of this, `grain` or `damp`.
         grain: How much a wash shows the paper's grain, as a share of its strength.
         damp: How wet the paper was under the wash, on the measure of `Sheet.damp`, which a recipe
             does not go by. At 0 its edge is crisp; at 1 it is soft wherever the sheet is wettest,
             and at 3 nearly everywhere.
+        wait: How long a thing has been drying when a `"wet"` part is dropped into it, in drying times, as
+            `WetWash.wait` has them, from when the first of its parts was laid. At 0.2 the part runs far
+            into those behind it and loses its shape, at 0.9 it keeps its shape and has a soft edge, and
+            from 1.2 they are dry.
         gap_px: How much dry paper is left between the fill and the fills in front of it. Under 0,
             the fill runs that far in under them, and the two are darker where they meet. Until it
             is set, it runs in by 1, so that not every edge shows a thread of white.
@@ -96,7 +119,7 @@ class Handling:
         follow: A selector: hatching runs as the lines it picks do, the nearest line counting most,
             so that a wing's hatching goes with its veins. A part may follow its own outline.
         ink: What the stroke is laid in: a pigment's name or a `#rrggbb`. Until it is set, the
-            pigment nearest to the stroke's own colour.
+            stroke's own colour as a thin wash; a white line needs a pigment that covers.
         brush: What the stroke and any hatching are drawn with. By name, `"pointed"`, `"ruling"`,
             `"pencil"`, `"crayon"` or a brush id, it is made as wide as the stroke, and one pixel
             wide for hatching. A `Pen` or a `Brush` has a width of its own.
@@ -115,9 +138,11 @@ class Handling:
     pigment: str | Mapping[str, Grade] | None = None
     fill: str | LayFill | None = None
     body: Grade | None = None
+    body_varies: float | None = None
     pool: float | None = None
     grain: float | None = None
     damp: float | None = None
+    wait: float | None = None
     gap_px: float | None = None
     line_gap_px: float | None = None
     toward_deg: float | None = None
@@ -149,7 +174,7 @@ class Handling:
             selector_parts(self.follow)
         for name, value in (("body", self.body), *mix.items()):
             _strengths(name, value)
-        for field in ("pool", "grain", "damp", "length_px", "width", "open_width", "outline_px"):
+        for field in _NEVER_UNDER_0:
             _number(field, getattr(self, field), least=0)
         for field in ("gap_px", "line_gap_px"):
             _number(field, getattr(self, field), least=-math.inf)
@@ -196,9 +221,11 @@ class Settled:
     pigment: str | Mapping[str, Grade] | None = None
     fill: str | LayFill = "wash"
     body: Grade = 0.85
+    body_varies: float = 0.0
     pool: float = 0.4
     grain: float = 0.26
     damp: float = 0.0
+    wait: float = 0.9
     gap_px: float = -1.0
     line_gap_px: float = 0.0
     toward_deg: float = 90.0

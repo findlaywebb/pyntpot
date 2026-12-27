@@ -9,45 +9,44 @@ Load `paint-a-picture` first. If the outline comes from an SVG, load `paint-from
 
 ## The one principle
 
-**Form is made of marks, not of a gradient.** Our first bodies were smooth ramps from light to dark, and read as airbrush. A plate turns a form with several thin things laid one over another, each visible at 1:1.
+**Form is made of marks, not of a gradient.** Our first bodies were smooth ramps from light to dark, and read as airbrush. A plate lays several thin things one over another, each visible at 1:1.
 
 ## A body, in order
 
-From the egg plate, the best so far:
-
 1. A flat tint laid by hand, that strays a pixel or two past the outline: `pyntpot.ink.hand_colour`, or a `pyntpot.ink.wash` of a `pyntpot.ink.misfit` mask.
-2. A stippled shade that follows the form: `pyntpot.ink.stipple` of a tone made from the shape.
-3. Fine hatching across the contour, only at the turn of the light: `pyntpot.ink.hatch` with `angle=rise_angle(field) + np.pi / 2` from `pyntpot.ink.rise_angle`.
+2. A shade that follows the form, by `pyntpot.ink.tint` of a tone made from the shape: `crayon` after a lithograph, `stipple` after an engraving.
+3. A few lines where the form turns hard, at a rim, a navel or a mouth, and nowhere else: `pyntpot.ink.hatch` with `angle=rise_angle(field) + np.pi / 2` from `pyntpot.ink.rise_angle`.
 4. Markings that foreshorten toward the edge. A spot near the rim is a sliver.
-5. A cast shadow, stippled, that fades as it leaves.
+5. A cast shadow in the same grain, fading as it leaves, on the side away from the light only: dots that ran round to the lit side made a halo about a shell.
 6. The outline last, in pulls, darker on the shadow side.
 
-`pyntpot.ink.edge_distance` of the mask is the field most of this starts from; `pyntpot.ink.line_distances` of a midrib gives which side of it you are on, and how far along.
+Most of this starts from `pyntpot.ink.edge_distance` of the mask, or `pyntpot.ink.line_distances` of a midrib.
 
 ## A leaf
 
 - The veins decide everything else. Draw them first; hatch along them; drop the second colour between them with `pyntpot.ink.charge`, `wet` being the leaf.
-- Keep veins pale with `pyntpot.ink.resist` at a `grip` of about 0.6. The line then comes out broken, as a scratched one does. Ink a finer line beside it, not on it.
-- Teeth are small ones on large ones, and no two alike. One saw-tooth repeated is the first thing the eye finds.
+- Keep veins pale with `pyntpot.ink.resist` at a `grip` of about 0.6. It comes out broken, as if scratched. Ink a finer line beside it, not on it.
+- Teeth are small ones on large ones, and no two alike.
 - Many leaves from one: `pyntpot.ink.vary`. Its numbers are in `paint-from-svg/reference/looseness.md`.
 
 ## Labels and keys
 
-- Real sizes, from a printed source, at one scale for the whole plate, with a ruled bar. The eggs are at 200 px to the inch. Read three back off the finished picture; they came within 2%.
-- Parts are lettered a, b, c, each on a `pyntpot.letters.leader`, and named in a key set as a `pyntpot.letters.paragraph`. The leader stops at the part, and does not cross it.
-- Pencil for numbers, an engraver's italic for the Latin name, roman for the key. Sizes are in `paint-a-picture/reference/lettering.md`.
-- Leave the pencil guide lines under the title.
+- A small diagram beside each specimen, such as a section through a shell's axis, makes a plate say something.
+- Real sizes, from a printed source, at one scale for the whole plate, with a ruled bar. The eggs are at 200 px to the inch, and read back within 2%.
+- Parts are lettered, each on a `pyntpot.letters.leader`, and named in a key set as a `pyntpot.letters.paragraph`.
+- Pencil for numbers, an engraver's italic for the Latin name, roman for the key.
 
 ## A notebook page
 
-The same subject, unfinished, and the finish is the subject of the page: one study in full colour, the next in line alone, a third given up. Words are quoted exactly from a real text, with its source, or they are plain names. Do not write an observation that nobody made: no invented date, weather or place.
+The finish is the subject of the page: one study in full colour, the next in line alone, a third given up. Words are quoted exactly from a real text, with its source, or they are plain names. Invent no date, weather or place.
 
-## Worked example
+## Worked examples
 
-`scripts/hazel_leaf.py OUT` paints a leaf and a nut, keyed and named, 680 pixels wide in about six seconds. It is a drawing of the kind and not of one specimen, so it carries no size. Its weak points: the hatching is all at one angle, and the nut has no cast shadow.
+- `scripts/hazel_leaf.py OUT`: a leaf and a nut, keyed, 680 pixels wide in about four seconds. It draws the kind and not a specimen, so it carries no size. Weak points: hatching all at one angle, and a leaf with no shadow.
+- `examples/pictures/birds_eggs.py`: crayon under a thin wash that strays, and markings laid on the solid. `examples/pictures/shells_by_number.py`: stipple, and a graver's lines where the form turns hard.
+- `examples/pictures/seaweed_cyanotype.py`: a print made by light, in which a plant is a thickness. Branches that cross stop the light twice, a lifted tip goes soft, and the coat runs dry in brush marks at the foot.
 
 ## Gotchas
 
-- **The leaf's rust came out as four round blots of one size** the first time. Many small and one large, near the edge, reads as rust.
-- **A blade from a few widths can end square.** Give the last tenth a long thin point.
+- **A leaf's rust came out as four round blots of one size.** Many small and one large, near the edge, reads as rust.
 - **No carried face has the signs for male and female.** Write the words, or draw the signs with `pyntpot.ink.ink_lines`.
