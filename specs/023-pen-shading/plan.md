@@ -66,4 +66,5 @@ None but the gates.
 - Strokes, not a density: a caller tapers, colours and inks them with whichever nib.
 - The spacing is held between points, against the spacing where the later stroke is: the docstring says so.
 - `ink_lines` promises that a stroke's *bristles* do not depend on the others. A brush with
-  `dir_dry` scales its break over all the ink on the pad, so there the density can shift: said in the docstring.
+  `dir_dry`, which every brush of the brush sheet has, scales its break over all the ink on the pad, so the
+  density of the others can shift a little: said in the docstring, and tested both ways.

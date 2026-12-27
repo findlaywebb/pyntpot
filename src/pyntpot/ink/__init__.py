@@ -3,7 +3,8 @@
 Public names: `Sheet` and `Canvas` (the paper and what is painted on it), `Point` and
 `Box` (a point and an axis-aligned box, in whatever units hold them), `Brush` and
 `stamp` (a nib's marks), `stamp_along` and `Along` (a mark whose width, density or pigments
-change along it), `wash` and `composite` (pigment laid and combined). A wash
+change along it), `hatch` and `ink_lines` (a tone as pen strokes, and many strokes as one
+density), `wash` and `composite` (pigment laid and combined). A wash
 takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backruns are
 `Blooms`; `charge` lets drops of a second pigment run through a wet wash, and `wash_cells`
 paints shapes that touch, each with its own edge; `separated` turns one wash into the one or two pigments it is mixed from, and
@@ -45,7 +46,9 @@ from pyntpot.ink.effect_pen_casing import pen_casing
 from pyntpot.ink.effect_reserve import reserve
 from pyntpot.ink.effect_shadow import shadow
 from pyntpot.ink.effect_types import Casing, Glow, PenCasing, Reserve, Shadow
+from pyntpot.ink.hatching import hatch
 from pyntpot.ink.io import save_image
+from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.paper import paper_plate
 from pyntpot.ink.pigment_registry import PIGMENT_REGISTRY, PigmentRegistry, pigment
@@ -99,8 +102,10 @@ __all__: list[str] = [
     "composite",
     "fluid_modulate",
     "glow",
+    "hatch",
     "ink_aux",
     "ink_density",
+    "ink_lines",
     "paint_drawing",
     "paper_plate",
     "pen_casing",

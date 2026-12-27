@@ -25,6 +25,10 @@
 
 ::: pyntpot.ink.Along
 
+::: pyntpot.ink.hatch
+
+::: pyntpot.ink.ink_lines
+
 ::: pyntpot.ink.wash
 
 ::: pyntpot.ink.composite

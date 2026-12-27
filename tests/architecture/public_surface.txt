@@ -305,8 +305,10 @@ pyntpot.ink.charge(drops: np.ndarray, sheet: Sheet, *, reach_px: float, wet: np.
 pyntpot.ink.composite(layers: list[PigmentLayer], base: np.ndarray, style: PaperStyle) -> np.ndarray
 pyntpot.ink.fluid_modulate(layers: list[PigmentLayer], wet: np.ndarray, sheet: Sheet, style: WashStyle) -> list[PigmentLayer]
 pyntpot.ink.glow(rgb: np.ndarray, mask: np.ndarray, effect: Glow, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> np.ndarray
+pyntpot.ink.hatch(tone: np.ndarray, *, angle: float | np.ndarray, spacing_px: tuple[float, float] = (3.0, 12.0), length_px: float = 60.0, seed: int = 0) -> list[np.ndarray]
 pyntpot.ink.ink_aux(shape: tuple[int, int], b: Brush, *, pigments: int = 1) -> dict[str, np.ndarray] | None
 pyntpot.ink.ink_density(acc: np.ndarray, b: Brush, sheet: Sheet, aux: dict[str, np.ndarray] | None = None, paper: np.ndarray | None = None, *, bleed: bool = True) -> np.ndarray
+pyntpot.ink.ink_lines(lines: Sequence[np.ndarray | Sequence[Point]], brush: Brush, sheet: Sheet, *, seed: int = 0, widths: Sequence[np.ndarray | None] | None = None) -> np.ndarray
 pyntpot.ink.paint_drawing(shapes: Sequence[Shape], *, w: int, h: int, brushes: Mapping[str, str] | None = None, pen: str = 'MAJ6-e', seed: int = 0) -> np.ndarray
 pyntpot.ink.paper_plate(sheet: Sheet, canvas: Canvas, style: PaperStyle, display_px: int | None = None) -> np.ndarray
 pyntpot.ink.pen_casing(rgb: np.ndarray, mask: np.ndarray, effect: PenCasing, *, threshold: float = LINE_THRESHOLD, paper: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]

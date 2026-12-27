@@ -181,6 +181,13 @@ A docstring names an entry by its key, in the line ``Source: `<key>` in docs/exp
 - Implemented in: `pyntpot.ink.charging.charge`
 - Note: the code works on a grid coarser than the plate, holds the drops at their own strength for the first part of the run, and stops after a set number of steps.
 
+## `streamlines` evenly spaced streamlines
+
+- Canonical source: Jobard, B.; Lefer, W. (1997). Creating Evenly-Spaced Streamlines of Arbitrary Density. *Visualization in Scientific Computing '97*, Eurographics, 43-55. https://doi.org/10.1007/978-3-7091-6876-9_5 [verified-via-index: Crossref record, publisher page 503; 2026-12-27]
+- Design input: the canonical source above.
+- Implemented in: `pyntpot.ink.hatching.hatch`
+- Note: the code starts strokes at random over the plate, not from the sides of the last one, and its spacing varies with the tone.
+
 ## Read during design, no technique here
 
 - Read during design: Stadia Maps (n.d.). Stamen Watercolor. https://docs.stadiamaps.com/map-styles/stamen-watercolor/ [verified: page 200 with its pinned words; 2026-10-07]

@@ -60,6 +60,10 @@
 
 *[dabs]: One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs.
 
+*[hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
+
+*[Hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
+
 *[accumulator]: The float array a stroke's bristles deposit ink into, before ink_density turns it into a density.
 
 *[accumulators]: The float array a stroke's bristles deposit ink into, before ink_density turns it into a density.
