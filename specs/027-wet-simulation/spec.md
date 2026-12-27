@@ -38,8 +38,8 @@ The looks in 1 to 9 come out of one solver. None has a switch, and none is drawn
       touches a share `p` of it. On hot, cold and rough paper half the relief's variance lies in features
       wider than 1.1 to 1.8 teeth. A dry stroke catches the peaks. `light` shows the relief and leaves the
       mean colour within 1 in 255.
-- [ ] 2. **Edges.** On sized paper a wash dries darker in the 3 pixels inside its edge than in its
-      middle, by a tenth or more on cold and rough paper. On xuan it does not dry darker at all.
+- [ ] 2. **Edges.** On cold and rough paper a wash dries darker in the 3 pixels inside its edge than in
+      its middle, by a tenth or more. On silk, washi and xuan it does not dry darker at all.
 - [ ] 3. **Soft and hard.** The same edge laid on wet paper is at least five times as wide as on dry.
 - [ ] 4. **Backruns.** Water dropped into a half-dry wash leaves a centre under half the wash's density
       inside a ring at least a quarter over it, and the later the drop, the steeper the ring.

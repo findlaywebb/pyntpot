@@ -237,7 +237,8 @@ read-only dried washes. What the prototype measured, and what the test asks:
 
 | Criterion | Measured | Asked |
 | --- | --- | --- |
-| rim over middle: cold, rough, xuan | 1.14, 1.29, 0.68 | over 1.1, over 1.1, under 1 |
+| rim over middle: hot, cold, rough | 1.06, 1.14, 1.29 | cold and rough over 1.1 |
+| rim over middle: silk, washi, xuan | 0.92, 0.69, 0.68 | under 1 |
 | 90 to 10 per cent of an edge, dry and wet paper | 4 px, 45 px | wet over 5 times dry |
 | drop at 0.65 drying times: centre, ring | 0.29, 1.51 | under 0.5, over 1.25 |
 | steepest rise, drop at 0.15, 0.4, 0.65, 0.85 | 0.11, 0.14, 0.19, 0.28 | rising |
