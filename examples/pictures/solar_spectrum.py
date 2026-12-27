@@ -141,8 +141,8 @@ def _ruled_lines(
                 )
             )
             widths.append(
-                np.full(2, 0.55 + 4.6 * min(d, 0.45) if low > 0.5 else 0.5 + 3.4 * min(d, 0.5))
-            )  # noqa: PLR2004
+                np.full(2, 0.55 + 4.6 * min(d, 0.45) if low > 0.5 else 0.5 + 3.4 * min(d, 0.5))  # noqa: PLR2004
+            )
     return strokes, widths
 
 
