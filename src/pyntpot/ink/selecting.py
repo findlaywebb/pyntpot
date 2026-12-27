@@ -37,15 +37,20 @@ def select(shapes: Sequence[Shape], selector: Selector) -> list[list[Shape]]:
     Raises:
         ValueError: When the selector is not one it knows.
     """
+    return [[shapes[i] for i in thing] for thing in things_picked(shapes, selector)]
+
+
+def things_picked(shapes: Sequence[Shape], selector: Selector) -> list[list[int]]:
+    """`select`, giving where each shape stands in the drawing."""
     test = None if isinstance(selector, str) else selector
     names = selector_parts(selector) if isinstance(selector, str) else []
-    things: dict[Group | int, list[Shape]] = {}
+    things: dict[Group | int, list[int]] = {}
     for i, shape in enumerate(shapes):
         group = next((one for one in shape.groups if _named(one, names)), None)
         if group is not None:
-            things.setdefault(group, []).append(shape)
+            things.setdefault(group, []).append(i)
         elif test(shape) if test else "*" in names or _named(shape, names):
-            things[i] = [shape]
+            things[i] = [i]
     return list(things.values())
 
 

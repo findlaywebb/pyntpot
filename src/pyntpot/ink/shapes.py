@@ -1,8 +1,7 @@
 """What a drawing is made of: painted outlines, the groups they stand in, and how to name some of them.
 
 Key names: `Shape`, one outline with its colours: the lines `stamp` inks, the coverage mask `wash`
-lays; `Group`, one thing that several shapes make up; `ShapeLook`, the colours and names
-`Shape.from_points` takes.
+lays; `Group`, one thing that several shapes make up.
 
 Shapes come from `read_svg`, or from any points a program has. It paints nothing, picks no brush and
 reads no file.
@@ -12,7 +11,6 @@ Invariants: points are in canvas pixels, y down; a `Shape` and a `Group` never c
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
-from typing import TypedDict, Unpack
 
 import numpy as np
 import numpy.typing as npt
@@ -39,17 +37,6 @@ class Group:
     name: str = ""
     classes: tuple[str, ...] = ()
     number: int = 0
-
-
-class ShapeLook(TypedDict, total=False):
-    """The fields of a `Shape` that say how it looks and what it is called."""
-
-    fill: Colour | None
-    stroke: Colour | None
-    stroke_width: float
-    evenodd: bool
-    name: str
-    classes: tuple[str, ...]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -82,15 +69,26 @@ class Shape:
 
     @classmethod
     def from_points(
-        cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False, **look: Unpack[ShapeLook]
+        cls,
+        lines: Sequence[npt.ArrayLike],
+        *,
+        closed: bool = False,
+        fill: Colour | None = None,
+        stroke: Colour | None = None,
+        stroke_width: float = 0.0,
+        classes: tuple[str, ...] = (),
     ) -> "Shape":
         """A shape from the points a program has.
 
         Args:
-            lines: The outline, `(n, 2)` canvas pixels for each line of it, y down.
+            lines: The outline, `(n, 2)` canvas pixels for each line of it, y down. One inside
+                another cuts a hole when it is wound the other way.
             closed: Whether to end each line on the point it began at.
-            **look: Any of `ShapeLook`. A shape given neither a fill nor a stroke is painted by
-                a recipe that names a pigment for it.
+            fill: The fill colour, if it is filled. A shape given no fill and no stroke is still
+                painted by a recipe that names a pigment for it.
+            stroke: The stroke colour, if it is stroked.
+            stroke_width: The stroke's width.
+            classes: What to find it by.
 
         Returns:
             The shape.
@@ -109,7 +107,13 @@ class Shape:
                 line if np.array_equal(line[0], line[-1]) else np.concatenate([line, line[:1]])
                 for line in checked
             ]
-        return cls(lines=point_lists(checked), **look)
+        return cls(
+            lines=point_lists(checked),
+            fill=fill,
+            stroke=stroke,
+            stroke_width=stroke_width,
+            classes=classes,
+        )
 
     def mask(self, *, w: int, h: int) -> np.ndarray:
         """The coverage mask of the shape's inside, for `wash`.

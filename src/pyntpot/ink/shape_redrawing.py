@@ -63,34 +63,70 @@ def redraw(
     Raises:
         ValueError: When `colour` ends, pulls or repeats a line: a fill's edge is one closed line.
     """
+    if line is None and colour is None:
+        return list(shapes)
+    parts = redrawn_parts(shapes, line, colour, seed=seed, share_edges=share_edges)
+    return [part.shape for part in parts]
+
+
+@dataclasses.dataclass(frozen=True)
+class Part:
+    """A fill or a stroke, once it is a shape by itself.
+
+    Attributes:
+        shape: The part, with the colour of what it is and no other.
+        fill: Whether it is a fill.
+        of: Where the shape it is part of stands in the drawing.
+    """
+
+    shape: Shape
+    fill: bool
+    of: int
+
+
+def redrawn_parts(
+    shapes: Sequence[Shape],
+    line: Looseness | LineChange | None,
+    colour: Looseness | None,
+    *,
+    seed: int,
+    share_edges: bool,
+) -> list[Part]:
+    """`redraw`, with every fill and stroke apart and told where it came from."""
     if colour is not None and breaks_line(colour):
         raise ValueError("the edge of a fill takes no ends_px, pull_px or again: it is one line")
-    split = line is not None or colour is not None
     parts = [
         part
-        for shape in shapes
-        for part in _parts(shape, split=split, plain_is_fill=colour is not None)
+        for i, shape in enumerate(shapes)
+        for part in _parts(shape, i, plain_is_fill=colour is not None)
     ]
-    drawn = [line_arrays(shape) for shape, _ in parts]
-    fills = [i for i, (_, fill) in enumerate(parts) if fill]
-    strokes = [i for i, (_, fill) in enumerate(parts) if not fill]
+    drawn = [line_arrays(part.shape) for part in parts]
+    fills = [i for i, part in enumerate(parts) if part.fill]
+    strokes = [i for i, part in enumerate(parts) if not part.fill]
     if colour is not None and colour != Looseness():
         edges = _edges([drawn[i] for i in fills], colour, seed, share=share_edges)
         drawn = _put_back(drawn, fills, edges)
     if line is not None:
         pulls = _strokes([drawn[i] for i in strokes], line, seed, share=share_edges)
         drawn = _put_back(drawn, strokes, pulls)
-    return [with_lines(part, lines) for (part, _), lines in zip(parts, drawn, strict=True) if lines]
+    return [
+        dataclasses.replace(part, shape=with_lines(part.shape, lines))
+        for part, lines in zip(parts, drawn, strict=True)
+        if lines
+    ]
 
 
-def _parts(shape: Shape, *, split: bool, plain_is_fill: bool) -> list[tuple[Shape, bool]]:
-    """A shape as the parts that are redrawn apart, each with whether it is a fill."""
+def _parts(shape: Shape, of: int, *, plain_is_fill: bool) -> list[Part]:
+    """A shape's fill, its stroke or both; one with no colour is the one it is to be taken for."""
     if shape.fill is None:
-        return [(shape, shape.stroke is None and plain_is_fill)]
-    if shape.stroke is None or not split:
-        return [(shape, True)]
+        return [Part(shape, fill=shape.stroke is None and plain_is_fill, of=of)]
+    if shape.stroke is None:
+        return [Part(shape, fill=True, of=of)]
     fill = dataclasses.replace(shape, stroke=None, stroke_width=0.0)
-    return [(fill, True), (dataclasses.replace(shape, fill=None), False)]
+    return [
+        Part(fill, fill=True, of=of),
+        Part(dataclasses.replace(shape, fill=None), fill=False, of=of),
+    ]
 
 
 def _put_back(

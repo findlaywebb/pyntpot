@@ -1,5 +1,6 @@
 """A drawing drawn again: outline and colour apart, borders kept in common, all of it seeded."""
 
+import dataclasses
 from collections.abc import Sequence
 
 import numpy as np
@@ -22,6 +23,11 @@ def ring(x: float, y: float, radius: float) -> np.ndarray:
     return line
 
 
+def ringed(shape: Shape) -> Shape:
+    """A shape whose inner lines are holes whichever way they are wound."""
+    return dataclasses.replace(shape, evenodd=True)
+
+
 def mosaic() -> list[Shape]:
     """A field of 16 cells cut from one grid with crooked joints, and an island in one of them."""
     side = np.linspace(30.0, 230.0, 5)
@@ -36,7 +42,7 @@ def mosaic() -> list[Shape]:
     hole = np.concatenate([island[19:-1], island[:20]])[::-1]
     lines = [[np.array(cell)] for cell in cells]
     lines[5].append(hole)
-    fills = [Shape.from_points(one, closed=True, fill=RED, evenodd=True) for one in lines]
+    fills = [ringed(Shape.from_points(one, closed=True, fill=RED)) for one in lines]
     return [*fills, Shape.from_points([island], fill=BLUE)]
 
 
@@ -127,7 +133,7 @@ class TestRings:
 
     def test_a_hole_keeps_its_place_in_its_outline(self) -> None:
         """A band 6 pixels wide, swayed and set down off its place by as much, stays 6 wide."""
-        band = Shape.from_points([ring(130, 130, 80), ring(130, 130, 74)], fill=RED, evenodd=True)
+        band = ringed(Shape.from_points([ring(130, 130, 80), ring(130, 130, 74)], fill=RED))
         for seed in range(6):
             (drawn,) = redraw([band], colour=Looseness(sway_px=4.0, shift_px=6.0), seed=seed)
             outer, inner = line_arrays(drawn)

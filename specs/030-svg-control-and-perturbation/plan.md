@@ -90,9 +90,9 @@ class Variation:
 
 def redraw(shapes: Sequence[Shape], *, line: Looseness | LineChange | None = None,
            colour: Looseness | None = None, seed: int = 0, share_edges: bool = False) -> list[Shape]
-def vary[T: Shape | np.ndarray](things: Sequence[T], how: Variation, *, seed: int = 0) -> list[T]
-def warp[T: Shape | np.ndarray](things: Sequence[T], *, by_px: float, cell_px: float,
-                                 seed: int = 0) -> list[T]
+# overloaded, for shapes, for arrays and for both: what goes in comes out
+def vary(things: Sequence[Shape | np.ndarray], how: Variation, *, seed: int = 0) -> list[...]
+def warp(things: Sequence[Shape | np.ndarray], *, by_px: float, cell_px: float, seed: int = 0) -> list[...]
 LineChange = Callable[[Sequence[np.ndarray], int], list[np.ndarray]]      # lines, seed
 
 # placing.py
@@ -109,10 +109,10 @@ def placed(shapes: Sequence[Shape], *, to: Point | None = None, about: Point = (
     cap: str = "butt"             # or "round", "square"
     groups: tuple[Group, ...] = ()
     @classmethod
-    def from_points(cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False, **look: Unpack[ShapeLook]) -> Shape
+    def from_points(cls, lines: Sequence[npt.ArrayLike], *, closed: bool = False, fill: Colour | None = None,
+                    stroke: Colour | None = None, stroke_width: float = 0.0, classes: tuple[str, ...] = ()) -> Shape
     @classmethod
-    def from_mask(cls, mask: np.ndarray, *, tolerance: float = 0.1, **look: Unpack[ShapeLook]) -> Shape
-class ShapeLook(TypedDict, total=False): fill; stroke; stroke_width; name; classes    # Shape's own
+    def from_mask(cls, mask: np.ndarray, *, tolerance: float = 0.1, fill=None, stroke=None, stroke_width=0.0, classes=()) -> Shape
 class Group: name: str = ""; classes: tuple[str, ...] = (); number: int = 0
 
 # gradient.py
@@ -201,7 +201,7 @@ such group. In a recipe, `vary` acts on these things. No combinators.
 
 **Copies.** `placed` sends `about` to `to`, scaling and turning about it; no `to` leaves it there. A
 stroke's width goes by the mean scale, as SVG has it, and a gradient goes with its shape.
-`from_points` and `from_mask` take `Shape`'s own fields for its look.
+`from_points` and `from_mask` take a fill, a stroke and its width, and classes.
 - Every call of `placed` is a thing of its own: each group its shapes are in gets a new number, from the
   old one and where the shapes now are, and `group="leaf"` puts them all in a new outermost group of
   that class. No counter is kept, so the same call gives the same groups.

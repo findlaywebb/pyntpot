@@ -17,7 +17,7 @@ itself; how a thing varies depends on where it stands and on nothing else that i
 import dataclasses
 import math
 from collections.abc import Callable, Sequence
-from typing import cast
+from typing import overload
 
 import numpy as np
 
@@ -70,7 +70,17 @@ class Variation:
                 raise ValueError(f"{name} is at most {most:g}, got {getattr(self, name)}")
 
 
-def vary[T: Shape | np.ndarray](things: Sequence[T], how: Variation, *, seed: int = 0) -> list[T]:
+@overload
+def vary(things: Sequence[Shape], how: Variation, *, seed: int = 0) -> list[Shape]: ...
+@overload
+def vary(things: Sequence[np.ndarray], how: Variation, *, seed: int = 0) -> list[np.ndarray]: ...
+@overload
+def vary(
+    things: Sequence[Shape | np.ndarray], how: Variation, *, seed: int = 0
+) -> list[Shape | np.ndarray]: ...
+def vary(
+    things: Sequence[Shape | np.ndarray], how: Variation, *, seed: int = 0
+) -> list[Shape] | list[np.ndarray] | list[Shape | np.ndarray]:
     """One thing changed a little, all of it together, as the next leaf on a twig differs.
 
     Everything given is one thing: a leaf with its veins. To vary many, call it for each, as
@@ -96,9 +106,21 @@ def vary[T: Shape | np.ndarray](things: Sequence[T], how: Variation, *, seed: in
     return [_moved(thing, change, change.size / _BENT_PARTS if bends else None) for thing in things]
 
 
-def warp[T: Shape | np.ndarray](
-    things: Sequence[T], *, by_px: float, cell_px: float, seed: int = 0
-) -> list[T]:
+@overload
+def warp(
+    things: Sequence[Shape], *, by_px: float, cell_px: float, seed: int = 0
+) -> list[Shape]: ...
+@overload
+def warp(
+    things: Sequence[np.ndarray], *, by_px: float, cell_px: float, seed: int = 0
+) -> list[np.ndarray]: ...
+@overload
+def warp(
+    things: Sequence[Shape | np.ndarray], *, by_px: float, cell_px: float, seed: int = 0
+) -> list[Shape | np.ndarray]: ...
+def warp(
+    things: Sequence[Shape | np.ndarray], *, by_px: float, cell_px: float, seed: int = 0
+) -> list[Shape] | list[np.ndarray] | list[Shape | np.ndarray]:
     """Everything moved by one smooth field, as if the paper under it had stretched.
 
     What touches still touches, and a label's place moves with what it names.
@@ -139,14 +161,16 @@ def _lines(thing: Shape | np.ndarray) -> list[np.ndarray]:
     return line_arrays(thing) if isinstance(thing, Shape) else [checked_line(thing)]
 
 
-def _moved[T: Shape | np.ndarray](
-    thing: T, change: Callable[[np.ndarray], np.ndarray], step: float | None = None
-) -> T:
+def _moved(
+    thing: Shape | np.ndarray,
+    change: Callable[[np.ndarray], np.ndarray],
+    step: float | None = None,
+) -> Shape | np.ndarray:
     """A shape or an array with its points moved, a shape's lines first given points `step` apart."""
     if isinstance(thing, Shape):
         lines = [line if step is None else dense(line, step) for line in line_arrays(thing)]
-        return cast("T", with_lines(thing, [change(line) for line in lines]))
-    return cast("T", change(checked_line(thing)))
+        return with_lines(thing, [change(line) for line in lines])
+    return change(checked_line(thing))
 
 
 @dataclasses.dataclass(frozen=True)
