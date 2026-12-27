@@ -27,6 +27,9 @@ from pyntpot.ink.noise import F32, blur
 _BROAD, _FINE, _GRAIN_PX = 2.4, 0.62, 3.9
 #: The two threads of a weave, in pixels: how far apart, and how far each wanders.
 _THREADS_PX, _WANDER_PX = (2.9, 3.35), 1.1
+#: How long a thick or thin place in a thread is, in pixels, how much of a thread's weight that is,
+#: and how much is its own from end to end.
+_SLUB_PX, _SLUBBED, _UNEQUAL = 26.0, 0.4, 0.3
 #: The points a fibre is drawn through.
 _FIBRE_POINTS = 6
 
@@ -172,13 +175,22 @@ def _fibres(shape: tuple[int, int], length: float, rng: np.random.Generator) -> 
 
 
 def _weave(shape: tuple[int, int], rng: np.random.Generator) -> np.ndarray:
-    """Threads across threads, each a little thicker or thinner, and none quite straight."""
-    h, w = shape
-    field = np.zeros(shape, F32)
+    """Threads across threads, no two of a weight, each thicker in places, and none quite straight."""
+    lays = []
     for along, apart in enumerate(_THREADS_PX):
-        wander = bumps(shape, 34.0, rng) * F32(_WANDER_PX * 0.5)
-        place = np.arange(w, dtype=F32)[None, :] if along == 0 else np.arange(h, dtype=F32)[:, None]
-        field += np.sin((place + wander) * F32(2 * math.pi / apart))
-        thick = blur(rng.standard_normal((1, w if along == 0 else h), dtype=F32), 1.4)
-        field += (thick if along == 0 else thick.T) * F32(0.7)
-    return _unit(field)
+        reach, across = shape if along == 0 else shape[::-1]
+        wander = bumps((reach, across), 34.0, rng) * F32(_WANDER_PX * 0.5)
+        place = (np.arange(across, dtype=F32)[None, :] + wander) / F32(apart)
+        count = int(across / apart) + 4
+        thread = np.clip(np.floor(place).astype(np.int32) + 1, 0, count - 1)
+        part = np.arange(reach, dtype=F32)[:, None] / _SLUB_PX
+        knot = part.astype(np.int32)
+        on = part - knot
+        on = on * on * (3 - 2 * on)
+        slubs = rng.standard_normal((count, int(reach / _SLUB_PX) + 2), dtype=F32)
+        weight = slubs[thread, knot] * (1 - on) + slubs[thread, knot + 1] * on
+        weight = F32(_SLUBBED) * weight + F32(_UNEQUAL) * rng.standard_normal(count, F32)[thread]
+        # A thread is nothing at its sides, so that two of different weights meet with no step.
+        lay = (1 - np.cos(place * F32(2 * math.pi))) * np.exp(weight)
+        lays.append(lay if along == 0 else lay.T)
+    return _unit(lays[0] + lays[1])
