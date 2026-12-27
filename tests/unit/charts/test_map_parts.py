@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from pyntpot.charts import COPPER_ENGRAVING, Linear, MapLines, MapShapes, Panel, ScaleBar
+from pyntpot.letters import Setting, measure_setting
 
 PANEL = Panel((0, 0, 100, 200), across=Linear(0, 10), up=Linear(0, 20))
 
@@ -57,3 +58,29 @@ def test_a_scale_bar_is_as_long_as_its_length() -> None:
     points = np.concatenate(drawn.lines[0].lines)
     assert (points[:, 0].min(), points[:, 0].max()) == pytest.approx((20, 60), abs=0.5)
     assert [word.text for word in drawn.words] == ["0", "2", "4", "kilometres"]
+
+
+def test_a_few_lines_may_be_named_by_their_numbers() -> None:
+    """Of three lines the middle one has a name, and a number with no line is refused."""
+    wide = Panel((0, 0, 1000, 200), across=Linear(0, 100), up=Linear(0, 20))
+    lines = [[(5, y), (95, y)] for y in (5, 10, 15)]
+    (word,) = MapLines(wide, lines, {1: "the first"}).drawn(COPPER_ENGRAVING).words
+    assert 80 < np.asarray(word.path)[:, 1].mean() < 100
+    with pytest.raises(ValueError, match="for line 3, and the lines are 0 to 2"):
+        MapLines(wide, lines, {3: "the last"})
+
+
+def test_a_name_longer_than_its_line_is_set_smaller() -> None:
+    """On a line four fifths as long as the name it fits, and on one a third as long it is refused."""
+    name = "Cunsey Beck"
+    wide = Panel((0, 0, 1000, 200), across=Linear(0, 1000), up=Linear(0, 20))
+    usual = COPPER_ENGRAVING.type_size()
+    long = measure_setting(Setting(name, usual, anchor=(0, 0), face=COPPER_ENGRAVING.faces.words))[
+        0
+    ]
+    (word,) = (
+        MapLines(wide, [[(5, 10), (5 + 0.8 * long, 10)]], [name]).drawn(COPPER_ENGRAVING).words
+    )
+    assert word.size == pytest.approx(0.8 * usual)
+    with pytest.raises(ValueError, match="put it beside the line with a Note"):
+        MapLines(wide, [[(5, 10), (5 + 0.3 * long, 10)]], [name]).drawn(COPPER_ENGRAVING)
