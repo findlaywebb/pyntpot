@@ -112,6 +112,54 @@ def test_a_stipples_dots_merge_at_the_darkest(sheet: Sheet) -> None:
     assert (half < 0.1).mean() > 0.25
 
 
+@pytest.mark.parametrize("ground", [0.08, 0.0], ids=["in-a-pale-tone", "on-bare-paper"])
+def test_one_dark_pixel_makes_no_large_dot(ground: float) -> None:
+    """Whichever pixel is dark, it adds a dot of under 14 pixels of ink, where a pale tone's have 8."""
+    sheet = Sheet(w=40, h=40, gran_px=4.0, seed=3)
+    pale = np.full((40, 40), ground, np.float32)
+    plain = tint(pale, sheet, kind="stipple", grain_px=2.6)
+    most = 0.0
+    for y in range(14, 26):
+        for x in range(14, 26):
+            specked = pale.copy()
+            specked[y, x] = 0.9
+            laid = tint(specked, sheet, kind="stipple", grain_px=2.6)
+            most = max(most, float((laid - plain).sum()))
+    assert most < 14
+
+
+def test_a_speckled_tone_is_stippled_as_dark_as_its_mean(sheet: Sheet) -> None:
+    """A dot that takes its size from the one speck under it lays a third too much ink."""
+    noise = np.random.default_rng(1).uniform(-0.45, 0.45, (S, S)).astype(np.float32)
+    laid = tint(np.where(block(1) > 0, 0.5 + noise, 0), sheet, kind="stipple")
+    assert laid[40:160, 40:160].mean() == pytest.approx(0.5, abs=0.06)
+
+
+def test_a_stipple_is_as_dark_at_its_edge_as_in_its_middle(sheet: Sheet) -> None:
+    """The bare paper past a shape is not read, so the last pixels inside it do not pale."""
+    laid = tint(block(0.7), sheet, kind="stipple")
+    rows = (
+        laid[30:34, 40:160],
+        laid[166:170, 40:160],
+        laid[40:160, 30:34].T,
+        laid[40:160, 166:170].T,
+    )
+    assert np.mean(rows) > 0.93 * laid[60:140, 60:140].mean()
+
+
+def test_a_proofs_stipple_keeps_the_tones_detail() -> None:
+    """Stripes of 9 pixels are told apart on a proof a third the size, whose pixels are as large as a dot."""
+    apart = []
+    for scale, half in ((1.0, 9), (1 / 3, 3)):
+        side = round(300 * scale)
+        dark = np.arange(side) // half % 2 == 1
+        tone = np.tile(np.where(dark, 0.8, 0.2).astype(np.float32), (side, 1))
+        paper = Sheet(w=side, h=side, gran_px=4.0, seed=3, scale=scale)
+        laid = tint(tone, paper, kind="stipple").mean(0)
+        apart.append(laid[dark].mean() - laid[~dark].mean())
+    assert apart[1] > 0.6 * apart[0]
+
+
 def test_a_rule_thins_away_at_both_ends(sheet: Sheet) -> None:
     """In the last pixels of a tone the rules are under half as wide as in its middle."""
     laid = tint(block(0.8), sheet, kind="ruled", angle=0.0).mean(0)

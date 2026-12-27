@@ -29,7 +29,8 @@ a table of figures had to learn all of that before the first line was drawn.
   largest `px_each` that does. A bar's end, a band's width and a coil's length are exact; the hand strays along them, by under 3 full-size pixels.
 - **The parts are named for what is on the page**, and by what a stranger would guess. `FlowBand`, because beside `Bars` a `Band` was read as a bar and
   elsewhere it is a margin of error. `Curve` and not a line, since
-  `pyntpot.maps` has a `Line`, and a public name is one thing in the whole package. `MapLines` and `MapShapes`, because an area is a kind of chart. `measure` and not scale, because `scale` is
+  `pyntpot.maps` has a `Line`, and a public name is one thing in the whole package. `Lines` is many of them, running any way, as trains
+  do on a graph, and `Shapes` any outlines filled, since an area is a kind of chart. `measure` and not scale, because `scale` is
   how large a proof is.
 - **A chart's script may import the package whole**, `from pyntpot import charts`, and say `charts.Panel`. A chart uses a dozen of the names, and the first script that listed
   them was 14 lines longer for it. The examples' import test allows it for this package, unrenamed, and checks each name said that way against `__all__`.

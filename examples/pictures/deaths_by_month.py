@@ -88,13 +88,11 @@ def main(out_dir: Path, size: int = SIZE) -> Path:
     names = [f"{m} {year}" if m in ("January", "March") else m for m, year in dated]
     dial = Dial((2270, 1290), radius=1130, most=float(deaths.max()))
     wedges = Wedges(dial, [deaths, other], [COVID, OTHER])
-    dark = [Coloured([wedges.wedge(0, n)], COVID, [wedges.wedge(1, n)]) for n in range(len(deaths))]
-    # The pale tint runs a little way under the dark, as a printer lets it, so that no paper shows where they meet.
-    inner, outer = dial.radius_of(other), dial.radius_of(deaths)
-    under = inner + np.minimum(5, (outer - inner) / 3)
-    # It is one tint for all the months, as one stone would print it: a tint each made slices of them.
-    beneath = Wedges(dial, dial.most * (under / dial.radius) ** 2, [OTHER]).drawn(STONE).colours
-    pale = Coloured([each.shapes[0] for each in beneath], OTHER, strength=0.62)
+    tints = wedges.drawn(STONE).colours
+    dark = [each for each in tints if each.colour == COVID]
+    # The pale tint is one for all the months, as one stone would print it: a tint each made slices of them.
+    under = [each.shapes[0] for each in tints if each.colour == OTHER]
+    pale = Coloured(under, OTHER, strength=0.62)
     # Only the outer edge has a line, in the dark tint, so that the rim of a month of few deaths is not lost.
     spokes, *edge = Wedges(dial, deaths).drawn(STONE).lines
     lines = [replace(line, colour=COVID) for line in edge]

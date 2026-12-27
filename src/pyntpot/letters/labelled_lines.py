@@ -324,7 +324,8 @@ def _label(
             align = "start" if out[0] > 0 else "end"
         return _set(pattern, text, align, anchor=(float(spot[0]), float(spot[1])))
     # Room for every letter at its widest: a text longer than its path would not be centred on it.
-    room = (len(text) * (1 + max(pattern.tracking, 0)) + 1) * size
+    spaces = text.count(" ") * max(pattern.word_space, 0)
+    room = (len(text) * (1 + max(pattern.tracking, 0)) + spaces + 1) * size
     if stand.turned == "across":
         reads = _reads(out)
         way = out if reads else -out

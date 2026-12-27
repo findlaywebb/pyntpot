@@ -138,6 +138,14 @@ class TestSpans:
             Spans(Panel((0, 0, 10, 10), across=Linear(0, 100)), ["a", "b"], [0, 120], [50, 130])
 
 
+def test_a_grid_may_have_a_pen_of_its_own() -> None:
+    """Its lines are ruled with the one named, and its strong ones with that one a little wider."""
+    fine, strong = Grid(PANEL, strong=([1750], []), pen="outline").drawn(COPPER_ENGRAVING).lines
+    assert fine.pen == "outline"
+    assert isinstance(strong.pen, Pen)
+    assert strong.pen.width_px > COPPER_ENGRAVING.pens.outline.width_px
+
+
 class TestNote:
     """Words at a value."""
 

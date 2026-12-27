@@ -26,6 +26,10 @@ Four of the showpieces also placed their ticks and labels by hand, each with off
 - **`tint` holds a tone against grain, dots, rules or a rocked ground.** The crayon was set against a scan of Nightingale's plate: the spread
   of its density over its darkness is 0.42 at single pixels, 0.08 at 1 to 3 and 0.03 at 3 to 8, where the scan has
   0.47, 0.07 and 0.03. Its grain is white noise through a small Gaussian, because lattice noise shows its squares at 2 pixels.
+- **A stipple's dot takes its size from the tone about it, not from the pixel it lies on.** Read at one pixel, a speck of 0.9 in a tone of 0.08
+  made a dot of 40 pixels of ink where its neighbours have 8, and a tone of 0.5 with grain in it was laid as 0.67. The tone is averaged over a Gaussian of
+  0.6 of the pitch, about the widest dot's own spread, and over the shape alone, so an edge does not pale. Where a dot lies is still
+  asked of its pixel: averaged there too, dots would stray over an edge inside the shape. Three pictures had smoothed their tones by hand for this.
 - **`misfit` moves a mask off its outline**, so any wash or tint can be a colourist's; `hand_colour` is the usual case.
 - **`axis`, `scale_bar` and `leader` give strokes and settings, and paint neither.** The type is a size or a `Setting` used as a
   pattern, so whatever a setting comes to hold is carried. They measure nothing in a face: a level label is set by the way its tick points.
@@ -43,6 +47,8 @@ Four of the showpieces also placed their ticks and labels by hand, each with off
 ## Consequences
 
 - No golden, docs image or pinned hash moves. At a scale of 1 a brush's lines are what they were to the bit.
+- Reading a dot's size from the tone about it moves four finished pictures, `radiolaria`, `oak_slice`, `shells_by_number` and `werner_colours`, by less
+  than was seen in windows side by side at 1:1. Every dot is where it was. In the worst of them 6% of 16-pixel blocks changed by over a level of 255.
 - On a sheet 2000 pixels a side, 20,000 pen strokes of 6 pixels take 0.8 s and 2000 of 300 pixels 1.6 s.
 - `ink_lines` with a brush works short strokes out together. 2000 of 6 pixels take a tenth of the time they did with a pen from the brush
   sheet, and a sixth with its widest brush; at 60 pixels it is a third and three fifths. Every pixel is the same to the bit.

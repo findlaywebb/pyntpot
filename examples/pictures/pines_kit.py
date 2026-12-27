@@ -15,9 +15,8 @@ import math
 import numpy as np
 from ink_page_kit import InkPage
 from ink_strokes_kit import hand_for, seed_from
-from painting_kit import ramp
 
-from pyntpot.ink import BrushStroke, Dip, Tuft
+from pyntpot.ink import BrushStroke, Dip, Tuft, ramp
 
 _SEED = 95
 #: How many needles are thrown from one place, at the least and the most.

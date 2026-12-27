@@ -17,8 +17,10 @@ from pathlib import Path
 
 import numpy as np
 from abstract_kit import sampled
-from painting_kit import paint_from_command, ramp
+from painting_kit import paint_from_command
 from wet_kit import BOARD, Easel, Paper
+
+from pyntpot.ink import ramp
 
 #: The picture's width in pixels, and its paper, which is smooth as Turner's often was.
 SIZE = 2400

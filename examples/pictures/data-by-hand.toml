@@ -125,6 +125,30 @@ width = 1400
 quality = 82
 
 [[picture]]
+script = "house_and_wages"
+title = "The price of a house and a year's wages"
+alt = "An engraved bar chart, tinted by hand, of the price of a house in England for each year from 1968 to 2025, under a strip of boxes naming the prime ministers. Each bar is yellow up to four years' wages and red beyond them, with one year's wages in blue along the foot. The red makes two small hills, about 1973 and 1989, that go away again, and then one after 2000 that stays. Over the peaks is written what the house cost in years' wages: 5.6, 5.8, 8.2 and 8.8, and 7.6 for 2025."
+how = """
+After the plate of 1821 in which William Playfair set the price of wheat over a workman's wages, with prime ministers in the place of his monarchs. It is made with `pyntpot.charts`: the script is a list of the bars, the line, the grid, the axes and the words, and the copper plate's manner does the rest. It shades each bar with ruled lines, lets the colours miss their outlines, stops the grid at whatever stands before it and presses the plate's mark into the paper. The turn from yellow to red at four years' wages is ours and not Playfair's; from 1968 to 1998 a house averaged a little over that. The ministers' tints are no party's, and the first box and the last are open at one side because those terms run on past the chart.
+"""
+data = "Contains HM Land Registry data © Crown copyright and database right 2026. Sources: Office for National Statistics; Bank of England. Licensed under the Open Government Licence v3.0. The price is England's, the UK House Price Index's average; the wage is Great Britain's, fifty-two weeks of average earnings, part-time work among them. Both are in the money of 2025 by the consumer prices index, whose first years, before 1988, are the Office for National Statistics' own estimate and good to about 4 per cent; the number of years' wages does not depend on it. The prime ministers' dates are from Wikidata (CC0)."
+reads = ["modern/house-and-wages.json"]
+width = 1400
+quality = 82
+
+[[picture]]
+script = "paris_lyon_trains"
+title = "The trains between Paris and Lyon"
+alt = "A ruled graph on folded cream paper, after Marey: the hours of one day run along it from four in the morning to midnight, and thirteen stations stand down each side from Paris to Lyon. Three hundred fine sloping lines cross it, one a train. Steep red ones run from edge to edge in about two hours, and gentler black ones, many of them short, crowd together at morning and evening near Dijon and Lyon"
+how = """
+A train is one line of `Paths` in `pyntpot.charts`, across a `Panel` that measures minutes one way and the old line's kilometres the other. Its slope is its speed, and a level step is a stop. The pen lands a little heavily and lifts away, so the dark end of a line is where the train starts. The grid is ruled in two pens, a pale one for every ten minutes and a firmer one for the hours and the stations, and stops short of the lettering. The folds were put in last, and have rubbed the ink a little.
+"""
+data = "SNCF's [timetable](https://transport.data.gouv.fr/datasets/horaires-sncf) for its TGV, Intercités and TER trains, version of 26 December 2026, and its [list of stations](https://ressources.data.sncf.com/explore/dataset/liste-des-gares/). Contains timetable information from SNCF, made available under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/) (ODbL). The day is Tuesday 12 January 2027. The thirteen stations are our choice, not Marey's. A line is straight from one call to the next, though most of the high-speed trains leave the old line soon after Paris for a shorter one of their own. Lyon's two stations share a line, and so do Paris's. Two trains coupled together are one line. Trains that are not in SNCF's timetable are missing."
+reads = ["modern/paris-lyon-trains.json"]
+width = 1400
+quality = 82
+
+[[picture]]
 script = "deaths_by_month"
 title = "Deaths by month, March 2020 to February 2022"
 alt = "A round diagram on old cream paper, after Florence Nightingale: twenty-four wedges, a month each, once round from the top. A broad pale tint is the deaths from other causes, and a dark blue-grey rim outside it those from COVID-19, deepest in April 2020 and from November 2020 to February 2021. A broken line marks the usual number of deaths. A column of italic at the left says how to read it."
