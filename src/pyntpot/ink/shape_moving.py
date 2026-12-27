@@ -22,7 +22,7 @@ from typing import overload
 import numpy as np
 
 from pyntpot.ink.displacement import displacement
-from pyntpot.ink.keyed import keyed_rng, line_key
+from pyntpot.ink.keyed import keyed_rng, steady, steady_key
 from pyntpot.ink.line_geometry import checked_line, dense, even, run_along
 from pyntpot.ink.shapes import Shape, carried, line_arrays
 
@@ -140,12 +140,7 @@ def warp(
         ValueError: When `cell_px` is not over 0, or `by_px` is negative or too far for it; or when
             an array is not `(n, 2)`, or a point is not finite.
     """
-    if not (math.isfinite(cell_px) and cell_px > 0):
-        raise ValueError(f"cell_px is a length over 0, got {cell_px}")
-    if not 0 <= by_px <= cell_px * _MOST_WARP:
-        raise ValueError(
-            f"by_px is 0 to a fifteenth of cell_px, here {cell_px * _MOST_WARP:g}, got {by_px}"
-        )
+    refuse_warp(by_px, cell_px)
     if not by_px:
         return [_moved(thing, np.copy) for thing in things]
     field = int(keyed_rng(seed, "warp").integers(1 << 62))
@@ -154,6 +149,23 @@ def warp(
         return points + by_px * displacement(points, cell_px, field)
 
     return [_moved(thing, push, 2 * cell_px / _BENT_PARTS) for thing in things]
+
+
+def refuse_warp(
+    by_px: float, cell_px: float, names: tuple[str, str] = ("by_px", "cell_px")
+) -> None:
+    """Refuse a warp that would fold a drawing or has no size, by the names its caller gave the two.
+
+    Raises:
+        ValueError: As `warp` does.
+    """
+    by, cell = names
+    if not (math.isfinite(cell_px) and cell_px > 0):
+        raise ValueError(f"{cell} is a length over 0, got {cell_px}")
+    if not 0 <= by_px <= cell_px * _MOST_WARP:
+        raise ValueError(
+            f"{by} is 0 to a fifteenth of {cell}, here {cell_px * _MOST_WARP:g}, got {by_px}"
+        )
 
 
 def _lines(thing: Shape | np.ndarray) -> list[np.ndarray]:
@@ -198,14 +210,20 @@ class _Change:
         """The change of the thing these lines make up."""
         points = np.concatenate(lines)
         low, high = points.min(axis=0), points.max(axis=0)
-        longest = max(lines, key=lambda line: float(run_along(line)[-1]))
-        rng = keyed_rng(seed, "vary", *line_key(longest, 1.0), *line_key([(low + high) / 2], 1.0))
+        # Two sides of a leaf may be as long as each other, but for what a change of scale leaves.
+        longest = max(lines, key=lambda line: float(run_along(steady(line))[-1]))
+        middle = steady_key([(low + high) / 2], 1.0)
+        rng = keyed_rng(seed, "vary", *steady_key(longest, 1.0), *middle)
         draws = np.clip(rng.normal(size=6), -_FURTHEST, _FURTHEST)
         size = max(float(np.hypot(*(high - low))), _TINY)
         spread = even(longest, max(size / _BENT_PARTS, _TINY)) if len(longest) > 1 else longest
         out = spread - spread.mean(axis=0)
         xx, yy, xy = (out[:, 0] ** 2).sum(), (out[:, 1] ** 2).sum(), (out[:, 0] * out[:, 1]).sum()
-        along = 0.5 * math.atan2(2 * xy, xx - yy)
+        # As good as nothing is nothing: an upright thing lies one way up, and a round one level.
+        across, ahead = (
+            0.0 if abs(lean) <= _TINY * (xx + yy) else lean for lean in (2 * xy, xx - yy)
+        )
+        along = 0.5 * math.atan2(across, ahead)
         return cls((low + high) / 2, size, along, how, draws, int(rng.integers(1 << 62)))
 
     def __call__(self, points: np.ndarray) -> np.ndarray:

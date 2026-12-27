@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 
 import numpy as np
 
-from pyntpot.ink.keyed import line_key
+from pyntpot.ink.keyed import steady_key
 from pyntpot.ink.line_geometry import is_closed
 from pyntpot.ink.line_redrawing import (
     Draws,
@@ -180,7 +180,7 @@ def _edges(
     if not share:
         return [
             [
-                edge_redrawn(ring, how, _edge_draws(ring, seed, *line_key(shape[0], 1.0)))
+                edge_redrawn(ring, how, _edge_draws(ring, seed, *steady_key(shape[0], 1.0)))
                 for ring in shape
             ]
             for shape in rings
@@ -193,7 +193,7 @@ def _edges(
 
 def _edge_draws(ring: np.ndarray, seed: int, *field: int | str) -> Draws:
     """The draws of a fill's edge, apart from those of a stroke along the same points."""
-    return Draws(seed, ("fill", *line_key(ring, 1.0)), ("fill", *field))
+    return Draws(seed, ("fill", *steady_key(ring, 1.0)), ("fill", *field))
 
 
 def _as_ring(line: np.ndarray) -> np.ndarray:

@@ -21,7 +21,7 @@ from pyntpot.ink.brush import Brush, brush_from_id
 from pyntpot.ink.crisp_washing import Drift, lay_crisp
 from pyntpot.ink.handling import PENS, TINTS, Grade, Settled
 from pyntpot.ink.hatching import hatch
-from pyntpot.ink.keyed import keyed_rng, line_key
+from pyntpot.ink.keyed import keyed_rng, steady_key
 from pyntpot.ink.line_directions import directions_along
 from pyntpot.ink.line_inking import ink_lines
 from pyntpot.ink.line_redrawing import Looseness, redraw_line
@@ -160,7 +160,7 @@ def _varied(strength: np.ndarray, by: float, name: str, seed: int) -> np.ndarray
 def part_seed(shape: Shape, sheet: Sheet, seed: int) -> int:
     """A seed of the part's own, from its first line at full size."""
     first = np.array(shape.lines[0]) / sheet.scale
-    return int(keyed_rng(seed, "part", *line_key(first, 1.0)).integers(1 << 31))
+    return int(keyed_rng(seed, "part", *steady_key(first, 1.0)).integers(1 << 31))
 
 
 def point_of(how: Settled, width: float) -> Brush | Pen:

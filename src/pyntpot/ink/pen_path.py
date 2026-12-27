@@ -7,8 +7,8 @@ It knows no pen and lays no ink. A picture of twenty thousand short strokes woul
 on calls if each were an array of its own: here a stroke costs a few samples of a long one.
 
 Invariants: a stroke's samples and its noise depend only on the seed and the stroke, its points
-rounded to a pixel, never on the others; a stroke that repeats an earlier one, so rounded, is
-told apart by its count.
+rounded to a pixel, never on the others, nor on the scale it was brought back from; a stroke that repeats
+an earlier one, so rounded, is told apart by its count.
 """
 
 from collections.abc import Sequence
@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from pyntpot.ink.keyed import uniform_at
+from pyntpot.ink.keyed import steady, uniform_at
 from pyntpot.ink.noise import F32
 from pyntpot.ink.polyline import Point
 
@@ -123,7 +123,7 @@ def _points(line: np.ndarray | Sequence[Point]) -> np.ndarray:
 
 def _keys(named: np.ndarray) -> np.ndarray:
     """A word for each stroke, from the points that name it and how often it came before."""
-    words = np.rint(named).astype(np.int64).astype(np.uint64)
+    words = np.rint(steady(named)).astype(np.int64).astype(np.uint64)
     key = np.zeros(len(words), np.uint64)
     with np.errstate(over="ignore"):
         for column in words.T:

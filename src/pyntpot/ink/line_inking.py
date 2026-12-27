@@ -17,7 +17,7 @@ from collections.abc import Iterator, Sequence
 import numpy as np
 
 from pyntpot.ink.brush import Brush, ink_aux, scaled_brush
-from pyntpot.ink.keyed import keyed_rng, line_key
+from pyntpot.ink.keyed import keyed_rng, steady_key
 from pyntpot.ink.noise import F32
 from pyntpot.ink.pad import ink_density
 from pyntpot.ink.pen import Pen
@@ -97,6 +97,6 @@ def _strokes(
     seen: Counter[tuple[int, int]] = Counter()
     for line, profile in zip(lines, profiles, strict=True):
         points = np.asarray(line, np.float64)
-        key = line_key(points / scale, _KEY_GRID_PX)
+        key = steady_key(points / scale, _KEY_GRID_PX)
         yield points, keyed_rng(seed, *key, seen[key]), profile
         seen[key] += 1
