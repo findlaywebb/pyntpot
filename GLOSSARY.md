@@ -44,6 +44,14 @@ every page are generated from this file: after an edit, run
 | treatment | One row of the brush sheet, `1` to `8`: [how a brush behaves](https://findlaywebb.github.io/pyntpot/reference/brushes/), how dark, how many bristles, how dry, whatever its width and ink. | `pyntpot.ink.brush_from_id` | treatment, treatments |
 | dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. | | dab, dabs |
 | hatching | Tone made of pen strokes laid side by side, closer together where it is darker; `hatch` gives the strokes and `ink_lines` inks them. | `pyntpot.ink.hatch`, `pyntpot.ink.ink_lines` | hatching, Hatching |
+| looseness | How far a line redrawn by hand strays from the line it was: a setting for each fault, all 0 until set. | `pyntpot.ink.Looseness` | no |
+| sway | The slow stray of a drawn line to either side, over some tens of pixels. | `pyntpot.ink.Looseness` | no |
+| tremor | The quick shake of a drawn line, over a few pixels. | `pyntpot.ink.Looseness` | no |
+| pull | One stretch of a line drawn without lifting the pen; a long line is made in several. | `pyntpot.ink.Looseness` | no |
+| variation | How much one thing in a drawing differs from the next of its kind, in place, turn, size, bend and form. | `pyntpot.ink.Variation` | no |
+| warp | To move a whole drawing by one smooth field, as if its paper had stretched, so that what touched still touches. | `pyntpot.ink.warp` | no |
+| group | One thing several shapes make up, as a leaf is a blade and its veins; `select` finds it whole. | `pyntpot.ink.Group` | no |
+| selector | What picks parts of a drawing: a class, an id, everything, or a test of a shape. | `pyntpot.ink.select` | no |
 | accumulator | The float array a stroke's bristles deposit ink into, before `ink_density` turns it into a density. | `pyntpot.ink.ink_density` | accumulator, accumulators |
 | profile | Values sampled evenly from a stroke's start to its end that say how its width, its density or its mix changes along it. | `pyntpot.ink.Along`, `pyntpot.ink.stamp_along` | no |
 | mix | The shares of the pigments one stroke is laid in, which may change along it; read back as one density a pigment, each its own pigment layer. | `pyntpot.ink.Along`, `pyntpot.ink.pigment_densities` | no |

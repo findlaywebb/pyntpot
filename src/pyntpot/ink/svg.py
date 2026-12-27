@@ -1,7 +1,7 @@
 """Reading an SVG drawing as what the engine paints: outlines on a canvas, with their colours.
 
-Key names: `read_svg`, from a file to its shapes, back to front; `Shape`, one of them: the
-lines `stamp` inks, the coverage mask `wash` lays, and the fill and stroke the file gives.
+Key function: `read_svg`, from a file to its shapes, back to front, each a `Shape` with the fill
+and stroke the file gives.
 
 What it reads:
 
@@ -38,63 +38,10 @@ from its line; what is not supported is refused, never left out in silence.
 """
 
 import math
-from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-
-from pyntpot.ink.colour import Colour
-from pyntpot.ink.polyline import Point
-from pyntpot.ink.raster import fill_cov
-from pyntpot.ink.sheet import Canvas
+from pyntpot.ink.shapes import Shape
 from pyntpot.ink.svg_reader import Fit, Outline, SvgReader
-
-
-@dataclass(frozen=True, kw_only=True)
-class Shape:
-    """One painted shape of a drawing, on the canvas it was read for.
-
-    Attributes:
-        lines: The outline as point lists in canvas pixels, y down, curves flattened: one for
-            each subpath, each of two points or more. A closed one ends on the point it began
-            at. Each is a path for `stamp`.
-        fill: The fill colour, or None when the shape is not filled.
-        stroke: The stroke colour, or None when the shape is not stroked.
-        stroke_width: The stroke's width in canvas pixels, 0 without a stroke. Where a
-            transform stretches the drawing unevenly, it is scaled by the mean stretch.
-        evenodd: Whether an outline inside another cuts a hole whichever way it is wound
-            (`fill-rule: evenodd`); otherwise only one wound the other way does.
-        name: The element's `id`, empty when it has none.
-        classes: The names in the element's `class`, in order: a place to say which brush.
-    """
-
-    lines: list[list[Point]]
-    fill: Colour | None = None
-    stroke: Colour | None = None
-    stroke_width: float = 0.0
-    evenodd: bool = False
-    name: str = ""
-    classes: tuple[str, ...] = ()
-
-    def mask(self, *, w: int, h: int) -> np.ndarray:
-        """The coverage mask of the shape's inside, for `wash`.
-
-        An open line is filled as if it were closed, as SVG fills it. The mask is the same
-        whether or not the shape has a `fill`, and leaves the stroke out.
-
-        Args:
-            w: The canvas's width in pixels.
-            h: The canvas's height in pixels.
-
-        Returns:
-            A float32 array shaped `(h, w)`, 1 inside the shape, 0 outside and between them
-            where the edge crosses a pixel.
-
-        Raises:
-            ValueError: When `w` or `h` is under 1.
-        """
-        rings = [[(x, h - y) for x, y in line] for line in self.lines]
-        return fill_cov(rings, Canvas.pixels(w=w, h=h), evenodd=self.evenodd)
 
 
 def read_svg(
