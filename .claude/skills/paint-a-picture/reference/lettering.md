@@ -21,6 +21,7 @@ Faces and what each is good for are tabled in `docs/reference/letters.md`; `pynt
 | --- | --- |
 | Small capitals | 0.78 of the size |
 | Tracking of capitals | 0.06 to 0.10 em |
+| Word space (`word_space`) | 0.15 to 0.2 em in `notebook-cursive` and `quick-cursive`, whose words run together without it |
 | Wander | 0.22 engraved, 0.35 copperplate, 1.0 cursive |
 | Leading | 1.3 |
 | Hanging indent on notes | 1.5 em |

@@ -75,11 +75,11 @@ The paper is `xuan`, raw and absorbent. Where a stroke was full its edge was giv
 
 ## Orchid, plum and chrysanthemum, three album leaves
 
-![Three cream album leaves side by side in black and grey ink: an orchid with long crossing leaves and pale flowers, a pale plum bough with black moss and small outlined flowers, and two chrysanthemums with outlined petals over soft dark leaves](east-asian-ink/flower-album.webp)
+![Three cream album leaves side by side in black and grey ink: an orchid with long crossing leaves and pale flowers, a plum bough, pale above and dark below, with black moss and small outlined flowers, and two chrysanthemums with outlined petals over soft dark leaves](east-asian-ink/flower-album.webp)
 
 *Painted by `examples/pictures/flower_album.py`.*
 
 Two ways to paint a flower, side by side: boneless, where one wet stroke is the whole petal or leaf, and in outline, where a line goes round it and the paper is the petal.
 The orchid is boneless throughout, in the general manner of scholars' orchids, and has no ground drawn under it.
-The plum is after Wang Shishen's *Plum Blossoms*, probably of 1739 (1985.366): a pale wet bough, black moss along its upper edge, flowers in line. The chrysanthemum is after the petals in Chen Hongshou's *Paintings after Ancient Masters*, of the first half of the 1600s (1979.27.2.17), set over boneless leaves. Both are in the Cleveland Museum of Art. The arrangements are ours.
+The plum is after Wang Shishen's *Plum Blossoms*, probably of 1739 (1985.366): a boneless bough, black moss along its upper edge, flowers in line. The bough's brush was loaded with ink on one side only, `Dip(edge=)`, so each length goes from pale to dark across. The chrysanthemum is after the petals in Chen Hongshou's *Paintings after Ancient Masters*, of the first half of the 1600s (1979.27.2.17), set over boneless leaves. Both are in the Cleveland Museum of Art. The arrangements are ours.
 The orchid and the leaves of the chrysanthemum were soaked into raw `xuan` paper with `WetWash`. Their petals and lobes stand a few pixels apart, so the ink creeps into the gap from both sides and leaves a pale line. The seals are a leaf and a mountain, and no one's.

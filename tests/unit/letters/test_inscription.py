@@ -277,11 +277,11 @@ class TestHandsRefusal:
 
     @pytest.mark.parametrize(
         "how",
-        [{"face": "copperplate"}, {"small_caps": True}, {"rise": 0.3}],
+        [{"face": "copperplate"}, {"small_caps": True}, {"rise": 0.3}, {"word_space": 0.3}],
         ids=lambda h: next(iter(h)),
     )
     def test_a_hand_refuses_what_it_would_not_write(self, how: dict[str, object]) -> None:
-        """A face, small capitals or a rise is refused by name of the function that sets them."""
+        """A face, small capitals, a rise or a word space is refused by name of the function that sets them."""
         setting = Setting("a", 20, anchor=(0, 0), **how)  # ty: ignore[invalid-argument-type]
         with pytest.raises(ValueError, match="with inscribe"):
             Hand(FaceStyle(), HandStyle()).write(setting, keyed_rng(1))

@@ -980,7 +980,7 @@ pyntpot.letters.NibSurface.scale: float
 pyntpot.letters.PENCILLED
 pyntpot.letters.PENNED
 pyntpot.letters.Setting: class() @dataclass(frozen=True)
-pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: Sequence[Point] | np.ndarray | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True, face: str = '', small_caps: bool = False, rise: float = 0.0) -> None
+pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: Sequence[Point] | np.ndarray | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True, face: str = '', small_caps: bool = False, rise: float = 0.0, word_space: float = 0.0) -> None
 pyntpot.letters.Setting.align: Align = 'start'
 pyntpot.letters.Setting.anchor: Point | None = None
 pyntpot.letters.Setting.backing_wash: bool = True
@@ -994,6 +994,7 @@ pyntpot.letters.Setting.slant: float = 0.0
 pyntpot.letters.Setting.small_caps: bool = False
 pyntpot.letters.Setting.text: str
 pyntpot.letters.Setting.tracking: float = 0.0
+pyntpot.letters.Setting.word_space: float = 0.0
 pyntpot.letters.TickStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.TickStyle.__init__(self, *, side: Literal[1, -1] = 1, tick_px: float = 8.0, gap_px: float | None = None, turned: Turned = 'level') -> None
 pyntpot.letters.TickStyle.gap_px: float | None = None

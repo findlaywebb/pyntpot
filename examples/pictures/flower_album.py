@@ -180,29 +180,38 @@ TWIGS: Sequence[tuple[Sequence[Point], Sequence[float]]] = (
 
 
 def plum(page: InkPage) -> None:
-    """A bough of plum let down from the corner: wet and pale, dotted with moss, its flowers in line."""
+    """A bough of plum let down from the corner, dotted with moss, its flowers in line."""
     rng = np.random.default_rng([SEED, 2])
     way = evenly(BOUGH, 12.0)
     count = len(way)
     strokes: Strokes = []
     # The bough: wet lengths, each begun inside the last, and gone into again while they are wet.
+    # The brush is loaded on one side, so the wood is pale above and dark below.
     for begins in np.arange(0, count - 8, 13):
         part = way[begins : begins + int(rng.integers(17, 24))]
         width = 92 - 62 * begins / count
-        for side, tone in ((0.0, 0.26), (rng.choice((-0.24, 0.24)), 0.16)):
+        for side, tone in ((0.0, 0.38), (rng.choice((0.16, 0.30)), 0.24)):
             strokes.append(
                 BrushStroke(
                     points=part
                     + side * width * rng.uniform(0.6, 1.2)
                     + rng.normal(0, 2, part.shape),
-                    tuft=Tuft(width_px=width * rng.uniform(0.8, 1.05), length=0.8, split=0.5),
-                    dip=Dip(ink=tone * rng.uniform(0.8, 1.4), belly=0.6 * tone, wet=0.9, carry=12),
+                    tuft=Tuft(
+                        width_px=width * rng.uniform(0.8, 1.05), length=0.8, split=0.75, grain=0.55
+                    ),
+                    dip=Dip(
+                        ink=tone * rng.uniform(0.8, 1.4),
+                        belly=0.9 * tone,
+                        edge=-1.0,
+                        wet=0.7,
+                        carry=5,
+                    ),
                     press=((0, 0.75), (0.3, 1.0), (0.7, rng.uniform(0.65, 0.9)), (1, 0.6)),
                     lean=float(rng.uniform(-0.5, 0.5)),
                     seed=seed_from(rng),
                 )
             )
-    page.lay(strokes, run_px=14.0)
+    page.lay(strokes, run_px=5.0)
     strokes = moss(way, rng)
     for points, flowers in TWIGS:
         strokes.append(twig(points, rng))

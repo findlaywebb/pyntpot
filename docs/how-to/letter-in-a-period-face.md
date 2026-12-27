@@ -108,6 +108,8 @@ It writes `out/period-notebook.png`; without `--figure` it writes the plate.
 
 - A caption is hard to read: it is too small for its face. `engraver-roman` reads down to 14 pixels and
   `notebook-cursive` to 16. `copperplate` and `quick-cursive` have hairlines, and want 30 and 34.
+- The words of a cursive run together: its last strokes reach into the space. Give the setting a `word_space` of 0.15 to
+  0.2, in place of typing each space twice.
 - `ValueError` says a face cannot write a character: the face has no such letter. Each has `½`, `°`,
   `′`, `″`, `ŵ` and `ŷ`. None has the signs for male and female, so draw those as strokes.
 - `ValueError` says the hand writes in the face it was opened with: you gave a setting with a `face` to `Hand`,

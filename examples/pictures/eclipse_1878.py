@@ -13,9 +13,9 @@ import numpy as np
 from chalk_kit import CHALKED, body, dab, gouache, toned_page
 from corona_kit import PITCH, SEED, SUN, corona
 from eclipse_sky_kit import DEGREE, Moment, seen_whole, stars
-from painting_kit import Page, filled, paint_from_command, ramp
+from painting_kit import Page, paint_from_command
 
-from pyntpot.ink import Looseness, Pen, ink_lines, redraw_line
+from pyntpot.ink import Looseness, Pen, filled, ink_lines, ramp, redraw_line
 from pyntpot.letters import Setting, inscribe, paragraph
 
 WIDTH, HEIGHT = 3000, 2300
@@ -152,7 +152,7 @@ def small_sketch(page: Page, sky: Moment) -> tuple[Page, list[Setting]]:
     chalk = ink_lines(ground, Pen.crayon(3.6), sheet, seed=22)
     page = page.glaze([body(0.6 * chalk, "#e3ebe0")])
     moon = [dab(sketched(sky.place["Sun"][2:]), 7.0, rng) * scale]
-    page = page.glaze([body(filled(moon, sheet.w, sheet.h), "#20263a")])
+    page = page.glaze([body(filled(moon, w=sheet.w, h=sheet.h), "#20263a")])
     touches: list[np.ndarray] = []
     words: list[Setting] = []
     for name, light, at in stars(sky, FAINTEST):
@@ -164,7 +164,7 @@ def small_sketch(page: Page, sky: Moment) -> tuple[Page, list[Setting]]:
         off = OFF.get(name, (breadth * 0.5 + 9, 9))
         words.append(Setting(name, 30 * scale, anchor=tuple((spot + off) * scale), face=NOTE,
                              align="end" if off[0] < 0 else "start"))  # fmt: skip
-    dots = gouache(filled(touches, sheet.w, sheet.h), sheet, thick=1.0, seed=3)
+    dots = gouache(filled(touches, w=sheet.w, h=sheet.h), sheet, thick=1.0, seed=3)
     page = page.glaze([body(dots, "titanium_white")])
     sun = sketched(sky.place["Sun"][2:])
     words.append(

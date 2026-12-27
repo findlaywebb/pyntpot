@@ -11,9 +11,9 @@ import dataclasses
 import numpy as np
 from chalk_kit import body
 from eclipse_sky_kit import Moment
-from painting_kit import Page, ramp
+from painting_kit import Page
 
-from pyntpot.ink import Pen, Sheet, ink_lines, pastel
+from pyntpot.ink import Pen, Sheet, ink_lines, pastel, ramp
 
 SEED = 78
 #: Where the Sun's middle is on the sheet, and pixels to a second of arc.
