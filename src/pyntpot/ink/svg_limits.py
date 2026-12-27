@@ -94,8 +94,10 @@ class Tally:
         """How much of a line is off the canvas, or not finite where that is too far to say."""
         start, step = line[:-1], np.diff(line, axis=0)
         # Where each piece crosses the lines a pixel outside the canvas, as shares of the piece.
-        with np.errstate(divide="ignore"):
+        # A piece along one of those lines divides nothing by nothing there, which counts for nothing.
+        with np.errstate(divide="ignore", invalid="ignore"):
             crossed = np.stack([(-1 - start) / step, (self._size + 1 - start) / step])
-        enters, leaves = crossed.min(axis=0).max(axis=1), crossed.max(axis=0).min(axis=1)
+        enters = np.fmin.reduce(crossed).max(axis=1)
+        leaves = np.fmax.reduce(crossed).min(axis=1)
         shown = np.clip(np.minimum(leaves, 1) - np.maximum(enters, 0), 0, 1)
         return float((np.hypot(*step.T) * (1 - shown)).sum())

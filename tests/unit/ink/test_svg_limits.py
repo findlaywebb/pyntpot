@@ -103,6 +103,12 @@ class TestStrokes:
         for end in ("1000200", "1e300"):
             assert refusal(tmp_path, far.format(end, STROKED)) == found
 
+    @pytest.mark.parametrize("across", [-1, 0, 50, 100, 101])
+    def test_a_line_along_an_edge_is_on_the_canvas(self, tmp_path: Path, across: int) -> None:
+        """Or beside it: an upright and a level line are read wherever they lie."""
+        d = f"M{across} 0V100M0 {across}H100"
+        assert len(read_body(tmp_path, f'<path d="{d}" {STROKED}/>')) == 1
+
     @pytest.mark.parametrize("size", [100, 3000])
     def test_a_canvas_is_crossed_only_so_often(self, tmp_path: Path, size: int) -> None:
         """Strokes twenty thousand times as long as the canvas is wide are read, at any size, and no more."""
