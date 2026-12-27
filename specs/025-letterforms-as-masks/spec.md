@@ -1,4 +1,4 @@
-# 025 — Letterforms as masks
+# 025: Letterforms as masks
 
 Decision record: ADR 0109. First used by spec 026.
 
@@ -11,12 +11,12 @@ chart) the caller has to measure the text and cut the path.
 
 ## Acceptance criteria
 
-- [ ] `Hand.cover(setting, rng, w=, h=)` returns the setting's letters filled, 0 to 1, for `wash`.
+- [x] `Hand.cover(setting, rng, w=, h=)` returns the setting's letters filled, 0 to 1, for `wash`.
       Counters are open. It gives filled letters whichever trace the hand writes with.
-- [ ] A filled letter is varied whole: its counter moves with its outline.
-- [ ] A setting along a path takes `align="middle"` and `"end"`: the text is centred on the
+- [x] A filled letter is varied whole: its counter moves with its outline.
+- [x] A setting along a path takes `align="middle"` and `"end"`: the text is centred on the
       path's length, or ends at its end. `"start"` writes the marks it writes today.
-- [ ] `lines` with a path is still refused. No golden, docs image or pinned hash moves.
+- [x] `lines` with a path is still refused. No golden, docs image or pinned hash moves.
 
 ## Out of scope
 

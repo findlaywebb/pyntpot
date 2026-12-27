@@ -1,4 +1,4 @@
-# 026 — Ten showpieces
+# 026: Ten showpieces
 
 Uses specs 022 to 025, which were cut from what these pictures needed and v0.3.1 lacked.
 
@@ -25,14 +25,14 @@ data. Pushing it that far is also how the next gaps are found.
 
 ## Acceptance criteria
 
-- [ ] Ten scripts in `examples/`, each with `main(out_dir, size=...)`, public names only, offline,
+- [x] Ten scripts in `examples/`, each with `main(out_dir, size=...)`, public names only, offline,
       deterministic, with an offline test at a small size.
-- [ ] Every number in a data picture comes from a named public source or a published formula, and
+- [x] Every number in a data picture comes from a named public source or a published formula, and
       the data file in `examples/data/` says which, with its licence. Nothing is invented.
-- [ ] The dark hours agree with published sunset and sunrise times within 5 minutes and with
+- [x] The dark hours agree with published sunset and sunrise times within 5 minutes and with
       published full moons within 12 hours, tested against pinned literals.
-- [ ] Each picture is registered, pinned and shown on a new docs page, inside today's image budgets.
-- [ ] Gaps found on the way and not built are filed as notes with GitHub issues.
+- [x] Each picture is registered, pinned and shown on a new docs page, inside today's image budgets.
+- [x] Gaps found on the way and not built are filed as notes with GitHub issues.
 
 ## Out of scope
 

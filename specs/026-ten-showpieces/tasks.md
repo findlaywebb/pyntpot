@@ -1,4 +1,4 @@
-# 026 — tasks
+# 026: tasks
 
 - [x] Data files, `make_data.py`, sources and licences
 - [x] `sky_positions.py` and its test

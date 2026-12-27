@@ -1,4 +1,4 @@
-# 025 — plan
+# 025: plan
 
 ## Approach
 

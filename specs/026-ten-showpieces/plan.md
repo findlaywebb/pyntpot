@@ -1,4 +1,4 @@
-# 026 — plan
+# 026: plan
 
 ## Approach
 

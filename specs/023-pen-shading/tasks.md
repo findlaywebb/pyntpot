@@ -1,4 +1,4 @@
-# 023 — tasks
+# 023: tasks
 
 - [x] `hatch`; tests
 - [x] `ink_lines`; tests

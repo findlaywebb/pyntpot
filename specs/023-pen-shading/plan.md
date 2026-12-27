@@ -1,4 +1,4 @@
-# 023 — plan
+# 023: plan
 
 ## Approach
 

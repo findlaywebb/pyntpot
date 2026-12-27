@@ -1,4 +1,4 @@
-# 022 — tasks
+# 022: tasks
 
 - [x] `wash` takes fields; `settle` drawn out; tests
 - [x] `charge`; tests

@@ -1,4 +1,4 @@
-# 025 — tasks
+# 025: tasks
 
 - [x] `align` along a path; tests
 - [x] `Hand.cover`; tests
