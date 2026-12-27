@@ -174,7 +174,8 @@ revised from time to time.
 
 Marey printed in 1885 a graph of the trains from Paris to Lyon: the stations ruled across the
 page, spaced as they are on the ground, the hours along it, and each train a sloping line, the
-steeper the faster. These are the same stations, on Tuesday 12 January 2027.
+steeper the faster. These are thirteen stations on that line, on Tuesday 12 January 2027; they were
+not checked against the stations he ruled.
 
 Sources, in one folder:
 
