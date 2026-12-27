@@ -48,3 +48,19 @@ Bank and the measurer. `make_rings.py` builds it.
 | File | What it holds | Check |
 | --- | --- | --- |
 | `rings.json` | `site`, `species`, `cores` (15, longest first): `core`, `first_year`, `width_mm`, one a year from the pith outwards, 1652 to 1975 at the widest. | Year-to-year changes of the five longest cores correlate at 0.30 in the same year and about nothing a year out, so the years are aligned. |
+
+## Passages for journal pages
+
+Sources, all in the public domain, as plain text: Project Gutenberg
+[42856](https://www.gutenberg.org/ebooks/42856) (*Journals of Dorothy Wordsworth*, ed. William
+Knight, Macmillan, 1897, vol. 1), [1408](https://www.gutenberg.org/ebooks/1408) (White,
+*Selborne*; the file names no edition), [2010](https://www.gutenberg.org/ebooks/2010) (Darwin,
+*Autobiography*, ed. Francis Darwin) and [914](https://www.gutenberg.org/ebooks/914) (Dickens,
+*The Uncommercial Traveller*), each saved as `NUMBER.txt`; and Howard, *On the Modifications of
+Clouds*, third edition, London, 1865, the text of the scan
+[`bub_gb_7BbPAAAAMAAJ_djvu.txt`](https://archive.org/download/bub_gb_7BbPAAAAMAAJ/bub_gb_7BbPAAAAMAAJ_djvu.txt),
+saved as `howard.txt`. `make_texts.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `texts.json` | Eight passages by key, each `from` and `text`: the Grasmere daffodils, White on swifts and on his tortoise, Darwin's beetles, Dickens on the Royal Charter, and Howard's definitions of cirrus, cumulus and stratus. | Each passage is cut from its file by its first and last words, so it is the file's text; each was read through. |
