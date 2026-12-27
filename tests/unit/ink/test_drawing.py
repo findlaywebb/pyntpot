@@ -1,5 +1,6 @@
 """`paint_drawing` lays a drawing's fills as washes and its strokes as ink."""
 
+import dataclasses
 from typing import Any
 
 import numpy as np
@@ -11,6 +12,7 @@ from pyntpot.ink import (
     TRANSPARENCY,
     Canvas,
     Colour,
+    Gradient,
     PaperStyle,
     PigmentLayer,
     Shape,
@@ -92,6 +94,38 @@ class TestWashes:
             layers.append((density, rgb(found.colour), found.transparency))
         painted = paint_drawing([far, near], w=w, h=h, seed=4)
         assert np.array_equal(painted, composite(layers, paper, style))
+
+
+class TestWhatElseADrawingSays:
+    """Opacities, gradients and dashes are painted as the drawing has them."""
+
+    def test_a_translucent_fill_is_a_paler_wash_over_what_is_behind(self):
+        """At a fifth of its opacity it is a good deal paler, and the far box shows through."""
+        paper = _paint()
+        near = _box(30, 10, 90, 54, "#26337a")
+        glaze = dataclasses.replace(near, fill_opacity=0.2)
+        dark, pale = (np.abs(paper - _paint(one))[20:44, 40:80].mean() for one in (near, glaze))
+        assert 0 < 3 * pale < dark
+        far = _box(4, 10, 60, 54, "#a03020")
+        assert _moved(_paint(glaze), _paint(far, glaze))[20:44, 36:54].all()
+
+    def test_a_gradient_is_a_wash_that_fades(self):
+        """From blue to white, the left is blue and the right is nearly paper."""
+        stops = ((0.0, Colour("#26337a"), 1.0), (1.0, Colour("#ffffff"), 1.0))
+        run = Gradient(stops=stops, to_unit=(1 / 60, 0, 0, 1, -0.5, 0))
+        box = dataclasses.replace(_box(30, 10, 90, 54, "#8f97b8"), gradient=run)
+        marked = np.abs(_paint() - _paint(box)).mean(axis=-1)
+        assert marked[20:44, 34:44].mean() > 3 * marked[20:44, 76:84].mean()
+
+    def test_a_dashed_line_is_dashed_and_a_dotted_one_shows(self):
+        """Dots under a brush's shortest stroke are laid all the same, one for each."""
+        for dashes, cap, marks in (((14.0, 12.0), "butt", 3), ((0.0, 16.0), "round", 5)):
+            line = dataclasses.replace(_line((), 3.0), dashes=dashes, cap=cap, dash_start=-4.0)
+            on = _moved(_paint(), _paint(line))[28:37].any(axis=0).astype(int)
+            assert np.count_nonzero(np.diff(on) == 1) == marks
+        pale = dataclasses.replace(_line(), stroke_opacity=0.3)
+        solid, faint = (np.abs(_paint() - _paint(one)).sum() for one in (_line(), pale))
+        assert 0 < 2 * faint < solid
 
 
 class TestInks:

@@ -9,13 +9,14 @@ reads no file.
 Invariants: points are in canvas pixels, y down; a `Shape` and a `Group` never change once made.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
 import numpy.typing as npt
 
 from pyntpot.ink.colour import Colour
+from pyntpot.ink.gradient import Gradient
 from pyntpot.ink.line_geometry import checked_line
 from pyntpot.ink.polyline import Point
 from pyntpot.ink.raster import fill_cov
@@ -51,17 +52,34 @@ class Shape:
         stroke: The stroke colour, or None when the shape is not stroked.
         stroke_width: The stroke's width in canvas pixels, 0 without a stroke. Where a
             transform stretches the drawing unevenly, it is scaled by the mean stretch.
+        gradient: What a fill that is not one colour runs between. `fill` is then the mean of its
+            colours, for whatever paints in one.
+        fill_opacity: How opaque the fill is, 0 to 1. One under 1 hides nothing behind it.
+        stroke_opacity: How opaque the stroke is, 0 to 1.
+        dashes: The lengths of a dash, a gap, a dash and so on along the stroke, over and over, in
+            canvas pixels. Empty is a whole line.
+        dash_start: How far into that pattern each line starts, in canvas pixels.
+        cap: How a dash ends: `"butt"`, at its length, or `"round"` or `"square"`, half the
+            stroke's width past it at either end. A dash of 0 is a dot with these and nothing with
+            `"butt"`. The ends of a whole line are the brush's own.
         evenodd: Whether an outline inside another cuts a hole whichever way it is wound
             (`fill-rule: evenodd`); otherwise only one wound the other way does.
         name: The element's `id`, empty when it has none.
         classes: The names in the element's `class`, in order: a place to say which brush.
-        groups: The things it is part of, outermost first. `read_svg` leaves it empty.
+        groups: The things it is part of, outermost first: as `read_svg` has it, each `g`, `use` or
+            `symbol` it stands in that has an `id` or a `class`.
     """
 
     lines: list[list[Point]]
     fill: Colour | None = None
     stroke: Colour | None = None
     stroke_width: float = 0.0
+    gradient: Gradient | None = None
+    fill_opacity: float = 1.0
+    stroke_opacity: float = 1.0
+    dashes: tuple[float, ...] = ()
+    dash_start: float = 0.0
+    cap: str = "butt"
     evenodd: bool = False
     name: str = ""
     classes: tuple[str, ...] = ()
@@ -147,5 +165,60 @@ def line_arrays(shape: Shape) -> list[np.ndarray]:
 
 
 def with_lines(shape: Shape, lines: Iterable[np.ndarray]) -> Shape:
-    """The same shape along other lines."""
+    """The same shape along other lines, its gradient where it was."""
     return replace(shape, lines=point_lists(lines))
+
+
+def carried(shape: Shape, before: Sequence[np.ndarray], after: Sequence[np.ndarray]) -> Shape:
+    """A shape whose points have gone from one place to another, its gradient gone with them.
+
+    Args:
+        shape: The shape.
+        before: Its lines, with as many points as they are moved with.
+        after: The same points moved.
+
+    Returns:
+        The shape along the moved lines.
+    """
+    gradient = shape.gradient
+    if gradient is not None:
+        gradient = gradient._following(np.concatenate(before), np.concatenate(after))
+    return replace(shape, lines=point_lists(after), gradient=gradient)
+
+
+def with_lengths(shape: Shape, k: float) -> Shape:
+    """A shape whose stroke is `k` times as wide, its dashes as much longer."""
+    return replace(
+        shape,
+        stroke_width=shape.stroke_width * k,
+        dashes=tuple(one * k for one in shape.dashes),
+        dash_start=shape.dash_start * k,
+    )
+
+
+def fill_strengths(
+    shape: Shape, rows: slice, columns: slice
+) -> Iterator[tuple[Colour, float | np.ndarray]]:
+    """Each colour a shape is filled with, and how strongly, on part of the canvas.
+
+    Args:
+        shape: The shape.
+        rows: The rows of the canvas that are wanted.
+        columns: The columns.
+
+    Yields:
+        The fill and its opacity; or each colour of its gradient, with an array of that window's
+        size. Nothing, for a shape with no fill.
+    """
+    if shape.fill is None:
+        return
+    if shape.gradient is None:
+        yield shape.fill, shape.fill_opacity
+        return
+    for colour, share in shape.gradient._shares(rows, columns):
+        yield colour, share * np.float32(shape.fill_opacity)
+
+
+def hides(shape: Shape) -> bool:
+    """Whether a shape's fill lets nothing behind it show."""
+    return shape.fill_opacity == 1 and (shape.gradient is None or shape.gradient.opaque)
