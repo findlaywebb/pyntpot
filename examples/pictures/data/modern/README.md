@@ -108,3 +108,95 @@ except these: Auchencrosh and Ballycronan More are the stations at the ends of M
 kilometres from the shore; ElecLink goes through the Channel Tunnel between its two stations; and
 Kvilldal is the power station at the end of the fjord. The coast to draw them on is in
 [`../history/coast.npz`](../history/README.md), which ends at 12 degrees east.
+
+## Deaths by month, England and Wales, March 2020 to February 2022, after Nightingale
+
+Source: the Office for National Statistics' [Monthly mortality analysis, December 2022](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/datasets/monthlymortalityanalysisenglandandwales),
+`monthlymortalityanalysisdec2022.xlsx`, sheets 16a and 16b, which give every day's deaths in
+England and in Wales.
+
+Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics
+licensed under the Open Government Licence v3.0." `make_deaths.py` builds it.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `deaths-by-month.json` | 24 months: `month`, `year`, `days` (in the month), `covid` (deaths of which COVID-19 was the underlying cause), `other` (all others) and `usual` (the mean of the same month in 2015 to 2019). | The same workbook counts deaths by the day they were registered too, and for 2020 has 73,681 due to COVID-19 of 607,099; the office's [article on that year](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/articles/deathsregisteredduetocovid19/2020) has 73,766 of 607,922. Over the 24 months the two ways of counting give 148,529 and 147,446 due to COVID-19. |
+
+A death is put in the month in which the person died, not that in which it was registered. People
+who lived elsewhere are left out. The usual figure is that of 2015 to 2019 in every month, as the
+office gives it for 2020 and 2021; for 2022 the office itself changed to a mean that takes in
+2021, whose January was far from usual, so for January and February 2022 the earlier mean is kept.
+The figures are numbers and not rates. A wedge drawn with its area as the deaths in a day (the
+month's deaths over `days`) keeps February from looking slight. Nightingale's wedges all start at
+the middle and lie one over another; a reader must be told whether these do.
+
+## Homes by ethnic group, England and Wales, 2021, after Du Bois
+
+Source: the Office for National Statistics' Census 2021, table
+[RM134, tenure by ethnic group, household reference persons](https://www.nomisweb.co.uk/datasets/c2021rm134),
+for England and Wales as a whole, from Nomis and saved as
+[`rm134.csv`](https://www.nomisweb.co.uk/api/v01/dataset/NM_2234_1.data.csv?geography=2092957703&measures=20100).
+
+Licence: the Open Government Licence v3. **Credit**: "Source: Office for National Statistics,
+Census 2021, licensed under the Open Government Licence v3.0." `make_homes.py` builds it and needs
+nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `homes.json` | Nine rows, the total first: `group`, `households`, and of those `owned_outright`, `owned_with_mortgage` (shared ownership with them), `social_rented` and `private_rented` (the few who live rent free with them). | The office's [bulletin on housing](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/bulletins/housingenglandandwales/census2021) says 62.5 per cent of households, 15.5 million, owned their home: here 15,499,216 of 24,783,198. |
+
+`group` is in the census's own words, and a picture uses them as they stand. White is given whole
+and then in three parts, so the five main groups are the rows with no colon, and the rows are not
+to be added up. A household is put under the ethnic group of one person in it, the household
+reference person. The groups differ in age and in where they live, and both bear on who owns a
+home; the table does not allow for either.
+
+## Wealth by race, the United States, 1989 to 2026, after Du Bois
+
+Source: the Board of Governors of the Federal Reserve System's
+[Distributional Financial Accounts](https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html),
+[`dfa.zip`](https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip), the table
+`dfa-race-levels.csv`.
+
+Licence: public domain, with a request to cite the Board. **Credit**: "Source: Board of Governors
+of the Federal Reserve System, Distributional Financial Accounts." `make_wealth.py` builds it and
+needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `wealth-by-race.json` | `quarter`, 149, from 1989 Q3 to 2026 Q3. For each of `net_worth`, `real_estate`, `shares` (corporate equities and mutual funds), `business`, `consumer_durables`, `mortgages` and `consumer_credit`: the part held by `White`, `Black`, `Hispanic` and `Other` households, per cent, and `total_billions`, the whole in billions of dollars of the day. | The Board's own table of shares, printed to one place, agrees with these in every quarter for the net worth and the consumer credit of Black households. This checks the table against its own source only. |
+
+The names of the groups are the Board's own. The file does not say how many households are in each,
+so a picture can show how the whole is shared but not what a household has. The last quarters are
+revised from time to time.
+
+## The trains between Paris and Lyon on one day, after Marey
+
+Marey printed in 1885 a graph of the trains from Paris to Lyon: the stations ruled across the
+page, spaced as they are on the ground, the hours along it, and each train a sloping line, the
+steeper the faster. These are thirteen stations on that line, on Tuesday 12 January 2027; they were
+not checked against the stations he ruled.
+
+Sources, in one folder:
+
+- SNCF's [timetable for its TGV, Intercités and TER trains](https://transport.data.gouv.fr/datasets/horaires-sncf),
+  `Export_OpenData_SNCF_GTFS_NewTripId.zip`, version of 26 December 2026.
+- SNCF's [list of stations](https://ressources.data.sncf.com/explore/dataset/liste-des-gares/), asked
+  for line 830000 a hundred at a time, and saved as `gares-1.json` and `gares-2.json`.
+
+Licence: the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/) for both.
+`paris-lyon-trains.json` is drawn from those databases and is under the same licence, whatever
+the licence of the rest of this repository. **Credit**: "Contains timetable information from SNCF,
+made available under the Open Database Licence (ODbL)." `make_trains.py` builds it and needs
+nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `paris-lyon-trains.json` | `day`; `station` (13, Paris to Lyon by Dijon) and `km`, its post on the old line; `trains`, 311, by the time of the first call: `number`, `service` and `calls`, each a station's index and the minutes from midnight at which the train arrives and leaves. After 1,440 it is the next day. | [An agent's timetable](https://www.omio.com/trains/paris/lyon) has one leave Paris at 15:00 and reach Lyon Part-Dieu in 1 hour 56 minutes, as train 6619 does here; it was read in a search result and may be for another day. Every train's times run forward, and its stations run one way along the line. |
+
+The 311 are SNCF's trains that call at two or more of the thirteen, coaches left out: 82 are
+high-speed trains, 52 go the whole way, and most are local. Trains of other companies are not in
+SNCF's timetable, and one that runs through Lyon without calling is not here. The fast trains
+leave the old line soon after Paris for one of their own, which is shorter by way of Le Creusot, so
+between two calls the straight line is the graph's and not the ground's. Paris stands for the
+Gare de Lyon and Bercy, and Lyon for Perrache and Part-Dieu, both at the post of Perrache.
