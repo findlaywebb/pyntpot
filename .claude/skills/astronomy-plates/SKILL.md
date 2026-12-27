@@ -24,7 +24,7 @@ Load `paint-a-picture` first. A diagram with axes also wants `period-data-graphi
 **Edged steps, not a ramp.** A smooth fade reads as an airbrush, on a globe as on an egg. Where each step goes, and the numbers for a planet, a corona and a chart's fine lines: [reference/globes-and-skies.md](reference/globes-and-skies.md).
 
 - A planet is two steps of wash, then strokes along its belts, some with dry ends.
-- A lit Moon is four washes, each where the light falls under a level, crisp black shadows, and bare paper for the rest.
+- A lit Moon is three washes and a black shadow, each laid flat where the light falls under a level, and bare paper for the rest.
 - Steepen the slopes for the shading and never for the shadows: a shadow's length is a measurement.
 
 ## Light on dark
