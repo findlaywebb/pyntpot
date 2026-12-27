@@ -202,9 +202,14 @@ class TestUntrusted:
         text = drawing(body, before=before).encode(encoding)
         assert read_text(tmp_path, text)[0].name == "AB"
 
-    def test_an_ampersand_in_a_comment_is_only_text(self, tmp_path):
-        """Without a document type expat itself finds undefined entities, so a comment is not searched."""
-        assert len(read_body(tmp_path, f"<!-- wall &gate; --><path {LINE}/>")) == 1
+    @pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+    @pytest.mark.parametrize("before", [PUBLIC, ""], ids=["document type", "none"])
+    def test_an_ampersand_in_a_comment_is_only_text(self, tmp_path, before, encoding):
+        """However many there are, and one that is not in a comment is refused beside them."""
+        body = f"<!-- wall &gate; R&D & --><!-- &amp; &b --><path {LINE}/>"
+        assert len(read_text(tmp_path, drawing(body, before=before).encode(encoding))) == 1
+        text = drawing(body + '<path d="M 0 0 h 1&x;0"/>', before=before).encode(encoding)
+        assert "entity" in refusal(tmp_path, text)
 
     @pytest.mark.parametrize(
         "data",
