@@ -1,7 +1,7 @@
 """Words on a chart: a note at a value, and a title.
 
 Key types: `Note`, words at a value or led to it by a line; `Title`, rows of an engraver's title at a place on the page;
-`Words`, sentences wrapped at one.
+`Paragraph`, sentences wrapped at one.
 
 They work in full-size pixels and draw nothing.
 
@@ -142,7 +142,7 @@ class Title:
 
 
 @dataclass(frozen=True)
-class Words:
+class Paragraph:
     """Sentences at a place on the page, wrapped, as a map's stand in its empty corners.
 
     Attributes:

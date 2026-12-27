@@ -250,3 +250,10 @@ def test_a_plain_sheet_is_refused():
     """A sheet with no kind does not say how it takes water, so a wash on it is refused."""
     with pytest.raises(ValueError, match="kind='cold'"):
         WetWash(Sheet(w=20, h=20, gran_px=4))
+
+
+def test_a_loaded_edge_catches_in_short_places():
+    """Along a stroke's edge the brush catches on the tooth, runs free and catches again."""
+    caught = WetWash(sheet())._touched._catch > 0.3
+    changes = np.abs(np.diff(caught.astype(int), axis=1)).sum(1)
+    assert changes.mean() > 2.5

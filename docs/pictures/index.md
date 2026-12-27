@@ -15,8 +15,9 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![The Milky Way unrolled](astronomy/thumbnails/milky-way.webp "The Milky Way unrolled")](astronomy.md#the-milky-way-unrolled)
 [![Saturn for thirty years](astronomy/thumbnails/saturn-years.webp "Saturn for thirty years")](astronomy.md#saturn-for-thirty-years)
 [![The Moon at first quarter](astronomy/thumbnails/moon-quarter.webp "The Moon at first quarter")](astronomy.md#the-moon-at-first-quarter)
+[![The families of other suns](astronomy/thumbnails/other-suns.webp "The families of other suns")](astronomy.md#the-families-of-other-suns)
 
-[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The dark lines in the light of the Sun](astronomy.md#the-dark-lines-in-the-light-of-the-sun), [Stars known to have planets](astronomy.md#stars-known-to-have-planets), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled), [Saturn for thirty years](astronomy.md#saturn-for-thirty-years), [The Moon at first quarter](astronomy.md#the-moon-at-first-quarter).
+[Jupiter's four moons, 1610](astronomy.md#jupiters-four-moons-1610), [Spots upon the Sun](astronomy.md#spots-upon-the-sun), [The gaps in the belt of asteroids](astronomy.md#the-gaps-in-the-belt-of-asteroids), [The dark lines in the light of the Sun](astronomy.md#the-dark-lines-in-the-light-of-the-sun), [Stars known to have planets](astronomy.md#stars-known-to-have-planets), [The total eclipse of 1878](astronomy.md#the-total-eclipse-of-1878), [The Milky Way unrolled](astronomy.md#the-milky-way-unrolled), [Saturn for thirty years](astronomy.md#saturn-for-thirty-years), [The Moon at first quarter](astronomy.md#the-moon-at-first-quarter), [The families of other suns](astronomy.md#the-families-of-other-suns).
 
 ## [Data by hand](data-by-hand.md)
 
@@ -30,8 +31,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![The storm of the Royal Charter, 26 October 1859](data-by-hand/thumbnails/royal-charter-storm.webp "The storm of the Royal Charter, 26 October 1859")](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859)
 [![The heights of mountains and the lengths of rivers](data-by-hand/thumbnails/heights-and-lengths.webp "The heights of mountains and the lengths of rivers")](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers)
 [![A colour for every year](data-by-hand/thumbnails/colour-for-every-year.webp "A colour for every year")](data-by-hand.md#a-colour-for-every-year)
+[![The price of a house and a year's wages](data-by-hand/thumbnails/house-and-wages.webp "The price of a house and a year's wages")](data-by-hand.md#the-price-of-a-house-and-a-years-wages)
+[![The trains between Paris and Lyon](data-by-hand/thumbnails/paris-lyon-trains.webp "The trains between Paris and Lyon")](data-by-hand.md#the-trains-between-paris-and-lyon)
 
-[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The deaths about Broad Street](data-by-hand.md#the-deaths-about-broad-street), [Occupations of Black and white workers in Georgia](data-by-hand.md#occupations-of-black-and-white-workers-in-georgia), [Household and kitchen furniture owned by Black Georgians](data-by-hand.md#household-and-kitchen-furniture-owned-by-black-georgians), [Black Georgians in the city and the country, 1890](data-by-hand.md#black-georgians-in-the-city-and-the-country-1890), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers), [A colour for every year](data-by-hand.md#a-colour-for-every-year).
+[The march on Moscow](data-by-hand.md#the-march-on-moscow), [The causes of mortality](data-by-hand.md#the-causes-of-mortality), [The deaths about Broad Street](data-by-hand.md#the-deaths-about-broad-street), [Occupations of Black and white workers in Georgia](data-by-hand.md#occupations-of-black-and-white-workers-in-georgia), [Household and kitchen furniture owned by Black Georgians](data-by-hand.md#household-and-kitchen-furniture-owned-by-black-georgians), [Black Georgians in the city and the country, 1890](data-by-hand.md#black-georgians-in-the-city-and-the-country-1890), [The price of wheat, and wages, 1565 to 1821](data-by-hand.md#the-price-of-wheat-and-wages-1565-to-1821), [The storm of the Royal Charter, 26 October 1859](data-by-hand.md#the-storm-of-the-royal-charter-26-october-1859), [The heights of mountains and the lengths of rivers](data-by-hand.md#the-heights-of-mountains-and-the-lengths-of-rivers), [A colour for every year](data-by-hand.md#a-colour-for-every-year), [The price of a house and a year's wages](data-by-hand.md#the-price-of-a-house-and-a-years-wages), [The trains between Paris and Lyon](data-by-hand.md#the-trains-between-paris-and-lyon).
 
 ## [Natural history](natural-history.md)
 
@@ -54,8 +57,11 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
 [![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
 [![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
+[![Enso](east-asian-ink/thumbnails/enso.webp "Enso")](east-asian-ink.md#enso)
+[![Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink/thumbnails/bamboo-in-wind.webp "Bamboo in wind, after Wen Tong and Zheng Xie")](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie)
+[![Orchid, plum and chrysanthemum, three album leaves](east-asian-ink/thumbnails/flower-album.webp "Orchid, plum and chrysanthemum, three album leaves")](east-asian-ink.md#orchid-plum-and-chrysanthemum-three-album-leaves)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige), [Enso](east-asian-ink.md#enso), [Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie), [Orchid, plum and chrysanthemum, three album leaves](east-asian-ink.md#orchid-plum-and-chrysanthemum-three-album-leaves).
 
 ## [Abstracts](abstracts.md)
 
@@ -65,8 +71,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![An attractor in drypoint](abstracts/thumbnails/attractor-drypoint.webp "An attractor in drypoint")](abstracts.md#an-attractor-in-drypoint)
 [![Ink dropped in water](abstracts/thumbnails/ink-in-water.webp "Ink dropped in water")](abstracts.md#ink-dropped-in-water)
 [![Rubbing of a floor](abstracts/thumbnails/floor-rubbing.webp "Rubbing of a floor")](abstracts.md#rubbing-of-a-floor)
+[![Gold thread and iron wire](abstracts/thumbnails/crackled-glaze.webp "Gold thread and iron wire")](abstracts.md#gold-thread-and-iron-wire)
+[![Weather, a colour beginning after Turner's](abstracts/thumbnails/colour-beginning.webp "Weather, a colour beginning after Turner's")](abstracts.md#weather-a-colour-beginning-after-turners)
 
-[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor).
+[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor), [Gold thread and iron wire](abstracts.md#gold-thread-and-iron-wire), [Weather, a colour beginning after Turner's](abstracts.md#weather-a-colour-beginning-after-turners).
 
 ## [Showpieces](showpieces.md)
 

@@ -9,6 +9,350 @@ pyntpot.Sheet: pyntpot.ink.Sheet
 pyntpot.Style: pyntpot.maps.Style
 pyntpot.Track: pyntpot.maps.Track
 pyntpot.__version__
+pyntpot.charts.Axis: class() @dataclass(frozen=True)
+pyntpot.charts.Axis.__init__(self, on: Panel, side: Literal['foot', 'head', 'left', 'right'], at: Sequence[float | str] | None = None, large: Sequence[float | str] = (), name: str = '', texts: Sequence[str] | None = None, gap_px: float | None = None, turned: Literal['across', 'level'] | None = None, ruled: bool = True) -> None
+pyntpot.charts.Axis.at: Sequence[float | str] | None = None
+pyntpot.charts.Axis.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Axis.gap_px: float | None = None
+pyntpot.charts.Axis.large: Sequence[float | str] = ()
+pyntpot.charts.Axis.name: str = ''
+pyntpot.charts.Axis.on: Panel
+pyntpot.charts.Axis.ruled: bool = True
+pyntpot.charts.Axis.side: Literal['foot', 'head', 'left', 'right']
+pyntpot.charts.Axis.texts: Sequence[str] | None = None
+pyntpot.charts.Axis.turned: Literal['across', 'level'] | None = None
+pyntpot.charts.Bars: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Bars.__init__(self, on: Panel, at: npt.ArrayLike | Sequence[str], amounts: npt.ArrayLike | Sequence[float | None], wide: float | None = None, foot: float | Sequence[float] | Curve | None = None, colour: str | Sequence[str] | None = None, shaded: bool = True) -> None
+pyntpot.charts.Bars.amounts: npt.ArrayLike | Sequence[float | None]
+pyntpot.charts.Bars.at: npt.ArrayLike | Sequence[str]
+pyntpot.charts.Bars.colour: str | Sequence[str] | None = None
+pyntpot.charts.Bars.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Bars.foot: float | Sequence[float] | Curve | None = None
+pyntpot.charts.Bars.lying: bool @property
+pyntpot.charts.Bars.on: Panel
+pyntpot.charts.Bars.shaded: bool = True
+pyntpot.charts.Bars.shapes(self) -> list[np.ndarray]
+pyntpot.charts.Bars.wide: float | None = None
+pyntpot.charts.Between: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Between.__init__(self, one: Curve, other: Curve | float, colour: str | None = None, other_colour: str | None = None) -> None
+pyntpot.charts.Between.colour: str | None = None
+pyntpot.charts.Between.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Between.one: Curve
+pyntpot.charts.Between.other: Curve | float
+pyntpot.charts.Between.other_colour: str | None = None
+pyntpot.charts.Between.spaces(self) -> tuple[list[np.ndarray], list[np.ndarray]]
+pyntpot.charts.COPPER_ENGRAVING
+pyntpot.charts.Categories: class() @dataclass(frozen=True)
+pyntpot.charts.Categories.__init__(self, names: Sequence[str]) -> None
+pyntpot.charts.Categories.names: Sequence[str]
+pyntpot.charts.Categories.share(self, values: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Categories.text(self, value: float | str) -> str
+pyntpot.charts.Categories.ticks(self, about: int = 0) -> tuple[str, ...]
+pyntpot.charts.Categories.value(self, shares: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Chart: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Chart.__init__(self, size: tuple[int, int], parts: Sequence[ChartPart], title: str = '', note: str = '', credit: str = '', manner: Manner = COPPER_ENGRAVING) -> None
+pyntpot.charts.Chart.credit: str = ''
+pyntpot.charts.Chart.drawn(self) -> tuple[Drawn, ...]
+pyntpot.charts.Chart.manner: Manner = COPPER_ENGRAVING
+pyntpot.charts.Chart.note: str = ''
+pyntpot.charts.Chart.parts: Sequence[ChartPart]
+pyntpot.charts.Chart.size: tuple[int, int]
+pyntpot.charts.Chart.title: str = ''
+pyntpot.charts.ChartLayers: class() @dataclass(eq=False)
+pyntpot.charts.ChartLayers.__init__(self, sheet: Sheet, style: PaperStyle, paper: np.ndarray, colour: list[PigmentLayer], ink: list[tuple[np.ndarray, np.ndarray]], words: list[tuple[np.ndarray, np.ndarray]]) -> None
+pyntpot.charts.ChartLayers.colour: list[PigmentLayer]
+pyntpot.charts.ChartLayers.composited(self) -> np.ndarray
+pyntpot.charts.ChartLayers.ink: list[tuple[np.ndarray, np.ndarray]]
+pyntpot.charts.ChartLayers.paper: np.ndarray
+pyntpot.charts.ChartLayers.sheet: Sheet
+pyntpot.charts.ChartLayers.style: PaperStyle
+pyntpot.charts.ChartLayers.words: list[tuple[np.ndarray, np.ndarray]]
+pyntpot.charts.ChartPart: class(Protocol)
+pyntpot.charts.ChartPart.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Coil: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Coil.__init__(self, centre: Point, radius: float, amounts: npt.ArrayLike, px_each: float, thick_px: float = 26.0, gap_px: float = 8.0, colours: Sequence[str] | None = None, side_by_side: bool = False, names: Sequence[str] = (), lead_px: float = 0.0, start_deg: float = -90.0) -> None
+pyntpot.charts.Coil.amounts: npt.ArrayLike
+pyntpot.charts.Coil.at(self, along_px: npt.ArrayLike, ribbon: int = 0) -> tuple[np.ndarray, np.ndarray]
+pyntpot.charts.Coil.centre: Point
+pyntpot.charts.Coil.colours: Sequence[str] | None = None
+pyntpot.charts.Coil.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Coil.gap_px: float = 8.0
+pyntpot.charts.Coil.lead_px: float = 0.0
+pyntpot.charts.Coil.longest_px(self, ribbon: int = 0) -> float
+pyntpot.charts.Coil.names: Sequence[str] = ()
+pyntpot.charts.Coil.pieces(self) -> list[np.ndarray]
+pyntpot.charts.Coil.px_each: float
+pyntpot.charts.Coil.radius: float
+pyntpot.charts.Coil.side_by_side: bool = False
+pyntpot.charts.Coil.start_deg: float = -90.0
+pyntpot.charts.Coil.thick_px: float = 26.0
+pyntpot.charts.Coloured: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Coloured.__init__(self, shapes: Sequence[np.ndarray], colour: str, holes: Sequence[np.ndarray] = (), strength: float | Sequence[float] = 1.0, solid: bool = False, brushed: Point | np.ndarray | None = None) -> None
+pyntpot.charts.Coloured.brushed: Point | np.ndarray | None = None
+pyntpot.charts.Coloured.colour: str
+pyntpot.charts.Coloured.holes: Sequence[np.ndarray] = ()
+pyntpot.charts.Coloured.shapes: Sequence[np.ndarray]
+pyntpot.charts.Coloured.solid: bool = False
+pyntpot.charts.Coloured.strength: float | Sequence[float] = 1.0
+pyntpot.charts.Colouring: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.charts.Colouring.__init__(self, *, kind: Literal['crayon', 'gouache', 'wash'] = 'wash', body: float = 0.25, miss_px: float = 5.0, grain_px: float | None = None) -> None
+pyntpot.charts.Colouring.body: float = 0.25
+pyntpot.charts.Colouring.grain_px: float | None = None
+pyntpot.charts.Colouring.kind: Literal['crayon', 'gouache', 'wash'] = 'wash'
+pyntpot.charts.Colouring.miss_px: float = 5.0
+pyntpot.charts.Curve: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Curve.__init__(self, on: Panel, across: npt.ArrayLike, up: npt.ArrayLike | Sequence[float | None], colour: str | None = None, name: str = '', name_at: float = 0.7, pen: PenName | Pen = 'outline', stripe_px: float = 9.0) -> None
+pyntpot.charts.Curve.across: npt.ArrayLike
+pyntpot.charts.Curve.colour: str | None = None
+pyntpot.charts.Curve.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Curve.level_at(self, x: np.ndarray) -> np.ndarray
+pyntpot.charts.Curve.name: str = ''
+pyntpot.charts.Curve.name_at: float = 0.7
+pyntpot.charts.Curve.on: Panel
+pyntpot.charts.Curve.pen: PenName | Pen = 'outline'
+pyntpot.charts.Curve.runs(self) -> list[np.ndarray]
+pyntpot.charts.Curve.stripe_px: float = 9.0
+pyntpot.charts.Curve.up: npt.ArrayLike | Sequence[float | None]
+pyntpot.charts.Dates: class() @dataclass(frozen=True)
+pyntpot.charts.Dates.__init__(self, first: str, last: str) -> None
+pyntpot.charts.Dates.every(self, step: Literal['day', 'week', 'month', 'year']) -> tuple[str, ...]
+pyntpot.charts.Dates.first: str
+pyntpot.charts.Dates.last: str
+pyntpot.charts.Dates.share(self, values: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Dates.text(self, value: float | str) -> str
+pyntpot.charts.Dates.ticks(self, about: int = 8) -> tuple[str, ...]
+pyntpot.charts.Dates.value(self, shares: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Dial: class() @dataclass(frozen=True)
+pyntpot.charts.Dial.__init__(self, centre: Point, radius: float, most: float = 1.0, start_deg: float = -90.0, sweep_deg: float = 360.0) -> None
+pyntpot.charts.Dial.arc(self, first: float, last: float, amount: float) -> np.ndarray
+pyntpot.charts.Dial.at(self, turns: npt.ArrayLike, amounts: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Dial.centre: Point
+pyntpot.charts.Dial.most: float = 1.0
+pyntpot.charts.Dial.radius: float
+pyntpot.charts.Dial.radius_of(self, amounts: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Dial.read(self, points: npt.ArrayLike) -> tuple[np.ndarray, np.ndarray]
+pyntpot.charts.Dial.start_deg: float = -90.0
+pyntpot.charts.Dial.sweep_deg: float = 360.0
+pyntpot.charts.Drawn: class() @dataclass(frozen=True)
+pyntpot.charts.Drawn.__init__(self, colours: Sequence[Coloured] = (), stripes: Sequence[Striped] = (), lines: Sequence[Inked] = (), borders: Sequence[Box] = (), words: Sequence[Setting] = (), clear: Sequence[np.ndarray] = ()) -> None
+pyntpot.charts.Drawn.borders: Sequence[Box] = ()
+pyntpot.charts.Drawn.clear: Sequence[np.ndarray] = ()
+pyntpot.charts.Drawn.colours: Sequence[Coloured] = ()
+pyntpot.charts.Drawn.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Drawn.lines: Sequence[Inked] = ()
+pyntpot.charts.Drawn.of(cls, labelled: LabelledLines, pen: PenName | Pen = 'fine') -> Self @classmethod
+pyntpot.charts.Drawn.stripes: Sequence[Striped] = ()
+pyntpot.charts.Drawn.words: Sequence[Setting] = ()
+pyntpot.charts.Faces: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.charts.Faces.__init__(self, *, title: str = 'engraver-roman', between: str = 'copperplate', words: str = 'engraver-italic', figures: str = 'engraver-roman') -> None
+pyntpot.charts.Faces.between: str = 'copperplate'
+pyntpot.charts.Faces.figures: str = 'engraver-roman'
+pyntpot.charts.Faces.title: str = 'engraver-roman'
+pyntpot.charts.Faces.words: str = 'engraver-italic'
+pyntpot.charts.FlowBand: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.FlowBand.__init__(self, on: Panel, path: npt.ArrayLike, amounts: float | npt.ArrayLike, px_each: float, colour: str | None = None, side: Literal['middle', 'left', 'right'] = 'middle', aside_px: float = 0.0, curved: bool = False, figures: bool | Callable[[float], str] = False, figure_size: float = 1.0, outlined: bool = False) -> None
+pyntpot.charts.FlowBand.amounts: float | npt.ArrayLike
+pyntpot.charts.FlowBand.aside_px: float = 0.0
+pyntpot.charts.FlowBand.colour: str | None = None
+pyntpot.charts.FlowBand.curved: bool = False
+pyntpot.charts.FlowBand.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.FlowBand.edges(self) -> list[tuple[np.ndarray, np.ndarray]]
+pyntpot.charts.FlowBand.figure_size: float = 1.0
+pyntpot.charts.FlowBand.figures: bool | Callable[[float], str] = False
+pyntpot.charts.FlowBand.on: Panel
+pyntpot.charts.FlowBand.outlined: bool = False
+pyntpot.charts.FlowBand.path: npt.ArrayLike
+pyntpot.charts.FlowBand.px_each: float
+pyntpot.charts.FlowBand.side: Literal['middle', 'left', 'right'] = 'middle'
+pyntpot.charts.FlowBand.width_px(self, amount: float) -> float
+pyntpot.charts.Frame: class() @dataclass(frozen=True)
+pyntpot.charts.Frame.__init__(self, round: Panel | Box, room_px: float = 0.0) -> None
+pyntpot.charts.Frame.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Frame.room_px: float = 0.0
+pyntpot.charts.Frame.round: Panel | Box
+pyntpot.charts.GOUACHE
+pyntpot.charts.Grid: class() @dataclass(frozen=True)
+pyntpot.charts.Grid.__init__(self, on: Panel, across: Sequence[float | str] | None = None, up: Sequence[float | str] | None = None, strong: tuple[Sequence[float | str], Sequence[float | str]] = ((), ()), pen: PenName | Pen = 'hair') -> None
+pyntpot.charts.Grid.across: Sequence[float | str] | None = None
+pyntpot.charts.Grid.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Grid.on: Panel
+pyntpot.charts.Grid.pen: PenName | Pen = 'hair'
+pyntpot.charts.Grid.strong: tuple[Sequence[float | str], Sequence[float | str]] = ((), ())
+pyntpot.charts.Grid.up: Sequence[float | str] | None = None
+pyntpot.charts.Inked: class() @dataclass(frozen=True)
+pyntpot.charts.Inked.__init__(self, lines: Sequence[np.ndarray], pen: PenName | Pen = 'outline', hand: Literal['ruled', 'free', 'exact'] = 'ruled', gives_way: bool = False, dash_px: tuple[float, ...] = (), colour: str = '') -> None
+pyntpot.charts.Inked.colour: str = ''
+pyntpot.charts.Inked.dash_px: tuple[float, ...] = ()
+pyntpot.charts.Inked.gives_way: bool = False
+pyntpot.charts.Inked.hand: Literal['ruled', 'free', 'exact'] = 'ruled'
+pyntpot.charts.Inked.lines: Sequence[np.ndarray]
+pyntpot.charts.Inked.pen: PenName | Pen = 'outline'
+pyntpot.charts.Key: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Key.__init__(self, part: FlowBand | Wedges | Tallies, amount: float, text: str, at: Point, colour: str | None = None) -> None
+pyntpot.charts.Key.amount: float
+pyntpot.charts.Key.at: Point
+pyntpot.charts.Key.colour: str | None = None
+pyntpot.charts.Key.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Key.part: FlowBand | Wedges | Tallies
+pyntpot.charts.Key.text: str
+pyntpot.charts.LITHOGRAPH
+pyntpot.charts.Linear: class() @dataclass(frozen=True)
+pyntpot.charts.Linear.__init__(self, first: float, last: float) -> None
+pyntpot.charts.Linear.every(self, step: float) -> tuple[float, ...]
+pyntpot.charts.Linear.first: float
+pyntpot.charts.Linear.last: float
+pyntpot.charts.Linear.share(self, values: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Linear.text(self, value: float | str) -> str
+pyntpot.charts.Linear.ticks(self, about: int = 8) -> tuple[float, ...]
+pyntpot.charts.Linear.value(self, shares: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Lines: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Lines.__init__(self, on: Panel, lines: Sequence[npt.ArrayLike], names: Sequence[str] | Mapping[int, str] = (), name_at: float = 0.55, pen: PenName | Pen = 'fine', colour: str = '', dash_px: tuple[float, ...] = (), gives_way: bool = True) -> None
+pyntpot.charts.Lines.colour: str = ''
+pyntpot.charts.Lines.dash_px: tuple[float, ...] = ()
+pyntpot.charts.Lines.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Lines.gives_way: bool = True
+pyntpot.charts.Lines.lines: Sequence[npt.ArrayLike]
+pyntpot.charts.Lines.name_at: float = 0.55
+pyntpot.charts.Lines.names: Sequence[str] | Mapping[int, str] = ()
+pyntpot.charts.Lines.on: Panel
+pyntpot.charts.Lines.pen: PenName | Pen = 'fine'
+pyntpot.charts.Log: class() @dataclass(frozen=True)
+pyntpot.charts.Log.__init__(self, first: float, last: float) -> None
+pyntpot.charts.Log.first: float
+pyntpot.charts.Log.last: float
+pyntpot.charts.Log.share(self, values: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Log.text(self, value: float | str) -> str
+pyntpot.charts.Log.ticks(self, about: int = 8) -> tuple[float, ...]
+pyntpot.charts.Log.value(self, shares: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Manner: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.charts.Manner.__init__(self, *, paper: PaperStyle, black: Colour, pots: tuple[str, ...], pens: Pens, colouring: Colouring, faces: Faces = Faces(), inking: InkingStyle = ENGRAVED, type_px: float | None = None, hand: Looseness = Looseness(sway_px=0.3, sway_cell_px=90), slack_px: float = 0.4, shading_px: float = 0.0, ruled_capitals: bool = False, plate_mark: bool = False, damp: float = 0.2) -> None
+pyntpot.charts.Manner.black: Colour
+pyntpot.charts.Manner.colouring: Colouring
+pyntpot.charts.Manner.damp: float = 0.2
+pyntpot.charts.Manner.faces: Faces = Faces()
+pyntpot.charts.Manner.hand: Looseness = Looseness(sway_px=0.3, sway_cell_px=90)
+pyntpot.charts.Manner.inking: InkingStyle = ENGRAVED
+pyntpot.charts.Manner.paper: PaperStyle
+pyntpot.charts.Manner.pens: Pens
+pyntpot.charts.Manner.plate_mark: bool = False
+pyntpot.charts.Manner.pots: tuple[str, ...]
+pyntpot.charts.Manner.ruled_capitals: bool = False
+pyntpot.charts.Manner.shading_px: float = 0.0
+pyntpot.charts.Manner.slack_px: float = 0.4
+pyntpot.charts.Manner.stray_px: float @property
+pyntpot.charts.Manner.type_px: float | None = None
+pyntpot.charts.Manner.type_size(self, times: float = 1.0) -> float
+pyntpot.charts.Measure: class(Protocol)
+pyntpot.charts.Measure.share(self, values: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Measure.text(self, value: float | str) -> str
+pyntpot.charts.Measure.ticks(self, about: int = 8) -> tuple[float | str, ...]
+pyntpot.charts.Measure.value(self, shares: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Note: class() @dataclass(frozen=True)
+pyntpot.charts.Note.__init__(self, on: Panel | Dial, text: str, to: tuple[float | str, float | str], off: tuple[float, float] = (0.0, 0.0), size: float = 1.0, head: bool = False, bend_px: float = 0.0) -> None
+pyntpot.charts.Note.bend_px: float = 0.0
+pyntpot.charts.Note.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Note.head: bool = False
+pyntpot.charts.Note.off: tuple[float, float] = (0.0, 0.0)
+pyntpot.charts.Note.on: Panel | Dial
+pyntpot.charts.Note.size: float = 1.0
+pyntpot.charts.Note.text: str
+pyntpot.charts.Note.to: tuple[float | str, float | str]
+pyntpot.charts.Panel: class() @dataclass(frozen=True)
+pyntpot.charts.Panel.__init__(self, box: Box, across: Measure, up: Measure = Linear(0.0, 1.0)) -> None
+pyntpot.charts.Panel.across: Measure
+pyntpot.charts.Panel.at(self, across: npt.ArrayLike, up: npt.ArrayLike) -> np.ndarray
+pyntpot.charts.Panel.box: Box
+pyntpot.charts.Panel.inside(cls, size: tuple[int, int], across: Measure, up: Measure = Linear(0.0, 1.0)) -> Self @classmethod
+pyntpot.charts.Panel.of_map(cls, box: Box, lngs: tuple[float, float], lats: tuple[float, float]) -> Self @classmethod
+pyntpot.charts.Panel.read(self, points: npt.ArrayLike) -> tuple[np.ndarray, np.ndarray]
+pyntpot.charts.Panel.to_scale(cls, box: Box, across: tuple[float, float], up: tuple[float, float], *, squeeze: float = 1.0) -> Self @classmethod
+pyntpot.charts.Panel.up: Measure = Linear(0.0, 1.0)
+pyntpot.charts.Paragraph: class() @dataclass(frozen=True)
+pyntpot.charts.Paragraph.__init__(self, text: str, at: Point, wide_px: float, size: float = 1.0, align: Align = 'start', hang: float = 0.0) -> None
+pyntpot.charts.Paragraph.align: Align = 'start'
+pyntpot.charts.Paragraph.at: Point
+pyntpot.charts.Paragraph.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Paragraph.hang: float = 0.0
+pyntpot.charts.Paragraph.size: float = 1.0
+pyntpot.charts.Paragraph.text: str
+pyntpot.charts.Paragraph.wide_px: float
+pyntpot.charts.PenName = Literal['hair', 'fine', 'outline', 'heavy']
+pyntpot.charts.Pens: class() @dataclass(frozen=True, kw_only=True)
+pyntpot.charts.Pens.__init__(self, *, hair: Pen, fine: Pen, outline: Pen, heavy: Pen) -> None
+pyntpot.charts.Pens.fine: Pen
+pyntpot.charts.Pens.hair: Pen
+pyntpot.charts.Pens.heavy: Pen
+pyntpot.charts.Pens.outline: Pen
+pyntpot.charts.ScaleBar: class() @dataclass(frozen=True)
+pyntpot.charts.ScaleBar.__init__(self, on: Panel, length: float, unit: str, at: Point, cells: int = 2) -> None
+pyntpot.charts.ScaleBar.at: Point
+pyntpot.charts.ScaleBar.cells: int = 2
+pyntpot.charts.ScaleBar.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.ScaleBar.length: float
+pyntpot.charts.ScaleBar.on: Panel
+pyntpot.charts.ScaleBar.unit: str
+pyntpot.charts.Shapes: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Shapes.__init__(self, on: Panel, shapes: Sequence[npt.ArrayLike], colour: str | None = None, holes: Sequence[npt.ArrayLike] = (), pen: PenName | Pen | None = 'fine', strength: float = 1.0, gives_way: bool = True) -> None
+pyntpot.charts.Shapes.colour: str | None = None
+pyntpot.charts.Shapes.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Shapes.gives_way: bool = True
+pyntpot.charts.Shapes.holes: Sequence[npt.ArrayLike] = ()
+pyntpot.charts.Shapes.on: Panel
+pyntpot.charts.Shapes.pen: PenName | Pen | None = 'fine'
+pyntpot.charts.Shapes.shapes: Sequence[npt.ArrayLike]
+pyntpot.charts.Shapes.strength: float = 1.0
+pyntpot.charts.Spans: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Spans.__init__(self, on: Panel, names: Sequence[str], starts: npt.ArrayLike | Sequence[str], ends: npt.ArrayLike | Sequence[str], colours: Sequence[str] | None = None, levels: int = 2) -> None
+pyntpot.charts.Spans.boxes(self) -> list[Box]
+pyntpot.charts.Spans.colours: Sequence[str] | None = None
+pyntpot.charts.Spans.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Spans.ends: npt.ArrayLike | Sequence[str]
+pyntpot.charts.Spans.levels: int = 2
+pyntpot.charts.Spans.names: Sequence[str]
+pyntpot.charts.Spans.on: Panel
+pyntpot.charts.Spans.starts: npt.ArrayLike | Sequence[str]
+pyntpot.charts.Striped: class() @dataclass(frozen=True)
+pyntpot.charts.Striped.__init__(self, lines: Sequence[np.ndarray], colour: str, width_px: float = 9.0) -> None
+pyntpot.charts.Striped.colour: str
+pyntpot.charts.Striped.lines: Sequence[np.ndarray]
+pyntpot.charts.Striped.width_px: float = 9.0
+pyntpot.charts.Tallies: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Tallies.__init__(self, on: Panel, at: npt.ArrayLike, counts: npt.ArrayLike, away: float | npt.ArrayLike = -90.0, each: float = 1.0, long_px: float = 22.0, thick_px: float = 5.0, gap_px: float = 2.5, row: int = 1, off_px: float | None = None, slide_px: float | npt.ArrayLike = 0.0, colour: str = '') -> None
+pyntpot.charts.Tallies.at: npt.ArrayLike
+pyntpot.charts.Tallies.away: float | npt.ArrayLike = -90.0
+pyntpot.charts.Tallies.colour: str = ''
+pyntpot.charts.Tallies.counts: npt.ArrayLike
+pyntpot.charts.Tallies.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Tallies.each: float = 1.0
+pyntpot.charts.Tallies.gap_px: float = 2.5
+pyntpot.charts.Tallies.long_px: float = 22.0
+pyntpot.charts.Tallies.off_px: float | None = None
+pyntpot.charts.Tallies.on: Panel
+pyntpot.charts.Tallies.piles(self) -> list[list[np.ndarray]]
+pyntpot.charts.Tallies.row: int = 1
+pyntpot.charts.Tallies.slide_px: float | npt.ArrayLike = 0.0
+pyntpot.charts.Tallies.thick_px: float = 5.0
+pyntpot.charts.Title: class() @dataclass(frozen=True)
+pyntpot.charts.Title.__init__(self, text: str, at: Point, size: float = 1.0, rows: Sequence[float] = (), clearing: Literal['oval', 'rows'] = 'oval') -> None
+pyntpot.charts.Title.at: Point
+pyntpot.charts.Title.clearing: Literal['oval', 'rows'] = 'oval'
+pyntpot.charts.Title.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Title.rows: Sequence[float] = ()
+pyntpot.charts.Title.size: float = 1.0
+pyntpot.charts.Title.text: str
+pyntpot.charts.Wedges: class() @dataclass(frozen=True, eq=False)
+pyntpot.charts.Wedges.__init__(self, on: Dial, amounts: npt.ArrayLike | Sequence[Sequence[float | None]], colours: Sequence[str] | None = None, names: Sequence[str] = (), by: Literal['angle', 'area'] = 'area', hole: float = 0.0) -> None
+pyntpot.charts.Wedges.amounts: npt.ArrayLike | Sequence[Sequence[float | None]]
+pyntpot.charts.Wedges.by: Literal['angle', 'area'] = 'area'
+pyntpot.charts.Wedges.colours: Sequence[str] | None = None
+pyntpot.charts.Wedges.drawn(self, manner: Manner) -> Drawn
+pyntpot.charts.Wedges.hole: float = 0.0
+pyntpot.charts.Wedges.names: Sequence[str] = ()
+pyntpot.charts.Wedges.on: Dial
+pyntpot.charts.Wedges.turns(self) -> np.ndarray
+pyntpot.charts.Wedges.wedge(self, cause: int, place: int) -> np.ndarray
+pyntpot.charts.chart_layers(chart: Chart, *, scale: float = 1.0, seed: int = 0) -> ChartLayers
+pyntpot.charts.paint_chart(chart: Chart, *, scale: float = 1.0, seed: int = 0) -> np.ndarray
 pyntpot.compose: pyntpot.maps.compose
 pyntpot.composite: pyntpot.ink.composite
 pyntpot.fetch: pyntpot.maps.fetch
@@ -637,7 +981,7 @@ pyntpot.letters.NibSurface.scale: float
 pyntpot.letters.PENCILLED
 pyntpot.letters.PENNED
 pyntpot.letters.Setting: class() @dataclass(frozen=True)
-pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: Sequence[Point] | np.ndarray | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True, face: str = '', small_caps: bool = False, rise: float = 0.0) -> None
+pyntpot.letters.Setting.__init__(self, text: str, size: float, anchor: Point | None = None, path: Sequence[Point] | np.ndarray | None = None, align: Align = 'start', slant: float = 0.0, tracking: float = 0.0, ink: str = 'label', lines: tuple[str, ...] = (), backing_wash: bool = True, face: str = '', small_caps: bool = False, rise: float = 0.0, word_space: float = 0.0) -> None
 pyntpot.letters.Setting.align: Align = 'start'
 pyntpot.letters.Setting.anchor: Point | None = None
 pyntpot.letters.Setting.backing_wash: bool = True
@@ -651,6 +995,7 @@ pyntpot.letters.Setting.slant: float = 0.0
 pyntpot.letters.Setting.small_caps: bool = False
 pyntpot.letters.Setting.text: str
 pyntpot.letters.Setting.tracking: float = 0.0
+pyntpot.letters.Setting.word_space: float = 0.0
 pyntpot.letters.TickStyle: class() @dataclass(frozen=True, kw_only=True)
 pyntpot.letters.TickStyle.__init__(self, *, side: Literal[1, -1] = 1, tick_px: float = 8.0, gap_px: float | None = None, turned: Turned = 'level') -> None
 pyntpot.letters.TickStyle.gap_px: float | None = None

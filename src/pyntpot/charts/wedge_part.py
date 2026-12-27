@@ -11,6 +11,7 @@ two colours lie on one another. Wedges of one cause are of one tone, whatever th
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from typing import Literal
 
 import numpy as np
@@ -20,6 +21,7 @@ from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Dial
 from pyntpot.charts.table_checks import as_long_as
+from pyntpot.ink import pigment, rgb
 from pyntpot.letters import Setting, measure_setting
 
 #: A name's size, in figures' sizes, and the paper between it and the widest wedge under it, in its own size.
@@ -27,9 +29,12 @@ _NAME, _AWAY = 1.2, 0.42
 #: The least a name's ring is, as a share of the dial's radius, so that names over small wedges are clear of one another.
 _RING = 0.30
 #: How full of its wedge's arc a name may be, and the least share of its size it is shrunk to.
-_FULL, _LEAST = 0.92, 0.6
-#: The size of a name set outwards beside the others', and how far its feet are from its middle, in type sizes.
-_OUTWARDS, _FEET = 0.85, 0.33
+_FULL, _LEAST = 0.92, {"area": 0.6, "angle": 0.95}
+#: For a name outside, in type sizes: how long its line is, the gap at either end of that, how far its feet are under
+#: its middle, and how far apart two are.
+_LEAD, _OFF, _FEET, _ROWS_APART = 1.3, 0.25, 0.33, 1.15
+#: How far a wedge runs on under the one it meets, in pixels, where that is less than a third of what shows there.
+_LAP_PX = 5.0
 #: How far apart two amounts' radii are before there is a line between them, in pixels.
 _APART_PX = 1.0
 
@@ -109,27 +114,53 @@ class Wedges:
     def drawn(self, manner: Manner) -> Drawn:
         """The wedges' colours, the lines round them, and their names."""
         pots = manner.pots if self.colours is None else tuple(self.colours)
-        colours = self._by_area(pots) if self.by == "area" else self._by_angle(pots)
-        return Drawn(colours=colours, lines=self._lines(), words=self._words(manner))
+        colours = (
+            self._by_area(pots, covers=manner.colouring.kind == "gouache")
+            if self.by == "area"
+            else self._by_angle(pots)
+        )
+        words, leaders = self._named(manner)
+        lines = [*self._lines(), Inked(leaders, "fine")]
+        return Drawn(colours=colours, lines=lines, words=words)
 
-    def _by_area(self, pots: Sequence[str]) -> list[Coloured]:
-        """Each cause's wedges less every smaller one there; where two are the same the later shows."""
-        table = np.nan_to_num(self._table())
-        out = []
-        for cause, row in enumerate(table):
-            for place in range(table.shape[1]):
-                rank = table[:, place]
-                if row[place] == 0 or (rank[cause + 1 :] == row[place]).any():
-                    continue
-                smaller = rank[(rank < row[place]) & (rank > 0)]
-                inner = np.flatnonzero(rank == smaller.max())[:1].tolist() if len(smaller) else []
-                hidden = [self.wedge(n, place) for n in inner]
+    def _by_area(self, pots: Sequence[str], *, covers: bool) -> list[Coloured]:
+        """Each cause's wedges less every smaller one there; where two are the same the later shows.
+
+        Where two meet the one that shows through the other runs on a little under it, or paper would show between
+        two edges that both miss. The edge that is read is then where the amount puts it: the darker's, or in paint
+        that covers the later's.
+        """
+        pot_of = [pots[cause % len(pots)] for cause in range(len(self._table()))]
+        light = [0.0 if covers else float(rgb(pigment(pot).colour).mean()) for pot in pot_of]
+        out: dict[tuple[int, int], Coloured] = {}
+        for place in range(self._table().shape[1]):
+            shown = self._shown(place)
+            radii = [float(self.on.radius_of(self._table()[cause, place])) for cause in shown]
+            laps = [min(_LAP_PX, (a - b) / 3) for a, b in pairwise(radii)]
+            under = [(light[a], -a) > (light[b], -b) for a, b in pairwise(shown)]
+            for n, cause in enumerate(shown):
+                grown = 0.0 if n == 0 or under[n - 1] else laps[n - 1]
+                hidden = [
+                    self._moved(inner, place, -laps[n] if under[n] else 0.0)
+                    for inner in shown[n + 1 : n + 2]
+                ]
                 # Each by itself, so that a stone that tires tires within a wedge: from one to the next it would be
                 # read as a number.
-                shown = [self.wedge(cause, place)]
-                pot = pots[cause % len(pots)]
-                out.append(Coloured(shown, pot, hidden, brushed=self.on.centre))
-        return out
+                shape = self._moved(cause, place, grown)
+                out[cause, place] = Coloured([shape], pot_of[cause], hidden, brushed=self.on.centre)
+        return [out[key] for key in sorted(out)]
+
+    def _shown(self, place: int) -> list[int]:
+        """The causes that are seen at a place, from the largest amount to the smallest."""
+        amounts = np.nan_to_num(self._table()[:, place])
+        last = {float(amount): cause for cause, amount in enumerate(amounts) if amount > 0}
+        return [last[amount] for amount in sorted(last, reverse=True)]
+
+    def _moved(self, cause: int, place: int, out_px: float) -> np.ndarray:
+        """One wedge's outline with its arc some pixels further from the centre, or nearer."""
+        off = self.wedge(cause, place) - self.on.centre
+        far = np.maximum(np.hypot(*off.T)[:, None], 1e-9)
+        return self.on.centre + off * np.where(far > 1, np.maximum(1 + out_px / far, 0), 1)
 
     def _by_angle(self, pots: Sequence[str]) -> list[Coloured]:
         """Each wedge in its own colour."""
@@ -175,50 +206,72 @@ class Wedges:
             lines.append(Inked([self.on.arc(0, 1, inner)], "fine", "exact"))
         return lines
 
-    def _words(self, manner: Manner) -> list[Setting]:
-        """Each name round its arc, feet to the centre at the top of the dial and heads to it at the foot."""
+    def _named(self, manner: Manner) -> tuple[list[Setting], list[np.ndarray]]:
+        """Each name round its wedge's arc, or level outside it with a short line where the arc is too short for it."""
         if not self.names:
-            return []
+            return [], []
         table = np.nan_to_num(self._table())
         reach = table.max(axis=0) if self.by == "area" else np.full(table.shape[1], self.on.most)
         size = manner.type_size(_NAME)
-        words = []
+        round_it, apart = [], []
         for name, amount, (first, last) in zip(self.names, reach, self.turns(), strict=True):
             if not name or last <= first:
                 continue
-            radius = max(float(self.on.radius_of(amount)), _RING * self.on.radius)
-            words.append(self._round(name, (first, last), radius, size, manner))
-        return words
+            word = Setting(
+                name, size, path=[(0, 0), (1, 0)], align="middle", face=manner.faces.words
+            )
+            wide, tall = measure_setting(word)
+            rim = float(self.on.radius_of(amount))
+            away = max(rim, _RING * self.on.radius) + _AWAY * size
+            angle = float(np.radians(self.on.start_deg + (first + last) / 2 * self.on.sweep_deg))
+            share = _FULL * np.radians((last - first) * self.on.sweep_deg) * away / wide
+            if share < _LEAST[self.by]:
+                apart.append((replace(word, path=None, anchor=(0, 0)), angle, rim))
+            else:
+                round_it.append(self._round(word, (wide, tall), away, angle, min(share, 1.0)))
+        words, leaders = self._apart(apart, manner)
+        return round_it + words, leaders
 
     def _round(
-        self, name: str, turns: tuple[float, float], radius: float, size: float, manner: Manner
+        self, word: Setting, box: tuple[float, float], away: float, angle: float, share: float
     ) -> Setting:
-        """One name along an arc outside its wedge, shrunk to the wedge's width where it is longer."""
-        first, last = turns
-        middle = (first + last) / 2
-        word = Setting(name, size, path=[(0, 0), (1, 0)], align="middle", face=manner.faces.words)
-        wide, tall = measure_setting(word)
-        away = radius + _AWAY * size
-        room = _FULL * np.radians((last - first) * self.on.sweep_deg) * away
-        share = float(np.clip(room / wide, _LEAST, 1.0))
-        angle = np.radians(self.on.start_deg + middle * self.on.sweep_deg)
-        if room < _LEAST * wide:
-            return self._outwards(word, away, wide, float(angle))
+        """A name along an arc, feet to the centre at the top of the dial and heads to it at the foot."""
+        wide, tall = box
         below = np.sin(angle) > 0.02  # noqa: PLR2004 - level with the centre still reads as over it
         # Under the dial the words run the other way round, so that none is upside down.
         foot = away + (share * tall if below else 0.0)
         half = 0.75 * share * wide / foot
-        round_it = angle + np.linspace(half, -half, 41) * (1 if below else -1)
-        path = np.stack([np.cos(round_it), np.sin(round_it)], axis=1) * foot + self.on.centre
-        return replace(word, size=share * size, path=path)
+        turned = angle + np.linspace(half, -half, 41) * (1 if below else -1)
+        path = np.stack([np.cos(turned), np.sin(turned)], axis=1) * foot + self.on.centre
+        return replace(word, size=share * word.size, path=path)
 
-    def _outwards(self, word: Setting, away: float, wide: float, angle: float) -> Setting:
-        """A name too long for its wedge's arc: on the line out from the centre, reading from left to right."""
-        size = _OUTWARDS * word.size
-        way = np.array([np.cos(angle), np.sin(angle)])
-        reads = way if way[0] >= 0 else -way
-        foot = _FEET * size * np.array([-reads[1], reads[0]])
-        ends = np.array([[0.0], [2.0 * wide]]) * way + self.on.centre + away * way + foot
-        if way[0] >= 0:
-            return replace(word, size=size, path=ends, align="start")
-        return replace(word, size=size, path=ends[::-1], align="end")
+    def _apart(
+        self, names: Sequence[tuple[Setting, float, float]], manner: Manner
+    ) -> tuple[list[Setting], list[np.ndarray]]:
+        """Names level and beside the dial, down either side and none on another, each with its line from the rim."""
+        words, leaders = [], []
+        for side in (1, -1):
+            here = [each for each in names if (np.cos(each[1]) >= 0) == (side > 0)]
+            here.sort(key=lambda each: np.sin(each[1]) * each[2])
+            if not here:
+                continue
+            size = here[0][0].size
+            ways = np.array([(np.cos(angle), np.sin(angle)) for _, angle, _ in here])
+            rims = np.array([rim for _, _, rim in here])[:, None]
+            ends = self.on.centre + ways * (rims + _LEAD * size)
+            ends[:, 1] = _spread(ends[:, 1], _ROWS_APART * size)
+            for (word, _, _), begins, end in zip(
+                here, self.on.centre + ways * (rims + _OFF * size), ends, strict=True
+            ):
+                leaders.append(np.array([begins, end]))
+                place = (float(end[0] + side * _OFF * size), float(end[1] + _FEET * size))
+                words.append(replace(word, anchor=place, align="start" if side > 0 else "end"))
+        return words, leaders
+
+
+def _spread(levels: np.ndarray, apart: float) -> np.ndarray:
+    """Levels in order moved as little as it takes for each to be so far from the next."""
+    steps = apart * np.arange(len(levels))
+    down = np.maximum.accumulate(levels - steps) + steps
+    up = np.minimum.accumulate((levels - steps)[::-1])[::-1] + steps
+    return (down + up) / 2

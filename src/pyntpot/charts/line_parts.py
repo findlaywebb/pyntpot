@@ -1,7 +1,7 @@
 """Lines and the space between them: the parts of a chart that follow a quantity along its panel.
 
-Key types: `Line`, a quantity as a line, with a stripe of colour along it; `Between`, the space between two lines,
-coloured for which of them is on top. Lines that are only lines, such as a coast, are in `map_parts`.
+Key types: `Curve`, a quantity as a line, with a stripe of colour along it; `Between`, the space between two lines,
+coloured for which of them is on top. Lines that are only lines, such as a coast, are in `lines_and_shapes`.
 
 They work in full-size pixels and draw nothing.
 
@@ -32,7 +32,7 @@ _NAME_GAP = 0.45
 
 
 @dataclass(frozen=True, eq=False)
-class Line:
+class Curve:
     """A quantity as a line, from value to value.
 
     Attributes:
@@ -62,12 +62,12 @@ class Line:
     def __post_init__(self) -> None:
         """Refuse a table that no line goes through."""
         across, up = np.atleast_1d(np.asarray(self.across)), numbers(self.up)
-        as_long_as("Line", across=across, up=up)
-        on_the_side("Line", "across", across, self.on.across)
-        on_the_side("Line", "up", up, self.on.up)
+        as_long_as("Curve", across=across, up=up)
+        on_the_side("Curve", "across", across, self.on.across)
+        on_the_side("Curve", "up", up, self.on.up)
         steps = np.diff(self.on.across.share(across))
         if not ((steps > 0).all() or (steps < 0).all()):
-            raise ValueError("Line: across has to run one way; Paths takes lines that turn back")
+            raise ValueError("Curve: across has to run one way; Lines takes lines that turn back")
 
     def runs(self) -> list[np.ndarray]:
         """The line in full-size pixels, a piece for each run of values with no gap in it."""
@@ -135,8 +135,8 @@ class Between:
         other_colour: The colour where the second is.
     """
 
-    one: Line
-    other: Line | float
+    one: Curve
+    other: Curve | float
     colour: str | None = None
     other_colour: str | None = None
 
@@ -182,11 +182,11 @@ class Between:
     def _levels(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Every x that either line has a point at, and how far down each line is there."""
         runs = self.one.runs()
-        if isinstance(self.other, Line):
+        if isinstance(self.other, Curve):
             runs = runs + self.other.runs()
         x = np.unique(np.concatenate([run[:, 0] for run in runs])) if runs else np.empty(0)
         one = self.one.level_at(x)
-        if isinstance(self.other, Line):
+        if isinstance(self.other, Curve):
             return x, one, self.other.level_at(x)
         on = self.one.on
         on_the_side("Between", "other", self.other, on.up)

@@ -5,8 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from pyntpot.charts import LITHOGRAPH, Dial, Wedges
-from pyntpot.ink import filled
+from pyntpot.charts import GOUACHE, LITHOGRAPH, Coloured, Dial, Wedges
 
 DIAL = Dial((200, 200), radius=150, most=900)
 
@@ -15,6 +14,15 @@ def _area(ring: np.ndarray) -> float:
     """The area inside a ring of points."""
     x, y = np.asarray(ring).T
     return abs(float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))) / 2
+
+
+def _reach(part: Coloured) -> tuple[float, float]:
+    """How far out a wedge's colour goes, and from how far."""
+    far, near = (
+        max((np.hypot(*(ring - 200).T).max() for ring in rings), default=0.0)
+        for rings in (part.shapes, part.holes)
+    )
+    return float(far), float(near)
 
 
 def test_a_wedge_s_area_is_its_amount() -> None:
@@ -33,14 +41,29 @@ def test_by_angle_a_wedge_s_turn_is_its_share() -> None:
     assert _area(wedges.wedge(0, 1)) == pytest.approx(math.pi * 150**2 / 4, rel=1e-3)
 
 
-def test_a_cause_shows_only_past_the_next_smaller() -> None:
-    """The painted areas of three causes in one wedge are their differences, and none lies on another."""
-    drawn = Wedges(DIAL, [[900], [400], [100]], ["#112233", "#445566", "#778899"]).drawn(LITHOGRAPH)
-    masks = [filled(each.shapes, w=400, h=400, holes=each.holes) for each in drawn.colours]
-    whole = math.pi * 150**2
-    shares = [float(mask.sum()) / whole for mask in masks]
-    assert shares == pytest.approx([5 / 9, 3 / 9, 1 / 9], abs=0.01)
-    assert np.sum(masks, axis=0).max() <= 1.01
+@pytest.mark.parametrize(
+    ("colours", "manner", "dark"),
+    [
+        (["#112233", "#ddccbb"], LITHOGRAPH, (150, 100)),
+        (["#ddccbb", "#112233"], LITHOGRAPH, (100, 0)),
+        (["#112233", "#ddccbb"], GOUACHE, (150, 95)),
+    ],
+    ids=["dark-outside", "dark-inside", "paint-that-covers"],
+)
+def test_the_edge_that_is_read_is_where_the_amount_is(colours, manner, dark) -> None:
+    """Of two causes 150 and 100 pixels out the paler runs 5 under the darker, or the first laid under one that covers it."""
+    drawn = Wedges(DIAL, [[900], [400]], colours).drawn(manner)
+    reach = {each.colour: _reach(each) for each in drawn.colours}
+    assert reach["#112233"] == pytest.approx(dark, abs=0.1)
+    pale = (150, 95) if dark == (100, 0) else (105, 0) if manner is LITHOGRAPH else (100, 0)
+    assert reach["#ddccbb"] == pytest.approx(pale, abs=0.1)
+
+
+def test_a_thin_rim_is_not_covered() -> None:
+    """Of a rim 3 pixels wide the paler takes one."""
+    amounts = [[900], [900 * (147 / 150) ** 2]]
+    inner = Wedges(DIAL, amounts, ["#112233", "#ddccbb"]).drawn(LITHOGRAPH).colours[1]
+    assert _reach(inner)[0] == pytest.approx(148, abs=0.1)
 
 
 def test_of_two_causes_that_are_the_same_the_later_shows() -> None:
@@ -95,14 +118,23 @@ def test_a_ring_has_a_bare_middle() -> None:
     assert min(np.hypot(*(line - 200).T).min() for line in points) == pytest.approx(50)
 
 
-def test_a_name_too_long_for_its_wedge_is_set_outwards() -> None:
-    """Beside a wedge a hundredth of the way round the name runs out from the centre, clear of the dial."""
+def test_names_too_long_for_their_wedges_are_outside_with_a_line() -> None:
+    """Beside two narrow wedges the names are level, clear of the dial and of one another, each at its line's end."""
     fan = Dial((200, 200), 150, start_deg=0, sweep_deg=90)
-    names = ["Farming", "Professions"]
-    last = Wedges(fan, [99, 1], names=names, by="angle").drawn(LITHOGRAPH).words[1]
-    off = np.asarray(last.path) - 200
-    assert np.hypot(*off.T).min() > 150
-    assert np.ptp(np.degrees(np.arctan2(off[:, 1], off[:, 0]))) < 3
+    names = ["Farming", "Professions", "Business"]
+    drawn = Wedges(fan, [96, 2, 2], names=names, by="angle").drawn(LITHOGRAPH)
+    outside, leaders = drawn.words[1:], drawn.lines[-1].lines
+    assert [word.path for word in outside] == [None, None]
+    places = np.array([word.anchor for word in outside])
+    assert np.hypot(*(places - 200).T).min() > 150
+    assert abs(places[0, 1] - places[1, 1]) >= outside[0].size
+    assert [
+        float(np.hypot(*(line[1] - place))) < outside[0].size
+        for line, place in zip(leaders, places, strict=True)
+    ] == [
+        True,
+        True,
+    ]
 
 
 def test_wedges_of_one_amount_are_laid_as_one_tone() -> None:

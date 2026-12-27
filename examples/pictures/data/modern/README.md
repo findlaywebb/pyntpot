@@ -169,3 +169,36 @@ needs nothing beyond this project.
 The names of the groups are the Board's own. The file does not say how many households are in each,
 so a picture can show how the whole is shared but not what a household has. The last quarters are
 revised from time to time.
+
+## The trains between Paris and Lyon on one day, after Marey
+
+Marey printed in 1885 a graph of the trains from Paris to Lyon: the stations ruled across the
+page, spaced as they are on the ground, the hours along it, and each train a sloping line, the
+steeper the faster. These are thirteen stations on that line, on Tuesday 12 January 2027; they were
+not checked against the stations he ruled.
+
+Sources, in one folder:
+
+- SNCF's [timetable for its TGV, Intercités and TER trains](https://transport.data.gouv.fr/datasets/horaires-sncf),
+  `Export_OpenData_SNCF_GTFS_NewTripId.zip`, version of 26 December 2026.
+- SNCF's [list of stations](https://ressources.data.sncf.com/explore/dataset/liste-des-gares/), asked
+  for line 830000 a hundred at a time, and saved as `gares-1.json` and `gares-2.json`.
+
+Licence: the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/) for both.
+`paris-lyon-trains.json` is drawn from those databases and is under the same licence, whatever the
+licence of the rest of this repository: `LICENSE-sncf-timetable` beside it says so, and stays with
+it. **Credit**: "Contains timetable information from SNCF, made available under the Open Database
+Licence (ODbL)." `make_trains.py` builds it and needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `paris-lyon-trains.json` | `day`; `station` (13, Paris to Lyon by Dijon) and `km`, its post on the old line; `trains`, 311, by the time of the first call: `number`, `service` and `calls`, each a station's index and the minutes from midnight at which the train arrives and leaves. After 1,440 it is the next day. | [An agent's timetable](https://www.omio.com/trains/paris/lyon) has one leave Paris at 15:00 and reach Lyon Part-Dieu in 1 hour 56 minutes, as train 6619 does here; it was read in a search result and may be for another day. Every train's times run forward, and its stations run one way along the line. |
+
+The 311 are SNCF's trains, by number, that call at two or more of the thirteen, coaches left out.
+Three pairs of numbers have the same times between Paris and Lyon and are taken to be one train
+each, coupled together, so a graph has 308 lines. Of the 311, 82 are high-speed trains, 52 go the
+whole way, and most are local. Trains of other companies are not in SNCF's timetable, and one that
+runs through Lyon without calling is not here. The fast trains leave the old line soon after Paris
+for one of their own, which is shorter by way of Le Creusot, so between two calls the straight
+line is the graph's and not the ground's. Paris stands for the Gare de Lyon and Bercy, and Lyon
+for Perrache and Part-Dieu, both at the post of Perrache.

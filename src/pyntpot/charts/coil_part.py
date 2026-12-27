@@ -86,7 +86,7 @@ class Coil:
             as_long_as("Coil", amounts=amounts, names=self.names)
             if not self.side_by_side:
                 raise ValueError(
-                    "Coil: names are for ribbons side by side; put a word by a stretch with Words"
+                    "Coil: names are for ribbons side by side; put a word by a stretch with a Paragraph"
                 )
         lengths = amounts if self.side_by_side else np.array([amounts.sum()])
         most = np.array([self.longest_px(n) for n in range(len(lengths))])

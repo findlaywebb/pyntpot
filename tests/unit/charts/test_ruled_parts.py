@@ -13,9 +13,9 @@ from pyntpot.charts import (
     Linear,
     Note,
     Panel,
+    Paragraph,
     Spans,
     Title,
-    Words,
 )
 from pyntpot.ink import Pen
 from pyntpot.letters import Setting, measure_setting
@@ -138,6 +138,14 @@ class TestSpans:
             Spans(Panel((0, 0, 10, 10), across=Linear(0, 100)), ["a", "b"], [0, 120], [50, 130])
 
 
+def test_a_grid_may_have_a_pen_of_its_own() -> None:
+    """Its lines are ruled with the one named, and its strong ones with that one a little wider."""
+    fine, strong = Grid(PANEL, strong=([1750], []), pen="outline").drawn(COPPER_ENGRAVING).lines
+    assert fine.pen == "outline"
+    assert isinstance(strong.pen, Pen)
+    assert strong.pen.width_px > COPPER_ENGRAVING.pens.outline.width_px
+
+
 class TestNote:
     """Words at a value."""
 
@@ -223,7 +231,7 @@ def test_a_title_s_rows_may_be_of_different_sizes() -> None:
 def test_words_are_wrapped_at_their_width() -> None:
     """Every row is in the manner's face and no wider than was asked, and the later ones are moved in."""
     text = "Each bar is one spill of an hour or more from the works beside the lake"
-    rows = Words(text, (100, 200), 300, hang=1).drawn(COPPER_ENGRAVING).words
+    rows = Paragraph(text, (100, 200), 300, hang=1).drawn(COPPER_ENGRAVING).words
     assert len(rows) > 2
     assert all(measure_setting(row)[0] <= 300 for row in rows)
     assert {row.face for row in rows} == {COPPER_ENGRAVING.faces.words}

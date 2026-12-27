@@ -45,15 +45,24 @@ _STEP_PX = 3.0
 _STRIPE_BODY, _MOST = 2.6, 0.92
 #: How clear each kind of colour is: thin wash, printed tint and grain, gouache.
 _CLEAR, _TINT_CLEAR, _GRAIN_CLEAR, _COVERS = 0.14, 0.5, 0.35, 0.95
-#: The colours that body colour's streaks are laid in, as so much darker and paler than its own, and how strongly.
-_DARKER, _PALER, _STREAK = 0.6, 0.35, 0.5
+#: Body colour is its own colour this many times over where it is thin and where it is thick, which is deeper and not
+#: greyer, and as a whole is the colour it was asked for; how much of the second lies where the brush was neither full nor
+#: empty, how much more for each part it is thicker, and how much more where it was full.
+_THINNER, _THICKER = 0.60, 1.25
+_EVEN, _STREAK, _FULL = 0.20, 0.85, 0.28
 #: How many members a layer has that says how clear it is.
 _WITH_CLEARNESS = 3
 _WHITE, _DEEP = np.ones(3, np.float32), np.array([0.13, 0.11, 0.10], np.float32)
 
 
 def lay_colour(
-    part: Coloured, sheet: Sheet, how: Colouring, *, taken: np.ndarray, seed: int
+    part: Coloured,
+    sheet: Sheet,
+    how: Colouring,
+    onto: Sequence[PigmentLayer] = (),
+    *,
+    taken: np.ndarray,
+    seed: int,
 ) -> list[PigmentLayer]:
     """Shapes filled with a colour, as the layers to composite, the first undermost.
 
@@ -61,13 +70,15 @@ def lay_colour(
         part: The shapes and their colour.
         sheet: The paper.
         how: How the colour goes on.
+        onto: The layers of shapes of the same colour laid just before, which these are added to in place: fifty
+            wedges are then as many layers as one.
         taken: Where colour is already spoken for, `(h, w)` in 0 to 1. Nothing is laid there, as a colourist
             leaves the place of a stripe bare; and where solid shapes are laid is added to it.
         seed: The seed.
     """
     window = _window(part.shapes, sheet)
     if window is None:
-        return []
+        return list(onto)
     paper = sheet._window(window.rows, window.columns)
     cover = _covered(part.shapes, window, part.holes)
     at = (window.rows, window.columns)
@@ -85,7 +96,12 @@ def lay_colour(
             layers = _printed(strength, paper, window, (colour, how), seed)
         case "gouache":
             layers = _gouache(part, strength, window, how.body, seed)
-    return [_on_sheet(layer, window, sheet) for layer in layers]
+    if not onto:
+        return [_on_sheet(layer, window, sheet) for layer in layers]
+    for whole, layer in zip(onto, layers, strict=True):
+        if whole[0] is not None and layer[0] is not None:
+            whole[0][at] = 1 - (1 - whole[0][at]) * (1 - layer[0])
+    return list(onto)
 
 
 def lay_stripe(
@@ -217,17 +233,11 @@ def _gouache(
     thick, full = brushed(ring, way, window, seed)
     colour = rgb(pigment(part.colour).colour)
     puddle = slow_noise(window, (260, 260), seed, "puddle") - 0.5
-    uneven = (thick - 1) + 0.3 * full + 0.4 * puddle
-    # A little of a second colour over the first tells at once, so it is laid by the square of how thick it is.
-    darker, paler = (
-        (cover * _STREAK * np.clip(way_off, 0, 1) ** 2).astype(np.float32)
-        for way_off in (uneven, -uneven)
-    )
+    deep = np.clip(_EVEN + _STREAK * (thick - 1) + _FULL * full + 0.3 * puddle, 0, 0.9)
     laid = cover * np.clip(body + 0.30 * (thick - 1), 0, 0.98)
     return [
-        (laid.astype(np.float32), colour, _COVERS),
-        (darker, colour * (1 - _DARKER), _COVERS),
-        (paler, _mixed(colour, _WHITE, _PALER), _COVERS),
+        (laid.astype(np.float32), colour**_THINNER, _COVERS),
+        ((cover * deep).astype(np.float32), colour**_THICKER, _COVERS),
     ]
 
 

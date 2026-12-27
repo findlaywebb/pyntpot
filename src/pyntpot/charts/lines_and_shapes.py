@@ -1,14 +1,14 @@
-"""What a chart on a map has under its figures: coasts, rivers and lakes in the panel's own measures, and how far is far.
+"""Lines and shapes in a panel's own measures: trains on a graph, a coast and its lakes, and a bar for how far is far.
 
-Key types: `Paths`, lines that are only lines, each with its name along it; `Areas`, shapes, such as a lake; `ScaleBar`, a
-length on the panel with what it is.
+Key types: `Lines`, many lines that may turn any way, each with its name along it (`Curve` is one quantity, and runs one
+way); `Shapes`, such as a lake or a plain field of colour; `ScaleBar`, a length on the panel with what it is.
 
 They work in full-size pixels and draw nothing. They fetch nothing either: a caller brings its own coast.
 
 Invariants: what runs past the panel is cut off at its edge, and no line is drawn along the cut.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -21,12 +21,14 @@ from pyntpot.charts.measures import figure_text
 from pyntpot.charts.places import Panel
 from pyntpot.charts.table_checks import as_long_as
 from pyntpot.ink import Pen, Point
-from pyntpot.letters import Setting, TickStyle, axis, scale_bar
+from pyntpot.letters import Setting, TickStyle, axis, measure_setting, scale_bar
 
 #: The fewest points of a shape.
 _SHAPE = 3
 #: The gap between a path and its name, and the size of the name, in type sizes.
 _NAME_GAP, _NAME = 0.45, 1.0
+#: The least a name is shrunk to, to fit its line.
+_LEAST = 0.6
 #: How far apart the points of a name's own line are, in pixels, and how much of the path on each side of a place it is
 #: the mean of, in the length of the name.
 _STEP_PX, _SLOWED = 3.0, 0.35
@@ -35,13 +37,14 @@ _DEEP, _AWAY = 0.28, 0.5
 
 
 @dataclass(frozen=True, eq=False)
-class Paths:
-    """Lines in a panel's measures that are only lines: a coast, a river, a road.
+class Lines:
+    """Many lines on a panel, running any way: trains on a graph, a coast, rivers, roads.
 
     Attributes:
         on: The panel.
         lines: The lines, `(n, 2)` values each, across and up: longitude first on a map.
-        names: What is lettered along each, on its upper side and from left to right; empty for none.
+        names: What is lettered along each, on its upper side and from left to right; or along a few, by the line's
+            number, as `{4: "the first train"}`. A name longer than its line is set smaller.
         name_at: How far along its line the middle of each name is, 0 to 1.
         pen: What they are drawn with.
         colour: A `#rrggbb`, or empty for the manner's black.
@@ -49,12 +52,13 @@ class Paths:
         gives_way: Whether they stop where a word or a solid shape stands.
 
     Raises:
-        ValueError: When there are names and not one for each line.
+        ValueError: When there are names and not one for each line, a number has no line, or a name would be under
+            three fifths of its size on its line.
     """
 
     on: Panel
     lines: Sequence[npt.ArrayLike]
-    names: Sequence[str] = ()
+    names: Sequence[str] | Mapping[int, str] = ()
     name_at: float = 0.55
     pen: PenName | Pen = "fine"
     colour: str = ""
@@ -63,8 +67,14 @@ class Paths:
 
     def __post_init__(self) -> None:
         """Refuse names that are not the lines' own."""
-        if self.names:
-            as_long_as("Paths", lines=self.lines, names=self.names)
+        if isinstance(self.names, Mapping):
+            stray = [n for n in self.names if not 0 <= n < len(self.lines)]
+            if stray:
+                raise ValueError(
+                    f"Lines: a name is for line {stray[0]}, and the lines are 0 to {len(self.lines) - 1}"
+                )
+        elif self.names:
+            as_long_as("Lines", lines=self.lines, names=self.names)
 
     def drawn(self, manner: Manner) -> Drawn:
         """The lines, as loosely as the hand draws them, and their names."""
@@ -80,11 +90,12 @@ class Paths:
             dash_px=self.dash_px,
             colour=self.colour,
         )
+        given = self.names if isinstance(self.names, Mapping) else dict(enumerate(self.names))
         words = [
             word
-            for pieces, name in zip(cut, self.names, strict=False)
-            if pieces and name
-            for word in _along(max(pieces, key=_length), name, self.name_at, manner)
+            for n, name in given.items()
+            if cut[n] and name
+            for word in _along(max(cut[n], key=_length), name, self.name_at, manner)
         ]
         return Drawn(lines=[inked], words=words)
 
@@ -98,6 +109,14 @@ def _along(line: np.ndarray, name: str, share: float, manner: Manner) -> tuple[S
     """A name on the upper side of a line, on a slowed copy of it that has none of its small bends."""
     line = line if line[-1, 0] >= line[0, 0] else line[::-1]
     size = manner.type_size(_NAME)
+    wide = measure_setting(Setting(name, size, anchor=(0.0, 0.0), face=manner.faces.words))[0]
+    fits = _length(line) / wide
+    if fits < _LEAST:
+        raise ValueError(
+            f"Lines: {name!r} is {wide:.0f} pixels long and its line {_length(line):.0f}; "
+            "put it beside the line with a Note"
+        )
+    size *= min(fits, 1.0)
     run = np.append(0, np.cumsum(np.hypot(*np.diff(line, axis=0).T)))
     at = np.linspace(0, run[-1], max(int(run[-1] / _STEP_PX), 2))
     points = np.stack([np.interp(at, run, line[:, k]) for k in (0, 1)], axis=1)
@@ -113,8 +132,8 @@ def _along(line: np.ndarray, name: str, share: float, manner: Manner) -> tuple[S
 
 
 @dataclass(frozen=True, eq=False)
-class Areas:
-    """Shapes in a panel's measures: a lake, a county, a year marked off.
+class Shapes:
+    """Shapes on a panel: a field of colour, a year marked off, a lake, a county.
 
     Attributes:
         on: The panel.

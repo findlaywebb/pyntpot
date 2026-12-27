@@ -112,6 +112,21 @@ every page are generated from this file: after an edit, run
 | leader | [The thin line](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) from a name set beside its anchor to that anchor, ending at its pin; on a chart, from a note to what it names. | `pyntpot.letters.leader` | leader, leaders |
 | pin | [The small icon](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/#change-the-pin-at-the-end-of-a-leader) a leader ends in, on the place it names: an open ring facing the leader, unless a theme's `pin_icon` chooses another. | `pyntpot.maps.LetteringStyle` | no |
 
+### Charts
+
+| Term | Meaning | In the code | Tooltip |
+| --- | --- | --- | --- |
+| panel | A box of the page with a measure across it and another up it, which a chart's parts are drawn on. | `pyntpot.charts.Panel` | no |
+| dial | A round chart's place: a centre, a radius, and how much of a turn it goes. | `pyntpot.charts.Dial` | no |
+| measure | What says where along a side a value falls: equal steps, equal ratios, names or days. | `pyntpot.charts.Measure` | no |
+| part | One thing a chart shows, such as its grid, its bars or a note; it takes the panel or the dial it is on first. | `pyntpot.charts.ChartPart` | no |
+| manner | What a plate is made with: paper, pens, colouring, faces and pots, as an engraver's or a lithographer's. | `pyntpot.charts.Manner` | no |
+| pot | One of a manner's colours; a part with no colour of its own takes the first that no part before it has used. | `pyntpot.charts.Manner` | no |
+| spans | Stretches of a panel's measure, each a box with a name, as reigns are set under a history. | `pyntpot.charts.Spans` | no |
+| tallies | Counts as piles of small bars, each pile off its own place, as deaths are off a street. | `pyntpot.charts.Tallies` | no |
+| coil | Amounts as lengths of ribbon wound from the outside in, one ribbon or several side by side. | `pyntpot.charts.Coil` | no |
+| flow band | A way across a panel, as wide as the amount that goes along it. | `pyntpot.charts.FlowBand` | flow band, flow bands |
+
 ### Maps
 
 | Term | Meaning | In the code | Tooltip |
@@ -152,7 +167,7 @@ every page are generated from this file: after an edit, run
 | palette | A named, shareable set of colour aliases that a theme chooses with `palette`, by name like a theme; it imports from and exports to a GIMP `.gpl` file. | `pyntpot.maps.Palette` | palette, palettes |
 | digest | A hash of some of the style's groups: `base_digest` keys the base plates, `lettering_digest` the lettering and `digest` the whole style, so a change repaints only what its digest covers. | `pyntpot.maps.Style` | no |
 | route ink | How the route is drawn on the map: its `drawn_as` (`pen` or `solid`), its width in display pixels, its colour, its blend and its opacity; the width also sets how near two passes of a retraced route have to come to be drawn as one stroke. The style field `Style.route_ink`, a theme's `route_ink` table; a caller feeds its colour and width through `Style.with_route_ink`, and a fed colour also sets the ink of the "start" and "finish" markers (`nib.label_route_ink`). | `pyntpot.maps.Style`, `pyntpot.maps.RouteInkStyle` | route ink |
-| credit | One data source's attribution: the full text, a link, and the short line drawn on the map. | `pyntpot.maps.Credit` | no |
+| credit | One data source's attribution: the full text, a link, and the short line drawn on the map. A chart has one line of it, at its foot. | `pyntpot.maps.Credit` | no |
 | fetch cache | The directory a fetch keeps its provider payloads in, keyed on the track's box, the margin and the providers' ids, which also holds each key's plates and lettering. | `pyntpot.maps.Cache` | fetch cache |
 | fetch margins | How far beyond a track's extent the features and elevation, and the land cover, are fetched; each 0 to 20 000 m, the land cover at least the features. `Cache.margins` holds them. | `pyntpot.maps.FetchMargins` | fetch margins |
 | provider | A source of map data behind the `Features` or `Elevation` protocol; the shipped ones are `OverpassFeatures` and `OpenTopoData`. | `pyntpot.maps.OverpassFeatures`, `pyntpot.maps.OpenTopoData`, `pyntpot.maps.Features`, `pyntpot.maps.Elevation` | no |

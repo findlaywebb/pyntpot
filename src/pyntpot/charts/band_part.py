@@ -1,6 +1,6 @@
 """Bands: a road as wide as what goes along it, as Charles Joseph Minard drew an army or a trade.
 
-Key type: `Band`.
+Key type: `FlowBand`.
 
 It works in full-size pixels and draws nothing. A `Key` shows how wide an amount is, since no axis can. It joins and
 splits nothing by itself: each band is given its own way, and `side` and `aside_px` lay two along one.
@@ -10,7 +10,7 @@ that is; two stretches meet along the line that halves their corner, or are cut 
 is no gap at a bend.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -42,7 +42,7 @@ _FEET = 0.33
 
 
 @dataclass(frozen=True, eq=False)
-class Band:
+class FlowBand:
     """A way across a panel, as wide as the amount that goes along it.
 
     A band is stepped where its amounts change. One that splits is two: begin the second where it leaves the
@@ -93,19 +93,21 @@ class Band:
         count = len(path)
         if count < 2 or len(amounts) not in {count - 1, count}:  # noqa: PLR2004 - a way has two ends
             raise ValueError(
-                f"Band: a path of {count} points takes {count - 1} amounts, or {count}, and has {len(amounts)}"
+                f"FlowBand: a path of {count} points takes {count - 1} amounts, or {count}, and has {len(amounts)}"
             )
         used = amounts[: count - 1]
         wrong = np.flatnonzero(~(used >= 0))
         if len(wrong):
             raise ValueError(
-                f"Band: amount {wrong[0]} is {used[wrong[0]]}, and a width is 0 or more"
+                f"FlowBand: amount {wrong[0]} is {used[wrong[0]]}, and a width is 0 or more"
             )
         if not self.px_each > 0:
-            raise ValueError(f"Band: px_each is over 0, got {self.px_each}")
+            raise ValueError(f"FlowBand: px_each is over 0, got {self.px_each}")
         still = np.flatnonzero((np.diff(path, axis=0) == 0).all(axis=1))
         if len(still):
-            raise ValueError(f"Band: points {still[0]} and {still[0] + 1} of the path are the same")
+            raise ValueError(
+                f"FlowBand: points {still[0]} and {still[0] + 1} of the path are the same"
+            )
 
     def _amounts(self) -> np.ndarray:
         """The amounts as a column, one for each stretch where one was given for them all."""
@@ -138,18 +140,16 @@ class Band:
         colour = manner.pots[0] if self.colour is None else self.colour
         edges = self.edges()
         amounts = self._amounts()[: len(edges)]
-        there = [pair for pair, amount in zip(edges, amounts, strict=True) if amount > 0]
+        there = _runs(edges, amounts)
         whole = np.concatenate(
             [left for left, _ in edges] + [right[::-1] for _, right in edges[::-1]]
         )
         thin = [
-            (left + right) / 2
-            for (left, right), amount in zip(edges, amounts, strict=True)
-            if 0 < self.width_px(float(amount)) < _THIN_PX
+            (left + right) / 2 for amount, left, right in there if self.width_px(amount) < _THIN_PX
         ]
         lines = [Inked(thin, "hair", "exact")] if thin else []
         if self.outlined:
-            lines.append(Inked([edge for pair in there for edge in pair], "outline", "exact"))
+            lines.append(Inked([edge for _, *pair in there for edge in pair], "outline", "exact"))
         return Drawn(
             colours=[Coloured([whole], colour, solid=True, brushed=self._way()[0])]
             if there
@@ -207,6 +207,19 @@ class Band:
         off = 0.0 if inside else half + _AWAY * size + wide / 2
         ends = foot + beside * off + across * (np.array([[-0.75], [0.75]]) * wide)
         return Setting(text, size, path=ends, align="middle", face=manner.faces.figures)
+
+
+def _runs(
+    edges: Sequence[tuple[np.ndarray, np.ndarray]], amounts: np.ndarray
+) -> list[tuple[float, np.ndarray, np.ndarray]]:
+    """The edges of the stretches that follow one another with one amount, joined, so that no line begins on another."""
+    changes = np.flatnonzero(np.diff(amounts)) + 1
+    out = []
+    for run in np.split(np.arange(len(edges)), changes.tolist()):
+        if amounts[run[0]] > 0:
+            left, right = (np.concatenate([edges[n][k] for n in run.tolist()]) for k in (0, 1))
+            out.append((float(amounts[run[0]]), left, right))
+    return out
 
 
 def _corners(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
