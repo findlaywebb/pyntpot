@@ -92,9 +92,10 @@ def tint(
     dark about it, over the size of the widest dot, not counting where the tone is 0. So one dark pixel makes
     no large dot, and a dot by an edge is no smaller than one in the middle.
 
-    Rules lay nine tenths of the tone or a little less, whatever the size of the shape, from three pixels
-    across; a shape under three is paler. Each thins away at both ends over 2.5 spacings, or over a fifth of
-    its own length if that is less.
+    Rules lay eight to nine tenths of the tone, whatever the size of the shape, from three pixels across.
+    A bar one or two pixels across is paler, and how much depends on where it falls: it can have as little
+    as 0.36 of the tone. Each rule thins away at both ends over 2.5 spacings, or over a fifth of its own
+    length if that is less.
 
     Args:
         tone: How dark each pixel is, `(h, w)` in 0 to 1: a coverage mask times a strength.
