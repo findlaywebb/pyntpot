@@ -54,8 +54,11 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![Pines in mist, after Hasegawa Tohaku](east-asian-ink/thumbnails/pines-in-mist.webp "Pines in mist, after Hasegawa Tohaku")](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku)
 [![Fine wind, clear morning, after Hokusai](east-asian-ink/thumbnails/clear-morning.webp "Fine wind, clear morning, after Hokusai")](east-asian-ink.md#fine-wind-clear-morning-after-hokusai)
 [![Sudden shower at the bridge, after Hiroshige](east-asian-ink/thumbnails/sudden-shower.webp "Sudden shower at the bridge, after Hiroshige")](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige)
+[![Enso](east-asian-ink/thumbnails/enso.webp "Enso")](east-asian-ink.md#enso)
+[![Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink/thumbnails/bamboo-in-wind.webp "Bamboo in wind, after Wen Tong and Zheng Xie")](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie)
+[![Orchid, plum and chrysanthemum, three album leaves](east-asian-ink/thumbnails/flower-album.webp "Orchid, plum and chrysanthemum, three album leaves")](east-asian-ink.md#orchid-plum-and-chrysanthemum-three-album-leaves)
 
-[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige).
+[Studies of water](east-asian-ink.md#studies-of-water), [Pines in mist, after Hasegawa Tohaku](east-asian-ink.md#pines-in-mist-after-hasegawa-tohaku), [Fine wind, clear morning, after Hokusai](east-asian-ink.md#fine-wind-clear-morning-after-hokusai), [Sudden shower at the bridge, after Hiroshige](east-asian-ink.md#sudden-shower-at-the-bridge-after-hiroshige), [Enso](east-asian-ink.md#enso), [Bamboo in wind, after Wen Tong and Zheng Xie](east-asian-ink.md#bamboo-in-wind-after-wen-tong-and-zheng-xie), [Orchid, plum and chrysanthemum, three album leaves](east-asian-ink.md#orchid-plum-and-chrysanthemum-three-album-leaves).
 
 ## [Abstracts](abstracts.md)
 
@@ -65,8 +68,10 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 [![An attractor in drypoint](abstracts/thumbnails/attractor-drypoint.webp "An attractor in drypoint")](abstracts.md#an-attractor-in-drypoint)
 [![Ink dropped in water](abstracts/thumbnails/ink-in-water.webp "Ink dropped in water")](abstracts.md#ink-dropped-in-water)
 [![Rubbing of a floor](abstracts/thumbnails/floor-rubbing.webp "Rubbing of a floor")](abstracts.md#rubbing-of-a-floor)
+[![Gold thread and iron wire](abstracts/thumbnails/crackled-glaze.webp "Gold thread and iron wire")](abstracts.md#gold-thread-and-iron-wire)
+[![Weather, a colour beginning after Turner's](abstracts/thumbnails/colour-beginning.webp "Weather, a colour beginning after Turner's")](abstracts.md#weather-a-colour-beginning-after-turners)
 
-[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor).
+[Marbled endpaper](abstracts.md#marbled-endpaper), [Broken discs](abstracts.md#broken-discs), [Magic squares, after Klee](abstracts.md#magic-squares-after-klee), [An attractor in drypoint](abstracts.md#an-attractor-in-drypoint), [Ink dropped in water](abstracts.md#ink-dropped-in-water), [Rubbing of a floor](abstracts.md#rubbing-of-a-floor), [Gold thread and iron wire](abstracts.md#gold-thread-and-iron-wire), [Weather, a colour beginning after Turner's](abstracts.md#weather-a-colour-beginning-after-turners).
 
 ## [Showpieces](showpieces.md)
 
