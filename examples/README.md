@@ -41,6 +41,7 @@ These are written to be read and copied. The page that walks through each is nam
 | `derwentwater.py` | A lake view built from hill washes, with a lettered name, whole or in four stages (`--figure stages`) | [Pictures](../docs/tutorials/painting-with-python/pictures.md) |
 | `how_to_own_shapes.py` | A wash, a line and a name from your own points | [Paint your own shapes](../docs/how-to/paint-your-own-shapes.md) |
 | `how_to_svg_drawing.py` | Any SVG drawing, its fills washed and its strokes inked | [Paint an SVG drawing](../docs/how-to/paint-an-svg-drawing.md) |
+| `how_to_hand_drawn_chart.py` | A chart ruled, coloured by hand, framed and lettered as in 1786 | [Draw a chart by hand](../docs/how-to/draw-a-chart-by-hand.md) |
 | `how_to_route_ink.py` | The route in another colour, width and pen | [Change the route ink](../docs/how-to/change-the-route-ink.md) |
 | `how_to_line_effects.py` | A cased road and a lifted route from a theme file | [Case, light or shadow a line](../docs/how-to/case-light-or-shadow-a-line.md) |
 | `how_to_water.py` | One map without and with water-lines, two spacings of them (`--figure close-lines`), or bridges (`--figure bridges`) | [Draw water-lines and bridges](../docs/how-to/draw-water-lines-and-bridges.md) |

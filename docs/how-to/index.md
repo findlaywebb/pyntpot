@@ -30,5 +30,6 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Change a wash colour in your own painting](change-a-wash-colour.md)
 - [Letter a title on your own picture](letter-a-title-on-your-picture.md)
 - [Paint an SVG drawing](paint-an-svg-drawing.md)
+- [Draw a chart by hand](draw-a-chart-by-hand.md)
 - [Draw your own map from vector layers](draw-your-own-map-from-vector-layers.md)
 - [Use the plates on disk in another tool](use-the-plates-in-another-tool.md)
