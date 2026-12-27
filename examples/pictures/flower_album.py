@@ -22,10 +22,10 @@ from chrysanthemum_kit import Bloom, leaf
 from ink_page_kit import Figure, InkPage, seal
 from ink_plum_kit import View, plum_flower
 from ink_strokes_kit import Places, hand_for, seed_from
-from painting_kit import blurred, paint_from_command
+from painting_kit import paint_from_command
 from water_lines_kit import evenly
 
-from pyntpot.ink import BrushStroke, Dip, Tuft
+from pyntpot.ink import BrushStroke, Dip, Tuft, blurred
 
 #: The picture's width, its full size, and one leaf's, in pixels.
 SIZE = 3480
