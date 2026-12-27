@@ -21,7 +21,7 @@ through [Paint a watercolour](../tutorials/paint-a-watercolour/index.md) first.
 pyntpot drawing tarn.svg -o out/tarn.png --brush beck=RIV1-a --brush track=TRK4-d
 ```
 
-Each fill is laid as a wash in the nearest of the 25 pigments, round the shapes in front of
+Each fill is laid as a wash in the nearest of the 25 pigments that do not cover, round the shapes in front of
 it. Each stroke is inked with a brush: the one `--brush` names for its `class`, else a pen.
 Give a path `class="beck"` in the file and it takes the brush you name for `beck`.
 `pyntpot sheet brushes -o brushes.png` paints every brush id to choose from.

@@ -29,12 +29,12 @@ changes one line of that script. For the colours of a map, which a theme sets, s
         return density, chosen.colour.rgb, chosen.transparency
     ```
 
-    A key such as `"sap_green"` or `"water"` finds one of the 25 shipped pigments in
+    A key such as `"sap_green"` or `"water"` finds one of the 31 shipped pigments in
     [Pigments](../reference/pigments.md), and brings its own transparency. A `#rrggbb` is an
     anonymous pigment with none.
 
 3. To keep close to the palette but start from your own colour, ask the registry which
-    shipped pigment is nearest, and pass what it returns:
+    shipped wash is nearest, and pass what it returns. It never chooses a body colour:
 
     <!-- from examples/how_to_wash_colour.py -->
     ```python

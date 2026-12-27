@@ -25,7 +25,7 @@ brush sheet cell), `brush_ids` (every id the sheet has), `ink_aux` (the extra ac
 `ink_density` (a stamped accumulator as density) and `pigment_densities` (that density split
 among the pigments a stroke was mixed from). To colour
 and lay pigment: `Colour` (a `#rrggbb` that is also a `str`), `Pigment` (a colour with its
-transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the 25 shipped
+transparency and Colour Index code), `PigmentRegistry` and `PIGMENT_REGISTRY` (the 31 shipped
 pigments, read-only), `pigment` (the one lookup, by `Pigment`, name or hex; the registry's
 `nearest` matches any colour to a pigment), the tables
 `PIGMENTS`, `TRANSPARENCY`, `PAINTERS_PIGMENTS` and `PAINTERS_TRANSPARENCY` built from the
