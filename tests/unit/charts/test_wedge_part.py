@@ -5,8 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from pyntpot.charts import LITHOGRAPH, Dial, Wedges
-from pyntpot.ink import filled
+from pyntpot.charts import GOUACHE, LITHOGRAPH, Coloured, Dial, Wedges
 
 DIAL = Dial((200, 200), radius=150, most=900)
 
@@ -15,6 +14,15 @@ def _area(ring: np.ndarray) -> float:
     """The area inside a ring of points."""
     x, y = np.asarray(ring).T
     return abs(float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))) / 2
+
+
+def _reach(part: Coloured) -> tuple[float, float]:
+    """How far out a wedge's colour goes, and from how far."""
+    far, near = (
+        max((np.hypot(*(ring - 200).T).max() for ring in rings), default=0.0)
+        for rings in (part.shapes, part.holes)
+    )
+    return float(far), float(near)
 
 
 def test_a_wedge_s_area_is_its_amount() -> None:
@@ -33,13 +41,29 @@ def test_by_angle_a_wedge_s_turn_is_its_share() -> None:
     assert _area(wedges.wedge(0, 1)) == pytest.approx(math.pi * 150**2 / 4, rel=1e-3)
 
 
-def test_a_cause_is_painted_past_the_next_smaller_and_5_pixels_under_it() -> None:
-    """Of radii 150, 100 and 50 the first is laid from 95 out and the second from 45, so that no paper shows between."""
-    drawn = Wedges(DIAL, [[900], [400], [100]], ["#112233", "#445566", "#778899"]).drawn(LITHOGRAPH)
-    masks = [filled(each.shapes, w=400, h=400, holes=each.holes) for each in drawn.colours]
-    whole = math.pi * 150**2
-    shares = [float(mask.sum()) / whole for mask in masks]
-    assert shares == pytest.approx([0.599, 0.354, 0.111], abs=0.004)
+@pytest.mark.parametrize(
+    ("colours", "manner", "dark"),
+    [
+        (["#112233", "#ddccbb"], LITHOGRAPH, (150, 100)),
+        (["#ddccbb", "#112233"], LITHOGRAPH, (100, 0)),
+        (["#112233", "#ddccbb"], GOUACHE, (150, 95)),
+    ],
+    ids=["dark-outside", "dark-inside", "paint-that-covers"],
+)
+def test_the_edge_that_is_read_is_where_the_amount_is(colours, manner, dark) -> None:
+    """Of two causes 150 and 100 pixels out the paler runs 5 under the darker, or the first laid under one that covers it."""
+    drawn = Wedges(DIAL, [[900], [400]], colours).drawn(manner)
+    reach = {each.colour: _reach(each) for each in drawn.colours}
+    assert reach["#112233"] == pytest.approx(dark, abs=0.1)
+    pale = (150, 95) if dark == (100, 0) else (105, 0) if manner is LITHOGRAPH else (100, 0)
+    assert reach["#ddccbb"] == pytest.approx(pale, abs=0.1)
+
+
+def test_a_thin_rim_is_not_covered() -> None:
+    """Of a rim 3 pixels wide the paler takes one."""
+    amounts = [[900], [900 * (147 / 150) ** 2]]
+    inner = Wedges(DIAL, amounts, ["#112233", "#ddccbb"]).drawn(LITHOGRAPH).colours[1]
+    assert _reach(inner)[0] == pytest.approx(148, abs=0.1)
 
 
 def test_of_two_causes_that_are_the_same_the_later_shows() -> None:
