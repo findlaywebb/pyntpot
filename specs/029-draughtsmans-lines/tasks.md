@@ -11,6 +11,7 @@ Tests first in each. Commit at each tick.
 - [ ] `misfit`, `hand_colour`; tests
 - [ ] `stamp_short`, and `ink_lines` using it; property test; benchmark (#284)
 - [ ] `axis`, `scale_bar`, `leader`; tests (#283)
+- [ ] After spec 028 is merged: `measure_setting` in place of 0.7 of the size in `axis`; the pinned label places still within 2 px
 - [ ] Exports, surface snapshot, public API test, ADR 0112, reference, glossary
 - [ ] After spec 030 is merged: `examples/hand_drawn_chart.py`, its docs image, the how-to
 - [ ] Look at 1:1 beside the references; say what is still wrong

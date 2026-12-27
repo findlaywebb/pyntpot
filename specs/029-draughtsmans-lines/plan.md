@@ -93,6 +93,8 @@ logistic curve. `value_noise` is not used: at 2 px its lattice shows as square b
   `Literal["level", "along", "across"]`, exported: level with the page, along the axis (Nightingale's months), or
   across it (Minard's numbers). A level label's baseline is `0.7 * size * (1 + n_y) / 2` below its anchor point, `n` being the tick's direction,
   and it is aligned by `n_x` at 0.4: this is what puts it level with its tick on every side.
+  The 0.7 stands in for the height of a figure. Spec 028 plans `measure_setting(setting)`, which gives a setting's width and the height of its
+  tallest ink; once both specs are merged it takes the 0.7's place (its name is provisional until 028 is reviewed).
 - **`scale_bar(divisions, at, words, *, height_px=6.0, tick_px=5.0) -> LabelledLines`**: two rails, a tick and a label at
   each division, and every other cell filled with strokes 0.8 px apart.
 - **`leader(words, to, *, gap_px=5.0, bend_px=0.0) -> LabelledLines`**: `words` as it is, and a line from its near side to `to`.
@@ -156,6 +158,8 @@ None but the gates.
 
 ## Decisions
 
+- Nothing in `labelled_lines.py` writes or paints a word. In spec 028's plan a setting that names a face is painted by a function of its own and
+  `Hand.write` refuses it, so only the caller can know which to call.
 - One `ink_lines` for a brush and a pen, not two functions: a caller tries one tool and then the other.
 - The hand is apart from the pen: the same pen rules a grid and draws a curve, and the same `redraw_line` serves an SVG's lines.
 - `Pen` has no colour, as `Brush` has none.
