@@ -14,8 +14,10 @@ import dataclasses
 from pathlib import Path
 
 import numpy as np
-from painting_kit import blurred, paint_from_command, ramp
+from painting_kit import paint_from_command
 from wet_kit import BOARD, Easel, Paper
+
+from pyntpot.ink import blurred, ramp
 
 #: The picture's width in pixels, and its paper.
 SIZE = 2400
