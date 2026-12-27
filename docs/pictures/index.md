@@ -4,6 +4,12 @@
 
 Finished pictures, all painted by pyntpot. Each leads to a larger one and to how it was painted.
 
+## [Natural history](natural-history.md)
+
+[![Three seaweeds, printed by the sun](natural-history/thumbnails/seaweed-cyanotype.webp "Three seaweeds, printed by the sun")](natural-history.md#three-seaweeds-printed-by-the-sun)
+
+[Three seaweeds, printed by the sun](natural-history.md#three-seaweeds-printed-by-the-sun).
+
 ## [Showpieces](showpieces.md)
 
 [![Koi](showpieces/thumbnails/koi.webp "Koi")](showpieces.md#koi)
@@ -24,7 +30,7 @@ Finished pictures, all painted by pyntpot. Each leads to a larger one and to how
 Each picture is one script in `examples/pictures/`, written with pyntpot's public names, so you can copy it and change it. Give it an output directory:
 
 ```bash
-uv run python examples/pictures/koi.py out/
+uv run python examples/pictures/seaweed_cyanotype.py out/
 ```
 
 Most take under a minute. `--size` sets another width. A small one is a quick proof and not the same picture, because the grain of the paper and the wobble of an edge are measured in pixels.
