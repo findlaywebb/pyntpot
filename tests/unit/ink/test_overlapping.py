@@ -26,6 +26,11 @@ class TestTaken:
         assert row[first + 1 : last - 1].min() == 1.0
         assert max(row[: first - 1].max(), row[last + 1 :].max()) == 0.0
 
+    def test_a_gap_may_be_part_of_a_pixel(self) -> None:
+        """Half a pixel of paper is half of each pixel along the edge."""
+        row = taken(FRONT, 0.5)[15]
+        np.testing.assert_allclose(row[[18, 19, 20, 39, 40, 41]], [0, 0.5, 1, 1, 0.5, 0])
+
     def test_nothing_in_front_takes_nothing(self) -> None:
         """Whatever the gap."""
         bare = np.zeros((4, 5), np.float32)
@@ -50,6 +55,12 @@ class TestRunsUnder:
     def test_by_how_deep_it_goes(self, line: list[list[float]], under: bool) -> None:
         """Three pixels in is still the edge, for a line six wide."""
         assert runs_under(np.array(line, float), FRONT, 3.0) == under
+
+    def test_a_line_may_run_off_the_plate(self) -> None:
+        """What is beyond it is not looked at, and what is on it still counts."""
+        assert runs_under(np.array([[-8.0, -4.0], [30.0, 15.0], [75.0, 38.0]]), FRONT, 2.0)
+        assert not runs_under(np.array([[45.0, -5.0], [45.0, 40.0]]), FRONT, 2.0)
+        assert not runs_under(np.array([[-9.0, 5.0], [-3.0, 45.0]]), FRONT, 2.0)
 
 
 class TestNearLine:

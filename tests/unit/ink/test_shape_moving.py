@@ -71,6 +71,20 @@ class TestVariation:
         assert long * broad == pytest.approx(1.0, abs=1e-3)
         assert long.std() > 0.1
 
+    def test_stretching_is_along_the_longest_way_across(self) -> None:
+        """A slanted slip of paper comes out a slip of paper, longer or shorter, with square corners."""
+        turn = np.radians(33)
+        way = np.array([[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]])
+        slip = np.array([[0.0, 0.0], [80.0, 0.0], [80.0, 20.0], [0.0, 20.0], [0.0, 0.0]]) @ way
+        lengths = []
+        for seed in range(6):
+            (out,) = vary([slip], Variation(stretch=0.2), seed=seed)
+            long, broad = out[1] - out[0], out[2] - out[1]
+            assert abs(long @ broad) < 0.02 * np.hypot(*long) * np.hypot(*broad)
+            lengths.append(np.hypot(*long))
+        assert min(lengths) < 76
+        assert max(lengths) > 84
+
     def test_form_changes_the_outline_by_a_share_of_the_size(self) -> None:
         """At 0.03 a leaf 94 long has points about 3 pixels off, the leaf still in its place."""
         size = np.hypot(90, 28)
