@@ -42,6 +42,7 @@ These are written to be read and copied. The page that walks through each is nam
 | `how_to_own_shapes.py` | A wash, a line and a name from your own points | [Paint your own shapes](../docs/how-to/paint-your-own-shapes.md) |
 | `how_to_dark_paper.py` | A Moon in chalk on dark paper, or the six toned papers (`--figure papers`) | [Paint light on dark paper](../docs/how-to/paint-light-on-dark-paper.md) |
 | `how_to_svg_drawing.py` | Any SVG drawing, its fills washed and its strokes inked | [Paint an SVG drawing](../docs/how-to/paint-an-svg-drawing.md) |
+| `how_to_drawing_recipe.py` | A drawing redrawn by hand and painted by a recipe in a TOML file | [Redraw and paint a drawing](../docs/how-to/redraw-and-paint-a-drawing.md) |
 | `how_to_hand_drawn_chart.py` | A chart ruled, coloured by hand, framed and lettered as in 1786 | [Draw a chart by hand](../docs/how-to/draw-a-chart-by-hand.md) |
 | `how_to_route_ink.py` | The route in another colour, width and pen | [Change the route ink](../docs/how-to/change-the-route-ink.md) |
 | `how_to_line_effects.py` | A cased road and a lifted route from a theme file | [Case, light or shadow a line](../docs/how-to/case-light-or-shadow-a-line.md) |
@@ -67,7 +68,7 @@ These are written to be read and copied. The page that walks through each is nam
 uv run python examples/look.py examples/pictures/koi.py out/
 ```
 
-`themes/` holds the example theme files, with the theme page's snippets in `themes/how-to/`, and `drawings/` the SVG that `svg_drawing.py` and `how_to_svg_drawing.py` read.
+`themes/` holds the example theme files, with the theme page's snippets in `themes/how-to/`, and `drawings/` the SVG files that `svg_drawing.py`, `how_to_svg_drawing.py` and `how_to_drawing_recipe.py` read, the last with their recipes.
 
 ## Docs build scripts
 

@@ -223,7 +223,9 @@ class TestStrokes:
             seen.append(([len(one) for one in lines], width, (under.h, under.w), type(seed)))
             return np.full((under.h, under.w), 0.25, np.float32)
 
-        density = only(laid([line(50)], {"*": Handling(stroke=flat, width=1.5)}, sheet))
+        density = only(
+            laid([line(50)], {"*": Handling(stroke=flat, width=1.5, ink="indigo")}, sheet)
+        )
         assert seen == [([2], 3.0, (H, W), int)]
         assert (density == 0.25).all()
         assert laid([line(50)], {"*": Handling(stroke="none")}, sheet) == {}

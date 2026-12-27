@@ -64,6 +64,6 @@ Another craft: flat colour, a cut line, no pooled edge. See [reference/woodblock
 - **No two joints alike.** Ticks from one profile read as a machine part at once.
 - **Pine soot is the cool, matt ink and oil soot the warm one.** A brief had them the other way round.
 - **A figure in a seal of 28 px vanished.** 44 px on a sheet 460 wide, and a figure that fills it.
-- **A key line broke into dashes.** The brush had run dry, and the knife cut away what was thin. `carry` in the hundreds, `split` and `grain` at 0.
+- **A key line broke into dashes.** The brush had run dry, and the knife cut away what was thin. A `carry` of 900, with `split` and `grain` at 0.
 - **A flower's twig stopped short of it.** `plum_flower` draws no stalk: end the twig at the place you give it.
 - **Dry-brush speckle all of one size gave us away.** On the old sheets a dry brush breaks in soft-edged patches 4 to 8 px across, and ends in tines.

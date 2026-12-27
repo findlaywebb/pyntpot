@@ -3,7 +3,7 @@
 Six functions of `pyntpot.ink`: `cut_block`, `print_block`, `Impression`, `wood_grain`, `bokashi`, `emboss`. A picture is some five to eight blocks.
 
 1. **Draw each shape as a mask**, with `pyntpot.ink.filled` or, for the line, `pyntpot.ink.lay_strokes`. Shapes meet edge to edge; leave out of a colour what is to stay bare, such as cloud or snow. Do not overlap them to hide the joins: the slivers are the point.
-2. **Cut every one** with `pyntpot.ink.cut_block`. The line's brush wants `carry` in the hundreds, `split=0`, `grain=0`.
+2. **Cut every one** with `pyntpot.ink.cut_block`. The line's brush wants `carry=900`, `split=0`, `grain=0`.
 3. **Print each** with `pyntpot.ink.print_block` and an `pyntpot.ink.Impression` and `seed` of its own.
 4. **Composite pale to dark, the line last**, then `pyntpot.ink.emboss` with the large blocks.
 
