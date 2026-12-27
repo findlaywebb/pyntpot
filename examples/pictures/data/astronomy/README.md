@@ -102,3 +102,67 @@ east and north positive), `subsolar_longitude_deg`, `subsolar_latitude_deg`, `po
 
 Source: `moon2027.txt` (`COMMAND=301`, `CENTER=500@399`, 1 January to 31 December 2027,
 `STEP_SIZE=1d`, `QUANTITIES=10,13,14,15,17,20,23,24`).
+
+## Stars: `exoplanet-hosts.npz` (`make_exoplanets.py`)
+
+This is a table of **the stars that are known to have planets**, 6,488 of them, not a sample of
+the sky. They are mostly near, Sun-like or red dwarfs and orange giants, with very few hot stars
+and no white dwarf sequence worth the name. A colour and brightness diagram painted from it must
+say so in its caption. Columns under the archive's names: `hostname`, `st_teff` (K), `st_lum` (log
+of the Sun's), `st_rad`, `st_logg`, `st_spectype`, `sy_vmag`, `sy_bmag`, `sy_dist` (parsecs), NaN
+where the archive has no value.
+
+Source: `hosts.csv`, <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> with `format=csv` and
+`select hostname,st_teff,st_lum,st_rad,st_logg,st_spectype,sy_vmag,sy_bmag,sy_dist from pscomppars`
+(NASA Exoplanet Archive, United States government funded service).
+
+Why no true Hertzsprung-Russell sample: the Hipparcos and Gaia catalogues are CC BY-NC 3.0 IGO.
+NASA HEASARC says of the Bright Star Catalogue that it offers it "solely for the purposes of
+scientific research" and "does not own the copyright". The Gliese and Jahreiss catalogue of nearby
+stars (CNS3) is served there and at CDS with no terms stated at all, so no freedom to use it can
+be shown. All were left out.
+
+## Exoplanet systems: `exoplanet-systems.npz` (`make_exoplanets.py`)
+
+Every planet of every star with two or more, one row a planet: `hostname`, `pl_name`, `sy_pnum`,
+`pl_orbper` (days), `pl_orbsmax` (au), `pl_rade`, `pl_radj`, `pl_bmasse`, `st_teff`, `st_rad`,
+`st_mass`, `sy_dist`, `disc_year`, `discoverymethod`.
+
+Source: `systems.csv`, the same service, those columns `from pscomppars where sy_pnum>1 order by
+hostname,pl_orbper`. Check: TRAPPIST-1 has its seven planets.
+
+## Small bodies: `asteroids.npz`, `comets.npz` (`make_small_bodies.py`)
+
+`asteroids.npz`: `semi_major_au`, `eccentricity`, `inclination_deg`, `magnitude` (H) of the first
+30,000 numbered main-belt asteroids, so it leans towards the large and bright.
+
+`comets.npz`: 210 comets whose listed perihelion falls in 1801 to 1900, oldest first: `name`,
+`perihelion_jd`, `perihelion_au`, `eccentricity`, `inclination_deg`, `node_deg`, `argument_deg`,
+`magnitude` (only five have one, so pick the bright comets by name: "Great", "Donati"). A comet
+that still returns is listed at its latest perihelion only, so those are missing. `halley_date`
+and `halley_jd` are 1P/Halley's perihelia, 30 of them from 240 BC (astronomical year -239).
+
+Sources, JPL (United States government work): `asteroids.json` from
+`https://ssd-api.jpl.nasa.gov/sbdb_query.api?fields=a,e,i,H&sb-kind=a&sb-ns=n&sb-class=MBA&limit=30000`;
+`comets.json` from the same with `fields=pdes,full_name,e,q,i,om,w,tp,per_y,M1&sb-kind=c`; and a
+folder `halley` of the Horizons answers for records `90000001;` to `90000030;` with
+`MAKE_EPHEM=NO&OBJ_DATA=YES`.
+
+Check: the Kirkwood gaps are there (4 asteroids in the bin at 2.50 au against 663 and 687 beside
+it; none at 3.28 au), and Halley's perihelia include 16 November 1835 and 20 April 1910.
+
+## Total eclipses over the British Isles: `eclipses.npz` (`make_eclipses.py`)
+
+`date` (12 eclipses, 1715 to 2090), and for each a 240 by 270 grid over 49 to 61 N, 11 W to
+2.5 E (`latitude`, `longitude`, north first): `totality_s`, seconds of totality, 0 outside the path,
+and `middle_ut_h`, the Universal Time of mid totality in hours, NaN outside. A path's edge is the
+contour of `totality_s` at 0.5. The box holds sea and a strip of France, so some paths touch no
+British land.
+
+Source: `besselian.csv`, Fred Espenak and Jean Meeus, Five Millennium Catalog of Solar Eclipses,
+<https://eclipse.gsfc.nasa.gov/eclipse_besselian_from_mysqldump2.csv>. NASA's terms: reproduce
+with the acknowledgement "Eclipse Predictions by Fred Espenak, NASA's GSFC". The paths are
+computed here from the elements.
+
+Check: in London on 3 May 1715 the computed totality is 201 seconds; Halley timed 3 minutes 23
+seconds. The eclipses of 1724, 1927, 1954, 1999 and 2090 over British land are all found.
