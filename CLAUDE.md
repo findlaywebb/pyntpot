@@ -35,8 +35,8 @@ code, never loosen a contract or budget to get green.** Contract changes are ADR
 
 ## The boundary rule
 
-Layering: `maps -> letters -> ink`, each importing only the layers to its right; `ink`
-and `letters` import neither `httpx` nor `pydantic`. See `BOUNDARIES.md`; enforced by
+Layering: `maps | atlas -> charts -> letters -> ink`, each importing only the layers to its
+right, and `maps` not `charts`; `ink` and `letters` import neither `httpx` nor `pydantic`. See `BOUNDARIES.md`; enforced by
 import-linter and `tests/architecture/`.
 
 ## Conventions (the non-inferable ones)
