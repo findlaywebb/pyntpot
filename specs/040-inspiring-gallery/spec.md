@@ -20,7 +20,7 @@ site the same addresses show the hang.
   of each room and leads to the room.
 - **A room**, `pictures/<family>/`: every picture of the family, hung.
 - **A page for each picture**, `pictures/<family>/<name>/`: the picture, how it was painted, its data, its script, what it was painted with, and up to three others to see beside it, each with the reason.
-- **The close view**: the sheet at full size, in a window that scrolls.
+- **The close view**: the sheet at full size, in a window that scrolls. It zooms out to the whole sheet and in to four times full size.
 - **The stages**: the sheet as it stood after each painting call of its own script, and after each layer of a stack laid in one call.
 - **The readings**, on the three pictures whose numbers are drawn and not lettered: the number behind a bar or a dab.
 - **The index**: every picture small, by room or by what it was painted with, narrowed by typing.
@@ -41,6 +41,8 @@ In use
 - [ ] A picture as wide as the window is the first thing on the first page, and the first room's name is on the first screen of a laptop.
 - [ ] Nothing moves, fades or plays unless asked. Scrolling scrolls, back returns to the same place, a link opens in a tab.
 - [ ] Everything works from the keyboard, with focus always visible, and closing the close view returns focus to where it was opened from.
+- [ ] The close view zooms by wheel, trackpad, two fingers, button and key, about the spot that is pointed at. The small picture that shows where you are is there when some
+      of the sheet is out of the window, and gone when none is. How near it is is in the address, and an address without it is full size.
 - [ ] On a phone the close view drags and pinches, and no target is under 24 pixels. Buttons, sliders and the bar's names are at least 44 high.
 - [ ] No page is wider than its window from 360 pixels up.
 - [ ] Without JavaScript every picture, detail, text, table of figures and index is there, and no control that does nothing.

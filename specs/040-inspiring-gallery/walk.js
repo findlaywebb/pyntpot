@@ -40,6 +40,18 @@ async function visitor(options) {
 const shoot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
 const active = page => page.evaluate(() => { const e = document.activeElement; return `${e.tagName}#${e.id}.${e.className} ${(e.textContent || '').trim().slice(0, 40)}`; });
 const place = page => page.evaluate(() => { const e = document.querySelector('.near'); return [Math.round(e.scrollLeft), Math.round(e.scrollTop)]; });
+// The close view: how many pixels of the window one of the sheet's takes, whether the whole sheet is in the window, whether
+// the small picture that shows where you are is there, and the spot of the sheet that is under a point of the window.
+const view = (page, at = [0, 0]) => page.evaluate(([x, y]) => {
+  const near = document.querySelector('.near'), whole = near.firstElementChild, sheet = whole.getBoundingClientRect();
+  const { size } = JSON.parse(document.querySelector('#data').textContent);
+  return {
+    scale: sheet.width / size[0], even: Math.abs(sheet.width / size[0] - sheet.height / size[1]) < .002,
+    all: sheet.left >= 0 && sheet.top >= 0 && sheet.right <= innerWidth && sheet.bottom <= innerHeight,
+    centred: Math.abs(sheet.left + sheet.right - near.clientWidth) < 3 && Math.abs(sheet.top + sheet.bottom - near.clientHeight) < 3,
+    key: document.querySelector('.key').offsetWidth > 0, under: [(x - sheet.left) / sheet.width, (y - sheet.top) / sheet.height],
+  };
+}, at);
 const shut = async page => !(await page.$('dialog[open]'));
 const settle = (page, ms = 400) => page.waitForTimeout(ms);
 
@@ -124,6 +136,66 @@ async function byKeyboard(closer) {
   await other.keyboard.press('Escape');
   await settle(other);
   ok('and shuts without leaving the page', await shut(other) && other.url() === closer);
+  await context.close();
+}
+
+async function zoom(closer) {
+  const [context, page] = await visitor(SIZES.desktop), key = name => page.keyboard.press(name), at = [500, 300];
+  await page.goto(closer);
+  await page.click('text=Look closer');
+  await page.waitForSelector('dialog[open]');
+  await settle(page);
+  const full = await view(page);
+  ok('it opens at full size, with the small picture', Math.abs(full.scale - 1) < .001 && full.key, full.scale);
+  await page.mouse.move(...at);
+  const before = await view(page, at);
+  for (let n = 0; n < 3; n++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(60); }
+  const after = await view(page, at);
+  ok('the wheel enlarges it past full size', after.scale > 1.4 && after.even, after.scale.toFixed(2));
+  ok('about the spot under the pointer', after.under.every((share, n) => Math.abs(share - before.under[n]) < .002), `${before.under} -> ${after.under}`);
+  await settle(page, 700);
+  const shared = page.url();
+  ok('how near it is is in the address', /#at-\d+-\d+-\d+$/.test(shared), short(shared));
+  await shoot(page, 'near-enlarged');
+  for (let n = 0; n < 12; n++) await key('+');
+  const most = await view(page);
+  ok('+ goes on to four times full size, and no nearer', Math.abs(most.scale - 4) < .001, most.scale);
+  for (let n = 0; n < 16; n++) await key('-');
+  await settle(page);
+  const least = await view(page);
+  ok('- comes out to the whole sheet, in the middle of the window', least.all && least.centred && least.even, JSON.stringify(least));
+  ok('and there the small picture is gone', !least.key);
+  await shoot(page, 'near-whole');
+  await page.setViewportSize({ width: 900, height: 700 });
+  await settle(page);
+  const smaller = await view(page);
+  ok('a window made smaller still has the whole sheet', smaller.all && smaller.centred && !smaller.key, JSON.stringify(smaller));
+  await page.setViewportSize(SIZES.desktop.viewport);
+  await settle(page);
+  await page.click('dialog button[aria-label="Zoom in"]');
+  const once = await view(page);
+  ok('the button enlarges it, and the small picture is back', once.scale > least.scale * 1.2 && once.key === !once.all, once.scale.toFixed(2));
+  for (let n = 0; n < 12 && (await view(page)).scale < 1; n++) await page.click('dialog button[aria-label="Zoom in"]');
+  ok('and stops at full size on the way', Math.abs((await view(page)).scale - 1) < .001, (await view(page)).scale);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(200);
+  ok('the arrows still move the sheet after a click on a button', (await place(page))[0] > 0);
+  await key('0');
+  ok('0 is the whole sheet', (await view(page)).all);
+  await page.mouse.dblclick(...at);
+  await settle(page);
+  ok('a double click goes nearer', (await view(page)).scale > least.scale * 1.5);
+  await key('Escape');
+  const other = await context.newPage();
+  await other.goto(shared);
+  await other.waitForSelector('dialog[open]');
+  await settle(other);
+  const there = await view(other, [720, 450]);
+  ok('a shared spot opens as near as it was', Math.abs(there.scale - after.scale) < .01, there.scale.toFixed(2));
+  await other.goto(closer + '#at-30-40');
+  await other.reload();
+  await settle(other);
+  ok('a spot shared before there was a zoom opens at full size', Math.abs((await view(other)).scale - 1) < .001);
   await context.close();
 }
 
@@ -258,10 +330,13 @@ async function byThumb(closer) {
   ok('a thumb drags the sheet', to[0] > from[0] + 50 && to[1] > from[1] + 50, `${from} -> ${to}`);
   await shoot(page, 'near-phone');
   await touch(Array.from({ length: 14 }, (_, n) => [[175 - n * 5, 400], [215 + n * 5, 400]]));
-  const scale = await page.evaluate(() => visualViewport.scale);
-  ok('two fingers enlarge it', scale > 1.4, scale.toFixed(2));
-  for (let n = 0; n < 2; n++) await touch(Array.from({ length: 24 }, (_, at) => [[60 + at * 5, 400], [330 - at * 5, 400]]));
-  await page.tap('dialog button');
+  const pinched = await view(page), glass = await page.evaluate(() => visualViewport.scale);
+  ok('two fingers enlarge it, and not the page', pinched.scale > 1.4 && glass === 1, `${pinched.scale.toFixed(2)}, page ${glass}`);
+  for (let n = 0; n < 5; n++) await touch(Array.from({ length: 24 }, (_, at) => [[60 + at * 5, 400], [330 - at * 5, 400]]));
+  const out = await view(page);
+  ok('two fingers bring it out to the whole sheet, without the small picture', out.all && out.centred && !out.key, JSON.stringify(out));
+  await shoot(page, 'near-phone-whole');
+  await page.tap('dialog button:text-is("Close")');
   await settle(page);
   ok('Close shuts it by thumb', await shut(page));
   await context.close();
@@ -310,6 +385,7 @@ async function fromTheSite() {
   const closer = first(pages, 'size', 'the close view'), staged = first(pages, 'stages', 'the stages'), read = first(pages, 'reading', 'the readings');
   await firstScreen();
   await byKeyboard(closer);
+  if (closer) await zoom(closer);
   await sliders(staged, read);
   await index(single.length);
   await everyPage(pages);

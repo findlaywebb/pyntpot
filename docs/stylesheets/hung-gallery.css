@@ -202,14 +202,18 @@ thead th { color: var(--soft); }
 
 /* The close view */
 dialog { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: var(--wall); color: var(--ink); overflow: hidden; }
-.near { position: absolute; inset: 0; overflow: auto; cursor: grab; overscroll-behavior: contain; }
+.near { position: absolute; inset: 0; display: grid; overflow: auto; cursor: grab; overscroll-behavior: contain; touch-action: pan-x pan-y; }
 .near:active { cursor: grabbing; }
+.near.still { cursor: default; }
 .near:focus-visible { outline-offset: -4px; }
 .near div { position: relative; margin: auto; background-size: 100% 100%; }
 .near img { position: absolute; max-width: none; user-select: none; -webkit-user-drag: none; }
-.over { position: absolute; right: 18px; top: 18px; }
+.near .far img { display: none; }
+.over { position: absolute; right: 18px; top: 18px; display: flex; gap: 8px; touch-action: none; }
 .over button { background: var(--wall); }
 .over button:hover { background: var(--ink); }
+.over button[aria-label] { min-width: 44px; padding-inline: 0; font-size: 22px; line-height: 1; }
+.over button[aria-disabled="true"] { color: var(--soft); background: var(--wall); cursor: default; }
 .key { position: absolute; right: 18px; bottom: 18px; background: var(--wall); padding: 6px; cursor: crosshair; touch-action: none; }
 .key img { height: auto; width: auto; max-width: min(190px, 30vw); max-height: min(170px, 22vh); }
 .key i { position: absolute; border: 2px solid var(--ink); box-shadow: 0 0 0 1.5px #f6efe0; pointer-events: none; }
