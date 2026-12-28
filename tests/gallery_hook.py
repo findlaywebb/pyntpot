@@ -103,7 +103,7 @@ def on_post_page(output: str, page: Page, config: MkDocsConfig) -> str:
 
 
 def on_post_build(config: MkDocsConfig) -> None:
-    """Copy the tiles, the stages and the face that the pages lead to."""
+    """Copy the tiles and the stages that the pages lead to."""
     gallery = _builds[0].gallery
     if gallery is None:
         return

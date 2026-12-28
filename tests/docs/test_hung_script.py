@@ -5,7 +5,6 @@ import re
 import pytest
 
 from support.hung_index import by_room_page
-from support.hung_pages import FACE
 from support.hung_picture import Behind, picture_page
 from support.hung_reader import Attributes, Seen, stand_in_gallery
 from support.hung_rooms import front_page
@@ -69,9 +68,9 @@ def test_nothing_is_set_to_move() -> None:
     assert not re.search(r"transition|animation|@keyframes|(?<!over)scroll-behavior", style)
 
 
-def test_every_file_the_style_asks_for_is_named_by_the_hook() -> None:
-    """The face is at the address that the style gives."""
-    asked = re.findall(r'url\("\.\./([^"]+)"\)', _STYLE.read_text(encoding="utf-8"))
-    assert asked
-    assert all(path in FACE or (DOCS / path).is_file() for path in asked)
-    assert all(source.is_file() for source in FACE.values())
+def test_every_file_a_style_asks_for_is_in_docs() -> None:
+    """Each file that a style sheet of the site names is there as it is written, before any build."""
+    for style in sorted((DOCS / "stylesheets").glob("*.css")):
+        asked = re.findall(r'url\("([^"]+)"\)', style.read_text(encoding="utf-8"))
+        assert asked, style.name
+        assert [each for each in asked if not (style.parent / each).is_file()] == [], style.name

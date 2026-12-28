@@ -54,6 +54,16 @@ class TestLicences:
         licence = (ROOT / LICENCES[path.name]).read_text()
         assert "with Reserved Font Name" not in licence.split("SIL OPEN FONT LICENSE")[0]
 
+    def test_the_site_s_fonts_are_the_library_s_with_their_licences(self) -> None:
+        """Each font under `docs/assets` is the carried file, byte for byte, and its licence is beside it."""
+        assets = ROOT / "docs" / "assets"
+        shown = sorted(assets.glob("*.ttf"))
+        assert shown
+        for font in shown:
+            assert font.read_bytes() == (FONTS / font.name).read_bytes(), font.name
+            beside = assets / f"LICENSE-{font.stem.partition('-')[0]}.txt"
+            assert beside.read_bytes() == (ROOT / LICENCES[font.name]).read_bytes(), font.name
+
     def test_the_fonts_stay_small(self) -> None:
         """The five period fonts add under 400 KB."""
         assert sum(face_path(name).stat().st_size for name in face_names()[1:]) < 400_000
