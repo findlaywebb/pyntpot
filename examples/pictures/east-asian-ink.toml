@@ -3,6 +3,17 @@ place = 40
 intro = """
 Pictures after the ink painting and the woodblock prints of China and Japan, where a stroke is laid once and the bare paper does as much as the ink.
 """
+hang = [
+    ["clear_morning"],
+    ["clear_morning@.62,.25"],
+    ["sudden_shower", "sudden_shower@.41,.595"],
+    ["flower_album"],
+    ["enso"],
+    ["bamboo_in_wind", "pines_in_mist"],
+    ["water_studies@.70,.51"],
+    ["water_studies"],
+]
+front = 5
 
 [[picture]]
 script = "water_studies"
@@ -17,6 +28,10 @@ The seal is a mountain, and no one's.
 """
 width = 1280
 quality = 82
+label = "Brush line on brown silk, six waters, after a subject of Ma Yuan's of about 1222"
+
+[picture.beside]
+ink_in_water = "Here a brush draws water. There water draws."
 
 [[picture]]
 script = "pines_in_mist"
@@ -31,6 +46,10 @@ The mist is a field of noise that says how much of each tree to leave out, so a 
 """
 width = 1280
 quality = 82
+label = "Ink on a pair of six-fold screens, after Hasegawa Tohaku, about 1595"
+
+[picture.beside]
+enso = "One stroke, against about 17,000."
 
 [[picture]]
 script = "clear_morning"
@@ -45,6 +64,10 @@ Clouds and snow are not printed at all. They are bare paper.
 """
 width = 1400
 quality = 80
+label = "Eight printings from five blocks, after Hokusai, about 1830"
+
+[picture.beside]
+sudden_shower = "The other print. Its river is wiped from dark to light, as this sky is."
 
 [[picture]]
 script = "sudden_shower"
@@ -58,6 +81,10 @@ Because the colours are clear, whatever stands in front has to be cut out of eve
 """
 width = 1100
 quality = 71
+label = "Colour blocks, and the rain printed last, after Hiroshige, 1857"
+
+[picture.beside]
+clear_morning = "The other print. Its sky is wiped from dark to light, as this river is."
 
 [[picture]]
 script = "enso"
@@ -71,6 +98,10 @@ The paper is `xuan`, raw and absorbent. Where the brush was full, the edge of th
 """
 width = 1280
 quality = 82
+label = "Ink on raw paper, one stroke"
+
+[picture.beside]
+bamboo_in_wind = "The same ink on the same kind of paper, in many strokes."
 
 [[picture]]
 script = "bamboo_in_wind"
@@ -84,6 +115,10 @@ The paper is `xuan`, raw and absorbent. Where a stroke was full its edge was giv
 """
 width = 700
 quality = 84
+label = "Ink on raw paper, a hanging scroll in the manner of Wen Tong and Zheng Xie"
+
+[picture.beside]
+enso = "The same ink on the same kind of paper, in one stroke."
 
 [[picture]]
 script = "flower_album"
@@ -97,3 +132,8 @@ The orchid and the leaves of the chrysanthemum were soaked into raw `xuan` paper
 """
 width = 1400
 quality = 82
+label = "Ink on paper, three album leaves, two of them after Wang Shishen and Chen Hongshou"
+
+[picture.beside]
+bamboo_in_wind = "Leaves laid in single strokes there too, and the wind in all of them."
+dog_rose = "A flower by another tradition, built from dots and hardly outlined."

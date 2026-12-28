@@ -148,6 +148,17 @@ class TestAddingAPicture:
         assert (tmp_path / "repo/docs/pictures/marks/one-dot.webp").is_file()
 
 
+def test_a_picture_with_a_spot_has_its_detail_cut_from_its_own_paint(
+    scripts: Path, tmp_path: Path
+) -> None:
+    """A normal run writes the detail too, at full size and not at the entry's width."""
+    (scripts / "marks.toml").write_text('hang = [["one_dot@0.5,0.5"]]\n' + _FAMILY)
+    marks = _marks(scripts)
+    assert add_picture(marks, marks.pictures[0], tmp_path / "repo", scripts)
+    with Image.open(tmp_path / "repo/docs/pictures/marks/details/one-dot.webp") as opened:
+        assert opened.size == (640, 320)
+
+
 def test_a_thumbnail_of_a_tall_picture_is_as_high_as_a_wide_ones(tmp_path: Path) -> None:
     """Height sets a thumbnail's size, so a row of them is level, until one is wider than twice its height."""
     sizes = []

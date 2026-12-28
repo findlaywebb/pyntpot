@@ -1,0 +1,326 @@
+// Walk the built gallery as a visitor would, and say what does not hold.
+//
+//   uv run --group docs mkdocs build --strict -d OUT/pyntpot
+//   python -m http.server 8741 --bind 127.0.0.1 --directory OUT
+//   NODE_PATH=$(npm root -g) node specs/040-inspiring-gallery/walk.js http://127.0.0.1:8741/pyntpot/ [FOLDER FOR PICTURES]
+//
+// Every request that is not to that server is refused, a file's too, and listed at the end: the site's own theme asks another
+// site for the number of stars, and the hung pages must ask for nothing. What needs a sheet at full size, stages or readings is
+// walked on the first picture that has them, and named as not walked when none has. It ends with 1 when anything does not hold.
+'use strict';
+const { chromium } = require('playwright');
+const ROOT = process.argv[2], SHOTS = process.argv[3];
+const FRONT = ROOT + 'pictures/';
+const SIZES = {
+  desktop: { viewport: { width: 1440, height: 900 } },
+  tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true },
+  phone: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
+};
+let bad = 0;
+const refused = new Set(), refusedHere = new Set(), skipped = [];
+const ok = (what, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'ok  ' : 'FAIL', what, more); };
+const short = address => address.replace(ROOT, '');
+
+let browser;
+async function visitor(options) {
+  const context = await browser.newContext(options);
+  await context.route('**/*', route => {
+    const address = route.request().url();
+    if (address.startsWith(ROOT)) return route.continue();
+    refused.add(address);
+    if (route.request().frame().url().startsWith(FRONT)) refusedHere.add(address);
+    return route.abort();
+  });
+  context.on('page', page => {
+    page.on('pageerror', error => ok('no error in the script', false, `${short(page.url())} ${error.message}`));
+    page.on('response', response => { if (response.status() >= 400) ok('no missing file', false, short(response.url())); });
+  });
+  return [context, await context.newPage()];
+}
+const shoot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+const active = page => page.evaluate(() => { const e = document.activeElement; return `${e.tagName}#${e.id}.${e.className} ${(e.textContent || '').trim().slice(0, 40)}`; });
+const place = page => page.evaluate(() => { const e = document.querySelector('.near'); return [Math.round(e.scrollLeft), Math.round(e.scrollTop)]; });
+const shut = async page => !(await page.$('dialog[open]'));
+const settle = (page, ms = 400) => page.waitForTimeout(ms);
+
+// Every hung page, by following links from the first, with what is on each.
+async function find() {
+  const [context, page] = await visitor(SIZES.desktop), found = new Map(), left = [FRONT];
+  while (left.length) {
+    const address = left.pop();
+    if (found.has(address)) continue;
+    await page.goto(address, { waitUntil: 'domcontentloaded' });
+    const [links, has] = await page.evaluate(() => [
+      [...document.querySelectorAll('a[href]')].map(a => a.href.split('#')[0]),
+      JSON.parse(document.querySelector('#data')?.textContent ?? '{}'),
+    ]);
+    found.set(address, has);
+    left.push(...links.filter(link => link.startsWith(FRONT) && link.endsWith('/') && !found.has(link)));
+  }
+  await context.close();
+  return found;
+}
+const first = (pages, key, what) => {
+  const held = [...pages].find(([, has]) => has[key]);
+  if (!held) skipped.push(what);
+  return held?.[0];
+};
+
+async function firstScreen() {
+  const [context, page] = await visitor(SIZES.desktop);
+  await page.goto(FRONT);
+  const [wide, name] = await page.evaluate(() => [document.querySelector('.wall img').getBoundingClientRect().width, document.querySelector('.room-head h2').getBoundingClientRect().bottom]);
+  ok('the first picture is as wide as the window', wide === 1440, wide);
+  ok('the first room is named on the first screen', name < 900, Math.round(name));
+  await page.click('header .mark');
+  ok('the way out leads to the site\'s home', page.url() === ROOT, short(page.url()));
+  await context.close();
+}
+
+async function byKeyboard(closer) {
+  const [context, page] = await visitor(SIZES.desktop), key = name => page.keyboard.press(name);
+  await page.goto(FRONT);
+  await key('Tab');
+  ok('the first Tab is the way past the bar', /skip/.test(await active(page)));
+  for (let n = 0; n < 40 && !/^A#\.? *$/.test(await active(page)); n++) await key('Tab');
+  const ring = await page.evaluate(() => getComputedStyle(document.activeElement).outlineWidth);
+  ok('Tab comes to a picture, and it is ringed', ring === '3px', ring);
+  if (!closer) return context.close();
+  const room = closer.replace(/[^/]+\/$/, '');
+  await page.goto(room);
+  const link = page.locator(`figure a[href="${closer.slice(room.length)}"]`).first();
+  await link.focus();
+  await settle(page);
+  const before = await page.evaluate(() => scrollY);
+  await key('Enter');
+  await page.waitForURL(closer);
+  let tabs = 0;
+  while (tabs++ < 20 && !/#plate/.test(await active(page))) await key('Tab');
+  ok('Enter opens a picture, and Tab comes to it there', /#plate/.test(await active(page)), `${tabs} tabs`);
+  await key('Enter');
+  await page.waitForSelector('dialog[open]');
+  await settle(page);
+  const from = await place(page);
+  for (const way of ['ArrowRight', 'ArrowDown']) for (let n = 0; n < 4; n++) { await key(way); await page.waitForTimeout(80); }
+  await settle(page, 700);
+  const to = await place(page), shared = page.url();
+  ok('Enter on it opens the close view, and the arrows move the sheet', to[0] > from[0] && to[1] > from[1], `${from} -> ${to}`);
+  ok('the spot is in the address', /#at-\d+-\d+$/.test(shared), short(shared));
+  await shoot(page, 'near');
+  await key('Escape');
+  await settle(page);
+  ok('Escape shuts it, and the focus is back on the picture', await shut(page) && /#plate/.test(await active(page)), await active(page));
+  ok('and the address is the page\'s own', page.url() === closer, short(page.url()));
+  await page.goBack();
+  await settle(page, 700);
+  const after = await page.evaluate(() => scrollY);
+  ok('Back is to the same place on the wall', page.url() === room && Math.abs(after - before) < 40, `${before} -> ${after}`);
+  const other = await context.newPage();
+  await other.goto(shared);
+  await other.waitForSelector('dialog[open]');
+  await settle(other);
+  const there = await place(other);
+  ok('a shared spot opens at that spot', Math.abs(there[0] - to[0]) < 40 && Math.abs(there[1] - to[1]) < 40, `${there}`);
+  await other.keyboard.press('Escape');
+  await settle(other);
+  ok('and shuts without leaving the page', await shut(other) && other.url() === closer);
+  await context.close();
+}
+
+async function sliders(staged, read) {
+  const [context, page] = await visitor(SIZES.desktop);
+  if (staged) {
+    await page.goto(staged);
+    const range = page.locator('#at-stages'), says = page.locator('output[for="at-stages"]');
+    ok('the stages begin at the finished sheet', /finished/.test(await says.textContent()), await says.textContent());
+    await range.focus();
+    for (let n = 0; n < 2; n++) await page.keyboard.press('ArrowLeft');
+    await page.locator('.stage').waitFor();
+    ok('an arrow steps back, and says what was painted', /^\d+ of \d+: \w+/.test(await says.textContent()), await says.textContent());
+    ok('and says it to a screen reader', await range.getAttribute('aria-valuetext') !== null, await range.getAttribute('aria-valuetext'));
+    const [over, under] = [await page.locator('.stage').boundingBox(), await page.locator('#plate img').boundingBox()];
+    ok('a stage lies exactly on the picture', ['x', 'y', 'width', 'height'].every(side => Math.abs(over[side] - under[side]) < 1));
+    await shoot(page, 'stage');
+    await page.keyboard.press('End');
+    await settle(page);
+    ok('End is the finished picture again', await page.locator('.stage').isHidden());
+  }
+  if (read) {
+    await page.goto(read);
+    const held = await page.evaluate(() => JSON.parse(document.querySelector('#data').textContent).reading);
+    const says = page.locator('.tool output').first(), sheet = await page.locator('.sheet').boundingBox();
+    const { box: [left, top, right, bottom], says: words } = held.marks[2];
+    await page.mouse.move(sheet.x + sheet.width * (left + right) / 2, sheet.y + sheet.height * (top + bottom) / 2);
+    await settle(page);
+    ok('pointing at a mark reads it', await says.textContent() === words, await says.textContent());
+    await page.locator('.tool input').first().focus();
+    await page.keyboard.press('Home');
+    ok('and so does the slider', await says.textContent() === held.marks[0].says, await says.textContent());
+    ok('the table has every reading', await page.locator('.figures tbody tr').count() === held.marks.length);
+    await shoot(page, 'reading');
+  }
+  await context.close();
+}
+
+async function index(pictures) {
+  const [context, page] = await visitor(SIZES.desktop), shown = page.locator('[data-find]:visible');
+  await page.goto(FRONT + 'by-room/');
+  ok('the index has every picture', await shown.count() === pictures, await shown.count());
+  await page.fill('#find', 'moon');
+  await settle(page, 150);
+  const some = await shown.count();
+  ok('typing narrows it, and it is in the address', some > 0 && some < pictures && page.url().endsWith('?find=moon'), await page.textContent('.find output'));
+  await shown.first().locator('a').click();
+  await page.waitForURL(address => !address.href.includes('by-room'));
+  await page.goBack();
+  await settle(page);
+  ok('Back finds it as it was', await page.inputValue('#find') === 'moon' && await shown.count() === some);
+  await page.fill('#find', 'zzz');
+  ok('nothing found says so', await page.textContent('.find output') === 'None' && await shown.count() === 0);
+  await context.close();
+}
+
+// What is the same for every page, at each size.
+const LOOK = () => {
+  const boxOf = element => element.getBoundingClientRect();
+  const name = element => `${element.tagName.toLowerCase()}.${element.className} "${(element.textContent || element.alt || '').trim().slice(0, 24)}"`;
+  const seen = element => element.offsetParent && !element.closest('.skip, .unseen, dialog') && boxOf(element).width > 0;
+  const blocks = [...document.querySelectorAll('main img:not(.stage), figcaption, h1, h2, .intro, .more, .onward, .tool, .label > *, .jump, .ways, .find, .how > p, .smalls cite, .smalls li > span, .next a')].filter(seen);
+  const lapped = [];
+  blocks.forEach((one, at) => {
+    for (const two of blocks.slice(at + 1)) {
+      if (one.contains(two) || two.contains(one)) continue;
+      const [a, b] = [boxOf(one), boxOf(two)];
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) lapped.push(`${name(one)} on ${name(two)}`);
+    }
+  });
+  const targets = [...document.querySelectorAll('a, button, input, summary')].filter(seen);
+  const pressed = targets.filter(each => each.matches('button, input, summary, header a'));
+  return {
+    wider: document.documentElement.scrollWidth - innerWidth,
+    lapped,
+    // A link in a line of text is as high as the line.
+    small: targets.filter(each => !each.closest('p, .yourself li, footer') && !each.querySelector('img') && boxOf(each).height < 24).map(name),
+    low: pressed.filter(each => boxOf(each).height < 44).map(each => `${name(each)} ${Math.round(boxOf(each).height)}`),
+    moving: document.getAnimations().length + [...document.querySelectorAll('*')].filter(each => { const style = getComputedStyle(each); return style.animationName !== 'none' || style.transitionDuration !== '0s'; }).length,
+    // A detail is drawn a pixel of its file to a pixel of the page, and its window is never larger than the file.
+    details: [...document.querySelectorAll('.detail img')].filter(each => getComputedStyle(each).objectFit !== 'none' || boxOf(each).width > each.width + .5 || boxOf(each).width > each.getAttribute('width') || boxOf(each).height > each.getAttribute('height')).map(name),
+  };
+};
+async function everyPage(pages) {
+  for (const [size, options] of Object.entries(SIZES)) {
+    const [context, page] = await visitor(options), wrong = {};
+    for (const address of pages.keys()) {
+      await page.goto(address, { waitUntil: 'domcontentloaded' });
+      for (const [what, held] of Object.entries(await page.evaluate(LOOK))) {
+        if (Array.isArray(held) ? held.length : held > 0) (wrong[what] ??= []).push(`${short(address)} ${Array.isArray(held) ? held.slice(0, 2).join(', ') : held}`);
+      }
+    }
+    const says = { wider: 'none is wider than the window', lapped: 'nothing lies on anything else', small: 'no target is under 24 pixels', low: 'bar, buttons and sliders are 44 pixels high', moving: 'nothing is set to move, with motion allowed', details: 'details are at actual size' };
+    for (const [what, words] of Object.entries(says)) ok(`${size}, ${pages.size} pages: ${words}`, !wrong[what], (wrong[what] ?? []).slice(0, 4).join('; '));
+    await context.close();
+  }
+}
+
+async function shifts(addresses) {
+  for (const [size, options] of Object.entries(SIZES)) {
+    const [context, page] = await visitor(options);
+    await page.addInitScript(() => {
+      window.shifted = [];
+      new PerformanceObserver(list => { for (const entry of list.getEntries()) window.shifted.push([entry.value, entry.sources.map(source => source.node?.className || source.node?.nodeName)]); }).observe({ type: 'layout-shift', buffered: true });
+    });
+    for (const address of addresses) {
+      await page.goto(address);
+      for (let y = 0, high = await page.evaluate(() => document.documentElement.scrollHeight); y < high; y += 700) { await page.evaluate(to => scrollTo(0, to), y); await page.waitForTimeout(40); }
+      await settle(page);
+      const moved = await page.evaluate(() => window.shifted);
+      const sum = moved.reduce((all, [value]) => all + value, 0);
+      ok(`${size}: nothing jumps as it loads, ${short(address)}`, sum < 0.005, sum ? `${sum.toFixed(4)} ${JSON.stringify(moved.slice(0, 2))}` : '');
+    }
+    await context.close();
+  }
+}
+
+async function byThumb(closer) {
+  const [context, page] = await visitor({ ...SIZES.phone, viewport: { width: 390, height: 844 } });
+  await page.goto(closer);
+  await page.tap('#plate');
+  await page.waitForSelector('dialog[open]');
+  await settle(page, 600);
+  const from = await place(page), hand = await context.newCDPSession(page);
+  const touch = async path => {
+    for (const [at, points] of path.entries()) { await hand.send('Input.dispatchTouchEvent', { type: at ? 'touchMove' : 'touchStart', touchPoints: points.map(([x, y], id) => ({ x, y, id })) }); await page.waitForTimeout(16); }
+    await hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await settle(page, 700);
+  };
+  await touch(Array.from({ length: 20 }, (_, n) => [[300 - n * 10, 600 - n * 10]]));
+  const to = await place(page);
+  ok('a thumb drags the sheet', to[0] > from[0] + 50 && to[1] > from[1] + 50, `${from} -> ${to}`);
+  await shoot(page, 'near-phone');
+  await touch(Array.from({ length: 14 }, (_, n) => [[175 - n * 5, 400], [215 + n * 5, 400]]));
+  const scale = await page.evaluate(() => visualViewport.scale);
+  ok('two fingers enlarge it', scale > 1.4, scale.toFixed(2));
+  for (let n = 0; n < 2; n++) await touch(Array.from({ length: 24 }, (_, at) => [[60 + at * 5, 400], [330 - at * 5, 400]]));
+  await page.tap('dialog button');
+  await settle(page);
+  ok('Close shuts it by thumb', await shut(page));
+  await context.close();
+}
+
+async function withoutScript(pages, pictures) {
+  const [context, page] = await visitor({ ...SIZES.desktop, javaScriptEnabled: false });
+  const picture = [...pages.keys()].find(each => /pictures\/[^/]+\/[^/]+\/$/.test(each));
+  await page.goto(picture);
+  await shoot(page, 'no-script');
+  ok('script off: no dead control', await page.locator('button:visible, input:visible').count() === 0);
+  await page.click('#plate');
+  ok('script off: the picture leads to its file', /\.webp$/.test(page.url()), short(page.url()));
+  await page.goto(FRONT + 'by-room/');
+  ok('script off: the index is whole', await page.locator('[data-find]:visible').count() === pictures);
+  await context.close();
+}
+
+async function fromTheSite() {
+  const [context, page] = await visitor({ ...SIZES.desktop, colorScheme: 'dark' });
+  await page.goto(FRONT);
+  const [wall, scheme] = await page.evaluate(() => { const style = getComputedStyle(document.body); return [style.backgroundColor, style.colorScheme]; });
+  ok('the wall is as pale in the dark scheme', wall === 'rgb(245, 244, 241)' && scheme === 'light', `${wall} ${scheme}`);
+  await page.goto(ROOT);
+  await page.click('.md-search__input');
+  await page.keyboard.type('Dog rose', { delay: 40 });
+  const result = page.locator('.md-search-result__link', { hasText: 'The dog rose' }).first();
+  await result.click();
+  await page.waitForURL(/pictures/);
+  await settle(page);
+  const [ident, top] = await page.evaluate(() => { const to = document.getElementById(location.hash.slice(1).split('?')[0]); return [to?.id, to?.getBoundingClientRect().top]; });
+  ok('a search result leads to its picture on the wall', ident !== undefined && top >= 0 && top < 900, `${short(page.url())} at ${Math.round(top)}`);
+  await page.goto(ROOT);
+  await page.locator('nav a[href="pictures/"]').first().click();
+  await page.waitForURL(FRONT);
+  ok('the site\'s own list of pages leads to the hung gallery', await page.locator('.wall').count() > 0);
+  await context.close();
+}
+
+(async () => {
+  if (!ROOT?.startsWith('http://127.0.0.1')) throw new Error('give the address of the site on a server of your own, with a / at its end');
+  browser = await chromium.launch();
+  const pages = await find();
+  const single = [...pages.keys()].filter(each => /pictures\/[^/]+\/[^/]+\/$/.test(each)), rooms = pages.size - single.length - 3;
+  console.log(`${pages.size} hung pages: ${single.length} pictures in ${rooms} rooms`);
+  const closer = first(pages, 'size', 'the close view'), staged = first(pages, 'stages', 'the stages'), read = first(pages, 'reading', 'the readings');
+  await firstScreen();
+  await byKeyboard(closer);
+  await sliders(staged, read);
+  await index(single.length);
+  await everyPage(pages);
+  await shifts([FRONT, FRONT + 'atlas/', closer, staged, read, FRONT + 'by-room/'].filter(Boolean));
+  if (closer) await byThumb(closer);
+  await withoutScript(pages, single.length);
+  await fromTheSite();
+  ok('the hung pages ask nothing of another site', !refusedHere.size, [...refusedHere].join(' '));
+  console.log(`refused, all from the site's own theme: ${[...refused].join(' ') || 'nothing'}`);
+  if (skipped.length) console.log(`not walked, as no picture has it here: ${skipped.join(', ')}`);
+  console.log(bad ? `${bad} to mend` : 'all well');
+  await browser.close();
+  process.exitCode = bad ? 1 : 0;
+})();

@@ -3,6 +3,16 @@ place = 50
 intro = """
 Pictures of nothing but paper, pigment and water.
 """
+hang = [
+    ["broken_discs"],
+    ["marbled_endpaper@.40,.88"],
+    ["crackled_glaze", "crackled_glaze@.40,.60"],
+    ["colour_beginning"],
+    ["magic_squares", "marbled_endpaper"],
+    ["attractor_drypoint", "attractor_drypoint@.40,.36"],
+    ["ink_in_water", "floor_rubbing"],
+]
+front = 4
 
 [[picture]]
 script = "marbled_endpaper"
@@ -13,6 +23,10 @@ A drop on a bath pushes everything already afloat outward, and there is an exact
 """
 width = 1280
 quality = 72
+label = "Floating colour: a thousand drops, raked, combed and curled"
+
+[picture.beside]
+ink_in_water = "The older craft: ink on water, and breath for a comb."
 
 [[picture]]
 script = "broken_discs"
@@ -23,6 +37,10 @@ Colours set against each other in broken rings, as Paris painters did just befor
 """
 width = 1280
 quality = 76
+label = "Wet and dry brush over pencil, as Paris painted just before 1914"
+
+[picture.beside]
+magic_squares = "Colour set against colour again a decade later, in squares."
 
 [[picture]]
 script = "magic_squares"
@@ -33,6 +51,11 @@ Paul Klee painted grids of colour through the 1920s; this composition is ours. E
 """
 width = 1200
 quality = 76
+label = "Watercolour over freehand pencil, after Paul Klee in the 1920s"
+
+[picture.beside]
+broken_discs = "Colour set against colour a decade before, in rings."
+koi = "Red let run into wet paint there too, on the fish."
 
 [[picture]]
 script = "attractor_drypoint"
@@ -43,6 +66,10 @@ A strange attractor, the shape that a point never leaves when it is moved by two
 """
 width = 1280
 quality = 74
+label = "Drypoint, on a plate wiped by hand"
+
+[picture.beside]
+floor_rubbing = "Nothing is drawn there either: the floor makes the marks, and the weight of an arm decides which of them show."
 
 [[picture]]
 script = "ink_in_water"
@@ -53,6 +80,11 @@ Suminagashi, floating ink, the Japanese craft, older than the marbling of Turkey
 """
 width = 1100
 quality = 74
+label = "Suminagashi: floating ink and four breaths"
+
+[picture.beside]
+marbled_endpaper = "The younger craft, with rakes and combs."
+water_studies = "Here water draws. There a brush draws water."
 
 [[picture]]
 script = "floor_rubbing"
@@ -63,6 +95,10 @@ Nothing here is drawn. There is a floor, which is a field of heights, and there 
 """
 width = 1200
 quality = 72
+label = "Black and red crayon over boards, string and sacking"
+
+[picture.beside]
+oak_slice = "Wood cut the other way: the same grain as rings."
 
 [[picture]]
 script = "crackled_glaze"
@@ -73,6 +109,11 @@ Ge ware is an old Chinese stoneware, grey-green to cream, prized for two sets of
 """
 width = 1280
 quality = 74
+label = "Watercolour, a pool to each piece, after the cracks in Ge ware"
+
+[picture.beside]
+agate = "Another pattern nobody designed: bands laid down there, cracks opened here."
+broad_street = "A street plan is also lines that stop where they meet an older one."
 
 [[picture]]
 script = "colour_beginning"
@@ -83,3 +124,8 @@ Turner left hundreds of sheets with only the first colours of a picture on them.
 """
 width = 1280
 quality = 76
+label = "Wet in wet, after the colour beginnings of J. M. W. Turner"
+
+[picture.beside]
+murmuration = "A sky of four graded washes, one over another. This one was wet all at once."
+clear_morning = "A sky that fades because the block was wiped, where this one was left to run."

@@ -86,6 +86,9 @@ plugins:
 validation:
   anchors: warn
 
+# Hangs the gallery: its pages take the place of what the theme makes of pictures/*.md (ADR 0120).
+hooks: [tests/gallery_hook.py]
+
 nav:
   - Home: index.md
   - Gallery:

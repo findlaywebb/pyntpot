@@ -45,3 +45,6 @@ mutants/
 /out/
 /cache/
 /ambleside/
+
+# The gallery's pictures at full size, painted by CI after a publish (ADR 0120)
+.gallery-painted/

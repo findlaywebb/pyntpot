@@ -3,6 +3,24 @@ place = 20
 intro = """
 Charts as they were drawn before there were machines to draw them: ruled in pen, tinted by brush and lettered by hand. The numbers are real, and each picture says where they come from.
 """
+hang = [
+    ["march_on_moscow"],
+    ["occupations", "household_furniture", "city_and_rural"],
+    ["broad_street", "broad_street@.545,.425"],
+    ["windermere_overflows", "windermere_overflows@.27,.17"],
+    ["wheat_and_wages", "house_and_wages"],
+    ["electricity_by_cable@.62,.42"],
+    ["electricity_by_cable"],
+    ["causes_of_mortality@.69,.53"],
+    ["causes_of_mortality"],
+    ["deaths_by_month"],
+    ["wealth_by_race", "royal_charter_storm"],
+    ["colour_for_every_year"],
+    ["paris_lyon_trains", "hereditary_stature"],
+    ["geological_section"],
+    ["heights_and_lengths"],
+]
+front = 5
 
 [[picture]]
 script = "march_on_moscow"
@@ -15,6 +33,12 @@ data = "Charles Joseph Minard, *Carte figurative des pertes successives en homme
 reads = ["history/minard.json"]
 width = 1400
 quality = 80
+label = "Flat tint, crayon and pen, after Charles Joseph Minard, 1869"
+
+[picture.beside]
+electricity_by_cable = "The same bands a century and a half on, as wide as the electricity in a cable."
+where_refugees_live = "Bands that count people there too, after another of his maps. These grow thin on the way, and those part."
+causes_of_mortality = "The dead of another army, drawn eleven years before Minard drew these."
 
 [[picture]]
 script = "causes_of_mortality"
@@ -27,6 +51,11 @@ data = "Florence Nightingale, *Diagram of the Causes of Mortality in the Army in
 reads = ["history/nightingale.json"]
 width = 1400
 quality = 80
+label = "Crayon tints and a flat nib, after Florence Nightingale, 1858"
+
+[picture.beside]
+deaths_by_month = "Her wedges again, a wedge a month, for March 2020 to February 2022."
+march_on_moscow = "The dead of another army, drawn by Minard eleven years later."
 
 [[picture]]
 script = "broad_street"
@@ -39,6 +68,12 @@ data = "John Snow, *On the Mode of Communication of Cholera*, second edition, 18
 reads = ["history/snow.npz"]
 width = 1400
 quality = 78
+label = "Pen, after John Snow, 1855; the wash round the pump is our own"
+
+[picture.beside]
+windermere_overflows = "His piles of bars again, on the waters of Windermere in 2025."
+causes_of_mortality = "Disease drawn to be acted on, three years later."
+hachures = "Another map made of short black strokes, where each is a slope and not a death."
 
 [[picture]]
 script = "occupations"
@@ -51,6 +86,11 @@ data = "Plate 27 of the charts W. E. B. Du Bois and his students at Atlanta Univ
 reads = ["history/dubois.json"]
 width = 1200
 quality = 80
+label = "Brush and pencil on board, after W. E. B. Du Bois and his students, 1900"
+
+[picture.beside]
+causes_of_mortality = "Wedges again, to be read by their area there and by their angle here."
+broken_discs = "Fans of strong colour again, in the way of Paris a dozen years on, and about nothing at all."
 
 [[picture]]
 script = "household_furniture"
@@ -63,6 +103,12 @@ data = "Plate 25 of the charts W. E. B. Du Bois and his students at Atlanta Univ
 reads = ["history/dubois.json"]
 width = 1200
 quality = 80
+label = "Six brushed bars on board, after W. E. B. Du Bois and his students, 1900"
+
+[picture.beside]
+wealth_by_race = "Black households' part of all wealth in the United States, with the figures of 1989 to 2026."
+city_and_rural = "The other bar that was too long for its board and had to be rolled up."
+marbled_endpaper = "Curls drawn through floating colour with a point, where these are struck as with compasses."
 
 [[picture]]
 script = "city_and_rural"
@@ -75,6 +121,11 @@ data = "Plate 11 of the charts W. E. B. Du Bois and his students at Atlanta Univ
 reads = ["history/dubois.json"]
 width = 1200
 quality = 80
+label = "One ribbon to one scale, on board, after W. E. B. Du Bois and his students, 1900"
+
+[picture.beside]
+household_furniture = "Money wound up in the same way, on another of the boards."
+march_on_moscow = "A ribbon that counts people too. Its width is the number there, its length here."
 
 [[picture]]
 script = "wealth_by_race"
@@ -87,6 +138,11 @@ data = "The [Distributional Financial Accounts](https://www.federalreserve.gov/r
 reads = ["modern/wealth-by-race.json"]
 width = 1200
 quality = 80
+label = "Body colour on board, in the manner of W. E. B. Du Bois and his students, 1900"
+
+[picture.beside]
+household_furniture = "What Black Georgians owned from 1875 to 1899, after a board that Du Bois and his students made for Paris."
+house_and_wages = "Another chart of who can own what, from the other side of the Atlantic."
 
 [[picture]]
 script = "wheat_and_wages"
@@ -99,6 +155,11 @@ data = "The price of a quarter of wheat in shillings and the week's wages of a g
 reads = ["history/playfair.json"]
 width = 1400
 quality = 82
+label = "Ruled pen and thin washes, after William Playfair, 1821"
+
+[picture.beside]
+house_and_wages = "The same chart for houses, 1968 to 2025. The bars turn red there at four years of wages."
+people_in_circles = "After another of Playfair's inventions, from 1801: a number is a bar here and a circle there."
 
 [[picture]]
 script = "royal_charter_storm"
@@ -111,6 +172,12 @@ data = "The pressure and the wind are from the 20th Century Reanalysis, version 
 reads = ["history/royal-charter.npz", "history/coast.npz"]
 width = 1400
 quality = 82
+label = "Washes and pen on a stained sea chart, after the weather charts of FitzRoy and Galton"
+
+[picture.beside]
+hachures = "Eryri, across the strait from Ynys Môn, where she was wrecked."
+lines_of_warmth = "Lines that join equal numbers there too, of warmth and not of pressure."
+moon_shadow = "The same islands with thin tints laid over one another, for shadow and not for storm."
 
 [[picture]]
 script = "heights_and_lengths"
@@ -123,6 +190,11 @@ data = "The heights and lengths are Wikidata's (CC0), as they stood on 27 Decemb
 reads = ["history/heights.json"]
 width = 1400
 quality = 82
+label = "Engraved line and flat washes, after the atlases of the 1820s to the 1850s"
+
+[picture.beside]
+hachures = "Yr Wyddfa from above. Here it stands among the green hills at the front."
+geological_section = "What the same mountain is made of, and all that lies between it and London."
 
 [[picture]]
 script = "hereditary_stature"
@@ -135,6 +207,10 @@ data = "The heights are from Galton's notebook of families, transcribed by Bever
 reads = ["history/galton-families.json"]
 width = 1400
 quality = 82
+label = "Ruled pen, figures and one pale blue tint, after Francis Galton, 1886"
+
+[picture.beside]
+planet_hosts = "Another crowd set out by two measures at once. There every star has a dab, and here a figure counts the children in each place."
 
 [[picture]]
 script = "colour_for_every_year"
@@ -147,6 +223,11 @@ data = "The Central England Temperature series (HadCET), from the Met Office Had
 reads = ["history/cet.npz"]
 width = 1400
 quality = 82
+label = "Watercolour and pencil, one pull of a flat brush for each year from 1659 to 2025"
+
+[picture.beside]
+werner_colours = "Dabs in rows again, where the colour itself is the subject."
+magic_squares = "Squares of paint once more, with no number behind them."
 
 [[picture]]
 script = "house_and_wages"
@@ -159,6 +240,10 @@ data = "Contains HM Land Registry data © Crown copyright and database right 202
 reads = ["modern/house-and-wages.json"]
 width = 1400
 quality = 82
+label = "Ruled pen and thin washes, in the manner of William Playfair, 1821"
+
+[picture.beside]
+wheat_and_wages = "The plate it follows. Playfair drew it to show that wheat had never been so cheap beside wages."
 
 [[picture]]
 script = "paris_lyon_trains"
@@ -171,6 +256,10 @@ data = "SNCF's [timetable](https://transport.data.gouv.fr/datasets/horaires-sncf
 reads = ["modern/paris-lyon-trains.json"]
 width = 1400
 quality = 82
+label = "Ruling pen, after the graph that Étienne-Jules Marey printed in 1885"
+
+[picture.beside]
+four_moons = "Moving things as lines against time there too: four moons, going round."
 
 [[picture]]
 script = "deaths_by_month"
@@ -183,6 +272,10 @@ data = "Source: Office for National Statistics licensed under the [Open Governme
 reads = ["modern/deaths-by-month.json"]
 width = 1400
 quality = 82
+label = "Crayon grain and pen, after the wedges of Florence Nightingale, 1858"
+
+[picture.beside]
+causes_of_mortality = "Her own diagram. Her causes lie over one another, and here they stand end to end."
 
 [[picture]]
 script = "windermere_overflows"
@@ -195,6 +288,11 @@ data = "The days are counted from the start and stop times that the water compan
 reads = ["modern/windermere.npz"]
 width = 1100
 quality = 82
+label = "Pen and a blue tint for the water, after John Snow's map of 1855"
+
+[picture.beside]
+broad_street = "Where the piles of bars come from. There each one is a death, here a day."
+hachures = "Fine lines round the inside of a lake there too, on Llyn Llydaw, and the pen draws the hills as well."
 
 [[picture]]
 script = "electricity_by_cable"
@@ -207,6 +305,12 @@ data = "The flow in each cable for every half-hour of 2025, added up, from the N
 reads = ["modern/cables.npz", "history/coast.npz"]
 width = 1400
 quality = 82
+label = "Crayon grain and pen, after the flow maps of Charles Joseph Minard, 1860s"
+
+[picture.beside]
+march_on_moscow = "The best known of Minard's bands, as wide as an army and not as a year of electricity."
+where_refugees_live = "His bands once more. One trunk parts into many there, and here every cable keeps a band of its own."
+carbon_in_electricity = "The carbon in each country's electricity, at both ends of these cables."
 
 [[picture]]
 script = "geological_section"
@@ -219,3 +323,9 @@ data = "Contains British Geological Survey materials © UKRI 2026, from the BGS 
 reads = ["history/section.npz"]
 width = 1400
 quality = 82
+label = "Pen and thin washes, after the long section of William Smith, 1817"
+
+[picture.beside]
+heights_and_lengths = "Yr Wyddfa once more, among the green hills at the front."
+hachures = "Where the section begins, from above: the same summit, with every slope of it drawn."
+agate = "Bands of another kind. The colour pools at their edges, as here it is strongest along the foot of each bed."

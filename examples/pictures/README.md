@@ -32,13 +32,16 @@ uv run python examples/pictures/koi.py out/
    how = """
    One paragraph on how it was painted: which functions it leans on, and what is odd about it.
    """
+   label = "Pen and one wash, after John Russell, 1805"
    data = "Where its data came from, with a link. The licence."
    reads = ["astronomy/moon.npz"]
    width = 1280
    quality = 82
+   beside = { seven_moons = "The same Moon in ink, and how little of it is drawn" }
    ```
 
-   The last four may be left out. `data` and `reads` are for a picture that shows data: `reads` lists the files under
+   The last six may be left out. `label` is what stands under the picture on the wall: what it is made with and whose way it follows,
+   on one line. `beside` names up to three other pictures, by script, with what to look for in each. `data` and `reads` are for a picture that shows data: `reads` lists the files under
    `data/`, and `data` is the only place their source and licence are written. `width` is the width of the file the gallery shows, up to 1,400: about 1,400 suits a
    wide picture, 1,280 a square one and 1,100 a tall one.
 4. **Add it to the gallery**:
@@ -61,6 +64,35 @@ Commit the script, the entry, any data, and everything the command wrote.
 **A merge conflict** in `docs/pictures/*.md` or in the nav's generated lines is never settled by hand: take either side, settle the family files, and run
 the command of step 4 with no script.
 
+## Hang it
+
+On the site the gallery is hung: a family's file lists its walls, and a picture that no wall names is hung at the end of its room by its shape. So a
+new picture needs nothing more. To give it a place, name it in `hang`:
+
+```toml
+hang = [
+    ["full_moon", "full_moon@.62,.40"],
+    ["seven_moons"],
+]
+front = 1
+```
+
+A wall holds one, two or three pictures. `full_moon@.62,.40` is a detail: a piece of the sheet pixel for pixel, about the point 62 hundredths across
+and 40 down. A picture hangs whole once and has one detail at most. `front` is how many of the walls are on the gallery's first page.
+
+A detail is a file, cut by `make_pictures.py` as it paints. For a picture that is already in the gallery:
+
+```bash
+PYTHONPATH=tests uv run python tests/golden/make_pictures.py --details <script>
+```
+
+Then look at the room: `uv run --group docs mkdocs serve`, and `/pictures/<family>/`. The close view and the stages are painted after a publish, by CI. To have
+them here, for the pictures you name:
+
+```bash
+PYTHONPATH=tests uv run python tests/golden/make_full_size.py <script> --into .gallery-painted
+```
+
 ## Add a family
 
 Write `examples/pictures/<family>.toml` with a `title`, a `place` (a number: the gallery runs from the lowest) and an `intro`. That is all: its page
@@ -77,4 +109,4 @@ script with one must be in a family's file. A script may import any helper here,
 
 ## What a family may weigh
 
-350,000 bytes a picture, 4,500,000 a family with its thumbnails, 25,000,000 in all. ADR 0115 says why, and what it costs a clone.
+350,000 bytes a picture, 250,000 a detail, 4,500,000 a family with its thumbnails and details, 25,000,000 in all. ADR 0115 says why, and what it costs a clone.

@@ -3,6 +3,19 @@ place = 10
 intro = """
 The Sun, the Moon, the planets and what lies past them, painted as an observer at the eyepiece would draw them, from published catalogues and measurements.
 """
+hang = [
+    ["milky_way"],
+    ["moon_quarter", "moon_quarter@.50,.60"],
+    ["eclipse_1878@.49,.31"],
+    ["eclipse_1878"],
+    ["saturn_years", "four_moons", "planet_hosts"],
+    ["mars_from_madeira", "moon_shadow"],
+    ["other_suns"],
+    ["butterflies@.52,.44"],
+    ["butterflies"],
+    ["asteroid_gaps", "solar_spectrum"],
+]
+front = 5
 
 [[picture]]
 script = "four_moons"
@@ -17,6 +30,12 @@ data = "The moons' places from [NASA's JPL Horizons](https://ssd.jpl.nasa.gov/ho
 reads = ["astronomy/jupiter-1610.npz", "astronomy/galileo-1610.json"]
 width = 1100
 quality = 80
+label = "Coloured inks on laid paper, from Galileo's notes of 1610"
+
+[picture.beside]
+moon_quarter = "Our own Moon by his glass, five weeks before."
+saturn_years = "Another planet looked at again and again: thirty nights in thirty years, where these are eight weeks."
+paris_lyon_trains = "Trains as lines against time. The hours run along that sheet, and the nights down this one."
 
 [[picture]]
 script = "butterflies"
@@ -31,6 +50,11 @@ data = "Areas of sunspots from [D. H. Hathaway's continuation of the Royal Green
 reads = ["astronomy/sunspots.npz"]
 width = 1400
 quality = 76
+label = "Crayon and pen, after Annie and Walter Maunder, 1904"
+
+[picture.beside]
+asteroid_gaps = "More dots than anyone would set by hand: 30,000 there, 27,885 here."
+solar_spectrum = "The same Sun, its light instead of its spots."
 
 [[picture]]
 script = "asteroid_gaps"
@@ -45,6 +69,11 @@ data = "Orbits from [NASA and JPL's Small-Body Database](https://ssd.jpl.nasa.go
 reads = ["astronomy/asteroids.npz"]
 width = 1400
 quality = 72
+label = "Pen dots over thin tints; the gaps that Daniel Kirkwood found in 1866"
+
+[picture.beside]
+murmuration = "Fourteen thousand starlings from the same pen. Where they crowd, the black gets no blacker."
+butterflies = "Another crowd of dots, each for the spots of one turn of the Sun in one band of latitude."
 
 [[picture]]
 script = "solar_spectrum"
@@ -59,6 +88,11 @@ data = "Spectra of the Sun and of seven kinds of star (A. J. Pickles, 1998) from
 reads = ["astronomy/spectra.npz"]
 width = 1400
 quality = 80
+label = "Washes and ruled lines, lettered as Joseph Fraunhofer did in 1814"
+
+[picture.beside]
+werner_colours = "Colour put in order by eye and by name, where here a prism does it."
+butterflies = "The same Sun, its spots instead of its light."
 
 [[picture]]
 script = "planet_hosts"
@@ -73,6 +107,11 @@ data = "Stars from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.ca
 reads = ["astronomy/exoplanet-hosts.npz"]
 width = 1100
 quality = 82
+label = "Body colour and crayon on buff paper; 4,549 stars"
+
+[picture.beside]
+other_suns = "Fourteen stars with six planets or more, each with its family round it."
+star_chart = "Stars set out by where they are, and not by what they are."
 
 [[picture]]
 script = "eclipse_1878"
@@ -85,6 +124,12 @@ data = "Places of the Sun, the Moon and the planets from [JPL Horizons](https://
 reads = ["astronomy/eclipse-1878.npz", "sky.npz"]
 width = 1400
 quality = 82
+label = "Chalks on blue-black paper, after what Étienne Trouvelot saw in 1878"
+
+[picture.beside]
+milky_way = "Chalk on dark paper once more. The dark lanes there, like the Moon here, are paper that nobody touched."
+moon_quarter = "The Moon with the light on its face, 269 years before."
+moon_shadow = "The ground under such a shadow: the bands it has crossed in Britain and Ireland since 1700, and those to come."
 
 [[picture]]
 script = "milky_way"
@@ -99,6 +144,11 @@ data = "Brightness from [NASA's Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4
 reads = ["astronomy/milky-way.npz", "astronomy/bright-stars.npz"]
 width = 1400
 quality = 82
+label = "Chalks on black paper, in the way of Cornelis Easton, 1893"
+
+[picture.beside]
+eclipse_1878 = "Chalk on dark paper once more. The black Moon there, like the dark lanes here, is paper that nobody touched."
+star_chart = "The same band of light as a thin place in a wash, with 3,856 stars masked under it."
 
 [[picture]]
 script = "saturn_years"
@@ -113,6 +163,11 @@ data = "Tilt, size and lean computed from places by [JPL Horizons](https://ssd.j
 reads = ["astronomy/saturn.npz"]
 width = 1240
 quality = 82
+label = "Body colour on blue-grey paper, thirty nights from 1996 to 2025"
+
+[picture.beside]
+four_moons = "Another planet watched night after night, in 1610."
+birds_eggs = "Also many small round things on one sheet, each measured, all to one scale and no two alike."
 
 [[picture]]
 script = "moon_quarter"
@@ -127,6 +182,12 @@ data = "Relief and albedo from NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4
 reads = ["astronomy/moon-1609.npz", "astronomy/moon.npz", "astronomy/moon-albedo.jpg"]
 width = 1200
 quality = 82
+label = "Brown ink and water, Galileo's means in 1609"
+
+[picture.beside]
+four_moons = "What he turned the glass on five weeks later."
+eclipse_1878 = "The Moon again, 269 years on, as the hole in the middle."
+mars_from_madeira = "Another drawing from a telescope. The shading there is chalk, rubbed until its edges go, and here every edge is left hard."
 
 [[picture]]
 script = "mars_from_madeira"
@@ -143,6 +204,11 @@ data = "Brightness of the ground from the Thermal Emission Spectrometer of Mars 
 reads = ["astronomy/mars.npz"]
 width = 1200
 quality = 82
+label = "Soft wash and chalk, in the manner of Nathaniel Green, 1877"
+
+[picture.beside]
+eclipse_1878 = "Chalk again, the next summer: pale on dark paper there, and rubbed over dry washes here."
+moon_quarter = "Another drawing from a telescope. The shading there is a few hard edges, and here they are let out until they go."
 
 [[picture]]
 script = "other_suns"
@@ -159,6 +225,11 @@ data = "Planets from [the NASA Exoplanet Archive](https://exoplanetarchive.ipac.
 reads = ["astronomy/exoplanet-systems.npz"]
 width = 1400
 quality = 82
+label = "Thin washes and pen, after the printed schemes of the solar system of the 1700s"
+
+[picture.beside]
+planet_hosts = "The stars that have planets, 4,549 to a sheet."
+four_moons = "The first family that anyone saw going round another world."
 
 [[picture]]
 script = "moon_shadow"
@@ -177,3 +248,8 @@ data = "Eclipse Predictions by Fred Espenak, NASA's GSFC. The bands are worked o
 reads = ["astronomy/eclipses.npz", "history/coast.npz"]
 width = 1400
 quality = 78
+label = "Ruled lines, dots and flat tints, in the manner of Edmond Halley, 1715"
+
+[picture.beside]
+eclipse_1878 = "The sky from inside such a band, in Wyoming in 1878."
+royal_charter_storm = "The same islands under six thin washes, one over another. There too it gets darker only where one tint lies over another."

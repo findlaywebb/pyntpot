@@ -3,6 +3,16 @@ place = 60
 intro = """
 Ten pictures of ten kinds: four works of art, two of design and four that show data. They were painted to find out how far the engine goes.
 """
+hang = [
+    ["murmuration"],
+    ["dark_hours@.58,.50"],
+    ["koi", "agate", "dahlia"],
+    ["star_chart", "hachures"],
+    ["prelude"],
+    ["skye_poster", "alphabet"],
+    ["dark_hours"],
+]
+front = 3
 
 [[picture]]
 script = "koi"
@@ -13,6 +23,11 @@ A koi's markings are bleeds, not edges. Each patch is a few touches of the brush
 """
 width = 800
 quality = 82
+label = "Wet in wet, with candle wax and salt"
+
+[picture.beside]
+magic_squares = "One red square there ran into a wet blue one, as the red runs on these fish."
+alphabet = "F is painted with salt and H with wax, which made the pale stars and the rings in this water."
 
 [[picture]]
 script = "agate"
@@ -23,6 +38,11 @@ The stone is one raster of labels, a whole number for each band and each face of
 """
 width = 800
 quality = 84
+label = "Some fifty bands, each with its own pooled edge"
+
+[picture.beside]
+oak_slice = "Rings again: 319 years of them, in wood."
+geological_section = "Beds of rock, each with its colour strongest along the foot, as here it pools at the edges."
 
 [[picture]]
 script = "murmuration"
@@ -33,6 +53,11 @@ The flock is a ribbon that twists, and each of its fourteen thousand birds is on
 """
 width = 960
 quality = 84
+label = "Fourteen thousand strokes of the pen over four washes"
+
+[picture.beside]
+asteroid_gaps = "Thirty thousand asteroids from the same pen, each at its own distance from the Sun."
+dark_hours = "Dusk again, for each day of a year: rose when the Sun is near the horizon, and then blue in four coats."
 
 [[picture]]
 script = "dahlia"
@@ -43,6 +68,10 @@ Petal `n` opens 137.5 degrees round from the one before it, and the spirals foll
 """
 width = 800
 quality = 84
+label = "Washes; 233 petals, each 137.5 degrees round from the last"
+
+[picture.beside]
+shells_by_number = "Growth by a rule again: four numbers to a shell."
 
 [[picture]]
 script = "alphabet"
@@ -53,6 +82,12 @@ how = """
 """
 width = 800
 quality = 84
+label = "Twenty-six ways to use paint, one to a letter"
+
+[picture.beside]
+koi = "F and H at work: salt for the pale stars in the water, and wax for the rings."
+star_chart = "What G is painted with, masking fluid, over a whole sky."
+colour_beginning = "A whole sheet painted as W is, wet in wet."
 
 [[picture]]
 script = "skye_poster"
@@ -65,6 +100,10 @@ data = "Heights from NASA's SRTM at one arc second, tile N57W007, as [the Europe
 reads = ["cuillin.npz"]
 width = 760
 quality = 84
+label = "Flat washes, from radar heights of the Cuillin"
+
+[picture.beside]
+hachures = "Hills taken from radar heights there too, in strokes and not in flat colour."
 
 [[picture]]
 script = "star_chart"
@@ -77,6 +116,11 @@ data = "Stars, names, constellation lines and the Milky Way's outlines from [d3-
 reads = ["sky.npz"]
 width = 960
 quality = 82
+label = "An indigo wash over 3,856 masked stars"
+
+[picture.beside]
+milky_way = "The same band of light, unrolled and in chalk."
+planet_hosts = "Stars set out by their heat and their brightness, and not by where they are."
 
 [[picture]]
 script = "prelude"
@@ -89,6 +133,10 @@ data = "The notes of [the Mutopia Project's edition](https://www.mutopiaproject.
 reads = ["prelude.json"]
 width = 1400
 quality = 82
+label = "Five pulls of a flat brush, and pen, from Bach's prelude in C, BWV 846"
+
+[picture.beside]
+dark_hours = "Another sheet to be read from left to right: a year, and darker where it is night."
 
 [[picture]]
 script = "dark_hours"
@@ -100,6 +148,11 @@ How dark it is at Ambleside through every night of 2027, worked out from the hei
 data = "Computed from the Astronomical Almanac's low-precision formulas for the Sun and the Moon, in `sky_positions.py`."
 width = 1400
 quality = 82
+label = "Thin washes and ruled lines, a line for each night of 2027 at Ambleside"
+
+[picture.beside]
+star_chart = "What there is to see in those hours."
+prelude = "Another sheet to be read from left to right, where the dark is notes that rub."
 
 [[picture]]
 script = "hachures"
@@ -112,3 +165,9 @@ data = "Heights from NASA's SRTM at one arc second, tile N53W005, as [the Europe
 reads = ["yr-wyddfa.npz"]
 width = 1200
 quality = 68
+label = "Some 35,000 pen strokes, after the Swiss survey of G. H. Dufour, 1845 to 1864"
+
+[picture.beside]
+heights_and_lengths = "Yr Wyddfa from the side, among the green hills at the front."
+skye_poster = "Hills taken from radar heights there too, in flat colour and not in strokes."
+africa_in_hachures = "The same strokes for a whole continent, where only the great ranges are left."

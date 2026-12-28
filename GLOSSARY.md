@@ -218,7 +218,14 @@ every page are generated from this file: after an edit, run
 | crop image | The review image of the most-changed region at 1:1: before, after and the heat map over the changed pixels' padded box, and a locator. Written as `<path>.crop.png` by the golden tests' `diff_render.py`. | |
 | gallery picture | A finished painting the gallery shows: one script in `examples/pictures/` and one entry in its family's file. Not a docs image, which illustrates a page. | |
 | family | The gallery pictures of one page, in the file `examples/pictures/<family>.toml`, with a title, a place in the gallery and an opening paragraph. | |
-| contact sheet | The gallery's first page: every gallery picture's thumbnail, each linked to the picture on its family's page. Generated. | |
+| contact sheet | The gallery's first page as GitHub shows it: every gallery picture's thumbnail, each linked to the picture on its family's page. Generated. The site has the hang in its place. | |
+| hang | The gallery on the site: its pictures on walls, in rooms, in place of the contact sheet and the families' Markdown pages. A family's `hang` lists its walls, by hand; a picture it leaves out is hung by a rule. | |
+| room | A family's page in the hang, and its part of the first page. | |
+| wall | What is seen together in a room: one, two or three gallery pictures, or a detail. | |
+| detail | A piece of a gallery picture's sheet, shown pixel for pixel. A picture has one at most. Committed. | |
+| tile | One of the squares of 512 pixels that a whole sheet is cut into for the close view, where the sheet is seen at full size. Painted by CI after a publish and never committed. | |
+| stage | The sheet as one painting call of its own script left it. A gallery picture's page steps through them. Kept with the tiles. | |
+| reading | The figure behind a mark that is drawn and not lettered, shown when the mark is pointed at. It comes from the data and the scale the script draws with. | |
 | block means | The mean colour of every 16-pixel block of a gallery picture before it was encoded, kept as a small PNG; a fresh paint is compared with them. | |
 | crop sheet | Seven crops of a picture at 1:1 and a key to where they were cut, written by `examples/look.py` to judge a picture at its own size. | |
 | test place | The focus place whose fixture the map tests read and whose card the parity goldens hold: Ambleside. `tests/support/paths.py` holds its fixture's directory and key. Test tooling only. | |

@@ -53,7 +53,7 @@ jobs:
           else
             echo "macos=false" >> "$GITHUB_OUTPUT"
           fi
-          pictures='^(src/pyntpot/|examples/pictures/|docs/pictures/|tests/golden/pictures/|tests/golden/(make_pictures|make_docs_images|test_pictures)\.py$|tests/support/(pictures|picture_pages|block_means|examples|golden_shards)\.py$|tests/conftest\.py$|uv\.lock$|pyproject\.toml$|\.github/workflows/golden\.yml$)'
+          pictures='^(src/pyntpot/|examples/pictures/|docs/pictures/|tests/golden/pictures/|tests/golden/(details|make_pictures|make_docs_images|test_pictures)\.py$|tests/support/(pictures|picture_pages|hang|block_means|examples|golden_shards)\.py$|tests/conftest\.py$|uv\.lock$|pyproject\.toml$|\.github/workflows/golden\.yml$)'
           if grep -qE "$pictures" <<<"$changed"; then
             echo "pictures=true" >> "$GITHUB_OUTPUT"
           else

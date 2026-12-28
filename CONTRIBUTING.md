@@ -178,6 +178,10 @@ the style; the words stay plain.
 - **A finished picture** is not registered there. It is a script and an entry in
   `examples/pictures/`, whose README says how to add one and how to look at it (ADR 0115). The
   gallery's pages under `docs/pictures/` are generated: edit the family files, never the pages.
+- **The gallery on the site** is not those pages but the hang that `tests/gallery_hook.py` puts in their
+  place when the site is built (ADR 0120). `tests/support/hung_*.py` writes its pages, and
+  `hung-gallery.css` and `hung-gallery.js` under `docs/` are its style and its script. After a change to
+  any of these, walk it in a browser as well as running the tests: `specs/040-inspiring-gallery/walk.js` says how.
 - **Places:** use the focus places for new figures. The Lynmouth names appear only on the
   theme preview card. Never invent a name.
 - **Designed gaps** are stated as capability facts, never as roadmap numbers.

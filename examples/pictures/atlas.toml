@@ -3,6 +3,19 @@ place = 25
 intro = """
 The Earth, its continents and its countries, painted with `pyntpot.atlas`: some for the look of the land alone, and some to show a figure for every country.
 """
+hang = [
+    ["earth_above_sahara"],
+    ["godwits_year", "godwits_year@.86,.80"],
+    ["iceland_wet@.66,.60"],
+    ["iceland_wet", "antarctica_ice"],
+    ["earthquakes@.30,.36"],
+    ["earthquakes"],
+    ["africa_in_hachures", "africa_in_hachures@.72,.45"],
+    ["where_refugees_live"],
+    ["people_in_circles", "carbon_in_electricity"],
+    ["mediterranean_chart", "lines_of_warmth"],
+]
+front = 4
 
 [[picture]]
 script = "earth_above_sahara"
@@ -15,6 +28,11 @@ The coast is a brush that keeps clear of the land here and touches it there. At 
 """
 data = "The depth of the sea and the height of the land from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The colour of the ground from [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), July 2004, NASA Earth Observatory, whose images are generally not subject to copyright. The coasts are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain."
 reads = ["atlas/relief-world.npz", "atlas/ground-world.npz"]
+label = "Watercolour, wet in wet, with a line of masking fluid round the globe"
+
+[picture.beside]
+iceland_wet = "The same way of painting, closer to the ground. The glaciers there are bare paper, as Greenland is here."
+moon_quarter = "Another globe with a night side. It is built there from washes with hard edges, and here from one wash that runs out soft."
 
 [[picture]]
 script = "iceland_wet"
@@ -27,6 +45,11 @@ The glaciers are the paper. Their lee edge is masked, so each tongue of Vatnajö
 """
 data = "The height of the land from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The ground and the ice from [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), August 2004, NASA Earth Observatory, whose images are generally not subject to copyright. The coast is [Natural Earth](https://www.naturalearthdata.com/)'s, public domain. The rivers are worked out from the height of the land and are not a survey: the lower Þjórsá and Hvítá were read by eye off the satellite's picture."
 reads = ["atlas/relief-iceland.npz", "atlas/ground-iceland.npz", "atlas/ice-iceland.npz", "atlas/rivers-iceland.npz"]
+label = "Watercolour, wet in wet on rough paper, with bare paper for the glaciers"
+
+[picture.beside]
+antarctica_ice = "Ice painted the other way about: white laid on blue paper, where here the ice is what the brush left."
+colour_beginning = "Wet in wet with no coast to keep to."
 
 [[picture]]
 script = "antarctica_ice"
@@ -39,6 +62,11 @@ The mountains are `pastel`, pressed where the ground turns from the light. Inlan
 """
 data = "The top of the ice and the ground under it from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The ice shelves are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain. No sea ice is shown."
 reads = ["atlas/relief-antarctica.npz"]
+label = "White body colour and black chalk on blue-grey paper"
+
+[picture.beside]
+iceland_wet = "Ice painted the other way about: there it is bare paper, and the land is what was painted."
+milky_way = "Pale on dark again, in chalk. There as here, how hard the hand presses is how much light there is."
 
 [[picture]]
 script = "godwits_year"
@@ -52,6 +80,12 @@ Every feather of the bird is a shape of its own, laid out in order so that those
 data = "Battley PF, Lisovski S, Conklin JR. 2024. Data from: Study \"Bar-tailed Godwit geolocator tracking New Zealand 2013-2014\". Movebank Data Repository, [doi:10.5441/001/1.327](https://doi.org/10.5441/001/1.327), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); joined here into flights. The stops are known to about 50 km in the Yellow Sea. The coasts are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain."
 reads = ["atlas/godwits.npz"]
 quality = 80
+label = "Watercolour, pen and pencil, from the flights of eighteen birds in 2013 and 2014"
+
+[picture.beside]
+earthquakes = "The same ocean, with nothing drawn but the earthquakes round it."
+feathers = "Three feathers painted barb by barb. On the bird here each feather is one touch of dark with paper left round it."
+field_notebook = "Another page that is half drawing and half handwriting, with swifts on it."
 
 [[picture]]
 script = "earthquakes"
@@ -65,6 +99,11 @@ Those of magnitude 7 and over are drops of thin paint, a `wash` with little body
 data = "The [catalogue](https://earthquake.usgs.gov/earthquakes/search/) of the U.S. Geological Survey, magnitude 5.5 and more, 1976 to 2025, public domain in the United States. Two rows that it lists as earthquakes are left out, because they are nuclear tests in Nevada: Hermosa on 2 April 1985 and Darwin on 25 June 1986. The Department of Energy's [list of its tests](https://www.osti.gov/servlets/purl/1351809) has both within a hundredth of a second of the catalogue's times and at the same places. Six test grounds of other countries were looked at too, and no test was found among the rows there, which is not a full search. More than a third of the depths are given as exactly 10 or 33 km, which is often a set figure and not a measured one."
 reads = ["atlas/earthquakes.npz"]
 width = 1400
+label = "Body colour on night-blue paper, one dab for each of 23,557 earthquakes"
+
+[picture.beside]
+godwits_year = "The same ocean, crossed by birds."
+planet_hosts = "Another crowd of dabs, a star to each, and again the colour is a measure."
 
 [[picture]]
 script = "carbon_in_electricity"
@@ -77,6 +116,11 @@ Read back off the finished sheet, all 100 countries large enough to sample are n
 """
 data = "Ember, [Yearly Electricity Data](https://ember-energy.org/data/yearly-electricity-data/), 2026, CC BY 4.0. The figures are for the electricity a country makes and not for what it uses, and count the whole life of a power station. Ember estimates the latest year where a country has not reported it. Ukraine's figures end in 2022. Ember has one figure for Somalia and none for Somaliland, and two of its three sources there, IRENA and Global Energy Monitor, place power stations in Somaliland in Somalia, so the map counts the one in the other. Borders after [Natural Earth](https://www.naturalearthdata.com/), public domain."
 reads = ["world/electricity.npz"]
+label = "Flat tints and ruled lines, after the Statistical Atlas of Francis Walker, 1874"
+
+[picture.beside]
+people_in_circles = "The same countries, each as large as its people are many. India, one of the darkest here, is the largest there."
+electricity_by_cable = "Electricity on its way from one country to the next, by the cables of Great Britain."
 
 [[picture]]
 script = "where_refugees_live"
@@ -89,6 +133,12 @@ Read back off the finished sheet near its end, each of the 50 bands is as wide a
 """
 data = "UNHCR [Refugee Population Statistics Database](https://www.unhcr.org/refugee-statistics), CC BY 4.0: refugees, asylum seekers and others who need protection abroad, at the end of 2025. The bands are people living somewhere, and neither the journeys of one year nor the roads they took. The 50 groups of over 150,000 are drawn, 30 million of 45 million people. Not counted: those who fled within their own country, and Palestinian refugees in the care of UNRWA. Counted in the 45 million but not drawn: 1.4 million asylum seekers in the United States whose country is not given. Borders after [Natural Earth](https://www.naturalearthdata.com/), public domain."
 reads = ["world/refugees.npz"]
+label = "Flat colour and pen, after Charles Joseph Minard's map of emigrants, 1862"
+
+[picture.beside]
+march_on_moscow = "After the best known of his maps. Its band counts an army, and grows thin on the way."
+electricity_by_cable = "His bands once more. Here one trunk parts into many, and there every cable keeps a band of its own."
+people_in_circles = "How many people each of these countries has."
 
 [[picture]]
 script = "people_in_circles"
@@ -99,6 +149,11 @@ After the circles of William Playfair's Statistical Breviary, 1801. `atlas.Discs
 """
 data = "United Nations, [World Population Prospects 2024](https://population.un.org/wpp/), CC BY 3.0 IGO. The people of 2025 are a forecast from 2023. The borders are today's for both years. A country of under half a million people has no circle."
 reads = ["world/people-by-country.npz"]
+label = "Flat washes and pen, after the Statistical Breviary of William Playfair, 1801"
+
+[picture.beside]
+wheat_and_wages = "Another plate after Playfair, from twenty years later: a number is a circle here and a bar there."
+carbon_in_electricity = "The same countries in their own shapes. India, the largest circle here, is one of the darkest there."
 
 [[picture]]
 script = "lines_of_warmth"
@@ -113,6 +168,11 @@ Like him we bring the warmth down to the level of the sea, here by 5.5 degrees f
 """
 data = "Mean temperature two metres above the ground, 1990 to 2019, from the ERA5 reanalysis by way of [WeatherBench 2](https://weatherbench2.readthedocs.io/en/latest/data-guide.html), under the [Licence to Use Copernicus Products](https://storage.googleapis.com/weatherbench2/datasets/era5/LICENSE). Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the information it contains. Humboldt's points from his paper on isothermal lines in [Annales de chimie et de physique](https://archive.org/details/s3id13207690), volume 5, 1817, public domain. The heights from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The coasts are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain."
 reads = ["atlas/warmth.npz", "atlas/humboldt.json", "atlas/relief-world.npz"]
+label = "Engraved line, after an idea of Alexander von Humboldt, 1817"
+
+[picture.beside]
+royal_charter_storm = "Lines that join equal numbers there too, of pressure and not of warmth."
+mediterranean_chart = "Another chart in black alone. Its figures are depths, and each stands on its own place."
 
 [[picture]]
 script = "africa_in_hachures"
@@ -127,6 +187,11 @@ A river is drawn thicker the longer the way its water has come, and not by how m
 """
 data = "The heights of the land from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The coasts, lakes and rivers, and the heights of the five summits, are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain."
 reads = ["atlas/relief-world.npz", "atlas/rivers-africa.npz"]
+label = "Pen strokes and faint hand colour, after the atlases printed in Gotha, 1850 to 1875"
+
+[picture.beside]
+hachures = "The same strokes for one mountain, with room for a row to every thirty metres of height."
+mediterranean_chart = "The north coast from the side of the sea. There the water is full of figures and the land is bare."
 
 [[picture]]
 script = "mediterranean_chart"
@@ -141,3 +206,8 @@ The map is Mercator's, on which a course on one bearing is a straight line, and 
 """
 data = "The depths from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The coasts and the places of the ports are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain."
 reads = ["atlas/depths-mediterranean.npz"]
+label = "Engraved line in black alone, after William Heather's chart of 1797"
+
+[picture.beside]
+africa_in_hachures = "The south coast from the side of the land. There the ground is full and the sea nearly empty."
+lines_of_warmth = "Another net of lines in black alone, with no coast under it."
