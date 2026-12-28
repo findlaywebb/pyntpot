@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from support.hung_frame import (
     FRONT,
@@ -14,6 +15,7 @@ from support.hung_frame import (
     link,
     parts,
     picture_address,
+    read_gallery,
     room_address,
 )
 from support.hung_pages import copied_files, hung_pages
@@ -27,6 +29,7 @@ from support.pictures import (
     lettering_path,
     picture_path,
     slug,
+    thumbnail_path,
 )
 from support.site_pages import DOCS
 
@@ -119,11 +122,38 @@ class TestEveryPage:
             assert len(page.ids()) == len(set(page.ids())), address
 
     def test_nothing_moves_as_it_loads(self, pages: dict[str, Seen]) -> None:
-        """Each image says its width and height, and only what is not on the first screen waits to be near."""
+        """Each image says its width and height."""
         for address, page in pages.items():
             shown = page.named("img")
             assert all(each.get("width") and each.get("height") for each in shown), address
-        assert pages[FRONT].named("img")[0].get("loading") is None
+
+    def test_only_what_is_seen_first_is_asked_for_at_once(
+        self, gallery: Gallery, pages: dict[str, Seen]
+    ) -> None:
+        """The first wall and the first name go before the rest, on the first page and in each room, and the rest wait."""
+        opening = gallery.families[0]
+        for address, family in [(FRONT, opening)] + [
+            (room_address(f), f) for f in gallery.families
+        ]:
+            shown = pages[address].named("img")
+            at_once = [each["src"] for each in shown if each.get("loading") != "lazy"]
+            wall = [each for each in gallery.walls(family)[0] if each.spot is None]
+            expected = [picture_path(family, each.picture) for each in wall]
+            expected.append(lettering_path(family))
+            led = [absolute(str(each), address)[0].removeprefix(FRONT) for each in at_once]
+            assert sorted(led) == sorted(expected), address
+            assert all(each["fetchpriority"] == "high" for each in shown if each["src"] in at_once)
+
+    def test_a_picture_that_has_not_come_yet_has_its_tone(
+        self, gallery: Gallery, pages: dict[str, Seen]
+    ) -> None:
+        """The place of every picture and detail has a colour of its own, and a room's lettered name has none."""
+        names = {lettering_path(family) for family in gallery.families}
+        for address, page in pages.items():
+            for each in page.named("img"):
+                path = absolute(str(each["src"]), address)[0].removeprefix(FRONT)
+                toned = re.fullmatch(r"--tone:#[0-9a-f]{6}", each.get("style") or "")
+                assert bool(toned) == (path not in names), (address, path)
 
     def test_it_has_no_control_that_only_the_script_can_work(self, pages: dict[str, Seen]) -> None:
         """With no script running there is no dead button, box or slider."""
@@ -136,6 +166,29 @@ class TestEveryPage:
         for address, page in pages.items():
             led = {absolute(target, address)[0] for tag, target in page.leads() if tag == "a"}
             assert {"", FRONT, *rooms} <= led, address
+
+
+def test_a_tone_is_the_mean_colour_of_the_small_picture(tmp_path: Path) -> None:
+    """Half of one colour and half of another come to the colour between them, for the picture, its detail and itself."""
+    family = Family(
+        name="marks",
+        title="Marks",
+        place=1,
+        intro="Marks.",
+        pictures=(Picture(script="dot", title="Dot", alt="A dot", how="One wash."),),
+    )
+    dot = family.pictures[0]
+    small = Image.new("RGB", (40, 20), (200, 100, 0))
+    small.paste((100, 200, 40), (20, 0, 40, 20))
+    path = tmp_path / thumbnail_path(family, dot)
+    path.parent.mkdir(parents=True)
+    small.save(path, lossless=True)
+    tones = read_gallery([family], {}, tmp_path).tones
+    assert tones == {
+        picture_path(family, dot): "#969614",
+        thumbnail_path(family, dot): "#969614",
+        detail_path(family, dot): "#969614",
+    }
 
 
 def test_every_address_of_the_old_pages_is_kept(pages: dict[str, Seen]) -> None:

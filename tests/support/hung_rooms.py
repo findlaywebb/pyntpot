@@ -92,7 +92,7 @@ def _kind(gallery: Gallery, family: Family, wall: Wall) -> str:
 def _walls(
     gallery: Gallery, family: Family, hung: tuple[Wall, ...], here: str, *, opens: bool
 ) -> list[str]:
-    """Return walls as HTML, the first loading at once in the room that `opens` the first page.
+    """Return walls as HTML, the first asked for before anything else in the room that `opens` the page.
 
     On a room's own page each picture has its id.
     """
@@ -117,10 +117,12 @@ def _walls(
     return out
 
 
-def _head(gallery: Gallery, family: Family, here: str) -> str:
-    """Return a room's name and its opening words."""
+def _head(gallery: Gallery, family: Family, here: str, *, opens: bool) -> str:
+    """Return a room's name and its opening words. The name of the room that `opens` the page is on the first screen."""
     title, path = html.escape(family.title), lettering_path(family)
-    name = image(gallery, path, here, family.title, first=True) if path in gallery.sizes else title
+    name = title
+    if path in gallery.sizes:
+        name = image(gallery, path, here, family.title, first=opens)
     if here == FRONT:
         name = f'<h2><a href="{link(room_address(family), here)}">{name}</a></h2>'
     else:
@@ -133,7 +135,7 @@ def _front_room(gallery: Gallery, family: Family, *, opens: bool) -> str:
     """Return a room's part of the first page. In the first room the picture comes before the room's name."""
     hung = gallery.walls(family)[: family.front]
     shown = _walls(gallery, family, hung, FRONT, opens=opens)
-    shown.insert(1 if opens else 0, _head(gallery, family, FRONT))
+    shown.insert(1 if opens else 0, _head(gallery, family, FRONT, opens=opens))
     left = len(family.pictures) - sum(each.spot is None for wall in hung for each in wall)
     title, more = html.escape(family.title), ""
     if left:
@@ -166,10 +168,10 @@ def front_page(gallery: Gallery) -> str:
 def room_page(gallery: Gallery, family: Family) -> str:
     """Return a room's page: its name, every wall, and the way to the next room."""
     here = room_address(family)
-    shown = _walls(gallery, family, gallery.walls(family), here, opens=False)
+    shown = _walls(gallery, family, gallery.walls(family), here, opens=True)
     after = gallery.families[(gallery.families.index(family) + 1) % len(gallery.families)]
     title = html.escape(family.title)
-    body = f"""<section class="room whole" aria-label="{title}">{_head(gallery, family, here)}{"".join(shown)}</section>
+    body = f"""<section class="room whole" aria-label="{title}">{_head(gallery, family, here, opens=True)}{"".join(shown)}</section>
 <p class="onward"><a href="{link(room_address(after), here)}">Next, {html.escape(after.title)}</a></p>"""
     about = f"{family.title}: {len(family.pictures)} pictures painted by pyntpot."
     return document(gallery, here, f"{family.title} | pyntpot", body, about=about)
