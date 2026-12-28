@@ -42,12 +42,14 @@ them, and the release notes link to their headings.
 | Painting a picture and recording its stages, 19 of them, one at a time | 21 to 87 s, mean 47 s, up to 2.1 GB |
 | All 76, two at a time on four cores | 30 min; 128 MB; 62 have four stages or more |
 | The built site with all of them | 159 MB, 86 pages in the hang, built in 24 s |
+| The first run on `main`, with nothing painted yet | the first publish live in 1 min, all 76 painted three at a time in 21 min, the second publish live in 23 min |
+| The cache it saved | 126,065,240 bytes |
 
 ## What it costs
 
 - **About 4 MB in every clone**, once, and a detail's weight again each time its picture is repainted.
-- **Half an hour of painting after a change to the engine**, or an hour on a slower machine. It is beside the publish, so what is late is only the close views of what changed. A new picture costs its own minute.
-- **A cache of about 130 MB.** GitHub drops one that nothing has read for seven days, and then all of it is painted again.
+- **Some 20 minutes of painting after a change to the engine.** It is beside the publish, so what is late is only the close views of what changed. A new picture costs its own minute.
+- **A cache of 126 MB.** GitHub drops one that nothing has read for seven days, and then all of it is painted again.
 
 ## Alternatives rejected
 
@@ -62,8 +64,9 @@ them, and the release notes link to their headings.
 ## Consequences
 
 - **`data-by-hand` is nearly full.** With its details it has room for about five more pictures. After those it needs a second family, as 0115 has it, and not a larger budget.
-- **Two deploys of one commit in one run are untried**, and `deploy-pages` sends the commit as the build's version both times. The second deploy therefore fetches a file with its run's number from the live site, and fails when it is not
-  there. If it cannot be made to work the second deploy is dropped, and what was painted goes out with the next push. That is weaker than the spec's "publishes again".
+- **Two deploys of one commit in one run work**, though `deploy-pages` sends the commit as the build's version both times. It could not be tried before `main`, so the second deploy fetches a file with its run's number from the live
+  site, and fails when it is not there. On the first run it was there within 15 seconds.
+- **A run from before this one must not be started again.** It has the workflow of its own commit, which does not ask whether that commit is still the head of `main`, and would put the older site over this one.
 - A picture's own page is in neither the site's search nor its sitemap. Its room is in both.
 - `navigation.instant` stays off: it would load a hung page into the theme's frame.
 - A family cannot be called `by-room`, `painted-with` or `lettering`, nor a picture's script `details` or `thumbnails`.
