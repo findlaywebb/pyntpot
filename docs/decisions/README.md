@@ -124,3 +124,4 @@ the contract speaking — change the ADR first, then the checks, never the other
 | 0117 | Charts by hand (amends 0010, 0026 and 0068: a new package, `pyntpot.charts`, beside `maps`; a chart is a value made of parts on a panel, painted in a manner; 42 public names; no pixel moves) |
 | 0118 | An atlas (amends 0010, 0026, 0068 and 0117: a new package, `pyntpot.atlas`, beside `maps` and over `charts`; `charts` gains `PanelLike`; countries and coasts are carried, from Natural Earth; no pixel moves) |
 | 0119 | Hachures in rows (amends 0068: `pyntpot.ink` gains `hatch_rows`, `HatchedRows` and `Light`; no pixel moves) |
+| 0120 | A gallery that is hung (amends 0115 and 0034: on the site the gallery's pages are replaced by hung ones and each picture has a page of its own; entries gain `hang`, `front`, `label` and `beside`; details and the rooms' names are committed, inside the budgets there are; tiles and stages are painted after the publish, which then runs again) |

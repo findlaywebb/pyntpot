@@ -3,6 +3,18 @@ place = 30
 intro = """
 Plates and journal pages after the naturalists': a plant, an animal or a stone, observed closely, drawn in pen, washed and named.
 """
+hang = [
+    ["birds_eggs@.50,.235"],
+    ["birds_eggs"],
+    ["dog_rose", "dog_rose@.70,.27"],
+    ["field_notebook"],
+    ["radiolaria", "seaweed_cyanotype"],
+    ["werner_colours@.48,.37"],
+    ["werner_colours", "shells_by_number"],
+    ["feathers@.70,.77"],
+    ["oak_slice", "butterfly_drawer", "feathers"],
+]
+front = 4
 
 [[picture]]
 script = "birds_eggs"
@@ -18,6 +30,11 @@ data = "Lengths, breadths and colours: Howard Saunders, *An Illustrated Manual o
 reads = ["nature/eggs.json"]
 width = 1400
 quality = 93
+label = "Wash and crayon grain, set out as W. C. Hewitson did in 1846"
+
+[picture.beside]
+werner_colours = "The thrush's egg again, as the example of colour number 51, Bluish Green."
+shells_by_number = "Shells of the other sort, each from four numbers."
 
 [[picture]]
 script = "seaweed_cyanotype"
@@ -32,6 +49,10 @@ specimen and no two branches match. Each branch has a thickness; where two cross
 data = "After the manner of Anna Atkins, *Photographs of British Algae*, begun in 1843 and long out of copyright; no plate of hers is copied. The three names are of real British seaweeds, two of them as they were called in her day."
 width = 1100
 quality = 88
+label = "Blue and white, painted as the sun would print it, in the way of Anna Atkins, 1843"
+
+[picture.beside]
+ink_in_water = "Another sheet with no line drawn on it. There water moves the ink, and here a plant keeps the light off."
 
 [[picture]]
 script = "shells_by_number"
@@ -46,6 +67,10 @@ curve at every half turn.
 data = "The model is David M. Raup's: “Geometric analysis of shell coiling: general problems”, *Journal of Paleontology* 40 (5), 1966, pages 1178 to 1190. None of the numbers is his. All twelve sets were chosen by eye, to look like the kind they are named for, and no specimen was measured."
 width = 1280
 quality = 80
+label = "Engraved line tinted by hand, by David Raup's rule of 1966"
+
+[picture.beside]
+radiolaria = "Skeletons, also built in the round by a rule and then stippled."
 
 [[picture]]
 script = "radiolaria"
@@ -59,6 +84,10 @@ forms are turned with a stipple `tint` on that bare paper; a buff, a grey and a 
 data = "After the manner of Ernst Haeckel's plates in *Report on the Radiolaria collected by H.M.S. Challenger* (1887) and *Kunstformen der Natur* (1904), both long out of copyright. The forms are likenesses of fourteen genera, built by rule; no figure of his is copied and no specimen was measured."
 width = 1050
 quality = 72
+label = "Stipple and crayon from one black stone, in the way of Ernst Haeckel, 1904"
+
+[picture.beside]
+shells_by_number = "Shells, also built in the round by a rule and then stippled."
 
 [[picture]]
 script = "butterfly_drawer"
@@ -74,6 +103,10 @@ data = "The wings were drawn for this picture and are under the package's licenc
 reads = ["nature/butterflies.svg"]
 width = 1400
 quality = 86
+label = "Thick washes, pen strokes and body colour, from a drawing of our own"
+
+[picture.beside]
+feathers = "Every barb a stroke of its own, as the fur is here."
 
 [[picture]]
 script = "feathers"
@@ -87,6 +120,11 @@ colour of the owl's feather stops half way, barb by barb, and the rest is `Pen.p
 data = "Drawn from the look of each kind, and not from a specimen. The feathers are not to one scale."
 width = 1280
 quality = 80
+label = "Pen strokes over wash, and pencil"
+
+[picture.beside]
+butterfly_drawer = "Fur and fringes, also drawn a hair at a time."
+godwits_year = "A whole bird, with each feather laid over the next, in the bottom corner."
 
 [[picture]]
 script = "oak_slice"
@@ -101,6 +139,11 @@ data = "Core Q2564, European oak, Lockwood, measured by Michael Baillie: [`brit0
 reads = ["nature/rings.json"]
 width = 1200
 quality = 74
+label = "Pen and loose washes; 319 measured rings"
+
+[picture.beside]
+floor_rubbing = "Wood cut the other way: rings as the grain of a board."
+agate = "Rings again, in stone."
 
 [[picture]]
 script = "werner_colours"
@@ -115,6 +158,12 @@ data = "Names, numbers and examples from Patrick Syme, *Werner's Nomenclature of
 reads = ["nature/werner.json", "nature/eggs.json"]
 width = 1280
 quality = 78
+label = "A hundred and ten washes of three paints at most, after Patrick Syme, 1821"
+
+[picture.beside]
+birds_eggs = "The thrush's egg that stands for Bluish Green, among thirty-three others."
+dog_rose = "The whole plant. The underside of its leaves stands for the same green."
+solar_spectrum = "Colour put in order by a prism, where here it is done by eye and by name."
 
 [[picture]]
 script = "dog_rose"
@@ -130,6 +179,11 @@ data = "The plant was drawn for this picture and is under the package's licence.
 reads = ["nature/dog-rose.svg"]
 width = 1050
 quality = 88
+label = "Stipple and wash, in the way of P. J. Redouté, 1817 to 1824"
+
+[picture.beside]
+field_notebook = "A leaf of this same rose, pressed."
+flower_album = "Flowers by another tradition, one wet stroke or one outline to a petal. These are built from dots."
 
 [[picture]]
 script = "field_notebook"
@@ -144,3 +198,8 @@ data = "The words are from *Journals of Dorothy Wordsworth*, ed. William Knight,
 reads = ["nature/dog-rose.svg", "nature/notebook.svg", "nature/texts.json"]
 width = 1400
 quality = 84
+label = "Pencil, wash and body colour, with words of Dorothy Wordsworth and Gilbert White"
+
+[picture.beside]
+dog_rose = "The plant that its pressed leaf came from."
+feathers = "Another study left half done, so that the pencil under the paint shows."

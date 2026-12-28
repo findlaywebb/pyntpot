@@ -1,14 +1,21 @@
 name: Docs site
 
 # Builds the docs site strictly on every pull request, so a broken link, a missing page or a
-# docstring the reference cannot render fails the PR. On a push to main it builds again and
-# deploys to GitHub Pages. The maintainer enables Pages with "GitHub Actions" as the source in
-# the repository settings (ADR 0034).
+# docstring the reference cannot render fails the PR. On a push to main it publishes that build at
+# once, paints what the gallery is missing at full size, and publishes again with it (ADR 0120).
+# The maintainer enables Pages with "GitHub Actions" as the source in the repository settings
+# (ADR 0034).
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
+# A newer push cancels the older run, which saves what it had painted; the newer publishes at once
+# and paints the rest. A manual run is in a group of its own, so it never cancels a publish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -16,6 +23,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.name.outputs.artifact }}
+      # The key of the painted files the site was built with, empty when there were none.
+      restored: ${{ steps.painted.outputs.cache-matched-key }}
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -24,12 +35,28 @@ jobs:
           enable-cache: true
           version: "0.11.21"
 
+      # A pull request builds without the painted files, so it proves the page without them.
+      - name: Restore the painted pictures
+        id: painted
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .gallery-painted
+          key: gallery-painted-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gallery-painted-
+
       - name: Build strictly
         run: uv run --locked --group docs mkdocs build --strict
+
+      # One run may not hold two artifacts of one name, and a run started again would.
+      - name: Name the site
+        id: name
+        run: echo "artifact=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-pages-artifact@v5.0.1
         if: github.event_name != 'pull_request'
         with:
+          name: ${{ steps.name.outputs.artifact }}
           path: site
 
   deploy:
@@ -43,5 +70,139 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # An older site never goes over a newer one: a run whose commit is no longer the head of
+      # main, such as an old one started again, does nothing and passes.
+      - &head-check
+        name: Is this commit still the head of main?
+        id: head
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          listed=$(git ls-remote "$REPOSITORY_URL" refs/heads/main)
+          head=${listed%%[[:space:]]*}
+          if [ -z "$head" ]; then
+            echo "::error::git ls-remote said nothing of main"
+            exit 1
+          fi
+          if [ "$head" = "$COMMIT" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main has moved to $head: nothing to publish"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - id: deployment
+        if: steps.head.outputs.current == 'true'
         uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+
+  # Paints what is missing or stale of the gallery at full size, beside the first publish, and
+  # builds the site again if it has something the first build had not.
+  paint:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.uploaded.outputs.artifact }}
+      marker: ${{ steps.uploaded.outputs.marker }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          version: "0.11.21"
+
+      - name: Restore the painted pictures
+        id: painted
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .gallery-painted
+          key: gallery-painted-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gallery-painted-
+
+      # Three at once on four cores; the largest picture takes about 2 GB of the runner's 16.
+      - name: Paint what is missing
+        id: paint
+        env:
+          PYTHONPATH: tests
+        run: >-
+          uv run --locked python tests/golden/make_full_size.py
+          --into .gallery-painted --at-once 3 --tell "$GITHUB_OUTPUT"
+
+      # Also after a failure or a cancel: what was painted is not painted again.
+      - name: Save the painted pictures
+        if: always() && steps.paint.outputs.painted == 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: .gallery-painted
+          key: gallery-painted-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # A picture that failed leaves this job red, and the others still go out.
+      - name: Build the site with them
+        id: site
+        if: >-
+          !cancelled() && steps.paint.outcome != 'skipped' &&
+          (steps.paint.outputs.painted == 'true' ||
+          steps.painted.outputs.cache-matched-key != needs.build.outputs.restored)
+        run: |
+          uv run --locked --group docs mkdocs build --strict
+          mkdir -p site/pictures
+          echo "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > site/pictures/published.txt
+
+      - name: Upload it
+        id: upload
+        if: ${{ !cancelled() && steps.site.outcome == 'success' }}
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          name: github-pages-painted-${{ github.run_attempt }}
+          path: site
+
+      - name: Say what was uploaded
+        id: uploaded
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' }}
+        run: |
+          echo "artifact=github-pages-painted-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+          echo "marker=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+  # Runs on the upload and not on the paint job's colour.
+  deploy-painted:
+    if: ${{ !cancelled() && needs.paint.outputs.artifact != '' }}
+    needs: [deploy, paint]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - *head-check
+
+      - id: deployment
+        if: steps.head.outputs.current == 'true'
+        uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: ${{ needs.paint.outputs.artifact }}
+
+      # Both deploys of a run send the commit as the build's version, so the live site is asked
+      # for the file that only the second holds.
+      - name: Prove the second publish went live
+        if: steps.head.outputs.current == 'true'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          MARKER: ${{ needs.paint.outputs.marker }}
+        run: |
+          for try in $(seq 1 20); do
+            said=$(curl --fail --silent --show-error --location \
+              "${PAGE_URL%/}/pictures/published.txt?run=${MARKER}-${try}" || true)
+            if [ "$said" = "$MARKER" ]; then
+              echo "the live site says $said"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::the live site never said $MARKER: the second publish did not go live"
+          exit 1

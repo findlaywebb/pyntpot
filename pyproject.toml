@@ -69,6 +69,7 @@ dev = [
     "prek>=0.5",
     "twine>=6",
     "griffelib>=2.4.1",
+    { include-group = "docs" },  # so that ty reads the types that tests/gallery_hook.py is written to
 ]
 # The docs site: the engine and the API reference, pinned (ADR 0034).
 docs = [

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. How to use what they br
 [the documentation site](https://findlaywebb.github.io/pyntpot/).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Documentation
+
+- The [gallery](https://findlaywebb.github.io/pyntpot/pictures/) is hung in rooms, with a page for each picture. A picture opens at full size, many
+  can be stepped through as they were painted, and three charts say the figure behind a mark. The index
+  sorts all 76 by room or by what they were painted with, and narrows as you type.
+- The README opens on finished pictures and links to [the documentation site](https://findlaywebb.github.io/pyntpot/), and so do the pages
+  of `docs/` when they are read on GitHub.
+
 ## [0.4.0] - 2026-12-28
 
 Charts drawn by hand from a table of figures, a wash you can work while it is wet, a soft brush for
@@ -367,6 +377,7 @@ A second pre-release candidate for the upstream consumer's migration: the candid
 A pre-release candidate for the upstream consumer's migration (P8 of the port plan). Not
 for general use; 0.1.0 is the first release.
 
+[Unreleased]: https://github.com/findlaywebb/pyntpot/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/findlaywebb/pyntpot/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/findlaywebb/pyntpot/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...v0.3.0

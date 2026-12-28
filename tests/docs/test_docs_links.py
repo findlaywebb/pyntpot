@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from support import REPO_ROOT
-from support.pictures import families
+from support.pictures import families, slug
 from support.site_pages import DOCS, links, site_pages
 
 _SITE = "https://findlaywebb.github.io/pyntpot/"
@@ -62,9 +62,7 @@ def _source(address: str) -> Path | None:
 def _headings(text: str) -> set[str]:
     """Return the addresses of a page's headings, as the site makes them."""
     plain = [re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title) for title in _HEADING.findall(text)]
-    return {
-        re.sub(r"[\s-]+", "-", re.sub(r"[^\w\s-]", "", title).strip().lower()) for title in plain
-    }
+    return {slug(title) for title in plain}
 
 
 def test_every_repository_link_names_a_file_on_the_branch() -> None:

@@ -1,8 +1,9 @@
 """The gallery is whole: scripts, entries, files and pages agree, and it weighs what it may.
 
 The registry is the families' files in `examples/pictures/` (`support.pictures`). Each entry has its
-script, its picture and its thumbnail; no script, file or data file is left over; the pages and the nav are
-what the entries make; and every file, family and the gallery keep to their budgets (ADR 0115). None
+script, its picture and its thumbnail, each spot of a hang its detail and each room its lettered name; no
+script, file or data file is left over; the pages and the nav are what the entries make; and every file,
+family and the gallery keep to their budgets (ADRs 0115 and 0120). None
 of it paints: `tests/golden/test_pictures.py` pins the pictures to their scripts, by the block means
 that each file is held to here, loosely.
 """
@@ -18,16 +19,22 @@ from golden.make_pictures import thumbnail
 from PIL import Image
 
 from support.block_means import FILE_BOUND, as_png, block_means, furthest_block
+from support.hang import details
 from support.picture_pages import REGENERATE, pages, with_nav
 from support.pictures import (
+    DETAIL_BYTES,
     FAMILY_BYTES,
     GALLERY_BYTES,
     GALLERY_DIR,
+    LETTERING_BYTES,
     MEANS_DIR,
     PICTURE_BYTES,
     PICTURES_DIR,
     THUMBNAIL_BYTES,
+    Family,
+    detail_path,
     families,
+    lettering_path,
     means_path,
     picture_path,
     thumbnail_path,
@@ -37,6 +44,7 @@ from support.site_pages import MKDOCS
 _FAMILIES = families()
 _PICTURES = [(family, picture) for family in _FAMILIES for picture in family.pictures]
 _DATA = PICTURES_DIR / "data"
+_ROOMS = [family for family in _FAMILIES if family.pictures]
 
 
 def _paints(script: Path) -> bool:
@@ -66,9 +74,17 @@ def _files(folder: Path) -> set[str]:
     return {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}
 
 
+def _details(family: Family) -> list[str]:
+    """Return the paths of the details a family's hang has."""
+    spotted = details(family)
+    return [detail_path(family, each) for each in family.pictures if each.script in spotted]
+
+
 def test_the_gallery_holds_its_pictures_its_pages_and_nothing_else() -> None:
-    """The files are each picture, each thumbnail and each generated page, and the kept block means of each picture."""
+    """The files are each picture, thumbnail, hung detail, room's name and page, and each picture's kept means."""
     made = {path(*entry) for entry in _PICTURES for path in (picture_path, thumbnail_path)}
+    made |= {path for family in _FAMILIES for path in _details(family)}
+    made |= {lettering_path(family) for family in _ROOMS}
     assert _files(GALLERY_DIR) == made | set(pages(_FAMILIES))
     assert _files(MEANS_DIR) == {means_path(*entry) for entry in _PICTURES}
 
@@ -86,7 +102,7 @@ def test_the_pages_and_the_nav_are_what_the_entries_make() -> None:
 
 
 def test_every_file_family_and_the_gallery_are_within_budget() -> None:
-    """No picture, thumbnail or family weighs more than it may, nor does the gallery."""
+    """No picture, thumbnail, detail, name or family weighs more than it may, nor does the gallery."""
     total = 0
     for family in _FAMILIES:
         weights = {
@@ -94,12 +110,23 @@ def test_every_file_family_and_the_gallery_are_within_budget() -> None:
             for picture in family.pictures
             for path, most in ((picture_path, PICTURE_BYTES), (thumbnail_path, THUMBNAIL_BYTES))
         }
+        weights |= {path: (_weight(path), DETAIL_BYTES) for path in _details(family)}
         over = {path: weight for path, (weight, most) in weights.items() if weight > most}
         assert not over, f"over budget: {over}: lower the quality, then the width"
         weighs = sum(weight for weight, _ in weights.values())
         assert weighs <= FAMILY_BYTES, f"{family.name} weighs {weighs}"
         total += weighs
-    assert total <= GALLERY_BYTES
+    names = {lettering_path(family): _weight(lettering_path(family)) for family in _ROOMS}
+    heavy = {path: weight for path, weight in names.items() if weight > LETTERING_BYTES}
+    assert not heavy, f"over budget: {heavy}"
+    assert total + sum(names.values()) <= GALLERY_BYTES
+
+
+@pytest.mark.parametrize("family", _ROOMS, ids=[family.name for family in _ROOMS])
+def test_each_rooms_name_says_its_title(family: Family) -> None:
+    """A room's name was lettered from the title the family has now."""
+    with Image.open(GALLERY_DIR / lettering_path(family)) as opened:
+        assert opened.info.get("xmp") == family.title.encode(), f"run {REGENERATE}"
 
 
 @pytest.mark.parametrize(
