@@ -2,6 +2,8 @@
 
 # Gallery
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/">the documentation site</a>, with search and a menu.</p>
+
 Finished pictures, all painted by pyntpot. Each leads to a larger one and to how it was painted.
 
 ## [Astronomy](astronomy.md)

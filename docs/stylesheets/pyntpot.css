@@ -157,6 +157,11 @@
   mix-blend-mode: normal;
 }
 
+/* The line that leads a reader on GitHub here has nothing to say on the site. */
+.md-typeset .on-github {
+  display: none;
+}
+
 /* The painted figures sit on the page like prints. */
 .md-typeset img {
   border-radius: 2px;

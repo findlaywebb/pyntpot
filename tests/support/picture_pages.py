@@ -17,6 +17,9 @@ from support.site_pages import MKDOCS
 #: The command that writes them again.
 REGENERATE = "PYTHONPATH=tests uv run python tests/golden/make_pictures.py"
 
+#: Where the site is published.
+_SITE = "https://findlaywebb.github.io/pyntpot/"
+
 #: The lines of `mkdocs.yml` the generated part of the nav stands between.
 NAV_START = f"      # The pictures' pages. To write these lines again: {REGENERATE}"
 NAV_END = "      # The end of the pictures' pages."
@@ -25,6 +28,14 @@ NAV_END = "      # The end of the pictures' pages."
 def _comment(source: str) -> str:
     """Return the comment a generated page opens with."""
     return f"<!-- Generated from {source}. Edit that and not this, then run: {REGENERATE} -->"
+
+
+def _on_github(address: str) -> str:
+    """Return the line that leads a reader on GitHub to the same page on the site, which hides it."""
+    return (
+        '<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on '
+        f'<a href="{_SITE}{address}">the documentation site</a>, with search and a menu.</p>'
+    )
 
 
 def _entry(family: Family, picture: Picture) -> str:
@@ -42,7 +53,12 @@ def _entry(family: Family, picture: Picture) -> str:
 
 def family_page(family: Family) -> str:
     """Return a family's page: its opening, then each picture with its caption and how it was painted."""
-    parts = [_comment(f"examples/pictures/{family.name}.toml"), f"# {family.title}", family.intro]
+    parts = [
+        _comment(f"examples/pictures/{family.name}.toml"),
+        f"# {family.title}",
+        _on_github(f"{GALLERY_DIR.name}/{family.name}/"),
+        family.intro,
+    ]
     return "\n\n".join([*parts, *(_entry(family, picture) for picture in family.pictures)]) + "\n"
 
 
@@ -78,6 +94,7 @@ The scripts share `painting_kit.py`, which holds the page and the command line. 
     parts = [
         _comment("examples/pictures/*.toml"),
         "# Gallery",
+        _on_github(f"{GALLERY_DIR.name}/"),
         "Finished pictures, all painted by pyntpot. Each leads to a larger one and to how it was painted.",
         *(_row(family) for family in held),
         foot,

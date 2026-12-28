@@ -1,6 +1,7 @@
 # Changelog
 
-All notable changes to this project are documented here.
+All notable changes to this project are documented here. How to use what they bring is on
+[the documentation site](https://findlaywebb.github.io/pyntpot/).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.4.0] - 2026-12-28

@@ -2,6 +2,8 @@
 
 # Astronomy
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/astronomy/">the documentation site</a>, with search and a menu.</p>
+
 The Sun, the Moon, the planets and what lies past them, painted as an observer at the eyepiece would draw them, from published catalogues and measurements.
 
 ## Jupiter's four moons, 1610

@@ -1,5 +1,7 @@
 # Tutorials
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/tutorials/">the documentation site</a>, with search and a menu.</p>
+
 You learn by painting here. Each page asks you to run a script and look at what it paints.
 Each builds on the one before. Start with the first, which needs no network.
 

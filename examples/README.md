@@ -1,5 +1,7 @@
 # Examples
 
+The [tutorials](https://findlaywebb.github.io/pyntpot/tutorials/) and the [how-to guides](https://findlaywebb.github.io/pyntpot/how-to/) on the documentation site walk through these scripts.
+
 Every picture in the docs is painted by one of these scripts, or by one in [`pictures/`](pictures/README.md). Each script has
 `main(out_dir, ...)`, which writes one image and returns its path, and a command line that
 calls it. A script imports only pyntpot's public names, numpy and Pillow, so you can copy

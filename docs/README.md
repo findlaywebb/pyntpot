@@ -1,5 +1,8 @@
 # docs/
 
+**To read the documentation, go to [the documentation site](https://findlaywebb.github.io/pyntpot/).** This folder holds its pages, and beside them
+the design docs that the site leaves out.
+
 The canonical design docs. Read before non-trivial work.
 
 Reading order:

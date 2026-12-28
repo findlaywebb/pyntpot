@@ -2,6 +2,8 @@
 
 # Abstracts
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/abstracts/">the documentation site</a>, with search and a menu.</p>
+
 Pictures of nothing but paper, pigment and water.
 
 ## Marbled endpaper

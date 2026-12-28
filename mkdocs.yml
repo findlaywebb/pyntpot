@@ -2,7 +2,7 @@
 # only chooses which of it the site shows. decisions/, issues/, features/, runbooks/ and
 # architecture.md are maintainer records and stay out.
 site_name: pyntpot
-site_description: Hand-drawn watercolour and pen-and-ink painting for Python, with route maps
+site_description: "Watercolour and pen-and-ink painting in Python: pictures, charts, maps and lettering that look made by hand"
 site_url: https://findlaywebb.github.io/pyntpot/
 repo_url: https://github.com/findlaywebb/pyntpot
 repo_name: findlaywebb/pyntpot

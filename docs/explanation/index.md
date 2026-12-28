@@ -1,5 +1,7 @@
 # Explanation
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/explanation/">the documentation site</a>, with search and a menu.</p>
+
 These pages say why pyntpot paints as it does. They are essays: the first two build a wash and a name one step at a time, each step a picture, and each ends on the source it follows.
 
 - [How the wash works: one figure for each behaviour](how-the-wash-works.md)
