@@ -75,22 +75,36 @@ class Shore:
 
     def __init__(self, on: MapPanel) -> None:
         """Fill the land of every country."""
-        left, top, right, foot = on.box
-        self._corner = np.array([left, top])
-        shapes, bare = (
-            [(ring - self._corner) / _CELL_PX for ring in rings]
-            for rings in on_page_shapes(on.countries.rings(), on)
-        )
-        w, h = (math.ceil(long / _CELL_PX) + 1 for long in (right - left, foot - top))
-        self._land = filled(shapes, w=w, h=h, holes=bare)
+        self._box = on.box
+        self._shapes, self._bare = on_page_shapes(on.land(None).rings(), on)
+        self._land = self._cells(self._shapes)
 
-    def share(self, discs: np.ndarray) -> float:
-        """How much of a word is on land or a hair from it, 0 to 1: it is felt for over, on and under each disc."""
+    def _cells(self, shapes: Sequence[np.ndarray]) -> np.ndarray:
+        """Which cells of the map some pieces of land fill."""
+        left, top, right, foot = self._box
+        w, h = (math.ceil(long / _CELL_PX) + 1 for long in (right - left, foot - top))
+        rings, bare = (
+            [(ring - (left, top)) / _CELL_PX for ring in those] for those in (shapes, self._bare)
+        )
+        return filled(rings, w=w, h=h, holes=bare)
+
+    def under(self, line: np.ndarray) -> np.ndarray:
+        """The cells of the pieces of land that a line goes over, such as the islands of a group."""
+        return self._cells([ring for ring in self._shapes if holds_points(ring, line).any()])
+
+    def share(self, discs: np.ndarray, land: np.ndarray | None = None) -> float:
+        """How much of a word is on land or a hair from it, 0 to 1: it is felt for over, on and under each disc.
+
+        Args:
+            discs: The word.
+            land: The cells of the land that counts; None is all there is.
+        """
+        land = self._land if land is None else land
         lift = np.array([-1.3, 0.0, 1.3])
         points = np.concatenate([discs[:, :2] + (0, 1) * (n * discs[:, 2:]) for n in lift])
-        h, w = self._land.shape
-        column, row = np.rint((points - self._corner) / _CELL_PX).astype(int).T
-        return float(self._land[row.clip(0, h - 1), column.clip(0, w - 1)].mean())
+        h, w = land.shape
+        column, row = np.rint((points - self._box[:2]) / _CELL_PX).astype(int).T
+        return float(land[row.clip(0, h - 1), column.clip(0, w - 1)].mean())
 
 
 def _off(line: np.ndarray, discs: np.ndarray) -> float:

@@ -1,6 +1,6 @@
 # Say in an atlas what its pictures still draw by hand
 
-GitHub issue: not opened yet
+GitHub issue: [#294](https://github.com/findlaywebb/pyntpot/issues/294)
 
 **What exists today.** `pyntpot.atlas` paints a map of countries from a list of parts. The gallery's maps made the rest in
 their own scripts. This is what is left of that list; the names along rivers and the inset have notes of their own.

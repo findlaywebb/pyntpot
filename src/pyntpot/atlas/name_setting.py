@@ -78,7 +78,8 @@ def along_line(
     grown = float(np.clip(_GROWN * long / wide, 1, _GROWS))
     size, wide = size * grown, wide * grown
     gaps = max(len(text) - 1, 1)
-    widest = float(np.clip((_FILLS * long - wide) / (gaps * size), 0.0, _SPREAD))
+    most = _SPREAD if _has_letters(text) else 0.0
+    widest = float(np.clip((_FILLS * long - wide) / (gaps * size), 0.0, most))
     places = [
         (_WORSE[0] * n + _WORSE[1] * abs(aside) + _WORSE[2] * abs(along), keeps, aside, along)
         for n, keeps in enumerate(_SPREADS)
@@ -151,7 +152,7 @@ def _level(
     """A name level where it is roomiest, its letters as far apart as leaves it large."""
     unit = manner.type_size()
     best = _Fit()
-    for tracking in _WIDE if any(c.isalpha() for c in rows[0]) else (0.0,):
+    for tracking in _WIDE if _has_letters(rows[0]) else (0.0,):
         flat = Setting(
             " ".join(rows),
             unit,
@@ -188,7 +189,8 @@ def _aslant(
     turn = math.radians(slant)
     # The way along the row and the way down from it.
     axes = np.array([[math.cos(turn), -math.sin(turn)], [math.sin(turn), math.cos(turn)]])
-    flat = Setting(name, unit, anchor=(0, 0), tracking=_WIDE[-1], face=manner.faces.figures)
+    tracking = _WIDE[-1] if _has_letters(name) else 0.0
+    flat = Setting(name, unit, anchor=(0, 0), tracking=tracking, face=manner.faces.figures)
     wide, _ = measure_setting(flat)
     turned, cut = ([ring @ axes.T for ring in rings] for rings in (outlines, bare))
     middle, room = roomiest(turned, wide, unit, cut)
@@ -204,6 +206,11 @@ def _aslant_at(flat: Setting, middle: np.ndarray, ends: np.ndarray, times: float
     """A name on a straight line with its middle at a place, so many times its size."""
     path = middle + times * ends
     return replace(flat, size=times * flat.size, anchor=None, path=path, align="middle")
+
+
+def _has_letters(text: str) -> bool:
+    """Whether a word may be spread: the figures of a number that stand apart are read as several numbers."""
+    return any(letter.isalpha() for letter in text)
 
 
 def _rows(text: str) -> list[tuple[str, ...]]:

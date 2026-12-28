@@ -47,7 +47,8 @@ class Land:
         borders: What the borders are drawn with; None draws none.
         broken: Whether a disputed border is drawn broken. False draws it as any other, and leaves out a line that is
             inside a country as the map counts it, such as the one across the isthmus of Crimea.
-        lakes: Whether lakes that are about seven pixels across or more on this map are left bare, with a shore drawn as a coast is.
+        lakes: Whether lakes that are about seven pixels across or more on this map are left bare, with a shore drawn as a coast is. They are by default,
+            so the lines that `drawn` gives have the shores of lakes among the coasts; `lakes=False` is for coasts and borders alone.
         edged_px: How wide a band the colour is laid in along the inside of each coast and of each border between two colours; 0 lays it over all
             of the land. The band is no wider for a small country, which is then all colour.
         coast_dash_px: The lengths of a dash of the coast and of the gap after it, as for one that no one has surveyed; `(1, 5)` is dots, and empty is

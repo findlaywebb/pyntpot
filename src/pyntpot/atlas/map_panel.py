@@ -62,6 +62,9 @@ _ON_PX = 0.5
 class MapPanel:
     """A box of the sheet with the Earth, or a part of it, laid flat in it.
 
+    The carried outlines suit a country up to about 1,500 pixels from end to end. At 2,000 its small islands have corners, and at 4,000 its coast is
+    straight pieces: read a finer file with `Regions.read`, and give it to `Land` as `of` and to `Sea` as `round`.
+
     Attributes:
         box: The left, top, right and bottom of the map, in full-size pixels.
         projection: How the Earth is laid flat.

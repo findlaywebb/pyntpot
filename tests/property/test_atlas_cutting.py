@@ -1,11 +1,14 @@
 """Cutting the Earth loses nothing: areas and lengths are what they were, wherever the cut is."""
 
+from itertools import pairwise
+
 import numpy as np
 import pytest
-from hypothesis import given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from pyntpot.atlas.cutting import cut_line, cut_shape
+from pyntpot.atlas.edges import Seam
 from pyntpot.atlas.projections import Azimuthal, EqualEarth
 from pyntpot.atlas.sphere import along_great_circles, turned_from, vectors
 
@@ -70,21 +73,52 @@ def test_a_shape_and_the_rest_of_the_earth_fill_a_cap(
 
 
 @given(st.lists(st.tuples(_LNG, _LAT), min_size=2, max_size=8), _LNG)
+@example([(0.0, 0.0), (179.0, 68.5)], 0.0)
 @settings(UNTIMED, max_examples=60)
 def test_a_line_cut_by_a_seam_keeps_its_length(
     places: list[tuple[float, float]], middle: float
 ) -> None:
-    """The pieces are together as long as the line, and none of them runs across the whole map."""
-    edge = EqualEarth(middle).edge
-    line = along_great_circles(vectors(places), 1.0)
+    """The pieces are together as long as the line and its detours over a pole, and none of them runs across the whole map.
+
+    A line that passes within half a degree of a pole, as the example does at 0.39, is taken over it.
+    """
+    edge, points = EqualEarth(middle).edge, vectors(places)
+    # Two places opposite one another have no shortest way between them.
+    assume((np.linalg.norm(points[:-1] + points[1:], axis=1) > 1e-6).all())
+    line = along_great_circles(points, 1.0)
     pieces = cut_line(line, edge)
     assert sum(_length(edge.unturned(piece)) for piece in pieces) == pytest.approx(
-        _length(line), abs=1e-6
+        _length(line) + sum(_detours(pieces, edge)), abs=1e-6
     )
     for piece in pieces:
         far_from_a_pole = np.abs(piece[:, 1]) < np.radians(80)
         steps = np.abs(np.diff(piece[:, 0]))[far_from_a_pole[:-1] & far_from_a_pole[1:]]
         assert (steps < np.radians(7)).all()
+
+
+def test_a_line_near_a_pole_is_drawn_over_it_and_is_little_longer() -> None:
+    """From (0, 0) to (179, 68.5) the one detour is of 0.28 degrees, and all else of the line is there to its last place."""
+    edge = EqualEarth(0).edge
+    line = along_great_circles(vectors([(0, 0), (179, 68.5)]), 1.0)
+    before, after = cut_line(line, edge)
+    (detour,) = _detours([before, after], edge)
+    assert np.degrees(detour) == pytest.approx(0.2793, abs=1e-4)
+    kept = edge.unturned(np.concatenate([before[:-1], after[1:]]))
+    assert kept == pytest.approx(line, abs=1e-12)
+
+
+def _detours(pieces: list[np.ndarray], edge: Seam) -> list[float]:
+    """How much longer the way is, between two pieces that meet at a pole, by the pole than past it."""
+    out = []
+    for before, after in pairwise(pieces):
+        ends = np.abs([before[-1, 1], after[0, 1]])
+        if ends.min() == np.pi / 2:
+            past = edge.unturned(np.stack([before[-2], after[1]]))
+            by_it = edge.unturned(np.stack([before[-2], before[-1], after[1]]))
+            out.append(_length(by_it) - _length(past))
+    # Two sides of a triangle about the pole whose third is a step of one degree, seen from the pole as over 100.
+    assert all(-1e-9 < each < np.radians(0.31) for each in out)
+    return out
 
 
 def _length(line: np.ndarray) -> float:

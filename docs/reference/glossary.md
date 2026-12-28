@@ -134,6 +134,9 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-border"></span>border | Where two regions meet on an atlas's map. A disputed one is drawn broken. | `pyntpot.atlas.Land` |
 | <span id="term-rim"></span>rim | The edge of an atlas's map itself: its box, a globe's circle or the oval of the world. | `pyntpot.atlas.MapPanel` |
 | <span id="term-graticule"></span>graticule | A map's meridians and parallels. | `pyntpot.atlas.Graticule` |
+| <span id="term-degree-frame"></span>degree frame | A border of dark and light bars round an atlas's map, a bar to so many degrees, with the figures outside it. | `pyntpot.atlas.DegreeFrame` |
+| <span id="term-edging"></span>edging | A country's colour laid in a band along the inside of its coast and its borders, and fading inland. | `pyntpot.atlas.Land` |
+| <span id="term-city"></span>city | A town of any size that an atlas's map marks with a dot and a name. A `place` is a settlement that a caller names for a route map. | `pyntpot.atlas.City` |
 
 ## Maps
 
@@ -152,7 +155,7 @@ Every term these docs use, what it means and where it lives in the code. The doc
 | <span id="term-ribbon"></span>ribbon | [The trimmed extent of the painted ground](https://findlaywebb.github.io/pyntpot/reference/style-fields/#ribbon) round the track: the washes stop at its edge and the paper shows beyond it; its radius grows with the root of the track's box. | `pyntpot.maps.Style`, `pyntpot.maps.RibbonStyle` |
 | <span id="term-cover-class"></span>cover class | [The kind of a land cover area](https://findlaywebb.github.io/pyntpot/reference/style-fields/#cover), such as wood, meadow or water, by which the style picks its pigment and wash. | `pyntpot.maps.Style`, `pyntpot.maps.CoverStyle` |
 | <span id="term-cover-patch"></span>cover patch | One four-connected piece of a single cover class on the painter's label raster; a theme's `min_patch_px` folds the small ones into their largest neighbour. | `pyntpot.maps.painter.patches.patches` |
-| <span id="term-water-line"></span>water-line | One of [the fading lines](https://findlaywebb.github.io/pyntpot/how-to/draw-water-lines-and-bridges/#line-the-shores) that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's `water_lines` says how many, and on a chart `Shapes(lined=8)` does. Not a watercourse, which is a river or a stream. | `pyntpot.maps.BasemapStyle`, `pyntpot.charts.Shapes` |
+| <span id="term-water-line"></span>water-line | One of [the fading lines](https://findlaywebb.github.io/pyntpot/how-to/draw-water-lines-and-bridges/#line-the-shores) that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's `water_lines` says how many, on a chart `Shapes(lined=8)` does, and on an atlas's map `Sea(lined=6)` and `Lakes(lined=4)` do. Not a watercourse, which is a river or a stream. | `pyntpot.maps.BasemapStyle`, `pyntpot.charts.Shapes`, `pyntpot.atlas.Sea` |
 | <span id="term-dark-grid"></span>dark grid | The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground. | `pyntpot.maps.DarkGrid` |
 | <span id="term-elevation-grid"></span>elevation grid | An n by n lattice of elevations over a bounding box, as an elevation provider returns it and the fetch cache stores it. | `pyntpot.maps.ElevationGrid` |
 | <span id="term-lettering"></span>lettering | Placed labels and spans plus their painted plate. | `pyntpot.maps.Lettering`, `pyntpot.maps.letter`, `pyntpot.maps.LetteringStyle` |

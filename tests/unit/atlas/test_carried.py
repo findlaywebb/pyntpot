@@ -97,6 +97,11 @@ def _country_of(regions: atlas.Regions, part: str) -> str:
         ("ISL", "Iceland"),
         ("is", "Iceland"),
         ("Wales", "Wales"),
+        ("Bosnia Herzegovina", "Bosnia and Herzegovina"),
+        ("Congo (DRC)", "Democratic Republic of the Congo"),
+        ("Tanzania (the United Republic of)", "Tanzania"),
+        ("Micronesia (Fed. States of)", "Micronesia"),
+        ("Kosovo (under UNSC res. 1244)", "Kosovo"),
     ],
     ids=lambda value: value,
 )
@@ -161,6 +166,18 @@ def test_a_continent_is_its_countries() -> None:
     assert "ESP" not in africa
     both = atlas.countries("Africa", "South America")
     assert len(both) == len(africa) + len(atlas.countries("South America"))
+
+
+@pytest.mark.parametrize(
+    ("asked", "has", "has_not"),
+    [("Western Africa", "Ghana", "Kenya"), ("caribbean", "Jamaica", "Mexico")],
+    ids=["Western Africa", "the Caribbean"],
+)
+def test_a_region_of_the_world_is_its_countries(asked: str, has: str, has_not: str) -> None:
+    """A part of a continent that the United Nations counts by is found by its name, whatever the case."""
+    names = {region.name for region in atlas.countries(asked)}
+    assert has in names
+    assert has_not not in names
 
 
 @pytest.mark.parametrize(("code", "square_km"), PUBLISHED.items(), ids=PUBLISHED)

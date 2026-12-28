@@ -180,6 +180,8 @@
 
 *[graticule]: A map's meridians and parallels.
 
+*[degree frame]: A border of dark and light bars round an atlas's map, a bar to so many degrees, with the figures outside it.
+
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 
 *[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it. A sheet's w and h count them.
@@ -198,9 +200,9 @@
 
 *[cover patches]: One four-connected piece of a single cover class on the painter's label raster; a theme's min_patch_px folds the small ones into their largest neighbour.
 
-*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
+*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, on a chart Shapes(lined=8) does, and on an atlas's map Sea(lined=6) and Lakes(lined=4) do. Not a watercourse, which is a river or a stream.
 
-*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
+*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, on a chart Shapes(lined=8) does, and on an atlas's map Sea(lined=6) and Lakes(lined=4) do. Not a watercourse, which is a river or a stream.
 
 *[dark grid]: The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground.
 

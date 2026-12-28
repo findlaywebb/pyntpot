@@ -43,7 +43,8 @@ def cut_line(points: np.ndarray, edge: Seam | Cap) -> list[np.ndarray]:
     """The pieces of a line of vectors that a map has, turned as its edge is.
 
     A pole is a line on a map that is cut along a seam, so a line that goes over one is cut there as well, and does not run
-    along it.
+    along it. One whose points are a degree apart is taken over a pole that it passes within 0.42 degrees of, and is then up to 0.31 degrees
+    longer than it was. Nowhere else is a piece longer or shorter than its line.
     """
     if len(points) < _LINE:
         return []

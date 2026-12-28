@@ -1,6 +1,6 @@
 # Letter a river's name along it
 
-GitHub issue: not opened yet
+GitHub issue: [#292](https://github.com/findlaywebb/pyntpot/issues/292)
 
 **What exists today.** `atlas.Rivers` draws the rivers of a map, each as wide as the length of river above it, and
 `atlas.rivers` finds one by name with its lines. `atlas.Names` letters seas, ranges, deserts and countries, each along a

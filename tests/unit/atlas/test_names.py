@@ -202,6 +202,47 @@ class TestAskedFor:
         assert texts.count("SAHARA") == 1
         assert texts.count("EGYPT") == 1
 
+    def test_a_country_that_is_an_island_too(self) -> None:
+        """A number asked for by the name of Iceland or of Ireland is level inside the country, as one asked for by its code is."""
+        europe = MapPanel.between(BOX, lngs=(-10.5, 40), lats=(35.5, 70.5))
+        numbers = {"ISL": "28", "IRL": "271"}
+        by_code = _by_text(Names(europe, [*numbers], called=numbers))
+        names = {"Iceland": "28", "Ireland": "271"}
+        by_name = _by_text(Names(europe, [*names], called=names))
+        assert by_name.keys() == {"28", "271"}
+        for number, word in by_name.items():
+            assert word.anchor is not None
+            assert word.anchor == by_code[number].anchor
+
+    def test_a_country_of_small_islands_has_its_name_beside_them(self) -> None:
+        """Seychelles has no room on its ground, and is lettered along the line of the group, once, whichever way it is asked for."""
+        ocean = MapPanel.between(BOX, lngs=(40, 65), lats=(-15, 2))
+        for asked in (["Seychelles"], ["islands", "countries"], ["countries", "islands"]):
+            words = [word.text for word in Names(ocean, asked).drawn(COPPER_ENGRAVING).words]
+            assert words.count("Seychelles") == 1
+            assert "SEYCHELLES" not in words
+
+    def test_a_number_is_never_on_another_country(self) -> None:
+        """Cyprus is small on a map of Europe: its number is on it or in the sea beside it, and none of it is on Turkey."""
+        europe = MapPanel.between((40, 130, 1160, 1230), lngs=(-10.5, 40), lats=(35.5, 70.5))
+        numbers = {"Turkey": "471", "Cyprus": "513"}
+        manner = replace(COPPER_ENGRAVING, type_px=17.0)
+        words = Names(europe, [*numbers], called=numbers).drawn(manner).words
+        (cyprus,) = [word for word in words if word.text == "513"]
+        turkey, _ = on_page_shapes(europe.found("Turkey").rings(), europe)
+        assert not any(holds_points(ring, _where(cyprus)).any() for ring in turkey)
+
+    def test_an_island_that_a_country_is_also_called_by(self) -> None:
+        """Great Britain is the island and not the United Kingdom."""
+        isles = MapPanel.between(BOX, lngs=(-11, 3), lats=(49, 61))
+        words = Names(isles, "Great Britain").drawn(COPPER_ENGRAVING).words
+        assert [word.text.casefold() for word in words] == ["great britain"]
+
+    def test_the_figures_of_a_number_are_not_spread(self) -> None:
+        """A number that is lettered along a sea is as close as in a line of text."""
+        words = _by_text(Names(AFRICA, "Red Sea", called={"Red Sea": "1,200"}))
+        assert words["1,200"].tracking == 0
+
     def test_the_names_of_another_language(self) -> None:
         """What `called` gives a sea is lettered along the same line."""
         (text,) = _by_text(Names(AFRICA, "Red Sea", called={"Red Sea": "Mer Rouge"}))

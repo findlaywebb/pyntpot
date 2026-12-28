@@ -199,6 +199,13 @@ class TestRefusals:
             Shaded(panel, ("NOR", "GRC"), [1, 2], steps=(2,))
         assert Shaded(panel, ("NOR", "GRC"), [1, 2], steps=(2,), accept_unequal_areas=True).groups
 
+    def test_unequal_is_over_a_tenth_among_what_has_a_number(self) -> None:
+        """On Mercator's map Belgium, 1.09 times as large at one end as at the other, is let by with Norway empty; Austria, 1.11, is not."""
+        panel = MapPanel.of(BOX, "Europe", projection=atlas.Mercator())
+        assert Shaded(panel, ("BEL", "NOR"), [1, None], steps=(2,)).groups
+        with pytest.raises(ValueError, match=r" 1\.1 times as large .* one that keeps areas"):
+            Shaded(panel, ("AUT", "NOR"), [1, None], steps=(2,))
+
     def test_a_small_country_is_fair_on_mercators_map(self) -> None:
         """Mercator's map draws Belgium to within a tenth of one scale, so it may be shaded."""
         panel = MapPanel.of(BOX, "BEL", projection=atlas.Mercator())

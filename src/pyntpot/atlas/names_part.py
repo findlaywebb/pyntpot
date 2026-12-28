@@ -11,7 +11,7 @@ room is told of in the log. Names of water are in the manner's face for words, w
 
 import logging
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache, cached_property
 
@@ -54,6 +54,8 @@ _COUNTRY_RANK = 2
 #: How much of a sea's name may be on land or close by it, how heavily each part of it that is there weighs, and how much worse a place is where any
 #: is: a letter on Gotland is a small part of "Baltic Sea" and is seen at once.
 _ASTRAY, _HEAVY, _TOUCHING = 0.4, 2.5, 0.12
+#: What stands in water: its name is on it or in the sea beside it, and other land is to it what any land is to a sea.
+_ISLES = set(_KINDS["island"])
 _STEP_DEG = 1.0
 #: Whole numbers to a degree in the line that the set has for each name.
 _SPINE_WHOLE = 50.0
@@ -63,13 +65,14 @@ _SPINE_WHOLE = 50.0
 class _Named:
     """Something with a name, and either the line it is lettered along or the outlines it is lettered in, with those of what is cut out of them and of its lakes.
 
-    `known` is its own name where the caller has it lettered otherwise.
+    `known` is its own name where the caller has it lettered otherwise. A country that is an island too has both, and the line is for where the outlines have no room.
     """
 
     text: str
     rank: int
     large: float
     water: bool = False
+    isle: bool = False
     line: np.ndarray | None = None
     outlines: Sequence[np.ndarray] = ()
     holes: Sequence[np.ndarray] = ()
@@ -83,7 +86,8 @@ class Names:
 
     `Names(africa, ("mountains", "deserts", "seas"))` letters each that is large enough on the map for its name. A caller's own
     numbers go in countries as `Names(world, "countries", called={"FRA": "68", "DEU": "84"}, within=("FRA", "DEU"))`.
-    A country's name is level, and aslant where it has no room to be, as Norway's and Portugal's have none.
+    A country's name is level, and aslant where it has no room to be, as Norway's and Portugal's have none. One that is an island too, as Iceland is, is
+    named as a country, and along the line of its islands where it has no room, as Seychelles is.
 
     Attributes:
         on: The map.
@@ -116,23 +120,13 @@ class Names:
     def _asked(self) -> tuple[list[_Named], list[_Named]]:
         """What is on the map of the names that were asked for, and of the kinds."""
         asked = asked_names("Names", self.which)
-        features = _features()
         unread = {told_apart(name): name for name in self.called}
         renamed = {told_apart(name): text for name, text in self.called.items()}
         by_kind: dict[int | str, _Named] = {}
         by_name: dict[int | str, _Named] = {}
         for each in asked:
             kind = _kind(each)
-            found: list[_Named | Region] = []
-            if kind == _COUNTRIES:
-                found = list(self.on.found(self.within))
-            elif kind:
-                found = [f for k, f in features if k in _KINDS[kind] and f.rank <= self.rank]
-            else:
-                key = told_apart(each)
-                found = [f for _, f in features if told_apart(f.text) == key]
-                found = found or [self._region(each)]
-            for thing in found:
+            for thing in self._found(each, kind):
                 own = thing.text if isinstance(thing, _Named) else thing.name
                 also = () if isinstance(thing, _Named) else (thing.code, *thing.also)
                 keys = [key for key in map(told_apart, (own, *also)) if key in renamed]
@@ -142,14 +136,34 @@ class Names:
                 if placed is not None:
                     if keys:
                         placed = replace(placed, text=renamed[keys[0]], known=own)
-                    # Asked for twice, as by its kind and by its name, a thing is lettered once.
-                    which_one = id(thing) if isinstance(thing, _Named) else thing.name
-                    (by_kind if kind else by_name)[which_one] = placed
+                    # Asked for twice, as by its kind and by its name, or as an island and a country, a thing is lettered once.
+                    which_one = own if told_apart(own) in self._own_names else id(thing)
+                    those = by_kind if kind else by_name
+                    those[which_one] = _both(those.get(which_one), placed)
         if unread:
             name = next(iter(unread.values()))
             raise ValueError(f"Names: called has {name!r}, which is not among the names asked for")
         of_a_kind = [thing for one, thing in by_kind.items() if one not in by_name]
         return list(by_name.values()), of_a_kind
+
+    def _found(self, asked: str, kind: str) -> "list[_Named | Region]":
+        """What a word asks for: all of a kind, or what has that name: features, and the country of it."""
+        features = _features()
+        if kind == _COUNTRIES:
+            return list(self.on.found(self.within))
+        if kind:
+            return [f for k, f in features if k in _KINDS[kind] and f.rank <= self.rank]
+        key = told_apart(asked)
+        found: list[_Named | Region] = [f for _, f in features if told_apart(f.text) == key]
+        if not found or key in self._own_names:
+            found.append(self._region(asked))
+        return found
+
+    @cached_property
+    def _own_names(self) -> frozenset[str]:
+        """What the countries that may be named are called, without the other names that find them: Great Britain is an island."""
+        every = self.on.countries if self.within is None else self.on.found(self.within)
+        return frozenset(told_apart(region.name) for region in every)
 
     def _region(self, name: str) -> Region:
         """The country of a name.
@@ -247,8 +261,18 @@ def _features() -> tuple[tuple[str, _Named], ...]:
     for n, kind in enumerate(map(str, held["name_kind"])):
         text = feature_name(str(held["name_text"][n]))
         # The larger of a rank is first in the set, and the smaller is less.
-        out.append((kind, _Named(text, int(held["name_rank"][n]), -n, kind in _WATER, spines[n])))
+        wet, isle = kind in _WATER, kind in _ISLES
+        thing = _Named(text, int(held["name_rank"][n]), -n, wet, isle, spines[n])
+        out.append((kind, thing))
     return tuple(out)
+
+
+def _both(one: _Named | None, other: _Named) -> _Named:
+    """Two things of one name as one: a country with the line of the island that it is."""
+    if one is None:
+        return other
+    country, island = (one, other) if one.outlines else (other, one)
+    return replace(country, line=country.line if island.line is None else island.line)
 
 
 def _kind(asked: str) -> str:
@@ -265,12 +289,26 @@ def _plural(kind: str) -> str:
 
 def _best_word(thing: _Named, taken: Taken, shore: Shore, manner: Manner) -> Setting | None:
     """A name where it has room and is least on the wrong side of the shore, or None when it has no room."""
+    inside = inside_area(thing.text, thing.outlines, thing.holes, thing.lakes, manner)
+    word = _best_of(inside, thing, taken, shore, manner) if thing.outlines else None
+    if word is not None or thing.line is None:
+        return word
+    along = along_line(thing.text, thing.line, thing.rank, manner, water=thing.water)
+    thing = replace(thing, isle=thing.isle or bool(thing.outlines))
+    return _best_of(along, thing, taken, shore, manner)
+
+
+def _best_of(
+    tried: Iterable[tuple[float, Setting]],
+    thing: _Named,
+    taken: Taken,
+    shore: Shore,
+    manner: Manner,
+) -> Setting | None:
+    """The best of the places that a name may go, or None when it has room in none."""
     best: Setting | None = None
     least = math.inf
-    if thing.line is not None:
-        tried = along_line(thing.text, thing.line, thing.rank, manner, water=thing.water)
-    else:
-        tried = inside_area(thing.text, thing.outlines, thing.holes, thing.lakes, manner)
+    own = shore.under(thing.line) if thing.isle and thing.line is not None else None
     for worse, word in tried:
         if worse >= least:
             break
@@ -278,10 +316,15 @@ def _best_word(thing: _Named, taken: Taken, shore: Shore, manner: Manner) -> Set
         if not taken.has_room(discs):
             continue
         land = shore.share(discs)
-        astray = land if thing.water else 1 - land
-        if thing.water and astray > _ASTRAY:
+        astray, across = land if thing.water else 1 - land, 0.0
+        if own is not None:
+            on_it = shore.share(discs, own)
+            # Wholly on its own ground is as good as wholly at sea, and across the coast is worse than either.
+            astray, across = max(land - on_it, 0.0), min(on_it, 1 - on_it)
+        wet = thing.water or thing.isle
+        if wet and astray > _ASTRAY:
             continue
-        cost = worse + _HEAVY * astray + (_TOUCHING if thing.water and astray else 0.0)
+        cost = worse + _HEAVY * (astray + across) + (_TOUCHING if wet and astray else 0.0)
         if cost < least:
             best, least = word, cost
     return best

@@ -5,4 +5,5 @@
 - [x] S3 amounts: `Shaded`, `StepsKey`, `Discs` (and apart, a cartogram), `Flows`, `Dots`, `AmountKey`, and `Surface` early, for the dots
 - [x] S4 an atlas's look: edging, water-lines, `Rivers`, `Lakes`, `Cities`, `Names`, `DegreeFrame`
 - [x] S5 surfaces: `Tone`, `ReliefWash`, `Hachures`, `Tints`, `Isolines`
-- [ ] S6 docs: reference, how-to, glossary, skill; what the painters asked for
+- [x] S6 docs: reference, how-to, glossary, skill (`atlas-plates`). What the painters asked for is built, or is in a note: `docs/features/atlas-names-along-rivers.md`,
+      `atlas-an-inset.md` and `atlas-what-its-pictures-draw-by-hand.md`

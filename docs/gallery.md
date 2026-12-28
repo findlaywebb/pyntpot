@@ -508,6 +508,24 @@ Every picture in these docs is painted by pyntpot from a script in `examples/`, 
 
 *Painted by `examples/how_to_hand_drawn_chart.py` (seed 4): the hours of day and of dark at Ambleside through a year.*
 
+### [Paint a map of countries](how-to/paint-a-map-of-countries.md)
+
+![A map of Britain and Ireland in the manner of an old atlas, on cream paper. Scotland is edged in ochre, England and Northern Ireland in green, Wales in blue and Ireland in red, each colour fading inward from the coast. Fine lines run round every shore and grow paler out to sea. Some forty towns are named, the seas in a spaced italic, and a frame of black and white bars has the degrees outside it.](images/how-to/map-of-countries.webp)
+
+*Painted by `examples/map_of_countries.py` (seed 1): Britain and Ireland.*
+
+![A map of Europe with each country washed in one of five colours, from cream in France, Norway and Sweden to dark red in Poland, Serbia, Turkey and Russia. Ukraine is hatched, and North Africa is bare. Meridians and parallels cross the sea and the land.](images/how-to/numbers-on-a-map-shaded.webp)
+
+*Painted by `examples/how_to_numbers_on_a_map.py` (seed 1855, step 1): the first step.*
+
+![The same map with a figure in each country: 40 in France, 340 in Germany, 608 in Poland. That of Cyprus stands in the sea beside it. The meridians stop round each.](images/how-to/numbers-on-a-map-figures.webp)
+
+*Painted by `examples/how_to_numbers_on_a_map.py` (seed 1855, step 2): the second.*
+
+![The finished map, headed The Carbon in Europe's Electricity in spaced capitals. A key in the Atlantic has a box of each colour, from under 50 grams to 400 and over, and a hatched one for no figures. The credit is under the map.](images/how-to/numbers-on-a-map-finished.webp)
+
+*Painted by `examples/how_to_numbers_on_a_map.py` (seed 1855): the carbon in Europe's electricity in 2024, from Ember's figures.*
+
 ## Reference
 
 ### [Style fields](reference/style-fields.md)

@@ -87,6 +87,39 @@ def test_an_area_cut_at_180_degrees_is_whole(tmp_path: Path) -> None:
     assert np.ptp(np.unwrap(degrees(island.rings[0])[:, 0], period=360)) == pytest.approx(3)
 
 
+@pytest.mark.parametrize("lngs", [(178, 181), (-182, -179)], ids=["past 180", "past -180"])
+def test_an_area_that_a_file_runs_on_past_180_degrees_is_the_same(
+    tmp_path: Path, lngs: tuple[float, float]
+) -> None:
+    """An outline that goes on to 181, or begins at -182, is the island that a file cut in two has."""
+    (west, east), south, north = lngs, -18, -16
+    ring = [(west, south), (east, south), (east, north), (west, north), (west, south)]
+    whole = {
+        "type": "Feature",
+        "properties": {"name": "Taveuni"},
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+    }
+    island = atlas.Regions.read(_file(tmp_path, whole), name="name")["Taveuni"]
+    assert len(island.rings) == 1
+    lng = degrees(island.rings[0])[:, 0] % 360
+    assert (lng.min(), lng.max()) == pytest.approx((178, 181))
+
+
+def test_a_side_runs_straight_in_degrees(tmp_path: Path) -> None:
+    """Between two corners 60 degrees apart on one parallel an area's side keeps to it, though the shortest way is far north of it."""
+    ring = [(-100, 40), (-40, 40), (-40, 49), (-100, 49), (-100, 40)]
+    box = {
+        "type": "Feature",
+        "properties": {"name": "a box"},
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+    }
+    area = atlas.Regions.read(_file(tmp_path, box), name="name")["a box"]
+    lats = degrees(area.rings[0])[:, 1]
+    assert len(lats) > 100
+    assert lats.max() == pytest.approx(49)
+    assert lats.min() == pytest.approx(40)
+
+
 def test_a_hole_is_left_out_and_what_fills_it_is_its_own(tmp_path: Path) -> None:
     """A square with a hole that another fills has the ring's area, and the two together have no hole."""
     path = _file(

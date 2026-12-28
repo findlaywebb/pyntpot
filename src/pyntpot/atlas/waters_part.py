@@ -113,7 +113,9 @@ class Rivers:
         for line, above in zip(river.lines, river.above_km, strict=True):
             for piece in on_page_lines([vectors(line)], self.on):
                 fine = _evenly(piece)
-                out.append((fine, _above(np.stack(self.on.read(fine), axis=1), line, above)))
+                places = np.stack(self.on.read(fine), axis=1)
+                if np.isfinite(places).any():
+                    out.append((fine, _above(_with_ends(places), line, above)))
         return out
 
     def drawn(self, manner: Manner) -> Drawn:
@@ -184,6 +186,14 @@ class Lakes:
             return on_page_shapes(lakes(*self._names).rings(), self.on)
         every = lakes_on(self.on)
         return every.water, every.islands
+
+
+def _with_ends(places: np.ndarray) -> np.ndarray:
+    """Places along a line, with the next for one that has none: an end at a globe's edge can be read as just past it."""
+    there = np.flatnonzero(np.isfinite(places).all(axis=1))
+    every = np.arange(len(places))
+    after = np.clip(np.searchsorted(there, every), 0, len(there) - 1)
+    return places[there[after]]
 
 
 def _above(places: np.ndarray, line: np.ndarray, above: np.ndarray) -> np.ndarray:

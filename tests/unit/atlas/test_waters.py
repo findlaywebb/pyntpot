@@ -180,6 +180,17 @@ class TestOnAMap:
         dry = np.any([holds_points(ring, points) for ring in bare.islands], axis=0)
         assert not (wet & ~dry).any()
 
+    @pytest.mark.parametrize(
+        "over", [(15, 20), (-40, 0), (-120, 50)], ids=["Africa", "Brazil", "Oregon"]
+    )
+    def test_a_river_goes_over_the_edge_of_a_globe(self, over: tuple[float, float]) -> None:
+        """One that is half behind the globe is drawn to its edge, no wider there than further down."""
+        globe = MapPanel.globe((0, 0, 1000, 1000), over=over)
+        reaches = Rivers(globe).reaches
+        out = np.concatenate([np.hypot(*(line - 500).T) for line, _ in reaches])
+        assert out.max() == pytest.approx(500, abs=1)
+        assert all((np.diff(above) >= 0).all() for _, above in reaches)
+
     def test_a_river_stops_at_the_border_of_the_land_it_is_asked_for(self) -> None:
         """Within Egypt the Nile begins at the 22nd parallel."""
         panel = MapPanel.of(BOX, "Africa")

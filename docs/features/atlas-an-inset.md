@@ -1,6 +1,6 @@
 # Show a second map on the same sheet, and point at a country too small for its figure
 
-GitHub issue: not opened yet
+GitHub issue: [#293](https://github.com/findlaywebb/pyntpot/issues/293)
 
 **What exists today.** A `MapPanel` is a box of the sheet, and a chart may have two. When one stands over another, as Alaska
 does beside the other states, the first map's coasts, borders, water-lines and graticule run on through the second. `Drawn`

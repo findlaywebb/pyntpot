@@ -6,8 +6,8 @@ and the painting engine's `Sheet`, `Brush`, `Canvas`, `stamp`, `wash`,
 `composite` and `Hand`. The layer packages export more.
 
 It does not re-export the layer packages' other names: `pyntpot.ink`,
-`pyntpot.letters` and `pyntpot.maps` each list their public names in their own
-`__all__`, and a name in no `__all__` is private. The providers and the cache
+`pyntpot.letters`, `pyntpot.charts`, `pyntpot.atlas` and `pyntpot.maps` each list
+their public names in their own `__all__`, and a name in no `__all__` is private. The providers and the cache
 are reached through `pyntpot.maps`. `Sheet`, `Canvas`, `wash`, `composite`,
 `Brush` and `stamp` are re-exported from `ink`; `Hand` from `letters`.
 `__version__` is the installed distribution's version.

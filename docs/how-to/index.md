@@ -35,5 +35,6 @@ Each guide solves one task and assumes you have done the [tutorials](../tutorial
 - [Paint an SVG drawing](paint-an-svg-drawing.md)
 - [Redraw and paint a drawing](redraw-and-paint-a-drawing.md)
 - [Draw a chart by hand](draw-a-chart-by-hand.md)
+- [Paint a map of countries](paint-a-map-of-countries.md)
 - [Draw your own map from vector layers](draw-your-own-map-from-vector-layers.md)
 - [Use the plates on disk in another tool](use-the-plates-in-another-tool.md)
