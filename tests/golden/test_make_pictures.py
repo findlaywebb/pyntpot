@@ -107,7 +107,11 @@ class TestAddingAPicture:
         assert '[![One dot](marks/thumbnails/one-dot.webp "One dot")](marks.md#one-dot)' in sheet
         assert "uv run python examples/pictures/one_dot.py out/" in sheet
         assert page.endswith(
-            "# Marks\n\nThe smallest pictures there are.\n\n## One dot\n\n"
+            "# Marks\n\n"
+            '<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on '
+            '<a href="https://findlaywebb.github.io/pyntpot/pictures/marks/">the documentation site</a>, '
+            "with search and a menu.</p>\n\n"
+            "The smallest pictures there are.\n\n## One dot\n\n"
             "![A blue dot on cream paper](marks/one-dot.webp)\n\n"
             "*Painted by `examples/pictures/one_dot.py`.*\n\n"
             "A disc, washed once with `wash`.\n\n"
