@@ -23,6 +23,18 @@ PLAIN = replace(COPPER_ENGRAVING, plate_mark=False)
 AFRICA = MapPanel.of(BOX, "Africa")
 SHEET = Sheet(w=640, h=640, gran_px=3, scale=1.0)
 SAHEL = ("SDN", "TCD", "NER", "MLI")
+#: Anywhere along a box 400 pixels wide, and as often at one end of it.
+ACROSS = st.integers(0, 400) | st.sampled_from((0, 1, 399, 400))
+
+
+def _stand_apart(homes: np.ndarray, radii: np.ndarray) -> None:
+    """Push discs apart in a box 400 pixels wide, and look that each is clear of the others and in it."""
+    points = pushed_apart(homes, radii, (0.0, 0.0, 400.0, 400.0), 2.0)
+    away = np.hypot(*(points[:, None] - points[None]).transpose(2, 0, 1))
+    np.fill_diagonal(away, np.inf)
+    assert (away - radii[:, None] - radii).min() > 1.9
+    assert (points >= radii[:, None]).all()
+    assert (points <= 400 - radii[:, None]).all()
 
 
 def _square_about(lng: float, lat: float, half: float) -> list[tuple[float, float]]:
@@ -217,10 +229,11 @@ class TestApart:
         assert (points - radii[:, None] >= 19.9).all()
         assert (points + radii[:, None] <= 620.1).all()
 
-    def test_too_many_for_the_map_are_refused(self) -> None:
-        """Four discs that would fill the map twice have no room, and the message says what would do."""
+    @pytest.mark.parametrize("radius", [200, 160], ids=["more than the map", "in no arrangement"])
+    def test_too_many_for_the_map_are_refused(self, radius: float) -> None:
+        """Four discs have no room if they are larger than the map together, or only too wide, and the message says what would do."""
         with pytest.raises(ValueError, match=r"no room for 4 discs .* make radius_px smaller"):
-            Discs(AFRICA, SAHEL, [1] * 4, most=1, radius_px=200, apart=True)
+            Discs(AFRICA, SAHEL, [1] * 4, most=1, radius_px=radius, apart=True)
 
     def test_a_name_with_no_room_is_left_out_with_a_word(self, caplog) -> None:
         """In a cartogram a name cannot stand beside its disc, so the log says which is left out."""
@@ -238,10 +251,36 @@ class TestApart:
         assert [word.text for word in words] == ["Sudan"]
         assert "Chad" in caplog.text
 
+    @pytest.mark.parametrize(
+        ("homes", "radii"),
+        [
+            ([(0, 0), (0, 0), (1, 0)], [1, 1, 1]),
+            ([(400, 400), (399, 400), (400, 400), (398, 400)], [30] * 4),
+            ([(x, 0) for x in range(0, 400, 25)], [25] * 16),
+            ([(1, 0), (1, 1), (0, 0), (1, 1), (0, 0), (0, 1)], [30, 1, 1, 30, 28, 2]),
+            (
+                [(0, 1), (0, 1), (0, 0), (1, 1), (1, 0), (0, 1), (0, 0)],
+                [3, 28, 1, 10, 30, 1, 30],
+            ),
+        ],
+        ids=[
+            "one corner",
+            "the other corner",
+            "an edge too short",
+            "small ones shut in",
+            "small ones that only leave when a large one gives way",
+        ],
+    )
+    def test_the_edge_of_the_map_does_not_hold_discs_together(
+        self, homes: list[tuple[int, int]], radii: list[int]
+    ) -> None:
+        """Those that it stops at one point or in one line, or that a large one shuts in there, find the room there is."""
+        _stand_apart(np.array(homes, float), np.array(radii, float))
+
     @settings(max_examples=25, deadline=None)
     @given(
         st.lists(
-            st.tuples(st.integers(0, 400), st.integers(0, 400), st.integers(1, 30)),
+            st.tuples(ACROSS, ACROSS, st.integers(1, 30)),
             min_size=1,
             max_size=20,
         )
@@ -249,12 +288,7 @@ class TestApart:
     def test_whatever_is_pushed_apart_is_apart(self, rows: list[tuple[int, int, int]]) -> None:
         """Discs anywhere, on one another or in a corner, end clear of each other and in the box."""
         table = np.array(rows, float)
-        points = pushed_apart(table[:, :2], table[:, 2], (0.0, 0.0, 400.0, 400.0), 2.0)
-        away = np.hypot(*(points[:, None] - points[None]).transpose(2, 0, 1))
-        np.fill_diagonal(away, np.inf)
-        assert (away - table[:, 2:] - table[:, 2]).min() > 1.9
-        assert (points >= table[:, 2:]).all()
-        assert (points <= 400 - table[:, 2:]).all()
+        _stand_apart(table[:, :2], table[:, 2])
 
 
 def test_a_key_is_at_the_discs_scale() -> None:

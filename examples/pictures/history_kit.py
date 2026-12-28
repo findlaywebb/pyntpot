@@ -192,7 +192,8 @@ def brush_line(
 def even(line: np.ndarray, step: float) -> np.ndarray:
     """A line with a point about every `step` pixels."""
     run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
-    at = np.linspace(0, run[-1], max(math.ceil(run[-1] / step), 8))
+    # A line may be a whole number of steps long but for a last bit, which is not the same on every machine.
+    at = np.linspace(0, run[-1], max(math.ceil(run[-1] / step - 1e-6), 8))
     return np.stack([np.interp(at, run, line[:, a]) for a in (0, 1)], 1)
 
 

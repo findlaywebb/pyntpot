@@ -67,6 +67,28 @@ def test_a_ring_holds_what_is_on_its_left() -> None:
     ]
 
 
+@pytest.mark.parametrize("off_deg", [0.0, 1e-9, 0.001, 0.1], ids=str)
+@pytest.mark.parametrize("step_deg", [1.0, 30.0], ids=["many-points", "corners-only"])
+@pytest.mark.parametrize("lat", [0.0, 5.0], ids=["by-a-side", "by-a-corner"])
+def test_a_ring_that_passes_the_place_opposite_does_not_hold_the_place(
+    off_deg: float, step_deg: float, lat: float
+) -> None:
+    """However near its edge comes to the other end of the Earth's axis through a place, the place is outside it."""
+    corners = np.array([(5, -5), (15, -5), (15, 5), (5, 5), (5, -5)], np.float64)
+    ring = vectors(along_degrees(corners, step_deg)[:-1])
+    opposite = vectors([(5 - off_deg, lat)])[0]
+    assert not holds([ring], -opposite)
+    assert holds([ring[::-1]], -opposite)
+
+
+def test_a_place_a_hair_inside_a_ring_s_corner_is_in_it() -> None:
+    """A tenth of a millimetre on the Earth from a corner is still on one side of it or the other."""
+    ring = vectors(_box(5, 0, 15, 10))
+    hair = 1e-9
+    assert holds([ring], vectors([(5 + hair, hair)])[0])
+    assert not holds([ring], vectors([(5 - hair, hair)])[0])
+
+
 def test_a_shape_with_a_hole_does_not_hold_what_is_in_the_hole() -> None:
     """Every ring has the place on its left, or it is outside."""
     rings = [vectors(_box(0, 40, 20, 60)), vectors(_box(8, 48, 12, 52)[::-1])]

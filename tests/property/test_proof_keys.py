@@ -86,6 +86,7 @@ def test_a_thing_is_varied_alike(line: np.ndarray, scale: float, seed: int) -> N
 @quick
 @given(line=lines, scale=scales, seed=st.integers(0, 9))
 @example(line=HALVES, scale=0.2, seed=0)
+@example(line=np.array([[0.0, 564.5], [77.0, 101.5]]), scale=11 / 12, seed=0)
 def test_a_fill_is_redrawn_alike(line: np.ndarray, scale: float, seed: int) -> None:
     """The edge of its colour strays, and is set down off its place, as the print's is."""
     drawn = []

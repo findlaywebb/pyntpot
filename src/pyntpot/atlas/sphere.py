@@ -129,13 +129,20 @@ def holds(rings: Sequence[np.ndarray], place: np.ndarray) -> bool:
 
 def _is_left(ring: np.ndarray) -> bool:
     """Whether the point at the front is on the left of a ring."""
-    # Seen from the point's opposite, which is then at infinity: a ring that runs anticlockwise has a bounded left.
-    flat = ring[:, 1:] / np.maximum(1 + ring[:, 0], 1e-12)[:, None]
+    # Seen from the point's opposite, which is then at infinity.
+    ahead, aside = ring[:, 0], ring[:, 1:]
+    near = aside / np.maximum(1 + ahead, 1.0)[:, None]
+    # The same again, but behind the point 1 + ahead is nearly 0 and has lost its figures.
+    far = aside * ((1 - ahead) / np.maximum((aside**2).sum(axis=1), 1e-300))[:, None]
+    flat = np.where(ahead[:, None] < 0, far, near)
     after = np.roll(flat, -1, axis=0)
     cross = flat[:, 0] * after[:, 1] - flat[:, 1] * after[:, 0]
-    turns = np.arctan2(cross, (flat * after).sum(axis=1)).sum() / (2 * np.pi)
-    around = round(float(turns))
-    return around == 1 if cross.sum() > 0 else around == 0
+    along = (flat * after).sum(axis=1)
+    around = round(float(np.arctan2(cross, along).sum() / (2 * np.pi)))
+    # Half the area on the Earth of the triangles from the point to each side. None of them has the opposite in it, so
+    # they come to the ring's left when that is without the opposite, and else to its right, under 0.
+    area = np.arctan2(cross, 1 + along).sum()
+    return around == 1 if area > 0 else around == 0
 
 
 def square_radians(ring: np.ndarray) -> float:

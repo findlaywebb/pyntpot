@@ -147,7 +147,8 @@ def _beside(
         ((x + off, y + 6), "start"),
         ((x - off, y + 6), "end"),
         ((x, y - off), "middle"),
-        ((x, y + off + 12), "middle"),
+        # A pixel more than its room: just enough would be decided by a last bit, which differs from machine to machine.
+        ((x, y + off + 13), "middle"),
     ):
         word = dataclasses.replace(pattern, anchor=place, align=align)
         if _clear(word, middles, radii + 3, taken):

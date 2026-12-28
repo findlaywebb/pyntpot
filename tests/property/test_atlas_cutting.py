@@ -38,6 +38,7 @@ def _flat_area(shapes: list[np.ndarray], projection: EqualEarth | Azimuthal) -> 
 
 @given(_LNG, _LAT, st.lists(st.floats(5, 40), min_size=5, max_size=12), _LNG)
 @settings(UNTIMED, max_examples=60)
+@example(0.0, 0.0, [5.0] * 5, 5.0)
 def test_a_shape_cut_by_a_seam_keeps_its_area(
     lng: float, lat: float, reaches: list[float], middle: float
 ) -> None:

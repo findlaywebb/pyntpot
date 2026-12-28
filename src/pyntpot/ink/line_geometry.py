@@ -21,6 +21,9 @@ import numpy.typing as npt
 
 #: Points are set this near each other, in pixels, where a line is to be bent.
 STEP_PX = 1.5
+#: Two places along a line are one when they are nearer than this share of a step: a length is not the same to the last bit
+#: on every machine or at every scale.
+_SAME = 1e-6
 #: How far a corner looks each way, in pixels.
 CORNER_REACH_PX = 4.0
 #: A corner turns over this many degrees between the reach before a point and the reach after it.
@@ -78,14 +81,21 @@ def points_at(line: np.ndarray, run: np.ndarray, where: np.ndarray) -> np.ndarra
 def dense(line: np.ndarray, step: float = STEP_PX) -> np.ndarray:
     """A line with points set between its own, none further than a step from the next."""
     run = run_along(line)
-    between = np.linspace(0.0, run[-1], math.ceil(run[-1] / step) + 1)
-    return points_at(line, run, np.union1d(run, between))
+    between = np.linspace(0.0, run[-1], _steps(run[-1], step) + 1)
+    near = _SAME * step
+    own = run[np.minimum(np.searchsorted(run, between - near), len(run) - 1)]
+    return points_at(line, run, np.union1d(run, between[own > between + near]))
 
 
 def even(line: np.ndarray, step: float) -> np.ndarray:
     """A line resampled at one spacing, at most `step`, its ends kept."""
     run = run_along(line)
-    return points_at(line, run, np.linspace(0.0, run[-1], max(math.ceil(run[-1] / step), 1) + 1))
+    return points_at(line, run, np.linspace(0.0, run[-1], max(_steps(run[-1], step), 1) + 1))
+
+
+def _steps(length: float, step: float) -> int:
+    """How many steps go into a length, the last a short one; a last bit over a whole number is not one more."""
+    return math.ceil(length / step - _SAME)
 
 
 def corners(line: np.ndarray, *, closed: bool) -> list[int]:

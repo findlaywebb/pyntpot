@@ -14,7 +14,9 @@ import numpy as np
 from pyntpot.ink import Box
 
 #: How often every disc is pulled home and pushed off the others, and how often at the most they are then pushed only.
-_ROUNDS, _LAST = 500, 4000
+_ROUNDS, _LAST = 500, 10000
+#: After how many of those last rounds a large disc gives way as far as a small one, which it may have shut in at an edge.
+_ALIKE = 2000
 #: How much of the way home a disc is pulled in the first round. It falls to nothing in the last.
 _PULL = 0.08
 #: How much of an overlap one push undoes. All are pushed at once, and with all of it they would swing to and fro.
@@ -23,6 +25,8 @@ _PUSH = 0.55
 _NONE_PX = 0.05
 #: The angle between two that stand on one point, by their rows, which is never twice the same.
 _GOLDEN = math.pi * (3 - math.sqrt(5))
+#: How far off its place each begins, and how much further in than its edge it may be stopped, in pixels.
+_ASIDE_PX = 1e-3
 
 
 def pushed_apart(points: np.ndarray, radii: np.ndarray, box: Box, gap_px: float) -> np.ndarray:
@@ -39,16 +43,28 @@ def pushed_apart(points: np.ndarray, radii: np.ndarray, box: Box, gap_px: float)
     """
     home = np.asarray(points, np.float64)
     turn = _GOLDEN * np.arange(len(home))
-    now = home + 1e-3 * np.stack([np.cos(turn), np.sin(turn)], axis=1)
+    aside = _ASIDE_PX * np.stack([np.cos(turn), np.sin(turn)], axis=1)
+    now = home + aside
     low = np.asarray(box[:2]) + radii[:, None]
     high = np.asarray(box[2:]) - radii[:, None]
     if (low > high).any():
         raise ValueError("a disc is larger than the map")
+    # Each is stopped a hair further in than the next: two at one point, or many in one line, would have no way to part.
+    inset = np.minimum(np.abs(aside), (high - low) / 2)
+    low, high = low + inset, high - inset
+    full = f"the map has no room for {len(home)} discs of this size apart: make radius_px smaller, or leave the least out"
+    # With half the gap round each, they and the paper between them are more than the box holds however they lie.
+    if math.pi * np.sum((radii + gap_px / 2) ** 2) > np.prod(
+        np.subtract(box[2:], box[:2]) + gap_px
+    ):
+        raise ValueError(full)
     apart = radii[:, None] + radii[None, :] + gap_px
     # The larger of two stands, and the smaller gives way: each is moved by the share of the other in their area.
     heavy = radii**2
     share = heavy[None, :] / np.maximum(heavy[:, None] + heavy[None, :], 1e-12)
     for n in range(_ROUNDS + _LAST):
+        if n == _ROUNDS + _ALIKE:
+            share = np.full_like(share, 0.5)
         if n < _ROUNDS:
             now = now + _PULL * (1 - n / _ROUNDS) * (home - now)
         off = now[:, None] - now[None]
@@ -59,6 +75,4 @@ def pushed_apart(points: np.ndarray, radii: np.ndarray, box: Box, gap_px: float)
             return now
         push = _PUSH * over * share / np.maximum(away, 1e-9)
         now = np.clip(now + (push[..., None] * off).sum(axis=1), low, high)
-    raise ValueError(
-        f"the map has no room for {len(home)} discs of this size apart: make radius_px smaller, or leave the least out"
-    )
+    raise ValueError(full)
