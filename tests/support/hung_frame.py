@@ -4,7 +4,7 @@ The site's gallery is a set of whole HTML documents outside the theme (ADR 0120)
 they are made from: the families, the size of every image that is there, and the words that MkDocs
 rendered of the Markdown pages, which `parts` takes apart. `document` puts a page's body between its bar
 and its foot, `link` gives one address as another page has to write it, and `image` an `<img>` with its
-size, so that nothing moves as it loads.
+size, so that nothing moves as it loads, and with the tone of its sheet to stand there until it comes.
 
 An address is a path from the site's root, `pictures/atlas/`, and a page is written at one. What is not
 there is left out: a detail with no file is taken off its wall, and a room with no lettered name has its
@@ -15,7 +15,7 @@ import html
 import posixpath
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from PIL import Image
@@ -28,6 +28,7 @@ from support.pictures import (
     detail_path,
     picture_path,
     slug,
+    thumbnail_path,
 )
 
 #: The gallery's first page, and the two orders of its index.
@@ -58,11 +59,13 @@ class Gallery:
         sizes: The width and height of every image that is there, by its path under `docs/pictures/`.
         words: The HTML that MkDocs rendered under each heading of the Markdown pages, by page and
             heading: `atlas#africa-in-hachures`, `index#paint-one-yourself`.
+        tones: The mean colour of each picture, `#rrggbb`, by its path and those of its thumbnail and its detail.
     """
 
     families: tuple[Family, ...]
     sizes: Mapping[str, tuple[int, int]]
     words: Mapping[str, str]
+    tones: Mapping[str, str] = field(default_factory=dict)
 
     def ratios(self, family: Family) -> dict[str, float]:
         """Return the width of each of a family's pictures over its height, by script."""
@@ -95,12 +98,26 @@ class Gallery:
 def read_gallery(
     held: Iterable[Family], words: Mapping[str, str], folder: Path = GALLERY_DIR
 ) -> Gallery:
-    """Return the families that have pictures, with the sizes of the images under a folder."""
-    sizes = {}
+    """Return the families that have pictures, with the sizes and the tones of the images under a folder."""
+    shown = tuple(family for family in held if family.pictures)
+    sizes, tones = {}, {}
     for path in sorted(folder.rglob("*.webp")):
         with Image.open(path) as opened:
             sizes[path.relative_to(folder).as_posix()] = opened.size
-    return Gallery(tuple(family for family in held if family.pictures), sizes, words)
+    for family in shown:
+        for each in family.pictures:
+            small = thumbnail_path(family, each)
+            if small in sizes:
+                paths = (small, picture_path(family, each), detail_path(family, each))
+                tones |= dict.fromkeys(paths, _tone(folder / small))
+    return Gallery(shown, sizes, words, tones)
+
+
+def _tone(path: Path) -> str:
+    """Return the mean colour of an image, as `#rrggbb`."""
+    with Image.open(path) as opened:
+        one = opened.convert("RGB").resize((1, 1), Image.Resampling.BOX)
+    return "#" + one.tobytes().hex()
 
 
 def parts(rendered: str) -> dict[str, str]:
@@ -137,12 +154,16 @@ def link(target: str, here: str) -> str:
 
 
 def image(gallery: Gallery, path: str, here: str, alt: str, *, first: bool = False) -> str:
-    """Return an image of `docs/pictures/` with its size. It loads when it is near, or at once when it is `first`."""
+    """Return an image of `docs/pictures/` with its size and tone.
+
+    It is asked for when it is near, or before anything else when it is `first`, which is for the first screen.
+    """
     wide, high = gallery.sizes[path]
     when = 'fetchpriority="high"' if first else 'loading="lazy"'
+    tone = f' style="--tone:{gallery.tones[path]}"' if path in gallery.tones else ""
     return (
         f'<img src="{link(FRONT + path, here)}" width="{wide}" height="{high}" '
-        f'alt="{html.escape(alt)}" {when} decoding="async">'
+        f'alt="{html.escape(alt)}"{tone} {when} decoding="async">'
     )
 
 

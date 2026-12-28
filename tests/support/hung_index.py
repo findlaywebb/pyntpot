@@ -39,7 +39,7 @@ def _entry(
     label = f"<span>{html.escape(picture.label)}</span>" if picture.label else ""
     return (
         f'<li data-find="{html.escape(" ".join(said).lower())}"><a href="{link(picture_address(family, picture), here)}">'
-        f'<span class="small">{small}</span><cite>{html.escape(picture.title)}</cite></a>{label}</li>'
+        f'<span class="small" style="--r:{gallery.ratios(family)[picture.script]:.4f}">{small}</span><cite>{html.escape(picture.title)}</cite></a>{label}</li>'
     )
 
 

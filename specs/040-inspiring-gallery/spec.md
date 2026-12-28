@@ -45,6 +45,8 @@ In use
       of the sheet is out of the window, and gone when none is. How near it is is in the address, and an address without it is full size.
 - [ ] On a phone the close view drags and pinches, and no target is under 24 pixels. Buttons, sliders and the bar's names are at least 44 high.
 - [ ] No page is wider than its window from 360 pixels up.
+- [ ] A picture that is slow to come has its place and its tone meanwhile. One that is lost is asked for again, so that it comes without a refresh, and never without end.
+- [ ] A stage is there before the slider is touched, and where it is not yet, the slider says that it is still loading.
 - [ ] Without JavaScript every picture, detail, text, table of figures and index is there, and no control that does nothing.
 - [ ] Every picture has its alt text, every page one first heading, and every slider says its value.
 - [ ] No page asks anything of another site: no CDN, font service or analytics.

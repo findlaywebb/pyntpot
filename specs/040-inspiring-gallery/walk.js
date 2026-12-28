@@ -204,6 +204,9 @@ async function sliders(staged, read) {
   if (staged) {
     await page.goto(staged);
     const range = page.locator('#at-stages'), says = page.locator('output[for="at-stages"]');
+    const before = () => page.evaluate(() => performance.getEntriesByType('resource').filter(each => each.name.includes('/stages/') && each.responseEnd).length);
+    for (let waited = 0; waited < 8000 && (await before()) < Number(await range.getAttribute('max')); waited += 200) await page.waitForTimeout(200);
+    ok('every stage is there before the slider is touched', (await before()) === Number(await range.getAttribute('max')), `${await before()} of ${await range.getAttribute('max')}`);
     ok('the stages begin at the finished sheet', /finished/.test(await says.textContent()), await says.textContent());
     await range.focus();
     for (let n = 0; n < 2; n++) await page.keyboard.press('ArrowLeft');
@@ -342,6 +345,82 @@ async function byThumb(closer) {
   await context.close();
 }
 
+// A server that is slow, and that drops what it is asked for, as GitHub's is now and then. The first time each picture is asked for
+// it is lost, by turns: an error, a broken connection, and nothing at all for as long as the page is open.
+async function slowServer(closer, staged) {
+  const lost = [route => route.fulfill({ status: 503, body: 'busy' }), route => route.abort('connectionreset'), () => {}];
+  const visit = async options => {
+    const context = await browser.newContext(options), asked = new Map();
+    await context.route(address => !address.href.startsWith(ROOT), route => route.abort());
+    await context.route(/\.webp$/, route => {
+      const address = route.request().url(), before = asked.get(address) ?? 0;
+      asked.set(address, before + 1);
+      return before ? route.continue() : lost[asked.size % lost.length](route);
+    });
+    return [context, await context.newPage(), asked];
+  };
+  // Every picture that is in sight and is not there, once they have had time to come.
+  const missing = async (page, within, ms = 25000) => {
+    const gone = () => page.evaluate(within => [...document.querySelectorAll(within)].filter(each => {
+      const box = each.getBoundingClientRect();
+      return box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !(each.complete && each.naturalWidth);
+    }).map(each => each.getAttribute('src')), within);
+    for (let waited = 0; waited < ms && (await gone()).length; waited += 500) await page.waitForTimeout(500);
+    return gone();
+  };
+  const walls = async address => {
+    const [context, page, asked] = await visit(SIZES.desktop);
+    await page.goto(address, { waitUntil: 'commit' });
+    await page.waitForSelector('footer');
+    await page.evaluate(() => scrollTo(0, 500));
+    const gone = await missing(page, 'main img');
+    ok(`a slow server: every picture in sight comes, ${short(address)}`, !gone.length, `${gone.length} missing of ${asked.size} asked for ${gone.slice(0, 3)}`);
+    ok('and none is asked for over and over', Math.max(...asked.values()) <= 4, Math.max(...asked.values()));
+    await context.close();
+  };
+  const near = async () => {
+    const [context, page, asked] = await visit(SIZES.desktop);
+    await page.goto(closer, { waitUntil: 'commit' });
+    await page.waitForSelector('.act button');
+    await page.click('text=Look closer');
+    await page.waitForTimeout(600);
+    const torn = await page.evaluate(() => [...document.querySelectorAll('.near img')].filter(each => !each.naturalWidth && getComputedStyle(each).visibility !== 'hidden').length);
+    ok('a slow server: a piece that has not come lets the picture behind it show', !torn, `${torn} show as broken`);
+    const gone = await missing(page, '.near img');
+    const tiles = await page.evaluate(() => document.querySelectorAll('.near img').length);
+    ok('a slow server: every piece of the close view comes', tiles > 3 && !gone.length, `${gone.length} missing of ${tiles}, ${asked.size} asked for`);
+    await context.close();
+  };
+  const stage = async () => {
+    const [context, page] = await visit(SIZES.desktop), says = page.locator('output[for="at-stages"]');
+    await page.goto(staged, { waitUntil: 'commit' });
+    await page.locator('#at-stages').focus();
+    for (let n = 0; n < 3; n++) {
+      await page.keyboard.press('ArrowLeft');
+      if (n) continue;
+      ok('a slow server: the slider says that a stage is still loading', /still loading/.test(await says.textContent()), await says.textContent());
+    }
+    const number = Number(await page.locator('#at-stages').inputValue()), file = `stages/${String(number).padStart(2, '0')}.webp`;
+    const came = await page.waitForFunction(file => { const over = document.querySelector('.stage'); return over?.naturalWidth > 0 && !over.hidden && over.src.endsWith(file); }, file, { timeout: 25000 }).then(() => true, () => false);
+    ok('a slow server: the stage that the slider is at comes', came, file);
+    ok('and it no longer says that it is loading', !/still loading/.test(await says.textContent()), await says.textContent());
+    await context.close();
+  };
+  // Nothing comes at all: each picture still has its place, so that nothing jumps when it does.
+  const nothing = async address => {
+    const [context, page] = await visit(SIZES.desktop);
+    await context.unroute(/\.webp$/);
+    await context.route(/\.webp$/, () => {});
+    await page.goto(address, { waitUntil: 'commit' });
+    await page.waitForSelector('footer');
+    await page.waitForTimeout(400);
+    const flat = await page.evaluate(() => [...document.querySelectorAll('main img')].filter(each => { const box = each.getBoundingClientRect(); return box.width < 20 || box.height < 20; }).length);
+    ok(`with no picture there, each has its place, ${short(address)}`, !flat, `${flat} have none`);
+    await context.close();
+  };
+  await Promise.all([walls(FRONT), walls(FRONT + 'natural-history/'), closer && near(), staged && stage(), ...['', 'by-room/', 'atlas/'].map(each => nothing(FRONT + each)), closer && nothing(closer)]);
+}
+
 async function withoutScript(pages, pictures) {
   const [context, page] = await visitor({ ...SIZES.desktop, javaScriptEnabled: false });
   const picture = [...pages.keys()].find(each => /pictures\/[^/]+\/[^/]+\/$/.test(each));
@@ -391,6 +470,7 @@ async function fromTheSite() {
   await everyPage(pages);
   await shifts([FRONT, FRONT + 'atlas/', closer, staged, read, FRONT + 'by-room/'].filter(Boolean));
   if (closer) await byThumb(closer);
+  await slowServer(closer, staged);
   await withoutScript(pages, single.length);
   await fromTheSite();
   ok('the hung pages ask nothing of another site', !refusedHere.size, [...refusedHere].join(' '));

@@ -24,7 +24,9 @@
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--wall); color: var(--ink); font: 17px/1.6 var(--text); overflow-x: clip; }
-img { display: block; max-width: 100%; height: auto; }
+/* The tone of a sheet stands in its place until it comes. Where a picture may not fill its box there is none. */
+img { display: block; max-width: 100%; height: auto; background: var(--tone, none); }
+.facing figure:not(.detail) img, .beside img { background: none; }
 figure, h1, h2, p, ul, cite { margin: 0; padding: 0; }
 cite { font-style: normal; }
 header a, figure a, figcaption a, .room-head a, .jump a, .ways a, .smalls a, .beside a, .next a { text-decoration: none; }
@@ -235,7 +237,7 @@ dialog { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 
 .group h2 a { font: 400 16px/1.6 var(--text); display: inline-block; }
 .smalls { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 40px clamp(20px, 2.6vw, 40px); margin-top: 28px; }
 .small { display: flex; height: 170px; align-items: flex-end; }
-.small img { max-height: 170px; width: auto; object-fit: contain; object-position: left bottom; }
+.small img { width: min(100%, calc(170px * var(--r))); }
 .smalls cite { display: block; margin-top: 12px; line-height: 1.35; }
 .smalls li > span { display: block; color: var(--soft); font-size: 15px; line-height: 1.4; margin-top: 2px; }
 

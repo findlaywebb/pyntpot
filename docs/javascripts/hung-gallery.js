@@ -1,5 +1,6 @@
 // The hung gallery's one script. Without it the pages are whole: every picture, detail, word, table and index is in them.
-// It adds the close view, the stages, the readings, the box that narrows the index, and the mark on the room in front of you.
+// It adds the close view, the stages, the readings, the box that narrows the index, and the mark on the room in front of you,
+// and it asks again for a picture that does not come.
 // The pages are written by tests/support/hung_*.py. No library, no build step, and nothing asked of another site.
 'use strict';
 const $ = (selector, within = document) => within.querySelector(selector);
@@ -10,6 +11,42 @@ const make = (tag, properties = {}, ...children) => {
   return made;
 };
 const clamp = (value, least, most) => Math.min(Math.max(value, least), most);
+
+// A picture that does not come. GitHub is slow to find a file that nobody has asked it for in ten minutes, and a browser asks
+// once. So a picture that failed, or of which nothing is there eight seconds after it came near, is asked for again, up to five
+// times, each after a longer wait and no two at one moment.
+const WAITS = [500, 2000, 5000, 12000, 30000], tried = new WeakMap(), asking = new WeakSet();
+const came = picture => picture.complete && picture.naturalWidth > 0;
+async function askAgain(picture) {
+  const times = tried.get(picture) ?? 0;
+  if (asking.has(picture) || times === WAITS.length) return;
+  asking.add(picture);
+  tried.set(picture, times + 1);
+  await new Promise(go => setTimeout(go, WAITS[times] * (1 + Math.random() / 2)));
+  // The browser keeps what this brings, and the picture is then set from it. The first asking may have been answered meanwhile.
+  const bring = async () => {
+    const answer = await fetch(picture.src, { cache: 'reload', signal: AbortSignal.timeout(20000) });
+    return answer.ok && (await answer.blob()).size > 0;
+  };
+  const got = came(picture) || await bring().catch(() => false);
+  asking.delete(picture);
+  if (!got) askAgain(picture);
+  else if (!came(picture)) picture.src = picture.src;
+}
+const askIfLate = picture => setTimeout(() => { if (!picture.complete && !picture.naturalWidth) askAgain(picture); }, 8000);
+function watchPictures() {
+  const failed = () => $$('img').filter(picture => picture.src && picture.complete && !picture.naturalWidth);
+  document.addEventListener('error', event => { if (event.target.src) askAgain(event.target); }, true);
+  failed().forEach(askAgain);
+  // Back from the page before, or back on the network, with some still missing.
+  const afresh = () => failed().forEach(picture => { tried.delete(picture); askAgain(picture); });
+  for (const back of ['pageshow', 'online']) addEventListener(back, afresh);
+  // A browser asks for a picture further down the page when it is about a screen away.
+  const near = new IntersectionObserver(seen => {
+    for (const { isIntersecting, target } of seen) if (isIntersecting) { near.unobserve(target); askIfLate(target); }
+  }, { rootMargin: '100%' });
+  $$('img').forEach(picture => near.observe(picture));
+}
 
 // The bar. On the first page it marks the room in front of you, and on a phone it keeps the marked name in sight.
 function markRooms() {
@@ -112,10 +149,12 @@ function closeView({ size: [wide, high], tile, small }) {
         Object.assign(piece.style, {
           left: share(column * tile, wide), top: share(row * tile, high),
           width: share(Math.min(tile, wide - column * tile), wide), height: share(Math.min(tile, high - row * tile), high),
+          visibility: 'hidden',
         });
-        // Where a tile cannot be had the picture behind it shows, larger and softer.
-        piece.addEventListener('error', () => piece.remove());
+        // Until a tile is there, or where it cannot be had, the picture behind it shows, larger and softer.
+        piece.addEventListener('load', () => { piece.style.visibility = ''; });
         whole.append(piece);
+        askIfLate(piece);
       }
     }
   };
@@ -222,26 +261,33 @@ function slider(name, count, move) {
 // The stages: the sheet as it stood after each painting call of its own script. The last of them is nearly the
 // finished picture and not always quite, so the slider's last place is the finished picture itself.
 function showStages(stages) {
-  const last = stages.length - 1, over = make('img', { alt: '', className: 'stage', hidden: true }), loaded = new Map();
-  $('.sheet').append(over);
+  const last = stages.length - 1, held = new Map();
+  let asked = last, shown = null;
   const load = number => {
-    if (!loaded.has(number)) {
-      const stage = make('img', { src: `stages/${String(number).padStart(2, '0')}.webp` });
-      loaded.set(number, stage.decode().then(() => stage.src));
+    if (!held.has(number)) {
+      const stage = make('img', { alt: '', className: 'stage', decoding: 'sync', src: `stages/${String(number).padStart(2, '0')}.webp` });
+      stage.addEventListener('load', () => { if (asked === number) show(); });
+      stage.addEventListener('error', () => askAgain(stage));
+      askIfLate(stage);
+      held.set(number, stage);
     }
-    return loaded.get(number);
+    return held.get(number);
   };
-  let asked = last;
-  const { range, say } = slider('Stages', stages.length, async number => {
-    asked = number;
-    const words = `${number + 1} of ${last + 1}: ${number === last ? 'finished' : stages[number].says}`;
-    if (number === last) { say(words); over.hidden = true; return; }
-    say(words, ' ', make('code', { textContent: stages[number].by }));
-    const source = await load(number).catch(() => null);
-    if (asked === number && source) { over.src = source; over.hidden = false; }
-  });
-  say(`${last + 1} of ${last + 1}: finished`);
-  const all = () => stages.slice(0, last).forEach((_, number) => load(number).catch(() => null));
+  const { range, say } = slider('Stages', stages.length, number => { asked = number; show(); });
+  function show() {
+    const stage = asked === last ? null : load(asked), words = `${asked + 1} of ${last + 1}: ${stage ? stages[asked].says : 'finished'}`;
+    if (stage && !came(stage)) { say(words + ', still loading'); return; }
+    shown?.remove();
+    shown = stage;
+    if (!stage) { say(words); return; }
+    $('.sheet a').after(stage);
+    say(words, ' ', make('code', { textContent: stages[asked].by }));
+  }
+  show();
+  // They come after the page's own pictures, so that each is there when the slider passes it. A visitor who saves data has them
+  // when the slider is taken hold of.
+  const all = () => stages.slice(0, last).forEach((_, number) => load(number));
+  if (!navigator.connection?.saveData) addEventListener('load', all, { once: true });
   for (const near of ['pointerenter', 'focus']) range.addEventListener(near, all, { once: true });
 }
 
@@ -276,6 +322,7 @@ function showReadings({ name, near, marks }) {
   });
 }
 
+watchPictures();
 markRooms();
 if ($('.find')) narrowIndex($('.find'));
 if ($('#data')) {
