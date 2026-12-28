@@ -4,7 +4,8 @@ Key function: `hatch`, which turns a tone and a direction into strokes, as point
 and `ink_lines` take.
 
 It inks nothing and chooses no nib: a caller tapers, colours and lays the strokes. It draws one
-set of strokes that do not cross each other; crossed hatching is two calls laid together.
+set of strokes that do not cross each other; crossed hatching is two calls laid together. Strokes that
+run from one height of a hill to the next are `hatch_rows`'s.
 
 Invariants: every point of a stroke has a pixel under it whose tone is over 0; no point of a
 stroke comes nearer to an earlier stroke's points than 0.55 of the spacing where it lies; no

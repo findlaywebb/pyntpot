@@ -18,7 +18,7 @@ import numpy as np
 
 from pyntpot.charts.colour_laying import lay_colour, lay_stripe
 from pyntpot.charts.drawn import ChartPart, Coloured, Drawn, Inked
-from pyntpot.charts.giving_way import giving_way
+from pyntpot.charts.giving_way import given_way
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.off_the_page import told_of_what_is_off
 from pyntpot.charts.page_words import credit_rows, note_rows, set_over
@@ -78,17 +78,11 @@ class Chart:
     def drawn(self) -> tuple[Drawn, ...]:
         """What every part wants drawn, the title and the note last, in full-size pixels.
 
-        A part with no colour of its own takes the first of the manner's pots that no part before it took.
+        A part with no colour of its own takes the first of the manner's pots that no part before it took, and a key to
+        a part those that its part did.
         """
         manner = fitted(self.manner, self.size)
-        out: list[Drawn] = []
-        pots = manner.pots
-        for part in self.parts:
-            drawn = part.drawn(dataclasses.replace(manner, pots=pots))
-            used = {each.colour for each in (*drawn.colours, *drawn.stripes)}
-            fresh = tuple(pot for pot in pots if pot not in used)
-            pots = fresh + tuple(pot for pot in pots if pot in used)
-            out.append(drawn)
+        out = _in_turn(self.parts, manner)
         if self.title:
             out.append(Drawn(words=set_over(self.title, out, self.size, manner)))
         credit = credit_rows(self.credit, self.size, manner) if self.credit else ()
@@ -99,6 +93,22 @@ class Chart:
         for part in out:
             told_of_what_is_off(part, self.size)
         return tuple(out)
+
+
+def _in_turn(parts: Sequence[ChartPart], manner: Manner) -> list[Drawn]:
+    """What each part wants drawn, in the parts' order, each from the pots that are left to it."""
+    places = {id(part): n for n, part in enumerate(parts)}
+    keyed = [places.get(id(getattr(part, "pots_of", None))) for part in parts]
+    # A key that stands before its part is drawn once its part has been.
+    after = [n if of is None else max(n, of) for n, of in enumerate(keyed)]
+    out, handed, pots = [Drawn()] * len(parts), [manner.pots] * len(parts), manner.pots
+    for n in sorted(range(len(parts)), key=lambda n: (after[n], n < after[n])):
+        of = keyed[n]
+        handed[n] = pots if of is None else handed[of]
+        out[n] = parts[n].drawn(dataclasses.replace(manner, pots=handed[n]))
+        used = {each.colour for each in (*out[n].colours, *out[n].stripes)}
+        pots = tuple(sorted(pots, key=used.__contains__))
+    return out
 
 
 @dataclass(eq=False)
@@ -234,9 +244,7 @@ def _inks(
     for n, each in enumerate(lines):
         _refuse_gaps(each)
         if each.gives_way:
-            each = dataclasses.replace(  # noqa: PLW2901 - the same lines, shortened
-                each, lines=giving_way(each.lines, solid, words, chart.size)
-            )
+            each = given_way(each, solid, words, chart.size)  # noqa: PLW2901 - the same, shortened
         colour = Colour(each.colour) if each.colour else manner.black
         _add(free, colour, _inked(each, sheet, manner, seed + n))
     for n, box in enumerate(box for part in drawn for box in part.borders):
@@ -276,7 +284,8 @@ def _inked(part: Inked, sheet: Sheet, manner: Manner, seed: int) -> np.ndarray:
         strokes = dashes(strokes, pattern_px=part.dash_px, seed=seed)
     if not strokes:
         return np.zeros((sheet.h, sheet.w), np.float32)
-    return ink_lines([stroke * sheet.scale for stroke in strokes], pen, sheet, seed=seed)
+    placed = [stroke * sheet.scale for stroke in strokes]
+    return ink_lines(placed, pen, sheet, seed=seed, widths=part.widths)
 
 
 def _letters(

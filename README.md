@@ -26,13 +26,15 @@ pyntpot is a Python library that paints. It works the way a watercolourist does:
 with a tooth to it, washes that dry darker at their edges, brushes that run dry and
 need reloading, pigments glazed one over another, and names lettered with a nib.
 
-It comes in three layers; use as much as you need:
+It comes in five packages; use as much as you need:
 
 - `pyntpot.ink` paints: paper, washes, brushes and pigments.
 - `pyntpot.letters` writes: hand lettering with a nib.
+- `pyntpot.charts` draws charts by hand from a table of figures.
+- `pyntpot.atlas` paints countries, continents and the whole Earth.
 - `pyntpot.maps` turns a GPX track into a painted map, from OpenStreetMap and elevation data.
 
-Painting and lettering work offline. A map fetches its data the first time and paints
+All but the last work offline. A route map fetches its data the first time and paints
 from a local cache after that.
 
 ## Gallery

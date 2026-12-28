@@ -60,4 +60,10 @@ E. Command, example, docs
   - **Open, and worth a test:** how a second pull of a line is set aside and how far a line goes over itself again (`_set_aside`, `_pulls`,
     `_second_pass` in `line_redrawing.py`), the drift of a crisp wash (`Drift.of`), meetings of three edges (`shared_edges.py`), and the
     options of a written gradient (`svg_writing.py`).
+  - **The review's fixes before the release**, sampled: of the 108 mutants drawn at random from the functions it changed here and in 029,
+    88 are of this spec, and 10 survived. Six are killed by new tests: a gap that is not finite, a butt dot under a brush, the dashes between two
+    that meet, a stroke that runs off to the left or up, a point too far away on one axis only, and an arc's large flag. Four change
+    nothing, as read: `strict=` on lists of one length, the number the first group is told apart by, the spacing that is checked when none is given,
+    and an element with no id held against a rule for `#None`. No survivor showed a fault. Of 13 changes by hand to the limits
+    and the other numbers those functions go by, three survived, and are killed now: `wait` and `outline_px` under 0, and `body_varies` just over 10.
 - [x] Gates green. The two tests of the picture gallery that waited for other specs' pictures pass since those were merged.

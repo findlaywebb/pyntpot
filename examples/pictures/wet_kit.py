@@ -35,8 +35,8 @@ logger = logging.getLogger(__name__)
 #: The board's width in cells, whatever the picture's.
 BOARD = 720
 
-#: How much of each pigment a fill is given, by name: a number, or a field of the board.
-Colours = Mapping[str, float | np.ndarray]
+#: How much of each pigment a fill is given, by name or by the pigment itself: a number, or a field of the board.
+Colours = Mapping[str, float | np.ndarray] | Mapping[str | Pigment, float | np.ndarray]
 
 
 @dataclasses.dataclass(frozen=True)

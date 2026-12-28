@@ -6,16 +6,19 @@ Each works over a window of the sheet round its own shapes, so a small shape cos
 painter does.
 
 Invariants: what a colour misses its outline by is at most the manner's `miss_px`; each layer is the size of the
-sheet.
+sheet; colour that is laid evenly comes to the same amount about every place inside it, whatever the shape.
 """
 
+import math
 from collections.abc import Sequence
+from dataclasses import replace
 from functools import partial
 
 import numpy as np
+from PIL import Image
 
 from pyntpot.charts.brushing import brushed
-from pyntpot.charts.drawn import Coloured, Striped
+from pyntpot.charts.drawn import Coloured, Striped, Tone
 from pyntpot.charts.manner import Colouring
 from pyntpot.charts.unevenness import Window, slow_noise, wander
 from pyntpot.ink import (
@@ -35,6 +38,8 @@ from pyntpot.ink.keyed import keyed_rng
 
 #: How a thin wash dries on a print: a crisp edge, darker there, and the paper's tooth showing through it.
 _TINTED = WashOptions(wobble=2.0, dry=1.4, rim_px=4.5, gran=0.30, uneven=0.30, tooth=0.40)
+#: The same where the brush kept it level: a narrow edge, so that a sample in a key is no darker inside than a country is.
+_LEVEL = replace(_TINTED, uneven=0.0, rim_px=2.2)
 #: The same from a small brush, for a stripe.
 _LINED = WashOptions(wobble=1.2, dry=1.1, rim_px=2.4, gran=0.30, uneven=0.40, tooth=0.46)
 #: The room left round what is laid in a window, in full-size pixels.
@@ -50,8 +55,18 @@ _CLEAR, _TINT_CLEAR, _GRAIN_CLEAR, _COVERS = 0.14, 0.5, 0.35, 0.95
 #: empty, how much more for each part it is thicker, and how much more where it was full.
 _THINNER, _THICKER = 0.60, 1.25
 _EVEN, _STREAK, _FULL = 0.20, 0.85, 0.28
+#: How far round a place colour that is laid evenly comes to the same, in full-size pixels: crayon, and the hairs of a brush.
+_LEVEL_PX, _HAIRS_PX = 24.0, 8.0
+#: The most and the least that levelling multiplies a colour by.
+_LIFTED = 2.0
+#: How dark the edge of a level wash is, as a share of its body.
+_LEVEL_EDGE = 0.35
 #: How many members a layer has that says how clear it is.
 _WITH_CLEARNESS = 3
+#: How much of the brush's strokes is left where body colour is blended from dark to pale, as in the shade of a hill.
+_BLENDED = 0.12
+#: Under this there is no colour to speak of.
+_NOTHING = 1e-4
 _WHITE, _DEEP = np.ones(3, np.float32), np.array([0.13, 0.11, 0.10], np.float32)
 
 
@@ -91,11 +106,10 @@ def lay_colour(
     colour = rgb(pigment(part.colour).colour)
     match how.kind:
         case "wash":
-            body = how.body * _pooled(window, seed)
-            laid = wash(loose, paper, body=body, pool=0.8 * body, options=_TINTED)
+            laid = _washed(loose, paper, window, how.body, seed, even=part.even)
             layers = [(np.clip(laid * _strengths(part, window), 0, 1), colour, _CLEAR)]
         case "crayon":
-            layers = _printed(strength, paper, window, (colour, how), seed)
+            layers = _printed(strength, paper, window, (colour, how), seed, even=part.even)
         case "gouache":
             layers = _gouache(part, strength, window, how.body, seed)
     if not onto:
@@ -186,6 +200,8 @@ def _strengths(part: Coloured, window: Window) -> np.ndarray | float:
     """How strong the colour is over the window: each shape's own strength, running into the next's."""
     if isinstance(part.strength, int | float):
         return float(part.strength)
+    if isinstance(part.strength, Tone):
+        return _toned(part.strength, window)
     total, weight = (np.full((window.h, window.w), 1e-4, np.float32) for _ in range(2))
     for shape, strength in zip(part.shapes, part.strength, strict=True):
         points = _in_window([shape], window)[0]
@@ -199,6 +215,40 @@ def _strengths(part: Coloured, window: Window) -> np.ndarray | float:
         weight[at] += own
     soft = 7.0 * window.scale
     return blurred(total, soft) / np.maximum(blurred(weight, soft), 1e-4)
+
+
+def _toned(tone: Tone, window: Window) -> np.ndarray:
+    """A tone over a window, brought down to a proof without a grain of its own."""
+    out = np.zeros((window.h, window.w), np.float32)
+    left, top, right, foot = tone.box
+    rows, columns = tone.values.shape
+    (first, last), (above, below) = (
+        (
+            max(math.ceil(low * window.scale - 0.5 - at), 0),
+            min(math.floor(high * window.scale + 0.5 - at), size),
+        )
+        for low, high, at, size in (
+            (left, right, window.left, window.w),
+            (top, foot, window.top, window.h),
+        )
+    )
+    if last <= first or below <= above:
+        return out
+    # The page's pixels as places in the array, whose own cells are one across.
+    across, down = columns / (right - left), rows / (foot - top)
+    x = ((np.array([first, last]) + window.left) / window.scale - left) * across
+    y = ((np.array([above, below]) + window.top) / window.scale - top) * down
+    source = (
+        max(float(x[0]), 0.0),
+        max(float(y[0]), 0.0),
+        min(float(x[1]), float(columns)),
+        min(float(y[1]), float(rows)),
+    )
+    laid = Image.fromarray(np.asarray(tone.values, np.float32)).resize(
+        (last - first, below - above), Image.Resampling.BILINEAR, box=source
+    )
+    out[above:below, first:last] = np.maximum(np.asarray(laid), 0)
+    return out
 
 
 def _pooled(window: Window, seed: int) -> np.ndarray:
@@ -220,21 +270,53 @@ def _printed(
     window: Window,
     colour: tuple[np.ndarray, Colouring],
     seed: int,
+    *,
+    even: bool,
 ) -> list[PigmentLayer]:
     """A tint printed from its stones: flat and pale, a crayon's grain over it, and a sparser, darker grain."""
     ink, how = colour
     body = how.body
     rng = keyed_rng(seed, "crayon")
-    cloud = 0.86 + 0.28 * slow_noise(window, (300, 380), seed, "cloud")
+    cloud = 1.0 if even else 0.86 + 0.28 * slow_noise(window, (300, 380), seed, "cloud")
     tone = np.clip(loose * cloud, 0, 1).astype(np.float32)
     grain = partial(tint, sheet=paper, grain_px=how.grain_px, angle=float(rng.uniform(0, 3)))
-    first = grain(np.clip(0.93 * body * tone, 0, 1), seed=seed)
-    second = grain(np.clip(0.40 * body * tone, 0, 1), seed=seed + 7)
+    asked = [np.clip(share * body * tone, 0, 1) for share in (0.93, 0.40)]
+    first, second = (grain(each, seed=seed + own) for each, own in zip(asked, (0, 7), strict=True))
+    if even:
+        reach = _LEVEL_PX * window.scale
+        first, second = (
+            _levelled(laid, each, reach) for laid, each in zip((first, second), asked, strict=True)
+        )
     return [
         (np.clip(0.27 * body * loose * cloud, 0, 1), _mixed(ink, _WHITE, 0.5), _TINT_CLEAR),
         (0.62 * first, ink, _GRAIN_CLEAR),
         (0.55 * second, _mixed(ink, _DEEP, 0.45), 0.3),
     ]
+
+
+def _washed(
+    cover: np.ndarray, paper: Sheet, window: Window, body: float, seed: int, *, even: bool
+) -> np.ndarray:
+    """A thin wash: pooled, or as deep in one place as in another and in a small shape as in a large one, with a narrow edge."""
+    if not even:
+        deep = body * _pooled(window, seed)
+        return wash(cover, paper, body=deep, pool=0.8 * deep, options=_TINTED)
+    laid = wash(cover, paper, body=body, pool=_LEVEL_EDGE * body, options=_LEVEL)
+    # What drifts is the paper's grain, which is read where there is no edge: a wash is thin along its own.
+    everywhere = np.ones_like(cover)
+    grain = wash(everywhere, paper, body=body, pool=0.0, options=_LEVEL)
+    return laid * _lift(grain, body * everywhere, _LEVEL_PX * paper.scale)
+
+
+def _levelled(laid: np.ndarray, asked: np.ndarray, reach_px: float) -> np.ndarray:
+    """A colour's grain with its slow drift taken out: about every place there is as much of it as was asked for."""
+    return np.clip(laid * _lift(laid, asked, reach_px), 0, None)
+
+
+def _lift(laid: np.ndarray, asked: np.ndarray, reach_px: float) -> np.ndarray:
+    """What a colour is multiplied by at each place for there to be as much about it as was asked for."""
+    there, meant = blurred(laid, reach_px), blurred(asked, reach_px)
+    return np.clip(meant / np.maximum(there, _NOTHING), 1 / _LIFTED, _LIFTED)
 
 
 def _gouache(
@@ -246,6 +328,11 @@ def _gouache(
     thick, full = brushed(ring, way, window, seed)
     colour = rgb(pigment(part.colour).colour)
     puddle = slow_noise(window, (260, 260), seed, "puddle") - 0.5
+    if part.even:
+        thick = _levelled(thick, np.ones_like(thick), _HAIRS_PX * window.scale)
+        full, puddle = np.zeros_like(full), np.zeros_like(puddle)
+    if isinstance(part.strength, Tone):
+        thick = 1 + _BLENDED * (thick - 1)
     deep = np.clip(_EVEN + _STREAK * (thick - 1) + _FULL * full + 0.3 * puddle, 0, 0.9)
     laid = cover * np.clip(body + 0.30 * (thick - 1), 0, 0.98)
     return [

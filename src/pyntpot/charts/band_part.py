@@ -18,6 +18,7 @@ from typing import Literal
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import figure_text
@@ -92,7 +93,7 @@ class FlowBand:
 
     def __post_init__(self) -> None:
         """Refuse a table that is no band."""
-        path, amounts = np.asarray(self.path, np.float64), self._amounts()
+        path, amounts = read_column(self.path, np.float64), self._amounts()
         count = len(path)
         if count < 2 or len(amounts) not in {count - 1, count}:  # noqa: PLR2004 - a way has two ends
             raise ValueError(

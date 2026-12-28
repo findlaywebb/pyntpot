@@ -60,6 +60,7 @@ every page are generated from this file: after an edit, run
 | treatment | One row of the brush sheet, `1` to `8`: [how a brush behaves](https://findlaywebb.github.io/pyntpot/reference/brushes/), how dark, how many bristles, how dry, whatever its width and ink. | `pyntpot.ink.brush_from_id` | treatment, treatments |
 | dab | One small mark of a brush pressed and lifted rather than pulled: the wood's texture is laid in dabs. | | dab, dabs |
 | hatching | Tone made of pen strokes laid side by side, closer together where it is darker; `hatch` gives the strokes and `ink_lines` inks them. | `pyntpot.ink.hatch`, `pyntpot.ink.ink_lines` | hatching, Hatching |
+| hachure | A pen stroke straight down the fall of a hill. Old maps lay them in rows, each between two heights, thicker on the side away from the light; `hatch_rows` gives them. | `pyntpot.ink.hatch_rows`, `pyntpot.ink.HatchedRows` | hachure, hachures |
 | looseness | How far a line redrawn by hand strays from the line it was: a setting for each fault, all 0 until set. | `pyntpot.ink.Looseness` | no |
 | sway | The slow stray of a drawn line to either side, over some tens of pixels. | `pyntpot.ink.Looseness` | no |
 | tremor | The quick shake of a drawn line, over a few pixels. | `pyntpot.ink.Looseness` | no |
@@ -127,6 +128,22 @@ every page are generated from this file: after an edit, run
 | coil | Amounts as lengths of ribbon wound from the outside in, one ribbon or several side by side. | `pyntpot.charts.Coil` | no |
 | flow band | A way across a panel, as wide as the amount that goes along it. | `pyntpot.charts.FlowBand` | flow band, flow bands |
 
+### Atlas
+
+| Term | Meaning | In the code | Tooltip |
+| --- | --- | --- | --- |
+| atlas | The part of the package that paints countries, continents and the whole Earth; a `map` is the picture of one track. | `pyntpot.atlas` | no |
+| map panel | A panel whose two values are a longitude and a latitude: a box, and how the Earth is laid flat in it. | `pyntpot.atlas.MapPanel` | map panel, map panels |
+| globe projection | A way to lay the round Earth flat. `pyntpot.maps.Projection` is another thing: one track's degrees as metres. | `pyntpot.atlas.GlobeProjection` | no |
+| region | An area with a name and often a code: a country, a part of one, or a county from a file. | `pyntpot.atlas.Region` | no |
+| coast | Where land meets water on an atlas's map. | `pyntpot.atlas.Land` | no |
+| border | Where two regions meet on an atlas's map. A disputed one is drawn broken. | `pyntpot.atlas.Land` | no |
+| rim | The edge of an atlas's map itself: its box, a globe's circle or the oval of the world. | `pyntpot.atlas.MapPanel` | no |
+| graticule | A map's meridians and parallels. | `pyntpot.atlas.Graticule` | graticule |
+| degree frame | A border of dark and light bars round an atlas's map, a bar to so many degrees, with the figures outside it. | `pyntpot.atlas.DegreeFrame` | degree frame |
+| edging | A country's colour laid in a band along the inside of its coast and its borders, and fading inland. | `pyntpot.atlas.Land` | no |
+| city | A town of any size that an atlas's map marks with a dot and a name. A `place` is a settlement that a caller names for a route map. | `pyntpot.atlas.City` | no |
+
 ### Maps
 
 | Term | Meaning | In the code | Tooltip |
@@ -144,7 +161,7 @@ every page are generated from this file: after an edit, run
 | ribbon | [The trimmed extent of the painted ground](https://findlaywebb.github.io/pyntpot/reference/style-fields/#ribbon) round the track: the washes stop at its edge and the paper shows beyond it; its radius grows with the root of the track's box. | `pyntpot.maps.Style`, `pyntpot.maps.RibbonStyle` | ribbon |
 | cover class | [The kind of a land cover area](https://findlaywebb.github.io/pyntpot/reference/style-fields/#cover), such as wood, meadow or water, by which the style picks its pigment and wash. | `pyntpot.maps.Style`, `pyntpot.maps.CoverStyle` | cover class, cover classes |
 | cover patch | One four-connected piece of a single cover class on the painter's label raster; a theme's `min_patch_px` folds the small ones into their largest neighbour. | `pyntpot.maps.painter.patches.patches` | cover patch, cover patches |
-| water-line | One of [the fading lines](https://findlaywebb.github.io/pyntpot/how-to/draw-water-lines-and-bridges/#line-the-shores) that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's `water_lines` says how many, and on a chart `Shapes(lined=8)` does. Not a watercourse, which is a river or a stream. | `pyntpot.maps.BasemapStyle`, `pyntpot.charts.Shapes` | water-line, water-lines |
+| water-line | One of [the fading lines](https://findlaywebb.github.io/pyntpot/how-to/draw-water-lines-and-bridges/#line-the-shores) that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's `water_lines` says how many, on a chart `Shapes(lined=8)` does, and on an atlas's map `Sea(lined=6)` and `Lakes(lined=4)` do. Not a watercourse, which is a river or a stream. | `pyntpot.maps.BasemapStyle`, `pyntpot.charts.Shapes`, `pyntpot.atlas.Sea` | water-line, water-lines |
 | dark grid | The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground. | `pyntpot.maps.DarkGrid` | dark grid |
 | elevation grid | An n by n lattice of elevations over a bounding box, as an elevation provider returns it and the fetch cache stores it. | `pyntpot.maps.ElevationGrid` | elevation grid, elevation grids |
 | lettering | Placed labels and spans plus their painted plate. | `pyntpot.maps.Lettering`, `pyntpot.maps.letter`, `pyntpot.maps.LetteringStyle` | no |

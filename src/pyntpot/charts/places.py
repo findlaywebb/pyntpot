@@ -1,7 +1,8 @@
 """Places: where on the sheet a chart is drawn, and where in it a value falls.
 
 Key types: `Panel`, a box with a measure across it and one up it; `Dial`, a circle whose wedges have the area, or
-the angle, that a number asks for.
+the angle, that a number asks for; `PanelLike`, what those and a map have in common: where two values fall, and
+the values at a point.
 
 They draw nothing. Everything they give is in full-size pixels, y down, as arrays of points.
 
@@ -10,11 +11,12 @@ Invariants: `read` undoes `at`; on a dial an area is in proportion to its amount
 
 import math
 from dataclasses import dataclass
-from typing import Self
+from typing import Protocol, Self
 
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.measures import Linear, Measure
 from pyntpot.ink import Box, Point
 
@@ -22,6 +24,18 @@ from pyntpot.ink import Box, Point
 _ARC_STEP_DEG = 1.0
 #: The room `Panel.inside` leaves at each side, over and under, as shares of the picture's width and height.
 _SIDE, _OVER, _UNDER = 0.11, 0.20, 0.18
+
+
+class PanelLike(Protocol):
+    """Anything that two values have a place on: a panel, a dial, a map. A note or a pile of bars stands on any of them."""
+
+    def at(self, across: npt.ArrayLike, up: npt.ArrayLike, /) -> np.ndarray:
+        """Where values fall: `(n, 2)` full-size pixels. One value is taken with each of the other's."""
+        ...
+
+    def read(self, points: npt.ArrayLike, /) -> tuple[np.ndarray, np.ndarray]:
+        """The values at some points of the sheet, across and up: what `at` undoes."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -164,7 +178,7 @@ class Dial:
         Raises:
             ValueError: When an amount is under 0.
         """
-        given = np.asarray(amounts, np.float64)
+        given = read_column(amounts, np.float64)
         if (given < 0).any():
             raise ValueError(f"no area is under 0, and an amount here is {np.nanmin(given):g}")
         return self.radius * np.sqrt(given / self.most)
@@ -172,7 +186,7 @@ class Dial:
     def at(self, turns: npt.ArrayLike, amounts: npt.ArrayLike) -> np.ndarray:
         """Where an amount reaches at a turn: `(n, 2)` full-size pixels."""
         turn, out = np.broadcast_arrays(
-            np.atleast_1d(np.asarray(turns, np.float64)), np.atleast_1d(self.radius_of(amounts))
+            np.atleast_1d(read_column(turns, np.float64)), np.atleast_1d(self.radius_of(amounts))
         )
         angle = np.radians(self.start_deg + turn * self.sweep_deg)
         return np.stack([np.cos(angle), np.sin(angle)], -1) * out[:, None] + self.centre

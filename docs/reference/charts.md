@@ -21,6 +21,8 @@
 
 ::: pyntpot.charts.Dial
 
+::: pyntpot.charts.PanelLike
+
 ::: pyntpot.charts.Linear
 
 ::: pyntpot.charts.Log
@@ -103,6 +105,8 @@ Draw it yourself in a `Drawn`, and put that in the list of parts with the others
 | A broken line round a dial, such as the usual amount for each month | `lines`: an `Inked` of `Dial.arc`s, with `dash_px` |
 | Strokes along a band, or a name on it | `lines` or `words`, between the two sides that `FlowBand.edges` gives for each stretch |
 | A stripe in a stronger colour | `colours`: a `Coloured` of the stripe's outline, with a `strength` |
+| A colour that is stronger in one place than another, such as the shade on a hill | `colours`: a `Coloured` with a `Tone` as its `strength` |
+| A line that thickens as it goes | `lines`: an `Inked` with `widths`, by `hand="exact"` |
 | A name spread along a river or a lake | `words`: a `Setting` for each letter, each with a short `path` of its own |
 | Two paragraphs, one under the other | `Paragraph.drawn(manner).words[-1]` is the last row of the first; begin the second under its `anchor` |
 | Folds, stains and age | `chart_layers` in place of `paint_chart`, and work on what `composited` gives |
@@ -114,6 +118,8 @@ Draw it yourself in a `Drawn`, and put that in the list of parts with the others
 ::: pyntpot.charts.Drawn
 
 ::: pyntpot.charts.Coloured
+
+::: pyntpot.charts.Tone
 
 ::: pyntpot.charts.Striped
 

@@ -18,7 +18,7 @@ import numpy as np
 
 from pyntpot.charts.drawn import Drawn, Inked
 from pyntpot.charts.manner import Manner
-from pyntpot.charts.places import Dial, Panel
+from pyntpot.charts.places import PanelLike
 from pyntpot.ink import Point, arrow
 from pyntpot.letters import Align, Setting, leader, measure_setting, paragraph
 
@@ -45,10 +45,10 @@ class Note:
     """Words about a value: at it, or off to one side with a line to it.
 
     Attributes:
-        on: The panel or the dial.
+        on: The panel, the dial or the map.
         text: The words; a line break begins a new row.
-        to: The value the note is about, across and up, or a dial's turn and amount. It may be off the panel, in
-            the margin, and is refused when it is missing.
+        to: The value the note is about, across and up, a dial's turn and amount, or a map's longitude and latitude. It
+            may be off the panel, in the margin, and is refused when it is missing.
         off: How far from there the words stand, right and down, in full-size pixels. With none they are set at the
             value and there is no line.
         size: The type size, in figures' sizes.
@@ -56,7 +56,7 @@ class Note:
         bend_px: How far the line bows.
     """
 
-    on: Panel | Dial
+    on: PanelLike
     text: str
     to: tuple[float | str, float | str]
     off: tuple[float, float] = (0.0, 0.0)
@@ -67,7 +67,7 @@ class Note:
     def drawn(self, manner: Manner) -> Drawn:
         """The words, and the line from them to the value."""
         across, up = self.to
-        x, y = self.on.at(across, up)[0] if isinstance(self.on, Panel) else self._on_dial()
+        x, y = self.on.at(across, up)[0]
         if not (math.isfinite(x) and math.isfinite(y)):
             raise ValueError(
                 f"Note: {self.text!r} is about ({across}, {up}), part of which is missing: give the value, or leave the "
@@ -104,12 +104,6 @@ class Note:
         last = y + (len(word.lines) - 1) * _ROWS_APART * word.size
         text, foot = (word.lines[-1], last) if level > last else (word.lines[0], y)
         return dataclasses.replace(word, text=text, lines=(), anchor=(x, foot))
-
-    def _on_dial(self) -> np.ndarray:
-        """The point of a dial the note is about."""
-        turn, amount = np.asarray(self.to, np.float64)
-        assert isinstance(self.on, Dial)
-        return self.on.at(turn, amount)[0]
 
 
 def _beside(line: np.ndarray) -> np.ndarray:

@@ -12,6 +12,7 @@ from collections.abc import Collection, Sequence, Sized
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.measures import Measure
 
 #: How far past its end a value may be, as a share of the side: a rounding error's worth.
@@ -20,7 +21,7 @@ _SLACK = 1e-9
 
 def numbers(values: npt.ArrayLike | Sequence[float | None]) -> np.ndarray:
     """A column of numbers, with NaN where there is None."""
-    return np.atleast_1d(np.asarray(values, dtype=np.float64))
+    return np.atleast_1d(read_column(values, np.float64))
 
 
 def as_long_as(part: str, **columns: Sized) -> None:
@@ -53,7 +54,7 @@ def all_there(part: str, column: str, values: npt.ArrayLike) -> None:
     Raises:
         ValueError: When a value, or one of a row's values, is missing or not finite; the message names the row.
     """
-    given = np.atleast_1d(np.asarray(values, np.float64))
+    given = np.atleast_1d(read_column(values, np.float64))
     gaps = np.flatnonzero(~np.isfinite(given).reshape(len(given), -1).all(axis=1))
     if len(gaps):
         row = int(gaps[0])
@@ -68,7 +69,7 @@ def none_missing(part: str, column: str, values: npt.ArrayLike, measure: Measure
     Raises:
         ValueError: When there is one; the message names the row.
     """
-    share = np.atleast_1d(measure.share(np.atleast_1d(np.asarray(values))))
+    share = np.atleast_1d(measure.share(np.atleast_1d(read_column(values))))
     missing = np.flatnonzero(np.isnan(share))
     if len(missing):
         raise ValueError(
@@ -102,7 +103,7 @@ def on_the_side(part: str, column: str, values: npt.ArrayLike, measure: Measure)
     Raises:
         ValueError: When one is; the message names the row, the value and the two ends.
     """
-    given = np.atleast_1d(np.asarray(values))
+    given = np.atleast_1d(read_column(values))
     share = np.atleast_1d(measure.share(given))
     past = np.flatnonzero((share < -_SLACK) | (share > 1 + _SLACK))
     if len(past):

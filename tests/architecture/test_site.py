@@ -27,6 +27,7 @@ PAGES: dict[str, str] = {
     "pyntpot.ink": "ink.md",
     "pyntpot.letters": "letters.md",
     "pyntpot.charts": "charts.md",
+    "pyntpot.atlas": "atlas.md",
     "pyntpot.maps": "maps.md",
 }
 REFERENCE = REPO_ROOT / "docs" / "reference"

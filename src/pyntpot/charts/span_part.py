@@ -15,6 +15,7 @@ from itertools import pairwise
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
@@ -66,7 +67,10 @@ class Spans:
 
     def __post_init__(self) -> None:
         """Refuse a table that is not of spans on this panel."""
-        starts, ends = np.atleast_1d(np.asarray(self.starts)), np.atleast_1d(np.asarray(self.ends))
+        starts, ends = (
+            np.atleast_1d(read_column(self.starts)),
+            np.atleast_1d(read_column(self.ends)),
+        )
         as_long_as("Spans", names=self.names, starts=starts, ends=ends)
         not_empty("Spans", "starts", starts)
         none_missing("Spans", "starts", starts, self.on.across)

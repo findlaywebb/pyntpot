@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.dates import Dates, days
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.line_parts import Curve
@@ -76,7 +77,7 @@ class Bars:
 
     def __post_init__(self) -> None:
         """Refuse a table that no bars can stand for."""
-        at, amounts = np.atleast_1d(np.asarray(self.at)), numbers(self.amounts)
+        at, amounts = np.atleast_1d(read_column(self.at)), numbers(self.amounts)
         as_long_as("Bars", at=at, amounts=amounts)
         not_empty("Bars", "at", at)
         base, tall = (self.on.up, self.on.across) if self.lying else (self.on.across, self.on.up)

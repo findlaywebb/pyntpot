@@ -18,6 +18,8 @@ from typing import Protocol
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
+
 #: The steps a round tick may be, as a share of a power of ten.
 _QUARTER = 2.5
 _ROUND_STEPS = (1.0, 2.0, _QUARTER, 5.0, 10.0)
@@ -72,7 +74,7 @@ class Linear:
 
     def share(self, values: npt.ArrayLike) -> np.ndarray:
         """How far along the side each value is."""
-        return (np.asarray(values, np.float64) - self.first) / (self.last - self.first)
+        return (read_column(values, np.float64) - self.first) / (self.last - self.first)
 
     def value(self, shares: npt.ArrayLike) -> np.ndarray:
         """The value at each share of the side."""
@@ -135,7 +137,7 @@ class Log:
         Raises:
             ValueError: When a value is 0 or under, which is nowhere on the side.
         """
-        given = np.asarray(values, np.float64)
+        given = read_column(values, np.float64)
         if (given <= 0).any():
             raise ValueError("a Log has no place for 0 or for a number under it")
         return np.log(given / self.first) / math.log(self.last / self.first)
@@ -186,7 +188,7 @@ class Categories:
         Raises:
             ValueError: When a name is not one of these.
         """
-        given = np.atleast_1d(np.asarray(values, str))
+        given = np.atleast_1d(read_column(values, str))
         place = {name: n for n, name in enumerate(self.names)}
         strange = [str(name) for name in given if str(name) not in place]
         if strange:

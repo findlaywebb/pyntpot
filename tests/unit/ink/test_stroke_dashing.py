@@ -95,6 +95,16 @@ class TestSpans:
         shape = ruled("round", (10.0, 20.0, 10.0, 3.0))
         assert spans(shape) == [(0, 12), (28, 55), (71, 98)]
 
+    def test_the_dashes_between_those_that_meet_stay(self):
+        """Of three dashes the last runs into the first of the next round, and the second is drawn."""
+        shape = ruled("round", (10.0, 20.0, 10.0, 20.0, 10.0, 3.0))
+        assert spans(shape) == [(0, 12), (28, 42), (58, 85)]
+
+    @pytest.mark.parametrize(("cap", "found"), [("butt", (0, 0)), ("round", (-2, 2))])
+    def test_a_line_of_no_length_reaches_as_far_as_its_cap(self, cap, found):
+        """A brush draws a level line across a round dot, and is given a butt one as it is."""
+        assert spans(ruled(cap, dashes=(), length=0.0), BRUSH) == [found]
+
     def test_a_proof_has_the_same_dashes(self):
         """At half the scale a full-size nib reaches half as many render pixels."""
         half = placed([ruled("butt")], scale=0.5)[0]

@@ -16,6 +16,8 @@ from typing import Literal
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
+
 type _Step = Literal["day", "week", "month", "year"]
 
 _DAY = "datetime64[D]"
@@ -50,7 +52,7 @@ def days(values: npt.ArrayLike) -> np.ndarray:
     Raises:
         ValueError: When one is a number, which would be read as days since 1970, or is not a date.
     """
-    given = np.asarray(values)
+    given = read_column(values)
     if given.size and given.dtype.kind in "biufcm":
         _refuse_number(given.flat[0])
     if given.dtype.kind in "OUT":

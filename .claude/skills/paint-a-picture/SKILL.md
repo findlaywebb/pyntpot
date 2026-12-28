@@ -1,6 +1,6 @@
 ---
 name: paint-a-picture
-description: Use when painting any finished picture with pyntpot, or making one look less like a computer drew it. Triggers include "paint me a…", "add a picture to the gallery", "make it look hand drawn", "it's too clean", "it looks like a filter", "why does this look digital", "proof this", and any new script in examples/pictures/. Load it before a style's own skill (period-data-graphics, naturalist-plates, astronomy-plates, abstract-watercolour, east-asian-ink, paint-from-svg), which holds only what is particular to that style.
+description: Use when painting any finished picture with pyntpot, or making one look less like a computer drew it. Triggers include "paint me a…", "add a picture to the gallery", "make it look hand drawn", "it's too clean", "it looks like a filter", "why does this look digital", "proof this", and any new script in examples/pictures/. Load it before a style's own skill (period-data-graphics, atlas-plates, naturalist-plates, astronomy-plates, abstract-watercolour, east-asian-ink, paint-from-svg), which holds only what is particular to that style.
 ---
 
 # paint-a-picture
@@ -13,7 +13,8 @@ The first set of pictures passed every test and was rejected at a glance: "too c
 
 | The picture | Skill |
 | --- | --- |
-| A chart, a diagram or a thematic map | `period-data-graphics` |
+| A chart, a diagram, or a map of a town or a lake | `period-data-graphics` |
+| A country, a continent or the whole Earth, with figures or without | `atlas-plates` |
 | A plant, an animal, a stone, a notebook page | `naturalist-plates` |
 | The sky | `astronomy-plates` |
 | No subject | `abstract-watercolour` |
@@ -82,7 +83,7 @@ Regularity does, at every scale. The cures are in the engine already.
 3. **Pin**: `PYTHONPATH=tests uv run python tests/golden/make_pictures.py <script>`. It paints at full size and writes the picture, its thumbnail, the block means it is pinned by, and the gallery's pages.
 4. **Check** with the tests the README names, and commit it all together.
 
-**Pin last, on the merged engine.** A picture painted on a branch and pinned there is a picture of an engine that nobody has. One plate had to be painted again on the finished package. And **commit a picture once**: each repaint stays in every clone for good. At quality 82 a webp is 0.06 to 0.09 bytes a pixel, and dense hachures 0.19.
+**Pin last, on the merged engine.** A picture painted on a branch and pinned there is a picture of an engine that nobody has. One plate had to be painted again on the finished package. And **commit a picture once**: each repaint stays in every clone for good. At quality 82 a webp is 0.06 to 0.09 bytes a pixel, and a sheet full of fine strokes 0.31.
 The scripts there are the best worked examples. `how` in a family's `.toml` says how each was painted, and each style's skill says which to read for what.
 
 ## Gotchas

@@ -37,9 +37,12 @@ Of each:
 - [x] A7, `eclipse_1878`: the two discs, the planets and the stars are where they stood over Creston. The plate says that the corona and
       the flames are drawn by eye.
 - [x] A15, `milky_way`: chalk as thick as the sky is bright, lanes of bare paper, and all 80 stars to magnitude 2.6 on the sheet.
-- [ ] A9, Mars in two hemispheres. Being painted: the user asked for it to be finished, and its data file comes back with it.
-- [ ] A12, the paths of total eclipses over the British Isles. Being painted: the user asked for it to be finished, and its data file
-      comes back with it.
+- [x] A9, `mars_from_madeira`: one side of Mars at midnight on 12 September 1877, and the planet unrolled under it, in place of two
+      hemispheres. The seas are where the ground is measured dark, and loose. The plate says that the cap, the haze and the clouds are by
+      eye, and the entry says which places are too loose to read back.
+- [x] A12, `moon_shadow`: every path of totality from 1700 to 2100 that comes over the map, ruled if it has been and dotted if it is to
+      come. Its edges are within 0.25 km of the limits NASA publishes for five of them, and the entry says how far the southern
+      edge of 1715 is from what was reported in Kent.
 - [ ] A6, the great nebula in Orion, or the Whirlpool, in chalk. Not painted: the user asked for no more new pictures.
 - [ ] A11, the comets of the nineteenth century. Not painted: the user asked for no more new pictures, and the data file has been taken out.
 - [ ] A14, a year of Moons, 2027. Not painted: the user asked for no more new pictures, and the data file has been taken out.
@@ -73,6 +76,12 @@ Of each:
 | A13 | HIP 41378 f | 208.5 and 9.47 | 207.6 and 9.49 |
 | A13 | Kepler-11 f | 37.4 and 2.49 | 37.2 and 2.45 |
 | A13 | The ring at Mercury's distance | 57.9 | 57.7 |
+| A12 | The southern edge of 1927 where it leaves the map in the east, degrees north; the file is NASA's table of limits | 56.616 | 56.607 |
+| A12 | The southern edge of 1954 at the same side, by the same table | 60.066 | 60.064 |
+| A12 | The northern edge of 1999 where it comes on in the west, by the same table | 50.669 | 50.670 |
+| A12 | The northern edge of 2090 at the same side, by the same table | 52.120 | 52.106 |
+| A12 | The two edges of 1715 in the east | 55.369 and 52.054 | 55.367 and 52.044 |
+| A12 | The two edges of 1724 in the west | 54.628 and 52.427 | 54.623 and 52.423 |
 | A1 | The disc's radius, in pixels as the script tells them | 1,120 | 1,119 |
 | A1 | The middle of the Mare Crisium, degrees east and north | 59.1 and 17.0 | 58.9 and 17.2 |
 | A1 | The Mare Nectaris, laid against the map of the ground's brightness | 34.6 and -15.2 | 34.7 and -15.2 |
@@ -88,6 +97,11 @@ Of each:
 | A15 | Sirius, in galactic longitude and latitude | 227.2 and -8.9 | 227.3 and -8.8 |
 | A15 | Vega | 67.4 and 19.2 | 67.5 and 19.3 |
 | A15 | Canopus | 261.2 and -25.3 | 261.3 and -25.2 |
+| A9 | The disc's radius at four places on the limb, in pixels as the script tells them | 810 | 809 to 811 |
+| A9 | Syrtis Major, across and down, laid against the map of the ground's brightness | 1,196 and 1,479 | 1,202 and 1,497 |
+| A9 | The Mare Tyrrhenum | 905 and 924 | 893 and 948 |
+| A9 | The lightness of the disc, and of the map, as a correlation with the ground's brightness | 1 | 0.82 and 0.81 |
+| A9 | Hellas and the Sinus Sabaeus | in the file | too loose to read |
 
 The rows for A1, A5, A7 and A15 were read in the audit of December 2026, off the full-size pictures that the committed files were made
 from. The others were read by their painters.

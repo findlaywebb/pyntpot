@@ -1,11 +1,11 @@
 ---
 name: period-data-graphics
-description: Use when drawing data so that it looks engraved, ruled and coloured by hand, after Playfair, Nightingale, Minard, John Snow, Marey, Du Bois or Humboldt, with old figures or with today's. Triggers include "chart in the style of Playfair", "coxcomb", "flow map like Minard", "19th-century infographic", "make this graph look hand drawn", "a train graph", "modern data in an old form", "geological section", "our charts look plotted", "pyntpot.charts". Not for a chart in a dashboard or a report, and not for the route maps pyntpot.maps paints.
+description: Use when drawing data so that it looks engraved, ruled and coloured by hand, after Playfair, Nightingale, Minard, John Snow, Marey, Du Bois or Humboldt, with old figures or with today's. Triggers include "chart in the style of Playfair", "coxcomb", "flow map like Minard", "19th-century infographic", "make this graph look hand drawn", "a train graph", "modern data in an old form", "geological section", "our charts look plotted", "pyntpot.charts". Not for a chart in a dashboard or a report, not for a map of countries, a continent or the world, which atlas-plates has, and not for the route maps pyntpot.maps paints.
 ---
 
 # period-data-graphics
 
-Load `paint-a-picture` first: the look loop, true data and the gallery are there.
+Load `paint-a-picture` first: the look loop, true data and the gallery are there. For a map of countries or of the world load `atlas-plates` as well: `pyntpot.atlas` lays the Earth flat, and shades, dots and bands it.
 
 ## The one principle
 

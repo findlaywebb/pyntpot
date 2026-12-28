@@ -1,6 +1,7 @@
 """Where the fine lines of a chart stop: at a bar, and round a word.
 
-Key function: `giving_way`, the pieces of some lines left where nothing stands.
+Key functions: `giving_way`, the pieces of some lines left where nothing stands; `given_way`, some lines of a chart as those pieces, each with
+what it keeps of its line's widths.
 
 An engraver ruled his grid last, up to what was there. No part has to know of another for this: the painter
 gathers every solid shape and every word first.
@@ -11,9 +12,11 @@ word.
 
 import math
 from collections.abc import Sequence
+from dataclasses import replace
 
 import numpy as np
 
+from pyntpot.charts.drawn import Inked
 from pyntpot.ink import filled
 from pyntpot.letters import Setting, measure_setting
 
@@ -46,16 +49,41 @@ def giving_way(
         words: What is lettered over them.
         size: The picture's width and height.
     """
-    stands = [*solid, *(ring for word in words for ring in _clearings(word))]
-    if not stands or not lines:
+    blocked = _blocked(solid, words, size)
+    if blocked is None or not lines:
         return list(lines)
+    return [piece for line in lines for piece, _ in _free(np.asarray(line, np.float64), blocked)]
+
+
+def given_way(
+    part: Inked, solid: Sequence[np.ndarray], words: Sequence[Setting], size: tuple[int, int]
+) -> Inked:
+    """Some lines as the pieces of them that nothing stands in the way of; `giving_way` says what it takes."""
+    if part.widths is None:
+        return replace(part, lines=giving_way(part.lines, solid, words, size))
+    blocked = _blocked(solid, words, size)
+    if blocked is None:
+        return part
+    lines, widths = [], []
+    for line, wide in zip(part.lines, part.widths, strict=True):
+        along = np.linspace(0, 1, len(wide))
+        for piece, (first, last) in _free(np.asarray(line, np.float64), blocked):
+            lines.append(piece)
+            widths.append(np.interp(np.linspace(first, last, len(wide)), along, wide))
+    return replace(part, lines=lines, widths=widths)
+
+
+def _blocked(
+    solid: Sequence[np.ndarray], words: Sequence[Setting], size: tuple[int, int]
+) -> np.ndarray | None:
+    """Where on the page something stands, or None when nothing does."""
+    stands = [*solid, *(ring for word in words for ring in _clearings(word))]
     w, h = size
-    blocked = filled(stands, w=w, h=h) > 0.5  # noqa: PLR2004 - half a pixel
-    return [piece for line in lines for piece in _free(np.asarray(line, np.float64), blocked)]
+    return filled(stands, w=w, h=h) > 0.5 if stands else None  # noqa: PLR2004 - half a pixel
 
 
-def _free(line: np.ndarray, blocked: np.ndarray) -> list[np.ndarray]:
-    """The pieces of one line that are free, each from its first point to its last."""
+def _free(line: np.ndarray, blocked: np.ndarray) -> list[tuple[np.ndarray, tuple[float, float]]]:
+    """The pieces of one line that are free, each from its first point to its last, and the shares of the line it runs between."""
     run = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
     at = np.linspace(0, run[-1], max(math.ceil(run[-1] / _STEP_PX), 1) + 1)
     points = np.stack([np.interp(at, run, line[:, axis]) for axis in (0, 1)], axis=1)
@@ -67,7 +95,7 @@ def _free(line: np.ndarray, blocked: np.ndarray) -> list[np.ndarray]:
     edges = np.flatnonzero(np.diff(free.astype(int))) + 1
     pieces = np.split(np.arange(len(points)), edges)
     return [
-        _thinned(points[p], len(line))
+        (_thinned(points[p], len(line)), (p[0] / (len(at) - 1), p[-1] / (len(at) - 1)))
         for p in pieces
         if free[p[0]] and (len(pieces) == 1 or at[p[-1]] - at[p[0]] > _SHORT_PX)
     ]

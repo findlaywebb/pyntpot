@@ -93,6 +93,7 @@ nav:
       - pictures/index.md
       - Astronomy: pictures/astronomy.md
       - Data by hand: pictures/data-by-hand.md
+      - Atlas: pictures/atlas.md
       - Natural history: pictures/natural-history.md
       - East Asian ink: pictures/east-asian-ink.md
       - Abstracts: pictures/abstracts.md
@@ -154,6 +155,7 @@ nav:
       - how-to/paint-an-svg-drawing.md
       - how-to/redraw-and-paint-a-drawing.md
       - how-to/draw-a-chart-by-hand.md
+      - how-to/paint-a-map-of-countries.md
       - how-to/draw-your-own-map-from-vector-layers.md
       - how-to/use-the-plates-in-another-tool.md
   - Reference:
@@ -174,6 +176,7 @@ nav:
           - reference/ink.md
           - reference/letters.md
           - reference/charts.md
+          - reference/atlas.md
           - reference/maps.md
   - Explanation:
       - explanation/index.md

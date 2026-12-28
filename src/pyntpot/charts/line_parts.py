@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.drawn import Coloured, Drawn, Inked, PenName, Striped
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
@@ -67,7 +68,7 @@ class Curve:
 
     def __post_init__(self) -> None:
         """Refuse a table that no line goes through."""
-        across, up = np.atleast_1d(np.asarray(self.across)), numbers(self.up)
+        across, up = np.atleast_1d(read_column(self.across)), numbers(self.up)
         as_long_as("Curve", across=across, up=up)
         if np.isnan(up).all():
             raise ValueError("Curve: no row of up has a value, so there is no line: leave it out")

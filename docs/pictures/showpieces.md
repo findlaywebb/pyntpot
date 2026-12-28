@@ -86,10 +86,10 @@ How dark it is at Ambleside through every night of 2027, worked out from the hei
 
 ## Hachures
 
-![A mountain drawn in short dark pen strokes that run downhill over a pale green ground, thick and close on the steep shaded sides, with a blue lake and the names Yr Wyddfa, Garnedd Ugain, Crib Goch, Glyder Fawr and Llyn Llydaw](showpieces/hachures.webp)
+![An engraved map of Yr Wyddfa on cream paper: thousands of short brown-black strokes in rows run down every slope, dark on the south-east sides and fine on the lit ones, with the crests and the valley floors left white. Six summits are named with their heights, Llyn Llydaw is pale blue-green with ruled water lines, and a border marks the degrees and minutes](showpieces/hachures.webp)
 
 *Painted by `examples/pictures/hachures.py`.*
 
-Maps showed hills this way before contours. `hatch` takes two arrays from the heights of Yr Wyddfa: how steep the ground is and how far it faces from the light, which sets how close the strokes stand, and the way the ground falls, which they follow. `ink_lines` tapers each stroke toward its foot.
+Maps showed hills this way before contours, and this sheet is after Guillaume-Henri Dufour's survey of Switzerland. Each row of strokes runs between two heights 30 metres apart, straight down the fall, so that a stroke is short where the ground is steep and long where it is gentle. `hatch_rows` lays the 35,000 of them, each thick at its top and thin at its foot and heavier away from the light, and `ink_lines` inks them all together. They stop a few pixels from every letter, so that no name needs a box. Of the lakes the radar holds only Llyn Llydaw level, so the others are not drawn.
 
-**Data.** Heights from NASA's SRTM at one arc second, tile N53W005, as [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/) serves it. Public domain.
+**Data.** Heights from NASA's SRTM at one arc second, tile N53W005, as [the European Space Agency's archive](https://step.esa.int/auxdata/dem/SRTMGL1/) serves it. Public domain. The six heights beside the names are the surveyed ones, up to 21 metres over the radar's own.

@@ -98,6 +98,10 @@
 
 *[Hatching]: Tone made of pen strokes laid side by side, closer together where it is darker; hatch gives the strokes and ink_lines inks them.
 
+*[hachure]: A pen stroke straight down the fall of a hill. Old maps lay them in rows, each between two heights, thicker on the side away from the light; hatch_rows gives them.
+
+*[hachures]: A pen stroke straight down the fall of a hill. Old maps lay them in rows, each between two heights, thicker on the side away from the light; hatch_rows gives them.
+
 *[stipple]: Tone made of dots, more of them where it is darker.
 
 *[Stipple]: Tone made of dots, more of them where it is darker.
@@ -170,6 +174,14 @@
 
 *[flow bands]: A way across a panel, as wide as the amount that goes along it.
 
+*[map panel]: A panel whose two values are a longitude and a latitude: a box, and how the Earth is laid flat in it.
+
+*[map panels]: A panel whose two values are a longitude and a latitude: a box, and how the Earth is laid flat in it.
+
+*[graticule]: A map's meridians and parallels.
+
+*[degree frame]: A border of dark and light bars round an atlas's map, a bar to so many degrees, with the figures outside it.
+
 *[display pixels]: The card's display grid, origin top left, y down, that Card.xy maps card metres to; marks, settings and type sizes are in it.
 
 *[render pixels]: The finer grid a plate is painted on: display pixels times Card.render_scale; brushes and canvases are in it. A sheet's w and h count them.
@@ -188,9 +200,9 @@
 
 *[cover patches]: One four-connected piece of a single cover class on the painter's label raster; a theme's min_patch_px folds the small ones into their largest neighbour.
 
-*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
+*[water-line]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, on a chart Shapes(lined=8) does, and on an atlas's map Sea(lined=6) and Lakes(lined=4) do. Not a watercourse, which is a river or a stream.
 
-*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, and on a chart Shapes(lined=8) does. Not a watercourse, which is a river or a stream.
+*[water-lines]: One of the fading lines that follow a lake's or the sea's shore out into the water, each fainter and thinner than the last; a theme's water_lines says how many, on a chart Shapes(lined=8) does, and on an atlas's map Sea(lined=6) and Lakes(lined=4) do. Not a watercourse, which is a river or a stream.
 
 *[dark grid]: The painter's coarse grid of how dark the painted map is, cell by cell, which label placement reads to keep names on light ground.
 

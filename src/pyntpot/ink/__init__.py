@@ -3,8 +3,8 @@
 Public names: `Sheet` and `Canvas` (the paper and what is painted on it), `Point` and
 `Box` (a point and an axis-aligned box, in whatever units hold them), `Brush` and
 `stamp` (a nib's marks), `stamp_along` and `Along` (a mark whose width, density or pigments
-change along it), `hatch` and `ink_lines` (a tone as pen strokes, and many strokes as one
-density), `wash` and `composite` (pigment laid and combined). A wash
+change along it), `hatch` (a tone as pen strokes), `hatch_rows` (a hill as hachures, `HatchedRows` under
+a `Light`) and `ink_lines` (many strokes as one density), `wash` and `composite` (pigment laid and combined). A wash
 takes its settings as `WashOptions`, whose flow rim is a `Flow` and whose backruns are
 `Blooms`; `charge` lets drops of a second pigment run through a wet wash, and `wash_cells`
 paints shapes that touch, each with its own edge; `separated` turns one wash into the one or two pigments it is mixed from, and
@@ -108,6 +108,7 @@ from pyntpot.ink.polyline import Box, Point
 from pyntpot.ink.profiles import Along, pigment_densities
 from pyntpot.ink.recipe_file import read_recipe
 from pyntpot.ink.recipe_painting import drawing_layers, paint_by_recipe
+from pyntpot.ink.row_hatching import HatchedRows, Light, hatch_rows
 from pyntpot.ink.selecting import Selector, select
 from pyntpot.ink.shape_moving import Variation, vary, warp
 from pyntpot.ink.shape_redrawing import LineChange, redraw
@@ -155,9 +156,11 @@ __all__: list[str] = [
     "Gradient",
     "Group",
     "Handling",
+    "HatchedRows",
     "Impression",
     "LayFill",
     "LayStroke",
+    "Light",
     "LineChange",
     "LineDistances",
     "Looseness",
@@ -204,6 +207,7 @@ __all__: list[str] = [
     "grid_lines",
     "hand_colour",
     "hatch",
+    "hatch_rows",
     "ink_aux",
     "ink_density",
     "ink_lines",

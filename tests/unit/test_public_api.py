@@ -6,6 +6,8 @@ import pytest
 
 import pyntpot
 
+from support.atlas_names import ATLAS_PUBLIC
+
 PUBLIC: tuple[str, ...] = (
     "Track",
     "Basemap",
@@ -60,8 +62,10 @@ INK_PUBLIC: tuple[str, ...] = (
     "Gradient",
     "Group",
     "Handling",
+    "HatchedRows",
     "LayFill",
     "LayStroke",
+    "Light",
     "LineChange",
     "LineDistances",
     "Looseness",
@@ -105,6 +109,7 @@ INK_PUBLIC: tuple[str, ...] = (
     "grid_lines",
     "hand_colour",
     "hatch",
+    "hatch_rows",
     "ink_aux",
     "ink_density",
     "ink_lines",
@@ -293,6 +298,7 @@ CHARTS_PUBLIC: tuple[str, ...] = (
     "Measure",
     "Note",
     "Panel",
+    "PanelLike",
     "Paragraph",
     "PenName",
     "Pens",
@@ -301,6 +307,7 @@ CHARTS_PUBLIC: tuple[str, ...] = (
     "Striped",
     "Tallies",
     "Title",
+    "Tone",
     "Wedges",
     "chart_layers",
     "paint_chart",
@@ -310,6 +317,7 @@ LAYERS: dict[str, tuple[str, ...]] = {
     "pyntpot.ink": INK_PUBLIC,
     "pyntpot.letters": LETTERS_PUBLIC,
     "pyntpot.charts": CHARTS_PUBLIC,
+    "pyntpot.atlas": ATLAS_PUBLIC,
     "pyntpot.maps": MAPS_PUBLIC,
 }
 
@@ -336,7 +344,7 @@ def test_sheet_constructs_from_the_top_level() -> None:
     assert pyntpot.Sheet(w=64, h=64, gran_px=8.0) is not None
 
 
-@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "charts", "maps"])
+@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "charts", "atlas", "maps"])
 def test_each_layer_all_is_exactly_its_public_names(module: str) -> None:
     """Each layer package's `__all__` holds its pinned public names and no others."""
     package = importlib.import_module(module)
@@ -344,7 +352,7 @@ def test_each_layer_all_is_exactly_its_public_names(module: str) -> None:
     assert len(package.__all__) == len(LAYERS[module])
 
 
-@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "charts", "maps"])
+@pytest.mark.parametrize("module", LAYERS, ids=["ink", "letters", "charts", "atlas", "maps"])
 def test_every_layer_public_name_resolves(module: str) -> None:
     """Each pinned layer name is an attribute of its package."""
     package = importlib.import_module(module)

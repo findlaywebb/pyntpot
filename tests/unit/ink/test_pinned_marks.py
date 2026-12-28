@@ -13,6 +13,8 @@ from pyntpot.ink import (
     BrushStroke,
     Dip,
     Impression,
+    Light,
+    Pen,
     Sheet,
     Tuft,
     WashOptions,
@@ -21,6 +23,7 @@ from pyntpot.ink import (
     charge,
     cut_block,
     hatch,
+    hatch_rows,
     ink_lines,
     lay_strokes,
     print_block,
@@ -91,6 +94,18 @@ def _cells(sheet: Sheet) -> np.ndarray:
     body = np.array([0.2, 0.5, 0.8, 0.35])
     options = WashOptions(wobble=3.0, dry=2.0, rim_px=6.0)
     return wash_cells(labels, sheet, body=body, pool_share=0.6, gap_px=2.4, options=options)[0]
+
+
+def _rows(sheet: Sheet) -> np.ndarray:
+    """Two hills and a hollow in hachures, one cut off flat, with a square left bare."""
+    down, across = np.mgrid[0:H, 0:W] + 0.5
+    field = np.zeros((H, W))
+    for high, x, y, wide in ((50, 40, 35, 22), (35, 105, 60, 18), (-15, 120, 15, 14)):
+        field += high * np.exp(-((across - x) ** 2 + (down - y) ** 2) / (2 * wide**2))
+    bare = (np.abs(across - 60) < 9) & (np.abs(down - 50) < 7)
+    light = Light(azimuth_deg=300.0, lit=0.3, shaded=0.85)
+    rows = hatch_rows(np.minimum(field, 41), row=7, spacing_px=3.2, light=light, bare=bare, seed=5)
+    return ink_lines(rows.lines, Pen(width_px=1.0), sheet, widths=rows.widths)
 
 
 def _defaults(sheet: Sheet) -> np.ndarray:
@@ -230,6 +245,10 @@ PINS: dict[str, tuple[Callable[[Sheet], np.ndarray], list[float]]] = {
     "hatching": (
         _hatching,
         [0.43523, 0.50066, 0.57856, 0.40537, 0.59491, 0.68723, 0.56612, 0.58877, 0.72319, 0.1326],
+    ),
+    "rows": (
+        _rows,
+        [0.22547, 0.45592, 0.3368, 0.26428, 0.29919, 0.40809, 0.36941, 0.41214, 0.57495, 0.29363],
     ),
     "graded": (
         _graded,

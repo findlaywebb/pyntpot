@@ -37,7 +37,8 @@ Stage d
 
 - The grain of a crayon's or a mezzotint's tint falls elsewhere on a sheet of another scale, so that criterion of the spec is met in part.
 - The crayon's specks show paler paper between them than Nightingale's do: hers go darker than her mean, and a density stops at 1.
-- On a proof a pencil's or a crayon's line is up to a quarter darker or paler than on the print.
+- On a proof down to half the size a pencil's or a crayon's line is up to a quarter darker or paler than on the print, and below
+  that a crayon's or a fine brush's is darker still (the table in ADR 0112).
 - The chart of the how-to beside Playfair's at 1:1: he letters large words on the washes, and rules the line that matters most three
   times. Measured alike, the ruled lines are as broken (15 gaps in 1,000 px, ours 19) and, at one width of picture, the
   stripes of colour as wide (his 3.5 px, from 1.9 to 5.1; ours 3.9, from 1.2 to 5.4).
@@ -64,6 +65,13 @@ kill 98 of them, each tried by hand. The other 540 have not been run again, and 
 - 375 change arithmetic. Of those looked at one by one the usual reasons to call one equivalent are a bound no value reaches, a
   stray drawn with its sign turned, a tie, a window a pixel larger than it need be, and a sample more or less along a line.
   `test_marks_pinned.py`, which notices 28 of the 34 it was tried on, was written for the rest. How many it leaves is not known.
+
+The review before the release changed 53 functions of this spec and of 030, which have some 1,680 mutants that do more than reword a
+message. Of 108 of them drawn at random, 20 are of this spec (dashes, the border, the names of lines and of a pen's strokes) and 19
+were killed. The one left is the border's default `seed`, which the surface snapshot holds. Four of the numbers those
+functions go by were changed by hand as well, and two of the changes make no test fail and, as read, no mark look different: points put on a
+hundred-thousandth of a pixel before they name a line, not a millionth, and a dash left out when under a thousandth of a pixel of
+it is on its line, not a millionth. The count of 030's is in its own `tasks.md`.
 
 Not run at all: the 65 functions of `stamping_batch`, `batch_deposit`, `batch_fields`, `stroke_path`, `stroke_tip`, `stamping`, `tip`,
 `deposit`, `hatching` and `scaled_brush`, some 3470 mutants. Property tests hold the batch to the one-by-one stamp, bit for bit.
