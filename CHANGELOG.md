@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The [gallery](https://findlaywebb.github.io/pyntpot/pictures/) is hung in rooms, with a page for each picture. A picture opens at full size and zooms
   from the whole sheet to four times that, many can be stepped through as they were painted, and three charts say the figure behind a mark. The index
   sorts all 76 by room or by what they were painted with, and narrows as you type.
+- The gallery's chart of the wealth of Black households has a red line for the Black share of the population.
 - The README opens on finished pictures and links to [the documentation site](https://findlaywebb.github.io/pyntpot/), and so do the pages
   of `docs/` when they are read on GitHub.
 

@@ -202,20 +202,20 @@ class Board:
         solid = misfit(solid, miss_px=0.4, scale=k, seed=self.seed)
         return self._with(plate.cover(0.96 * solid, hue))
 
-    def percent(self, number: str, at: tuple[float, float], high: float) -> Self:
+    def percent(self, number: str, at: tuple[float, float], high: float, *, hue: str = INK) -> Self:
         """A percentage about a place: heavy figures, and a sign of the same pen, its two rings small and its stroke long."""
         pen = PEN * high / TALL
         figures = 1.12 * _cut(high).wide(number)
         first = at[0] * LARGER - (figures + (GAP + WIDE) * high) / 2
         board = self.heavy(
-            number, ((first + figures / 2) / LARGER, at[1]), figures / LARGER, high=high
+            number, ((first + figures / 2) / LARGER, at[1]), figures / LARGER, high=high, hue=hue
         )
         corner = np.array([first + figures + GAP * high, at[1] * LARGER])
         pieces = broad([np.array(stroke) * high + corner for stroke in PERCENT], pen)
         plate, (h, w) = board.plate, board.plate.shape
         solid = filled(plate.scaled(pieces), w=w, h=h)
         solid = misfit(solid, miss_px=0.4, scale=plate.sheet.scale, seed=self.seed)
-        return self._with(plate.cover(0.96 * solid, INK))
+        return self._with(plate.cover(0.96 * solid, hue))
 
     def label(
         self,
