@@ -2,6 +2,8 @@
 
 # East Asian ink
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/east-asian-ink/">the documentation site</a>, with search and a menu.</p>
+
 Pictures after the ink painting and the woodblock prints of China and Japan, where a stroke is laid once and the bare paper does as much as the ink.
 
 ## Studies of water

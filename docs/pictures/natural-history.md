@@ -2,6 +2,8 @@
 
 # Natural history
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/natural-history/">the documentation site</a>, with search and a menu.</p>
+
 Plates and journal pages after the naturalists': a plant, an animal or a stone, observed closely, drawn in pen, washed and named.
 
 ## Eggs of British birds

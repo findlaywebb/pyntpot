@@ -1,6 +1,6 @@
 # The gallery's pictures
 
-One script for each finished picture in the [gallery](../../docs/pictures/index.md), the helpers they share, and a
+One script for each finished picture in the [gallery](https://findlaywebb.github.io/pyntpot/pictures/), the helpers they share, and a
 file for each family of them. The scripts run on their own:
 
 ```bash

@@ -2,15 +2,32 @@
   <img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/word.webp" alt="pyntpot, lettered by hand in dark ink on a washed blue disc with a green wash overlapping it" width="360">
 </h1>
 
-Watercolour and ink painting in Python, from a single wash to a hand-painted route map.
+Watercolour and pen-and-ink painting in Python: pictures, charts, maps and lettering that look made by hand.
 
-![A hand-painted map of Ambleside and Rydal Water: tawny fell and green wood washes, two blue lakes, the river Rothay in dark blue, and a maroon route looping from Ambleside out to Loughrigg Terrace and back, with the names written by hand](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/hero.webp)
+**[Documentation](https://findlaywebb.github.io/pyntpot/)** · [Gallery](https://findlaywebb.github.io/pyntpot/pictures/) · [Tutorials](https://findlaywebb.github.io/pyntpot/tutorials/) · [How-to guides](https://findlaywebb.github.io/pyntpot/how-to/) · [What's new in 0.4.0](https://findlaywebb.github.io/pyntpot/releases/0.4.0/)
 
-*A fell walk from Ambleside round Loughrigg, painted by `examples/place_card.py`.*
+<p align="center">
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/showpieces/#murmuration"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/showpieces/thumbnails/murmuration.webp" alt="Thousands of small dark birds in a twisting ribbon over a marsh at dusk" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/astronomy/#the-total-eclipse-of-1878"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/astronomy/thumbnails/eclipse-1878.webp" alt="A total eclipse in chalk on blue-black paper, with two long pale wings of light" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/showpieces/#koi"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/showpieces/thumbnails/koi.webp" alt="Five koi turning among lily pads in dark jade water, seen from above" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/atlas/#iceland-wet-in-wet"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/atlas/thumbnails/iceland-wet.webp" alt="Iceland in loose watercolour, green, ochre and rust, its glaciers bare paper" height="150"></a>
+</p>
 
-![Five washes of hill in blue-grey, grey-brown and green recede above a streaked blue lake that mirrors them; a small wooded island sits on the water and "Derwentwater" is written below](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/painting-with-python/derwentwater.webp)
+<p align="center">
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/data-by-hand/#the-march-on-moscow"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/data-by-hand/thumbnails/march-on-moscow.webp" alt="Minard's map of the march on Moscow: a broad pink band going east, a thin black one coming home" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/natural-history/#the-dog-rose"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/natural-history/thumbnails/dog-rose.webp" alt="A botanical plate of the dog rose, with its flower, hip and seed drawn apart" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/east-asian-ink/#fine-wind-clear-morning-after-hokusai"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/east-asian-ink/thumbnails/clear-morning.webp" alt="A woodblock print of a red mountain under a blue sky full of thin bands of cloud" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/astronomy/#the-moon-at-first-quarter"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/astronomy/thumbnails/moon-quarter.webp" alt="A half-lit Moon in brown ink wash, with craters along the line of shadow" height="150"></a>
+</p>
 
-*No map this time: Derwentwater, from the same paper, washes and nib. Painted by `examples/derwentwater.py`.*
+<p align="center">
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/data-by-hand/#the-price-of-wheat-and-wages-1565-to-1821"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/data-by-hand/thumbnails/wheat-and-wages.webp" alt="An engraved chart of the price of wheat in yellow bars, with a line of wages under them" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/atlas/#the-godwits-year"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/atlas/thumbnails/godwits-year.webp" alt="The Pacific in pale blue wash, crossed by the flights of godwits, with the bird in a corner" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/east-asian-ink/#enso"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/east-asian-ink/thumbnails/enso.webp" alt="One circle in black ink, drawn in a single stroke" height="150"></a>
+  <a href="https://findlaywebb.github.io/pyntpot/pictures/abstracts/#marbled-endpaper"><img src="https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/pictures/abstracts/thumbnails/marbled-endpaper.webp" alt="Marbled paper in red, blue, ochre and cream, combed and curled" height="150"></a>
+</p>
+
+*Twelve of the 76 finished pictures in the [gallery](https://findlaywebb.github.io/pyntpot/pictures/). Each is painted by a script you can run. Choose one to see how.*
 
 Stretch the paper, lay a wash, pull a brush, letter a name.
 
@@ -28,8 +45,8 @@ need reloading, pigments glazed one over another, and names lettered with a nib.
 
 It comes in five packages; use as much as you need:
 
-- `pyntpot.ink` paints: paper, washes, brushes and pigments.
-- `pyntpot.letters` writes: hand lettering with a nib.
+- `pyntpot.ink` paints: paper, washes left to dry or worked wet, brushes, pens and pigments.
+- `pyntpot.letters` writes: hand lettering with a nib, in six typefaces.
 - `pyntpot.charts` draws charts by hand from a table of figures.
 - `pyntpot.atlas` paints countries, continents and the whole Earth.
 - `pyntpot.maps` turns a GPX track into a painted map, from OpenStreetMap and elevation data.
@@ -37,17 +54,19 @@ It comes in five packages; use as much as you need:
 All but the last work offline. A route map fetches its data the first time and paints
 from a local cache after that.
 
-## Gallery
+## What you can paint
 
-The first seven pictures are the rungs of the watercolour tutorial and the eighth is the first map; each links to its page.
+| To paint | Start with |
+| --- | --- |
+| Your first washes, up to a whole picture | [Paint a watercolour](https://findlaywebb.github.io/pyntpot/tutorials/paint-a-watercolour/), seven short scripts |
+| A chart from a table of figures, as if engraved, printed from stone or painted on board | [Draw a chart by hand](https://findlaywebb.github.io/pyntpot/how-to/draw-a-chart-by-hand/) |
+| A country, a continent or the whole Earth, for its looks or for its figures | [Paint a map of countries](https://findlaywebb.github.io/pyntpot/how-to/paint-a-map-of-countries/) |
+| A walk, a run or a ride from a GPX track | [First map](https://findlaywebb.github.io/pyntpot/tutorials/first-map/) |
+| A sky or a pond, with colour let into the wash while it is wet | [Work a wash while it is wet](https://findlaywebb.github.io/pyntpot/how-to/work-a-wash-while-it-is-wet/) |
+| An SVG drawing, drawn again so that it looks drawn | [Redraw and paint a drawing](https://findlaywebb.github.io/pyntpot/how-to/redraw-and-paint-a-drawing/) |
+| A title, a label or a note in a period hand | [Letter in a period face](https://findlaywebb.github.io/pyntpot/how-to/letter-in-a-period-face/) |
 
-| | | | |
-| --- | --- | --- | --- |
-| [![A piece of cream paper with a soft grain, a narrow brown edge that wanders a little, and a few small rust specks of foxing](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/paper.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/stretch-the-paper.md)<br>`examples/paper.py` | [![A soft blue disc on cream paper, its edge a little darker than its middle](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/wash.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/lay-a-wash.md)<br>`examples/wash.py` | [![Two strokes on cream paper: a wet blue one above a drier olive one that breaks into flecks](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/brush-stroke.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/pull-a-brush.md)<br>`examples/brush_stroke.py` | [![Two panels, each with a blue disc overlapping a yellow-ochre one, the overlap a different green in each](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/pigments.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/mix-two-pigments.md)<br>`examples/pigments.py` |
-| [![A dark ink spiral of three turns drawn with a pen nib](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/nib-line.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/take-up-the-pen.md)<br>`examples/nib_line.py` | [![The name Ambleside written by hand in dark ink along a gentle wave](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/lettering.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/letter-a-name.md)<br>`examples/lettering.py` | [![A blue wash disc with the name Keswick written by hand across it and a wet sienna brush stroke curving under it](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/composition.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/compose-the-painting.md)<br>`examples/composition.py` | [![A hand-painted map of Ambleside and Rydal Water with a maroon route looping out to Loughrigg Terrace](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/gallery/route-map.webp)](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/first-map.md)<br>`examples/place_card.py` |
-
-Seventy-six finished pictures, each with its script, are in the [gallery](https://github.com/findlaywebb/pyntpot/blob/main/docs/pictures/index.md), and
-those of the guides are on [a page of their own](https://github.com/findlaywebb/pyntpot/blob/main/docs/gallery.md).
+For more to start from, every picture in the [gallery](https://findlaywebb.github.io/pyntpot/pictures/) says how it was painted.
 
 ## Install
 
@@ -65,29 +84,8 @@ pyntpot needs Python 3.13 or later.
 
 ## Quick start
 
-Paint a map from a GPX file with the command line, in three lines:
-
-```bash
-pyntpot map route.gpx -o map.png \
-  --cache cache/ \
-  --contact you@example.org
-```
-
-`--contact` is how the operators of the public servers can reach you. The
-[command line how-to](https://github.com/findlaywebb/pyntpot/blob/main/docs/how-to/map-from-the-command-line.md) shows the output.
-
-Add `--style bold`, or `pen-and-ink`, `sepia` or `winter`, for another look, or
-[write a theme](https://github.com/findlaywebb/pyntpot/blob/main/docs/how-to/write-a-theme.md) of your own.
-
-The command line also writes a word and paints an SVG drawing, with no network and no track:
-
-```bash
-pyntpot letter "Rydal Water" -o rydal.png
-pyntpot drawing tarn.svg -o tarn.png
-```
-
-Or paint in Python, no network needed. This is `examples/wash.py`, which lays one wash
-over the paper; the [tutorial](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/paint-a-watercolour/lay-a-wash.md) walks through it line by line:
+Paint in Python, with no network. This is `examples/wash.py`, which lays one wash over the
+paper; the [tutorial](https://findlaywebb.github.io/pyntpot/tutorials/paint-a-watercolour/lay-a-wash/) walks through it line by line:
 
 <!-- from examples/wash.py -->
 ```python
@@ -145,24 +143,50 @@ main(Path("out"))
 
 *Painted by `examples/wash.py`, seed 11.*
 
+Or use the command line. Two commands write a word and paint an SVG drawing:
+
+```bash
+pyntpot letter "Rydal Water" -o rydal.png
+pyntpot drawing tarn.svg -o tarn.png
+```
+
+A third paints a map from a GPX file:
+
+```bash
+pyntpot map route.gpx -o map.png \
+  --cache cache/ \
+  --contact you@example.org
+```
+
+`--contact` is how the operators of the public map servers can reach you. Add `--style bold`,
+or `pen-and-ink`, `sepia` or `winter`, for another look, or
+[write a theme](https://findlaywebb.github.io/pyntpot/how-to/write-a-theme/) of your own. The
+[command line how-to](https://findlaywebb.github.io/pyntpot/how-to/map-from-the-command-line/) has the rest.
+
+![A hand-painted map of Ambleside and Rydal Water: tawny fell and green wood washes, two blue lakes, the river Rothay in dark blue, and a maroon route looping from Ambleside out to Loughrigg Terrace and back, with the names written by hand](https://raw.githubusercontent.com/findlaywebb/pyntpot/v0.4.0/docs/images/hero.webp)
+
+*A fell walk from Ambleside round Loughrigg, painted by `examples/place_card.py`.*
+
 ## Crediting the data
 
 A map shows OpenStreetMap data, which is under the Open Database Licence, and
 elevations from NASA SRTM, served by OpenTopoData. pyntpot letters the credit on the
 card for you, and a map you publish needs it. Turning it off moves the duty to you. See
-[Credit the map data](https://github.com/findlaywebb/pyntpot/blob/main/docs/how-to/credit-the-map-data.md) and the
-[data policy](https://github.com/findlaywebb/pyntpot/blob/main/docs/explanation/data-policy.md).
+[Credit the map data](https://findlaywebb.github.io/pyntpot/how-to/credit-the-map-data/) and the
+[data policy](https://findlaywebb.github.io/pyntpot/explanation/data-policy/).
 
 ## Documentation
 
-- [Start here](https://github.com/findlaywebb/pyntpot/blob/main/docs/index.md): the landing page.
-- [Tutorials](https://github.com/findlaywebb/pyntpot/blob/main/docs/tutorials/index.md): paint a watercolour, then a first map, then pictures that are not maps.
-- [How-to guides](https://github.com/findlaywebb/pyntpot/blob/main/docs/how-to/index.md): write a theme, work offline, credit the data.
-- [Reference](https://github.com/findlaywebb/pyntpot/blob/main/docs/reference/index.md): the command line, every style field, the pigment and brush sheets.
-- [Explanation](https://github.com/findlaywebb/pyntpot/blob/main/docs/explanation/index.md): how the wash works, the hand and the nib, the data policy.
-- [Gallery](https://github.com/findlaywebb/pyntpot/blob/main/docs/pictures/index.md): 76 finished pictures, each with its script.
-- [What's new in 0.4.0](https://github.com/findlaywebb/pyntpot/blob/main/docs/releases/0.4.0.md): the new features, with pictures, and how to upgrade.
-- [Changelog](https://github.com/findlaywebb/pyntpot/blob/main/CHANGELOG.md) and [contributing](https://github.com/findlaywebb/pyntpot/blob/main/CONTRIBUTING.md).
+All of it is on **[the documentation site](https://findlaywebb.github.io/pyntpot/)**, with search:
+
+- [Tutorials](https://findlaywebb.github.io/pyntpot/tutorials/): paint a watercolour, then a first map, then pictures that are not maps.
+- [How-to guides](https://findlaywebb.github.io/pyntpot/how-to/): one task each, such as drawing a chart, writing a theme or working offline.
+- [Reference](https://findlaywebb.github.io/pyntpot/reference/): the command line, every style field, every function, the pigment and brush sheets.
+- [Explanation](https://findlaywebb.github.io/pyntpot/explanation/): how the wash works, the hand and the nib, the data policy.
+- [Gallery](https://findlaywebb.github.io/pyntpot/pictures/): 76 finished pictures, each with its script.
+- [What's new in 0.4.0](https://findlaywebb.github.io/pyntpot/releases/0.4.0/): the new features, with pictures, and how to upgrade.
+
+In this repository are the [examples](https://github.com/findlaywebb/pyntpot/blob/main/examples/README.md), the [changelog](https://github.com/findlaywebb/pyntpot/blob/main/CHANGELOG.md) and how to [contribute](https://github.com/findlaywebb/pyntpot/blob/main/CONTRIBUTING.md).
 
 ## Status
 

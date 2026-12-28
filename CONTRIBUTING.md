@@ -1,5 +1,7 @@
 # Contributing
 
+This page is for work on pyntpot itself. How to use it is on [the documentation site](https://findlaywebb.github.io/pyntpot/).
+
 ## The gate
 
 Run this before every commit. It is what CI runs.

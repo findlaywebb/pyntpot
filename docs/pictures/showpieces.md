@@ -2,6 +2,8 @@
 
 # Showpieces
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/showpieces/">the documentation site</a>, with search and a menu.</p>
+
 Ten pictures of ten kinds: four works of art, two of design and four that show data. They were painted to find out how far the engine goes.
 
 ## Koi

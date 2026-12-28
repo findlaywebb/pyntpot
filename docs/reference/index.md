@@ -1,5 +1,7 @@
 # Reference
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/reference/">the documentation site</a>, with search and a menu.</p>
+
 These pages list what pyntpot has, and nothing else. For how to use it, see the [tutorials](../tutorials/index.md) and the [how-to guides](../how-to/index.md). The sheets and galleries are painted, so you can see a pigment or a brush before you choose it.
 
 - [The command line: every option](cli.md)

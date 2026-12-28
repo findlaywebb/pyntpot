@@ -1,5 +1,7 @@
 # The pictures in these docs
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/gallery/">the documentation site</a>, with search and a menu.</p>
+
 Every picture in these docs is painted by pyntpot from a script in `examples/`, and each is pinned to that script, so a picture here is the one the script paints. Each picture is shown under the page it illustrates; the caption names its script. The finished pictures are in the [gallery](pictures/index.md).
 
 ## Tutorials

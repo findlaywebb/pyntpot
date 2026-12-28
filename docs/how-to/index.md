@@ -1,5 +1,7 @@
 # How-to guides
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/how-to/">the documentation site</a>, with search and a menu.</p>
+
 Each guide solves one task and assumes you have done the [tutorials](../tutorials/index.md). Pick the one that matches what you want.
 
 - [Write a theme: name a base, change some fields and load it](write-a-theme.md)

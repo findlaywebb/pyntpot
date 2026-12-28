@@ -1,8 +1,9 @@
 """The README keeps its order, and its Python quick start is a verbatim excerpt of `examples/wash.py`.
 
-The README is the PyPI page, so it is written once and checked here: the tagline, the hero,
-the lede and the five badges come in the prescribed order before the first section, the
-sections follow in the prescribed order, and the code block under the
+The README is the PyPI page, so it is written once and checked here: the tagline, the
+links to the site, the wall of finished pictures, the lede and the five badges come in the
+prescribed order before the first section, the sections follow in the prescribed order, each
+picture on the wall leads to its own place in the gallery, and the code block under the
 `<!-- from examples/<stem>.py -->` marker is a substring of that script made of whole
 top-level statements, so it cannot drift from the code a reader runs.
 """
@@ -12,14 +13,19 @@ import re
 
 from support import REPO_ROOT
 from support.examples import EXAMPLES_DIR
+from support.pictures import families, thumbnail_path
 
 _README = (REPO_ROOT / "README.md").read_text()
 
-_TAGLINE = "Watercolour and ink painting in Python, from a single wash to a hand-painted route map."
+_SITE = "https://findlaywebb.github.io/pyntpot/"
+_TAGLINE = (
+    "Watercolour and pen-and-ink painting in Python: pictures, charts, maps and lettering "
+    "that look made by hand."
+)
 _LEDE = "Stretch the paper, lay a wash, pull a brush, letter a name."
 _SECTIONS = [
     "What it is",
-    "Gallery",
+    "What you can paint",
     "Install",
     "Quick start",
     "Crediting the data",
@@ -46,24 +52,46 @@ _BADGES = [
 _MARKED_BLOCK = re.compile(
     r"<!--\s*from examples/(?P<stem>\w+)\.py\s*-->\s*\n```python\n(?P<code>.*?)\n```", re.DOTALL
 )
+_ON_THE_WALL = re.compile(
+    r'<a href="(?P<to>[^"]+)"><img src="[^"]+/docs/pictures/(?P<shown>[^"]+)" alt="[^"]+"'
+)
 _HEADING = re.compile(r"^## (?P<title>.+?)\s*$", re.MULTILINE)
 
 
 def test_the_front_of_the_readme_comes_in_the_prescribed_order() -> None:
-    """The wordmark, the tagline, the hero, the second picture, the lede and the badges come before the first section."""
+    """The wordmark, the tagline, the site, the wall, the lede and the badges come before the first section."""
     positions = [
         _README.index(marker)
         for marker in (
             "docs/images/word.webp",
             _TAGLINE,
-            "docs/images/hero.webp",
-            "docs/images/painting-with-python/derwentwater.webp",
+            f"**[Documentation]({_SITE})**",
+            "/docs/pictures/",
             _LEDE,
             _BADGES[0],
             "## What it is",
         )
     ]
     assert positions == sorted(positions)
+
+
+def test_each_picture_on_the_wall_leads_to_its_own_place_in_the_gallery() -> None:
+    """The wall is twelve different thumbnails of the gallery, each linked to that picture's heading on the site."""
+    places = {
+        thumbnail_path(family, picture): f"{_SITE}pictures/{family.name}/#{picture.anchor}"
+        for family in families()
+        for picture in family.pictures
+    }
+    wall = [(found["shown"], found["to"]) for found in _ON_THE_WALL.finditer(_README)]
+    assert len(set(wall)) == len(wall) == _README.count("<img ") - 1 == 12
+    assert [(shown, places[shown]) for shown, _ in wall] == wall
+
+
+def test_the_readme_counts_the_gallerys_pictures() -> None:
+    """Wherever the README says how many finished pictures there are, it is as many as the gallery has."""
+    said = re.findall(r"(\d+) finished pictures", _README)
+    assert said
+    assert set(said) == {str(sum(len(family.pictures) for family in families()))}
 
 
 def test_the_badges_are_the_five_prescribed_lines_in_order() -> None:

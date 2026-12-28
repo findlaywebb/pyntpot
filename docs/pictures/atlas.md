@@ -2,6 +2,8 @@
 
 # Atlas
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/atlas/">the documentation site</a>, with search and a menu.</p>
+
 The Earth, its continents and its countries, painted with `pyntpot.atlas`: some for the look of the land alone, and some to show a figure for every country.
 
 ## The Earth from above the Sahara

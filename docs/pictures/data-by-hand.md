@@ -2,6 +2,8 @@
 
 # Data by hand
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/pictures/data-by-hand/">the documentation site</a>, with search and a menu.</p>
+
 Charts as they were drawn before there were machines to draw them: ruled in pen, tinted by brush and lettered by hand. The numbers are real, and each picture says where they come from.
 
 ## The march on Moscow

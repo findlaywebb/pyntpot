@@ -1,5 +1,7 @@
 # pyntpot
 
+<p class="on-github" data-search-exclude>Reading this on GitHub? The same page is on <a href="https://findlaywebb.github.io/pyntpot/">the documentation site</a>, with search and a menu.</p>
+
 ![A hand-painted map of Ambleside and Rydal Water: tawny fell and green wood washes, two blue lakes, the river Rothay in dark blue, and a maroon route looping from Ambleside out to Loughrigg Terrace and back, with the names written by hand](images/hero.webp)
 
 *Painted by `examples/place_card.py` (size 1200, theme `examples/themes/ambleside-hero.yaml`).*

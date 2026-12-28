@@ -1,7 +1,7 @@
 [project]
 name = "pyntpot"
 version = "0.4.0"
-description = "Watercolour and ink painting in Python, from a single wash to a hand-painted route map"
+description = "Watercolour and pen-and-ink painting in Python: pictures, charts, maps and lettering that look made by hand"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
