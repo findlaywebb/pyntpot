@@ -41,7 +41,7 @@ rest are in `data-by-hand`.
       to its entry, where the gallery shows it under the plate.
 - [x] What the plate says in words is true of the figures.
 - [x] What the figures cannot say is said, on the plate or in its entry: that deaths are numbers and not rates, that a day of overflow is not an
-      amount, that a share of wealth does not say how many share it, that families of planets are found where they are easiest to see.
+      amount, that the line over the wealth counts people and not households, that families of planets are found where they are easiest to see.
 - [x] The plate says of what date its figures are.
 - [x] One idea a plate. A reader can say in a sentence what it shows, and nothing is on it that belongs to another chart.
 - [x] The plate or its entry names the old work that it is after, and says where it departs from it.
@@ -63,6 +63,7 @@ rest are in `data-by-hand`.
 | Windermere | every bar, on the map and by the day | 53, 36, 54, 115, 32 and 74: 364, exactly |
 | Electricity by cable | thirteen wide bands and four narrow ones | the wide within 3%, the narrow within half a pixel; three more are too thin, and the plate says so |
 | Wealth by race | the band at all 149 dates | within 0.11 of a point |
+| Wealth by race | the line of the population at all 40 dates | half within 0.03 of a point, the worst 0.14 |
 | Other suns | five distances and four widths | the distances within 0.6%, the widths within 1.6%; they are in the table of spec 033 |
 | Heights | the slope of the children's line | 0.712 for 0.713 |
 

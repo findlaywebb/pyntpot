@@ -145,9 +145,37 @@ needs nothing beyond this project.
 | --- | --- | --- |
 | `wealth-by-race.json` | `quarter`, 149, from 1989 Q3 to 2026 Q3. For each of `net_worth`, `real_estate`, `shares` (corporate equities and mutual funds), `business`, `consumer_durables`, `mortgages` and `consumer_credit`: the part held by `White`, `Black`, `Hispanic` and `Other` households, per cent, and `total_billions`, the whole in billions of dollars of the day. | The Board's own table of shares, printed to one place, agrees with these in every quarter for the net worth and the consumer credit of Black households. This checks the table against its own source only. |
 
-The names of the groups are the Board's own. The file does not say how many households are in each,
-so a picture can show how the whole is shared but not what a household has. The last quarters are
-revised from time to time.
+The names of the groups are the Board's own. This file does not say how many households are in each,
+so a picture made from it alone can show how the whole is shared but not what a household has. The
+Board's count of them is in another table of the same download, `dfa-race-levels-detail.csv`, under
+`Household count`. The last quarters are revised from time to time.
+
+## Black people in the population, the United States, 1989 to 2026
+
+It goes with the wealth above. Source: the United States Census Bureau's
+[population estimates](https://www.census.gov/programs-surveys/popest.html), of the people resident in the country, in one
+folder. All are under `https://www2.census.gov/programs-surveys/popest/`, and were downloaded on 28 December 2026:
+
+| Dates | Files |
+| --- | --- |
+| October 1989 | `datasets/1980-1990/national/asrh/e8990rqi.zip` |
+| July 1990 to 1999 | `tables/1990-2000/intercensal/st-co/stch-icen1990.txt` to `stch-icen1999.txt`, by county |
+| April 2000, and July 2000 to 2009 | `datasets/2000-2010/intercensal/national/us-est00int-alldata.csv` |
+| July 2010 to 2019 | `datasets/2010-2020/intercensal/state/asrh/sc-est2020int-alldata6.csv`, by state |
+| July 2020 to 2026, and October 2026 | `datasets/2020-2025/national/asrh/nc-est2025-alldata-r-file01.csv` to `-file14.csv` |
+
+Licence: public domain, as the work of the United States government. **Credit**: "Population: U.S. Census
+Bureau." `make_black_population.py` builds it and needs nothing beyond this project.
+
+| File | What it holds | Check |
+| --- | --- | --- |
+| `black-population.json` | `date`, 40, as years and parts of a year. For each: `people`, everybody; `black`; and `black_not_hispanic`, those of them who are not Hispanic. | Two decades' files both have April and July 2010, and their shares agree within 0.01 of a point. |
+
+- **Which of the two to use.** The survey behind the Board's accounts counts Hispanic families apart, and those who
+  give more than one race with "other". `black_not_hispanic` is the group that matches its Black households.
+- **2000 is a seam.** Until then everybody was counted under one race. From April 2000 `black` is those who gave that
+  race alone, and the share falls by a quarter of a point that is not a change in the people.
+- The dates after July 2025 are the Bureau's projections.
 
 ## The trains between Paris and Lyon on one day, after Marey
 

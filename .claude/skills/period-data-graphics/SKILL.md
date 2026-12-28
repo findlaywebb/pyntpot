@@ -90,7 +90,7 @@ It takes `Coloured` shapes, `Striped` lines, `Inked` lines, `words` as `pyntpot.
 - `examples/pictures/house_and_wages.py`: Playfair's wheat with houses for it, bars in two colours by `np.where`, and the credit of an open licence.
 - `examples/pictures/deaths_by_month.py`: 24 months once round a dial, two causes end to end, a line for the usual.
 - `examples/pictures/windermere_overflows.py` and `examples/pictures/electricity_by_cable.py`: marks and flows on a map.
-- `examples/pictures/wealth_by_race.py`: one share as two fields of body colour, lettered by the kit for Du Bois, and a note of what a share does not say.
+- `examples/pictures/wealth_by_race.py`: one share as two fields of body colour, lettered by the kit for Du Bois, and a line of what the share would be if it were even.
 - `examples/pictures/paris_lyon_trains.py`: 308 trains, and a grid in pens of its own.
 - `examples/pictures/other_suns.py`: a round scheme almost all of its own parts, on a `Log`.
 
