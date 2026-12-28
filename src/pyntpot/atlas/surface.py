@@ -15,6 +15,7 @@ from typing import Self
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.ink import Box
 
 #: How far round the whole Earth is, in degrees, and how near a surface has to come to that to go round it.
@@ -26,7 +27,7 @@ class Surface:
     """Numbers over a part of the Earth or all of it, in rows of latitude and columns of longitude.
 
     Attributes:
-        values: The numbers, `(rows, columns)`; NaN is none.
+        values: The numbers, `(rows, columns)`; NaN is none, and so is what a mask covers.
         lngs: The longitude of the middle of each column, rising from west to east; past 180 where the surface goes over it.
         lats: The latitude of the middle of each row, rising or falling.
 
@@ -42,7 +43,7 @@ class Surface:
     def __post_init__(self) -> None:
         """Refuse an array whose places cannot be told."""
         shape = np.shape(self.values)
-        lngs, lats = (np.asarray(each, np.float64) for each in (self.lngs, self.lats))
+        lngs, lats = (read_column(each, np.float64) for each in (self.lngs, self.lats))
         if len(shape) != 2 or min(shape) < 2 or (len(lats), len(lngs)) != shape:  # noqa: PLR2004 - rows and columns
             raise ValueError(
                 f"Surface: values of {shape} have a latitude for each row and a longitude for each column, and there are "
@@ -74,8 +75,8 @@ class Surface:
     @cached_property
     def _ready(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """The numbers from south to north, and their latitudes and longitudes; round the Earth, with a column more at each end."""
-        values = np.asarray(self.values, np.float32)
-        lngs, lats = (np.asarray(each, np.float64) for each in (self.lngs, self.lats))
+        values = read_column(self.values, np.float32)
+        lngs, lats = (read_column(each, np.float64) for each in (self.lngs, self.lats))
         if lats[0] > lats[-1]:
             values, lats = values[::-1], lats[::-1]
         step = float(np.diff(lngs).mean())
@@ -93,7 +94,7 @@ class Surface:
     def at(self, places: npt.ArrayLike) -> np.ndarray:
         """The number at some places, `(n, 2)` longitudes and latitudes; NaN where the surface has none."""
         values, lats, lngs = self._ready
-        lng, lat = np.asarray(places, np.float64).reshape(-1, 2).T
+        lng, lat = read_column(places, np.float64).reshape(-1, 2).T
         with np.errstate(invalid="ignore"):
             lng = lngs[0] + (lng - lngs[0]) % _ROUND
         column, across, on_it = _between(lngs, lng)

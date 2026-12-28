@@ -49,6 +49,49 @@ def test_a_place_with_no_latitude_is_refused() -> None:
         MAPS["world"].shows([(0, 0), (10, np.nan)])
 
 
+@pytest.mark.parametrize(
+    ("place", "told"),
+    [
+        ((-33.9, 151.2), r"latitude 151\.2.*longitude comes first.*\(151\.2, -33\.9\)"),
+        ((585_000, 137_000), "latitude 137000.*metres"),
+    ],
+    ids=["Sydney the wrong way round", "Kent on the National Grid"],
+)
+def test_a_latitude_past_a_pole_is_refused_with_its_likely_cause(place, told: str) -> None:
+    """Sydney with its latitude first is told to turn it round, and a grid's metres to become degrees, wherever a place is taken."""
+    world = MapPanel.world(BOX)
+    takes = (
+        lambda: world.at([0, place[0]], [0, place[1]]),
+        lambda: world.shows([(0, 0), place]),
+        lambda: world.lines([(0, 0), place]),
+        lambda: world.shapes([(0, 0), place, (9, 9)]),
+        lambda: world.area_scale([(0, 0), place]),
+    )
+    for take in takes:
+        with pytest.raises(ValueError, match=f"place 1 has the {told}"):
+            take()
+    for middle in (MapPanel.globe, lambda box, at: MapPanel.about(box, at, 40)):
+        with pytest.raises(ValueError, match=told):
+            middle(BOX, place)
+
+
+def test_a_longitude_is_one_place_by_any_of_its_names() -> None:
+    """Suva at 178.4 is at -181.6 and at 538.4 as well."""
+    world = MapPanel.world(BOX, 180)
+    assert world.at([178.4, -181.6, 538.4], -18.1) == pytest.approx(
+        np.repeat(world.at(178.4, -18.1), 3, axis=0)
+    )
+
+
+def test_a_way_with_a_place_masked_is_refused() -> None:
+    """A gap in a route is refused by its row, and what a mask covers is a gap."""
+    route = np.ma.array([(0, 50), (-9999, -9999), (9, 50)], mask=[(0, 0), (1, 1), (0, 0)])
+    world = MapPanel.world(BOX)
+    for take in (world.lines, world.shapes, world.shows):
+        with pytest.raises(ValueError, match="place 1 has no longitude or no latitude"):
+            take(route)
+
+
 def test_shows_tells_near_from_far() -> None:
     """A globe over Africa has Nairobi and not Suva; a point off the map is read as no place."""
     assert MAPS["globe"].shows([(36.8, -1.3), (178.4, -18.1)]).tolist() == [True, False]
@@ -72,6 +115,53 @@ def test_a_map_of_a_country_has_what_lies_near(which: str, projection, left_out)
     panel = MapPanel.of(BOX, which)
     assert isinstance(panel.projection, projection)
     assert panel.left_out == left_out
+
+
+@pytest.mark.parametrize(
+    ("which", "places"),
+    [
+        ("Oceania", [(174.8, -41.3), (178.4, -18.1), (-149.6, -17.5)]),
+        ("Southern Europe", [(-3.7, 40.4), (-9.1, 38.7), (1.5, 42.5)]),
+        ("Northern Europe", [(-3.2, 55.9), (-6.3, 53.3), (-19.0, 64.8)]),
+        ("Africa", [(-23.6, 15.1), (57.6, -20.3), (55.5, -4.7)]),
+        (("CHE", "LIE", "NZL"), [(8.2, 46.8), (9.55, 47.15), (174.8, -41.3)]),
+    ],
+    ids=[
+        "Oceania",
+        "Southern Europe",
+        "Northern Europe",
+        "Africa",
+        "an inland pair and far islands",
+    ],
+)
+def test_no_country_of_several_goes_missing(which, places) -> None:
+    """Wellington, Suva and Papeete are on a map of Oceania, and so for others whose largest piece is not the group's."""
+    for box in (BOX, (0.0, 0.0, 300.0, 900.0)):
+        assert MapPanel.of(box, which).shows(places).all()
+
+
+def test_far_pieces_of_several_countries_are_left_out() -> None:
+    """A map of France and Spain has Corsica and Majorca and neither Guiana nor the Canaries."""
+    panel = MapPanel.of(BOX, ("FRA", "ESP"))
+    assert panel.shows([(9.1, 42.2), (3.0, 39.6), (-53, 4), (-15.6, 28.0)]).tolist() == [
+        True,
+        True,
+        False,
+        False,
+    ]
+    assert {"French Guiana", "Canary Islands"} <= {*panel.left_out}
+
+
+@pytest.mark.parametrize(
+    ("lngs", "middle"),
+    [((30, 320), 175), ((0, 360), 180), ((-180, 180), 0), ((-169, 191), 11)],
+    ids=["the Pacific", "from Greenwich round", "from 180 round", "from the Bering Strait round"],
+)
+def test_a_stretch_most_of_the_way_round_has_its_own_middle(lngs, middle: float) -> None:
+    """New Zealand and Hawaii are between 30 and 320, and on a map of what is; it is cut opposite its middle and nowhere else."""
+    panel = MapPanel.between(BOX, lngs=lngs, lats=(-60, 75))
+    assert panel.projection == atlas.EqualEarth(middle)
+    assert panel.shows([(174.8, -41.3), (-157.8, 21.3), (lngs[0] + 1, 0), (lngs[1] - 1, 0)]).all()
 
 
 def test_leaving_out_much_of_a_country_is_said(caplog: pytest.LogCaptureFixture) -> None:

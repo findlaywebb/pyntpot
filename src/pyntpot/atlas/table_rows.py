@@ -1,7 +1,7 @@
 """A table matched to a map: whose row each is, and what is refused by its row.
 
-Key functions: `with_rows`, regions with those that a table parts from their country; `regions_of`, the region that each row
-names; `amounts_of`, a column of amounts, one for each row;
+Key functions: `with_rows`, regions with those that a table parts from their country;
+`regions_of`, the region that each row names; `amounts_of`, a column of amounts, one for each row;
 `on_the_map`, which rows the map shows; `refuse_unequal`, a map that would lie about an amount spread over an area.
 
 It draws nothing.
@@ -16,6 +16,7 @@ from collections.abc import Sequence
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.atlas.areas import rows_of
 from pyntpot.atlas.map_panel import MapPanel
 from pyntpot.atlas.projections import Globe
 from pyntpot.atlas.regions import Region, Regions
@@ -31,19 +32,17 @@ _ENOUGH = 3000
 _BY_A_POLE = 89.5
 
 
-def with_rows(among: Regions, which: Sequence[str]) -> Regions:
+def with_rows(among: Regions, which: object) -> Regions:
     """Some regions with each part that a table has a row for made one of its own, such as French Guiana out of France."""
-    named = [name for name in which if among.has_part(name)]
-    return among.parted(*named)
+    names = [name for name in rows_of(which) if isinstance(name, str)]
+    return among.parted(*(name for name in names if among.has_part(name)))
 
 
-def regions_of(
-    part: str, which: Sequence[str], among: Regions, *, often: bool = False
-) -> list[Region]:
+def regions_of(part: str, which: object, among: Regions, *, often: bool = False) -> list[Region]:
     """The region that each row of a table names; one may have many rows when it comes `often`.
 
     Raises:
-        ValueError: When a row names none, or two rows name one; the message has their numbers.
+        ValueError: When a row has no name or one that finds none, or two rows name one; the message has their numbers.
     """
     if isinstance(which, str):
         raise ValueError(  # noqa: TRY004 - a text is a sequence of names of one letter
@@ -51,7 +50,10 @@ def regions_of(
         )
     found: list[Region] = []
     first: dict[int, int] = {}
-    for row, name in enumerate(which):
+    names = rows_of(which)
+    for row, name in enumerate(names):
+        if not isinstance(name, str) or not name:
+            raise ValueError(f"{part}: row {row} has no name")
         try:
             region = among[name]
         except ValueError as exc:
@@ -59,7 +61,7 @@ def regions_of(
         before = first.setdefault(id(region), row)
         if before != row and not often:
             raise ValueError(
-                f"{part}: rows {before} and {row}, {which[before]!r} and {name!r}, are both {region.name}: add them "
+                f"{part}: rows {before} and {row}, {names[before]!r} and {name!r}, are both {region.name}: add them "
                 "up, or leave one out"
             )
         found.append(region)

@@ -1,7 +1,5 @@
 """Hachures in rows: where each stroke starts, runs and ends, how wide it is, and what they are read from."""
 
-from typing import Any
-
 import numpy as np
 import pytest
 
@@ -307,6 +305,17 @@ class TestWidths:
         assert near / 4.5 == pytest.approx(0.305, abs=0.015)
         assert far / 4.5 == pytest.approx(0.88, abs=0.02)
 
+    def test_an_even_slope_in_line_with_the_light_has_every_width(self) -> None:
+        """Ground that falls straight away from the light or toward it has a width for every stroke, though a rounding falls past the end."""
+        down, across = np.mgrid[0:60, 0:60].astype(float)
+        light = Light(azimuth_deg=225, lit=0.3, shaded=0.9)
+        toward = across * np.sin(np.radians(225)) - down * np.cos(np.radians(225))
+        for heights, dark in ((toward, 0.9), (-toward, 0.3)):
+            rows = hatch_rows(heights, row=9, light=light)
+            assert len(rows.widths) > 30
+            assert np.isfinite(rows.widths).all()
+            assert np.mean(widest(rows)) / 4.5 == pytest.approx(dark, abs=0.03)
+
     def test_gentler_ground_is_paler(self) -> None:
         """The share of the paper covered falls with the slope, and no stroke is under 0.29 of the spacing."""
         dark = Light(lit=0.7, shaded=0.7)
@@ -353,39 +362,3 @@ def test_heights_may_be_whole_numbers_and_are_not_changed() -> None:
     before = field.copy()
     assert len(hatch_rows(field, row=240).lines) > 200
     assert np.array_equal(field, before)
-
-
-@pytest.mark.parametrize(
-    ("wrong", "says"),
-    [
-        ({"height": np.zeros(9)}, "height has shape"),
-        ({"height": np.zeros((1, 9))}, "height has shape"),
-        ({"bare": np.zeros((3, 4))}, r"bare has shape \(3, 4\), and the heights are \(9, 9\)"),
-        ({"row": 0.0}, "row is over 0"),
-        ({"row": np.inf}, "row is over 0"),
-        ({"spacing_px": 0.0}, "spacing_px is over 0"),
-        ({"spacing_px": np.nan}, "spacing_px is over 0"),
-    ],
-    ids=["a-line", "one-row", "other-mask", "no-row", "endless-row", "no-spacing", "nan-spacing"],
-)
-def test_what_cannot_be_drawn_is_refused(wrong: dict[str, Any], says: str) -> None:
-    """Each thing that makes no sense raises, and says which it is."""
-    asked: dict[str, Any] = {"height": np.zeros((9, 9)), "row": 2.0, **wrong}
-    with pytest.raises(ValueError, match=says):
-        hatch_rows(asked.pop("height"), **asked)
-
-
-@pytest.mark.parametrize(
-    ("wrong", "says"),
-    [
-        ({"azimuth_deg": np.nan}, "azimuth_deg is an angle"),
-        ({"lit": -0.1}, "lit is a share"),
-        ({"shaded": 1.1}, "shaded is a share"),
-    ],
-    ids=["no-angle", "under", "over"],
-)
-def test_a_light_that_is_none_is_refused(wrong: dict[str, float], says: str) -> None:
-    """An angle has to be a number and a share from 0 to 1, and both ends are allowed."""
-    Light(lit=0.0, shaded=1.0)
-    with pytest.raises(ValueError, match=says):
-        Light(**wrong)

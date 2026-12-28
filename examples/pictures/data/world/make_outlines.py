@@ -198,7 +198,7 @@ def main() -> None:
         **outlines(given.sources, given.scale, given.sheet),
         **lakes(given.sources, given.scale, SCALE),
         **cities(given.sources, given.scale),
-        **names(given.sources, given.scale, SCALE),
+        **names(given.sources, given.scale),
     )
 
 

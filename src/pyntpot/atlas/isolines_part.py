@@ -9,8 +9,8 @@ surface has no number, and none is drawn along either.
 """
 
 import logging
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 from functools import cached_property
 
 import numpy as np
@@ -62,13 +62,16 @@ class Isolines:
         heavy: Those of the levels that are drawn with the manner's outline pen, such as every fifth, or freezing.
         colours: One for all, or one for each level; None is the manner's black.
         figures: Whether each level's number is written in its line, or what to write for a level.
+        figures_at: The longitudes at which a level's figures stand, by level, such as `{5: (-20, 80)}`: on every line of it that passes there,
+            or as near by as there is room. A level that is not named has its figures where its lines are straightest. A figure knows nothing of other parts'
+            words, and this is how to keep it off them.
         smooth_px: How far the surface is smoothed before a line is drawn on it. None is one of its own cells, which takes their
             corners off, and 3 pixels at the least.
         least_px: The shortest line that is drawn: one round a single peak is a speck.
 
     Raises:
-        ValueError: When the levels do not rise, one of `heavy` is not among them, there is not one colour for each, or no part of the surface is on the
-            map.
+        ValueError: When the levels do not rise, one of `heavy` or of `figures_at` is not among them, no line of a level passes a longitude
+            that its figure was to be at, there is not one colour for each, or no part of the surface is on the map.
     """
 
     on: MapPanel
@@ -78,6 +81,9 @@ class Isolines:
     heavy: Sequence[float] = ()
     colours: str | Sequence[str] | None = None
     figures: bool | Callable[[float], str] = True
+    figures_at: Mapping[int, Sequence[float]] | Mapping[float, Sequence[float]] = field(
+        default_factory=dict[float, Sequence[float]]
+    )
     smooth_px: float | None = None
     least_px: float = 30.0
 
@@ -86,15 +92,25 @@ class Isolines:
         levels = [float(level) for level in self.levels]
         if not levels or not (np.diff(levels) > 0).all() or not np.isfinite(levels).all():
             raise ValueError(f"Isolines: levels rise, each over the one before it, got {levels}")
-        other = [float(level) for level in self.heavy if float(level) not in levels]
-        if other:
-            raise ValueError(f"Isolines: heavy has {other[0]:g}, which is not one of the levels")
+        for name, some in (("heavy", self.heavy), ("figures_at", self.figures_at)):
+            other = [float(level) for level in some if float(level) not in levels]
+            if other:
+                raise ValueError(
+                    f"Isolines: {name} has {other[0]:g}, which is not one of the levels"
+                )
         if not (self.colours is None or isinstance(self.colours, str)) and len(self.colours) != len(
             levels
         ):
             raise ValueError(
                 f"Isolines: there are {len(levels)} levels and colours for {len(self.colours)}"
             )
+        for level, lngs in self.figures_at.items():
+            lines = self.lines[levels.index(float(level))]
+            for lng in lngs:
+                if not any(self._passing(line, lng) for line in lines):
+                    raise ValueError(
+                        f"Isolines: figures_at has {level:g} at longitude {lng:g}, where no line of it on this map passes"
+                    )
         if self.left_out:
             logger.warning(
                 "Isolines: no line on this map is at %s: it has %s to %s",
@@ -131,6 +147,14 @@ class Isolines:
             float(level) for level, lines in zip(self.levels, self.lines, strict=True) if not lines
         )
 
+    def _passing(self, line: np.ndarray, lng: float) -> list[float]:
+        """How far along a line it first passes a longitude, in pixels; nothing where it does not."""
+        off = (self.on.read(line)[0] - lng + 180) % 360 - 180
+        # Half round the Earth from it the sign turns as well.
+        turns = (off[1:] * off[:-1] <= 0) & (np.abs(off[1:] - off[:-1]) < 180)  # noqa: PLR2004 - half round
+        at = np.flatnonzero(turns)[:1]
+        return [float(_length(line)[n]) for n in at]
+
     def _at(self, level: float) -> list[np.ndarray]:
         """The lines at a level, cut where the map ends."""
         traced = [self._laid.on_page(line) for line in level_lines(self._laid.values, level)]
@@ -157,47 +181,73 @@ class Isolines:
         placed: list[Setting] = []
         clear: list[np.ndarray] = []
         taken = np.zeros((0, 2))
-        ways = [
-            (level, line)
-            for level, lines in zip(self.levels, self.lines, strict=True)
-            for line in lines
-        ]
-        for level, line in sorted(ways, key=lambda way: -_length(way[1])[-1]):
+        for level, line, places in self._ways(size):
             told = self.figures if callable(self.figures) else figure_text
-            text = told(float(level)).replace("-", _MINUS)
+            text = told(level).replace("-", _MINUS)
             if not text:
                 continue
             wide, _ = measure_setting(Setting(text, size, anchor=(0.0, 0.0), face=face))
-            for _ in range(max(int(_length(line)[-1] / (_EACH * size)), 1)):
-                path = self._place(line, wide, size, taken)
+            for near in places:
+                path = self._place(line, (wide, size), taken, near)
                 if path is None:
-                    break
+                    if near is not None:
+                        logger.warning(
+                            "Isolines: a line at %g has no room for a figure where figures_at has one",
+                            level,
+                        )
+                    continue
                 taken = np.concatenate([taken, path.mean(axis=0)[None]])
                 clear.append(_strip(path, size))
                 placed.append(Setting(text, size, path=path, align="middle", face=face))
         return placed, clear
 
+    def _ways(self, size: float) -> list[tuple[float, np.ndarray, Sequence[float | None]]]:
+        """Each line that has figures, those with places of their own first and then the longest, and how far along it each is, or None for the best."""
+        told = {float(level): lngs for level, lngs in self.figures_at.items()}
+        own: list[tuple[float, np.ndarray, Sequence[float | None]]] = []
+        others: list[tuple[float, np.ndarray, Sequence[float | None]]] = []
+        for level, lines in zip(self.levels, self.lines, strict=True):
+            for line in lines:
+                if float(level) in told:
+                    places = [at for lng in told[level] for at in self._passing(line, lng)]
+                    own.append((float(level), line, places))
+                else:
+                    many = max(int(_length(line)[-1] / (_EACH * size)), 1)
+                    others.append((float(level), line, [None] * many))
+        return own + sorted(others, key=lambda way: -_length(way[1])[-1])
+
     def _place(
-        self, line: np.ndarray, wide: float, size: float, taken: np.ndarray
+        self,
+        line: np.ndarray,
+        extent: tuple[float, float],
+        taken: np.ndarray,
+        near: float | None,
     ) -> np.ndarray | None:
-        """The path of a figure on a line, where that is straightest and nearest to level, on the map and off the other figures."""
+        """The path of a figure, its width and its size given, on a line: off the others, where it is straightest and most level or nearest to a place."""
+        wide, size = extent
         run = _length(line)
         room = wide + 2 * _LEFT * size
         if run[-1] < max(room, _LONG * size):
             return None
         middles = np.arange(room / 2, run[-1] - room / 2 + 1e-6, _TRIED * size)
+        if near is not None:
+            middles = np.append(np.clip(near, room / 2, run[-1] - room / 2), middles)
         offs = np.linspace(-wide / 2, wide / 2, max(round(wide / (_PATH * size)), 2) + 1)
         at = middles[:, None] + offs
         points = np.stack([np.interp(at, run, line[:, axis]) for axis in (0, 1)], axis=-1)
         across = points[:, -1] - points[:, 0]
         straight = np.hypot(*across.T) / wide
         slope = np.abs(across[:, 1]) / np.maximum(np.hypot(*across.T), 1e-9)
-        worth = straight - _LEVEL * slope - _ALONE * self._crowded(points[:, len(offs) // 2], size)
+        if near is None:
+            crowded = self._crowded(points[:, len(offs) // 2], size)
+            worth = straight - _LEVEL * slope - _ALONE * crowded
+        else:
+            worth = -np.abs(middles - near)
         worth = np.where(self._off_the_edge(points, size), worth, -np.inf)
         if len(taken):
             away = points[:, len(offs) // 2, None] - taken
-            near = np.hypot(*away.transpose(2, 0, 1)).min(axis=1) < _APART * size
-            worth = np.where(near, -np.inf, worth)
+            close = np.hypot(*away.transpose(2, 0, 1)).min(axis=1) < _APART * size
+            worth = np.where(close, -np.inf, worth)
         best = int(worth.argmax())
         if not np.isfinite(worth[best]):
             return None

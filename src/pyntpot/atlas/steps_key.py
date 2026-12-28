@@ -1,4 +1,4 @@
-"""The key to a map shaded in steps.
+"""The key to a map shaded in steps, or to its tints of height.
 
 Key type: `StepsKey`.
 
@@ -16,6 +16,7 @@ import numpy as np
 
 from pyntpot.atlas.hatching import hatched
 from pyntpot.atlas.shaded_part import Shaded
+from pyntpot.atlas.tints_part import Tints
 from pyntpot.charts import Coloured, Drawn, Inked, Manner
 from pyntpot.charts.measures import figure_text
 from pyntpot.ink import Point
@@ -37,7 +38,7 @@ class StepsKey:
     under it.
 
     Attributes:
-        shaded: The shaded countries.
+        shaded: The shaded countries, or the tints. The samples have their colours, named or from the manner's pots.
         title: What the numbers are, such as "People to a square kilometre"; a line break begins a new row.
         at: Its top left corner, in full-size pixels.
         words: What is lettered beside each step, in place of "under 10", "10 to 50" and "50 and over".
@@ -47,7 +48,7 @@ class StepsKey:
         ValueError: When there are words, and not one for each step.
     """
 
-    shaded: Shaded
+    shaded: Shaded | Tints
     title: str
     at: Point
     words: Sequence[str] = ()
@@ -56,12 +57,17 @@ class StepsKey:
     def __post_init__(self) -> None:
         """Refuse words that leave a step without any."""
         count = len(self.shaded.steps) + 1
-        if self.words and len(self.words) != count:
+        if len(self.words) not in {0, count}:
             raise ValueError(f"StepsKey: there are {count} steps, and words for {len(self.words)}")
+
+    @property
+    def pots_of(self) -> Shaded | Tints:
+        """The part whose pots it is drawn with."""
+        return self.shaded
 
     def _told(self) -> list[str]:
         """What each step stands for."""
-        if self.words:
+        if len(self.words):
             return list(self.words)
         steps = [figure_text(float(step)) for step in self.shaded.steps]
         between = [f"{low} to {high}" for low, high in pairwise(steps)]

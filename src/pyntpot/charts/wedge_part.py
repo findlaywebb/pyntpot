@@ -18,6 +18,7 @@ from typing import Literal
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column, read_names
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Dial
@@ -83,8 +84,8 @@ class Wedges:
         table = self._table()
         if not table.size:
             raise ValueError("Wedges: there are no amounts")
-        if self.names:
-            as_long_as("Wedges", amounts=table[0], names=self.names)
+        if names := read_names(self.names):
+            as_long_as("Wedges", amounts=table[0], names=names)
         most = self.on.most if self.by == "area" else np.inf
         wrong = np.argwhere((table < 0) | (table > most * (1 + 1e-9)) | np.isinf(table))
         if len(wrong):
@@ -125,7 +126,7 @@ class Wedges:
 
     def _table(self) -> np.ndarray:
         """The amounts, a row for each cause."""
-        table = np.atleast_2d(np.asarray(self.amounts, np.float64))
+        table = np.atleast_2d(read_column(self.amounts, np.float64))
         if table.ndim != 2:  # noqa: PLR2004 - rows and columns
             raise ValueError("Wedges: amounts are a row, or a row for each cause")
         return table
@@ -258,14 +259,15 @@ class Wedges:
 
     def _named(self, manner: Manner) -> tuple[list[Setting], list[np.ndarray]]:
         """Each name round its wedge's arc, or level outside it with a short line where the arc is too short for it."""
-        if not self.names:
+        names = read_names(self.names)
+        if not names:
             return [], []
         table = self._reaches()
         reach = table.max(axis=0) if self.by == "area" else np.full(table.shape[1], self.on.most)
         size = manner.type_size(_NAME)
         round_it, apart = [], []
         for place, (name, amount, (first, last)) in enumerate(
-            zip(self.names, reach, self.turns(), strict=True)
+            zip(names, reach, self.turns(), strict=True)
         ):
             if not name:
                 continue

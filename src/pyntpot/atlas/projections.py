@@ -21,6 +21,7 @@ from typing import Protocol
 import numpy as np
 
 from pyntpot.atlas.edges import Cap, Seam
+from pyntpot.atlas.sphere import on_earth
 
 #: The coefficients of the Equal Earth projection (Savric, Patterson and Jenny, 2018).
 _EQUAL_EARTH = (1.340264, -0.081106, 0.000893, 0.003796)
@@ -110,14 +111,15 @@ class Azimuthal:
             true toward the edge, and past 90 badly.
 
     Raises:
-        ValueError: When the reach is not over 0 and under 180.
+        ValueError: When the reach is not over 0 and under 180, or the middle is no place on the Earth.
     """
 
     centre: tuple[float, float]
     reach_deg: float = 120.0
 
     def __post_init__(self) -> None:
-        """Refuse a reach that is no part of the Earth."""
+        """Refuse a middle that is not on the Earth, and a reach that is no part of it."""
+        _checked_centre(self.centre)
         _checked_reach(self.reach_deg, 180.0)
 
     @property
@@ -242,9 +244,16 @@ class Globe:
 
     Attributes:
         centre: The longitude and latitude it is seen from over.
+
+    Raises:
+        ValueError: When that is no place on the Earth.
     """
 
     centre: tuple[float, float]
+
+    def __post_init__(self) -> None:
+        """Refuse a middle that is not on the Earth."""
+        _checked_centre(self.centre)
 
     @property
     def edge(self) -> Cap:
@@ -275,6 +284,14 @@ def _from_the_middle(flat: np.ndarray, out: np.ndarray, away: np.ndarray) -> np.
 def _kept(turned: np.ndarray, there: np.ndarray) -> np.ndarray:
     """The places that the projection has, and NaN for the rest."""
     return np.where((there & np.isfinite(turned).all(axis=1))[:, None], turned, np.nan)
+
+
+def _checked_centre(centre: tuple[float, float]) -> None:
+    """Refuse a middle that is no place on the Earth."""
+    try:
+        on_earth([centre])
+    except ValueError as exc:
+        raise ValueError(f"the middle of a map: {exc}") from exc
 
 
 def _checked_reach(reach_deg: float, most: float) -> None:

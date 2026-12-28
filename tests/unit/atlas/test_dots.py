@@ -11,6 +11,8 @@ from pyntpot.atlas import AmountKey, Dots, MapPanel, Surface
 from pyntpot.charts import COPPER_ENGRAVING
 from pyntpot.ink import Sheet
 
+from support.table_columns import TableColumn
+
 BOX = (20.0, 20.0, 620.0, 620.0)
 PLAIN = replace(COPPER_ENGRAVING, plate_mark=False)
 AFRICA = MapPanel.of(BOX, "Africa")
@@ -32,6 +34,42 @@ class TestCounts:
         dots = Dots(AFRICA, ("SDN", "TCD"), [1240, 1260], each=100)
         assert dots.counts.tolist() == [12, 13]
         assert [len(each) for each in dots.points] == [12, 13]
+
+    def test_a_small_country_has_every_dot_that_it_is_due(self) -> None:
+        """Hong Kong has 8 of 7.5 million at a million each, and Malta 1 of half a million and more, though their coasts are a few points."""
+        asia, europe = (MapPanel.of(BOX, name) for name in ("Asia", "Europe"))
+        for panel, code, people, due in ((asia, "HKG", 7.5e6, 8), (europe, "MLT", 0.56e6, 1)):
+            dots = Dots(panel, (code,), [people], each=1e6, size_px=0.4)
+            assert (dots.counts.tolist(), len(dots.points[0])) == ([due], due)
+
+    def test_every_country_of_the_world_has_its_five(self) -> None:
+        """At five dots each no country of a map of the world has fewer, nor on a map of the half about 20 east that has it whole."""
+        world = MapPanel.world(BOX, 11)
+        codes = [region.code for region in world.countries]
+        assert set(Dots(world, codes, [5] * len(codes), each=1, size_px=1).counts) == {5}
+        half = MapPanel.about(BOX, (20.0, 10.0), 90)
+        counts = Dots(half, ("MLT", "SGP", "COD", "RUS"), [7, 7, 7, 100], each=1, size_px=1).counts
+        assert counts[:3].tolist() == [7] * 3
+        assert 50 < counts[3] < 100
+
+    def test_dots_across_the_edge_are_told_of(self, caplog) -> None:
+        """Of three dots about Lesotho, at the edge of the map, those that are half over it are not painted, and the log has how many."""
+        (column, _) = AFRICA.at(29.6, -29.6)[0]
+        part = replace(AFRICA, box=(BOX[0], BOX[1], float(column), BOX[3]))
+        part = replace(
+            part,
+            middle=(AFRICA.middle[0] - (BOX[2] - column) / 2 / AFRICA.px_each, AFRICA.middle[1]),
+        )
+        dots = Dots(part, ("LSO", "GAB"), [3, 4], each=1, size_px=12)
+        with caplog.at_level(logging.WARNING):
+            painted = [len(each) for each in dots.points]
+        assert painted == [2, 4]
+        assert "not painted: 1 of Lesotho" in caplog.text
+
+    def test_names_and_amounts_may_be_in_a_dataframes_columns(self) -> None:
+        """A table whose columns make arrays has the dots of the same table in lists."""
+        dots = Dots(AFRICA, TableColumn(["SDN", "TCD"]), TableColumn([1240, 1260]), each=100)
+        assert dots.counts.tolist() == [12, 13]
 
     def test_an_amount_that_comes_to_no_dot_is_told_of(self, caplog) -> None:
         """Chad with 40 of 100 has no dot, and the log says so and how much of the whole that is."""
@@ -125,10 +163,23 @@ class TestRefusals:
 
     def test_what_a_crowded_row_says_would_do_does(self) -> None:
         """Dots as small as the message says they would have to be are let through."""
-        with pytest.raises(ValueError, match=r"make each 30 or more, or size_px 0\.54 or less"):
+        with pytest.raises(ValueError, match=r"make each 38 or more, or size_px 0\.48 or less"):
             Dots(AFRICA, ("LSO",), [300], each=1)
-        assert Dots(AFRICA, ("LSO",), [300], each=1, size_px=0.54).counts.tolist() == [300]
-        assert Dots(AFRICA, ("LSO",), [300], each=30).counts.tolist() == [10]
+        assert Dots(AFRICA, ("LSO",), [300], each=1, size_px=0.48).counts.tolist() == [300]
+        assert Dots(AFRICA, ("LSO",), [300], each=38).counts.tolist() == [8]
+
+    def test_a_place_too_small_for_its_dots_has_what_it_has_room_for(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """Hong Kong is due 8 dots of the world's 3,000 and has 7, the log says that one is missing, and the others have theirs."""
+        world = MapPanel.world((0.0, 0.0, 1000.0, 500.0))
+        which, amounts = ("CHN", "IND", "HKG", "USA"), [1412, 1408, 7.6, 332]
+        with caplog.at_level(logging.WARNING, logger="pyntpot.atlas"):
+            dots = Dots(world, which, amounts, each=0.95, size_px=1)
+        assert dots.counts.tolist() == [1486, 1482, 7, 349]
+        assert [len(points) for points in dots.points] == dots.counts.tolist()
+        assert dots.crowded == ("Hong Kong",)
+        assert "Hong Kong lacks 1 of 8" in caplog.text
 
     def test_a_map_of_unequal_areas_is_refused_with_no_way_round(self) -> None:
         """Dots on Mercator's map would look thinner to the north, so there is no keyword that lets them."""

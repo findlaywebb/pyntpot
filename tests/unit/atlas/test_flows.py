@@ -6,7 +6,9 @@ import numpy as np
 import pytest
 
 from pyntpot.atlas import AmountKey, Flows, MapPanel
-from pyntpot.charts import COPPER_ENGRAVING
+from pyntpot.charts import COPPER_ENGRAVING, Chart
+
+from support.table_columns import TableColumn
 
 BOX = (20.0, 20.0, 620.0, 620.0)
 PLAIN = replace(COPPER_ENGRAVING, plate_mark=False)
@@ -144,3 +146,36 @@ def test_a_key_to_bands_of_many_colours_is_an_edge() -> None:
     )
     assert not AmountKey(flows, 2, "2", (60, 500)).drawn(PLAIN).colours
     assert AmountKey(flows, 2, "2", (60, 500), colour="#cbbf9f").drawn(PLAIN).colours
+
+
+def test_a_key_has_the_pot_its_bands_took() -> None:
+    """Bands that took the second pot have a sample of the second, and what comes after the key has the third."""
+    first, second, last = (
+        Flows(AFRICA, ("SDN",), (end,), [10], px_each=1) for end in ("EGY", "TCD", "LBY")
+    )
+    parts = [first, second, AmountKey(second, 10, "10", (60, 500)), last]
+    drawn = Chart((640, 640), parts, manner=PLAIN).drawn()
+    assert [each.colours[0].colour for each in drawn] == [
+        "#b3243c",
+        "#e0a838",
+        "#e0a838",
+        "#4f86a0",
+    ]
+
+
+@pytest.mark.parametrize("column", [np.array, TableColumn], ids=["an array", "a dataframe's"])
+def test_the_ends_are_read_from_any_column(column) -> None:
+    """Bands between countries named in arrays, or in what makes one, are those of a list."""
+    starts, ends = ["SDN", "SDN"], ["TCD", "EGY"]
+    listed, held = (
+        Flows(AFRICA, kept(starts), kept(ends), [1, 2], px_each=1) for kept in (list, column)
+    )
+    for one, other in zip(listed.bands, held.bands, strict=True):
+        assert np.asarray(one.path) == pytest.approx(np.asarray(other.path))
+
+
+@pytest.mark.parametrize("px_each", [np.inf, np.nan, 0.0], ids=["endless", "none", "nothing"])
+def test_a_width_that_is_no_length_is_refused(px_each: float) -> None:
+    """A band has a width that is over 0 and comes to an end."""
+    with pytest.raises(ValueError, match="px_each is over 0 and finite"):
+        Flows(AFRICA, ("KEN",), ("TCD",), [1], px_each=px_each)

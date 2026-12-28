@@ -18,13 +18,14 @@ from itertools import pairwise
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.atlas.areas import rows_of
 from pyntpot.atlas.map_panel import Area, MapPanel
 from pyntpot.atlas.pushing import pushed_apart
 from pyntpot.atlas.standing import Standing, standing_places
 from pyntpot.atlas.step_colours import whole_strength
 from pyntpot.atlas.table_rows import on_the_map
 from pyntpot.charts import Coloured, Drawn, Inked, Manner
-from pyntpot.charts.table_checks import as_long_as, numbers
+from pyntpot.charts.table_checks import all_there, as_long_as, numbers
 from pyntpot.letters import Setting, measure_setting
 
 logger = logging.getLogger(__name__)
@@ -78,23 +79,25 @@ class Discs:
     radius_px: float
     colours: str | Sequence[str] | None = None
     among: Area | None = None
-    names: Sequence[str] = ()
+    names: Sequence[str] | npt.ArrayLike = ()
     off_px: npt.ArrayLike | None = None
     apart: bool = False
     may_leave_out: bool = False
 
     def __post_init__(self) -> None:
         """Refuse a table that no discs stand for."""
-        if not (self.most > 0 and self.radius_px > 0 and math.isfinite(self.most)):
-            raise ValueError("Discs: most and radius_px are over 0")
+        if not (0 < self.most < math.inf and 0 < self.radius_px < math.inf):
+            raise ValueError("Discs: most and radius_px are over 0 and finite")
         stood, table = self._stood, self._table
         as_long_as("Discs", which=stood.names, amounts=table[0])
-        if self.names:
-            as_long_as("Discs", which=stood.names, names=self.names)
+        if self._called:
+            as_long_as("Discs", which=stood.names, names=self._called)
         if self.off_px is not None and np.shape(self.off_px) != (len(stood.names), 2):
             raise ValueError(
                 f"Discs: off_px is a move across and one down for each of {len(stood.names)} rows"
             )
+        if self.off_px is not None:
+            all_there("Discs", "off_px", self.off_px)
         for cause, row in zip(*np.nonzero(~(np.isfinite(table) & (table >= 0))), strict=True):
             of = f" for cause {cause}" if len(table) > 1 else ""
             told = "no amount" if np.isnan(table[cause, row]) else f"{table[cause, row]:g}"
@@ -129,6 +132,11 @@ class Discs:
     def _stood(self) -> Standing:
         """The place of each row."""
         return standing_places("Discs", self.on, self.which, self.among)
+
+    @cached_property
+    def _called(self) -> list[str]:
+        """What each disc is called, nothing where the column has a gap; empty when none has a name."""
+        return [name if isinstance(name, str) else "" for name in rows_of(self.names)]
 
     @cached_property
     def _table(self) -> np.ndarray:
@@ -252,13 +260,13 @@ class Discs:
 
     def _words(self, order: Sequence[int], manner: Manner) -> list[Setting]:
         """The names, each in its disc or to the right of it."""
-        if not self.names:
+        if not self._called:
             return []
         size, face = manner.type_size(), manner.faces.words
         words: list[Setting] = []
         unnamed: list[str] = []
         for row in order:
-            rows = [each for each in self.names[row].split("\n") if each]
+            rows = [each for each in self._called[row].split("\n") if each]
             if not rows:
                 continue
             (x, y), radius = self.centres[row], float(self.radii[row])

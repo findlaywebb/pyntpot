@@ -49,6 +49,8 @@ _TURNED, _EASED = 0.80, 0.40
 _CROWDED = 0.55
 #: A level's line with fewer strokes than this is round a spike or a pit, and would be drawn as a star.
 _FEWEST = 7
+#: The most rows there are in one field.
+_MOST_ROWS = 10_000
 #: How finely a line's place names it, in spacings.
 _CELL = 8.0
 #: How a graver cuts: set in at the top, widest soon after, and lifted out at the foot. Places along it, and shares of its width.
@@ -193,7 +195,8 @@ def hatch_rows(
 
     Raises:
         ValueError: When the heights are not `(h, w)` with two rows and two columns or more, the mask has
-            another shape, or `row` or `spacing_px` is not finite and over 0.
+            another shape, `row` or `spacing_px` is not finite and over 0, or the heights would take over
+            10,000 rows.
     """
     _check(height, bare, row, spacing_px)
     ground = _Ground.of(height, bare)
@@ -252,14 +255,21 @@ def _shade(slope: np.ndarray, light: Light) -> np.ndarray:
     # The ground falls against its rise, so what rises toward the light faces away from it.
     away = slope @ np.array([math.sin(turn), -math.cos(turn)])
     away = away / np.maximum(np.hypot(*slope.T), _NO_SLOPE)
-    return light.lit + (light.shaded - light.lit) * ((1 + away) / 2) ** _SHADES
+    # Straight toward the light a rounding may fall under 0, and has no such power.
+    return light.lit + (light.shaded - light.lit) * (np.maximum(1 + away, 0) / 2) ** _SHADES
 
 
 def _placed(ground: _Ground, row: float, spacing_px: float, seed: int) -> _Starts | None:
     """The starts of every row's strokes, or `None` where no line is long enough for a row."""
     known = ground.height[np.isfinite(ground.height)]
-    if not known.size:
+    if not known.size or known.min() == known.max():
         return None
+    low, high = float(known.min()), float(known.max())
+    if (count := (high - low) / row) > _MOST_ROWS:
+        raise ValueError(
+            f"row is {row:g}, and heights from {low:g} to {high:g} would take {count:,.6g} rows of it: "
+            f"{_MOST_ROWS:,} is the most"
+        )
     found = []
     for number in range(math.floor(known.min() / row), math.ceil(known.max() / row)):
         middle = (number + _HALF) * row

@@ -13,8 +13,7 @@ the edge of the map because an area was cut there.
 
 import logging
 import math
-from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from typing import Self
 
@@ -22,6 +21,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pyntpot.atlas import fitting
+from pyntpot.atlas.areas import Area, land_in, placing, regions_in
 from pyntpot.atlas.carried import Disputed, countries
 from pyntpot.atlas.page_cutting import on_page_lines, on_page_shapes
 from pyntpot.atlas.projections import (
@@ -32,11 +32,12 @@ from pyntpot.atlas.projections import (
     Mercator,
     spread,
 )
-from pyntpot.atlas.regions import Region, Regions
+from pyntpot.atlas.regions import Regions
 from pyntpot.atlas.sphere import (
     along_degrees,
     along_great_circles,
     degrees,
+    on_earth,
     paired,
     square_radians,
     vectors,
@@ -55,9 +56,6 @@ _ROOM = 0.04
 _TOLD = 0.1
 #: How far past the edge a place is still on the map, in pixels.
 _ON_PX = 0.5
-
-type Area = str | Region | Regions | Sequence[str]
-"""A place on the Earth: a name, a region or several."""
 
 
 @dataclass(frozen=True)
@@ -78,7 +76,7 @@ class MapPanel:
     middle: tuple[float, float]
     px_each: float
     left_out: tuple[str, ...] = ()
-    disputed: Disputed = "restored"
+    disputed: Disputed = field(default="restored", hash=False)
 
     @classmethod
     def of(
@@ -94,7 +92,8 @@ class MapPanel:
 
         Pieces that lie far off are left out: from the largest piece, each is taken in that lies within 200 kilometres of one
         that is. So a map of France has Corsica and not Guiana, and one of the United States has not Alaska; `left_out` has
-        their names. "Europe" has all of Russia in it: use `between` for less.
+        their names. Of several countries none is left out, though a far piece of one may be: "Oceania" has New Zealand, and
+        "Europe" all of Russia. Use `between` for less.
 
         Args:
             box: The room there is, in full-size pixels. The map fills it.
@@ -106,9 +105,10 @@ class MapPanel:
         Raises:
             ValueError: When a name finds nothing.
         """
-        regions = _found(which, countries(disputed=disputed), disputed)
+        regions = regions_in(which, countries(disputed=disputed), disputed)
         rings = regions.rings()
-        ours, apart = (rings, []) if whole else fitting.gathered(rings)
+        asked = [region.rings for region in placing(which, regions)] if len(regions) > 1 else []
+        ours, apart = (rings, []) if whole else fitting.gathered(rings, asked)
         places = np.concatenate(ours)
         made = cls._fitted(box, places, projection, disputed, room=_ROOM)
         if not apart:
@@ -154,7 +154,8 @@ class MapPanel:
         corners = [(west, south), (east, south), (east, north), (west, north), (west, south)]
         round_it = along_degrees(np.array(corners, np.float64), _STEP_DEG)
         places = vectors(round_it)
-        return cls._fitted(box, places, projection, disputed, room=0.0)
+        laid = projection or fitting.suited(places, sum(lngs) / 2)
+        return cls._fitted(box, places, laid, disputed, room=0.0)
 
     @classmethod
     def about(
@@ -171,7 +172,7 @@ class MapPanel:
         Args:
             box: The room there is, in full-size pixels. The map is the largest circle in the middle of it.
             centre: The longitude and latitude of its middle.
-            reach_deg: How far from there it goes, in degrees of the Earth, up to 180.
+            reach_deg: How far from there it goes, in degrees of the Earth, under 180.
             projection: How to lay it flat; None keeps areas.
             disputed: Which country counts the ground that two claim.
         """
@@ -259,7 +260,15 @@ class MapPanel:
         Raises:
             ValueError: When a name finds nothing.
         """
-        return self.countries if which is None else _found(which, self.countries, self.disputed)
+        return regions_in(which, self.countries, self.disputed)
+
+    def land(self, which: Area | None) -> Regions:
+        """The ground of a place, for what is painted: a continent's has French Guiana or Réunion too, which `found` counts in France.
+
+        Raises:
+            ValueError: When a name finds nothing.
+        """
+        return land_in(which, self.countries, self.disputed)
 
     @property
     def page(self) -> Panel:
@@ -317,12 +326,8 @@ class MapPanel:
         return lng, lat
 
     def shows(self, places: npt.ArrayLike) -> np.ndarray:
-        """Which places, `(n, 2)` longitudes and latitudes, are on the map."""
-        given = np.asarray(places, np.float64).reshape(-1, 2)
-        if not np.isfinite(given).all():
-            row = int(np.flatnonzero(~np.isfinite(given).all(axis=1))[0])
-            raise ValueError(f"place {row} has no longitude or no latitude")
-        points = vectors(given)
+        """Which places, `(n, 2)` longitudes and latitudes, are on the map; what is no place on the Earth is refused."""
+        points = vectors(places)
         px = self.pixels(self.projection.edge.turned(points))
         low, high = np.array(self.box[:2]) - _ON_PX, np.array(self.box[2:]) + _ON_PX
         return self.projection.edge.has(points) & ((px >= low) & (px <= high)).all(axis=1)
@@ -355,7 +360,7 @@ class MapPanel:
         Args:
             ring: `(n, 2)` longitudes and latitudes, in degrees. The area is the smaller of the two that they part the Earth in.
         """
-        given = np.asarray(ring, np.float64).reshape(-1, 2)
+        given = on_earth(ring)
         round_it = np.concatenate([given, given[:1]])
         round_it[:, 0] = np.unwrap(round_it[:, 0], period=360)
         points = along_degrees(round_it, _STEP_DEG)[:-1]
@@ -367,10 +372,10 @@ class MapPanel:
         """Where a country or a continent is on a sheet, `(h, w)` in 0 to 1, for `pyntpot.ink`'s own washes and brushes.
 
         Args:
-            which: A country, a continent, or several: names, codes or regions.
+            which: A country, a continent, or several: names, codes or regions. A continent has all that lies on it, as in `Land`.
             sheet: The paper. Its `scale` is the proof's.
         """
-        outlines, holes = on_page_shapes(self.found(which).rings(), self)
+        outlines, holes = on_page_shapes(self.land(which).rings(), self)
         shapes, bare = ([ring * sheet.scale for ring in rings] for rings in (outlines, holes))
         return filled(shapes, w=sheet.w, h=sheet.h, holes=bare)
 
@@ -383,13 +388,3 @@ class MapPanel:
         middle = self.projection.globe(np.array([self.middle]))
         there = spread(self.projection, self.projection.edge.turned(vectors(places)))
         return there / spread(self.projection, middle) if np.isfinite(middle).all() else there
-
-
-def _found(which: Area, every: Regions, disputed: Disputed) -> Regions:
-    """The regions of a name or of several, among the countries of a map, or as they were given."""
-    if isinstance(which, Regions):
-        return which
-    if isinstance(which, Region):
-        return Regions((which,), which.lines)
-    names = (which,) if isinstance(which, str) else tuple(which)
-    return countries(*names, disputed=disputed) if names else every

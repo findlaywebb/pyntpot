@@ -1,24 +1,49 @@
 """Amounts as discs: how large each is, where it stands, what covers what, and the discs moved apart."""
 
+import json
 import logging
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from pyntpot.atlas import AmountKey, Discs, MapPanel, countries
+from pyntpot.atlas import AmountKey, Discs, Land, MapPanel, Regions, countries
 from pyntpot.atlas.pushing import pushed_apart
 from pyntpot.atlas.standing import standing_places
-from pyntpot.charts import COPPER_ENGRAVING
+from pyntpot.charts import COPPER_ENGRAVING, Chart
 from pyntpot.ink import Sheet, filled
+
+from support.table_columns import TableColumn
 
 BOX = (20.0, 20.0, 620.0, 620.0)
 PLAIN = replace(COPPER_ENGRAVING, plate_mark=False)
 AFRICA = MapPanel.of(BOX, "Africa")
 SHEET = Sheet(w=640, h=640, gran_px=3, scale=1.0)
 SAHEL = ("SDN", "TCD", "NER", "MLI")
+
+
+def _square_about(lng: float, lat: float, half: float) -> list[tuple[float, float]]:
+    """A closed ring round a place, so many degrees from it each way."""
+    corners = ((-half, -half), (half, -half), (half, half), (-half, half), (-half, -half))
+    return [(lng + east, lat + north) for east, north in corners]
+
+
+def _areas(folder: Path, **rings: list[list[tuple[float, float]]]) -> Regions:
+    """Regions read from a file that has an area for each name, of an outline and its holes."""
+    features = [
+        {
+            "type": "Feature",
+            "properties": {"name": name},
+            "geometry": {"type": "Polygon", "coordinates": each},
+        }
+        for name, each in rings.items()
+    ]
+    path = folder / "areas.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    return Regions.read(path, name="name")
 
 
 def _pixels(discs: Discs, colour: str) -> float:
@@ -73,6 +98,16 @@ class TestPlaces:
         mask = panel.mask(code, SHEET)
         column, row = stood.points[0].astype(int)
         assert mask[row - 3 : row + 4, column - 3 : column + 4].min() == 1
+
+    def test_a_region_round_another_stands_on_its_own_ground(self, tmp_path: Path) -> None:
+        """A shire's disc is not in the city that fills the hole in its middle, and the city's is."""
+        shire, city = (_square_about(1, 51, half) for half in (0.5, 0.2))
+        areas = _areas(tmp_path, Shire=[shire, city], City=[city])
+        panel = MapPanel.of(BOX, areas)
+        stood = standing_places("Discs", panel, ("Shire", "City"), areas)
+        assert stood.places[1] == pytest.approx([1, 51], abs=0.01)
+        away = np.abs(stood.places[0] - (1, 51)).max()
+        assert 0.25 < away < 0.45
 
     def test_a_smaller_disc_lies_over_a_larger(self) -> None:
         """The larger is laid first whatever the order of the table, and its edge stops at the smaller's."""
@@ -230,3 +265,53 @@ def test_a_key_is_at_the_discs_scale() -> None:
     assert sample.strength == discs.drawn(PLAIN).colours[0].strength
     cut = Discs(AFRICA, ("SDN",), [[30], [10]], most=40, radius_px=30)
     assert not AmountKey(cut, 10, "10", (60, 500)).drawn(PLAIN).colours
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2), (2, 0, 1)], ids=["key last", "key first"])
+def test_a_key_has_the_pot_its_discs_took(order: tuple[int, ...]) -> None:
+    """With no colour named the sample is the discs' own crimson, before them in the list or after."""
+    discs = Discs(AFRICA, ("SDN",), [40], most=40, radius_px=30)
+    parts = (Land(AFRICA), discs, AmountKey(discs, 10, "10", (60, 500)))
+    drawn = Chart((640, 640), [parts[n] for n in order], manner=PLAIN).drawn()
+    assert [[each.colour for each in drawn[order.index(n)].colours] for n in range(3)] == [
+        [],
+        ["#b3243c"],
+        ["#b3243c"],
+    ]
+
+
+@pytest.mark.parametrize("column", [np.array, TableColumn], ids=["an array", "a dataframe's"])
+def test_names_are_read_from_any_column(column) -> None:
+    """Countries and what their discs are called may each be in an array, or in what makes one, and stand where a list's do."""
+    names = ["Sudan", "Chad"]
+    listed = Discs(AFRICA, names, [1, 2], most=2, radius_px=30, names=names)
+    held = Discs(AFRICA, column(names), [1, 2], most=2, radius_px=30, names=column(names))
+    assert held.centres == pytest.approx(listed.centres)
+    assert [word.text for word in held.drawn(PLAIN).words] == ["Chad", "Sudan"]
+
+
+@pytest.mark.parametrize(
+    "names",
+    [["SDN", None], np.array(["SDN", np.nan], object), np.ma.array(["SDN", "TCD"], mask=[0, 1])],
+    ids=["none", "not a number", "masked"],
+)
+def test_a_row_with_no_name_is_refused(names) -> None:
+    """A gap in a column of countries is refused by its row, and what a mask covers is a gap."""
+    with pytest.raises(ValueError, match="row 1 has no name"):
+        Discs(AFRICA, names, [1, 2], most=2, radius_px=30)
+
+
+def test_a_masked_amount_is_refused_and_a_masked_place() -> None:
+    """The number under a mask is not read: neither as an amount nor as a longitude."""
+    with pytest.raises(ValueError, match="row 1, Chad, has no amount"):
+        Discs(AFRICA, ("SDN", "TCD"), np.ma.array([1, 2], mask=[0, 1]), most=2, radius_px=30)
+    at = np.ma.array([(20.0, 5.0), (22.0, 5.0)], mask=[(0, 0), (1, 0)])
+    with pytest.raises(ValueError, match="place 1 has no longitude or no latitude"):
+        Discs(AFRICA, at, [1, 2], most=2, radius_px=30)
+
+
+@pytest.mark.parametrize("radius_px", [np.inf, np.nan, 0.0], ids=["endless", "none", "nothing"])
+def test_a_radius_that_is_no_length_is_refused(radius_px: float) -> None:
+    """A disc has a radius that is over 0 and comes to an end."""
+    with pytest.raises(ValueError, match="most and radius_px are over 0 and finite"):
+        Discs(AFRICA, ("KEN",), [1], most=1, radius_px=radius_px)

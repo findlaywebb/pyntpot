@@ -63,6 +63,8 @@ _LIFTED = 2.0
 _LEVEL_EDGE = 0.35
 #: How many members a layer has that says how clear it is.
 _WITH_CLEARNESS = 3
+#: How much of the brush's strokes is left where body colour is blended from dark to pale, as in the shade of a hill.
+_BLENDED = 0.12
 #: Under this there is no colour to speak of.
 _NOTHING = 1e-4
 _WHITE, _DEEP = np.ones(3, np.float32), np.array([0.13, 0.11, 0.10], np.float32)
@@ -329,6 +331,8 @@ def _gouache(
     if part.even:
         thick = _levelled(thick, np.ones_like(thick), _HAIRS_PX * window.scale)
         full, puddle = np.zeros_like(full), np.zeros_like(puddle)
+    if isinstance(part.strength, Tone):
+        thick = 1 + _BLENDED * (thick - 1)
     deep = np.clip(_EVEN + _STREAK * (thick - 1) + _FULL * full + 0.3 * puddle, 0, 0.9)
     laid = cover * np.clip(body + 0.30 * (thick - 1), 0, 0.98)
     return [

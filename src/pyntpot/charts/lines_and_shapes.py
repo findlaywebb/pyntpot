@@ -17,6 +17,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pyntpot.charts.clipping import lines_within, shape_within
+from pyntpot.charts.columns import read_column, read_names
 from pyntpot.charts.drawn import Coloured, Drawn, Inked, PenName
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.measures import Linear, figure_text
@@ -86,8 +87,8 @@ class Lines:
                 raise ValueError(
                     f"Lines: a name is for line {stray[0]}, and the lines are 0 to {len(self.lines) - 1}"
                 )
-        elif self.names:
-            as_long_as("Lines", lines=self.lines, names=self.names)
+        elif names := read_names(self.names):
+            as_long_as("Lines", lines=self.lines, names=names)
 
     def drawn(self, manner: Manner) -> Drawn:
         """The lines, as loosely as the hand draws them, and their names."""
@@ -103,7 +104,8 @@ class Lines:
             dash_px=self.dash_px,
             colour=self.colour,
         )
-        given = self.names if isinstance(self.names, Mapping) else dict(enumerate(self.names))
+        named = self.names
+        given = named if isinstance(named, Mapping) else dict(enumerate(read_names(named)))
         self._told_of(given, [n for n, pieces in enumerate(cut) if not pieces])
         words = [
             word
@@ -126,7 +128,7 @@ class Lines:
 def _whole(part: str, what: str, lines: Sequence[npt.ArrayLike], least: int) -> None:
     """Refuse a line with too few points to be drawn, or with a gap that would leave a piece of it out."""
     for n, line in enumerate(lines):
-        points = np.asarray(line, np.float64)
+        points = read_column(line, np.float64)
         if len(points) < least:
             told = f"{len(points)} point{'' if len(points) == 1 else 's'}"
             raise ValueError(f"{part}: {what} {n} has {told}, and needs {least} or more")
@@ -225,11 +227,11 @@ class Shapes:
         stops = self.gives_way and not self.lined
         lines = [] if self.pen is None else [Inked(edges, self.pen, "free", stops)]
         if self.lined and kept:
-            lines += _lining(water_lines(shapes, holes, self.on.box, self.lined))
+            lines += water_lining(water_lines(shapes, holes, self.on.box, self.lined))
         return Drawn(colours=colours if colour and kept else [], lines=lines)
 
 
-def _lining(lines: Sequence[Sequence[np.ndarray]]) -> list[Inked]:
+def water_lining(lines: Sequence[Sequence[np.ndarray]]) -> list[Inked]:
     """Water-lines with their pen, the paler the further they are from the shore."""
     pen = replace(Pen.ruling(_LINING_PX), skip=0.16, dip_px=0.0, vary=0.2)
     return [

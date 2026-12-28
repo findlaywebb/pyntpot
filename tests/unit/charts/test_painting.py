@@ -1,7 +1,7 @@
 """The painter: the order things are laid in, the grid that stops, a proof, and values read back off the paint."""
 
 import logging
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pytest
@@ -18,6 +18,7 @@ from pyntpot.charts import (
     Grid,
     Inked,
     Linear,
+    Manner,
     Panel,
     Striped,
     chart_layers,
@@ -345,3 +346,24 @@ def test_shapes_of_one_colour_share_their_layers() -> None:
     flat = np.asarray(layers[0][0])
     assert min(flat[30:70, 30:50].mean(), flat[30:70, 330:350].mean()) > 0.05
     assert flat[120:180].max() == 0
+
+
+@dataclass(frozen=True, eq=False)
+class _Sample:
+    """A key to a line: one box in the line's colour."""
+
+    pots_of: Curve
+
+    def drawn(self, manner: Manner) -> Drawn:
+        """A box in the first pot there is."""
+        return Drawn(colours=[Coloured([_box(50, 250, 60, 260)], manner.pots[0])])
+
+
+@pytest.mark.parametrize("key_at", [0, 1, 2, 3])
+def test_a_key_takes_the_pots_of_its_part(key_at: int) -> None:
+    """A key to the first of three lines is crimson wherever it stands, and the lines have the pots that they have without it."""
+    lines = [Curve(PANEL, (0, 5), (1, high)) for high in (4, 8, 12)]
+    parts = [*lines[:key_at], _Sample(lines[0]), *lines[key_at:]]
+    drawn = list(Chart((400, 300), parts, manner=PLAIN).drawn())
+    assert drawn.pop(key_at).colours[0].colour == "#b3243c"
+    assert [each.stripes[0].colour for each in drawn] == ["#b3243c", "#e0a838", "#4f86a0"]

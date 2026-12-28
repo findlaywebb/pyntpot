@@ -16,7 +16,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pyntpot.atlas.hatching import hatched
-from pyntpot.atlas.lakes import LakesOnPage, lakes_on
+from pyntpot.atlas.lakes_on_page import LakesOnPage, lakes_on
 from pyntpot.atlas.land_part import filled_with
 from pyntpot.atlas.map_panel import Area, MapPanel
 from pyntpot.atlas.page_cutting import on_page_shapes
@@ -60,7 +60,7 @@ class Shaded:
     """
 
     on: MapPanel
-    which: Sequence[str]
+    which: Sequence[str] | npt.ArrayLike
     values: npt.ArrayLike | Sequence[float | None]
     steps: Sequence[float]
     colours: str | Sequence[str] | None = None

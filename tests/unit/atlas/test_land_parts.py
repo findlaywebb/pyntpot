@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 from pyntpot import atlas
-from pyntpot.atlas import Graticule, Land, MapPanel, Sea
-from pyntpot.atlas.lakes import lakes_on
+from pyntpot.atlas import Discs, Graticule, Land, MapPanel, Sea
+from pyntpot.atlas.lakes_on_page import lakes_on
 from pyntpot.atlas.land_part import apart
 from pyntpot.atlas.standing import holds_points
 from pyntpot.charts import COPPER_ENGRAVING, Chart, Coloured, Inked, Note, paint_chart
@@ -52,11 +52,19 @@ def test_a_continent_is_filled_with_no_hole_where_an_enclave_is() -> None:
 
 def test_land_with_no_colour_is_its_lines() -> None:
     """Land asked for without a colour has coasts and borders, and takes no pot from the parts after it."""
-    chart = Chart((640, 640), [Land(AFRICA), Sea(AFRICA)], manner=PLAIN)
-    land, sea = chart.drawn()
+    discs = Discs(AFRICA, ("SDN",), [40], most=40, radius_px=30)
+    land, after = Chart((640, 640), [Land(AFRICA), discs], manner=PLAIN).drawn()
     assert not land.colours
     assert land.lines
-    assert sea.colours[0].colour == PLAIN.pots[0]
+    assert after.colours[0].colour == "#b3243c"
+
+
+def test_a_sea_with_no_colour_is_blue_and_takes_no_pot() -> None:
+    """Sea asked for without a colour is cerulean and not the manner's crimson, which is left for the discs after it."""
+    discs = Discs(AFRICA, ("SDN",), [40], most=40, radius_px=30)
+    sea, after = Chart((640, 640), [Sea(AFRICA), discs], manner=PLAIN).drawn()
+    assert {each.colour for each in sea.colours} == {"cerulean"}
+    assert [each.colour for each in after.colours] == ["#b3243c"]
 
 
 def test_land_and_sea_fill_the_map_between_them() -> None:
@@ -72,6 +80,21 @@ def test_an_inland_sea_is_sea() -> None:
     """The Caspian is coloured with the oceans, though no ocean reaches it."""
     panel = MapPanel.between(BOX, lngs=(40, 60), lats=(34, 50))
     assert _covered(Sea(panel, "#88aabb").drawn(PLAIN).colours)[_at(panel, 51, 40)] == 1
+
+
+def test_an_island_in_an_inland_sea_is_land() -> None:
+    """Ogurja Ada in the Caspian is land and not sea, as an island in an ocean is."""
+    panel = MapPanel.between(BOX, lngs=(52, 54.5), lats=(38, 40))
+    sea = _covered(Sea(panel, "#88aabb").drawn(PLAIN).colours)
+    island = _covered(Land(panel, "#c9a24b").drawn(PLAIN).colours)[_at(panel, 53.05, 38.95)]
+    assert (sea[_at(panel, 53.05, 38.95)], island) == (0, 1)
+
+
+def test_a_map_all_in_an_inland_sea_is_sea() -> None:
+    """A box of the Caspian with no shore in it is sea to its edge."""
+    panel = MapPanel.between(BOX, lngs=(50.2, 51.2), lats=(41, 42))
+    sea = _covered(Sea(panel, "#88aabb").drawn(PLAIN).colours)
+    assert sea[_at(panel, 50.7, 41.5)] == 1
 
 
 def test_a_disputed_border_is_broken_and_no_other_is() -> None:
@@ -134,6 +157,19 @@ def test_neighbours_have_colours_that_differ(disputed: atlas.Disputed) -> None:
     assert sum(map(len, groups)) == len(every)
 
 
+def test_two_shores_of_a_strait_have_colours_that_differ() -> None:
+    """Countries that share no border and face each other over a narrow sea are not alike either."""
+    groups = apart(atlas.countries(), 4)
+    for one, other in (
+        ("FRA", "GBR"),
+        ("DNK", "SWE"),
+        ("IRL", "GBR"),
+        ("ITA", "TUN"),
+        ("JPN", "KOR"),
+    ):
+        assert [one in group for group in groups] != [other in group for group in groups]
+
+
 def test_nothing_is_drawn_along_a_cut() -> None:
     """Chukotka and Antarctica are cut where the world is, and no coast runs along the edge of the map."""
     panel = MapPanel.world(BOX, 0)
@@ -148,6 +184,12 @@ def test_nothing_is_drawn_along_a_cut() -> None:
         assert lat.min(initial=0) > -89
     assert len(drawn) > 200
     assert max(reach) < 0.2
+
+
+def test_a_coast_can_be_in_dots_and_its_borders_whole() -> None:
+    """The dash that is asked for is the coast's alone."""
+    lines = Land(UKRAINE, of="UKR", broken=False, coast_dash_px=(1, 5)).drawn(PLAIN).lines
+    assert [(each.pen, tuple(each.dash_px)) for each in lines] == [("hair", ()), ("fine", (1, 5))]
 
 
 def test_an_island_too_small_for_a_coast_is_a_dot() -> None:

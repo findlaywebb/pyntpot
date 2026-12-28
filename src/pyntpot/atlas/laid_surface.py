@@ -1,6 +1,7 @@
 """A surface laid on the page: a number for each small square of a map, as fine as the page can show and no finer.
 
-Key function: `laid`. Key type: `LaidSurface`.
+Key functions: `laid`, for the parts of an atlas; `smoothed`, which evens out numbers where only some are known; `sampled`, a number for every pixel of a sheet, for
+a wash of the caller's own. Key type: `LaidSurface`.
 
 It draws nothing. What is drawn of it, lines of equal value or the shade of hills, begins from the same squares, so one part lies on another.
 
@@ -9,14 +10,15 @@ for a few squares, so that a line can be followed to the edge and cut there; whe
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 import numpy as np
+from PIL import Image
 
 from pyntpot.atlas.surface import Surface
-from pyntpot.ink import Box, blurred
+from pyntpot.ink import Box, Sheet, blurred
 
 if TYPE_CHECKING:
     from pyntpot.atlas.map_panel import MapPanel
@@ -57,12 +59,57 @@ class LaidSurface:
         """Places counted in squares from the corner, as pixels of the page."""
         return points * self.step_px + np.array(self.corner)
 
+    def finer(self, times: int) -> Self:
+        """The same numbers in squares so many times smaller each way, going evenly from one to the next.
+
+        Where the numbers are smooth over several squares it is as good as reading the surface again, and much sooner done.
+        """
+        rows, columns = self.values.shape
+        size = (columns * times, rows * times)
+        known = np.isfinite(self.values)
+        level = Image.fromarray(np.where(known, self.values, 0).astype(np.float32))
+        fine = np.array(level.resize(size, Image.Resampling.BILINEAR))
+        known, there = (
+            np.asarray(Image.fromarray(mask).resize(size, Image.Resampling.NEAREST))
+            for mask in (known & (_unknown_beside(known) == 0), self.there)
+        )
+        fine[~known] = np.nan
+        return replace(self, values=fine, step_px=self.step_px / times, there=there)
+
     @property
     def box(self) -> Box:
         """What of the page the squares cover."""
         (left, top), (rows, columns) = self.corner, self.values.shape
         right, foot = left + columns * self.step_px, top + rows * self.step_px
         return float(left), float(top), float(right), float(foot)
+
+
+def _unknown_beside(known: np.ndarray) -> np.ndarray:
+    """How many of the squares beside each have no number, of the eight about it."""
+    return _about((~known).astype(np.int8))
+
+
+def _about(field: np.ndarray) -> np.ndarray:
+    """The sum of each square and the eight about it."""
+    padded = np.pad(field, 1, mode="edge")
+    rows, columns = field.shape
+    return np.sum(
+        [padded[r : r + rows, c : c + columns] for r in range(3) for c in range(3)], axis=0
+    )
+
+
+def gone_on(values: np.ndarray, past: np.ndarray, squares: int) -> np.ndarray:
+    """Numbers gone on with for so many squares into those of `past` that have none, each the mean of those about it that have one.
+
+    What is drawn of a surface is cut at the edge of the map itself, and not at the squares, so there has to be a number a little past it.
+    """
+    out = np.array(values)
+    for _ in range(squares):
+        known = np.isfinite(out)
+        count = _about(known.astype(np.float32))
+        new = past & ~known & (count > 0)
+        out[new] = (_about(np.where(known, out, 0)) / np.maximum(count, 1))[new]
+    return out
 
 
 def cell_px(on: "MapPanel", surface: Surface) -> float:
@@ -90,15 +137,39 @@ def laid(on: "MapPanel", surface: Surface, step_px: float, smooth_px: float) -> 
     columns, rows = (
         math.ceil((far - near) / step_px) + 2 * past for near, far in ((left, right), (top, foot))
     )
-    read = min(max(math.ceil(step_px / (_OVER * cell_px(on, surface))), 1), _MOST_READ)
+    read = _read_across(on, surface, step_px)
     values, there = _read(on, surface, (corner, step_px, read), (rows, columns))
     known = np.isfinite(values)
     if not (known & there).any():
         raise ValueError("no part of the surface is on this map")
-    values = _smoothed(values, known, smooth_px / step_px)
+    values = smoothed(values, known, smooth_px / step_px)
     # A place on the map where the surface has nothing is a gap in it, and not past its edge.
     values[there & ~known] = np.nan
     return LaidSurface(values, corner, step_px, there)
+
+
+def sampled(on: "MapPanel", surface: Surface, sheet: Sheet) -> np.ndarray:
+    """The number of a surface under every pixel of a sheet, `(h, w)`, for `pyntpot.ink`'s own washes and brushes.
+
+    `MapPanel.mask` says which of them are land. Nothing is smoothed; where many cells of the surface lie under one pixel it is about their mean.
+
+    Args:
+        on: The map. The whole sheet is read, and not its box alone.
+        surface: The numbers.
+        sheet: The paper. Its `scale` is the proof's.
+
+    Returns:
+        The numbers, NaN past the edge of the Earth on this map and where the surface has none.
+    """
+    step = 1 / sheet.scale
+    return _read(
+        on, surface, ((0.0, 0.0), step, _read_across(on, surface, step)), (sheet.h, sheet.w)
+    )[0]
+
+
+def _read_across(on: "MapPanel", surface: Surface, step_px: float) -> int:
+    """How many places are read across a square of the page, so that no cell of a surface is stepped over."""
+    return min(max(math.ceil(step_px / (_OVER * cell_px(on, surface))), 1), _MOST_READ)
 
 
 def _read(
@@ -107,7 +178,7 @@ def _read(
     squares: tuple[tuple[float, float], float, int],
     shape: tuple[int, int],
 ) -> tuple[np.ndarray, np.ndarray]:
-    """The mean of a surface over each square, and which squares have their middle on the map."""
+    """The mean of a surface over what of each square is on the map, and which squares have their middle on it."""
     (left, top), step, read = squares
     rows, columns = shape
     within = (np.arange(read) + 0.5) / read
@@ -123,13 +194,15 @@ def _read(
         got = np.isfinite(found)
         count = got.sum(axis=(1, 3))
         total = np.where(got, found, 0).sum(axis=(1, 3))
-        values[some] = np.where(2 * count >= read * read, total / np.maximum(count, 1), np.nan)
         on_it = np.isfinite(lat).reshape(len(some), read, columns, read)
+        # A square at the edge of the Earth has the number of the part of it that is on the Earth.
+        enough = (count > 0) & (2 * count >= on_it.sum(axis=(1, 3)))
+        values[some] = np.where(enough, total / np.maximum(count, 1), np.nan)
         there[some] = on_it[:, read // 2, :, read // 2]
     return values, there
 
 
-def _smoothed(values: np.ndarray, known: np.ndarray, radius: float) -> np.ndarray:
+def smoothed(values: np.ndarray, known: np.ndarray, radius: float) -> np.ndarray:
     """Numbers smoothed over those that are known, and gone on with a little past them."""
     low = float(values[known].min())
     from_low = np.where(known, values - low, 0).astype(np.float32)

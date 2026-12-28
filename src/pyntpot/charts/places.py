@@ -16,6 +16,7 @@ from typing import Protocol, Self
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
 from pyntpot.charts.measures import Linear, Measure
 from pyntpot.ink import Box, Point
 
@@ -177,7 +178,7 @@ class Dial:
         Raises:
             ValueError: When an amount is under 0.
         """
-        given = np.asarray(amounts, np.float64)
+        given = read_column(amounts, np.float64)
         if (given < 0).any():
             raise ValueError(f"no area is under 0, and an amount here is {np.nanmin(given):g}")
         return self.radius * np.sqrt(given / self.most)
@@ -185,7 +186,7 @@ class Dial:
     def at(self, turns: npt.ArrayLike, amounts: npt.ArrayLike) -> np.ndarray:
         """Where an amount reaches at a turn: `(n, 2)` full-size pixels."""
         turn, out = np.broadcast_arrays(
-            np.atleast_1d(np.asarray(turns, np.float64)), np.atleast_1d(self.radius_of(amounts))
+            np.atleast_1d(read_column(turns, np.float64)), np.atleast_1d(self.radius_of(amounts))
         )
         angle = np.radians(self.start_deg + turn * self.sweep_deg)
         return np.stack([np.cos(angle), np.sin(angle)], -1) * out[:, None] + self.centre

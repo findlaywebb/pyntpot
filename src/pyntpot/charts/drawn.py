@@ -30,6 +30,8 @@ PenName = Literal["hair", "fine", "outline", "heavy"]
 class Tone:
     """How strong a colour is from place to place, as the shade on a hill is.
 
+    In gouache it is blended: next to nothing shows of the brush's strokes, which would run straight across the hills.
+
     Attributes:
         values: The strengths, `(rows, columns)`, each 0 or more and the top row first; between the middles of its cells a tone goes evenly from
             one to the next.
@@ -166,7 +168,11 @@ class Drawn:
 
 
 class ChartPart(Protocol):
-    """A thing a chart shows: its grid, its bars, a note. Anything with this method is one."""
+    """A thing a chart shows: its grid, its bars, a note. Anything with this method is one.
+
+    One that is a key to another part may say so in an attribute `pots_of`, that part itself. It is then handed the pots
+    that the part was, wherever the two stand in the chart.
+    """
 
     def drawn(self, manner: "Manner") -> Drawn:
         """What it wants drawn, in full-size pixels, in a manner whose type size and pots it reads."""

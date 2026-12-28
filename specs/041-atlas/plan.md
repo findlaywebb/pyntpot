@@ -59,11 +59,12 @@ degrees or at a pole is left out, and the ends join round the back.
 with the inside on the left. A piece with no crossing that holds the whole edge (a sea that is the Earth less its land) is found by its winding seen from a point of the edge.
 Lines are cut by the same crossings and never joined, so a cut is never inked.
 
-**Colour that is a field.** `Drawn` has shapes, lines and words, and `ReliefWash` needs a tone that varies from pixel to pixel. It gains `tones: Sequence[Toned]`, a
-colour, an array of strengths and its box. A tone lies over the shapes' colour and under the ink, takes no pot unless told one, and keeps off solid shapes. It comes with slice 5 and serves that part only; `Tints` are shapes between two levels.
+**Colour that is a field.** A relief wash is a tone that varies from pixel to pixel, and `Coloured` had one strength a shape. Its `strength` may now be a `Tone`, an array
+over a box, so a tone keeps to its shapes, takes a pot and keeps off solid shapes as any colour does. `Tints` are tones too: the layers meet along a level without a gap. Hachures
+swell and taper, so `Inked` has `widths`, a line's own along it.
 
 **Which regions `of` fits.** What is named is dissolved, and pieces are gathered from the largest, each that lies within 200 km of one gathered. So Indonesia, the Philippines and the United Kingdom are whole, and
-Alaska, Svalbard, the Azores and the Malay peninsula are not. `whole=True` fits everything; `panel.left_out` names what was not fitted, and a line is logged when that is a tenth of the area or more.
+Alaska, Svalbard, the Azores and the Malay peninsula are not. Of several regions the largest piece of each is gathered too, with what is near it, so that none asked for is missing. `whole=True` fits everything; `panel.left_out` names what was not fitted, and a line is logged when that is a tenth of the area or more.
 
 **`Land` with no colour is lines only**, so that it can lie over a part that shades by a number and take no pot from it.
 
@@ -81,7 +82,7 @@ how large); `shared_lines.py`; `regions.py`; `geojson.py`; `carried.py` (the pac
 parts: `land_part.py`, `sea_part.py`, `river_part.py`, `graticule_part.py`, `degree_frame.py`, `name_parts.py`, `shaded_part.py`, `disc_part.py`, `dot_part.py`, `flow_part.py`, `isoline_part.py`,
 `relief_parts.py`; `table_rows.py` (a table's names matched to regions, and refused). Tests: `tests/unit/atlas/`, one file a module, `tests/property/test_atlas_cutting.py`.
 
-Touched in `charts`: `places.py` (`PanelLike`), `tally_part.py`, `word_parts.py` and `key_part.py` (what they stand on), `drawn.py`, `painting.py` and `colour_laying.py` (`Toned`, slice 5), `water_lines.py` (level lines made a function
+Touched in `charts`: `places.py` (`PanelLike`), `tally_part.py`, `word_parts.py` and `key_part.py` (what they stand on), `drawn.py`, `painting.py` and `colour_laying.py` (`Tone`, `Inked.widths`, slice 5), `water_lines.py` (level lines made a function
 of their own). Small, and in their own commits.
 
 Also: `pyproject.toml`, `BOUNDARIES.md`, `tests/architecture/` (package lists, the new contract), `tests/unit/test_public_api.py`, `public_surface.txt`, `docs/architecture.md`, `docs/reference/atlas.md`,
@@ -95,7 +96,7 @@ Left alone: `ink`, `letters`, `maps`, the pictures and their kits, every golden 
 2. **Countries.** `Regions`, the carried set, GeoJSON, `MapPanel`, `PanelLike` in `charts`, `Land`, `Sea` in one colour, `Graticule`. *Pictures 1 and 3 may start.*
 3. **Amounts.** `Shaded` and `StepsKey`, `Discs`, `Dots`, `Flows`. *Pictures 6 to 9.*
 4. **An atlas's look.** Colour in a band inside an outline, water-lines, `Rivers`, `Lakes`, `Cities`, `Names`, `DegreeFrame`. *Picture 5.*
-5. **Surfaces.** `Surface`, `Toned`, `ReliefWash`, `Tints` (height and depth), `Isolines`; then `Hachures`, which calls `ink.hatch_rows` when that has landed. *Pictures 2, 4 and 10.*
+5. **Surfaces.** `Surface`, `Tone`, `ReliefWash`, `Tints` (height and depth), `Isolines`; then `Hachures`, which calls `ink.hatch_rows` when that has landed. *Pictures 2, 4 and 10.*
 6. **Docs**, the how-to and its pictures, and what the painters have asked for by then. `Discs(apart=True)` comes here.
 
 Each slice ends in a commit, its parts painted at two sizes and looked at 1:1, and a message with a script that works.
@@ -117,7 +118,7 @@ Each slice ends in a commit, its parts painted at two sizes and looked at 1:1, a
 - Lesotho is filled in `Land("Africa")`, and in `Shaded` when it is in South Africa's class.
 - Each part: what is drawn for two or three regions that can be worked out by hand; each refusal with the words of its message; a sum read back from the shapes (a disc's area, a flow's width, the number of dots,
   the class of each country and the sample in its key).
-- The painter: a `Toned` of one strength is as dark as a shape of that strength, and a proof is the print brought down.
+- The painter: a `Tone` of one strength is as dark as a shape of that strength, and a proof is the print brought down.
 - Small painted plates, one a projection family, pinned as `tests/unit/charts/test_painting.py` pins its own.
 
 ## What could go wrong

@@ -145,6 +145,35 @@ class TestLook:
         assert word.text == f"{MINUS}20"
         assert np.ptp(bare[:, 0]) > measure_setting(word)[0] + 0.8 * word.size
 
+    def test_a_figure_stands_where_it_is_told_to(self) -> None:
+        """On a map of the world the figures of 20 are at 60 west and 100 east, and 40 has its own where there is room."""
+        panel = MapPanel.world(BOX)
+        lines = Isolines(panel, LATITUDE, [20, 40], figures_at={20: (-60, 100)})
+        words = lines.drawn(replace(PLAIN, type_px=12)).words
+        lngs = {
+            text: [
+                float(panel.read(np.asarray(word.path).mean(axis=0)[None])[0][0])
+                for word in words
+                if word.text == text
+            ]
+            for text in ("20", "40")
+        }
+        assert lngs["20"] == pytest.approx([-60, 100], abs=2)
+        assert lngs["40"]
+
+    def test_a_figure_is_as_near_as_there_is_room(self, caplog) -> None:
+        """One told to stand at the map's edge stands a little inside it, and the second of two at one place is told of and not drawn."""
+        panel = MapPanel.world(BOX)
+        with caplog.at_level(logging.WARNING):
+            lines = Isolines(panel, LATITUDE, [20], figures_at={20: (-179,)}).drawn(PLAIN)
+        (word,) = lines.words
+        assert 5 < _edge(panel, np.asarray(word.path)).min() < 100
+        assert not caplog.records
+        short = Isolines(panel, LATITUDE, [80], figures_at={80: (0,)})
+        with caplog.at_level(logging.WARNING):
+            assert not short.drawn(replace(PLAIN, type_px=60)).words
+        assert "no room for a figure" in caplog.text
+
     def test_a_level_can_be_heavier_and_have_a_colour_and_words_of_its_own(self) -> None:
         """Each level has its colour, freezing the outline pen, and what is said for it."""
         lines = Isolines(
@@ -174,8 +203,13 @@ class TestRefusals:
             ({"levels": [1, np.nan]}, "levels rise"),
             ({"levels": [1, 2], "heavy": [3]}, "heavy has 3, which is not one"),
             ({"levels": [1, 2], "colours": ["#204080"]}, "2 levels and colours for 1"),
+            ({"levels": [1, 2], "figures_at": {3: (0,)}}, "figures_at has 3, which is not one"),
+            (
+                {"levels": [1, 95], "figures_at": {95: (10,)}},
+                "95 at longitude 10, where no line of it",
+            ),
         ],
-        ids=["none", "twice", "gap", "heavy", "colours"],
+        ids=["none", "twice", "gap", "heavy", "colours", "figures", "nowhere"],
     )
     def test_levels_that_no_line_stands_for_are_refused(self, told, message: str) -> None:
         """The message says what is wrong with them."""

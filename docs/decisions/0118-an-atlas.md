@@ -23,8 +23,15 @@ wrong over a continent, and `pyntpot.maps` paints one route. Somebody with a tab
   of an Africa filled with one colour, two neighbours cannot part, and each line is inked once.
 - **The sphere is cut in one way.** A meridian and a circle answer the same questions, and one algorithm closes an area along either. What runs along a cut is never in a line, so it is never inked.
 - **`MapPanel.of` leaves out what is far off**: from the largest piece on, it takes each that lies within 200 kilometres of one taken. It says what it left (`left_out`), logs it when that is a tenth of the place or more, and
-  can be told not to (`whole=True`). A map of France that had Guiana and Réunion on it would be a map of the Atlantic.
-- **`Land` with no colour takes none.** Every other part takes the next pot. Land lies over the countries that another part shades, and would wash out the numbers.
+  can be told not to (`whole=True`). A map of France that had Guiana and Réunion on it would be a map of the Atlantic. Of several countries, or a continent, the largest piece of each
+  is taken as well, and what lies near it: a map of Oceania with no New Zealand on it would not be one.
+- **A continent is countries in a table and ground on a map.** France's number is French Guiana's, so a table's rows are whole countries; a `Land` of South America with a hole where Guiana is would be wrong to look at, so what is painted has all that lies there.
+  Islands where nobody lives, strewn over an ocean, have no say in how much a continent's map shows.
+- **`Land` with no colour takes none, and `Sea` with none is blue.** Every other part takes the next pot. Land lies over the countries that another part shades, and would wash out the numbers; a sea in the next pot is crimson. A key takes the pots of its part, which it names in `pots_of`, wherever the two stand in the chart.
+- **What a map asked of `charts` is there for any chart.** `Coloured.even` lays a colour that stands for a number at one depth in every manner. `Coloured.strength` may be a `Tone`, an array over a box, so a colour that varies from place to place
+  still keeps to its shapes; a layer of its own for tones would have had to be told the shapes again. `Inked.widths` lets a line swell and taper.
+- **A surface is an array of the caller's.** `Surface` is numbers in cells of longitude and latitude, of heights, warmth or people, and the package carries none and reads no raster file: a grid worth having is larger than the
+  whole package. The land's heights are smoothed without the sea's, so a coast by a deep sea stays up.
 
 ## Whose borders
 
@@ -52,6 +59,9 @@ does are with the country that they belong to or are leased from: Baikonur, Clip
 
 `natural-earth.npz`, 498 KB, of the survey at 1 to 10 million. The 1 to 50 million set comes to 262 KB and is as good for the world and a continent; on a sheet of one country, 2,400 pixels wide, its coasts of Greece and Iceland
 are plainly made of straight pieces. A country is right to about a thousandth of its length, so one is as good as another at the size of its own sheet.
+
+All that is in it is Natural Earth's and in the public domain: the outlines, the lakes and rivers, the names, and every city with its position and its people. Which way a river runs is ours, worked out with the heights of ETOPO 2022, which are CC0
+and are not carried. The scripts and what they mend by hand are in `examples/pictures/data/world`; run on the sources, they give the set array for array.
 
 ## Coordinates in tests
 

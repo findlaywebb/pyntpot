@@ -1,6 +1,6 @@
 """A GeoJSON file of areas read into regions, and the lines between them found.
 
-Key function: `read_areas`.
+Key functions: `read_areas`; `lines_between`, the lines of any rings that part areas from each other.
 
 It reads `Polygon` and `MultiPolygon` and no other shape, and holds a file to its own rule: longitude and latitude in degrees. It mends
 what files differ in: which way an outline runs, and how one that crosses 180 degrees or holds a pole is written.
@@ -19,7 +19,7 @@ import numpy as np
 
 from pyntpot.atlas.regions import Region, middled
 from pyntpot.atlas.shared_lines import NOTHING, SharedLines
-from pyntpot.atlas.sphere import square_radians
+from pyntpot.atlas.sphere import on_earth, square_radians
 
 #: How near two points are that are one, and how near a side is to 180 degrees or a pole, in degrees.
 _SAME_DEG = 1e-6
@@ -36,9 +36,9 @@ def read_areas(path: Path, *, name: str, code: str = "") -> tuple[tuple[Region, 
         code: The property with its code, or empty.
 
     Raises:
-        ValueError: When the file is not a collection of areas, or an area has not the property.
+        ValueError: When the file is not a collection of areas, or an area has not the property, has no outline or is not in degrees.
     """
-    told = json.loads(path.read_text(encoding="utf-8"))
+    told = json.loads(path.read_text(encoding="utf-8-sig"))
     features = told.get("features") if isinstance(told, dict) else None
     if not features:
         raise ValueError(f"{path.name} is not a GeoJSON FeatureCollection with areas in it")
@@ -52,13 +52,22 @@ def read_areas(path: Path, *, name: str, code: str = "") -> tuple[tuple[Region, 
         part = order.setdefault((called, coded), len(order))
         for polygon in _polygons(feature.get("geometry") or {}, path, called):
             for k, ring in enumerate(polygon):
-                turned = _turned(np.asarray(ring, np.float64)[:, :2], hole=k > 0)
+                if not len(ring):
+                    continue
+                try:
+                    places = on_earth(np.asarray(ring, np.float64)[:, :2])
+                except ValueError as exc:
+                    raise ValueError(f"{path.name}: {called!r}: {exc}") from exc
+                turned = _turned(places, hole=k > 0)
                 if len(turned) >= _RING:
                     rings.append(turned)
                     owners.append(part)
-    if not rings:
-        raise ValueError(f"{path.name} has no area with an inside")
-    lines = _shared(rings, owners, tuple(called for called, _ in order))
+    bare = [called for (called, _), part in order.items() if part not in owners]
+    if bare:
+        raise ValueError(
+            f"{path.name}: {bare[0]!r} has no outline with an inside: leave it out of the file, or mend it"
+        )
+    lines = lines_between(rings, owners, tuple(called for called, _ in order))
     regions = [Region(called, coded, (n,), lines) for (called, coded), n in order.items()]
     return tuple(middled(region) for region in regions), lines
 
@@ -75,9 +84,9 @@ def _polygons(geometry: Mapping[str, Any], path: Path, called: str) -> Sequence[
     """The polygons of an area, each an outline and its holes."""
     match geometry.get("type"):
         case "Polygon":
-            return [geometry["coordinates"]]
+            return [geometry.get("coordinates") or []]
         case "MultiPolygon":
-            return geometry["coordinates"]
+            return geometry.get("coordinates") or []
         case other:
             raise ValueError(
                 f"{path.name}: {called!r} is a {other}, and a region is a Polygon or a MultiPolygon"
@@ -112,7 +121,7 @@ def _is_cut(ring: np.ndarray, after: np.ndarray) -> np.ndarray:
     return at_180 | at_a_pole
 
 
-def _shared(
+def lines_between(
     rings: Sequence[np.ndarray], owners: Sequence[int], names: tuple[str, ...]
 ) -> SharedLines:
     """The rings of some parts as lines, a side that two have only once."""

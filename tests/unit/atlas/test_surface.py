@@ -7,6 +7,8 @@ from hypothesis import strategies as st
 
 from pyntpot.atlas import Surface
 
+from support.table_columns import TableColumn
+
 WHOLE = (-180.0, -90.0, 180.0, 90.0)
 
 
@@ -42,6 +44,15 @@ def test_past_its_edge_it_has_no_number() -> None:
     """Off a surface of a part of the Earth, and beside a gap in it, the answer is NaN and not 0."""
     surface = Surface.over((0, 50, 3, 52), [[1, 2, np.nan], [3, 6, 1]])
     assert np.isnan(surface.at([(-20, 51), (1, 60), (2.2, 51), (np.nan, 51)])).all()
+
+
+@pytest.mark.parametrize("kept", [np.asanyarray, TableColumn], ids=["an array", "a data file's"])
+def test_a_masked_cell_has_no_number(kept) -> None:
+    """A cell that a mask covers is a gap, and what the file has under it, here -9999, is never read."""
+    values = np.ma.array([[1, 2, -9999], [3, 6, 1]], mask=[[0, 0, 1], [0, 0, 0]])
+    surface = Surface.over((0, 50, 3, 52), kept(values))
+    assert np.isnan(surface.at([(2.2, 51), (2.5, 51.5)])).all()
+    assert surface.at([(1, 51)]) == [3]
 
 
 @pytest.mark.parametrize(

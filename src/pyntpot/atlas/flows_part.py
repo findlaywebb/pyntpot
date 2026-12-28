@@ -9,6 +9,7 @@ Invariants: every band has one scale and is never widened to be seen; it follows
 the map; those between the same two places lie side by side, and what goes one way is on the other side of what comes back.
 """
 
+import math
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
@@ -68,8 +69,8 @@ class Flows:
 
     def __post_init__(self) -> None:
         """Refuse a table that no bands stand for."""
-        if not self.px_each > 0:
-            raise ValueError("Flows: px_each is over 0")
+        if not 0 < self.px_each < math.inf:
+            raise ValueError("Flows: px_each is over 0 and finite")
         (starts, ends), amounts = self._stood, numbers(self.amounts)
         as_long_as("Flows", starts=starts.names, ends=ends.names, amounts=amounts)
         if not (self.colours is None or isinstance(self.colours, str)):

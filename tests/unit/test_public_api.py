@@ -6,6 +6,8 @@ import pytest
 
 import pyntpot
 
+from support.atlas_names import ATLAS_PUBLIC
+
 PUBLIC: tuple[str, ...] = (
     "Track",
     "Basemap",
@@ -309,37 +311,6 @@ CHARTS_PUBLIC: tuple[str, ...] = (
     "Wedges",
     "chart_layers",
     "paint_chart",
-)
-
-ATLAS_PUBLIC: tuple[str, ...] = (
-    "AmountKey",
-    "Area",
-    "Azimuthal",
-    "Cap",
-    "Conic",
-    "Discs",
-    "Disputed",
-    "Dots",
-    "EqualEarth",
-    "Flows",
-    "Globe",
-    "GlobeProjection",
-    "Graticule",
-    "Isolines",
-    "Land",
-    "MapPanel",
-    "Mercator",
-    "Region",
-    "Regions",
-    "Sea",
-    "Seam",
-    "Shaded",
-    "SharedLines",
-    "StepsKey",
-    "Surface",
-    "countries",
-    "hatched",
-    "parts_of",
 )
 
 LAYERS: dict[str, tuple[str, ...]] = {

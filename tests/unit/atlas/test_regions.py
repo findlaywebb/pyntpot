@@ -14,7 +14,7 @@ from pyntpot.atlas.sphere import degrees, holds, vectors
 
 def _feature(name: str, *rings: list[tuple[float, float]], code: str = "") -> dict[str, Any]:
     """An area of a GeoJSON file, each ring closed."""
-    closed = [[*ring, ring[0]] for ring in rings]
+    closed = [[*ring, *ring[:1]] for ring in rings]
     return {
         "type": "Feature",
         "properties": {"name": name, "code": code or name[:1]},
@@ -43,6 +43,22 @@ def test_two_that_meet_have_one_border(tmp_path: Path) -> None:
     assert len(two.coasts()) == 2
     assert len(two.rings()) == 1
     assert sum(region.square_km for region in two) == pytest.approx(4 * 2 * 12_308, rel=0.01)
+
+
+def test_a_file_may_begin_with_a_byte_order_mark(tmp_path: Path) -> None:
+    """A file as some programs save it, with a mark before its first letter, is read as any other."""
+    path = _file(tmp_path, _feature("Ynys Môn", _square(-4, 53, 1)))
+    path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+    assert atlas.Regions.read(path, name="name")[0].name == "Ynys Môn"
+
+
+def test_an_empty_ring_beside_an_outline_is_no_part_of_an_area(tmp_path: Path) -> None:
+    """An area with an outline and an empty hole is that outline."""
+    whole, bare = (_feature("A", _square(0, 0, 1), *more) for more in ([], [[]]))
+    sizes = [
+        atlas.Regions.read(_file(tmp_path, f), name="name")[0].square_km for f in (whole, bare)
+    ]
+    assert sizes[0] == sizes[1]
 
 
 @pytest.mark.parametrize("turned", [False, True], ids=["anticlockwise", "clockwise"])
@@ -84,18 +100,76 @@ def test_a_hole_is_left_out_and_what_fills_it_is_its_own(tmp_path: Path) -> None
     assert len(two.rings()) == 1
 
 
+def test_vowel_signs_part_two_names(tmp_path: Path) -> None:
+    """Two villages whose names differ by a vowel sign alone, in Hindi or in Thai, are each found by their own."""
+    names = ("बाल", "बिल", "กา", "กี")
+    path = _file(
+        tmp_path,
+        *(_feature(name, _square(3 * n, 0, 1), code=str(n)) for n, name in enumerate(names)),
+    )
+    villages = atlas.Regions.read(path, name="name", code="code")
+    assert [villages[name].code for name in names] == ["0", "1", "2", "3"]
+
+
+def test_a_name_that_finds_two_areas_is_refused(tmp_path: Path) -> None:
+    """Of two parishes called Newport neither is found by the name, and the message has the codes that tell them apart."""
+    path = _file(
+        tmp_path,
+        _feature("Newport", _square(-3, 51, 1), code="W06"),
+        _feature("Newport", _square(-5, 52, 1), code="W04"),
+    )
+    two = atlas.Regions.read(path, name="name", code="code")
+    for asks in (two.__getitem__, two.only, lambda name: two.named({name: "Casnewydd"})):
+        with pytest.raises(
+            ValueError, match="'Newport' is 2 regions: ask for one as 'W06' or 'W04'"
+        ):
+            asks("Newport")
+    assert two["W04"] is two.regions[1]
+    assert "Newport" in two
+
+
+def test_two_areas_that_nothing_tells_apart_are_refused(tmp_path: Path) -> None:
+    """Of two whose names differ by an accent, each is found as it is written, and neither by a name written a third way."""
+    path = _file(tmp_path, _feature("Ros", _square(0, 0, 1)), _feature("Rós", _square(3, 0, 1)))
+    two = atlas.Regions.read(path, name="name")
+    assert [two[name].name for name in ("Ros", "Rós")] == ["Ros", "Rós"]
+    with pytest.raises(ValueError, match="'ros' is 2 regions: ask for one as 'Ros' or 'Rós'"):
+        two["ros"]
+
+
 @pytest.mark.parametrize(
     ("feature", "told"),
     [
         ({"properties": {"title": "A"}}, "area 0 has no property 'name'; it has 'title'"),
         ({"properties": {"name": "A"}, "geometry": {"type": "Point"}}, "'A' is a Point"),
+        (
+            _feature("Kent", _square(585_000, 137_000, 50_000)),
+            "'Kent': place 0 has the latitude 137000.*metres",
+        ),
+        (
+            _feature("Sydney", [(-33, 151), (-34, 151), (-34, 152)]),
+            "'Sydney': .*longitude comes first",
+        ),
+        (_feature("Kent"), "'Kent' has no outline"),
+        (_feature("Kent", []), "'Kent' has no outline"),
+        (_feature("Kent", [(0, 51), (1, 51)]), "'Kent' has no outline"),
+        ({"properties": {"name": "A"}, "geometry": {"type": "Polygon"}}, "'A' has no outline"),
     ],
-    ids=["no name", "a point"],
+    ids=[
+        "no name",
+        "a point",
+        "a grid's metres",
+        "latitude first",
+        "no rings",
+        "an empty ring",
+        "a line",
+        "no coordinates",
+    ],
 )
 def test_a_file_without_areas_is_refused(
     tmp_path: Path, feature: dict[str, Any], told: str
 ) -> None:
-    """A feature with no such property, and one that is no area, are each refused by what is wrong."""
+    """A feature with no such property, one that is no area and one that is not in degrees are each refused by what is wrong."""
     with pytest.raises(ValueError, match=told):
         atlas.Regions.read(_file(tmp_path, feature), name="name")
 

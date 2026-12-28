@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from pyntpot import atlas
-from pyntpot.atlas import Graticule, MapPanel, Shaded, StepsKey
+from pyntpot.atlas import Discs, Graticule, MapPanel, Sea, Shaded, StepsKey
 from pyntpot.atlas.step_colours import step_colours
 from pyntpot.charts import (
     COPPER_ENGRAVING,
@@ -20,6 +20,8 @@ from pyntpot.charts import (
     paint_chart,
 )
 from pyntpot.ink import filled, rgb
+
+from support.table_columns import TableColumn
 
 BOX = (20.0, 20.0, 620.0, 620.0)
 PLAIN = replace(COPPER_ENGRAVING, plate_mark=False)
@@ -92,6 +94,18 @@ class TestSteps:
         with_it = Shaded(WORLD, ("FRA", "ATA"), [1, None], steps=(5,))
         assert "Antarctica" not in _names(without.missing)
         assert "Antarctica" in _names(with_it.missing)
+
+    @pytest.mark.parametrize("column", [np.array, TableColumn], ids=["an array", "a dataframe's"])
+    def test_a_masked_number_is_none(self, column) -> None:
+        """A country whose number is masked is hatched and in no step, and names and numbers may be in any column."""
+        values = np.ma.array([1.0, 2.0, -9999.0, 4.0], mask=[0, 0, 1, 0])
+        kept = values if column is np.array else column(values)
+        shaded = Shaded(AFRICA, column(SOUTH), kept, steps=(3,), among=SOUTH)
+        assert [[region.name for region in group] for group in shaded.groups] == [
+            ["South Africa", "Lesotho"],
+            ["Namibia"],
+        ]
+        assert [region.name for region in shaded.missing] == ["Botswana"]
 
     def test_what_has_no_number_is_hatched(self) -> None:
         """A gap and a country with no row are both missing, and lines are ruled over them and nowhere else."""
@@ -205,6 +219,21 @@ class TestKey:
         assert told[0] == ["Head", "under 10", "10 to 15,000", "15,000 and over", "no figures"]
         assert told[1] == told[0][:-1]
 
+    @pytest.mark.parametrize("order", [(0, 1, 2), (2, 0, 1)], ids=["key last", "key first"])
+    @pytest.mark.parametrize("between", ["sea", "discs"])
+    def test_it_has_the_pot_its_map_took(self, order: tuple[int, ...], between: str) -> None:
+        """With no colour named each sample is the colour of its step, whatever stands between the map and the key."""
+        shaded = Shaded(AFRICA, SOUTH, [1, 2, 3, 4], steps=(3,), among=SOUTH)
+        other = (
+            Sea(AFRICA)
+            if between == "sea"
+            else Discs(AFRICA, ("SDN",), [40], most=40, radius_px=30)
+        )
+        parts = (shaded, other, StepsKey(shaded, "", (30, 400)))
+        drawn = Chart((640, 640), [parts[n] for n in order], manner=PLAIN).drawn()
+        painted, samples = ([each.colour for each in drawn[order.index(n)].colours] for n in (0, 2))
+        assert samples == list(dict.fromkeys(painted)) == [tone for tone, _ in shaded.tones(PLAIN)]
+
     def test_a_maps_lines_and_its_edge_stop_at_it(self) -> None:
         """The edge of the world is drawn round it and not through a key that stands on it, and the key's own lines are whole."""
         shaded = Shaded(WORLD, ("FRA", "DEU"), [1, None], steps=(5,), among=("FRA", "DEU"))
@@ -226,6 +255,9 @@ class TestKey:
         shaded = Shaded(AFRICA, SOUTH, [1, 2, 3, 4], steps=(3,), among=SOUTH)
         key = StepsKey(shaded, "", (30, 30), words=("few", "many"))
         assert [word.text for word in key.drawn(PLAIN).words] == ["few", "many"]
+        assert [
+            word.text for word in replace(key, words=np.array(["few", "many"])).drawn(PLAIN).words
+        ] == ["few", "many"]
         with pytest.raises(ValueError, match="2 steps, and words for 1"):
             StepsKey(shaded, "", (30, 30), words=("few",))
 

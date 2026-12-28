@@ -1,6 +1,7 @@
 """The round Earth: places on it as vectors, the shortest way between two, and what lies inside a ring.
 
-Key functions: `vectors` and `degrees`, from longitude and latitude to places on a sphere of radius 1 and back;
+Key functions: `on_earth`, a caller's longitudes and latitudes, or a refusal of what is none; `vectors` and `degrees`, from
+longitude and latitude to places on a sphere of radius 1 and back;
 `turned_to`, the same places with a point of the Earth brought to the front; `along_great_circles` and
 `along_degrees`, a line with enough points in it to be bent; `holds`, whether a place is inside some rings;
 `square_radians`, the area inside them.
@@ -17,13 +18,44 @@ from collections.abc import Sequence
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column
+
 #: The mean radius of the Earth, in kilometres.
 EARTH_KM = 6371.0088
+#: How far past a pole a latitude is a rounding error, in degrees.
+_SLACK_DEG = 1e-6
+
+
+def on_earth(places: npt.ArrayLike) -> np.ndarray:
+    """Places as `(n, 2)` longitudes and latitudes in degrees. A longitude may be any number: 190 is -170.
+
+    Raises:
+        ValueError: When one is missing, or its latitude is past a pole; the message has its row and what it is likely to be.
+    """
+    given = read_column(places, np.float64).reshape(-1, 2)
+    missing = ~np.isfinite(given).all(axis=1)
+    if missing.any():
+        raise ValueError(f"place {int(missing.argmax())} has no longitude or no latitude")
+    past = np.abs(given[:, 1]) > 90 + _SLACK_DEG
+    if past.any():
+        row = int(past.argmax())
+        lng, lat = given[row].tolist()
+        likely = (
+            f"longitude comes first, so is it ({lat:g}, {lng:g})?"
+            if abs(lng) <= 90 and abs(lat) <= 360  # noqa: PLR2004 - what the other could be
+            else "if it is in metres, as on a national grid, turn it into degrees first"
+        )
+        raise ValueError(f"place {row} has the latitude {lat:.10g}, and none is past 90: {likely}")
+    return given
 
 
 def vectors(places: npt.ArrayLike) -> np.ndarray:
-    """Places as `(n, 3)` vectors of length 1: x to where the equator meets the prime meridian, z to the North Pole."""
-    lng, lat = np.radians(np.asarray(places, np.float64).reshape(-1, 2)).T
+    """Places as `(n, 3)` vectors of length 1: x to where the equator meets the prime meridian, z to the North Pole.
+
+    Raises:
+        ValueError: As `on_earth` does.
+    """
+    lng, lat = np.radians(on_earth(places)).T
     return np.stack([np.cos(lat) * np.cos(lng), np.cos(lat) * np.sin(lng), np.sin(lat)], axis=1)
 
 
@@ -124,6 +156,6 @@ def square_radians(ring: np.ndarray) -> float:
 def paired(lngs: npt.ArrayLike, lats: npt.ArrayLike) -> np.ndarray:
     """Longitudes and latitudes as `(n, 2)`, one taken with each of the other's."""
     x, y = np.broadcast_arrays(
-        np.atleast_1d(np.asarray(lngs, np.float64)), np.atleast_1d(np.asarray(lats, np.float64))
+        np.atleast_1d(read_column(lngs, np.float64)), np.atleast_1d(read_column(lats, np.float64))
     )
     return np.stack([x, y], axis=-1)

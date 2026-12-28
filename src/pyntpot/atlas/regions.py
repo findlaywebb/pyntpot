@@ -6,12 +6,13 @@ gives those the package carries and `Regions.read` those of a GeoJSON file, and 
 They draw nothing. Whose borders they are is the affair of the set they come from.
 
 Invariants: these are frozen, so `only`, `named` and `moved` give new ones; every region of a set is made of parts of one
-`SharedLines`, so a line between two of them is one line; a name finds one region or is refused.
+`SharedLines`, so a line between two of them is one line; a name finds one region or is refused, one that is two regions' with it.
 """
 
 import dataclasses
 import difflib
-from collections.abc import Iterator, Mapping, Sequence
+from collections import defaultdict
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -58,7 +59,11 @@ class Region:
 
     @property
     def square_km(self) -> float:
-        """How large it is, in square kilometres, water inside it and all."""
+        """How large it is, in square kilometres, water inside it and all: the area in its outline.
+
+        The outlines of the countries carried here have few points. One of 1,000 square kilometres or more is as large as it is
+        to about a tenth, one of a few hundred may be out by half, and Monaco and the Vatican are out by many times.
+        """
         return sum(square_radians(degrees(ring)) for ring in self.rings) * EARTH_KM**2
 
     @property
@@ -89,7 +94,8 @@ class Regions:
 
         Args:
             path: The file: a `FeatureCollection` of `Polygon` and `MultiPolygon`.
-            name: The property that has each area's name. Areas of one name and one code are one region.
+            name: The property that has each area's name. Areas of one name and one code are one region; two of one name and two codes
+                are two, and are found by their codes and not by the name.
             code: The property that has its code, if it has one.
 
         Raises:
@@ -111,57 +117,92 @@ class Regions:
         """Whether a region, or one of a name or a code, is among them."""
         if isinstance(name, Region):
             return name in self.regions
-        return isinstance(name, str) and told_apart(name) in self._found
+        return isinstance(name, str) and bool(self._numbers(name))
 
     def __getitem__(self, which: str | int) -> Region:
         """The region of a name or a code, or the one of a number.
 
+        A name need not be written as the region has it: case, points and the accents of Latin and Greek letters are forgiven, unless
+        two regions would then be one.
+
         Raises:
-            ValueError: When none is called that; the message has the nearest there is.
+            ValueError: When none is called that, and then the message has the nearest there is; or when several are, and then it has
+                what each alone is found by.
         """
         if not isinstance(which, str):
             return self.regions[which]
-        at = self._found.get(told_apart(which))
-        if at is None:
-            raise ValueError(f"no region is called {which!r}{_nearest(which, self._names)}")
-        return self.regions[at]
+        at = self._numbers(which)
+        if not at:
+            raise ValueError(f"no region is called {which!r}{nearest(which, self._names)}")
+        if len(at) > 1:
+            ways = " or ".join(repr(self._alone(n)) for n in at[:_OFFERED])
+            raise ValueError(f"{which!r} is {len(at)} regions: ask for one as {ways}")
+        return self.regions[at[0]]
+
+    def _alone(self, n: int) -> str | int:
+        """What finds one region and no other: its code, its name, or else its number."""
+        names = (self.regions[n].code, self.regions[n].name)
+        return next((each for each in names if each and self._numbers(each) == [n]), n)
+
+    def _numbers(self, name: str) -> list[int]:
+        """The numbers of the regions that a name or a code finds: written as it is, or else however it is written."""
+        return self._written.get(name) or self._found.get(told_apart(name), [])
 
     @cached_property
-    def _found(self) -> dict[str, int]:
-        """The number of the region that each name and code finds, a name before another's other names."""
-        found: dict[str, int] = {}
-        for names in ("name", "code", "also"):
+    def _written(self) -> dict[str, list[int]]:
+        """The numbers of the regions that each name and code is of, as it is written."""
+        return self._called(str)
+
+    @cached_property
+    def _found(self) -> dict[str, list[int]]:
+        """The numbers of the regions that each name and code finds, as names are compared."""
+        return self._called(told_apart)
+
+    def _called(self, compared: Callable[[str], str]) -> dict[str, list[int]]:
+        """The numbers of the regions by what they are called: a name goes before a code, and a code before other names."""
+        found: dict[str, list[int]] = {}
+        for called in ("name", "code", "also"):
+            level: defaultdict[str, dict[int, None]] = defaultdict(dict)
             for n, region in enumerate(self.regions):
-                held = getattr(region, names)
+                held = getattr(region, called)
                 for each in (held,) if isinstance(held, str) else held:
                     if each:
-                        found.setdefault(told_apart(each), n)
+                        level[compared(each)][n] = None
+            for each, at in level.items():
+                found.setdefault(each, list(at))
         return found
 
     @property
     def _names(self) -> dict[str, str]:
         """What each region is called, by everything it is found by."""
-        return {found: self.regions[n].name for found, n in self._found.items()}
+        return {found: self.regions[at[0]].name for found, at in self._found.items()}
 
     def only(self, *which: str) -> Self:
         """Those of some names, codes or places they lie within, such as `only("Kenya", "South America")`.
 
-        They keep the set's order, each once.
+        They keep the set's order, each once. A name that is a region's own and that of a place it lies in is the region: "Micronesia"
+        is the Federated States, and the seven countries of that part of the Pacific are those with it in their `within`.
 
         Raises:
-            ValueError: When a name finds nothing.
+            ValueError: When a name finds nothing, or two regions.
         """
         kept: set[int] = set()
         for name in which:
-            inside = [n for n, r in enumerate(self.regions) if told_apart(name) in self._within(r)]
-            itself = [self.regions.index(self[name])] if name in self or not inside else []
-            kept.update(inside, itself)
+            inside, called = self._inside(name), self._numbers(name)
+            # The pieces of France that are called France are no more France than its others.
+            pieces = all(n in inside and not self.regions[n].code for n in called)
+            if not (inside and pieces):
+                itself = self.regions.index(self[name])
+                if itself in inside:
+                    inside = self._inside(self.regions[itself].code)
+                inside.add(itself)
+            kept |= inside
         return dataclasses.replace(self, regions=tuple(self.regions[n] for n in sorted(kept)))
 
-    @staticmethod
-    def _within(region: Region) -> set[str]:
-        """What a region lies in, as names are compared."""
-        return {told_apart(each) for each in region.within}
+    def _inside(self, name: str) -> set[int]:
+        """The numbers of the regions that lie in a place of a name."""
+        asked = told_apart(name)
+        return {n for n, r in enumerate(self.regions) if asked in map(told_apart, r.within)}
 
     def named(self, names: Mapping[str, str]) -> Self:
         """The same regions with other names lettered, such as `named({"DEU": "Deutschland"})`.
@@ -245,7 +286,7 @@ class Regions:
         named = frozenset(self._part_names.get(told_apart(which), ()))
         if not named:
             also = {name: self.lines.names[parts[0]] for name, parts in self._part_names.items()}
-            told = _nearest(which, {**also, **self._names})
+            told = nearest(which, {**also, **self._names})
             raise ValueError(f"no region or part is called {which!r}{told}")
         return named
 
@@ -322,7 +363,7 @@ def middled(region: Region) -> Region:
     return dataclasses.replace(region, middle=(float(place[0]), float(place[1])))
 
 
-def _nearest(name: str, names: Mapping[str, str]) -> str:
+def nearest(name: str, names: Mapping[str, str]) -> str:
     """What to say of a name that finds nothing: those that have it in them, such as both Koreas, or the one most like it."""
     asked = told_apart(name)
     like = [each for each in names if asked and f" {asked} " in f" {each} "]

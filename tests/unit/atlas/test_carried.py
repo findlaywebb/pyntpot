@@ -105,6 +105,30 @@ def test_a_country_is_found_by_the_names_in_use(asked: str, name: str) -> None:
     assert [region.name for region in atlas.countries(asked)] == [name]
 
 
+def test_two_pieces_of_a_country_with_one_name_are_found_by_their_numbers() -> None:
+    """The set has Russia in two pieces called that, in Asia and in Europe, and neither is taken for the whole."""
+    pieces = atlas.parts_of("RUS")
+    with pytest.raises(ValueError, match=r"'Russia' is 2 regions: ask for one as 0 or 1$"):
+        pieces["Russia"]
+    assert pieces[0].square_km > pieces[1].square_km > 3_500_000
+    assert len(pieces.only("Russia")) == len(pieces)
+
+
+def test_a_country_goes_before_a_group_of_its_name() -> None:
+    """Micronesia is the Federated States and not the seven countries of the region, which are found by what they lie in."""
+    assert [region.code for region in atlas.countries("Micronesia")] == ["FSM"]
+    group = atlas.countries(*(r.code for r in atlas.countries() if "Micronesia" in r.within))
+    assert {region.code for region in group} == {"FSM", "GUM", "KIR", "MHL", "MNP", "NRU", "PLW"}
+    assert atlas.MapPanel.of((0, 0, 400, 400), "Micronesia").shows([(158.2, 6.9)]).all()
+
+
+def test_accents_are_forgiven_where_a_letter_is_the_same_without_them() -> None:
+    """A Latin or a Greek letter is alike with its accent and without, and a Russian letter with a breve is another."""
+    assert told_apart("Réunion") == told_apart("REUNION") == "reunion"
+    assert told_apart("Αθήνα") == told_apart("ΑΘΗΝΑ")
+    assert told_apart("Бийск") != told_apart("Бииск")
+
+
 def test_no_name_finds_two_countries() -> None:
     """Every name and code of the set is one country's, whichever way disputed ground is counted."""
     for view in ("restored", "held"):

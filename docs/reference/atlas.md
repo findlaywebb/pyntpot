@@ -13,6 +13,12 @@
 
 ## Countries
 
+A country is asked for by its name, its code or its continent. A table's rows are whole countries, so France's number is
+French Guiana's too, unless the table has a row for that. What is painted is ground, so a `Land`, a `Sea` or a mask of South
+America has French Guiana in it, as Africa's has Réunion and Mayotte, and Europe's has none of them. A map of a continent
+takes no account of islands where nobody lives, such as the outlying ones of the United States, when it chooses how much to
+show.
+
 ::: pyntpot.atlas.countries
 
 ::: pyntpot.atlas.parts_of
@@ -85,6 +91,38 @@ between two parts of one country is not drawn unless it is marked, so for Abkhaz
 A country here is an area with a code and a row in most tables, and not a judgement of what is a state. For borders of
 another year or another authority, read a file with `Regions.read`.
 
+## Rivers and lakes by name
+
+Every line of a river runs down its stream, whichever way it was surveyed, and says how many kilometres of river are above each
+of its points. The set has the larger waters only, so there is no Tweed and no Windermere. A name that several rivers have is
+refused with what to ask for, such as `"Colorado, Argentina"`; on a map that shows one of them, that one is meant.
+
+A lake is a region, so whatever takes a country takes one:
+
+```python
+chad = atlas.lakes("Lake Chad")
+sheet_of_it = atlas.MapPanel.of(box, chad)
+```
+
+::: pyntpot.atlas.rivers
+
+::: pyntpot.atlas.RiverCourse
+
+::: pyntpot.atlas.lakes
+
+## Cities by name
+
+The set has 1,195: the larger ones of every country, each capital, and more of the towns of Britain and Ireland. Each is on
+the ground it stands on, so Sevastopol goes where `disputed` puts Crimea. A name that two have is refused with what to ask for,
+such as `"Hyderabad, Pakistan"`; on a map that shows one of them, that one is meant. Its numbers of people say which city is
+the larger, and are too old to paint data from. Every name, position and number of people is Natural Earth's, in the public
+domain; what is mended by hand is listed with the scripts that make the set, in
+[`examples/pictures/data/world`](https://github.com/findlaywebb/pyntpot/tree/main/examples/pictures/data/world).
+
+::: pyntpot.atlas.cities
+
+::: pyntpot.atlas.City
+
 ## Globe projections
 
 ::: pyntpot.atlas.EqualEarth
@@ -109,7 +147,17 @@ another year or another authority, read a file with `Regions.read`.
 
 ::: pyntpot.atlas.Sea
 
+::: pyntpot.atlas.Rivers
+
+::: pyntpot.atlas.Lakes
+
+::: pyntpot.atlas.Cities
+
+::: pyntpot.atlas.Names
+
 ::: pyntpot.atlas.Graticule
+
+::: pyntpot.atlas.DegreeFrame
 
 ## Amounts
 
@@ -119,6 +167,12 @@ the map and an amount that is missing are each refused with the row's number, or
 A colour is read as so much for each part of the ground it covers, so a map is shaded by a share, a rate or a density. A total
 is a disc or dots, and what goes from one place to another is a band. For the first and for dots, the map keeps areas: a globe
 and Mercator's map are refused, and `Shaded(accept_unequal_areas=True)` takes them.
+
+A place too small for its dots, such as Hong Kong, has those that it has room for: `Dots.crowded` names it and the log says how
+many it lacks. When over one in twenty of all the dots have no room, the table is refused.
+
+A key has the colours of the part that it is a key to, whichever comes first in the chart: it names that part in its attribute
+`pots_of`, as a key of your own can.
 
 ::: pyntpot.atlas.Shaded
 
@@ -134,6 +188,22 @@ and Mercator's map are refused, and `Shaded(accept_unequal_areas=True)` takes th
 
 ::: pyntpot.atlas.hatched
 
+## Surfaces
+
+A surface is a number for every place, from an array that you have: the package carries none and reads no raster file. What is
+drawn of one is smoothed to about a cell of it, or to what the page can show, and is bare where it has no number. Heights are in
+any unit, over 0 on land and under 0 in the sea; the land's are smoothed without the sea's.
+
+Lay colour first: `Tints` or a `Land` with a colour, then a `ReliefWash` over it, and a `Land` with none for the coast.
+
 ::: pyntpot.atlas.Surface
 
+::: pyntpot.atlas.sampled
+
 ::: pyntpot.atlas.Isolines
+
+::: pyntpot.atlas.Hachures
+
+::: pyntpot.atlas.ReliefWash
+
+::: pyntpot.atlas.Tints

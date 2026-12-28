@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_column, read_names
 from pyntpot.charts.drawn import Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.places import Panel
@@ -98,7 +99,7 @@ class Tallies:
 
     def __post_init__(self) -> None:
         """Refuse a table that no piles stand for."""
-        at, counts = np.asarray(self.at, np.float64), numbers(self.counts)
+        at, counts = read_column(self.at, np.float64), numbers(self.counts)
         as_long_as("Tallies", at=at, counts=counts)
         not_empty("Tallies", "at", at)
         if at.ndim != 2 or at.shape[1] != 2:  # noqa: PLR2004 - across and up
@@ -106,14 +107,14 @@ class Tallies:
         all_there("Tallies", "at", at)
         on_the_side("Tallies", "at, across,", at[:, 0], self.on.across)
         on_the_side("Tallies", "at, up,", at[:, 1], self.on.up)
-        if self.names:
-            as_long_as("Tallies", at=at, names=self.names)
+        if names := read_names(self.names):
+            as_long_as("Tallies", at=at, names=names)
         each_one = {"away": self.away, "off_px": self.off_px, "slide_px": self.slide_px}
         for name, given in each_one.items():
-            column = np.asarray(0.0 if given is None else given, np.float64)
-            all_there("Tallies", name, column)
-            if column.ndim == 1 and len(column) > 1:
-                as_long_as("Tallies", at=at, **{name: column})
+            each = read_column(0.0 if given is None else given, np.float64)
+            all_there("Tallies", name, each)
+            if each.ndim == 1 and len(each) > 1:
+                as_long_as("Tallies", at=at, **{name: each})
         wrong = np.flatnonzero(~((counts >= 0) & np.isfinite(counts)))
         if len(wrong):
             raise ValueError(f"Tallies: count {wrong[0]} is {counts[wrong[0]]}, and is 0 or more")
@@ -146,7 +147,7 @@ class Tallies:
         if leaders:
             lines.append(Inked(leaders, "fine", "exact"))
         clear = [self._round(pile) for pile in piles if pile]
-        words = self._words(piles, manner) if self.names else []
+        words = self._words(piles, manner)
         return Drawn(lines=lines, clear=clear, words=words)
 
     def _stands(self) -> tuple[np.ndarray, np.ndarray]:
@@ -175,9 +176,11 @@ class Tallies:
 
     def _words(self, piles: Sequence[Sequence[np.ndarray]], manner: Manner) -> list[Setting]:
         """Each name past the far side of its pile: beside one that goes across the page, over or under one that rises."""
-        size = manner.type_size(_NAME)
+        names, size = read_names(self.names), manner.type_size(_NAME)
         words = []
-        for name, pile, place, way in zip(self.names, piles, *self._stands(), strict=True):
+        for name, pile, place, way in zip(
+            names or [""] * len(piles), piles, *self._stands(), strict=True
+        ):
             if not name:
                 continue
             x, y = (

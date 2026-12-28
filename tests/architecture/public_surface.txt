@@ -16,6 +16,7 @@ pyntpot.atlas.AmountKey.at: Point
 pyntpot.atlas.AmountKey.colour: str | None = None
 pyntpot.atlas.AmountKey.drawn(self, manner: Manner) -> Drawn
 pyntpot.atlas.AmountKey.part: Discs | Flows | Dots
+pyntpot.atlas.AmountKey.pots_of: Discs | Flows | Dots @property
 pyntpot.atlas.AmountKey.text: str
 pyntpot.atlas.Area = str | Region | Regions | Sequence[str]
 pyntpot.atlas.Azimuthal: class() @dataclass(frozen=True)
@@ -35,6 +36,24 @@ pyntpot.atlas.Cap.reach_deg: float
 pyntpot.atlas.Cap.round: float @property
 pyntpot.atlas.Cap.turned(self, points: np.ndarray) -> np.ndarray
 pyntpot.atlas.Cap.unturned(self, turned: np.ndarray) -> np.ndarray
+pyntpot.atlas.Cities: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.Cities.__init__(self, on: MapPanel, which: str | Sequence[str | City] | None = None, within: Area | None = None, rank: int = 2, clear_of: Sequence[ChartPart] = ()) -> None
+pyntpot.atlas.Cities.clear_of: Sequence[ChartPart] = ()
+pyntpot.atlas.Cities.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Cities.on: MapPanel
+pyntpot.atlas.Cities.rank: int = 2
+pyntpot.atlas.Cities.shown: tuple[City, ...] @cached @property
+pyntpot.atlas.Cities.which: str | Sequence[str | City] | None = None
+pyntpot.atlas.Cities.within: Area | None = None
+pyntpot.atlas.City: class() @dataclass(frozen=True)
+pyntpot.atlas.City.__init__(self, name: str, at: tuple[float, float], country: str = '', people: int = 0, capital: bool = False, rank: int = 4, also: tuple[str, ...] = ()) -> None
+pyntpot.atlas.City.also: tuple[str, ...] = ()
+pyntpot.atlas.City.at: tuple[float, float]
+pyntpot.atlas.City.capital: bool = False
+pyntpot.atlas.City.country: str = ''
+pyntpot.atlas.City.name: str
+pyntpot.atlas.City.people: int = 0
+pyntpot.atlas.City.rank: int = 4
 pyntpot.atlas.Conic: class() @dataclass(frozen=True)
 pyntpot.atlas.Conic.__init__(self, middle_lng: float, parallels: tuple[float, float]) -> None
 pyntpot.atlas.Conic.edge: Seam @property
@@ -42,8 +61,15 @@ pyntpot.atlas.Conic.globe(self, flat: np.ndarray) -> np.ndarray
 pyntpot.atlas.Conic.middle_lng: float
 pyntpot.atlas.Conic.parallels: tuple[float, float]
 pyntpot.atlas.Conic.plane(self, turned: np.ndarray) -> np.ndarray
+pyntpot.atlas.DegreeFrame: class() @dataclass(frozen=True)
+pyntpot.atlas.DegreeFrame.__init__(self, on: MapPanel, every: float | tuple[float, float] = 10.0, wide_px: float = 14.0) -> None
+pyntpot.atlas.DegreeFrame.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.DegreeFrame.every: float | tuple[float, float] = 10.0
+pyntpot.atlas.DegreeFrame.on: MapPanel
+pyntpot.atlas.DegreeFrame.reach_px(self, manner: Manner) -> float
+pyntpot.atlas.DegreeFrame.wide_px: float = 14.0
 pyntpot.atlas.Discs: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.Discs.__init__(self, on: MapPanel, which: Sequence[str] | npt.ArrayLike, amounts: npt.ArrayLike, most: float, radius_px: float, colours: str | Sequence[str] | None = None, among: Area | None = None, names: Sequence[str] = (), off_px: npt.ArrayLike | None = None, apart: bool = False, may_leave_out: bool = False) -> None
+pyntpot.atlas.Discs.__init__(self, on: MapPanel, which: Sequence[str] | npt.ArrayLike, amounts: npt.ArrayLike, most: float, radius_px: float, colours: str | Sequence[str] | None = None, among: Area | None = None, names: Sequence[str] | npt.ArrayLike = (), off_px: npt.ArrayLike | None = None, apart: bool = False, may_leave_out: bool = False) -> None
 pyntpot.atlas.Discs.among: Area | None = None
 pyntpot.atlas.Discs.amounts: npt.ArrayLike
 pyntpot.atlas.Discs.apart: bool = False
@@ -54,7 +80,7 @@ pyntpot.atlas.Discs.drawn(self, manner: Manner) -> Drawn
 pyntpot.atlas.Discs.left_out: tuple[str, ...] @property
 pyntpot.atlas.Discs.may_leave_out: bool = False
 pyntpot.atlas.Discs.most: float
-pyntpot.atlas.Discs.names: Sequence[str] = ()
+pyntpot.atlas.Discs.names: Sequence[str] | npt.ArrayLike = ()
 pyntpot.atlas.Discs.off_px: npt.ArrayLike | None = None
 pyntpot.atlas.Discs.on: MapPanel
 pyntpot.atlas.Discs.radii: np.ndarray @cached @property
@@ -64,11 +90,12 @@ pyntpot.atlas.Discs.totals: np.ndarray @cached @property
 pyntpot.atlas.Discs.which: Sequence[str] | npt.ArrayLike
 pyntpot.atlas.Disputed = Literal['restored', 'held'] | Mapping[str, str]
 pyntpot.atlas.Dots: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.Dots.__init__(self, on: MapPanel, which: Sequence[str], amounts: npt.ArrayLike, each: float, size_px: float = 3.0, colours: str | Sequence[str] | None = None, among: Area | None = None, where: Surface | None = None, may_leave_out: bool = False) -> None
+pyntpot.atlas.Dots.__init__(self, on: MapPanel, which: Sequence[str] | npt.ArrayLike, amounts: npt.ArrayLike, each: float, size_px: float = 3.0, colours: str | Sequence[str] | None = None, among: Area | None = None, where: Surface | None = None, may_leave_out: bool = False) -> None
 pyntpot.atlas.Dots.among: Area | None = None
 pyntpot.atlas.Dots.amounts: npt.ArrayLike
 pyntpot.atlas.Dots.colours: str | Sequence[str] | None = None
 pyntpot.atlas.Dots.counts: np.ndarray @cached @property
+pyntpot.atlas.Dots.crowded: tuple[str, ...] @property
 pyntpot.atlas.Dots.drawn(self, manner: Manner) -> Drawn
 pyntpot.atlas.Dots.each: float
 pyntpot.atlas.Dots.left_out: tuple[str, ...] @property
@@ -78,7 +105,7 @@ pyntpot.atlas.Dots.points: list[np.ndarray] @cached @property
 pyntpot.atlas.Dots.size_px: float = 3.0
 pyntpot.atlas.Dots.under_half: tuple[str, ...] @property
 pyntpot.atlas.Dots.where: Surface | None = None
-pyntpot.atlas.Dots.which: Sequence[str]
+pyntpot.atlas.Dots.which: Sequence[str] | npt.ArrayLike
 pyntpot.atlas.EqualEarth: class() @dataclass(frozen=True)
 pyntpot.atlas.EqualEarth.__init__(self, middle_lng: float = 0.0) -> None
 pyntpot.atlas.EqualEarth.edge: Seam @property
@@ -117,11 +144,26 @@ pyntpot.atlas.Graticule.gives_way: bool = True
 pyntpot.atlas.Graticule.on: MapPanel
 pyntpot.atlas.Graticule.pen: PenName | Pen = 'hair'
 pyntpot.atlas.Graticule.rim: PenName | Pen | None = 'outline'
+pyntpot.atlas.Hachures: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.Hachures.__init__(self, on: MapPanel, heights: Surface, colour: str = '', spacing_px: float = 3.3, row_px: float = 4.5, level: float = 0.5, light: Light | None = None, of: Area | None = None, lakes: bool = True, smooth_px: float | None = None) -> None
+pyntpot.atlas.Hachures.colour: str = ''
+pyntpot.atlas.Hachures.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Hachures.heights: Surface
+pyntpot.atlas.Hachures.lakes: bool = True
+pyntpot.atlas.Hachures.level: float = 0.5
+pyntpot.atlas.Hachures.light: Light | None = None
+pyntpot.atlas.Hachures.of: Area | None = None
+pyntpot.atlas.Hachures.on: MapPanel
+pyntpot.atlas.Hachures.row_px: float = 4.5
+pyntpot.atlas.Hachures.smooth_px: float | None = None
+pyntpot.atlas.Hachures.spacing_px: float = 3.3
+pyntpot.atlas.Hachures.strokes: HatchedRows @cached @property
 pyntpot.atlas.Isolines: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.Isolines.__init__(self, on: MapPanel, surface: Surface, levels: Sequence[float], pen: PenName | Pen = 'fine', heavy: Sequence[float] = (), colours: str | Sequence[str] | None = None, figures: bool | Callable[[float], str] = True, smooth_px: float | None = None, least_px: float = 30.0) -> None
+pyntpot.atlas.Isolines.__init__(self, on: MapPanel, surface: Surface, levels: Sequence[float], pen: PenName | Pen = 'fine', heavy: Sequence[float] = (), colours: str | Sequence[str] | None = None, figures: bool | Callable[[float], str] = True, figures_at: Mapping[int, Sequence[float]] | Mapping[float, Sequence[float]] = dict[float, Sequence[float]](), smooth_px: float | None = None, least_px: float = 30.0) -> None
 pyntpot.atlas.Isolines.colours: str | Sequence[str] | None = None
 pyntpot.atlas.Isolines.drawn(self, manner: Manner) -> Drawn
 pyntpot.atlas.Isolines.figures: bool | Callable[[float], str] = True
+pyntpot.atlas.Isolines.figures_at: Mapping[int, Sequence[float]] | Mapping[float, Sequence[float]] = field(default_factory=dict[float, Sequence[float]])
 pyntpot.atlas.Isolines.heavy: Sequence[float] = ()
 pyntpot.atlas.Isolines.least_px: float = 30.0
 pyntpot.atlas.Isolines.left_out: tuple[float, ...] @property
@@ -131,13 +173,24 @@ pyntpot.atlas.Isolines.on: MapPanel
 pyntpot.atlas.Isolines.pen: PenName | Pen = 'fine'
 pyntpot.atlas.Isolines.smooth_px: float | None = None
 pyntpot.atlas.Isolines.surface: Surface
+pyntpot.atlas.Lakes: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.Lakes.__init__(self, on: MapPanel, colour: str | None = None, of: str | Sequence[str] = (), strength: float = 1.0, lined: int = 0) -> None
+pyntpot.atlas.Lakes.colour: str | None = None
+pyntpot.atlas.Lakes.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Lakes.lined: int = 0
+pyntpot.atlas.Lakes.of: str | Sequence[str] = ()
+pyntpot.atlas.Lakes.on: MapPanel
+pyntpot.atlas.Lakes.shapes(self) -> tuple[Sequence[np.ndarray], Sequence[np.ndarray]]
+pyntpot.atlas.Lakes.strength: float = 1.0
 pyntpot.atlas.Land: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.Land.__init__(self, on: MapPanel, colour: str | Sequence[str] = '', of: Area | None = None, strength: float = 1.0, coast: PenName | Pen | None = 'fine', borders: PenName | Pen | None = 'hair', broken: bool = True, lakes: bool = True) -> None
+pyntpot.atlas.Land.__init__(self, on: MapPanel, colour: str | Sequence[str] = '', of: Area | None = None, strength: float = 1.0, coast: PenName | Pen | None = 'fine', borders: PenName | Pen | None = 'hair', broken: bool = True, lakes: bool = True, edged_px: float = 0.0, coast_dash_px: tuple[float, ...] = ()) -> None
 pyntpot.atlas.Land.borders: PenName | Pen | None = 'hair'
 pyntpot.atlas.Land.broken: bool = True
 pyntpot.atlas.Land.coast: PenName | Pen | None = 'fine'
+pyntpot.atlas.Land.coast_dash_px: tuple[float, ...] = ()
 pyntpot.atlas.Land.colour: str | Sequence[str] = ''
 pyntpot.atlas.Land.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Land.edged_px: float = 0.0
 pyntpot.atlas.Land.lakes: bool = True
 pyntpot.atlas.Land.of: Area | None = None
 pyntpot.atlas.Land.on: MapPanel
@@ -150,9 +203,10 @@ pyntpot.atlas.MapPanel.at(self, lngs: npt.ArrayLike, lats: npt.ArrayLike) -> np.
 pyntpot.atlas.MapPanel.between(cls, box: Box, *, lngs: tuple[float, float], lats: tuple[float, float], projection: GlobeProjection | None = None, disputed: Disputed = 'restored') -> Self @classmethod
 pyntpot.atlas.MapPanel.box: Box
 pyntpot.atlas.MapPanel.countries: Regions @cached @property
-pyntpot.atlas.MapPanel.disputed: Disputed = 'restored'
+pyntpot.atlas.MapPanel.disputed: Disputed = field(default='restored', hash=False)
 pyntpot.atlas.MapPanel.found(self, which: Area | None) -> Regions
 pyntpot.atlas.MapPanel.globe(cls, box: Box, over: tuple[float, float], *, disputed: Disputed = 'restored') -> Self @classmethod
+pyntpot.atlas.MapPanel.land(self, which: Area | None) -> Regions
 pyntpot.atlas.MapPanel.left_out: tuple[str, ...] = ()
 pyntpot.atlas.MapPanel.lines(self, places: npt.ArrayLike) -> list[np.ndarray]
 pyntpot.atlas.MapPanel.mask(self, which: Area, sheet: Sheet) -> np.ndarray
@@ -173,6 +227,16 @@ pyntpot.atlas.Mercator.edge: Seam @property
 pyntpot.atlas.Mercator.globe(self, flat: np.ndarray) -> np.ndarray
 pyntpot.atlas.Mercator.middle_lng: float = 0.0
 pyntpot.atlas.Mercator.plane(self, turned: np.ndarray) -> np.ndarray
+pyntpot.atlas.Names: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.Names.__init__(self, on: MapPanel, which: str | Sequence[str], within: Area | None = None, called: Mapping[str, str] = dict(), rank: int = 4, ink: str = 'label', clear_of: Sequence[ChartPart] = ()) -> None
+pyntpot.atlas.Names.called: Mapping[str, str] = field(default_factory=dict)
+pyntpot.atlas.Names.clear_of: Sequence[ChartPart] = ()
+pyntpot.atlas.Names.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Names.ink: str = 'label'
+pyntpot.atlas.Names.on: MapPanel
+pyntpot.atlas.Names.rank: int = 4
+pyntpot.atlas.Names.which: str | Sequence[str]
+pyntpot.atlas.Names.within: Area | None = None
 pyntpot.atlas.Region: class() @dataclass(frozen=True, eq=False)
 pyntpot.atlas.Region.__init__(self, name: str, code: str, parts: tuple[int, ...], lines: SharedLines, also: tuple[str, ...] = (), within: tuple[str, ...] = (), middle: tuple[float, float] = (0.0, 0.0)) -> None
 pyntpot.atlas.Region.also: tuple[str, ...] = ()
@@ -206,10 +270,41 @@ pyntpot.atlas.Regions.read(cls, path: Path, *, name: str, code: str = '') -> Sel
 pyntpot.atlas.Regions.regions: tuple[Region, ...]
 pyntpot.atlas.Regions.rings(self) -> list[np.ndarray]
 pyntpot.atlas.Regions.settled_borders(self) -> list[np.ndarray]
+pyntpot.atlas.ReliefWash: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.ReliefWash.__init__(self, on: MapPanel, heights: Surface, colour: str = '#5b5560', strength: float = 1.0, light: Light | None = None, of: Area | None = None, sea: bool = False, lakes: bool = True, smooth_px: float | None = None) -> None
+pyntpot.atlas.ReliefWash.colour: str = '#5b5560'
+pyntpot.atlas.ReliefWash.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.ReliefWash.heights: Surface
+pyntpot.atlas.ReliefWash.lakes: bool = True
+pyntpot.atlas.ReliefWash.light: Light | None = None
+pyntpot.atlas.ReliefWash.of: Area | None = None
+pyntpot.atlas.ReliefWash.on: MapPanel
+pyntpot.atlas.ReliefWash.sea: bool = False
+pyntpot.atlas.ReliefWash.shade: np.ndarray @cached @property
+pyntpot.atlas.ReliefWash.smooth_px: float | None = None
+pyntpot.atlas.ReliefWash.strength: float = 1.0
+pyntpot.atlas.RiverCourse: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.RiverCourse.__init__(self, name: str, lines: tuple[np.ndarray, ...], above_km: tuple[np.ndarray, ...], also: tuple[str, ...] = ()) -> None
+pyntpot.atlas.RiverCourse.above_km: tuple[np.ndarray, ...]
+pyntpot.atlas.RiverCourse.also: tuple[str, ...] = ()
+pyntpot.atlas.RiverCourse.lines: tuple[np.ndarray, ...]
+pyntpot.atlas.RiverCourse.name: str
+pyntpot.atlas.Rivers: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.Rivers.__init__(self, on: MapPanel, of: str | RiverCourse | Sequence[str | RiverCourse] | None = None, within: Area | None = None, widest_px: float = 5.0, finest_px: float = 0.9, colour: str = '', least_px: float = 40.0) -> None
+pyntpot.atlas.Rivers.colour: str = ''
+pyntpot.atlas.Rivers.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Rivers.finest_px: float = 0.9
+pyntpot.atlas.Rivers.least_px: float = 40.0
+pyntpot.atlas.Rivers.of: str | RiverCourse | Sequence[str | RiverCourse] | None = None
+pyntpot.atlas.Rivers.on: MapPanel
+pyntpot.atlas.Rivers.reaches: list[tuple[np.ndarray, np.ndarray]] @cached @property
+pyntpot.atlas.Rivers.widest_px: float = 5.0
+pyntpot.atlas.Rivers.within: Area | None = None
 pyntpot.atlas.Sea: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.Sea.__init__(self, on: MapPanel, colour: str | None = None, strength: float = 1.0, round: Area | None = None) -> None
+pyntpot.atlas.Sea.__init__(self, on: MapPanel, colour: str | None = None, strength: float = 1.0, round: Area | None = None, lined: int = 0) -> None
 pyntpot.atlas.Sea.colour: str | None = None
 pyntpot.atlas.Sea.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Sea.lined: int = 0
 pyntpot.atlas.Sea.on: MapPanel
 pyntpot.atlas.Sea.round: Area | None = None
 pyntpot.atlas.Sea.strength: float = 1.0
@@ -223,7 +318,7 @@ pyntpot.atlas.Seam.round: float @property
 pyntpot.atlas.Seam.turned(self, points: np.ndarray) -> np.ndarray
 pyntpot.atlas.Seam.unturned(self, turned: np.ndarray) -> np.ndarray
 pyntpot.atlas.Shaded: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.Shaded.__init__(self, on: MapPanel, which: Sequence[str], values: npt.ArrayLike | Sequence[float | None], steps: Sequence[float], colours: str | Sequence[str] | None = None, among: Area | None = None, lakes: bool = True, may_leave_out: bool = False, accept_unequal_areas: bool = False) -> None
+pyntpot.atlas.Shaded.__init__(self, on: MapPanel, which: Sequence[str] | npt.ArrayLike, values: npt.ArrayLike | Sequence[float | None], steps: Sequence[float], colours: str | Sequence[str] | None = None, among: Area | None = None, lakes: bool = True, may_leave_out: bool = False, accept_unequal_areas: bool = False) -> None
 pyntpot.atlas.Shaded.accept_unequal_areas: bool = False
 pyntpot.atlas.Shaded.among: Area | None = None
 pyntpot.atlas.Shaded.colours: str | Sequence[str] | None = None
@@ -236,7 +331,7 @@ pyntpot.atlas.Shaded.on: MapPanel
 pyntpot.atlas.Shaded.steps: Sequence[float]
 pyntpot.atlas.Shaded.tones(self, manner: Manner) -> list[tuple[str, float]]
 pyntpot.atlas.Shaded.values: npt.ArrayLike | Sequence[float | None]
-pyntpot.atlas.Shaded.which: Sequence[str]
+pyntpot.atlas.Shaded.which: Sequence[str] | npt.ArrayLike
 pyntpot.atlas.SharedLines: class() @dataclass(frozen=True, eq=False)
 pyntpot.atlas.SharedLines.__init__(self, lines: Sequence[np.ndarray], sides: np.ndarray, disputed: np.ndarray, names: tuple[str, ...]) -> None
 pyntpot.atlas.SharedLines.bent: tuple[np.ndarray, ...] @cached @property
@@ -246,11 +341,12 @@ pyntpot.atlas.SharedLines.names: tuple[str, ...]
 pyntpot.atlas.SharedLines.round(self, parts: Sequence[int]) -> list[np.ndarray]
 pyntpot.atlas.SharedLines.sides: np.ndarray
 pyntpot.atlas.StepsKey: class() @dataclass(frozen=True, eq=False)
-pyntpot.atlas.StepsKey.__init__(self, shaded: Shaded, title: str, at: Point, words: Sequence[str] = (), missing: str = 'no figures') -> None
+pyntpot.atlas.StepsKey.__init__(self, shaded: Shaded | Tints, title: str, at: Point, words: Sequence[str] = (), missing: str = 'no figures') -> None
 pyntpot.atlas.StepsKey.at: Point
 pyntpot.atlas.StepsKey.drawn(self, manner: Manner) -> Drawn
 pyntpot.atlas.StepsKey.missing: str = 'no figures'
-pyntpot.atlas.StepsKey.shaded: Shaded
+pyntpot.atlas.StepsKey.pots_of: Shaded | Tints @property
+pyntpot.atlas.StepsKey.shaded: Shaded | Tints
 pyntpot.atlas.StepsKey.title: str
 pyntpot.atlas.StepsKey.words: Sequence[str] = ()
 pyntpot.atlas.Surface: class() @dataclass(frozen=True, eq=False)
@@ -260,9 +356,27 @@ pyntpot.atlas.Surface.lats: npt.ArrayLike
 pyntpot.atlas.Surface.lngs: npt.ArrayLike
 pyntpot.atlas.Surface.over(cls, box: Box, values: npt.ArrayLike) -> Self @classmethod
 pyntpot.atlas.Surface.values: npt.ArrayLike
+pyntpot.atlas.Tints: class() @dataclass(frozen=True, eq=False)
+pyntpot.atlas.Tints.__init__(self, on: MapPanel, heights: Surface, steps: Sequence[float], colours: str | Sequence[str] | None = None, of: Area | None = None, sea: bool = False, lakes: bool = True, smooth_px: float | None = None) -> None
+pyntpot.atlas.Tints.colours: str | Sequence[str] | None = None
+pyntpot.atlas.Tints.drawn(self, manner: Manner) -> Drawn
+pyntpot.atlas.Tints.heights: Surface
+pyntpot.atlas.Tints.lakes: bool = True
+pyntpot.atlas.Tints.missing: tuple[str, ...] @property
+pyntpot.atlas.Tints.of: Area | None = None
+pyntpot.atlas.Tints.on: MapPanel
+pyntpot.atlas.Tints.sea: bool = False
+pyntpot.atlas.Tints.shares(self) -> list[np.ndarray]
+pyntpot.atlas.Tints.smooth_px: float | None = None
+pyntpot.atlas.Tints.steps: Sequence[float]
+pyntpot.atlas.Tints.tones(self, manner: Manner) -> list[tuple[str, float]]
+pyntpot.atlas.cities(*which: str, disputed: Disputed = 'restored') -> list[City]
 pyntpot.atlas.countries(*which: str, disputed: Disputed = 'restored') -> Regions
 pyntpot.atlas.hatched(rings: Sequence[np.ndarray], bare: Sequence[np.ndarray] = (), *, gives_way: bool = True) -> Inked
+pyntpot.atlas.lakes(*which: str) -> Regions
 pyntpot.atlas.parts_of(*which: str, disputed: Disputed = 'restored') -> Regions
+pyntpot.atlas.rivers(*which: str) -> list[RiverCourse]
+pyntpot.atlas.sampled(on: MapPanel, surface: Surface, sheet: Sheet) -> np.ndarray
 pyntpot.charts.Axis: class() @dataclass(frozen=True)
 pyntpot.charts.Axis.__init__(self, on: Panel, side: Literal['foot', 'head', 'left', 'right'], at: Sequence[float | str] | None = None, large: Sequence[float | str] = (), name: str = '', texts: Sequence[str] | None = None, gap_px: float | None = None, turned: Literal['across', 'level'] | None = None, ruled: bool = True) -> None
 pyntpot.charts.Axis.at: Sequence[float | str] | None = None

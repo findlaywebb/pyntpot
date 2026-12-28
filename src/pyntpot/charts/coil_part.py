@@ -17,6 +17,7 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.charts.columns import read_names
 from pyntpot.charts.drawn import Coloured, Drawn, Inked
 from pyntpot.charts.manner import Manner
 from pyntpot.charts.table_checks import as_long_as, not_empty, numbers
@@ -83,8 +84,8 @@ class Coil:
             )
         if self.colours is not None:
             as_long_as("Coil", amounts=amounts, colours=self.colours)
-        if self.names:
-            as_long_as("Coil", amounts=amounts, names=self.names)
+        if names := read_names(self.names):
+            as_long_as("Coil", amounts=amounts, names=names)
             if not self.side_by_side:
                 raise ValueError(
                     "Coil: names are for ribbons side by side; put a word by a stretch with a Paragraph"
@@ -187,7 +188,9 @@ class Coil:
         """Each ribbon's name before its start, on the line it runs along there."""
         size = min(manner.type_size(), _FULL * self.thick_px)
         words = []
-        for n, name in enumerate(self.names):
+        for n, name in enumerate(read_names(self.names)):
+            if not name:
+                continue
             (start,), (out,) = self.at([0.0], n)
             way = np.array([-out[1], out[0]])
             foot = start - _FEET * size * out

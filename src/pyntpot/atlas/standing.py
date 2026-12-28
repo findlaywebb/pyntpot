@@ -15,10 +15,12 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from pyntpot.atlas.areas import rows_of
 from pyntpot.atlas.map_panel import Area, MapPanel
 from pyntpot.atlas.page_cutting import on_page_shapes
 from pyntpot.atlas.sphere import vectors
 from pyntpot.atlas.table_rows import regions_of, with_rows
+from pyntpot.charts.columns import read_column
 
 #: How many places are tried along the longer side of an area, and how many points its outline is measured at.
 _TRIED, _MEASURED = 28, 400
@@ -64,20 +66,20 @@ def standing_places(
         often: Whether one country may have many rows.
 
     Raises:
-        ValueError: When a name finds nothing, a country is there twice and may not be, or a place is no longitude and latitude.
+        ValueError: When a name finds nothing or a row has none, a country is there twice and may not be, or a place is no longitude and
+            latitude.
     """
-    if isinstance(which, str) or (isinstance(which, Sequence) and _are_names(which)):
-        names = [which] if isinstance(which, str) else [str(name) for name in which]
-        among = with_rows(on.found(among), names)
-        regions = regions_of(part, which if isinstance(which, str) else names, among, often=often)
+    if isinstance(which, str) or any(isinstance(name, str) for name in rows_of(which)):
+        among = with_rows(on.found(among), which)
+        regions = regions_of(part, which, among, often=often)
         found: dict[int, np.ndarray] = {}
         for region in regions:
             if id(region) not in found:
-                outlines = on_page_shapes(region.rings, on)[0]
-                found[id(region)] = well_inside(outlines) if outlines else np.full(2, np.nan)
+                outlines, holes = on_page_shapes(region.rings, on)
+                found[id(region)] = well_inside(outlines, holes) if outlines else np.full(2, np.nan)
         points = np.array([found[id(region)] for region in regions])
         return Standing([region.name for region in regions], points, np.stack(on.read(points), 1))
-    places = np.asarray(which, np.float64)
+    places = read_column(which, np.float64)
     if places.ndim != 2 or places.shape[1] != 2 or not len(places):  # noqa: PLR2004 - longitude and latitude
         raise ValueError(f"{part}: places are names, or a longitude and a latitude for each")
     there = on.shows(places)
@@ -85,24 +87,40 @@ def standing_places(
     return Standing([f"({lng:g}, {lat:g})" for lng, lat in places.tolist()], points, places)
 
 
-def _are_names(which: Sequence[object]) -> bool:
-    """Whether a column is of names."""
-    return bool(which) and all(isinstance(name, str) for name in which)
+def well_inside(outlines: Sequence[np.ndarray], holes: Sequence[np.ndarray] = ()) -> np.ndarray:
+    """A point of the largest of some outlines that is far from its edges, and near its middle where that is as good.
 
-
-def well_inside(outlines: Sequence[np.ndarray]) -> np.ndarray:
-    """A point of the largest of some outlines that is far from its edges, and near its middle where that is as good."""
+    A hole counts only where the point would be in one: then it is as far from the holes' edges as well.
+    """
     ring = max(outlines, key=square_px)
+    best = _far_inside(ring, (), ring[:: max(len(ring) // _MEASURED, 1)])
+    if any(holds_points(hole, best[None])[0] for hole in holes):
+        best = _far_inside(ring, holes, np.concatenate([_edge(each) for each in (ring, *holes)]))
+    return best
+
+
+def _edge(ring: np.ndarray) -> np.ndarray:
+    """Points evenly along a ring."""
+    closed = np.concatenate([ring, ring[:1]])
+    along = np.append(0.0, np.cumsum(np.hypot(*np.diff(closed, axis=0).T)))
+    marks = np.linspace(0, along[-1], _MEASURED, endpoint=False)
+    return np.stack([np.interp(marks, along, closed[:, axis]) for axis in (0, 1)], axis=1)
+
+
+def _far_inside(ring: np.ndarray, holes: Sequence[np.ndarray], measured: np.ndarray) -> np.ndarray:
+    """A point in a ring and in no hole, far from the edges, which some points stand for, and near the middle of the ring."""
     low, high = ring.min(axis=0), ring.max(axis=0)
     step = max(float((high - low).max()) / _TRIED, 1e-6)
-    measured = ring[:: max(len(ring) // _MEASURED, 1)]
     middle = _middle(ring)
     best = middle
     for _ in range(2):
         across, down = (np.arange(a + step / 2, b, step) for a, b in zip(low, high, strict=True))
         tried = np.stack(np.meshgrid(across, down), axis=-1).reshape(-1, 2)
         tried = np.concatenate([[best], tried])
-        kept = tried[holds_points(ring, tried)]
+        inside = holds_points(ring, tried)
+        for hole in holes:
+            inside &= ~holds_points(hole, tried)
+        kept = tried[inside]
         if not len(kept):
             return np.asarray(ring[0], np.float64)
         away = np.sqrt(((kept[:, None] - measured[None]) ** 2).sum(axis=2)).min(axis=1)

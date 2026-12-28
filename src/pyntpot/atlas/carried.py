@@ -62,6 +62,8 @@ def countries(*which: str, disputed: Disputed = "restored") -> Regions:
     Args:
         which: Names, codes of two or three letters, continents or parts of one, such as `"Kenya"`, `"ISL"`, `"South America"`
             or `"Western Africa"`. A part of a country, such as `"Wales"`, may be named as well. None is every country.
+            "Micronesia" is the country of that name; the seven of that part of the Pacific are
+            `countries(*(each.code for each in countries() if "Micronesia" in each.within))`.
         disputed: Which country counts the ground that two claim.
 
     Raises:
@@ -112,15 +114,15 @@ def _view(disputed: Disputed) -> Regions:
 
 
 @cache
-def _held() -> dict[str, np.ndarray]:
-    """The set's arrays."""
+def held_set() -> dict[str, np.ndarray]:
+    """The set's arrays, for the modules that read them."""
     with np.load(_SET, allow_pickle=False) as held:
         return {name: held[name] for name in held.files}
 
 
 def lines_held(kind: str) -> list[np.ndarray]:
     """Every line of a kind, `arc`, `lake` or `river`, in degrees."""
-    held = _held()
+    held = held_set()
     steps = held[f"{kind}_high"].astype(np.int64) * 256 + held[f"{kind}_low"]
     starts = held[f"{kind}_start"]
     return [
@@ -132,7 +134,7 @@ def lines_held(kind: str) -> list[np.ndarray]:
 @cache
 def _shared() -> SharedLines:
     """The lines of the set."""
-    held = _held()
+    held = held_set()
     arcs = lines_held("arc")
     # A few borders came down to a single point where three meet.
     long_enough = np.array([len(arc) > 1 for arc in arcs])
@@ -149,7 +151,7 @@ def _shared() -> SharedLines:
 @cache
 def _ready_view(name: str) -> Regions:
     """Every country, with disputed ground counted in one of the two ready ways."""
-    held, lines = _held(), _shared()
+    held, lines = held_set(), _shared()
     codes = held["country_code"].tolist()
     owner = np.array([codes.index(_SCRAPS.get(code, code)) for code in codes])[held[_COUNTED[name]]]
     regions = []

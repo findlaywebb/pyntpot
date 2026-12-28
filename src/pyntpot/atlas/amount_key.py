@@ -36,8 +36,8 @@ class AmountKey:
         amount: How much the sample stands for, over 0; of dots, what one stands for or so many times that.
         text: What is lettered beside it, such as "a million people"; one row.
         at: The sample's left end, halfway down, in full-size pixels.
-        colour: Its colour. None is the one that they all have; when they have several a disc or a band is the paper's, with an
-            edge, and a dot black.
+        colour: Its colour. None is the one that they all have, named or from the manner's pots; when they have several a disc or
+            a band is the paper's, with an edge, and a dot black.
 
     Raises:
         ValueError: When the amount is not over 0, or is no whole number of dots up to ten.
@@ -63,9 +63,14 @@ class AmountKey:
                     f"{_MOST_DOTS}, and whole"
                 )
 
+    @property
+    def pots_of(self) -> Discs | Flows | Dots:
+        """The part whose pots it is drawn with."""
+        return self.part
+
     def drawn(self, manner: Manner) -> Drawn:
         """The sample and its words."""
-        own = self.part.colours or manner.pots[0]
+        own = manner.pots[0] if self.part.colours is None else self.part.colours
         match self.part:
             case Discs() as discs:
                 drawn = self._disc(discs, manner)

@@ -1,17 +1,19 @@
 # Data for maps of the world
 
-`outlines.npz` is carried by the package itself, as `src/pyntpot/atlas/natural-earth.npz`, and is not kept here twice.
-The scripts beside this page make it from public sources, and nothing in it is invented. They fetch nothing: download the
-sources into one folder, then run `make_outlines.py` on it as its first lines say. The sources were downloaded on
-27 December 2026.
+The package carries the set itself, as `src/pyntpot/atlas/natural-earth.npz`, and it is not kept here twice. The scripts
+beside this page make it from public sources in two steps: `make_outlines.py` writes `outlines.npz`, and `make_carried.py`
+makes the set of that. They fetch nothing: download the sources into one folder, then run each as its first lines say. The
+sources were downloaded on 27 December 2026, and on that day the two scripts gave the set that is carried, array for array.
 
 ## Countries, lakes, rivers, cities and names
 
-Source: [Natural Earth](https://www.naturalearthdata.com/downloads/), versions 5.1.1 and 5.1.2, at
-1:10,000,000. `outlines-small.npz` is the same from its 1:50,000,000 maps.
+Source: [Natural Earth](https://www.naturalearthdata.com/downloads/) at 1:10,000,000. Its countries and their parts are of
+version 5.1.1, the populated places of 5.1.2, the borders and the seas of 5.1.0, and the rivers, lakes and regions of 5.0.0.
+`outlines-small.npz` is the same from its 1:50,000,000 maps.
 
 Licence: public domain. No credit is required; "Made with Natural Earth" is a courtesy.
-`make_outlines.py` builds both, with `arcs.py`, `outline_words.py` and `disputed_places.py`.
+`make_outlines.py` builds both, with `arcs.py`, `outline_words.py` and `disputed_places.py`; `make_carried.py` builds the
+carried set, with `river_ways.py`.
 
 | File | What it holds | Check |
 | --- | --- | --- |
@@ -21,6 +23,41 @@ Lines are moved by at most 1/950 of the length of the country they bound, and by
 kilometres. The smallest islands are left out, so a group of them loses area: the Nicobars 13 per
 cent, the Andamans 7. The upper Þjórsá in Iceland is called by another name in the source, and is
 mended here.
+
+### Cities and towns
+
+There are 1,195 in the carried set. Every one is a row of Natural Earth's populated places: its name, its position, its
+number of people and its rank are the source's, in the public domain, and none comes from anywhere else.
+
+- 1,140 are those of rank 4 or better and every capital.
+- 55 more are towns of Britain, Ireland and the Isle of Man, to rank 7 and past it where over 250,000 people live. Three go
+  by the name that people use: Newcastle upon Tyne, Stoke-on-Trent and Hull. Perth in Scotland is left out, so that "Perth"
+  is the one in Australia.
+
+Mended by hand, each for a fault of the source:
+
+- It has two called Niamey. The one at 7 degrees east is Maradi, as its row's own other names say.
+- It marks Johannesburg, Abidjan, Yangon and Dar es Salaam as capitals beside, or in place of, Pretoria, Yamoussoukro,
+  Naypyidaw and Dodoma, which are the capitals here.
+
+`city_part` is the part of the map that a city stands on, so it goes with its ground when a part is counted in another
+country. For three border towns, Leticia, Laredo and International Falls, the source's own country settles it, because a
+border that has been simplified runs on the wrong side of them.
+
+### Rivers
+
+A line of the source may run either way, and a tributary ends on the middle of the river it joins. `river_ways.py` cuts each
+river where another joins it and turns it to run down its stream, toward the mouth: a low end on the coast, or where there is
+none the lowest end that there is. That gives 1,202 lengths. `river_above` is how many kilometres of river are above each, which
+is what sets how wide it is drawn. Each has its English name, beside its own in `river_local`.
+
+- 24 rivers that the source stops at the bank of a wide one, or at the shore of a lake, are carried on to the line in
+  midstream by a straight stretch of 6 to 51 kilometres.
+- Where a river parts, the arm that keeps its name is given four fifths of what is above it.
+- The height of the ground is from NOAA's [ETOPO 2022](https://doi.org/10.25921/fd45-gt74), the surface at 60 seconds,
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). It says which way a river runs and is not in the set.
+- Three lengths still climb by over 60 metres: the Angara out of Lake Baikal, the Madison, and the Zambezi at a gorge. There
+  it is the relief that is at fault.
 
 ### Whose borders
 

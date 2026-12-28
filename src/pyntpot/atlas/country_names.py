@@ -118,15 +118,35 @@ EITHER = ("Congo",)
 
 #: Words that are left out of a name when two are compared, and the one that is written two ways.
 _DROPPED, _SAINT = {"the"}, {"st": "saint", "ste": "saint"}
+#: How the letters begin, by their names in Unicode, that are the same with an accent and without.
+_ACCENTED = ("LATIN", "GREEK")
 
 
 def told_apart(name: str) -> str:
     """A name as something that is the same however it is written: "St. Lucia" and "saint lucia" are one."""
-    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
-    plain = plain.casefold().replace("&", " and ").replace("'", "").replace("\u2019", "")
+    plain = _without_accents(name).casefold()
+    plain = plain.replace("&", " and ").replace("'", "").replace("\u2019", "")
     whole = re.sub(r"(?<=\b\w)\.(?=\w\b)", "", plain)  # U.S.A. is one word
-    words = "".join(c if c.isalnum() else " " for c in whole).split()
+    words = "".join(c if c.isalnum() or _is_mark(c) else " " for c in whole).split()
     return " ".join(_SAINT.get(word, word) for word in words if word not in _DROPPED)
+
+
+def _without_accents(name: str) -> str:
+    """A name with no accent on a Latin or a Greek letter; in other writing a mark is a vowel, or makes another letter."""
+    kept: list[str] = []
+    forgiven = False
+    for c in unicodedata.normalize("NFKD", name):
+        if not _is_mark(c):
+            forgiven = unicodedata.name(c, "").startswith(_ACCENTED)
+        elif forgiven:
+            continue
+        kept.append(c)
+    return "".join(kept)
+
+
+def _is_mark(c: str) -> bool:
+    """Whether a character is written on the one before it: an accent, or a vowel sign."""
+    return unicodedata.category(c).startswith("M")
 
 
 def in_full(name: str) -> str:

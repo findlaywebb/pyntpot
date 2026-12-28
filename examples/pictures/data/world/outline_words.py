@@ -29,6 +29,8 @@ COUNTED = {
 }
 #: Kosovo's code: ISO has not given it one, and the World Bank and others use this.
 KOSOVO = {"KOS": "XKX"}
+#: Whole numbers to a degree in the line that a name stands along: a point is within two kilometres of where it was.
+SPINE_WHOLE = 50
 #: Words cut short in the names, and some that are misspelt.
 WORDS = (
     (r"\bMts\.?$", "Mountains"),
@@ -47,13 +49,13 @@ WORDS = (
 )
 
 
-def _table(path: Path) -> tuple[list[dict[str, Any]], list[shapefile.Shape]]:
+def table(path: Path) -> tuple[list[dict[str, Any]], list[shapefile.Shape]]:
     """The rows of a shapefile with their field names in small letters, and its shapes."""
     book = shapefile.Reader(str(path), encoding="utf-8")
     return [{k.lower(): v for k, v in r.as_dict().items()} for r in book.records()], book.shapes()
 
 
-def _pieces(shape: shapefile.Shape) -> list[np.ndarray]:
+def pieces(shape: shapefile.Shape) -> list[np.ndarray]:
     """The lines or rings of a shape."""
     points = np.array(shape.points)
     if not len(points):
@@ -64,7 +66,7 @@ def _pieces(shape: shapefile.Shape) -> list[np.ndarray]:
 
 def countries(path: Path) -> dict[str, np.ndarray]:
     """The table of countries, largest population first."""
-    rows = sorted(_table(path)[0], key=lambda r: (-r["pop_est"], r["admin"]))
+    rows = sorted(table(path)[0], key=lambda r: (-r["pop_est"], r["admin"]))
     code = [r["adm0_a3"] for r in rows]
     iso = [r["iso_a3_eh"].replace("-99", "") or KOSOVO.get(r["adm0_a3"], "") for r in rows]
     counted = [COUNTED.get(c, i) for c, i in zip(code, iso, strict=True)]
@@ -89,10 +91,10 @@ def countries(path: Path) -> dict[str, np.ndarray]:
 def lakes(folder: Path, scale: str, whole: int) -> dict[str, np.ndarray]:
     """The larger lakes as rings; one that runs anticlockwise is an island."""
     kept = []
-    for row, shape in zip(*_table(folder / f"ne_{scale}_lakes.zip"), strict=True):
+    for row, shape in zip(*table(folder / f"ne_{scale}_lakes.zip"), strict=True):
         if row["scalerank"] > LAKE_RANK[scale]:
             continue
-        for i, ring in enumerate(_pieces(shape)):
+        for i, ring in enumerate(pieces(shape)):
             if i == 0 or abs(arcs.area(ring)) > 6 * SHORE[scale] ** 2:
                 line = arcs.simpler(ring, SHORE[scale])
                 line = line if len(line) >= arcs.RING else ring
@@ -128,7 +130,7 @@ def rivers(
     """
     source = folder / f"ne_{scale}_rivers_lake_centerlines.zip"
     found = [
-        (line, row) for row, shape in zip(*_table(source), strict=True) for line in _pieces(shape)
+        (line, row) for row, shape in zip(*table(source), strict=True) for line in pieces(shape)
     ]
     for _, row in found:
         if row["ne_id"] in THJORSA:
@@ -152,7 +154,7 @@ def rivers(
 def cities(folder: Path, scale: str) -> dict[str, np.ndarray]:
     """The larger cities and every capital, the most important first."""
     del scale  # The finer list holds the coarser one.
-    rows = _table(folder / "ne_10m_populated_places.zip")[0]
+    rows = table(folder / "ne_10m_populated_places.zip")[0]
     kept = [
         r
         for r in rows
@@ -170,7 +172,7 @@ def cities(folder: Path, scale: str) -> dict[str, np.ndarray]:
     }
 
 
-def spine(ring: np.ndarray, stations: int = 5) -> np.ndarray:
+def spine(ring: np.ndarray, stations: int = 9) -> np.ndarray:
     """A line along the middle of a shape, west to east, for letters to stand on."""
     flat = ring * (np.cos(np.radians(ring[:, 1].mean())), 1)
     # Even points along the outline, so that a wiggly stretch counts no more than a straight one.
@@ -200,24 +202,24 @@ def _said(name: str) -> str:
     return name
 
 
-def names(folder: Path, scale: str, whole: int) -> dict[str, np.ndarray]:
-    """The names of ranges, deserts, islands and seas, each with a line to letter it along."""
+def names(folder: Path, scale: str) -> dict[str, np.ndarray]:
+    """The names of ranges, deserts, islands and seas, each with a line to letter it along: the most important first, and of those the largest."""
     kept = []
     for kind in ("regions", "marine"):
         source = folder / f"ne_{scale}_geography_{kind}_polys.zip"
-        for row, shape in zip(*_table(source), strict=True):
+        for row, shape in zip(*table(source), strict=True):
             if row["scalerank"] > NAME_RANK or not row["name"] or not shape.points:
                 continue
-            ring = max(_pieces(shape), key=lambda r: abs(arcs.area(r)))
+            ring = max(pieces(shape), key=lambda r: abs(arcs.area(r)))
             size = abs(arcs.area(ring))
             kept.append(
                 (_said(row["name"]), row["featurecla"], row["scalerank"], size, spine(ring))
             )
-    words, kinds, ranks, sizes, spines = zip(*sorted(kept, key=lambda k: k[2]), strict=True)
+    kept.sort(key=lambda each: (each[2], -each[3]))
+    words, kinds, ranks, _, spines = zip(*kept, strict=True)
     return {
         "name_text": np.array(words),
         "name_kind": np.array([k.lower() for k in kinds]),
         "name_rank": np.array(ranks, np.int8),
-        "name_area": np.array(sizes, np.float32),
-        "name_spine": np.rint(np.array(spines) * whole).astype(np.int32),
+        "name_spine": np.rint(np.array(spines) * SPINE_WHOLE).astype(np.int16),
     }

@@ -4,7 +4,7 @@ Key type: `Dots`.
 
 It works in full-size pixels and draws nothing.
 
-Invariants: a country has as many dots as its amount has of `each`, to the nearest; they are spread over the whole of it, so that one cut
+Invariants: a country has as many dots as its amount has of `each`, to the nearest, or the log says how many it lacks; they are spread over the whole of it, so that one cut
 by the edge of the map is as thick with them as it would be whole; none is outside it or in a lake, but for the few of a place that is
 smaller than they are, such as Hong Kong, which stand together about it.
 """
@@ -18,11 +18,12 @@ from functools import cached_property
 import numpy as np
 import numpy.typing as npt
 
-from pyntpot.atlas.lakes import lakes_on
+from pyntpot.atlas.lakes_on_page import lakes_on
 from pyntpot.atlas.map_panel import Area, MapPanel
 from pyntpot.atlas.page_cutting import on_page_shapes
 from pyntpot.atlas.regions import Region, Regions
 from pyntpot.atlas.scattering import HEAP, heaped, scattered
+from pyntpot.atlas.sphere import degrees
 from pyntpot.atlas.standing import square_px, well_inside
 from pyntpot.atlas.surface import Surface
 from pyntpot.atlas.table_rows import on_the_map, refuse_unequal, regions_of, with_rows
@@ -38,6 +39,8 @@ logger = logging.getLogger(__name__)
 _EARTH_KM = 6371.0
 #: How much of an area dots may take up when they are thrown on it and kept off one another.
 _FULL = 0.5
+#: How many of all the dots may be missing for want of room, as a share, before the table is refused.
+_SPARED = 0.05
 #: How much more of the Earth is asked for than the box has, in its own widths each way.
 _ROOM = 12.0
 
@@ -64,12 +67,12 @@ class Dots:
             are refused.
 
     Raises:
-        ValueError: When a name finds nothing, two rows are one country, a row is not on the map, an amount is missing or under 0, a country has not
-            the room for its dots, or the map draws some areas over a tenth larger than others.
+        ValueError: When a name finds nothing, two rows are one country, a row is not on the map, an amount is missing or under 0, over one in
+            twenty of all the dots have no room in their countries, or the map draws some areas over a tenth larger than others.
     """
 
     on: MapPanel
-    which: Sequence[str]
+    which: Sequence[str] | npt.ArrayLike
     amounts: npt.ArrayLike
     each: float
     size_px: float = 3.0
@@ -100,16 +103,26 @@ class Dots:
         self._tell_of_none()
 
     def _refuse_crowds(self) -> None:
-        """Refuse a country with more dots than it has room for."""
-        for row, count in enumerate(self.counts.tolist()):
-            most = self._most(row)
-            if count > max(most, HEAP):
-                times = count / max(most, 1)
-                raise ValueError(
-                    f"Dots: row {row}, {self._regions[row].name}, has {count} dots and room for {most}: make each "
-                    f"{_two_figures(self.each * times, math.ceil)} or more, or size_px "
-                    f"{_two_figures(self.size_px / times**0.5, math.floor)} or less"
-                )
+        """Refuse a table with too many dots for its countries, and say in the log what is not painted where only a few places are too small."""
+        lost = self._due - self.counts
+        if not lost.any():
+            return
+        if lost.sum() > _SPARED * self._due.sum():
+            row = int(lost.argmax())
+            count, most = int(self._due[row]), self._most(row)
+            times = count / max(most, 1)
+            raise ValueError(
+                f"Dots: row {row}, {self._regions[row].name}, has {count} dots and room for {most}: make each "
+                f"{_two_figures(self.each * times, math.ceil)} or more, or size_px "
+                f"{_two_figures(self.size_px / times**0.5, math.floor)} or less"
+            )
+        logger.warning(
+            "Dots: too small for all their dots, so say on the map how many are not painted: %s",
+            ", ".join(
+                f"{self._regions[row].name} lacks {lost[row]} of {self._due[row]}"
+                for row in np.flatnonzero(lost)
+            ),
+        )
 
     def _most(self, row: int) -> int:
         """How many dots a row's country has room for."""
@@ -164,23 +177,26 @@ class Dots:
     @property
     def left_out(self) -> tuple[str, ...]:
         """The rows that are not on this map, by name."""
-        return tuple(
-            region.name
-            for region, there in zip(self._regions, self._there, strict=True)
-            if not there
-        )
+        return self._named(~self._there)
 
     @cached_property
     def counts(self) -> np.ndarray:
-        """How many dots each row has, in the whole of its country; of one that a round map's edge cuts, for the share it has."""
+        """How many dots each row has, in the whole of its country: as many as its amount comes to, or as it has room for."""
+        room = [max(self._most(row), HEAP) for row in range(len(self._regions))]
+        return np.minimum(self._due, room)
+
+    @cached_property
+    def _due(self) -> np.ndarray:
+        """How many dots each row's amount comes to; of a country that a round map's edge cuts, for the share it has."""
         shares = np.ones(len(self._regions))
         for n, (region, (outlines, holes)) in enumerate(
             zip(self._regions, self._shapes, strict=True)
         ):
+            if self._whole.shows(degrees(np.concatenate(region.rings))).all():
+                continue
             drawn = sum(map(square_px, outlines)) - sum(map(square_px, holes))
             whole = region.square_km * (self.on.px_each / _EARTH_KM) ** 2
-            # What is drawn differs from what is there by a hair, as a coast on a page has fewer points.
-            shares[n] = drawn / whole if drawn < 0.98 * whole else 1.0
+            shares[n] = min(drawn / whole, 1.0)
         return np.where(self._there, np.rint(numbers(self.amounts) * shares / self.each), 0).astype(
             int
         )
@@ -188,25 +204,44 @@ class Dots:
     @property
     def under_half(self) -> tuple[str, ...]:
         """The rows with an amount that comes to no dot, by name."""
-        some = (numbers(self.amounts) > 0) & self._there & (self.counts == 0)
-        return tuple(region.name for region, each in zip(self._regions, some, strict=True) if each)
+        return self._named((numbers(self.amounts) > 0) & self._there & (self.counts == 0))
+
+    @property
+    def crowded(self) -> tuple[str, ...]:
+        """The rows with fewer dots than their amount comes to, for want of room, by name."""
+        return self._named(self.counts < self._due)
+
+    def _named(self, rows: np.ndarray) -> tuple[str, ...]:
+        """The names of some of the rows, each by whether it is one of them."""
+        return tuple(region.name for region, each in zip(self._regions, rows, strict=True) if each)
 
     @cached_property
     def points(self) -> list[np.ndarray]:
-        """The dots of each row that are in the box, `(n, 2)` full-size pixels."""
+        """The dots of each row that are in the box, `(n, 2)` full-size pixels.
+
+        One that would be cut by the edge of the box is not among them, and the log says how many of whose there are.
+        """
         lakes = lakes_on(self._whole)
         (left, top, right, foot), half = self.on.box, self.size_px / 2
-        out = []
+        low, high = np.array([left, top]), np.array([right, foot])
+        out: list[np.ndarray] = []
+        cut: dict[str, int] = {}
         for row, count in enumerate(self.counts.tolist()):
             outlines, holes = self._shapes[row]
             if count > self._most(row):
-                dots = heaped(well_inside(outlines), count, self.size_px)
+                dots = heaped(well_inside(outlines, holes), count, self.size_px)
             else:
                 rng = keyed_rng(0, "dots", self._regions[row].name)
                 bare = [*holes, *lakes.water]
                 dots = scattered(outlines, bare, count, self.size_px, rng, self._thick)
-            low, high = np.array([left, top]) + half, np.array([right, foot]) - half
-            out.append(dots[((dots >= low) & (dots <= high)).all(axis=1)])
+            painted = _within(dots, low + half, high - half)
+            whole = all(_within(ring, low, high).all() for ring in outlines)
+            due = _within(dots, low, high) | whole
+            out.append(dots[painted])
+            cut[self._regions[row].name] = int((due & ~painted).sum())
+        told = ", ".join(f"{count} of {name}" for name, count in cut.items() if count)
+        if told:
+            logger.warning("Dots: over the edge of the map, and so not painted: %s", told)
         return out
 
     def _thick(self, points: np.ndarray) -> np.ndarray:
@@ -225,6 +260,11 @@ class Dots:
             by_colour.setdefault(colour, []).append(dots)
         inked = [touched(np.concatenate(dots), self.size_px, n) for n, dots in by_colour.items()]
         return Drawn(lines=[each for each in inked if each.lines])
+
+
+def _within(points: np.ndarray, low: np.ndarray, high: np.ndarray) -> np.ndarray:
+    """Which points are in a box."""
+    return ((points >= low) & (points <= high)).all(axis=1)
 
 
 def _two_figures(value: float, rounded: Callable[[float], int]) -> str:

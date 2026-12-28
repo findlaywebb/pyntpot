@@ -97,3 +97,45 @@ Read back off the finished sheet near its end, each of the 50 bands is as wide a
 After the circles of William Playfair's Statistical Breviary, 1801. `atlas.Discs` with `apart=True` moves the circles until none touches another, and keeps each as near its place as it can. A name stands in its circle where it fits, else beside it or on bare paper with a fine line to it. The other 62, most of them in the thick of the crowd, are left without one.
 
 **Data.** United Nations, [World Population Prospects 2024](https://population.un.org/wpp/), CC BY 3.0 IGO. The people of 2025 are a forecast from 2023. The borders are today's for both years. A country of under half a million people has no circle.
+
+## Lines of equal warmth
+
+![An old-looking engraved chart in black on cream paper, much wider than it is high: a ruled net of longitude and latitude from western America to Japan, with the coasts only in faint dots. Five heavy lines and three fine ones run across it, figured from -10° to 25°. They dip over North America, climb steeply over the Atlantic to the north of Norway, and sink again across Asia. Small rings stand near the heavy lines, most of them a little to the south, each joined to its line by a thin upright stroke. Eight places are named, among them St John's and Bodø on the line of 5°, each with a figure for January over one for July. The title is LINES OF EQUAL WARMTH, the mean of thirty years, 1990 to 2019, after Alexander von Humboldt, 1817](atlas/lines-of-warmth.webp)
+
+*Painted by `examples/pictures/lines_of_warmth.py`.*
+
+Humboldt joined places of equal warmth for the first time in 1817, on a chart with a net, a few lines and no land. `Isolines` finds the lines here. The five that he had are cut as a graver cuts, full on a long run and fine into a turn, and lifted now and then; the figures are set in gaps by hand.
+
+"After" is meant for the idea and the numbers. We did not find a scan of his plate: the rings are 29 points that he printed in his paper, and the look rests on what he wrote of the chart and on charts of the same kind from the 1850s.
+
+Like him we bring the warmth down to the level of the sea, here by 5.5 degrees for every 1,000 metres, and the rate matters. With it, today's line is north of his point at 25 of the 29, by 2 degrees of latitude at the median. With no allowance for height it is north at 17, by half a degree. So the strokes show where the lines are now, and do not measure how much the Earth has warmed. The lines are smoothed, and a town stands where it is and not always quite on its line: Goose Bay has 0.8 degrees at the level of the sea, and Hakodate 9.4.
+
+**Data.** Mean temperature two metres above the ground, 1990 to 2019, from the ERA5 reanalysis by way of [WeatherBench 2](https://weatherbench2.readthedocs.io/en/latest/data-guide.html), under the [Licence to Use Copernicus Products](https://storage.googleapis.com/weatherbench2/datasets/era5/LICENSE). Contains modified Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of the information it contains. Humboldt's points from his paper on isothermal lines in [Annales de chimie et de physique](https://archive.org/details/s3id13207690), volume 5, 1817, public domain. The heights from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The coasts are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain.
+
+## Africa in hachures
+
+![An engraved map of Africa on cream paper with faint hand colour and no countries. The ranges are bands of fine dark strokes with white crests: the Atlas along the north-west, the Ahaggar, Aïr and Tibesti alone in the Sahara, the broken highlands of Ethiopia and the two arms of the rift round Lake Victoria, the Drakensberg and the long scarp of Madagascar. The Nile, the Niger, the Congo and the Zambezi thicken toward the sea. Low land is pale green and the rest pale buff, and a band of blue with fine lines runs round every shore. Europe and Arabia are bare outlines. In the empty Atlantic is the title: AFRICA, its mountains and its waters, after the hand atlases of Gotha](atlas/africa-in-hachures.webp)
+
+*Painted by `examples/pictures/africa_in_hachures.py`.*
+
+`hatch_rows` lays the strokes, each straight down the fall and heavier on the sides away from a light in the north-west. Over a continent slopes differ too much for one row to suit them all, so it is given a square root of the smoothed heights. Ground is left bare where it is level beside the country round it, and the strokes stop short of every letter.
+
+The manner is from three sheets printed in Gotha that we looked at: Hermann Berghaus's mountain chains and rivers of Africa of 1850, and sheets of 1874 and 1875 by F. von Stülpnagel and August Petermann in Adolf Stieler's hand atlas. The green and the buff are our own choice, and so are the lines that follow the shores: Petermann's sea is shaded with short level strokes.
+
+A river is drawn thicker the longer the way its water has come, and not by how much there is: the Congo carries far more than the Nile. The outlines have some rivers drawn toward the sea and some away from it, so which way each runs is worked out from the relief. A cell of the relief is 18 kilometres across, which flattens a lone peak: of 78 named summits over 1,000 metres, 14 have no strokes round them.
+
+**Data.** The heights of the land from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The coasts, lakes and rivers, and the heights of the five summits, are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain.
+
+## The Mediterranean, a sea chart
+
+![An engraved chart in black on cream paper of the sea from Gibraltar to Syria, with most of the Black Sea. The land is bare paper with a heavy dark edge of short strokes, and the names of some fifty ports run inland from it. The water is covered with small figures, its depths in metres: under 50 in the north of the Adriatic, which is dotted, and 5090 at the Calypso Deep south-west of Greece. A compass rose stands south of the Ionian Sea, and thin lines, whole and broken by turns, run out from it and from two other points until they meet a coast. A box in the corner has a scale of kilometres. The title is in the empty Sahara: THE MEDITERRANEAN, with its depths in metres, after William Heather's chart of 1797. The sheet has been folded, and has a faint brown print of itself](atlas/mediterranean-chart.webp)
+
+*Painted by `examples/pictures/mediterranean_chart.py`.*
+
+The model is William Heather's New Chart of the Mediterranean Sea, London, 1797, in the [Library of Congress](https://www.loc.gov/item/2012593220/). From it come the short close strokes that make a coast heavy, the dots on shoal water, the names that begin a little way in from the shore, and the lines of the compass that stop at every word. His sheet has views of the coast and plans of harbours besides, which ours has not.
+
+The depths were not sounded. They are read from a grid of the sea bed made in 2022, and the sheet says so. Each figure is the mean of a square two minutes of arc across, 3.7 kilometres from north to south, and stands on the place it was read at. Beside the grid's finest cells half of the figures are within 8 metres; the furthest off, on a steep slope south-west of Sardinia, is 290. For the same reason the deepest is 5090 here, and 5117 in the finest cell.
+
+The map is Mercator's, on which a course on one bearing is a straight line, and the three points the lines run from lie on courses from one another. `stipple` lays the dots, closest along the line of 50 metres. The box with the scale covers the Bay of Biscay, which is no part of the Mediterranean; the Black Sea, which the frame takes in, has its depths too.
+
+**Data.** The depths from [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), NOAA National Centers for Environmental Information, CC0. The coasts and the places of the ports are [Natural Earth](https://www.naturalearthdata.com/)'s, public domain.
