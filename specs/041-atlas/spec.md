@@ -221,10 +221,9 @@ Beauty
       `test_what_a_globe_has_no_place_for_is_refused`
 
 And
-- [ ] No golden, docs image or pinned hash moves. A how-to goes from a list of numbers to a finished map in five steps or fewer.
-      Open: no docs image, golden or hash from before the atlas has moved (`tests/golden/test_docs_images.py`, `test_output_hashes.py`, `test_parity.py`), but two of the atlas's own
-      pictures, the godwits' year and the carbon in electricity, wait for a new pin on the newest pens and lake shores. The how-to has three steps, and
-      `tests/examples/test_how_to_numbers_on_a_map.py` paints each (`test_each_step_has_the_parts_of_those_before_it`); no test counts them.
+- [x] No golden, docs image or pinned hash moves. A how-to goes from a list of numbers to a finished map in five steps or fewer.
+      `tests/golden/test_docs_images.py`, `test_output_hashes.py`, `test_parity.py` and `test_pictures.py`. The gallery's hachures are painted again, on purpose, with
+      `hatch_rows`. The how-to has three steps: `tests/examples/test_how_to_numbers_on_a_map.py`, `test_each_step_has_the_parts_of_those_before_it`.
 
 ## Out of scope
 
