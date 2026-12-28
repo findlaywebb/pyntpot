@@ -7,4 +7,5 @@
 - [x] B the recorder, the full-size painter with its stamps, the details, the publish in two steps
 - [x] C the hang, the labels and what to see beside each picture, and three readings
 - [x] S4 the details cut, the build with every picture painted, the walk by hand, the READMEs, CONTRIBUTING, the skill and the glossary
-- [ ] The first run on `main`: both deploys seen, its time and the cache's size written into ADR 0120; then an old run started again, once, and seen to do nothing
+- [x] The first run on `main`: both deploys seen, its time and the cache's size written into ADR 0120
+- [ ] That run started again, once, when `main` has moved on, and seen to publish nothing
