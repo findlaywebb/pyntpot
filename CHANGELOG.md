@@ -3,6 +3,87 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-28
+
+Charts drawn by hand from a table of figures, a wash you can work while it is wet, a soft brush for
+Chinese and Japanese ink, period lettering, drawings redrawn so that they look drawn, maps of countries,
+continents and the Earth, and a gallery of 76 finished pictures. Maps paint as they did in 0.3.1. Pictures, examples and how to upgrade:
+[What's new in 0.4.0](https://github.com/findlaywebb/pyntpot/blob/main/docs/releases/0.4.0.md).
+
+### Breaking changes
+
+- Eleven pigment names are new: `chinese_white`, `lead_white`, `titanium_white`, `naples_yellow`,
+  `blue_verditer`, `potters_pink`, `pine_soot`, `oil_soot`, `cinnabar`, `azurite` and `malachite`. A
+  theme, a palette or a `.gpl` file with a pigment or an alias of its own by one of these names is
+  refused, with a message that says what to write instead.
+
+### Added
+
+Charts:
+
+- `pyntpot.charts`, a new package. A `Chart` is a list of parts laid out on `Panel`s, and
+  `paint_chart` draws it in one of three manners, `COPPER_ENGRAVING`, `LITHOGRAPH` and `GOUACHE`, or in
+  one of your own. The parts are `Curve`, `Between`, `Bars`, `Striped`, `Wedges`, `Spans`, `Coil`, `Tallies`,
+  `FlowBand`, `Lines`, `Shapes`, `Grid`, `Axis`, `Key`, `ScaleBar`, `Frame`, `Title`, `Note` and `Paragraph`.
+
+Maps of large places:
+
+- `pyntpot.atlas`, a new package, with the world's coasts, countries, rivers, lakes and cities carried in it. A
+  `MapPanel` lays out a country, a continent, a globe or the world, and goes in a `Chart` with the parts `Land`, `Sea`,
+  `Rivers`, `Lakes`, `Cities`, `Names`, `Graticule`, `DegreeFrame`, `Hachures`, `ReliefWash`, `Tints` and
+  `Isolines`. `Shaded`, `Discs`, `Dots` and `Flows` show figures for countries, with `StepsKey` and
+  `AmountKey`. `disputed=` says which country a disputed place is counted in.
+
+Washes and paper:
+
+- `WetWash`: water and pigment moving over the paper, worked in stages with `lay`, `fill`, `wait`,
+  `tilt`, `lift` and `dry`. `fill_paths` fills many outlines at once, and `BEHAVIOURS` holds how each pigment
+  settles.
+- `Sheet` takes a `kind` of paper (`hot`, `cold`, `rough`, `xuan`, `washi`, `silk`), a `scale` for a small proof
+  with the print's own grain, and `damp`, how wet it is.
+- `wash` takes an array for `body` and for `pool`. `charge` drops colour into a wet wash, and
+  `wash_cells` paints washes that touch.
+- `salt`, `resist` and `spatter`.
+- `PAPERS`, six toned and dark papers, `pastel`, and eleven pigments that cover.
+- `filled`, `blurred`, `ramp`, `resized`, `edge_distance`, `line_distances` and `rise_angle` make masks and
+  fields from outlines.
+
+Lines and brushes:
+
+- `Pen`, a nib, pencil or crayon, and `ink_lines`, which draws many lines at once with a pen or a brush.
+- `hatch`, `hatch_rows`, `stipple`, `tint`, `hand_colour` and `misfit` for tone and for colour laid by hand.
+- `ruled`, `dashes`, `grid_lines`, `box_lines`, `engraved_border`, `arrow` and `brace`.
+- `Tuft`, a soft round brush, with `Dip`, `BrushStroke`, `brush_mark` and `lay_strokes`; and `cut_block`,
+  `print_block`, `bokashi`, `emboss` and `wood_grain` for prints from the block.
+
+Drawings:
+
+- `redraw`, `redraw_line`, `vary`, `warp`, `placed` and `select` loosen, vary, bend and copy the shapes of an SVG,
+  and `write_svg` writes them back. `read_svg` reads style sheets, gradients and groups.
+- `paint_by_recipe` and `pyntpot drawing --recipe`: a TOML file that says how each kind of part is drawn
+  and coloured.
+
+Lettering:
+
+- Five more faces, `engraver-roman`, `engraver-italic`, `copperplate`, `quick-cursive` and `notebook-cursive`,
+  asked for by name; `pyntpot letter --font` takes the names too.
+- `inscribe` fills a face's letters with ink, with small capitals, kerning and a style of inking;
+  `paragraph`, `mixed_line` and `measure_setting` lay text out.
+- `axis`, `scale_bar` and `leader` letter a scale.
+- `Hand.cover` gives letters as a mask, and a name along a path can be centred on it.
+
+### Changed
+
+- Letters drawn with a nib over 40 pixels wide keep their strength, with no dark joins. They came out
+  pale.
+- `read_svg` refuses a drawing past set limits of nesting, points, rules and strokes, and says which.
+
+### Fixed
+
+- `fluid_modulate` works on a sheet under 32 pixels a side.
+- `Hand` sets a character its face lacks as its nearest likeness, or leaves a gap and logs a warning
+  that names it. It left a gap and said nothing.
+
 ## [0.3.1] - 2026-12-26
 
 The documentation shows what it describes. The package's code is the same as in 0.3.0, so nothing
@@ -285,6 +366,7 @@ A second pre-release candidate for the upstream consumer's migration: the candid
 A pre-release candidate for the upstream consumer's migration (P8 of the port plan). Not
 for general use; 0.1.0 is the first release.
 
+[0.4.0]: https://github.com/findlaywebb/pyntpot/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/findlaywebb/pyntpot/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...v0.3.0
 [0.2.0]: https://github.com/findlaywebb/pyntpot/compare/v0.1.0...cb75c7b
