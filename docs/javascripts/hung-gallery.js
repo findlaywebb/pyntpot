@@ -53,63 +53,95 @@ function narrowIndex(into) {
   box.addEventListener('input', narrow);
 }
 
-// The close view: the sheet at full size in a window that scrolls, tile by tile. The spot at its middle is in the address.
+// The close view: the sheet in a window that scrolls, tile by tile, from the whole of it to four times full size. At full
+// size a pixel of the sheet is a pixel of the window. The spot at the middle is in the address, and how near it is, in hundredths
+// of full size: nothing for full size itself, and 0 for the whole sheet, whatever size that is in another window.
+const NEAREST = 4;
 function closeView({ size: [wide, high], tile, small }) {
   const plate = $('#plate'), picture = $('img', plate);
   const whole = make('div'), near = make('div', { className: 'near', tabIndex: 0 }, whole);
   near.setAttribute('role', 'region');
-  near.setAttribute('aria-label', picture.alt + '. At full size: scroll, drag or use the arrow keys.');
+  near.setAttribute('aria-label', picture.alt + '. Drag or use the arrow keys to move, scroll or use + and - to zoom, 0 for the whole sheet.');
   const key = make('img', { src: small, alt: '' }), here = make('i'), corner = make('div', { className: 'key' }, key, here);
   corner.setAttribute('aria-hidden', 'true');
-  const shut = make('button', { type: 'button', textContent: 'Close' });
-  const box = make('dialog', {}, near, corner, make('div', { className: 'over' }, shut));
+  const button = (textContent, says) => { const made = make('button', { type: 'button', textContent }); if (says) made.setAttribute('aria-label', says); return made; };
+  const out = button('\u2212', 'Zoom out'), into = button('+', 'Zoom in'), shut = button('Close'), over = make('div', { className: 'over' }, out, into, shut);
+  const box = make('dialog', {}, near, corner, over);
   box.setAttribute('aria-label', $('h1').textContent + ', close view');
-  Object.assign(whole.style, { width: wide + 'px', height: high + 'px', backgroundImage: `url("${picture.src}")` });
+  whole.style.backgroundImage = `url("${picture.src}")`;
   document.body.append(box);
   const closer = make('button', { type: 'button', textContent: 'Look closer' });
   $('.act').append(closer);
 
   const laid = new Set();
-  let opener = closer, pushed = false, timer = 0;
-  const middle = () => [(near.scrollLeft + near.clientWidth / 2) / whole.offsetWidth, (near.scrollTop + near.clientHeight / 2) / whole.offsetHeight].map(share => clamp(share, 0, 1));
-  const markOf = spot => '#at-' + spot.map(share => Math.round(share * 100)).join('-');
-  const spotOf = () => { const found = /^#at-(\d+)-(\d+)$/.exec(location.hash); return found && [found[1] / 100, found[2] / 100]; };
+  let opener = closer, pushed = false, timer = 0, scale = 1, fitted = false;
+  // The least there is: the whole sheet with a little of the wall round it, or full size in a window larger than the sheet.
+  const least = () => Math.min(1, 0.96 * Math.min(near.offsetWidth / wide, near.offsetHeight / high));
+  const centre = () => [near.clientWidth / 2, near.clientHeight / 2];
+  const spotUnder = ([x, y]) => [(near.scrollLeft + x - whole.offsetLeft) / (wide * scale), (near.scrollTop + y - whole.offsetTop) / (high * scale)].map(share => clamp(share, 0, 1));
+  const markOf = spot => '#at-' + spot.map(share => Math.round(share * 100)).join('-') + (scale === 1 ? '' : fitted ? '-0' : '-' + Math.round(scale * 100));
+  const spotOf = () => { const found = /^#at-(\d+)-(\d+)(?:-(\d+))?$/.exec(location.hash); return found && [[found[1] / 100, found[2] / 100], (found[3] ?? 100) / 100]; };
+  const mark = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (box.open) history.replaceState(null, '', markOf(spotUnder(centre()))); }, 250);
+  };
   const draw = () => {
-    const left = near.scrollLeft - whole.offsetLeft, top = near.scrollTop - whole.offsetTop;
-    for (let row = Math.max(0, Math.floor(top / tile)); row * tile < Math.min(top + near.clientHeight, high); row++) {
-      for (let column = Math.max(0, Math.floor(left / tile)); column * tile < Math.min(left + near.clientWidth, wide); column++) {
+    const left = (near.scrollLeft - whole.offsetLeft) / scale, top = (near.scrollTop - whole.offsetTop) / scale;
+    const across = near.clientWidth / scale, down = near.clientHeight / scale;
+    // Far off, the picture behind the tiles is already as fine as the screen, and they are neither fetched nor shown.
+    const far = scale * devicePixelRatio <= picture.getAttribute('width') / wide;
+    whole.classList.toggle('far', far);
+    if (!far) lay(left, top, left + across, top + down);
+    corner.hidden = across >= wide && down >= high;
+    near.classList.toggle('still', corner.hidden);
+    out.setAttribute('aria-disabled', scale <= least());
+    into.setAttribute('aria-disabled', scale >= NEAREST);
+    const wider = key.offsetWidth / wide, higher = key.offsetHeight / high;
+    Object.assign(here.style, {
+      left: key.offsetLeft + clamp(left, 0, wide) * wider + 'px', top: key.offsetTop + clamp(top, 0, high) * higher + 'px',
+      width: Math.min(across, wide) * wider + 'px', height: Math.min(down, high) * higher + 'px',
+    });
+  };
+  const lay = (left, top, right, bottom) => {
+    for (let row = Math.max(0, Math.floor(top / tile)); row * tile < Math.min(bottom, high); row++) {
+      for (let column = Math.max(0, Math.floor(left / tile)); column * tile < Math.min(right, wide); column++) {
         const name = `${column}-${row}`;
         if (laid.has(name)) continue;
         laid.add(name);
-        const piece = make('img', { alt: '', draggable: false, src: `tiles/${name}.webp` });
-        Object.assign(piece.style, { left: column * tile + 'px', top: row * tile + 'px', width: Math.min(tile, wide - column * tile) + 'px', height: Math.min(tile, high - row * tile) + 'px' });
+        const piece = make('img', { alt: '', draggable: false, src: `tiles/${name}.webp` }), share = (pixels, of) => pixels / of * 100 + '%';
+        Object.assign(piece.style, {
+          left: share(column * tile, wide), top: share(row * tile, high),
+          width: share(Math.min(tile, wide - column * tile), wide), height: share(Math.min(tile, high - row * tile), high),
+        });
         // Where a tile cannot be had the picture behind it shows, larger and softer.
         piece.addEventListener('error', () => piece.remove());
         whole.append(piece);
       }
     }
-    const across = key.offsetWidth / wide, down = key.offsetHeight / high;
-    Object.assign(here.style, {
-      left: key.offsetLeft + clamp(left, 0, wide) * across + 'px', top: key.offsetTop + clamp(top, 0, high) * down + 'px',
-      width: Math.min(near.clientWidth, wide) * across + 'px', height: Math.min(near.clientHeight, high) * down + 'px',
-    });
   };
-  const go = ([across, down]) => {
-    near.scrollLeft = across * whole.offsetWidth - near.clientWidth / 2;
-    near.scrollTop = down * whole.offsetHeight - near.clientHeight / 2;
+  // Every change of size: `spot` of the sheet goes under the point `at` of the window, and is what was there unless it is given.
+  const zoom = (to, at = centre(), spot = spotUnder(at)) => {
+    scale = clamp(to, least(), NEAREST);
+    fitted = scale === least();
+    Object.assign(whole.style, { width: wide * scale + 'px', height: high * scale + 'px' });
+    near.scrollLeft = whole.offsetLeft + spot[0] * wide * scale - at[0];
+    near.scrollTop = whole.offsetTop + spot[1] * high * scale - at[1];
     draw();
+    mark();
   };
-  const open = (spot, from) => {
-    if (from) { opener = from; history.pushState(null, '', markOf(spot)); pushed = true; }
+  // A step stops at full size on its way past it, where the sheet is at its sharpest.
+  const step = (by, at) => { const to = scale * by; zoom((scale - 1) * (to - 1) < 0 ? 1 : to, at); };
+  const open = (spot, from, to = 1) => {
     if (!box.open) { box.showModal(); near.focus({ preventScroll: true }); }
-    go(spot);
+    zoom(to, centre(), spot);
+    if (from) { opener = from; history.pushState(null, '', markOf(spot)); pushed = true; }
   };
   const close = () => {
     if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname); box.close(); }
   };
   const follow = () => {
-    const spot = spotOf();
-    if (spot) open(spot); else if (box.open) { pushed = false; box.close(); }
+    const found = spotOf();
+    if (found) open(found[0], null, found[1]); else if (box.open) { pushed = false; box.close(); }
   };
   addEventListener('popstate', follow);
   plate.addEventListener('click', event => {
@@ -123,13 +155,44 @@ function closeView({ size: [wide, high], tile, small }) {
   shut.addEventListener('click', close);
   box.addEventListener('cancel', event => { event.preventDefault(); close(); });
   box.addEventListener('close', () => { clearTimeout(timer); opener.focus({ preventScroll: true }); });
-  near.addEventListener('scroll', () => {
-    draw();
-    clearTimeout(timer);
-    timer = setTimeout(() => { if (box.open) history.replaceState(null, '', markOf(middle())); }, 250);
-  }, { passive: true });
-  addEventListener('resize', () => { if (box.open) draw(); });
+  near.addEventListener('scroll', () => { draw(); mark(); }, { passive: true });
+  addEventListener('resize', () => { if (box.open) zoom(fitted ? 0 : scale); });
   key.addEventListener('load', () => { if (box.open) draw(); });
+
+  // A press on a button by pointer leaves the focus on the sheet, so that the arrow keys go on moving it.
+  over.addEventListener('mousedown', event => event.preventDefault());
+  out.addEventListener('click', () => step(1 / 1.5));
+  into.addEventListener('click', () => step(1.5));
+  near.addEventListener('dblclick', event => step(2, [event.clientX, event.clientY]));
+  box.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const act = { '+': () => step(1.5), '=': () => step(1.5), '-': () => step(1 / 1.5), 0: () => zoom(0) }[event.key];
+    if (act) { event.preventDefault(); act(); }
+  });
+  // The wheel. Two fingers on a trackpad come as a wheel with the Control key, in small amounts, or in Safari as a gesture.
+  box.addEventListener('wheel', event => {
+    if (!event.deltaY) return;
+    event.preventDefault();
+    const turned = event.deltaY * (event.deltaMode ? 33 : 1) * (event.ctrlKey ? 0.01 : 0.0015);
+    zoom(scale * Math.exp(-clamp(turned, -0.3, 0.3)), [event.clientX, event.clientY]);
+  }, { passive: false });
+  let pinch = null, gripped = 1;
+  box.addEventListener('gesturestart', event => { event.preventDefault(); gripped = scale; });
+  box.addEventListener('gesturechange', event => { event.preventDefault(); if (!pinch) zoom(gripped * event.scale, [event.clientX, event.clientY]); });
+  // Two fingers on a phone. One finger is the browser's own scrolling.
+  const fingers = ({ touches: [one, two] }) => ({ apart: Math.hypot(one.clientX - two.clientX, one.clientY - two.clientY), at: [(one.clientX + two.clientX) / 2, (one.clientY + two.clientY) / 2] });
+  const touched = event => {
+    if (event.touches.length !== 2) { pinch = null; return; }
+    const { apart, at } = fingers(event);
+    pinch = { apart, scale, spot: spotUnder(at) };
+  };
+  for (const change of ['touchstart', 'touchend', 'touchcancel']) near.addEventListener(change, touched, { passive: true });
+  near.addEventListener('touchmove', event => {
+    if (!pinch) return;
+    if (event.cancelable) event.preventDefault();
+    const { apart, at } = fingers(event);
+    zoom(pinch.scale * apart / pinch.apart, at, pinch.spot);
+  }, { passive: false });
 
   let held = null;
   near.addEventListener('pointerdown', event => {
@@ -141,10 +204,10 @@ function closeView({ size: [wide, high], tile, small }) {
     if (held) { near.scrollLeft = held[0] - event.clientX; near.scrollTop = held[1] - event.clientY; }
   });
   for (const over of ['pointerup', 'pointercancel']) near.addEventListener(over, () => { held = null; });
-  const jump = event => { const at = key.getBoundingClientRect(); go([(event.clientX - at.left) / at.width, (event.clientY - at.top) / at.height]); };
+  const jump = event => { const at = key.getBoundingClientRect(); zoom(scale, centre(), [(event.clientX - at.left) / at.width, (event.clientY - at.top) / at.height]); };
   corner.addEventListener('pointerdown', event => { event.preventDefault(); corner.setPointerCapture(event.pointerId); jump(event); });
   corner.addEventListener('pointermove', event => { if (corner.hasPointerCapture(event.pointerId)) jump(event); });
-  if (spotOf()) open(spotOf());
+  follow();
 }
 
 // A slider under the picture, which says in words where it stands.

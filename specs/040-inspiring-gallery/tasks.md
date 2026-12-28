@@ -8,4 +8,5 @@
 - [x] C the hang, the labels and what to see beside each picture, and three readings
 - [x] S4 the details cut, the build with every picture painted, the walk by hand, the READMEs, CONTRIBUTING, the skill and the glossary
 - [x] The first run on `main`: both deploys seen, its time and the cache's size written into ADR 0120
-- [ ] That run started again, once, when `main` has moved on, and seen to publish nothing
+- [x] That run started again, once, when `main` has moved on, and seen to publish nothing
+- [x] The close view zooms, from the whole sheet to four times full size (asked for once it was live)
